@@ -127,9 +127,12 @@ function createCommunityPurchase({ cloud, db, queryOrder, paymentParams, values 
     return reconcile({ ...order, _id: id });
   }
   async function closeExpiredUnpaid(order) {
-    // 关单可恢复过期收银台，但仅在显式启用和微信查单确认未支付后执行。
-    if (!enabled(values.WANGCHAO_COMMUNITY_CLOSE_ORDER_ENABLED) || order.status !== "pending" || order.wechatTradeState !== "NOTPAY") return order;
-    const created = new Date(order.createdAt || 0).getTime();
+    // 关单可恢复过期收银台：未显式设为 false 时默认开启，仅在微信查单确认未支付且满 30 分钟后执行。
+    const closeAllowed = values.WANGCHAO_COMMUNITY_CLOSE_ORDER_ENABLED == null
+      ? true
+      : enabled(values.WANGCHAO_COMMUNITY_CLOSE_ORDER_ENABLED);
+    if (!closeAllowed || !["pending", "prepared"].includes(order.status) || order.wechatTradeState !== "NOTPAY") return order;
+    const created = new Date(order.prepayCreatedAt || order.createdAt || 0).getTime();
     const age = clock() - created;
     if (!Number.isFinite(created) || created <= 0 || age < 30 * 60 * 1000) return order;
     try {

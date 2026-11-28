@@ -259,7 +259,7 @@ function sortHkHistoryRows(rows, sortId = "latest") {
   if (sortId === "drop") {
     return list.sort((a, b) => (a.firstDayNum ?? 1e9) - (b.firstDayNum ?? 1e9));
   }
-  return list;
+  return list.sort((a, b) => String(b.listingDateIso || "").localeCompare(String(a.listingDateIso || "")));
 }
 
 // 「近期申购」取还在接受申购的三档（值得打/暂缓观察/暂不建议）；「中签后」
@@ -449,17 +449,18 @@ function buildHkModule(snapshot) {
     const rawCode = String(item.code || raw.stockCode || "").replace(/\.HK$/i, "");
     const crowdBits = [];
     if (oversub != null) {
-      crowdBits.push(`抢购${oversub >= 100 ? Math.round(oversub).toLocaleString("en-US") : oversub.toFixed(1)}倍`);
+      crowdBits.push(`超${oversub >= 100 ? Math.round(oversub).toLocaleString("en-US") : oversub.toFixed(1)}倍`);
     }
     if (oneLot != null) {
-      crowdBits.push(`一手中签${oneLot >= 10 ? oneLot.toFixed(0) : oneLot.toFixed(1)}%`);
+      crowdBits.push(`中签${oneLot >= 10 ? oneLot.toFixed(0) : oneLot.toFixed(1)}%`);
     }
     return {
       id: item.id,
       name: shortCompanyName(item.name, item.code || "新股", 7),
       code: rawCode || "",
+      listingDateIso: raw.listingDate ? String(raw.listingDate).slice(0, 10) : "",
       date: raw.listingDate ? String(raw.listingDate).slice(5) : "",
-      crowdText: crowdBits.join(" · "),
+      crowdText: crowdBits.join("·"),
       greyNum: grey,
       firstDayNum: firstDay,
       pnlNum: pnl,
@@ -470,7 +471,7 @@ function buildHkModule(snapshot) {
       pnlText: pnl != null ? `${pnl >= 0 ? "+" : "-"}HK$${Math.abs(pnl).toLocaleString("en-US")}` : "—",
       pnlTone: pnl == null ? "flat" : (pnl > 0 ? "up" : (pnl < 0 ? "down" : "flat")),
     };
-  });
+  }).sort((a, b) => String(b.listingDateIso || "").localeCompare(String(a.listingDateIso || "")));
   const historyRows = historyRowsAll.slice(0, 6);
   const statsSummary = buildHkHistoryStats(snapshot);
   const avgOneLot = oneLotValues.length
@@ -617,7 +618,7 @@ function hkFirstDayChart(snapshot) {
     { value: up, color: "#dc4c3e" },
     ...(flat > 0 ? [{ value: flat, color: "#94a3b8" }] : []),
     { value: down, color: "#159960" },
-  ], { size: 140, strokeWidth: 18 });
+  ], { size: 148, strokeWidth: 15 });
   return {
     count: changes.length,
     lastDate: series[series.length - 1].date,
@@ -982,6 +983,19 @@ function usStockRow(item, sparkCache = null, guruMap = null) {
       ? finiteOrNull(fund.freeCashFlow)
       : (ocf != null && absCapex != null ? ocf - absCapex : null));
   const cash = isUsBank ? null : finiteOrNull(fund.liquidAssets != null ? fund.liquidAssets : fund.cashAndEquivalents);
+  const rawOrderFields = usOrderFields(item, signal);
+  const ord = rawOrderFields.order;
+  const hasVisualTrack = Boolean(ord && !ord.noBuy && ord.sell > ord.buy && curPrice != null);
+  const buyDotPct = hasVisualTrack
+    ? Math.max(0, Math.min(100, Math.round(((curPrice - ord.buy) / (ord.sell - ord.buy)) * 100)))
+    : (sortPos60 != null ? sortPos60 : 50);
+  const buyShort = hasVisualTrack ? `$${Math.round(ord.buy)}` : (lo60 != null ? `$${Math.round(lo60)}` : "");
+  const sellShort = hasVisualTrack ? `$${Math.round(ord.sell)}` : (hi60 != null ? `$${Math.round(hi60)}` : "");
+  let shortVerdict = "适中";
+  if (rawOrderFields.verdictBadge === "数据待更新") shortVerdict = "待更新";
+  else if (rawOrderFields.verdictTone === "worth") shortVerdict = "偏便宜";
+  else if (rawOrderFields.verdictTone === "avoid") shortVerdict = "偏高";
+  else if (ord && ord.state === "sell") shortVerdict = "偏贵";
   return {
     id: item.id,
     name: item.name,
@@ -990,6 +1004,11 @@ function usStockRow(item, sparkCache = null, guruMap = null) {
     guruChip,
     guruCount,
     hasRangeBar,
+    hasVisualTrack: hasVisualTrack || hasRangeBar,
+    buyDotPct,
+    buyShort,
+    sellShort,
+    shortVerdict,
     lo60Text: lo60 != null ? `$${lo60.toFixed(0)}` : "",
     hi60Text: hi60 != null ? `$${hi60.toFixed(0)}` : "",
     pos60Pct: sortPos60 != null ? sortPos60 : 50,
@@ -1024,7 +1043,7 @@ function usStockRow(item, sparkCache = null, guruMap = null) {
     sortMcap: mcap,
     ...usMetrics(item),
     ...spark,
-    ...usOrderFields(item, signal),
+    ...rawOrderFields,
   };
 }
 
@@ -1112,6 +1131,17 @@ function buildUsModule(snapshot) {
     eventDate: eventFactFor(snapshot, row.code).eventDate || "",
   }));
   const sevenWorth = sevenList.filter((r) => r.verdictTone === "worth");
+  const sevenAvoid = sevenList.filter((r) => r.verdictTone === "avoid");
+  const sevenMidCount = Math.max(0, sevenList.length - sevenWorth.length - sevenAvoid.length);
+  const sevenTotal = Math.max(1, sevenList.length);
+  const sevenSummaryBar = sevenList.length ? {
+    cheapCount: sevenWorth.length,
+    midCount: sevenMidCount,
+    highCount: sevenAvoid.length,
+    cheapPct: Math.round((sevenWorth.length / sevenTotal) * 100),
+    midPct: Math.round((sevenMidCount / sevenTotal) * 100),
+    highPct: Math.max(0, 100 - Math.round((sevenWorth.length / sevenTotal) * 100) - Math.round((sevenMidCount / sevenTotal) * 100)),
+  } : null;
   const allSevenStale = sevenList.length > 0 && sevenList.every((r) => r.verdictBadge === "数据待更新");
   const answerBar = snapshot.actionsFresh === false || allSevenStale
     ? "美股休市或报价待更新 · 下一交易日收盘后展示参考区间"
@@ -1273,6 +1303,7 @@ function buildUsModule(snapshot) {
     answerBar,
     triggerTiles,
     sevenList,
+    sevenSummaryBar,
     sevenCompare,
     sevenHeatmap,
     sevenHint,
@@ -1381,7 +1412,13 @@ function aRankedList(items, lens, fresh = true) {
       }
       const curPrice = finiteOrNull(raw.currentPrice);
       const pbVal = finiteOrNull(raw.pb);
-      const annualPer10kText = historicalYield ? `投1万年息 ¥${Math.round(historicalYield.yieldPercent * 100)}` : "";
+      const yPct = historicalYield ? historicalYield.yieldPercent : null;
+      const annualPer10kText = yPct != null ? `投1万年息 ¥${Math.round(yPct * 100)}` : "";
+      const cashShortText = yPct != null ? `年领 ¥${Math.round(yPct * 100)}` : "";
+      const yieldHeroText = yPct != null ? `${yPct.toFixed(2)}%` : "—";
+      const shortZone = !fresh ? "待更新" : (verdictTone === "worth" ? "偏低" : (verdictTone === "avoid" ? "偏高" : "适中"));
+      const buyShort = plan ? `¥${plan.addPrice.toFixed(1)}` : "";
+      const sellShort = plan ? `¥${plan.trimPrice.toFixed(1)}` : "";
       const dataChips = [];
       if (lens === "stable5" && historicalYield) dataChips.push(`股息 ${historicalYield.yieldPercent.toFixed(2)}%`);
       if (lens !== "stable5" && stability != null) dataChips.push(`稳定度 ${stability}分`);
@@ -1391,8 +1428,14 @@ function aRankedList(items, lens, fresh = true) {
         rank: item.lensRank[lens],
         name: item.name,
         code: formatACode(item.code, item.id),
+        codeShort: String(item.code || item.id || "").replace(/\.(SH|SZ)$/i, ""),
         shortTag: shortTagFor("a", item.id, item.code, raw.industry),
         annualPer10kText,
+        cashShortText,
+        yieldHeroText,
+        shortZone,
+        buyShort,
+        sellShort,
         dataChips,
         ...spark,
         badgeText: item.badge,
@@ -1404,7 +1447,7 @@ function aRankedList(items, lens, fresh = true) {
         metricUnit: lens === "stable5" ? "分" : "%",
         metricLabel: lens === "stable5" ? "稳定性" : "历史股息率",
         stability,
-        historicalYield: historicalYield ? historicalYield.yieldPercent : null,
+        historicalYield: yPct,
         stableBasis: stableParts.join(" · "),
         yieldBasis: yieldParts.join(" · "),
         yearDots: buildDividendDots(raw),
@@ -1449,12 +1492,29 @@ function formatPrincipalIncome(yieldPct, wan = 1) {
   return `投${wan}万年领 ¥${annual.toLocaleString("en-US")} · 月均 ¥${monthly.toLocaleString("en-US")}`;
 }
 
+function buildACashHero(list, wan = 1) {
+  const yields = (Array.isArray(list) ? list : [])
+    .map((r) => (r.historicalYield != null ? r.historicalYield : r.sortYield))
+    .filter((v) => v != null && Number.isFinite(v) && v > 0);
+  if (!yields.length) return null;
+  const avgY = yields.reduce((s, v) => s + v, 0) / yields.length;
+  const annual = Math.round(avgY * 100 * wan);
+  const monthly = Math.round(annual / 12);
+  return {
+    annualText: `¥${annual.toLocaleString("en-US")}`,
+    monthlyText: `¥${monthly.toLocaleString("en-US")}`,
+    avgYieldText: `${avgY.toFixed(2)}%`,
+  };
+}
+
 function withPrincipalWan(list, wan = 1) {
   return (Array.isArray(list) ? list : []).map((row) => {
     const y = row.historicalYield != null ? row.historicalYield : row.sortYield;
+    const annual = y != null && Number.isFinite(y) && y > 0 ? Math.round(y * 100 * wan) : null;
     return {
       ...row,
       annualPer10kText: y != null ? formatPrincipalIncome(y, wan) : row.annualPer10kText,
+      cashShortText: annual != null ? `年领 ¥${annual.toLocaleString("en-US")}` : (row.cashShortText || ""),
     };
   });
 }
@@ -1701,14 +1761,24 @@ function aAllModule(items, fresh) {
       const historicalYield = getHistoricalDividendYield(raw);
       const stabilityDetail = getDividendStability(raw);
       const stability = stabilityDetail.score != null ? stabilityDetail.score : aShareDividendStability(raw);
-      const { verdictBadge, verdictTone, refRangeText, order } = aVerdictFields(raw, stability, fresh);
+      const { verdictBadge, verdictTone, refRangeText, plan, order } = aVerdictFields(raw, stability, fresh);
       const line = aOrderLine(order);
       const price = finiteOrNull(raw.currentPrice);
       const change = finiteOrNull(raw.changePercent);
       const factParts = [];
       if (historicalYield) factParts.push(`股息率 ${historicalYield.yieldPercent.toFixed(2)}%`);
       if (stability != null) factParts.push(`稳定度 ${stability}分`);
-      const annualPer10kText = historicalYield ? `投1万年息 ¥${Math.round(historicalYield.yieldPercent * 100)}` : "";
+      const yPct = historicalYield ? historicalYield.yieldPercent : null;
+      const annualPer10kText = yPct != null ? `投1万年息 ¥${Math.round(yPct * 100)}` : "";
+      const cashShortText = yPct != null ? `年领 ¥${Math.round(yPct * 100)}` : "";
+      const yieldHeroText = yPct != null ? `${yPct.toFixed(2)}%` : "—";
+      const shortZone = !fresh ? "待更新" : (verdictTone === "worth" ? "偏低" : (verdictTone === "avoid" ? "偏高" : "适中"));
+      const hasPricePos = Boolean(plan && plan.trimPrice > plan.addPrice && price != null);
+      const pricePos = hasPricePos
+        ? Math.max(0, Math.min(100, Math.round(((price - plan.addPrice) / (plan.trimPrice - plan.addPrice)) * 100)))
+        : 50;
+      const buyShort = plan ? `¥${plan.addPrice.toFixed(1)}` : "";
+      const sellShort = plan ? `¥${plan.trimPrice.toFixed(1)}` : "";
       const pbVal = finiteOrNull(raw.pb);
       const peVal = finiteOrNull(raw.pe);
       const dataChips = [];
@@ -1721,8 +1791,16 @@ function aAllModule(items, fresh) {
         id: item.id,
         name: item.name,
         code: formatACode(item.code, item.id),
+        codeShort: String(item.code || item.id || "").replace(/\.(SH|SZ)$/i, ""),
         shortTag: shortTagFor("a", item.id, item.code, raw.industry),
         annualPer10kText,
+        cashShortText,
+        yieldHeroText,
+        shortZone,
+        hasPricePos,
+        pricePos,
+        buyShort,
+        sellShort,
         dataChips,
         factSummary: factParts.join(" · "),
         yearDots: buildDividendDots(raw),
@@ -2026,26 +2104,11 @@ function buildGoldModule(snapshot) {
   const domBadge = plainGoldZone(cnyZone.label, freshGold && Boolean(plan.domesticWatch), domPct90);
   const quotes = [
     {
-      id: "usd",
-      label: "国际金价",
-      code: "纽约期金",
-      priceText: hasNumber(international.price) ? Number(international.price).toFixed(0) : "待更新",
-      unit: "美元 / 盎司",
-      asOfText: referenceDateText([international.asOf]),
-      changeText: intlChange != null ? signedPct(intlChange, 2) : "",
-      changeTone: intlChange == null ? "flat" : (intlChange >= 0 ? "up" : "down"),
-      verdictBadge: intlBadge,
-      verdictTone: freshGold && plan.internationalWatch
-        ? (intlBadge.includes("偏低") ? "worth" : goldTone(intlZone.tone))
-        : "settled",
-      watchRangeText: intlWatchText,
-    },
-    {
       id: "cny",
       label: "国内上海金",
       code: "上金所",
       priceText: hasNumber(domestic.price) ? Number(domestic.price).toFixed(2) : "待更新",
-      unit: "元 / 克",
+      unit: "元/克",
       asOfText: referenceDateText([domestic.asOf], "收盘"),
       changeText: domChange != null ? signedPct(domChange, 2) : "",
       changeTone: domChange == null ? "flat" : (domChange >= 0 ? "up" : "down"),
@@ -2055,24 +2118,92 @@ function buildGoldModule(snapshot) {
         : "settled",
       watchRangeText: domWatchText,
     },
+    {
+      id: "usd",
+      label: "国际金价",
+      code: "纽约期金",
+      priceText: hasNumber(international.price) ? Number(international.price).toFixed(0) : "待更新",
+      unit: "美元/盎司",
+      asOfText: referenceDateText([international.asOf]),
+      changeText: intlChange != null ? signedPct(intlChange, 2) : "",
+      changeTone: intlChange == null ? "flat" : (intlChange >= 0 ? "up" : "down"),
+      verdictBadge: intlBadge,
+      verdictTone: freshGold && plan.internationalWatch
+        ? (intlBadge.includes("偏低") ? "worth" : goldTone(intlZone.tone))
+        : "settled",
+      watchRangeText: intlWatchText,
+    },
   ];
 
+  const buildGoldThermo = (curPrice, watch, upper, risk, pctRank, prefix, unitShort, digits, periodWord) => {
+    const p = finiteOrNull(curPrice);
+    if (!freshGold || p == null || !watch || !upper) return null;
+    const wLo = finiteOrNull(watch.low ?? watch.high);
+    const wHi = finiteOrNull(watch.high ?? watch.low);
+    const uLo = finiteOrNull(upper.low ?? upper.high);
+    const uHi = finiteOrNull(upper.high ?? upper.low);
+    const rLo = finiteOrNull(risk?.low ?? risk?.high);
+    let activeBand = "mid";
+    let verdictTitle = "处于中间观望区 · 不急追高";
+    let verdictTone = "caution";
+    let gaugePct = 50;
+    if (rLo != null && p <= rLo) {
+      activeBand = "low";
+      verdictTitle = "跌破支撑位 · 先多看少动";
+      verdictTone = "avoid";
+      gaugePct = 10;
+    } else if (wHi != null && p <= wHi) {
+      activeBand = "low";
+      verdictTitle = "处于便宜区 · 可分批关注";
+      verdictTone = "worth";
+      gaugePct = wLo != null && wHi > wLo ? Math.max(8, Math.min(28, Math.round(10 + ((p - wLo) / (wHi - wLo)) * 18))) : 20;
+    } else if (uLo != null && p >= uLo) {
+      activeBand = "high";
+      verdictTitle = "处于偏贵区 · 注意分批止盈";
+      verdictTone = "avoid";
+      gaugePct = uHi != null && uHi > uLo ? Math.max(74, Math.min(94, Math.round(74 + ((p - uLo) / (uHi - uLo)) * 18))) : 84;
+    } else {
+      activeBand = "mid";
+      verdictTitle = wHi != null ? `处于观望区 · 等回调至 ${prefix}${wHi.toFixed(digits)} 以下` : "处于中间观望区 · 不急追高";
+      verdictTone = "caution";
+      gaugePct = wHi != null && uLo != null && uLo > wHi
+        ? Math.max(36, Math.min(64, Math.round(36 + ((p - wHi) / (uLo - wHi)) * 28)))
+        : 50;
+    }
+    const lowRange = goldRangeText(watch, digits);
+    const highRange = goldRangeText(upper, digits);
+    const midRange = wHi != null && uLo != null ? `${wHi.toFixed(digits)}–${uLo.toFixed(digits)}` : "观望区间";
+    return {
+      gaugeSrc: gaugeSvg(gaugePct, { width: 196, height: 110, mode: "price" }),
+      verdictTitle,
+      verdictTone,
+      subText: `现价 ${prefix}${p.toFixed(digits)}${unitShort}${pctRank != null ? ` · ${periodWord}低点第 ${pctRank}% 位置` : ""}`,
+      bands: [
+        { key: "low", label: "便宜可看", range: lowRange ? `${prefix}${lowRange}` : "—", active: activeBand === "low" },
+        { key: "mid", label: "中间观望", range: `${prefix}${midRange}`, active: activeBand === "mid" },
+        { key: "high", label: "偏贵少追", range: highRange ? `${prefix}${highRange}` : "—", active: activeBand === "high" },
+      ],
+    };
+  };
+
   const perCurrency = {
-    usd: {
-      currencyLabel: "国际金 · 美元 / 盎司",
-      zoneLabel: intlZone.label,
-      zoneTone: goldTone(intlZone.tone),
-      ladder: goldLadder(international.price, plan.internationalWatch, plan.internationalUpper, plan.internationalRisk, 0),
-      ...goldPeriodCharts(historicalGoldSeries(snapshot, "international"), 0),
-      chartNote: "国际金收盘资料不足",
-    },
     cny: {
-      currencyLabel: "人民币金 · 元 / 克",
+      currencyLabel: "上海金 · 元/克",
       zoneLabel: cnyZone.label,
       zoneTone: goldTone(cnyZone.tone),
+      thermometer: buildGoldThermo(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, domPct90, "¥", "/克", 0, "近3月"),
       ladder: goldLadder(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, 1),
       ...goldPeriodCharts(historicalGoldSeries(snapshot, "domestic"), 2),
       chartNote: "人民币金收盘资料待核验",
+    },
+    usd: {
+      currencyLabel: "国际金 · 美元/盎司",
+      zoneLabel: intlZone.label,
+      zoneTone: goldTone(intlZone.tone),
+      thermometer: buildGoldThermo(international.price, plan.internationalWatch, plan.internationalUpper, plan.internationalRisk, intlPct180, "$", "/盎司", 0, "近半年"),
+      ladder: goldLadder(international.price, plan.internationalWatch, plan.internationalUpper, plan.internationalRisk, 0),
+      ...goldPeriodCharts(historicalGoldSeries(snapshot, "international"), 0),
+      chartNote: "国际金收盘资料不足",
     },
   };
 
@@ -2146,10 +2277,10 @@ function resolveGoldView(goldModule, currency, periodId) {
   if (!goldModule) {
     return {
       badgeText: "", zoneTone: "caution", currencyLabel: "", periods: [], period: periodId,
-      chart: null, chartNote: "", ladder: null,
+      chart: null, chartNote: "", ladder: null, thermometer: null,
     };
   }
-  const cur = goldModule.perCurrency[currency] || goldModule.perCurrency.usd;
+  const cur = goldModule.perCurrency[currency] || goldModule.perCurrency.cny || goldModule.perCurrency.usd;
   const periodOk = cur.periods.some((item) => item.id === periodId);
   const activePeriod = periodOk ? periodId : (cur.periods[0] ? cur.periods[0].id : periodId);
   const chart = cur.chartsByPeriod[activePeriod] || null;
@@ -2162,6 +2293,7 @@ function resolveGoldView(goldModule, currency, periodId) {
     chart,
     chartNote: chart ? "" : cur.chartNote,
     ladder: cur.ladder,
+    thermometer: cur.thermometer || null,
   };
 }
 
@@ -2359,6 +2491,18 @@ function buildGuruModule(snapshot) {
       const rawTicker = String(holding.ticker || holding.code || "").trim().toUpperCase();
       const code = /^[A-Z0-9]{1,6}(\.[A-Z]{1,2})?$/.test(rawTicker) && displayName.toUpperCase() !== rawTicker && !displayName.includes(rawTicker) ? rawTicker : "";
       const link = holding && holding.putCall ? { linkMarket: "", linkId: "" } : resolveStockLink(rawTicker, displayName);
+      let moveBadge = "";
+      let moveTone = "";
+      if (/新进|新建/.test(move)) {
+        moveBadge = "新进";
+        moveTone = "worth";
+      } else if (/增持/.test(move)) {
+        moveBadge = move.replace(/^增持\s*/, "加仓 ").trim();
+        moveTone = "worth";
+      } else if (/减持|清仓|退出/.test(move)) {
+        moveBadge = /清仓|退出/.test(move) ? "清仓" : move.replace(/^减持\s*/, "减仓 ").trim();
+        moveTone = "avoid";
+      }
       return {
         name: displayName,
         code,
@@ -2367,7 +2511,8 @@ function buildGuruModule(snapshot) {
         weightText: Number.isFinite(weight) ? `${weight.toFixed(1)}%` : "—",
         weightBar: Number.isFinite(weight) ? Math.max(3, Math.round((weight / topWeight) * 100)) : 0,
         moveText: move || "—",
-        moveTone: /新进|新建|增持/.test(move) ? "worth" : (/减持|清仓|退出/.test(move) ? "avoid" : ""),
+        moveBadge,
+        moveTone,
       };
     });
     const top5Rows = rows.slice(0, 5).filter((r) => r.weightNum > 0);
@@ -2399,7 +2544,7 @@ function buildGuruModule(snapshot) {
       concentration = {
         topSumText: `前${top5Rows.length}重仓 ${top5Sum.toFixed(1)}%`,
         centerMain: `${top5Sum.toFixed(0)}%`,
-        donutSrc: donutSvg(segs, { size: 148, strokeWidth: 20 }),
+        donutSrc: donutSvg(segs, { size: 156, strokeWidth: 16 }),
         segments: segs,
         legend: segs,
       };
@@ -2442,7 +2587,8 @@ function buildGuruModule(snapshot) {
       rows,
       soldPills,
       concentration,
-      hint: rows.length ? `重仓前 ${rows.length}` : "暂无持仓披露",
+      periodBadge: guruQuarterLabel(item.raw?.reportDate),
+      hint: rows.length ? `前 ${Math.min(5, rows.length)} 大重仓股` : "暂无持仓披露",
       stats: [
         { label: "报告期", value: reportValue },
         { label: "披露日", value: shortDate(item.raw?.filingDate) },
@@ -2543,7 +2689,7 @@ function buildGuruModule(snapshot) {
   ].filter((s) => s.value > 0);
   const totalMoves = actionSegs.reduce((s, x) => s + x.value, 0);
   const actionDonut = actionSegs.length >= 2 ? {
-    src: donutSvg(actionSegs, { size: 144, strokeWidth: 20 }),
+    src: donutSvg(actionSegs, { size: 152, strokeWidth: 16 }),
     centerMain: `${totalMoves}笔`,
     legend: actionSegs,
   } : null;
@@ -2844,6 +2990,7 @@ Page({
     usSectorDonut: null,
     usTriggerTiles: [],
     usSevenList: [],
+    usSevenSummaryBar: null,
     usSevenHint: "",
     usSevenMix: [],
     usHotList: [],
@@ -2854,6 +3001,7 @@ Page({
     aSubTab: "stable",
     aPrincipalWan: 1,
     aLifeSummary: "",
+    aCashHero: null,
     aCalendarMonths: [],
     aCalendarMonth: 7,
     aCalendarRows: [],
@@ -2869,9 +3017,8 @@ Page({
     aStableList: [],
     aYieldList: [],
     aFund: null,
-    // 黄金追踪专属：原型的币种/周期切换，只有 market==='gold' 时渲染。默认
-    // 国际金——它有180天真实收盘价能画走势图，人民币金只有2天数据画不出图。
-    goldCurrency: "usd",
+    // 黄金追踪专属：默认先看国内上海金（元/克），国际金在右侧一键切换。
+    goldCurrency: "cny",
     goldPeriod: "month",
     goldQuotes: [],
     goldZoneTone: "caution",
@@ -2880,6 +3027,7 @@ Page({
     goldChart: null,
     goldChartNote: "",
     goldLadder: null,
+    goldThermometer: null,
     goldParityLine: "",
     goldCompareTiles: [],
     goldSpreadBadge: "",
@@ -2891,6 +3039,7 @@ Page({
     guruOverlapRows: [],
     guruActionDonut: null,
     guruSoldPills: [],
+    guruPeriodBadge: "",
     guruTrendTitle: "持仓变化",
     guruTrendHint: "",
     guruTrendEmptyText: "正在读取披露资料",
@@ -3104,6 +3253,7 @@ Page({
         Object.assign(patch, {
           sectionAnswerBar: usModule.answerBar || "",
           usSevenList: usModule.sevenList,
+          usSevenSummaryBar: usModule.sevenSummaryBar || null,
           usEtfList: usModule.etfList || [],
         });
         if (this.data.usSubTab === "compare") {
@@ -3128,10 +3278,12 @@ Page({
           sectionAnswerBar: aModule.answerBar || "",
           aStableList: withPrincipalWan(aModule.stableList, wan),
           aLifeSummary: buildLifeSummaryLine(aModule.stableList, wan),
+          aCashHero: buildACashHero(aModule.stableList, wan),
         });
         if (this.data.aSubTab === "yield") {
           patch.aYieldList = withPrincipalWan(aModule.yieldList, wan);
           patch.aLifeSummary = buildLifeSummaryLine(aModule.yieldList, wan);
+          patch.aCashHero = buildACashHero(aModule.yieldList, wan);
         }
         if (this.data.aSubTab === "calendar") {
           const cal = aModule.calendar;
@@ -3151,14 +3303,19 @@ Page({
           patch.aAllList = fullA;
           patch.aAllShown = this.data.aShowAllPool ? fullA : fullA.slice(0, 8);
           patch.aLifeSummary = buildLifeSummaryLine(aModule.allList, wan);
+          patch.aCashHero = buildACashHero(aModule.allList, wan);
           patch.aFund = aModule.fund;
         }
       } else if (market === "gold" && cached.goldModule) {
         const goldModule = cached.goldModule;
         this._goldModule = goldModule;
-        const goldView = resolveGoldView(goldModule, this.data.goldCurrency, this.data.goldPeriod);
+        const activeCur = (this.data.goldCurrency === "cny" && !goldModule.perCurrency.cny?.periods?.length && goldModule.perCurrency.usd?.periods?.length)
+          ? "usd"
+          : this.data.goldCurrency;
+        const goldView = resolveGoldView(goldModule, activeCur, this.data.goldPeriod);
         Object.assign(patch, {
           sectionAnswerBar: goldModule.answerBar || "",
+          goldCurrency: activeCur,
           goldQuotes: goldModule.quotes,
           goldSpreadBadge: goldModule.spreadBadge || "",
           goldPeriod: goldView.period,
@@ -3168,6 +3325,7 @@ Page({
           goldChart: goldView.chart,
           goldChartNote: goldView.chartNote,
           goldLadder: goldView.ladder,
+          goldThermometer: goldView.thermometer,
         });
       } else if (market === "guru" && cached.guruModule) {
         const guruModule = cached.guruModule;
@@ -3184,6 +3342,7 @@ Page({
           guruHoldingsRows: guruSelection.holdings.rows,
           guruHoldingsRowsShown: holdingsRowsShown(guruSelection.holdings.rows, this.data.guruHoldingsExpanded),
           guruSoldPills: guruSelection.holdings.soldPills || [],
+          guruPeriodBadge: guruSelection.holdings.periodBadge || "",
           guruConcentration: guruSelection.holdings.concentration || null,
           guruHoldingsHint: guruSelection.holdings.hint,
           guruHoldingStats: guruSelection.holdings.stats,
@@ -3399,10 +3558,12 @@ Page({
     const wan = this.data.aPrincipalWan || 1;
     if (id === "stable" && mod) {
       patch.aLifeSummary = buildLifeSummaryLine(mod.stableList, wan);
+      patch.aCashHero = buildACashHero(mod.stableList, wan);
     }
     if (id === "yield" && mod) {
       if (!this.data.aYieldList.length) patch.aYieldList = withPrincipalWan(mod.yieldList, wan);
       patch.aLifeSummary = buildLifeSummaryLine(mod.yieldList, wan);
+      patch.aCashHero = buildACashHero(mod.yieldList, wan);
     }
     if (id === "calendar" && mod) {
       const cal = mod.calendar;
@@ -3423,6 +3584,7 @@ Page({
       patch.aAllList = fullA;
       patch.aAllShown = this.data.aShowAllPool ? fullA : fullA.slice(0, 8);
       patch.aLifeSummary = buildLifeSummaryLine(mod.allList, wan);
+      patch.aCashHero = buildACashHero(mod.allList, wan);
       patch.aFund = mod.fund || null;
     }
     this.setData(patch);
@@ -3451,6 +3613,7 @@ Page({
         ? mod.yieldList
         : (this.data.aSubTab === "all" ? mod.allList : mod.stableList);
       patch.aLifeSummary = buildLifeSummaryLine(activePool, wan);
+      patch.aCashHero = buildACashHero(activePool, wan);
       if (this.data.aYieldList.length || this.data.aSubTab === "yield") {
         patch.aYieldList = withPrincipalWan(mod.yieldList, wan);
       }
@@ -3553,6 +3716,7 @@ Page({
       goldChart: view.chart,
       goldChartNote: view.chartNote,
       goldLadder: view.ladder,
+      goldThermometer: view.thermometer,
     }, () => this.drawGoldChart());
     track("section_tab", { market: "gold", tab: `currency_${currency}` });
   },
@@ -3636,6 +3800,7 @@ Page({
       guruHoldingsExpanded: false,
       guruHoldingsRowsShown: holdingsRowsShown(selection.holdings.rows, false),
       guruSoldPills: selection.holdings.soldPills || [],
+      guruPeriodBadge: selection.holdings.periodBadge || "",
       guruConcentration: selection.holdings.concentration || null,
       guruHoldingsHint: selection.holdings.hint,
       guruHoldingStats: selection.holdings.stats,

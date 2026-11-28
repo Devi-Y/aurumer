@@ -32,8 +32,29 @@ test("historical IPO page labels pending and ended dates without implying a curr
   const context = { require: createRequire(pageUrl), Page() {}, console, wx: {}, getApp() { return {}; } };
   vm.runInNewContext(`${readFileSync(pageUrl, "utf8")}\nglobalThis.testApi = { buildHkModule, buildOverview };`, context);
   const snapshot = JSON.parse(readFileSync(new URL("../data/live-snapshot.json", import.meta.url), "utf8"));
-  const view = context.testApi.buildHkModule(snapshot);
-  const pending = view.applyList.find((entry) => entry.id === "03275");
+  const fixture = {
+    ...snapshot,
+    hk: {
+      ...snapshot.hk,
+      listings: [
+        ...(snapshot.hk?.listings || []),
+        {
+          id: "hk-99999",
+          rawCode: "99999",
+          code: "99999.HK",
+          name: "测试待核新股",
+          isLive: true,
+          offerStart: "2026-11-27",
+          offerDeadline: null,
+          listingDate: "2026-12-09",
+          dateValidation: { status: "unverified", reason: "截止日期待核" },
+          publicAnswer: { verdict: "待核验", action: "待核验", score: null },
+        },
+      ],
+    },
+  };
+  const view = context.testApi.buildHkModule(fixture);
+  const pending = view.applyList.find((entry) => entry.id === "99999");
   assert.equal(pending.badgeText, "日期待核");
   assert.equal(pending.deadlineLabel, "截止日期待核");
   const ended = view.applyList.find((entry) => entry.id === "06157");
@@ -41,8 +62,10 @@ test("historical IPO page labels pending and ended dates without implying a curr
   assert.match(ended.deadlineLabel, /^截止 \d{4}-\d{2}-\d{2}$/);
   assert.equal(ended.score, undefined);
   assert.equal(view.applyTiles.length, 0);
+  const liveView = context.testApi.buildHkModule(snapshot);
+  assert.ok(liveView.freshApplyList.length >= 3, "active HK offerings with verified HKEX dates are surfaced");
   const dates = snapshot.hk.history.filter((row) => row.listingDate && row.historicalReview?.firstDayChange != null).map((row) => row.listingDate).sort();
-  assert.equal(view.firstDayChart.lastDate, dates.at(-1));
+  assert.equal(liveView.firstDayChart.lastDate, dates.at(-1));
   assert.equal(context.testApi.buildOverview(snapshot, "hk").targetId, "");
   const template = readFileSync(new URL("../miniprogram/pages/section/index.wxml", import.meta.url), "utf8");
   const hk = template.split("<!-- A股收息")[0];

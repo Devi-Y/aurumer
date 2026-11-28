@@ -9,16 +9,30 @@ const { displayBeijing } = require("../../utils/community-admin");
 
 const OFFER_ID = "paid-group";
 
-const HIGHLIGHTS = [
-  "港美A股 · 黄金 · 大佬持仓五大板块全年跟踪",
-  "解锁 6 大年度专属权益 + 主理人 1 对 1 答疑",
-  "入群 7 天无理由全额退 · 满 8 天按剩余天数可退",
+const SHORT_PERKS = [
+  { no: "01", title: "港股打新提醒" },
+  { no: "02", title: "美股财报拆解" },
+  { no: "03", title: "A股收息跟踪" },
+  { no: "04", title: "黄金波段对照" },
+  { no: "05", title: "大佬调仓清单" },
+  { no: "06", title: "主理人1对1" },
 ];
+
+function calcCountdown(endIso) {
+  const endMs = Date.parse(endIso);
+  const diff = Math.max(0, endMs - Date.now());
+  if (!Number.isFinite(endMs) || diff <= 0) return null;
+  const totalSec = Math.floor(diff / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hours = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, "0");
+  const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+  const secs = String(totalSec % 60).padStart(2, "0");
+  return { days, hours, mins, secs };
+}
 
 Page({
   data: {
-    highlights: HIGHLIGHTS,
-    perks: COMMUNITY.perks || [],
+    perks: SHORT_PERKS,
     join: null,
     originalPriceCny: COMMUNITY.originalPriceCny || 29800,
     originalPriceText: COMMUNITY.originalPriceText || "¥29,800",
@@ -28,8 +42,9 @@ Page({
     termLabel: COMMUNITY.termLabel,
     canPayConfig: Boolean(COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage),
     priceLabel: `${COMMUNITY.priceCny} 元 / ${COMMUNITY.termLabel}`,
-    purchaseNote: COMMUNITY.checkoutEnabled ? "正在核对支付状态，请稍候；也可先复制微信号咨询。" : "暂未开放付款，可先了解服务与退款约定。",
+    purchaseNote: COMMUNITY.checkoutEnabled ? "正在核对支付状态…" : "暂未开放付款，可先咨询。",
     promotionNote: COMMUNITY.promotionNote,
+    countdown: calcCountdown(COMMUNITY.promotionEndsAt),
     footerDisclaimer: FOOTER_DISCLAIMER,
     checkoutReady: false,
     paying: false,
@@ -48,19 +63,43 @@ Page({
     const expired = Date.now() > Date.parse(COMMUNITY.promotionEndsAt);
     this.setData({
       join,
+      countdown: calcCountdown(COMMUNITY.promotionEndsAt),
       ...(expired
         ? { priceLabel: "本期价格已结束", purchaseNote: "后续安排确认后公布，可先咨询。", checkoutReady: false, canPayConfig: false }
         : {}),
     });
+    this.startCountdown();
     track("community_open", { from: String(options.from || "direct") });
     if (wx.cloud) this.refreshStatus(false);
     if (wx.cloud && typeof wx.cloud.callFunction === "function") this.checkAdminAccess();
   },
   onShow() {
+    this.startCountdown();
     if (this.hasShown && wx.cloud && !this.data.paying) this.refreshStatus(false);
     this.hasShown = true;
   },
-  onUnload() { if (this.refreshTimer) clearTimeout(this.refreshTimer); },
+  onHide() {
+    this.stopCountdown();
+  },
+  onUnload() {
+    this.stopCountdown();
+    if (this.refreshTimer) clearTimeout(this.refreshTimer);
+  },
+  startCountdown() {
+    this.stopCountdown();
+    if (typeof setInterval !== "function") return;
+    this._cdTimer = setInterval(() => {
+      const next = calcCountdown(COMMUNITY.promotionEndsAt);
+      this.setData({ countdown: next });
+      if (!next) this.stopCountdown();
+    }, 1000);
+  },
+  stopCountdown() {
+    if (this._cdTimer) {
+      clearInterval(this._cdTimer);
+      this._cdTimer = null;
+    }
+  },
   refreshStatus(openAfterPaid = false, attempt = 0) {
     this.setData({ checking: true });
     const req = communityService.status().then((state) => {
@@ -90,7 +129,10 @@ Page({
     return req;
   },
   async buy() {
-    if (this.data.paying || this.data.verificationPending) return;
+    if (this.data.paying) return;
+    if (this.data.verificationPending) {
+      await this.refreshStatus(false);
+    }
     if (!this.data.checkoutReady) {
       if (this.data.checking && this._statusPromise) {
         if (typeof wx.showLoading === "function") wx.showLoading({ title: "正在打开微信支付", mask: true });
@@ -101,8 +143,15 @@ Page({
             try { wx.hideLoading(); } catch (e) {}
           }
         }
+      } else {
+        await this.refreshStatus(false);
       }
-      if (!this.data.checkoutReady || (this.data.order && this.data.order.paid) || this.data.verificationPending) return;
+      if (!this.data.checkoutReady || (this.data.order && this.data.order.paid) || this.data.verificationPending) {
+        if (typeof wx.showToast === "function") {
+          wx.showToast({ title: this.data.purchaseNote || "支付状态核对中，请稍后重试", icon: "none" });
+        }
+        return;
+      }
     }
     this.setData({ paying: true });
     communityService.purchase(COMMUNITY.termsVersion).then(() => this.refreshStatus(true)).catch((error) => {
@@ -116,7 +165,7 @@ Page({
           title: iosBlocked ? "苹果端暂不支持直付" : "微信支付未完成",
           content: iosBlocked
             ? "受微信苹果端规范限制，钱未扣除，可点下方复制微信号由群主协助开通。"
-            : "钱未扣除，请稍后重试；如已付款请点刷新订单状态或联系客服。",
+            : (msg ? `${msg}（钱未扣除，也可点下方复制微信号咨询群主）` : "钱未扣除，请稍后重试；如已付款请点刷新状态。"),
           showCancel: false,
         });
       }

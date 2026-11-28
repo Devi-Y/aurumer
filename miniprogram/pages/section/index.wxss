@@ -5562,3 +5562,458 @@
 .page-note {
   padding: 10rpx 8rpx 0;
 }
+
+
+/* ---------- 0.5.2 图表化减字一屏排版：对标富途 / IBKR / 息记 / 捷利交易宝 ---------- */
+
+.us-val-summary {
+  margin-top: 12rpx;
+  padding: 12rpx 14rpx 10rpx;
+  border-radius: 16rpx;
+  background: #f6f8fc;
+  border: 1rpx solid #e7edf6;
+}
+
+.us-val-bar {
+  display: flex;
+  height: 12rpx;
+  overflow: hidden;
+  gap: 4rpx;
+  border-radius: 999rpx;
+  background: #e2e8f0;
+}
+
+.us-val-seg {
+  height: 100%;
+  border-radius: 999rpx;
+}
+
+.us-val-seg.is-cheap { background: #0f9f6e; }
+.us-val-seg.is-mid { background: #64748b; }
+.us-val-seg.is-high { background: #d97706; }
+
+.us-val-keys {
+  display: flex;
+  margin-top: 8rpx;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.us-val-k {
+  font-size: 24rpx;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.us-val-k.is-cheap { color: #0d8a52; }
+.us-val-k.is-mid { color: #475569; }
+.us-val-k.is-high { color: #b45309; }
+
+.zone-dot-pill {
+  flex: none;
+  padding: 1rpx 10rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 740;
+  line-height: 1.35;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.zone-dot-pill.tone-worth {
+  background: #e8f8f0;
+  color: #0d8a52;
+}
+
+.zone-dot-pill.tone-caution {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.zone-dot-pill.tone-avoid {
+  background: #fef2ee;
+  color: #b45309;
+}
+
+.us-stock-row.is-visual-row {
+  padding: 12rpx 0;
+  gap: 12rpx;
+  align-items: center;
+}
+
+.us-mid-viz {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6rpx;
+}
+
+.us-mid-viz .us-spark,
+.us-mid-viz .a-mini-spark {
+  width: 100%;
+  height: 36rpx;
+  flex: none;
+}
+
+.viz-ruler {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.viz-ruler-num {
+  flex: none;
+  color: #94a3b8;
+  font-size: 20rpx;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.viz-ruler-track {
+  position: relative;
+  flex: 1;
+  min-width: 44rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #bbf7d0 0%, #e2e8f0 52%, #fed7aa 100%);
+}
+
+.viz-ruler-dot {
+  position: absolute;
+  top: 50%;
+  width: 14rpx;
+  height: 14rpx;
+  margin-top: -7rpx;
+  margin-left: -7rpx;
+  border: 2rpx solid #ffffff;
+  border-radius: 50%;
+  background: #1d5fd1;
+  box-shadow: 0 2rpx 6rpx rgba(15, 23, 42, 0.22);
+}
+
+.viz-ruler-dot.tone-worth { background: #0d8a52; }
+.viz-ruler-dot.tone-avoid { background: #d97706; }
+
+/* A股息记三格看板 + 纯净股息行 */
+.a-xiji-board {
+  margin-top: 12rpx;
+  padding: 12rpx 14rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(180deg, #f3faf6 0%, #ebf7f0 100%);
+  border: 1rpx solid #cdebd9;
+}
+
+.a-xiji-board .a-calc-strip {
+  margin-top: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+.a-cash-hero-grid {
+  display: flex;
+  margin-top: 10rpx;
+  padding-top: 10rpx;
+  border-top: 1rpx solid rgba(15, 159, 110, 0.16);
+}
+
+.a-cash-cell {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rpx;
+  border-right: 1rpx solid rgba(15, 159, 110, 0.14);
+}
+
+.a-cash-cell:last-child {
+  border-right: none;
+}
+
+.a-cash-v {
+  color: #0f172a;
+  font-size: 31rpx;
+  font-weight: 840;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.a-cash-v.is-em {
+  color: #0b7a48;
+  font-size: 34rpx;
+}
+
+.a-cash-k {
+  color: #475569;
+  font-size: 22rpx;
+  font-weight: 640;
+}
+
+.a-row.is-xiji-row {
+  padding: 14rpx 2rpx;
+}
+
+.a-sub-line {
+  display: flex;
+  margin-top: 6rpx;
+  align-items: center;
+  gap: 8rpx;
+  flex-wrap: nowrap;
+}
+
+.a-pure-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5rpx;
+}
+
+.a-xiji-right {
+  display: flex;
+  flex: none;
+  min-width: 146rpx;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4rpx;
+  text-align: right;
+}
+
+.a-xiji-yield {
+  color: #0b7a48;
+  font-size: 34rpx;
+  font-weight: 860;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.a-xiji-cash {
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  background: #ebfaf2;
+  color: #0b7a48;
+  font-size: 22rpx;
+  font-weight: 740;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 黄金追踪：上海金置顶 + 半圆仪表盘 + 三色直觉尺 */
+.gold-quote-price-row {
+  display: flex;
+  margin-top: 6rpx;
+  align-items: baseline;
+  gap: 6rpx;
+}
+
+.gold-quote-price-row .gold-quote-price {
+  margin-top: 0;
+  font-size: 40rpx;
+}
+
+.gold-quote-price-row .gold-quote-unit {
+  margin-top: 0;
+  font-size: 23rpx;
+}
+
+.gold-thermo-card {
+  margin-top: 12rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 20rpx;
+  background: linear-gradient(180deg, #fffdf8 0%, #fdf8ee 100%);
+  border: 1rpx solid #f3e4c3;
+}
+
+.gold-thermo-top {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.gold-thermo-gauge {
+  width: 176rpx;
+  height: 100rpx;
+  flex: none;
+}
+
+.gold-thermo-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.gold-thermo-title {
+  color: #92400e;
+  font-size: 30rpx;
+  font-weight: 840;
+  line-height: 1.25;
+}
+
+.gold-thermo-title.tone-worth { color: #0b7a48; }
+.gold-thermo-title.tone-avoid { color: #b93829; }
+
+.gold-thermo-sub {
+  color: #64748b;
+  font-size: 24rpx;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+
+.gold-thermo-bands {
+  display: flex;
+  margin-top: 12rpx;
+  gap: 8rpx;
+}
+
+.gold-band-cell {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding: 10rpx 8rpx;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rpx;
+  border-radius: 14rpx;
+  background: #ffffff;
+  border: 1rpx solid #e8ecf3;
+  opacity: 0.78;
+}
+
+.gold-band-cell.is-current {
+  opacity: 1;
+  border-width: 2rpx;
+  box-shadow: 0 4rpx 12rpx rgba(15, 23, 42, 0.06);
+}
+
+.gold-band-cell.band-low.is-current {
+  border-color: #0f9f6e;
+  background: #ecfdf5;
+}
+
+.gold-band-cell.band-mid.is-current {
+  border-color: #d97706;
+  background: #fffbeb;
+}
+
+.gold-band-cell.band-high.is-current {
+  border-color: #dc4c3e;
+  background: #fef2f2;
+}
+
+.gold-band-label {
+  font-size: 23rpx;
+  font-weight: 760;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.gold-band-cell.band-low .gold-band-label { color: #0b7a48; }
+.gold-band-cell.band-mid .gold-band-label { color: #92400e; }
+.gold-band-cell.band-high .gold-band-label { color: #b93829; }
+
+.gold-band-val {
+  color: #0f172a;
+  font-size: 24rpx;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gold-chart-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+}
+
+.gold-chart-minmax {
+  display: flex;
+  margin-top: 6rpx;
+  justify-content: space-between;
+  color: #64748b;
+  font-size: 23rpx;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 340px) {
+  .us-mid-viz { display: none; }
+  .gold-thermo-gauge { width: 148rpx; height: 86rpx; }
+}
+
+
+/* ---------- 0.5.2 视觉走查像素级精修：零压线 · 零撞车 · 严丝合缝对齐 ---------- */
+
+.hk-fd-donut-wrap,
+.hk-fd-donut-img,
+.guru-conc-donut-wrap,
+.guru-conc-donut-img {
+  width: 132rpx !important;
+  height: 132rpx !important;
+}
+
+.hk-fd-donut-v,
+.guru-conc-donut-v {
+  font-size: 27rpx;
+  line-height: 1.05;
+}
+
+.hk-fd-donut-k,
+.guru-conc-donut-k {
+  margin-top: 2rpx;
+  font-size: 20rpx;
+  line-height: 1.1;
+}
+
+.hk-tier-ratio {
+  width: 68rpx;
+}
+
+.hk-sb-head,
+.hk-sb-row {
+  padding: 14rpx 16rpx;
+  gap: 8rpx;
+}
+
+.hk-sb-col-name {
+  flex: 1.35;
+  min-width: 0;
+}
+
+.hk-sb-col-num {
+  flex: 0.9;
+  min-width: 0;
+  font-size: 24rpx;
+  white-space: nowrap;
+}
+
+.hk-sb-col-pnl {
+  flex: 1.15;
+  min-width: 0;
+  font-size: 24rpx;
+  white-space: nowrap;
+}
+
+.hk-sb-crowd {
+  overflow: hidden;
+  font-size: 22rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.a-row.is-xiji-row .a-row-main {
+  flex: 0 0 184rpx;
+  min-width: 0;
+}
+
+.viz-ruler {
+  gap: 10rpx;
+}
+
+.viz-ruler-track {
+  margin: 0 6rpx;
+}

@@ -34,8 +34,10 @@ test("a newer independent gold quote cannot overwrite a historical close in gold
   const { buildGoldModule } = pageFunctions("miniprogram/pages/section/index.js", ["buildGoldModule"]);
   const module = buildGoldModule(snapshot);
   assert.equal(module.perCurrency.usd.chartsByPeriod.all.latestLabel, "期末 111");
-  assert.equal(module.quotes[0].priceText, "999", "independent quote remains intact and separately dated");
-  assert.equal(module.quotes[0].asOfText, "报价 2026-10-13");
+  assert.equal(module.quotes[0].id, "cny", "Shanghai Gold comes first by default");
+  const usdQuote = module.quotes.find((q) => q.id === "usd");
+  assert.equal(usdQuote.priceText, "999", "independent quote remains intact and separately dated");
+  assert.equal(usdQuote.asOfText, "报价 2026-10-13");
   assert.equal(JSON.stringify(snapshot), original);
 });
 

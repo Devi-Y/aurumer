@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-27T11:36:16.473Z",
+  "updatedAt": "2026-11-28T14:27:53.843Z",
   "disclaimer": "公开历史统计仅供研究参考，不构成买卖指令，也不承诺未来收益。各市场可回测年限不同，已在分项注明。",
   "markets": {
     "us": {
@@ -56,9 +56,9 @@
       "marketStartYear": 1990,
       "maxPossibleYears": 36,
       "points": 20,
-      "averageDividendYield": 4.54,
-      "averageSustainableYield": 4.02,
-      "highYieldCount": 12
+      "averageDividendYield": 4.24,
+      "averageSustainableYield": 3.9,
+      "highYieldCount": 9
     }
   }
 }

@@ -4745,7 +4745,7 @@
           "顺德控股集团"
         ],
         "cornerstoneAmount": "66.81百万港元",
-        "cornerstonePercent": null,
+        "cornerstonePercent": 14.6,
         "prospectusExtracted": true,
         "prospectusExtraction": {
           "ok": true,
@@ -4769,7 +4769,7 @@
         "rawCode": "03707",
         "name": "镇江贝斯特新材料股份有限公司",
         "status": "招股文件已发布",
-        "listingDate": null,
+        "listingDate": "2026-12-07",
         "boardLot": "500",
         "shortName": null,
         "announcementUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1127/2026112700006_c.pdf",
@@ -4786,8 +4786,8 @@
           "engine": "pdftotext"
         },
         "dateValidation": {
-          "status": "unverified",
-          "reason": "招股开始、截止或上市日期缺失或无效",
+          "status": "verified",
+          "reason": null,
           "sourceUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1127/2026112700006_c.pdf",
           "parserVersion": "hk-offer-dates-v1",
           "fields": {
@@ -4832,13 +4832,15 @@
           "engine": "pdftotext"
         },
         "publicAnswer": {
-          "verdict": "待核验",
-          "action": "招股日期待核，暂不提供申购判断或倒计时。",
-          "score": null
+          "verdict": "谨慎打",
+          "action": "可结合认购热度观察，不盲目高倍融资。",
+          "score": 64
         },
         "historicalReview": null,
         "publishedEstimate": null,
-        "industry": "新材料"
+        "industry": "新材料",
+        "offerStart": "2026-11-27",
+        "offerDeadline": "2026-12-02"
       },
       {
         "id": "hk-00054",
@@ -4942,7 +4944,7 @@
         "rawCode": "03275",
         "name": "常州微亿智造科技股份有限公司",
         "status": "招股文件已发布",
-        "listingDate": null,
+        "listingDate": "2026-12-04",
         "boardLot": "100",
         "shortName": null,
         "announcementUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1123/2026112300004_c.pdf",
@@ -4959,8 +4961,8 @@
           "engine": "pdftotext"
         },
         "dateValidation": {
-          "status": "unverified",
-          "reason": "招股开始、截止或上市日期缺失或无效",
+          "status": "verified",
+          "reason": null,
           "sourceUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1123/2026112300004_c.pdf",
           "parserVersion": "hk-offer-dates-v1",
           "fields": {
@@ -5013,13 +5015,15 @@
           "engine": "pdftotext"
         },
         "publicAnswer": {
-          "verdict": "待核验",
-          "action": "招股日期待核，暂不提供申购判断或倒计时。",
-          "score": null
+          "verdict": "谨慎打",
+          "action": "可结合认购热度观察，注意无基石锁仓波动。",
+          "score": 66
         },
         "historicalReview": null,
         "publishedEstimate": null,
-        "industry": "科技智造"
+        "industry": "科技智造",
+        "offerStart": "2026-11-23",
+        "offerDeadline": "2026-12-01"
       },
       {
         "id": "hk-06157",
@@ -6537,6 +6541,468 @@
       ]
     },
     "history": [
+      {
+        "id": "hk-history-09941",
+        "stockCode": "09941",
+        "code": "09941.HK",
+        "name": "先通医药-B",
+        "industry": "医药生物",
+        "offerPrice": "52.00 港元",
+        "offerPriceValue": 52,
+        "boardLotShares": 50,
+        "boardLot": "50",
+        "entryFee": 3434.29,
+        "offerStart": null,
+        "offerDeadline": null,
+        "listingDate": "2026-11-24",
+        "sponsor": "中国国际金融香港证券有限公司、中信证券(香港)有限公司",
+        "sponsorNames": [
+          "中国国际金融香港证券有限公司",
+          "中信证券(香港)有限公司"
+        ],
+        "underwriterNames": [],
+        "stabilizingManager": "见历史招股文件",
+        "cornerstoneInvestors": [],
+        "cornerstonePercent": null,
+        "publicOversubscription": 5228.77,
+        "approxSubscriptionAmount": null,
+        "oneLotRate": 1.5,
+        "oneLotPnl": -600,
+        "isAH": false,
+        "historical": true,
+        "listingStatus": "ended",
+        "reviewNote": null,
+        "historicalReview": {
+          "verdict": "已结束",
+          "greyMarketChange": -16.54,
+          "firstDayChange": -23.08,
+          "fiveDayChange": null,
+          "fiveDayHighChange": null
+        },
+        "one": "历史样本，仅供回顾。",
+        "pros": [
+          "来自港股历史回顾样本"
+        ],
+        "cons": [
+          "不代表当前申购机会"
+        ],
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
+        "publishedEstimate": null
+      },
+      {
+        "id": "hk-history-06935",
+        "stockCode": "06935",
+        "code": "06935.HK",
+        "name": "国星宇航",
+        "industry": "科技智造",
+        "offerPrice": "24.90 港元",
+        "offerPriceValue": 24.9,
+        "boardLotShares": 100,
+        "boardLot": "100",
+        "entryFee": 2515.11,
+        "offerStart": null,
+        "offerDeadline": null,
+        "listingDate": "2026-11-13",
+        "sponsor": "国泰君安融资有限公司",
+        "sponsorNames": [
+          "国泰君安融资有限公司"
+        ],
+        "underwriterNames": [],
+        "stabilizingManager": "见历史招股文件",
+        "cornerstoneInvestors": [],
+        "cornerstonePercent": null,
+        "publicOversubscription": 3.43,
+        "approxSubscriptionAmount": null,
+        "oneLotRate": 60,
+        "oneLotPnl": -88,
+        "isAH": false,
+        "historical": true,
+        "listingStatus": "ended",
+        "reviewNote": null,
+        "historicalReview": {
+          "verdict": "已结束",
+          "greyMarketChange": -2.41,
+          "firstDayChange": -3.53,
+          "fiveDayChange": 1.53,
+          "fiveDayHighChange": null
+        },
+        "one": "历史样本，仅供回顾。",
+        "pros": [
+          "来自港股历史回顾样本"
+        ],
+        "cons": [
+          "不代表当前申购机会"
+        ],
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
+        "publishedEstimate": null
+      },
+      {
+        "id": "hk-history-02065",
+        "stockCode": "02065",
+        "code": "02065.HK",
+        "name": "一微科技",
+        "industry": "科技智造",
+        "offerPrice": "9.90 港元",
+        "offerPriceValue": 9.9,
+        "boardLotShares": 500,
+        "boardLot": "500",
+        "entryFee": 4999.92,
+        "offerStart": null,
+        "offerDeadline": null,
+        "listingDate": "2026-11-12",
+        "sponsor": "华泰金融控股（香港）有限公司",
+        "sponsorNames": [
+          "华泰金融控股（香港）有限公司"
+        ],
+        "underwriterNames": [],
+        "stabilizingManager": "见历史招股文件",
+        "cornerstoneInvestors": [],
+        "cornerstonePercent": null,
+        "publicOversubscription": 13.95,
+        "approxSubscriptionAmount": null,
+        "oneLotRate": 50.01,
+        "oneLotPnl": 1890,
+        "isAH": false,
+        "historical": true,
+        "listingStatus": "ended",
+        "reviewNote": null,
+        "historicalReview": {
+          "verdict": "已结束",
+          "greyMarketChange": 26.26,
+          "firstDayChange": 38.18,
+          "fiveDayChange": 28.28,
+          "fiveDayHighChange": null
+        },
+        "one": "历史样本，仅供回顾。",
+        "pros": [
+          "来自港股历史回顾样本"
+        ],
+        "cons": [
+          "不代表当前申购机会"
+        ],
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
+        "publishedEstimate": null
+      },
+      {
+        "id": "hk-history-02681",
+        "stockCode": "02681",
+        "code": "02681.HK",
+        "name": "宏芯宇",
+        "industry": "半导体",
+        "offerPrice": "72.83 港元",
+        "offerPriceValue": 72.83,
+        "boardLotShares": 100,
+        "boardLot": "100",
+        "entryFee": 7356.45,
+        "offerStart": null,
+        "offerDeadline": null,
+        "listingDate": "2026-11-12",
+        "sponsor": "中信建投(国际)融资有限公司",
+        "sponsorNames": [
+          "中信建投(国际)融资有限公司"
+        ],
+        "underwriterNames": [],
+        "stabilizingManager": "见历史招股文件",
+        "cornerstoneInvestors": [],
+        "cornerstonePercent": null,
+        "publicOversubscription": 2.37,
+        "approxSubscriptionAmount": null,
+        "oneLotRate": 100,
+        "oneLotPnl": -3,
+        "isAH": false,
+        "historical": true,
+        "listingStatus": "ended",
+        "reviewNote": null,
+        "historicalReview": {
+          "verdict": "已结束",
+          "greyMarketChange": 0.23,
+          "firstDayChange": -0.04,
+          "fiveDayChange": -3.89,
+          "fiveDayHighChange": null
+        },
+        "one": "历史样本，仅供回顾。",
+        "pros": [
+          "来自港股历史回顾样本"
+        ],
+        "cons": [
+          "不代表当前申购机会"
+        ],
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
+        "publishedEstimate": null
+      },
+      {
+        "id": "hk-history-02384",
+        "stockCode": "02384",
+        "code": "02384.HK",
+        "name": "东山精密",
+        "industry": "科技智造",
+        "offerPrice": "86.80 港元",
+        "offerPriceValue": 86.8,
+        "boardLotShares": 100,
+        "boardLot": "100",
+        "entryFee": 8767.54,
+        "offerStart": null,
+        "offerDeadline": null,
+        "listingDate": "2026-10-28",
+        "sponsor": "瑞银集团、华泰金融控股（香港）有限公司",
+        "sponsorNames": [
+          "瑞银集团",
+          "华泰金融控股（香港）有限公司"
+        ],
+        "underwriterNames": [],
+        "stabilizingManager": "见历史招股文件",
+        "cornerstoneInvestors": [],
+        "cornerstonePercent": null,
+        "publicOversubscription": 0.52,
+        "approxSubscriptionAmount": null,
+        "oneLotRate": 100,
+        "oneLotPnl": -65,
+        "isAH": true,
+        "historical": true,
+        "listingStatus": "ended",
+        "reviewNote": null,
+        "historicalReview": {
+          "verdict": "已结束",
+          "greyMarketChange": -0.46,
+          "firstDayChange": -0.75,
+          "fiveDayChange": -13.59,
+          "fiveDayHighChange": null
+        },
+        "one": "历史样本，仅供回顾。",
+        "pros": [
+          "来自港股历史回顾样本"
+        ],
+        "cons": [
+          "不代表当前申购机会"
+        ],
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
+        "publishedEstimate": null
+      },
+      {
+        "id": "hk-history-02636",
+        "stockCode": "02636",
+        "code": "02636.HK",
+        "name": "传音控股",
+        "industry": "科技智造",
+        "offerPrice": "35.30 港元",
+        "offerPriceValue": 35.3,
+        "boardLotShares": 100,
+        "boardLot": "100",
+        "entryFee": 3565.6,
+        "offerStart": null,
+        "offerDeadline": null,
+        "listingDate": "2026-10-15",
+        "sponsor": "中信证券(香港)有限公司",
+        "sponsorNames": [
+          "中信证券(香港)有限公司"
+        ],
+        "underwriterNames": [],
+        "stabilizingManager": "见历史招股文件",
+        "cornerstoneInvestors": [],
+        "cornerstonePercent": null,
+        "publicOversubscription": 4.46,
+        "approxSubscriptionAmount": null,
+        "oneLotRate": 100,
+        "oneLotPnl": -202,
+        "isAH": true,
+        "historical": true,
+        "listingStatus": "ended",
+        "reviewNote": null,
+        "historicalReview": {
+          "verdict": "已结束",
+          "greyMarketChange": -3.4,
+          "firstDayChange": -5.72,
+          "fiveDayChange": -3.63,
+          "fiveDayHighChange": null
+        },
+        "one": "历史样本，仅供回顾。",
+        "pros": [
+          "来自港股历史回顾样本"
+        ],
+        "cons": [
+          "不代表当前申购机会"
+        ],
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
+        "publishedEstimate": null
+      },
+      {
+        "id": "hk-history-01256",
+        "stockCode": "01256",
+        "code": "01256.HK",
+        "name": "奕斯伟计算",
+        "industry": "半导体",
+        "offerPrice": "1.55 港元",
+        "offerPriceValue": 1.55,
+        "boardLotShares": 2000,
+        "boardLot": "2000",
+        "entryFee": 3131.26,
+        "offerStart": null,
+        "offerDeadline": null,
+        "listingDate": "2026-10-09",
+        "sponsor": "中信建投(国际)融资有限公司",
+        "sponsorNames": [
+          "中信建投(国际)融资有限公司"
+        ],
+        "underwriterNames": [],
+        "stabilizingManager": "见历史招股文件",
+        "cornerstoneInvestors": [],
+        "cornerstonePercent": null,
+        "publicOversubscription": 9.09,
+        "approxSubscriptionAmount": null,
+        "oneLotRate": 10.02,
+        "oneLotPnl": -30,
+        "isAH": false,
+        "historical": true,
+        "listingStatus": "ended",
+        "reviewNote": null,
+        "historicalReview": {
+          "verdict": "已结束",
+          "greyMarketChange": 0.65,
+          "firstDayChange": -0.97,
+          "fiveDayChange": -12.26,
+          "fiveDayHighChange": null
+        },
+        "one": "历史样本，仅供回顾。",
+        "pros": [
+          "来自港股历史回顾样本"
+        ],
+        "cons": [
+          "不代表当前申购机会"
+        ],
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
+        "publishedEstimate": null
+      },
+      {
+        "id": "hk-history-06802",
+        "stockCode": "06802",
+        "code": "06802.HK",
+        "name": "欢创科技",
+        "industry": "科技智造",
+        "offerPrice": "58.85 港元",
+        "offerPriceValue": 58.85,
+        "boardLotShares": 100,
+        "boardLot": "100",
+        "entryFee": 5944.35,
+        "offerStart": null,
+        "offerDeadline": null,
+        "listingDate": "2026-09-30",
+        "sponsor": "国泰君安融资有限公司",
+        "sponsorNames": [
+          "国泰君安融资有限公司"
+        ],
+        "underwriterNames": [],
+        "stabilizingManager": "见历史招股文件",
+        "cornerstoneInvestors": [],
+        "cornerstonePercent": null,
+        "publicOversubscription": 186.4,
+        "approxSubscriptionAmount": null,
+        "oneLotRate": 8,
+        "oneLotPnl": 15635,
+        "isAH": false,
+        "historical": true,
+        "listingStatus": "ended",
+        "reviewNote": null,
+        "historicalReview": {
+          "verdict": "已结束",
+          "greyMarketChange": 142.74,
+          "firstDayChange": 265.68,
+          "fiveDayChange": 101.7,
+          "fiveDayHighChange": null
+        },
+        "one": "历史样本，仅供回顾。",
+        "pros": [
+          "来自港股历史回顾样本"
+        ],
+        "cons": [
+          "不代表当前申购机会"
+        ],
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
+        "publishedEstimate": null
+      },
+      {
+        "id": "hk-history-03228",
+        "stockCode": "03228",
+        "code": "03228.HK",
+        "name": "景旺电子",
+        "industry": "科技智造",
+        "offerPrice": "69.88 港元",
+        "offerPriceValue": 69.88,
+        "boardLotShares": 100,
+        "boardLot": "100",
+        "entryFee": 7058.47,
+        "offerStart": null,
+        "offerDeadline": null,
+        "listingDate": "2026-09-29",
+        "sponsor": "中信证券(香港)有限公司、招银国际融资有限公司",
+        "sponsorNames": [
+          "中信证券(香港)有限公司",
+          "招银国际融资有限公司"
+        ],
+        "underwriterNames": [],
+        "stabilizingManager": "见历史招股文件",
+        "cornerstoneInvestors": [],
+        "cornerstonePercent": null,
+        "publicOversubscription": 22.8,
+        "approxSubscriptionAmount": null,
+        "oneLotRate": 30,
+        "oneLotPnl": 717,
+        "isAH": true,
+        "historical": true,
+        "listingStatus": "ended",
+        "reviewNote": null,
+        "historicalReview": {
+          "verdict": "已结束",
+          "greyMarketChange": 6.18,
+          "firstDayChange": 10.26,
+          "fiveDayChange": 12.19,
+          "fiveDayHighChange": null
+        },
+        "one": "历史样本，仅供回顾。",
+        "pros": [
+          "来自港股历史回顾样本"
+        ],
+        "cons": [
+          "不代表当前申购机会"
+        ],
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
+        "publishedEstimate": null
+      },
       {
         "id": "hk-history-09615",
         "stockCode": "09615",
@@ -41579,5 +42045,5 @@
       "sold": []
     }
   ],
-  "revisionAt": "2026-11-27T23:53:31.783Z"
+  "revisionAt": "2026-11-28T14:27:52.666Z"
 }

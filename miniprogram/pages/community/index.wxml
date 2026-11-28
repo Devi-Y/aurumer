@@ -1,17 +1,27 @@
 <view class="page-shell community-shell">
-  <!-- 首屏价值收银台：原价 29,800 vs 现价 298/年 + 核心价值账 + 一键拉起微信支付 -->
   <view class="page-card community-pay-hero">
     <view class="cp-kicker-row">
       <text class="cp-kicker">望潮 · 年度会员群</text>
-      <text class="cp-refund-pill">入群7天无理由全额退</text>
+      <text class="cp-refund-pill">7天无理由全退 · 按天可退</text>
     </view>
 
-    <text class="community-title">港美A股 · 打新收息 · 全年陪伴会员群</text>
+    <text class="community-title">港美A股 · 全年陪伴会员群</text>
 
     <view class="cp-price-box">
+      <view wx:if="{{countdown}}" class="cp-countdown-bar">
+        <text class="cp-cd-label">距恢复原价 {{originalPriceText}} 剩</text>
+        <view class="cp-cd-clock">
+          <text class="cp-cd-num">{{countdown.days}}天</text>
+          <text class="cp-cd-num">{{countdown.hours}}</text>
+          <text class="cp-cd-sep">:</text>
+          <text class="cp-cd-num">{{countdown.mins}}</text>
+          <text class="cp-cd-sep">:</text>
+          <text class="cp-cd-num">{{countdown.secs}}</text>
+        </view>
+      </view>
       <view class="cp-price-main-line">
         <view class="cp-now-wrap">
-          <text class="cp-now-tag">特惠现价</text>
+          <text class="cp-now-tag">限时价</text>
           <text class="cp-currency">¥</text>
           <text class="cp-price-num">{{priceCny}}</text>
           <text class="cp-price-term">/ {{termLabel}}</text>
@@ -19,22 +29,24 @@
         <text class="cp-daily-pill">{{dailyCostText}}</text>
       </view>
       <view class="cp-origin-line">
-        <text class="cp-origin-price">原价 {{originalPriceText}}/{{termLabel}}</text>
+        <text class="cp-origin-price">原价 {{originalPriceText}}</text>
         <text class="cp-save-badge">{{saveAmountText}}</text>
         <text class="cp-no-auto">365天 · 不自动续费</text>
       </view>
     </view>
 
-    <view class="cp-tags-row">
-      <text wx:for="{{highlights}}" wx:key="*this" class="cp-tag">{{item}}</text>
+    <view wx:if="{{perks.length}}" class="cp-perk-list">
+      <view wx:for="{{perks}}" wx:key="no" class="cp-perk-item">
+        <text class="cp-perk-no">{{item.no}}</text>
+        <text class="cp-perk-name">{{item.title}}</text>
+      </view>
     </view>
 
-    <!-- 已开通 / 核对异常 / 待支付 主操作区 -->
     <block wx:if="{{order && order.paid && !verificationPending}}">
       <view class="cp-paid-box">
         <text class="cp-paid-badge">✓ 已开通年度会员群</text>
         <text wx:if="{{order.paid && !verificationPending && order.endsText}}" class="cp-paid-meta">有效期至 {{order.endsText}}</text>
-        <text wx:else class="cp-paid-meta">已付款成功，请打开二维码添加群主进群（满365天从入群日算起）</text>
+        <text wx:else class="cp-paid-meta">付款成功，请打开二维码加群主进群</text>
         <button wx:if="{{qrReady}}" class="wxpay-btn" bindtap="openPaidQr">打开群主微信二维码</button>
         <view class="cp-order-foot">
           <text wx:if="{{order.orderId}}" class="sec-muted">订单 {{order.orderId}}</text>
@@ -45,71 +57,36 @@
     </block>
 
     <block wx:elif="{{(checkoutReady || (checking && canPayConfig)) && (!order || !order.paid)}}">
-      <button class="wxpay-btn" bindtap="buy" loading="{{paying}}" disabled="{{paying || verificationPending}}">立即微信支付 ¥{{priceCny}} 加入会员群</button>
-      <text class="cp-pay-sub">支付成功自动弹出群主二维码 · 24小时内拉你进群</text>
+      <button class="wxpay-btn" bindtap="buy" loading="{{paying}}" disabled="{{paying}}">立即微信支付 ¥{{priceCny}} 加入会员群</button>
       <view class="cp-legal-row">
-        <text class="join-disclosure">点击即确认满18周岁并同意</text>
+        <text class="join-disclosure">付款即弹群主二维码 · 满18周岁同意</text>
         <text class="inline-link" bindtap="openTerms" aria-role="button">《服务与退款约定》</text>
       </view>
     </block>
 
     <block wx:else>
       <text wx:if="{{purchaseNote}}" class="join-disclosure">{{purchaseNote}}</text>
-      <view class="inline-link" bindtap="openTerms" aria-role="button">查看《服务与退款约定》 ›</view>
+      <view class="inline-link" bindtap="openTerms" aria-role="button">《服务与退款约定》 ›</view>
     </block>
 
     <block wx:if="{{verificationPending}}">
       <view class="cp-pending-bar">
-        <text class="sec-muted">订单状态待核对，如已付款请刷新或联系客服：</text>
+        <text class="sec-muted">订单核对中：</text>
         <view class="cp-pending-actions">
-          <button class="inline-btn-link" bindtap="refreshOrder" loading="{{checking}}" disabled="{{checking}}">刷新订单状态</button>
+          <button class="inline-btn-link" bindtap="refreshOrder" loading="{{checking}}" disabled="{{checking}}">刷新状态</button>
           <button open-type="contact" class="inline-btn-link">联系客服</button>
         </view>
       </view>
     </block>
   </view>
 
-  <!-- 六大年度核心权益矩阵 -->
-  <view wx:if="{{perks.length}}" class="page-card cp-perks-card">
-    <view class="cp-perks-head">
-      <text class="cp-perks-title">加入即享 6 大年度权益</text>
-      <text class="cp-perks-sub">365天全程有效</text>
-    </view>
-
-    <view class="cp-perk-list">
-      <view wx:for="{{perks}}" wx:key="no" class="cp-perk-item">
-        <text class="cp-perk-no">{{item.no}}</text>
-        <text class="cp-perk-name">{{item.title}}</text>
-      </view>
-    </view>
-
-    <view class="cp-guarantee-strip">
-      <view class="cp-guarantee-cell">
-        <text class="cp-guarantee-v">7天全退</text>
-        <text class="cp-guarantee-k">入群7日无理由</text>
-      </view>
-      <view class="cp-guarantee-cell">
-        <text class="cp-guarantee-v">按天可退</text>
-        <text class="cp-guarantee-k">第8日起随时退</text>
-      </view>
-      <view class="cp-guarantee-cell">
-        <text class="cp-guarantee-v">不绑续费</text>
-        <text class="cp-guarantee-k">到期绝不自动扣</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 辅助咨询入口 -->
   <view wx:if="{{join}}" class="page-card community-consult-card">
     <view class="consult-row" bindtap="copyWechat" hover-class="tap-active" aria-role="button" aria-label="{{join.label}}">
       <view class="consult-left">
-        <text class="consult-title">付款前想先咨询群主？</text>
+        <text class="consult-title">付款前咨询群主</text>
         <text class="join-disclosure">{{join.disclosure}}</text>
       </view>
-      <text class="consult-action">{{copiedWechatSuccess ? '✓ 已复制微信号' : '复制微信号 ›'}}</text>
-    </view>
-    <view wx:if="{{copiedWechatSuccess}}" class="copy-step-box">
-      <text class="copy-step-title">✓ 微信号已复制：回微信点右上角「⊕ → 添加朋友」粘贴即可</text>
+      <text class="consult-action">{{copiedWechatSuccess ? '✓ 已复制' : '复制微信号 ›'}}</text>
     </view>
     <view wx:if="{{adminAllowed}}" class="admin-row">
       <text class="inline-link" bindtap="openAdmin" aria-role="button">群务管理 ›</text>

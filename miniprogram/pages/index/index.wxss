@@ -164,118 +164,49 @@
   text-align: center;
 }
 
-.search-picks-section {
-  display: flex;
-  margin-top: 14rpx;
-  flex-direction: column;
-  gap: 10rpx;
-}
-
-.search-picks-grid {
+.search-picks-strip {
   display: flex;
   width: 100%;
-  gap: 12rpx;
+  margin-top: 14rpx;
+  gap: 8rpx;
 }
 
-.search-pick-card {
+.search-pick-pill {
   box-sizing: border-box;
-  overflow: hidden;
   display: flex;
   flex: 1;
   min-width: 0;
-  padding: 12rpx 12rpx 10rpx;
-  flex-direction: column;
-  align-items: stretch;
+  height: 62rpx;
+  padding: 0 10rpx;
+  align-items: center;
+  justify-content: space-between;
   gap: 4rpx;
-  border: 1rpx solid #e5ecf6;
-  border-radius: 20rpx;
-  background: linear-gradient(180deg, #fafcff 0%, #f4f8fd 100%);
+  border: 1rpx solid #e7edf6;
+  border-radius: 16rpx;
+  background: #f7f9fd;
 }
 
 .search-pick-name {
-  display: block;
   overflow: hidden;
-  color: #0f172a;
-  font-size: 29rpx;
-  font-weight: 800;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pick-code-row {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  min-width: 0;
-}
-
-.pick-mkt-dot {
-  flex: none;
-  padding: 1rpx 8rpx;
-  border-radius: 6rpx;
-  background: #eaf2ff;
-  color: #1d5fd1;
+  color: #1e293b;
   font-size: 24rpx;
-  font-weight: 740;
-  line-height: 1.25;
-}
-
-.search-pick-code {
-  overflow: hidden;
-  color: #64748b;
-  font-size: 24rpx;
-  font-weight: 660;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
+  font-weight: 720;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.pick-spark {
-  display: block;
-  width: 100%;
-  height: 46rpx;
-  margin: 2rpx 0;
-}
-
-.pick-figure {
-  overflow: hidden;
-  color: #0f172a;
-  font-size: 30rpx;
-  font-weight: 820;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.4rpx;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pick-pill-row {
-  display: flex;
-  align-items: center;
-  margin-top: 2rpx;
 }
 
 .pick-delta {
-  display: inline-block;
-  max-width: 100%;
-  overflow: hidden;
-  padding: 3rpx 12rpx;
-  border-radius: 999rpx;
-  background: #eaf2ff;
-  color: #1d5fd1;
-  font-size: 24rpx;
-  font-weight: 740;
+  flex: none;
+  font-size: 22rpx;
+  font-weight: 780;
   font-variant-numeric: tabular-nums;
-  line-height: 1.35;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  color: #1d5fd1;
 }
 
-.pick-delta.tone-up { background: #fdf1ef; color: #c2412d; }
-.pick-delta.tone-down { background: #ebfaf2; color: #0d8a52; }
-.pick-delta.tone-info { background: #eaf2ff; color: #1d5fd1; }
+.pick-delta.tone-up { color: #c2412d; }
+.pick-delta.tone-down { color: #0d8a52; }
+.pick-delta.tone-info { color: #1d5fd1; }
 
 .star-picks-bar {
   display: flex;

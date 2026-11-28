@@ -289,33 +289,43 @@ function buildHotPicks(snapshot) {
     const raw = item.raw || {};
     if (market === "us") {
       const ch = Number(raw.changePercent);
-      return Number.isFinite(ch) ? { deltaText: `单日 ${signedPct(ch, 1)}`, deltaTone: toneOf(ch) } : { deltaText: "美股龙头", deltaTone: "info" };
+      return Number.isFinite(ch)
+        ? { deltaText: `单日 ${signedPct(ch, 1)}`, shortDelta: signedPct(ch, 1), deltaTone: toneOf(ch) }
+        : { deltaText: "美股龙头", shortDelta: "龙头", deltaTone: "info" };
     }
     if (market === "a") {
       const yld = Number(raw.historicalDividendYield && raw.historicalDividendYield.yieldPercent);
       if (Number.isFinite(yld) && yld > 0) {
-        return { deltaText: `股息 ${yld.toFixed(1)}%`, deltaTone: "info" };
+        return { deltaText: `股息 ${yld.toFixed(1)}%`, shortDelta: `息${yld.toFixed(1)}%`, deltaTone: "info" };
       }
       const ch = Number(raw.changePercent);
-      return Number.isFinite(ch) ? { deltaText: `单日 ${signedPct(ch, 1)}`, deltaTone: toneOf(ch) } : { deltaText: "稳分红", deltaTone: "info" };
+      return Number.isFinite(ch)
+        ? { deltaText: `单日 ${signedPct(ch, 1)}`, shortDelta: signedPct(ch, 1), deltaTone: toneOf(ch) }
+        : { deltaText: "稳分红", shortDelta: "收息", deltaTone: "info" };
     }
     if (market === "hk") {
       const rev = raw.historicalReview || {};
       const fd = Number(rev.firstDayChange);
-      if (Number.isFinite(fd)) return { deltaText: `首日 ${signedPct(fd, 0)}`, deltaTone: toneOf(fd) };
+      if (Number.isFinite(fd)) return { deltaText: `首日 ${signedPct(fd, 0)}`, shortDelta: signedPct(fd, 0), deltaTone: toneOf(fd) };
       const deadline = String(raw.offerDeadline || raw.offerEnd || "").match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
       if (deadline) {
         const target = new Date(Number(deadline[1]), Number(deadline[2]) - 1, Number(deadline[3]));
         const now = new Date();
         const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const diff = Math.round((target.getTime() - start.getTime()) / 86400000);
-        if (diff >= 0) return { deltaText: diff === 0 ? "今日截止" : `招股剩${diff}天`, deltaTone: "info" };
+        if (diff >= 0) {
+          return {
+            deltaText: diff === 0 ? "今日截止" : `招股剩${diff}天`,
+            shortDelta: diff === 0 ? "今日截" : "招股中",
+            deltaTone: "info",
+          };
+        }
       }
       const fee = Number(raw.entryFee);
-      if (Number.isFinite(fee) && fee > 0) return { deltaText: `一手$${Math.round(fee)}`, deltaTone: "info" };
-      return { deltaText: "新股关注", deltaTone: "info" };
+      if (Number.isFinite(fee) && fee > 0) return { deltaText: `一手$${Math.round(fee)}`, shortDelta: "新股", deltaTone: "info" };
+      return { deltaText: "新股关注", shortDelta: "新股", deltaTone: "info" };
     }
-    return { deltaText: "", deltaTone: "flat" };
+    return { deltaText: "", shortDelta: "", deltaTone: "flat" };
   };
 
   const picks = [];
@@ -329,7 +339,7 @@ function buildHotPicks(snapshot) {
     if (!label) continue;
     used.add(key);
     const { sparkSrc } = hotSparkFor(market, item);
-    const { deltaText, deltaTone } = formatHotDelta(market, item);
+    const { deltaText, shortDelta, deltaTone } = formatHotDelta(market, item);
     picks.push({
       key,
       market,
@@ -339,6 +349,7 @@ function buildHotPicks(snapshot) {
       code: formatHotCode(market, item.code, item.id),
       figure: formatHotFigure(market, item),
       deltaText,
+      shortDelta: shortDelta || deltaText,
       deltaTone,
       sparkSrc,
     });

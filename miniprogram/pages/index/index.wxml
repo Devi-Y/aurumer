@@ -41,30 +41,20 @@
         <text>未找到“{{searchQuery}}”，可换简称或代码试试</text>
       </view>
 
-      <view wx:if="{{hotPicks.length}}" class="search-picks-section">
-        <view class="search-picks-grid">
-          <view
-            wx:for="{{hotPicks}}"
-            wx:key="key"
-            class="search-pick-card"
-            data-market="{{item.market}}"
-            data-id="{{item.id}}"
-            bindtap="openSearchResult"
-            hover-class="tap-active"
-            aria-role="button"
-            aria-label="热门股票 {{item.label}} {{item.code}} {{item.figure}}"
-          >
-            <text class="search-pick-name">{{item.label}}</text>
-            <view class="pick-code-row">
-              <text class="pick-mkt-dot">{{item.marketTag}}</text>
-              <text class="search-pick-code">{{item.code}}</text>
-            </view>
-            <image wx:if="{{item.sparkSrc}}" class="pick-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
-            <text wx:if="{{item.figure}}" class="pick-figure">{{item.figure}}</text>
-            <view wx:if="{{item.deltaText}}" class="pick-pill-row">
-              <text class="pick-delta tone-{{item.deltaTone}}">{{item.deltaText}}</text>
-            </view>
-          </view>
+      <view wx:if="{{hotPicks.length}}" class="search-picks-strip" aria-label="港美A热度代表">
+        <view
+          wx:for="{{hotPicks}}"
+          wx:key="key"
+          class="search-pick-pill"
+          data-market="{{item.market}}"
+          data-id="{{item.id}}"
+          bindtap="openSearchResult"
+          hover-class="tap-active"
+          aria-role="button"
+          aria-label="热度代表 {{item.label}} {{item.shortDelta}}"
+        >
+          <text class="search-pick-name">{{item.label}}</text>
+          <text wx:if="{{item.shortDelta}}" class="pick-delta tone-{{item.deltaTone}}">{{item.shortDelta}}</text>
         </view>
       </view>
 

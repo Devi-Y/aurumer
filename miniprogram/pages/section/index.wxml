@@ -104,13 +104,17 @@
             <view class="hk-row-name-wrap">
               <view class="code-name-line">
                 <text class="hk-stock-name">{{item.name}}</text>
-                <text wx:if="{{item.code}}" class="code-pill">{{item.code}}</text>
+                <text class="plain-meta-inline">{{item.code}}</text>
               </view>
-              <view wx:if="{{item.tagPills && item.tagPills.length}}" class="mini-tag-row">
-                <text wx:for="{{item.tagPills}}" wx:for-item="tg" wx:key="*this" class="mini-tag">{{tg}}</text>
-              </view>
+              <text wx:if="{{item.tagPills && item.tagPills.length}}" class="plain-sub-meta">{{item.tagPills[0]}}{{item.tagPills[1] ? ' · ' + item.tagPills[1] : ''}}{{item.tagPills[2] ? ' · ' + item.tagPills[2] : ''}}</text>
             </view>
             <text class="hk-badge tone-{{item.tone}}">{{item.statusLabel || item.badgeText}}</text>
+          </view>
+          <view wx:if="{{!item.closed && item.stageSteps && item.stageSteps.length}}" class="hk-stage-track" aria-hidden="true">
+            <view wx:for="{{item.stageSteps}}" wx:for-item="st" wx:key="label" class="hk-stage-step is-{{st.state}}">
+              <view class="hk-stage-dot"></view>
+              <text class="hk-stage-label">{{st.label}}</text>
+            </view>
           </view>
           <view class="hk-stats">
             <view wx:for="{{item.stats}}" wx:for-item="stat" wx:key="label" class="hk-stat">
@@ -601,7 +605,7 @@
         <view
           wx:for="{{usAllShown}}"
           wx:key="id"
-          class="us-stock-row is-visual-row"
+          class="us-stock-row is-clean-row"
           data-id="{{item.id}}"
           bindtap="openUsDetail"
           hover-class="tap-active"
@@ -610,21 +614,15 @@
         >
           <view class="us-row-name-col">
             <text class="us-stock-name">{{item.name}}</text>
-            <view class="us-row-tags">
-              <text class="code-pill">{{item.code}}</text>
-              <text class="zone-dot-pill tone-{{item.verdictTone}}">{{item.shortVerdict}}</text>
+            <view class="plain-sub-row">
+              <text class="plain-sub-meta">{{item.code}}</text>
+              <text class="plain-dot">·</text>
+              <text class="plain-verdict tone-{{item.verdictTone}}">{{item.shortVerdict}}</text>
+              <text wx:if="{{item.rangeCompact}}" class="plain-sub-meta">· {{item.rangeCompact}}</text>
             </view>
           </view>
-          <view class="us-mid-viz" aria-hidden="true">
-            <image wx:if="{{item.hasSpark}}" class="us-spark" src="{{item.sparkSrc}}" mode="scaleToFill"></image>
-            <view wx:if="{{item.hasVisualTrack}}" class="viz-ruler">
-              <text class="viz-ruler-num">{{item.buyShort}}</text>
-              <view class="viz-ruler-track">
-                <view class="viz-ruler-dot tone-{{item.verdictTone}}" style="left: {{item.buyDotPct}}%;"></view>
-              </view>
-              <text class="viz-ruler-num">{{item.sellShort}}</text>
-            </view>
-          </view>
+          <image wx:if="{{item.hasSpark}}" class="us-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+          <view wx:else class="us-spark"></view>
           <view class="us-right">
             <text class="us-price">{{item.priceText}}</text>
             <text class="us-change is-{{item.changeTone}}">{{item.changeText}}</text>
@@ -644,23 +642,11 @@
     </block>
 
     <block wx:if="{{usSubTab === 'seven'}}">
-      <view wx:if="{{usSevenSummaryBar}}" class="us-val-summary" aria-hidden="true">
-        <view class="us-val-bar">
-          <view wx:if="{{usSevenSummaryBar.cheapPct > 0}}" class="us-val-seg is-cheap" style="width: {{usSevenSummaryBar.cheapPct}}%;"></view>
-          <view wx:if="{{usSevenSummaryBar.midPct > 0}}" class="us-val-seg is-mid" style="width: {{usSevenSummaryBar.midPct}}%;"></view>
-          <view wx:if="{{usSevenSummaryBar.highPct > 0}}" class="us-val-seg is-high" style="width: {{usSevenSummaryBar.highPct}}%;"></view>
-        </view>
-        <view class="us-val-keys">
-          <text class="us-val-k is-cheap">● 偏便宜 {{usSevenSummaryBar.cheapCount}}只</text>
-          <text class="us-val-k is-mid">● 适中 {{usSevenSummaryBar.midCount}}只</text>
-          <text class="us-val-k is-high">● 偏高 {{usSevenSummaryBar.highCount}}只</text>
-        </view>
-      </view>
       <view class="us-stock-list" wx:if="{{usSevenList.length}}">
         <view
           wx:for="{{usSevenList}}"
           wx:key="id"
-          class="us-stock-row has-event is-visual-row"
+          class="us-stock-row has-event is-clean-row"
           data-id="{{item.id}}"
           bindtap="openUsDetail"
           hover-class="tap-active"
@@ -669,21 +655,15 @@
         >
           <view class="us-row-name-col">
             <text class="us-stock-name">{{item.name}}</text>
-            <view class="us-row-tags">
-              <text class="code-pill">{{item.code}}</text>
-              <text class="zone-dot-pill tone-{{item.verdictTone}}">{{item.shortVerdict}}</text>
+            <view class="plain-sub-row">
+              <text class="plain-sub-meta">{{item.code}}</text>
+              <text class="plain-dot">·</text>
+              <text class="plain-verdict tone-{{item.verdictTone}}">{{item.shortVerdict}}</text>
+              <text wx:if="{{item.rangeCompact}}" class="plain-sub-meta">· {{item.rangeCompact}}</text>
             </view>
           </view>
-          <view class="us-mid-viz" aria-hidden="true">
-            <image wx:if="{{item.hasSpark}}" class="us-spark" src="{{item.sparkSrc}}" mode="scaleToFill"></image>
-            <view wx:if="{{item.hasVisualTrack}}" class="viz-ruler">
-              <text class="viz-ruler-num">{{item.buyShort}}</text>
-              <view class="viz-ruler-track">
-                <view class="viz-ruler-dot tone-{{item.verdictTone}}" style="left: {{item.buyDotPct}}%;"></view>
-              </view>
-              <text class="viz-ruler-num">{{item.sellShort}}</text>
-            </view>
-          </view>
+          <image wx:if="{{item.hasSpark}}" class="us-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+          <view wx:else class="us-spark"></view>
           <view class="us-right">
             <text class="us-price">{{item.priceText}}</text>
             <text class="us-change is-{{item.changeTone}}">{{item.changeText}}</text>
@@ -926,7 +906,7 @@
         <view
           wx:for="{{aAllShown}}"
           wx:key="id"
-          class="a-row is-xiji-row"
+          class="a-row is-clean-a-row"
           data-id="{{item.id}}"
           bindtap="openADetail"
           hover-class="tap-active"
@@ -936,23 +916,14 @@
           <view class="a-row-top">
             <view class="a-row-main">
               <text class="a-stock-name">{{item.name}}</text>
-              <view class="a-sub-line">
-                <text class="code-pill">{{item.codeShort || item.code}}</text>
-                <view wx:if="{{item.yearDots && item.yearDots.length}}" class="a-pure-dots" aria-hidden="true">
-                  <view wx:for="{{item.yearDots}}" wx:for-item="dot" wx:key="year" class="div-dot is-{{dot.state}}"></view>
-                </view>
+              <view class="plain-sub-row">
+                <text class="plain-sub-meta">{{item.codeShort || item.code}}</text>
+                <text class="plain-dot">·</text>
+                <text class="plain-verdict tone-{{item.verdictTone}}">{{item.shortZone}}</text>
+                <text wx:if="{{item.rangeCompact}}" class="plain-sub-meta">· {{item.rangeCompact}}</text>
               </view>
             </view>
-            <view class="us-mid-viz" aria-hidden="true">
-              <image wx:if="{{item.hasSpark}}" class="a-mini-spark" src="{{item.sparkSrc}}" mode="scaleToFill"></image>
-              <view wx:if="{{item.hasPricePos}}" class="viz-ruler">
-                <text class="viz-ruler-num">{{item.buyShort}}</text>
-                <view class="viz-ruler-track">
-                  <view class="viz-ruler-dot tone-{{item.verdictTone}}" style="left: {{item.pricePos}}%;"></view>
-                </view>
-                <text class="viz-ruler-num">{{item.sellShort}}</text>
-              </view>
-            </view>
+            <image wx:if="{{item.hasSpark}}" class="a-mini-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
             <view class="a-xiji-right">
               <text class="a-xiji-yield">{{item.yieldHeroText}}</text>
               <text wx:if="{{item.cashShortText}}" class="a-xiji-cash">{{item.cashShortText}}</text>
@@ -977,7 +948,7 @@
         <view
           wx:for="{{aStableList}}"
           wx:key="id"
-          class="a-row is-xiji-row"
+          class="a-row is-clean-a-row"
           data-id="{{item.id}}"
           bindtap="openADetail"
           hover-class="tap-active"
@@ -988,23 +959,14 @@
             <text class="a-rank {{item.rank <= 3 ? 'is-top' : ''}}">{{item.rank}}</text>
             <view class="a-row-main">
               <text class="a-stock-name">{{item.name}}</text>
-              <view class="a-sub-line">
-                <text class="code-pill">{{item.codeShort || item.code}}</text>
-                <view wx:if="{{item.yearDots && item.yearDots.length}}" class="a-pure-dots" aria-hidden="true">
-                  <view wx:for="{{item.yearDots}}" wx:for-item="dot" wx:key="year" class="div-dot is-{{dot.state}}"></view>
-                </view>
+              <view class="plain-sub-row">
+                <text class="plain-sub-meta">{{item.codeShort || item.code}}</text>
+                <text class="plain-dot">·</text>
+                <text class="plain-sub-meta">{{item.stableTag}}</text>
+                <text wx:if="{{item.rangeCompact}}" class="plain-sub-meta">· {{item.rangeCompact}}</text>
               </view>
             </view>
-            <view class="us-mid-viz" aria-hidden="true">
-              <image wx:if="{{item.hasSpark}}" class="a-mini-spark" src="{{item.sparkSrc}}" mode="scaleToFill"></image>
-              <view wx:if="{{item.hasPricePos}}" class="viz-ruler">
-                <text class="viz-ruler-num">{{item.buyShort}}</text>
-                <view class="viz-ruler-track">
-                  <view class="viz-ruler-dot tone-{{item.verdictTone}}" style="left: {{item.pricePos}}%;"></view>
-                </view>
-                <text class="viz-ruler-num">{{item.sellShort}}</text>
-              </view>
-            </view>
+            <image wx:if="{{item.hasSpark}}" class="a-mini-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
             <view class="a-xiji-right">
               <text class="a-xiji-yield">{{item.yieldHeroText}}</text>
               <text wx:if="{{item.cashShortText}}" class="a-xiji-cash">{{item.cashShortText}}</text>
@@ -1020,7 +982,7 @@
         <view
           wx:for="{{aYieldList}}"
           wx:key="id"
-          class="a-row is-xiji-row"
+          class="a-row is-clean-a-row"
           data-id="{{item.id}}"
           bindtap="openADetail"
           hover-class="tap-active"
@@ -1031,23 +993,14 @@
             <text class="a-rank {{item.rank <= 3 ? 'is-top' : ''}}">{{item.rank}}</text>
             <view class="a-row-main">
               <text class="a-stock-name">{{item.name}}</text>
-              <view class="a-sub-line">
-                <text class="code-pill">{{item.codeShort || item.code}}</text>
-                <view wx:if="{{item.yearDots && item.yearDots.length}}" class="a-pure-dots" aria-hidden="true">
-                  <view wx:for="{{item.yearDots}}" wx:for-item="dot" wx:key="year" class="div-dot is-{{dot.state}}"></view>
-                </view>
+              <view class="plain-sub-row">
+                <text class="plain-sub-meta">{{item.codeShort || item.code}}</text>
+                <text class="plain-dot">·</text>
+                <text class="plain-verdict tone-{{item.verdictTone}}">{{item.shortZone}}</text>
+                <text wx:if="{{item.rangeCompact}}" class="plain-sub-meta">· {{item.rangeCompact}}</text>
               </view>
             </view>
-            <view class="us-mid-viz" aria-hidden="true">
-              <image wx:if="{{item.hasSpark}}" class="a-mini-spark" src="{{item.sparkSrc}}" mode="scaleToFill"></image>
-              <view wx:if="{{item.hasPricePos}}" class="viz-ruler">
-                <text class="viz-ruler-num">{{item.buyShort}}</text>
-                <view class="viz-ruler-track">
-                  <view class="viz-ruler-dot tone-{{item.verdictTone}}" style="left: {{item.pricePos}}%;"></view>
-                </view>
-                <text class="viz-ruler-num">{{item.sellShort}}</text>
-              </view>
-            </view>
+            <image wx:if="{{item.hasSpark}}" class="a-mini-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
             <view class="a-xiji-right">
               <text class="a-xiji-yield">{{item.yieldHeroText}}</text>
               <text wx:if="{{item.cashShortText}}" class="a-xiji-cash">{{item.cashShortText}}</text>
@@ -1059,7 +1012,7 @@
     </block>
   </view>
 
-  <!-- 黄金追踪：上海金置顶，半圆指针温度表 + 三格直觉区间 + 收盘曲线一屏看懂 -->
+  <!-- 黄金追踪：上海金置顶，纯净收盘曲线 + 线性三段价位标尺一屏看清 -->
   <view wx:if="{{market === 'gold'}}" class="page-card gold-card">
     <view class="gold-quotes">
       <view
@@ -1082,29 +1035,9 @@
         </view>
       </view>
     </view>
+    <text wx:if="{{goldSpreadBadge}}" class="gold-spread-note">{{goldSpreadBadge}}</text>
 
-    <!-- 视觉焦点 1：金价冷热仪表盘 + 三色直觉位置 -->
-    <view wx:if="{{goldThermometer}}" class="gold-thermo-card">
-      <view class="gold-thermo-top">
-        <image class="gold-thermo-gauge" src="{{goldThermometer.gaugeSrc}}" mode="aspectFit" aria-hidden="true"></image>
-        <view class="gold-thermo-copy">
-          <text class="gold-thermo-title tone-{{goldThermometer.verdictTone}}">{{goldThermometer.verdictTitle}}</text>
-          <text class="gold-thermo-sub">{{goldThermometer.subText}}</text>
-        </view>
-      </view>
-      <view class="gold-thermo-bands">
-        <view
-          wx:for="{{goldThermometer.bands}}"
-          wx:key="key"
-          class="gold-band-cell band-{{item.key}} {{item.active ? 'is-current' : ''}}"
-        >
-          <text class="gold-band-label">{{item.active ? '● ' + item.label : item.label}}</text>
-          <text class="gold-band-val">{{item.range}}</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 视觉焦点 2：收盘历史曲线 -->
+    <!-- 视觉核心 1：收盘价格走势曲线 -->
     <view class="gold-panel">
       <view class="gold-row-sub">
         <view class="gold-chart-title-wrap">
@@ -1133,6 +1066,27 @@
         </view>
       </view>
       <text wx:else class="gold-chart-empty">{{goldChartNote}}</text>
+    </view>
+
+    <!-- 视觉核心 2：现代线性三段位置标尺（零汽车码表盘、零套娃框） -->
+    <view wx:if="{{goldThermometer}}" class="gold-linear-zone">
+      <view class="gold-lz-head">
+        <text class="gold-lz-title tone-{{goldThermometer.verdictTone}}">{{goldThermometer.verdictTitle}}</text>
+        <text class="gold-lz-sub">{{goldThermometer.subText}}</text>
+      </view>
+      <view class="gold-lz-track-wrap" aria-hidden="true">
+        <view class="gold-lz-track">
+          <view class="gold-lz-seg is-low"></view>
+          <view class="gold-lz-seg is-mid"></view>
+          <view class="gold-lz-seg is-high"></view>
+          <view class="gold-lz-dot tone-{{goldThermometer.verdictTone}}" style="left: {{goldThermometer.dotPct}}%;"></view>
+        </view>
+        <view class="gold-lz-labels">
+          <text>{{goldThermometer.leftNote}}</text>
+          <text class="is-now">{{goldThermometer.midNote}}</text>
+          <text>{{goldThermometer.rightNote}}</text>
+        </view>
+      </view>
     </view>
 
     <view
@@ -1276,7 +1230,7 @@
         hover-class="tap-active"
         aria-role="button"
         aria-selected="{{guruSubTab === 'holdings'}}"
-      >大佬买啥</view>
+      >大佬重仓</view>
       <view
         class="a-tab {{guruSubTab === 'trend' ? 'is-active' : ''}}"
         data-id="trend"
@@ -1284,7 +1238,7 @@
         hover-class="tap-active"
         aria-role="button"
         aria-selected="{{guruSubTab === 'trend'}}"
-      >本季买卖榜</view>
+      >共同加减</view>
       <view
         class="a-tab {{guruSubTab === 'history' ? 'is-active' : ''}}"
         data-id="history"
@@ -1292,7 +1246,7 @@
         hover-class="tap-active"
         aria-role="button"
         aria-selected="{{guruSubTab === 'history'}}"
-      >历年仓位</view>
+      >历季规模</view>
     </view>
 
     <block wx:if="{{guruSubTab === 'trend'}}">

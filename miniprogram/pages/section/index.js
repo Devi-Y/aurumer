@@ -231,12 +231,12 @@ function normalizeHkSponsorShort(rawName) {
 // 一行是钱数还共用一个「基石」，读者分不清哪个是哪个。
 function hkCornerstoneStat(raw) {
   const percent = finiteOrNull(raw.cornerstonePercent);
-  if (percent != null) return { label: "大机构锁仓", value: `${percent.toFixed(1)}%` };
+  if (percent != null) return { label: "机构锁仓", value: `${percent.toFixed(1)}%` };
   const match = String(raw.cornerstoneAmount || "").replace(/,/g, "").match(/([\d.]+)\s*(百万|亿)/);
   const value = match ? Number(match[1]) * (match[2] === "亿" ? 1e8 : 1e6) : NaN;
-  if (!Number.isFinite(value) || value <= 0) return { label: "大机构锁仓", value: "暂无披露" };
+  if (!Number.isFinite(value) || value <= 0) return { label: "机构锁仓", value: "无基石" };
   return {
-    label: "大机构锁仓",
+    label: "机构锁仓",
     value: value >= 1e8 ? `HK$${(value / 1e8).toFixed(1)}亿` : `HK$${Math.round(value / 1e4)}万`,
   };
 }
@@ -733,7 +733,7 @@ function historySpark(item, size) {
   const last = closes[closes.length - 1];
   return {
     hasSpark: true,
-    sparkSrc: sparklineSvg(sampleSeries(closes), size),
+    sparkSrc: sparklineSvg(sampleSeries(closes), { ...size, color: "slate" }),
     sparkTone: toneOf(last - first),
     sparkDays: closes.length,
     sparkChangeText: first ? signedPct(((last - first) / first) * 100) : "",
@@ -991,6 +991,9 @@ function usStockRow(item, sparkCache = null, guruMap = null) {
     : (sortPos60 != null ? sortPos60 : 50);
   const buyShort = hasVisualTrack ? `$${Math.round(ord.buy)}` : (lo60 != null ? `$${Math.round(lo60)}` : "");
   const sellShort = hasVisualTrack ? `$${Math.round(ord.sell)}` : (hi60 != null ? `$${Math.round(hi60)}` : "");
+  const rangeCompact = hasVisualTrack
+    ? `$${Math.round(ord.buy)}–${Math.round(ord.sell)}`
+    : (lo60 != null && hi60 != null ? `$${Math.round(lo60)}–${Math.round(hi60)}` : "");
   let shortVerdict = "适中";
   if (rawOrderFields.verdictBadge === "数据待更新") shortVerdict = "待更新";
   else if (rawOrderFields.verdictTone === "worth") shortVerdict = "偏便宜";
@@ -1008,6 +1011,7 @@ function usStockRow(item, sparkCache = null, guruMap = null) {
     buyDotPct,
     buyShort,
     sellShort,
+    rangeCompact,
     shortVerdict,
     lo60Text: lo60 != null ? `$${lo60.toFixed(0)}` : "",
     hi60Text: hi60 != null ? `$${hi60.toFixed(0)}` : "",
@@ -1416,9 +1420,13 @@ function aRankedList(items, lens, fresh = true) {
       const annualPer10kText = yPct != null ? `投1万年息 ¥${Math.round(yPct * 100)}` : "";
       const cashShortText = yPct != null ? `年领 ¥${Math.round(yPct * 100)}` : "";
       const yieldHeroText = yPct != null ? `${yPct.toFixed(2)}%` : "—";
-      const shortZone = !fresh ? "待更新" : (verdictTone === "worth" ? "偏低" : (verdictTone === "avoid" ? "偏高" : "适中"));
+      const shortZone = !fresh ? "待更新" : (verdictTone === "worth" ? "偏便宜" : (verdictTone === "avoid" ? "偏高" : "适中"));
       const buyShort = plan ? `¥${plan.addPrice.toFixed(1)}` : "";
       const sellShort = plan ? `¥${plan.trimPrice.toFixed(1)}` : "";
+      const rangeCompact = plan ? `¥${plan.addPrice.toFixed(1)}–${plan.trimPrice.toFixed(1)}` : "";
+      const stableTag = recordedYears >= 5 && stabilityDetail.decreaseCount === 0
+        ? "5年稳派"
+        : (recordedYears >= 3 ? `${recordedYears}年派息` : shortTagFor("a", item.id, item.code, raw.industry));
       const dataChips = [];
       if (lens === "stable5" && historicalYield) dataChips.push(`股息 ${historicalYield.yieldPercent.toFixed(2)}%`);
       if (lens !== "stable5" && stability != null) dataChips.push(`稳定度 ${stability}分`);
@@ -1430,6 +1438,8 @@ function aRankedList(items, lens, fresh = true) {
         code: formatACode(item.code, item.id),
         codeShort: String(item.code || item.id || "").replace(/\.(SH|SZ)$/i, ""),
         shortTag: shortTagFor("a", item.id, item.code, raw.industry),
+        stableTag,
+        rangeCompact,
         annualPer10kText,
         cashShortText,
         yieldHeroText,
@@ -1772,13 +1782,18 @@ function aAllModule(items, fresh) {
       const annualPer10kText = yPct != null ? `投1万年息 ¥${Math.round(yPct * 100)}` : "";
       const cashShortText = yPct != null ? `年领 ¥${Math.round(yPct * 100)}` : "";
       const yieldHeroText = yPct != null ? `${yPct.toFixed(2)}%` : "—";
-      const shortZone = !fresh ? "待更新" : (verdictTone === "worth" ? "偏低" : (verdictTone === "avoid" ? "偏高" : "适中"));
+      const shortZone = !fresh ? "待更新" : (verdictTone === "worth" ? "偏便宜" : (verdictTone === "avoid" ? "偏高" : "适中"));
       const hasPricePos = Boolean(plan && plan.trimPrice > plan.addPrice && price != null);
       const pricePos = hasPricePos
         ? Math.max(0, Math.min(100, Math.round(((price - plan.addPrice) / (plan.trimPrice - plan.addPrice)) * 100)))
         : 50;
       const buyShort = plan ? `¥${plan.addPrice.toFixed(1)}` : "";
       const sellShort = plan ? `¥${plan.trimPrice.toFixed(1)}` : "";
+      const rangeCompact = plan ? `¥${plan.addPrice.toFixed(1)}–${plan.trimPrice.toFixed(1)}` : "";
+      const recYears = Array.isArray(stabilityDetail.years) ? stabilityDetail.years.length : 0;
+      const stableTag = recYears >= 5 && stabilityDetail.decreaseCount === 0
+        ? "5年稳派"
+        : (recYears >= 3 ? `${recYears}年派息` : shortTagFor("a", item.id, item.code, raw.industry));
       const pbVal = finiteOrNull(raw.pb);
       const peVal = finiteOrNull(raw.pe);
       const dataChips = [];
@@ -1793,6 +1808,8 @@ function aAllModule(items, fresh) {
         code: formatACode(item.code, item.id),
         codeShort: String(item.code || item.id || "").replace(/\.(SH|SZ)$/i, ""),
         shortTag: shortTagFor("a", item.id, item.code, raw.industry),
+        stableTag,
+        rangeCompact,
         annualPer10kText,
         cashShortText,
         yieldHeroText,
@@ -2174,15 +2191,13 @@ function buildGoldModule(snapshot) {
     const highRange = goldRangeText(upper, digits);
     const midRange = wHi != null && uLo != null ? `${wHi.toFixed(digits)}–${uLo.toFixed(digits)}` : "观望区间";
     return {
-      gaugeSrc: gaugeSvg(gaugePct, { width: 196, height: 110, mode: "price" }),
       verdictTitle,
       verdictTone,
-      subText: `现价 ${prefix}${p.toFixed(digits)}${unitShort}${pctRank != null ? ` · ${periodWord}低点第 ${pctRank}% 位置` : ""}`,
-      bands: [
-        { key: "low", label: "便宜可看", range: lowRange ? `${prefix}${lowRange}` : "—", active: activeBand === "low" },
-        { key: "mid", label: "中间观望", range: `${prefix}${midRange}`, active: activeBand === "mid" },
-        { key: "high", label: "偏贵少追", range: highRange ? `${prefix}${highRange}` : "—", active: activeBand === "high" },
-      ],
+      dotPct: gaugePct,
+      subText: `现价 ${prefix}${p.toFixed(digits)}${unitShort}${pctRank != null ? ` · ${periodWord}第 ${pctRank}% 分位` : ""}`,
+      leftNote: wHi != null ? `便宜 ≤${prefix}${wHi.toFixed(digits)}` : "便宜区",
+      midNote: `现价 ${prefix}${p.toFixed(digits)}`,
+      rightNote: uLo != null ? `偏贵 ≥${prefix}${uLo.toFixed(digits)}` : "偏贵区",
     };
   };
 

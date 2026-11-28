@@ -180,7 +180,7 @@ function groupedBarsSvg(groups, { width = 340, height = 148, colorA = "#1d5fd1",
  * 4. 带高低参考区间色带与虚线的专业走势图 (zoneSparklineSvg)
  * 在美股 / A股 / 黄金首屏走势线上直接叠加参考低位绿虚线、参考高位橙虚线与浅色带，一眼识高低。
  */
-function zoneSparklineSvg(values, { width = 340, height = 128, buyPrice = null, sellPrice = null } = {}) {
+function zoneSparklineSvg(values, { width = 620, height = 116, buyPrice = null, sellPrice = null } = {}) {
   const series = (Array.isArray(values) ? values : []).map(Number).filter(Number.isFinite);
   if (series.length < 2) return "";
   const buy = Number.isFinite(Number(buyPrice)) && Number(buyPrice) > 0 ? Number(buyPrice) : null;
@@ -195,14 +195,12 @@ function zoneSparklineSvg(values, { width = 340, height = 128, buyPrice = null, 
 
   const padTop = 10;
   const padBottom = 10;
-  const padX = 8;
+  const padX = 6;
   const plotH = height - padTop - padBottom;
   const stepX = (width - padX * 2) / (series.length - 1);
   const yAt = (v) => padTop + (1 - (v - low) / span) * plotH;
 
-  const strokeColor = series[series.length - 1] > series[0]
-    ? "#dc4c3e"
-    : (series[series.length - 1] < series[0] ? "#159960" : "#1d5fd1");
+  const strokeColor = "#3b66b0";
 
   const pts = series.map((v, i) => [padX + i * stepX, yAt(v)]);
   let line = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;

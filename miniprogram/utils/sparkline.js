@@ -5,8 +5,9 @@
 // 黄金栏目那张带坐标标签的大图另有 paintGoldLineChart，不走这里。
 
 const LINE_COLOR = "#1d5fd1";
-const UP_COLOR = "#dc4c3e";
-const DOWN_COLOR = "#159960";
+const SLATE_LINE_COLOR = "#3b66b0";
+const UP_COLOR = "#d92d20";
+const DOWN_COLOR = "#15803d";
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 function toneOf(value) {
@@ -39,7 +40,7 @@ function sparklineSvg(values, { width = 300, height = 100, color = "auto", grid 
   if (series.length < 2) return "";
   const strokeColor = color === "auto"
     ? (series[series.length - 1] > series[0] ? UP_COLOR : (series[series.length - 1] < series[0] ? DOWN_COLOR : LINE_COLOR))
-    : (color || LINE_COLOR);
+    : (color === "slate" ? SLATE_LINE_COLOR : (color || LINE_COLOR));
   const low = Math.min(...series);
   const high = Math.max(...series);
   const span = Math.max(high - low, 1e-6);

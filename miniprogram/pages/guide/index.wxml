@@ -1,21 +1,23 @@
 <view class="page-shell guide-shell">
-  <!-- 港美股双渠道并排直达：一屏容纳无滚动 -->
-  <view wx:if="{{choices.length}}" class="choices-row">
-    <view wx:for="{{choices}}" wx:key="topic" class="page-card offer-card is-choice-col">
-      <view class="channel-top">
-        <text class="channel-badge">{{item.title}}</text>
-        <text class="offer-head is-compact-head">{{item.broker}}</text>
+  <!-- 港美股双渠道通栏直达：单卡双行留白舒展，一屏完整呈现 -->
+  <view wx:if="{{choices.length}}" class="page-card offer-card is-dual-card">
+    <view wx:for="{{choices}}" wx:key="topic" class="dual-channel-row">
+      <view class="dual-channel-main">
+        <view class="channel-top">
+          <text class="channel-badge">{{item.title}}</text>
+          <text class="offer-head is-compact-head">{{item.broker}}</text>
+        </view>
+        <text wx:if="{{item.disclosure}}" class="offer-disclosure">{{item.disclosure}}</text>
       </view>
       <view
-        class="offer-action is-compact-btn {{copiedChoiceId === item.offerId ? 'is-done' : ''}}"
+        class="offer-pill-btn {{copiedChoiceId === item.offerId ? 'is-done' : ''}}"
         data-topic="{{item.topic}}"
         data-offer-id="{{item.offerId}}"
         bindtap="copyChoiceOffer"
         hover-class="offer-action-active"
         aria-role="button"
         aria-label="{{item.actionLabel}}"
-      >{{copiedChoiceId === item.offerId ? '✓ 已复制网址' : '复制机构网址'}}</view>
-      <text wx:if="{{item.disclosure}}" class="offer-disclosure">{{item.disclosure}}</text>
+      >{{copiedChoiceId === item.offerId ? '✓ 已复制' : '复制网址'}}</view>
     </view>
   </view>
 

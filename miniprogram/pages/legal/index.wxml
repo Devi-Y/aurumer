@@ -10,7 +10,7 @@
 
   <text class="block-title">先看 4 件事</text>
   <view class="plain-summary">
-    <view><text>1</text><text>一年 1288 元</text></view>
+    <view><text>1</text><text>明码标价透明</text></view>
     <view><text>2</text><text>不自动续费</text></view>
     <view><text>3</text><text>不提供荐股</text></view>
     <view><text>4</text><text>记录可导出删除</text></view>
@@ -54,7 +54,7 @@
   <text class="footer-note">如有疑问，请在购买前联系微信客服。</text>
 
   <view class="page-nav">
-    <view class="page-nav-button" bindtap="openMember" hover-class="tap-active" aria-role="button" aria-label="返回会员页">‹ 会员页</view>
+    <view class="page-nav-button" bindtap="openMember" hover-class="tap-active" aria-role="button" aria-label="返回上一页">‹ 返回上页</view>
     <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" aria-role="button" aria-label="回到首页">回到首页</view>
   </view>
 </view>

@@ -115,23 +115,22 @@
 }
 
 .list-filter {
-  padding: 10rpx 20rpx;
+  padding: 10rpx 22rpx;
   flex: 0 0 auto;
   white-space: nowrap;
-  border: 1rpx solid #e1e4e9;
+  border: none;
   border-radius: 999rpx;
-  background: #ffffff;
-  color: #595d65;
+  background: #eef1f6;
+  color: #475569;
   font-size: 24rpx;
-  font-weight: 560;
+  font-weight: 600;
   line-height: 1.25;
 }
 
 .list-filter.active {
-  border-color: #1d5fd1;
-  background: #1d5fd1;
+  background: #0f172a;
   color: #ffffff;
-  font-weight: 660;
+  font-weight: 700;
 }
 
 .list-filter-tap { opacity: 0.78; }
@@ -287,9 +286,9 @@
 .list-more-btn {
   padding: 14rpx;
   border-top: 1rpx solid #edeef0;
-  color: #1d5fd1;
+  color: #334155;
   font-size: 25rpx;
-  font-weight: 700;
+  font-weight: 680;
   text-align: center;
 }
 
@@ -376,17 +375,13 @@
 /* 对比条画的是正上方那个数在本组里的相对高低，所以它紧贴着那行数字、
    宽度固定，不再自带一行文字标签把同一个数说第二遍。 */
 .item-bar {
-  overflow: hidden;
-  width: 150rpx;
-  height: 6rpx;
-  border-radius: 999rpx;
-  background: #eeeff3;
+  display: none;
 }
 
 .item-bar-value {
   height: 100%;
   border-radius: 999rpx;
-  background: #1d5fd1;
+  background: #3b66b0;
 }
 
 .item-bar-value.up { background: #d4452c; }
@@ -440,22 +435,18 @@
 }
 
 .item-strategy-label {
-  max-width: 180rpx;
-  padding: 3rpx 12rpx;
+  max-width: 220rpx;
+  padding: 0;
   overflow: hidden;
   flex: none;
-  border-radius: 999rpx;
-  font-size: 24rpx;
-  font-weight: 660;
+  background: transparent !important;
+  color: #64748b !important;
+  font-size: 23rpx;
+  font-weight: 560;
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-.item-strategy-label.tone-good { background: #eaf1fc; color: #1d5fd1; }
-.item-strategy-label.tone-warn { background: #fff7ec; color: #93621d; }
-.item-strategy-label.tone-bad { background: #fdf0ee; color: #a34b3e; }
-.item-strategy-label.tone-muted { background: #f0f1f2; color: #767a81; }
 
 .item-foot .arrow { margin-left: auto; }
 

@@ -1,19 +1,18 @@
-/* 会员群高价值收银台：原价现价鲜明对照、六大权益清晰有质感、一键直拉微信支付 */
+/* 会员群高信任极简收银台：纯净留白、沉稳墨黑数字、克制倒计时、一键微信支付 */
 
 .community-shell {
-  padding-top: 10rpx;
-  background: #f3f5f9;
+  padding-top: 14rpx;
+  background: #f5f7fa;
 }
 
 .community-pay-hero {
   display: flex;
-  margin: 0 22rpx 12rpx;
-  padding: 20rpx 22rpx 18rpx;
+  margin: 0 22rpx 14rpx;
+  padding: 24rpx 24rpx 22rpx;
   flex-direction: column;
-  gap: 12rpx;
+  gap: 16rpx;
   border-radius: 26rpx;
   background: #ffffff;
-  box-shadow: 0 10rpx 28rpx rgba(15, 23, 42, 0.05);
 }
 
 .cp-kicker-row {
@@ -25,36 +24,42 @@
 }
 
 .cp-kicker {
-  padding: 8rpx 18rpx;
-  border-radius: 12rpx;
-  background: #173468;
-  color: #f8e7b8;
-  font-size: 24rpx;
-  font-weight: 760;
+  padding: 6rpx 14rpx;
+  border-radius: 10rpx;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 23rpx;
+  font-weight: 680;
 }
 
 .cp-refund-pill {
-  padding: 8rpx 18rpx;
-  border-radius: 999rpx;
-  background: #ebfaf2;
-  color: #0d8a52;
+  color: #64748b;
   font-size: 24rpx;
-  font-weight: 740;
+  font-weight: 600;
 }
 
 .community-title {
   color: #0f172a;
-  font-size: 36rpx;
-  font-weight: 840;
-  letter-spacing: -0.5rpx;
+  font-size: 38rpx;
+  font-weight: 800;
+  letter-spacing: -0.6rpx;
   line-height: 1.25;
+}
+
+.cp-price-box {
+  display: flex;
+  padding: 18rpx 20rpx;
+  flex-direction: column;
+  gap: 10rpx;
+  border: 1rpx solid #eef1f6;
+  border-radius: 20rpx;
+  background: #f8fafc;
 }
 
 .cp-countdown-bar {
   display: flex;
   padding-bottom: 10rpx;
-  margin-bottom: 4rpx;
-  border-bottom: 1rpx dashed #fcd39c;
+  border-bottom: 1rpx solid #eaEEF4;
   align-items: center;
   justify-content: space-between;
   gap: 10rpx;
@@ -62,54 +67,36 @@
 }
 
 .cp-cd-label {
-  color: #9a3412;
+  color: #475569;
   font-size: 24rpx;
-  font-weight: 760;
+  font-weight: 620;
 }
 
 .cp-cd-clock {
   display: inline-flex;
   align-items: center;
-  gap: 6rpx;
+  gap: 4rpx;
 }
 
 .cp-cd-num {
-  padding: 3rpx 10rpx;
-  border-radius: 8rpx;
-  background: #b91c1c;
-  color: #ffffff;
-  font-size: 24rpx;
-  font-weight: 800;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-size: 23rpx;
+  font-weight: 740;
   font-variant-numeric: tabular-nums;
 }
 
 .cp-cd-sep {
-  color: #b91c1c;
-  font-size: 24rpx;
-  font-weight: 800;
-}
-
-.community-sub {
-  margin-top: -6rpx;
-  color: #475569;
-  font-size: 27rpx;
-  font-weight: 560;
-  line-height: 1.48;
-}
-
-.cp-price-box {
-  display: flex;
-  padding: 16rpx 20rpx;
-  flex-direction: column;
-  gap: 8rpx;
-  border: 2rpx solid #fde6c4;
-  border-radius: 22rpx;
-  background: linear-gradient(135deg, #fffaf2 0%, #fff4e4 100%);
+  color: #64748b;
+  font-size: 23rpx;
+  font-weight: 720;
 }
 
 .cp-price-main-line {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 12rpx;
   flex-wrap: wrap;
@@ -124,42 +111,39 @@
 .cp-now-tag {
   align-self: center;
   margin-right: 6rpx;
-  padding: 4rpx 12rpx;
+  padding: 3rpx 10rpx;
   border-radius: 8rpx;
-  background: #dc2626;
-  color: #ffffff;
-  font-size: 24rpx;
-  font-weight: 760;
+  background: #eef2f7;
+  color: #334155;
+  font-size: 22rpx;
+  font-weight: 680;
 }
 
 .cp-currency {
-  color: #b91c1c;
-  font-size: 38rpx;
-  font-weight: 850;
+  color: #0f172a;
+  font-size: 36rpx;
+  font-weight: 800;
 }
 
 .cp-price-num {
-  color: #b91c1c;
+  color: #0f172a;
   font-size: 64rpx;
-  font-weight: 880;
+  font-weight: 840;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -1.2rpx;
   line-height: 1;
 }
 
 .cp-price-term {
-  color: #7c2d12;
-  font-size: 30rpx;
-  font-weight: 700;
+  color: #475569;
+  font-size: 28rpx;
+  font-weight: 640;
 }
 
 .cp-daily-pill {
-  padding: 8rpx 18rpx;
-  border-radius: 999rpx;
-  background: #ffffff;
-  border: 1rpx solid #fed7aa;
-  color: #9a3412;
+  color: #475569;
   font-size: 24rpx;
-  font-weight: 760;
+  font-weight: 640;
 }
 
 .cp-origin-line {
@@ -170,26 +154,23 @@
 }
 
 .cp-origin-price {
-  color: #64748b;
-  font-size: 27rpx;
-  font-weight: 640;
+  color: #94a3b8;
+  font-size: 25rpx;
+  font-weight: 560;
   text-decoration: line-through;
 }
 
 .cp-save-badge {
-  padding: 3rpx 12rpx;
-  border-radius: 8rpx;
-  background: #fee2e2;
-  color: #b91c1c;
+  color: #64748b;
   font-size: 24rpx;
-  font-weight: 740;
+  font-weight: 600;
 }
 
 .cp-no-auto {
   margin-left: auto;
   color: #64748b;
   font-size: 24rpx;
-  font-weight: 620;
+  font-weight: 560;
 }
 
 .cp-tags-row {
@@ -280,57 +261,58 @@
 }
 
 .cp-perks-sub {
-  color: #1d5fd1;
-  font-size: 24rpx;
-  font-weight: 720;
+  color: #64748b;
+  font-size: 23rpx;
+  font-weight: 600;
 }
 
 .cp-perk-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8rpx;
+  row-gap: 12rpx;
+  column-gap: 16rpx;
+  padding: 4rpx 2rpx;
 }
 
 .cp-perk-item {
   box-sizing: border-box;
   display: flex;
-  width: calc(50% - 4rpx);
-  padding: 10rpx 12rpx;
+  width: calc(50% - 8rpx);
+  padding: 4rpx 0;
   align-items: center;
   gap: 10rpx;
-  border-radius: 14rpx;
-  background: #f6f9fe;
+  background: transparent;
 }
 
 .cp-perk-no {
-  display: flex;
-  width: 38rpx;
-  height: 38rpx;
+  display: inline-flex;
+  width: 34rpx;
+  height: 34rpx;
   flex: none;
   align-items: center;
   justify-content: center;
-  border-radius: 8rpx;
-  background: #eaf2ff;
-  color: #1d5fd1;
-  font-size: 24rpx;
-  font-weight: 820;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 20rpx;
+  font-weight: 740;
   font-variant-numeric: tabular-nums;
 }
 
 .cp-perk-name {
   flex: 1;
   min-width: 0;
-  color: #0f172a;
-  font-size: 25rpx;
-  font-weight: 740;
-  line-height: 1.25;
+  color: #1e293b;
+  font-size: 26rpx;
+  font-weight: 640;
+  line-height: 1.3;
 }
 
 .cp-guarantee-strip {
   display: flex;
   padding: 14rpx 10rpx;
   border-radius: 18rpx;
-  background: #f1f6ff;
+  background: #f8fafc;
 }
 
 .cp-guarantee-cell {
@@ -339,7 +321,7 @@
   flex-direction: column;
   align-items: center;
   gap: 4rpx;
-  border-right: 1rpx solid #dbe6f7;
+  border-right: 1rpx solid #eaedf3;
   text-align: center;
 }
 
@@ -348,43 +330,43 @@
 }
 
 .cp-guarantee-v {
-  color: #173468;
-  font-size: 28rpx;
-  font-weight: 800;
+  color: #0f172a;
+  font-size: 27rpx;
+  font-weight: 780;
 }
 
 .cp-guarantee-k {
-  color: #475569;
-  font-size: 24rpx;
-  font-weight: 580;
+  color: #64748b;
+  font-size: 23rpx;
+  font-weight: 560;
 }
 
 .cp-compliance-strip {
   display: flex;
-  padding: 14rpx 18rpx;
+  padding: 12rpx 16rpx;
   align-items: center;
   gap: 10rpx;
-  border: 1rpx solid #fde68a;
+  border: none;
   border-radius: 16rpx;
-  background: #fffbeb;
+  background: #f8fafc;
 }
 
 .cp-compliance-pill {
   flex: none;
   padding: 2rpx 10rpx;
   border-radius: 8rpx;
-  background: #fef3c7;
-  color: #b45309;
-  font-size: 24rpx;
-  font-weight: 780;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 22rpx;
+  font-weight: 740;
 }
 
 .cp-compliance-copy {
   flex: 1;
   min-width: 0;
-  color: #78350f;
-  font-size: 24rpx;
-  font-weight: 620;
+  color: #64748b;
+  font-size: 23rpx;
+  font-weight: 560;
   line-height: 1.4;
 }
 
@@ -484,11 +466,11 @@
 
 .consult-action {
   flex: none;
-  padding: 12rpx 20rpx;
+  padding: 10rpx 20rpx;
   border-radius: 999rpx;
-  background: #eef4ff;
-  color: #1d5fd1;
-  font-size: 26rpx;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-size: 25rpx;
   font-weight: 720;
 }
 

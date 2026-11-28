@@ -3,40 +3,65 @@
 .guide-shell {
   min-height: 100vh;
   box-sizing: border-box;
-  padding: 12rpx 0 calc(16rpx + env(safe-area-inset-bottom));
-  background: #f3f5f9;
-}
-
-.choices-row {
-  display: flex;
-  margin: 0 22rpx 12rpx;
-  gap: 14rpx;
+  padding: 14rpx 0 calc(16rpx + env(safe-area-inset-bottom));
+  background: #f5f7fa;
 }
 
 .section-list {
   display: flex;
   flex-direction: column;
-  gap: 12rpx;
-  margin: 0 22rpx 12rpx;
+  gap: 14rpx;
+  margin: 0 22rpx 14rpx;
 }
 
 .offer-card {
   display: flex;
-  margin: 0 22rpx 12rpx;
-  padding: 18rpx 20rpx 16rpx;
+  margin: 0 22rpx 14rpx;
+  padding: 20rpx 22rpx 18rpx;
   flex-direction: column;
-  gap: 10rpx;
+  gap: 12rpx;
   border-radius: 24rpx;
   background: #ffffff;
-  box-shadow: 0 6rpx 20rpx rgba(15, 23, 42, 0.045);
 }
 
-.offer-card.is-choice-col {
+.offer-card.is-dual-card {
+  padding: 6rpx 22rpx;
+  gap: 0;
+}
+
+.dual-channel-row {
+  display: flex;
+  padding: 18rpx 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.dual-channel-row + .dual-channel-row {
+  border-top: 1rpx solid #eef1f6;
+}
+
+.dual-channel-main {
+  display: flex;
   flex: 1;
   min-width: 0;
-  margin: 0;
-  padding: 16rpx 16rpx 14rpx;
-  gap: 10rpx;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.offer-pill-btn {
+  flex: none;
+  padding: 14rpx 24rpx;
+  border-radius: 999rpx;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 25rpx;
+  font-weight: 680;
+  white-space: nowrap;
+}
+
+.offer-pill-btn.is-done {
+  background: #15803d;
 }
 
 .channel-top {
@@ -49,49 +74,49 @@
 .channel-badge {
   padding: 4rpx 12rpx;
   border-radius: 8rpx;
-  background: #eaf2ff;
-  color: #1d5fd1;
-  font-size: 24rpx;
-  font-weight: 760;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 23rpx;
+  font-weight: 700;
 }
 
 .offer-head {
   color: #0f172a;
   font-size: 31rpx;
-  font-weight: 820;
+  font-weight: 780;
   line-height: 1.25;
 }
 
 .offer-head.is-compact-head {
-  font-size: 27rpx;
+  font-size: 29rpx;
 }
 
 .offer-way {
-  color: #334155;
+  color: #475569;
   font-size: 25rpx;
-  font-weight: 620;
+  font-weight: 560;
   line-height: 1.35;
 }
 
 .offer-note {
   padding: 12rpx 16rpx;
   border-radius: 14rpx;
-  background: #eef4ff;
-  color: #1d5fd1;
-  font-size: 26rpx;
-  font-weight: 720;
+  background: #f4f6fa;
+  color: #334155;
+  font-size: 25rpx;
+  font-weight: 680;
   line-height: 1.4;
   text-align: center;
 }
 
 .offer-qr {
   display: block;
-  width: 216rpx;
+  width: 224rpx;
   max-width: 100%;
-  margin: 0 auto;
+  margin: 2rpx auto;
   padding: 10rpx;
   box-sizing: border-box;
-  border: 2rpx solid #dbe4f0;
+  border: 1rpx solid #e2e8f0;
   border-radius: 20rpx;
   background: #ffffff;
 }
@@ -99,30 +124,24 @@
 .offer-action {
   display: flex;
   width: 100%;
-  min-height: 80rpx;
+  min-height: 78rpx;
   padding: 0 18rpx;
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
   border-radius: 18rpx;
-  background: linear-gradient(135deg, #2568dc 0%, #1d5fd1 100%);
+  background: #0f172a;
   color: #ffffff;
-  font-size: 29rpx;
-  font-weight: 780;
+  font-size: 28rpx;
+  font-weight: 720;
   line-height: 1.25;
-  box-shadow: 0 6rpx 16rpx rgba(29, 95, 209, 0.2);
-  transition: transform 0.12s ease;
-}
-
-.offer-action.is-compact-btn {
-  min-height: 70rpx;
-  font-size: 26rpx;
-  border-radius: 16rpx;
+  box-shadow: none;
+  transition: opacity 0.12s ease;
 }
 
 .offer-action.is-done {
-  background: linear-gradient(135deg, #09c765 0%, #06ad56 100%);
-  box-shadow: 0 6rpx 18rpx rgba(7, 193, 96, 0.22);
+  background: #15803d;
+  box-shadow: none;
 }
 
 .offer-action-active {
@@ -186,9 +205,9 @@
 .sec-matrix-k {
   width: 120rpx;
   flex: none;
-  color: #1d5fd1;
+  color: #475569;
   font-size: 24rpx;
-  font-weight: 760;
+  font-weight: 700;
   line-height: 1.35;
 }
 

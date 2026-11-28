@@ -199,15 +199,17 @@ function hotSparkFor(market, item) {
     const lockPercent = Number.isFinite(csPct) && csPct > 0 ? csPct : 32;
     return {
       sparkSrc: ipoTrackSvg({ stepIndex, lockPercent, width: 196, height: 56 }),
+      isCleanLine: false,
     };
   }
   const closesAll = (Array.isArray(raw.history) ? raw.history : [])
     .map((entry) => positivePrice(entry && entry.close != null ? entry.close : entry))
     .filter((v) => v != null);
   const closes = closesAll.slice(-30);
-  if (closes.length < 6) return { sparkSrc: "" };
+  if (closes.length < 6) return { sparkSrc: "", isCleanLine: false };
   return {
-    sparkSrc: cleanSparkSvg(sampleSeries(closes, 26), { width: 196, height: 56 }),
+    sparkSrc: cleanSparkSvg(sampleSeries(closes, 26), { width: 196, height: 48, color: "#3b66b0" }),
+    isCleanLine: true,
   };
 }
 
@@ -338,8 +340,12 @@ function buildHotPicks(snapshot) {
     const label = shortHotLabel(item.name);
     if (!label) continue;
     used.add(key);
-    const { sparkSrc } = hotSparkFor(market, item);
+    const { sparkSrc, isCleanLine } = hotSparkFor(market, item);
     const { deltaText, shortDelta, deltaTone } = formatHotDelta(market, item);
+    const entryFee = Number(item.raw && item.raw.entryFee);
+    const hkSubNote = market === "hk" && Number.isFinite(entryFee) && entryFee > 0
+      ? `一手 HK$${Math.round(entryFee).toLocaleString("en-US")}`
+      : (market === "hk" ? "港交所招股" : "");
     picks.push({
       key,
       market,
@@ -352,6 +358,8 @@ function buildHotPicks(snapshot) {
       shortDelta: shortDelta || deltaText,
       deltaTone,
       sparkSrc,
+      isCleanLine,
+      hkSubNote,
     });
     if (picks.length >= 3) break;
   }

@@ -2,11 +2,11 @@ page {
   box-sizing: border-box;
   width: 100%;
   min-height: 100%;
-  background: #f6f7fa;
-  color: #111827;
+  background: #f5f7fa;
+  color: #0f172a;
   font-size: 32rpx;
-  line-height: 1.58;
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  line-height: 1.55;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -22,85 +22,83 @@ button {
   box-sizing: border-box;
   width: 100%;
   min-height: 100vh;
-  padding: 0 0 calc(20rpx + env(safe-area-inset-bottom));
-  background: #f6f7fa;
+  padding: 0 0 calc(16rpx + env(safe-area-inset-bottom));
+  background: #f5f7fa;
 }
 
 .page-card {
   overflow: hidden;
-  border: 1rpx solid rgba(15, 23, 42, 0.06);
+  border: 1rpx solid rgba(15, 23, 42, 0.045);
   border-radius: 24rpx;
   background: #ffffff;
-  box-shadow: 0 4rpx 20rpx rgba(15, 23, 42, 0.035);
+  box-shadow: 0 2rpx 12rpx rgba(15, 23, 42, 0.028);
 }
 
 .arrow {
-  margin-top: 4rpx;
+  margin-top: 2rpx;
   flex: none;
-  color: #acafb5;
-  font-size: 37rpx;
+  color: #94a3b8;
+  font-size: 34rpx;
   font-weight: 300;
   line-height: 1;
 }
 
 .screen-section-title {
   display: flex;
-  min-height: 74rpx;
-  padding: 26rpx 28rpx 14rpx;
+  min-height: 68rpx;
+  padding: 22rpx 24rpx 12rpx;
   align-items: center;
   justify-content: space-between;
   gap: 20rpx;
-  color: #6d7178;
-  font-size: 28rpx;
+  color: #64748b;
+  font-size: 26rpx;
   font-weight: 600;
 }
 
 .screen-section-title text:last-child {
-  color: #90949a;
-  font-size: 26rpx;
+  color: #94a3b8;
+  font-size: 24rpx;
   font-weight: 500;
 }
 
-/* 页面底部的返回控件。微信自带的返回箭头在左上角且很小，
-   对主要用户群不够好按，所以在正文流末尾再给一组大按钮。 */
+/* 轻量页脚导航：保留好点按的返回与回首页能力，彻底告别厚重刺眼的色块大按钮 */
 .page-nav {
   display: flex;
-  padding: 16rpx 20rpx 8rpx;
-  gap: 14rpx;
+  margin-top: 6rpx;
+  padding: 8rpx 32rpx 4rpx;
+  align-items: center;
+  justify-content: center;
+  gap: 24rpx;
 }
 
 .page-nav-button {
-  display: flex;
-  min-height: 74rpx;
-  flex: 1;
+  display: inline-flex;
+  min-height: 56rpx;
+  padding: 0 22rpx;
   align-items: center;
   justify-content: center;
-  gap: 8rpx;
-  border: 1rpx solid rgba(15, 23, 42, 0.1);
-  border-radius: 18rpx;
-  background: #ffffff;
-  color: #334155;
-  font-size: 27rpx;
-  font-weight: 620;
-  box-shadow: 0 2rpx 10rpx rgba(15, 23, 42, 0.03);
-  transition: transform 0.12s ease, background-color 0.12s ease;
+  gap: 6rpx;
+  border: none;
+  border-radius: 999rpx;
+  background: transparent;
+  color: #64748b;
+  font-size: 25rpx;
+  font-weight: 600;
+  box-shadow: none;
+  transition: opacity 0.12s ease, background-color 0.12s ease;
 }
 
 .page-nav-button:last-child {
-  border-color: #1d5fd1;
-  background: linear-gradient(135deg, #2568dc 0%, #1d5fd1 100%);
-  color: #ffffff;
-  box-shadow: 0 6rpx 16rpx rgba(29, 95, 209, 0.22);
+  border: none;
+  background: transparent;
+  color: #475569;
+  box-shadow: none;
 }
 
-.page-nav-button.tap-active {
-  transform: scale(0.985);
-  background: #eef2f7;
-}
-
+.page-nav-button.tap-active,
 .page-nav-button:last-child.tap-active {
-  transform: scale(0.985);
-  background: #174ea9;
+  background: rgba(15, 23, 42, 0.05);
+  transform: none;
 }
 
 @media (max-width: 340px) {

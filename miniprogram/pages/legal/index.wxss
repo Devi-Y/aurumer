@@ -162,3 +162,29 @@
   .secondary-action,
   .member-action { width: 100% !important; font-size: 15px; min-height: 48px; }
 }
+
+/* 0.5.4 协议要点：大数字 KPI 取代四句公文 */
+.plain-summary view {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2rpx;
+  min-height: 108rpx;
+  padding: 16rpx 22rpx;
+}
+.plain-summary view text.kpi-v {
+  width: auto !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #0f172a !important;
+  font-size: 38rpx !important;
+  font-weight: 820 !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.plain-summary view text.kpi-k {
+  color: #64748b;
+  font-size: 22rpx;
+  font-weight: 560;
+}

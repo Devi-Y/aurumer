@@ -231,10 +231,10 @@ function normalizeHkSponsorShort(rawName) {
 // 一行是钱数还共用一个「基石」，读者分不清哪个是哪个。
 function hkCornerstoneStat(raw) {
   const percent = finiteOrNull(raw.cornerstonePercent);
-  if (percent != null) return { label: "机构锁仓", value: `${percent.toFixed(1)}%` };
+  if (percent != null) return { label: "机构锁仓", value: `${percent.toFixed(1)}%`, pct: Math.max(0, Math.min(100, Math.round(percent))) };
   const match = String(raw.cornerstoneAmount || "").replace(/,/g, "").match(/([\d.]+)\s*(百万|亿)/);
   const value = match ? Number(match[1]) * (match[2] === "亿" ? 1e8 : 1e6) : NaN;
-  if (!Number.isFinite(value) || value <= 0) return { label: "机构锁仓", value: "无基石" };
+  if (!Number.isFinite(value) || value <= 0) return { label: "机构锁仓", value: "无基石", pct: 0 };
   return {
     label: "机构锁仓",
     value: value >= 1e8 ? `HK$${(value / 1e8).toFixed(1)}亿` : `HK$${Math.round(value / 1e4)}万`,
@@ -364,6 +364,10 @@ function buildHkModule(snapshot) {
     return 0;
   };
   applyList.sort((left, right) => applyOrder(left) - applyOrder(right));
+  // 四步进度轴只给“值得申购”和排第一的在售新股展开，其余卡片不再重复画一条一模一样的轴。
+  applyList.forEach((row, rowIndex) => {
+    row.showStageTrack = !row.closed && (row.tone === "worth" || rowIndex === 0);
+  });
   const hasScheduledFresh = applyList.some((r) => !r.isStaleClosed && r.deadlineOffset != null);
   const freshApplyList = hasScheduledFresh
     ? applyList.filter((r) => !r.isStaleClosed && r.deadlineOffset != null)
@@ -449,10 +453,10 @@ function buildHkModule(snapshot) {
     const rawCode = String(item.code || raw.stockCode || "").replace(/\.HK$/i, "");
     const crowdBits = [];
     if (oversub != null) {
-      crowdBits.push(`超${oversub >= 100 ? Math.round(oversub).toLocaleString("en-US") : oversub.toFixed(1)}倍`);
+      crowdBits.push(`${oversub >= 100 ? Math.round(oversub).toLocaleString("en-US") : oversub.toFixed(1)}x`);
     }
     if (oneLot != null) {
-      crowdBits.push(`中签${oneLot >= 10 ? oneLot.toFixed(0) : oneLot.toFixed(1)}%`);
+      crowdBits.push(`签${oneLot >= 10 ? oneLot.toFixed(0) : oneLot.toFixed(1)}%`);
     }
     return {
       id: item.id,
@@ -460,7 +464,8 @@ function buildHkModule(snapshot) {
       code: rawCode || "",
       listingDateIso: raw.listingDate ? String(raw.listingDate).slice(0, 10) : "",
       date: raw.listingDate ? String(raw.listingDate).slice(5) : "",
-      crowdText: crowdBits.join("·"),
+      crowdText: crowdBits.join(" · "),
+      oversubNum: oversub,
       greyNum: grey,
       firstDayNum: firstDay,
       pnlNum: pnl,
@@ -472,6 +477,16 @@ function buildHkModule(snapshot) {
       pnlTone: pnl == null ? "flat" : (pnl > 0 ? "up" : (pnl < 0 ? "down" : "flat")),
     };
   }).sort((a, b) => String(b.listingDateIso || "").localeCompare(String(a.listingDateIso || "")));
+  // 超购热度条用对数刻度（10000 倍满格），一手盈亏条按样本里最大盈亏归一。
+  const refAbsPnl = 3000;
+  historyRowsAll.forEach((row) => {
+    row.heatPct = row.oversubNum != null && row.oversubNum > 0
+      ? Math.min(100, Math.max(6, Math.round((Math.log10(row.oversubNum + 1) / 4) * 100)))
+      : 0;
+    row.pnlPct = row.pnlNum != null && row.pnlNum !== 0
+      ? Math.min(100, Math.max(8, Math.round((Math.abs(row.pnlNum) / refAbsPnl) * 100)))
+      : 0;
+  });
   const historyRows = historyRowsAll.slice(0, 6);
   const statsSummary = buildHkHistoryStats(snapshot);
   const avgOneLot = oneLotValues.length

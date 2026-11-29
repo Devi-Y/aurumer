@@ -8,17 +8,6 @@
     <text class="community-title">港美A股 · 全年陪伴会员群</text>
 
     <view class="cp-price-box">
-      <view wx:if="{{countdown}}" class="cp-countdown-bar">
-        <text class="cp-cd-label">距恢复原价 {{originalPriceText}} 剩</text>
-        <view class="cp-cd-clock">
-          <text class="cp-cd-num">{{countdown.days}}天</text>
-          <text class="cp-cd-num">{{countdown.hours}}</text>
-          <text class="cp-cd-sep">:</text>
-          <text class="cp-cd-num">{{countdown.mins}}</text>
-          <text class="cp-cd-sep">:</text>
-          <text class="cp-cd-num">{{countdown.secs}}</text>
-        </view>
-      </view>
       <view class="cp-price-main-line">
         <view class="cp-now-wrap">
           <text class="cp-now-tag">限时价</text>
@@ -29,9 +18,7 @@
         <text class="cp-daily-pill">{{dailyCostText}}</text>
       </view>
       <view class="cp-origin-line">
-        <text class="cp-origin-price">原价 {{originalPriceText}}</text>
-        <text class="cp-save-badge">{{saveAmountText}}</text>
-        <text class="cp-no-auto">365天 · 不自动续费</text>
+        <text class="cp-no-auto">本期价至 12月31日 · 365天 · 不自动续费</text>
       </view>
     </view>
 

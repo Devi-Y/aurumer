@@ -343,9 +343,9 @@ Page({
         const industries = buildHkIndustryStats(snapshot).slice(0, 2);
         const sponsors = buildHkSponsorStats(snapshot).slice(0, 1);
         const extra = [
-          industries.length ? `行业样本 ${industries.map((item) => `${item.name} ${item.sampleCount}只`).join(" · ")}` : "",
-          sponsors.length ? `保荐人 ${shortOrgName(sponsors[0].name, 6)} 样本 ${sponsors[0].sampleCount}只` : "",
-        ].filter(Boolean).join(" · ");
+          ...industries.map((item) => `${item.name} ${item.sampleCount}`),
+          ...sponsors.map((item) => `${shortOrgName(item.name, 6)}保荐 ${item.sampleCount}`),
+        ].join(" · ");
         // 样本数、首日上涨率、暗盘同向率下面的新股统计卡已经画出来，页头只留卡里没有的行业/保荐人。
         groupHelp = extra || groupHelp;
         // 参考长桥「新股统计」的可视化呈现（大数字 + 涨跌分布条），但数据
@@ -374,6 +374,10 @@ Page({
         };
       }
       const showAll = Boolean(this.data.showAllItems);
+      // 整组都是同一个策略标签（如“只做复盘”）时不再逐行重复。
+      if (items.length > 3 && new Set(items.map((entry) => entry.strategyLabel)).size <= 1) {
+        items.forEach((entry) => { entry.strategyLabel = ""; });
+      }
       this._fullItems = items;
       this.setData({
         market: this.data.market,

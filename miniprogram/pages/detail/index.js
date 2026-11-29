@@ -2759,7 +2759,7 @@ function applyUSOrderPlan(base, item) {
   if (!plan || !(price > 0) || !(plan.buy > 0) || !(plan.stop > 0) || !Array.isArray(plan.sell) || !plan.sell.length) return;
   const gap = (level) => {
     const pct = ((level - price) / price) * 100;
-    return `比现价${pct >= 0 ? "高" : "低"} ${Math.abs(pct).toFixed(1)}%`;
+    return `${pct >= 0 ? "+" : "−"}${Math.abs(pct).toFixed(1)}%`;
   };
   const noBuy = base.strategy?.label === "风险升高";
   // 「离近60日最高差几%」跟关键风险里那句同一个算法（以最高价为底），同一屏不出两个数。
@@ -2774,7 +2774,7 @@ function applyUSOrderPlan(base, item) {
       key: "sell",
       label: noBuy ? "已持有：分批卖出价" : "分批卖出价",
       value: sell.map((level) => money(level)).join(" / "),
-      note: `比现价高 ${sell.map((level) => Math.abs(((level - price) / price) * 100).toFixed(1)).join("% / ")}%`,
+      note: `+${sell.map((level) => Math.abs(((level - price) / price) * 100).toFixed(1)).join("% / +")}%`,
     },
     range && range.high > 0
       ? { key: "high", label: "离近60日最高", value: price >= range.high ? "已是最高" : `差 ${(((range.high - price) / range.high) * 100).toFixed(1)}%` }
@@ -3166,7 +3166,7 @@ function buildDetailReferencePlan(base, item, snapshot) {
     else if (sig && sig.tone === "good") { verdictBadge = "偏便宜 · 可分批看"; verdictTone = "worth"; }
     const gap = (lv) => {
       const pct = ((lv - price) / price) * 100;
-      return `比现价${pct >= 0 ? "高" : "低"} ${Math.abs(pct).toFixed(1)}%`;
+      return `${pct >= 0 ? "+" : "−"}${Math.abs(pct).toFixed(1)}%`;
     };
     const sells = plan.sell.slice(0, 2);
     const fmtSell = (v) => {
@@ -3188,7 +3188,7 @@ function buildDetailReferencePlan(base, item, snapshot) {
           key: "sell",
           label: "参考高位区",
           value: sells.map(fmtSell).join(" / "),
-          note: price >= sells[0] ? "已进高位区" : `比现价高 ${Math.abs(((sells[0] - price) / price) * 100).toFixed(1)}%`,
+          note: price >= sells[0] ? "已在高位" : `+${Math.abs(((sells[0] - price) / price) * 100).toFixed(1)}%`,
         },
         { key: "stop", label: "风险警戒位", value: money(plan.stop), note: gap(plan.stop) },
       ],
@@ -3225,13 +3225,13 @@ function buildDetailReferencePlan(base, item, snapshot) {
           key: "buy",
           label: "参考低位区（高股息）",
           value: money(plan.addPrice, "¥"),
-          note: plan.price <= plan.addPrice ? "已在高息低位区" : `距低位 ${(((plan.price - plan.addPrice) / plan.price) * 100).toFixed(1)}%`,
+          note: plan.price <= plan.addPrice ? "已在低位" : `−${(((plan.price - plan.addPrice) / plan.price) * 100).toFixed(1)}%`,
         },
         {
           key: "sell",
           label: "参考高位区（低股息）",
           value: money(plan.trimPrice, "¥"),
-          note: plan.price >= plan.trimPrice ? "已进低息高位区" : `距高位 ${(((plan.trimPrice - plan.price) / plan.price) * 100).toFixed(1)}%`,
+          note: plan.price >= plan.trimPrice ? "已在高位" : `+${(((plan.trimPrice - plan.price) / plan.price) * 100).toFixed(1)}%`,
         },
       ],
     };

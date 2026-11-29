@@ -6143,3 +6143,75 @@
     display: none;
   }
 }
+
+
+/* ---------- 0.5.4 去文字化：锁仓占比条 · 超购热度条 · 一手盈亏数据条 ---------- */
+
+.hk-stat-bar {
+  width: 72%;
+  height: 8rpx;
+  margin-top: 6rpx;
+  overflow: hidden;
+  border-radius: 999rpx;
+  background: #e8edf4;
+}
+
+.hk-stat-bar-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: #3b66b0;
+}
+
+.hk-sb-heat {
+  width: 88rpx;
+  height: 6rpx;
+  margin-top: 4rpx;
+  overflow: hidden;
+  border-radius: 999rpx;
+  background: #eef1f6;
+}
+
+.hk-sb-heat-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #fdba74 0%, #ef4444 100%);
+}
+
+.hk-sb-pnl-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6rpx;
+}
+
+.hk-sb-pbar {
+  width: 96rpx;
+  height: 6rpx;
+  overflow: hidden;
+  border-radius: 999rpx;
+  background: #eef1f6;
+}
+
+.hk-sb-pbar-fill {
+  height: 100%;
+  margin-left: auto;
+  border-radius: 999rpx;
+  background: #94a3b8;
+}
+
+.hk-sb-pbar-fill.is-up { background: #e5584a; }
+.hk-sb-pbar-fill.is-down { background: #2fae74; }
+
+.hk-sb-crowd-row {
+  display: flex;
+  margin-top: 2rpx;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.hk-sb-crowd-row .hk-sb-heat {
+  flex: none;
+  width: 48rpx;
+  height: 6rpx;
+  margin-top: 0;
+}

@@ -10,10 +10,10 @@
 
   <text class="block-title">先看 4 件事</text>
   <view class="plain-summary">
-    <view><text>1</text><text>明码标价透明</text></view>
-    <view><text>2</text><text>不自动续费</text></view>
-    <view><text>3</text><text>不提供荐股</text></view>
-    <view><text>4</text><text>记录可导出删除</text></view>
+    <view><text class="kpi-v">365 天</text><text class="kpi-k">单次买断 · 不自动续费</text></view>
+    <view><text class="kpi-v">7 天全退</text><text class="kpi-k">第8天起按天可退</text></view>
+    <view><text class="kpi-v">0 荐股</text><text class="kpi-k">不提供荐股</text></view>
+    <view><text class="kpi-v">一键导删</text><text class="kpi-k">记录可导出删除</text></view>
   </view>
 
   <view wx:if="{{draft}}" class="draft-card">

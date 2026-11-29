@@ -375,7 +375,12 @@
 /* 对比条画的是正上方那个数在本组里的相对高低，所以它紧贴着那行数字、
    宽度固定，不再自带一行文字标签把同一个数说第二遍。 */
 .item-bar {
-  display: none;
+  display: block;
+  overflow: hidden;
+  width: 132rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: #eef1f6;
 }
 
 .item-bar-value {
@@ -709,4 +714,26 @@
   .hk-list-donut-wrap, .hk-list-donut-img { width: 92px; height: 92px; }
   .hk-list-donut-v { font-size: 15px; }
   .hk-list-donut-k { font-size: 12px; }
+}
+
+/* 0.5.4 榜单紧凑行：左名称右数值同一水平线 */
+.item-row.is-compact-row {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding-top: 20rpx;
+  padding-bottom: 20rpx;
+}
+
+.item-row.is-compact-row .item-title-row {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.item-row.is-compact-row .item-head {
+  flex: none;
+  margin: 0;
 }

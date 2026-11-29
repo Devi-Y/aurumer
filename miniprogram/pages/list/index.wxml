@@ -97,7 +97,7 @@
     <view
       wx:for="{{itemsShown}}"
       wx:key="id"
-      class="item-row"
+    class="item-row {{!item.badge && !item.fact && !item.strategyLabel ? 'is-compact-row' : ''}}"
       data-id="{{item.id}}"
       bindtap="openItem"
       hover-class="tap-active"
@@ -128,7 +128,7 @@
         <image wx:if="{{item.sparkSrc}}" class="item-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
       </view>
       <text wx:if="{{item.fact}}" class="item-fact">{{item.fact}}</text>
-      <view class="item-foot">
+      <view wx:if="{{item.strategyLabel}}" class="item-foot">
         <text wx:if="{{item.strategyLabel}}" class="item-strategy-label tone-{{item.strategyTone}}">策略 {{item.strategyLabel}}</text>
         <text class="arrow">›</text>
       </view>

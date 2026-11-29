@@ -110,7 +110,7 @@
             </view>
             <text class="hk-badge tone-{{item.tone}}">{{item.statusLabel || item.badgeText}}</text>
           </view>
-          <view wx:if="{{!item.closed && item.stageSteps && item.stageSteps.length}}" class="hk-stage-track" aria-hidden="true">
+          <view wx:if="{{item.showStageTrack && item.stageSteps && item.stageSteps.length}}" class="hk-stage-track" aria-hidden="true">
             <view wx:for="{{item.stageSteps}}" wx:for-item="st" wx:key="label" class="hk-stage-step is-{{st.state}}">
               <view class="hk-stage-dot"></view>
               <text class="hk-stage-label">{{st.label}}</text>
@@ -120,6 +120,7 @@
             <view wx:for="{{item.stats}}" wx:for-item="stat" wx:key="label" class="hk-stat">
               <text class="hk-stat-label">{{stat.label}}</text>
               <text class="hk-stat-value">{{stat.value}}</text>
+              <view wx:if="{{stat.pct != null}}" class="hk-stat-bar" aria-hidden="true"><view class="hk-stat-bar-fill" style="width: {{stat.pct}}%;"></view></view>
             </view>
           </view>
           <view class="hk-row-meta">
@@ -259,11 +260,17 @@
           <view class="hk-sb-col-name">
             <text class="hk-sb-name">{{item.name}}</text>
             <text class="hk-sb-sub">{{item.code}}{{item.date ? ' · ' + item.date : ''}}</text>
-            <text wx:if="{{item.crowdText}}" class="hk-sb-crowd">{{item.crowdText}}</text>
+            <view wx:if="{{item.crowdText}}" class="hk-sb-crowd-row">
+              <text class="hk-sb-crowd">{{item.crowdText}}</text>
+              <view wx:if="{{item.heatPct}}" class="hk-sb-heat" aria-hidden="true"><view class="hk-sb-heat-fill" style="width: {{item.heatPct}}%;"></view></view>
+            </view>
           </view>
           <text class="hk-sb-col-num is-{{item.greyTone}}">{{item.greyText}}</text>
           <text class="hk-sb-col-num is-{{item.firstDayTone}}">{{item.firstDayText}}</text>
-          <text class="hk-sb-col-pnl is-{{item.pnlTone}}">{{item.pnlText}}</text>
+          <view class="hk-sb-col-pnl hk-sb-pnl-cell is-{{item.pnlTone}}">
+            <text>{{item.pnlText}}</text>
+            <view wx:if="{{item.pnlPct}}" class="hk-sb-pbar" aria-hidden="true"><view class="hk-sb-pbar-fill is-{{item.pnlTone}}" style="width: {{item.pnlPct}}%;"></view></view>
+          </view>
         </view>
         <view
           wx:if="{{hkHistoryTotal > 6}}"

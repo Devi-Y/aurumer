@@ -123,7 +123,13 @@ function createCommunityPurchase({ cloud, db, queryOrder, paymentParams, values 
     }
     const view = visible(order);
     if (verificationPending && view) view.paid = false;
-    return { checkoutReady: groupReady(values, openid, clock()), verificationPending, order: view };
+    // 真实已付款人数（仅汇总数字，不含任何个人信息）；查不到就不显示，绝不用假数字顶替。
+    let joinedCount = null;
+    try {
+      const counted = await db.collection(COLLECTION).where({ status: "paid" }).count();
+      if (counted && Number.isInteger(counted.total) && counted.total >= 0) joinedCount = counted.total;
+    } catch (_) { joinedCount = null; }
+    return { checkoutReady: groupReady(values, openid, clock()), verificationPending, joinedCount, order: view };
   }
   async function verifyForAdmin(orderId) {
     const id = String(orderId || "");

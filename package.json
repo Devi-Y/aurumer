@@ -39,7 +39,7 @@
     "test:us-events": "node --test scripts/test-us-event-display.mjs",
     "test:services": "node --test scripts/test-service-entries.mjs",
     "test:history": "node --test scripts/test-historical-reference.mjs",
-    "test:monetization": "node --test scripts/test-monetization.mjs scripts/test-community-price-tier.mjs scripts/test-community-purchase.mjs scripts/test-community-page.mjs scripts/test-community-fulfillment.mjs scripts/test-community-admin.mjs scripts/test-community-admin-page.mjs scripts/test-community-admin-route.mjs scripts/test-community-payment-readiness.mjs",
+    "test:monetization": "node --test scripts/test-monetization.mjs scripts/test-community-price-tier.mjs scripts/test-community-joined-count.mjs scripts/test-community-purchase.mjs scripts/test-community-page.mjs scripts/test-community-fulfillment.mjs scripts/test-community-admin.mjs scripts/test-community-admin-page.mjs scripts/test-community-admin-route.mjs scripts/test-community-payment-readiness.mjs",
     "report:monetization": "node scripts/monetization-readiness.mjs",
     "test:historical-ops": "node --test scripts/test-historical-ops.mjs"
   },

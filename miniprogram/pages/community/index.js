@@ -40,6 +40,7 @@ Page({
     join: null,
     priceCny: priceNow(),
     nextPriceCny: COMMUNITY.nextPriceCny,
+    joinedCount: null,
     dailyCostText: COMMUNITY.dailyCostText || "每天仅 ¥0.82",
     termLabel: COMMUNITY.termLabel,
     canPayConfig: Boolean(COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage),
@@ -111,7 +112,9 @@ Page({
         ? { ...rawOrder, endsText: displayBeijing(rawOrder.fulfillment.endsAt) } : rawOrder;
       const checkoutReady = Boolean(COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage && state.checkoutReady);
       const nextNote = checkoutReady ? "" : (COMMUNITY.checkoutEnabled ? "当前暂未开放付款，可先了解服务约定或添加微信咨询。" : "暂未开放付款，可先了解服务与退款约定。");
-      this.setData({ checkoutReady, order, verificationPending: Boolean(state.verificationPending), checking: false, purchaseNote: nextNote,
+      const joinedRaw = Number(state.joinedCount);
+      const joinedCount = Number.isInteger(joinedRaw) && joinedRaw >= (COMMUNITY.joinedCountShowFrom || 10) ? joinedRaw : null;
+      this.setData({ joinedCount, checkoutReady, order, verificationPending: Boolean(state.verificationPending), checking: false, purchaseNote: nextNote,
         ...(!order || !order.paid || state.verificationPending ? { showQr: false } : {}) });
       if (order && order.paid && !state.verificationPending && openAfterPaid) {
         this.openPaidQr();

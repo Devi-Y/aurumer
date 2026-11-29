@@ -1,5 +1,6 @@
 // 负责人确认：本期 298 元/年至 2026-12-31，之后 365 元/年（服务端同步定价）；公开收款开启，支付受客户端及服务端双重开关控制。
 module.exports = {
+  joinedCountShowFrom: 10,
   nextPriceCny: 365,
   originalPriceCny: 29800,
   originalPriceText: "¥29,800",

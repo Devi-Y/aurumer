@@ -6,6 +6,7 @@
     </view>
 
     <text class="community-title">港美A股 · 全年陪伴会员群</text>
+    <text wx:if="{{joinedCount}}" class="cp-joined">已有 <text class="cp-joined-n">{{joinedCount}}</text> 人加入</text>
 
     <view class="cp-price-box">
       <view wx:if="{{countdown}}" class="cp-countdown-bar">

@@ -582,3 +582,18 @@
   .community-title { font-size: 24px; }
   .cp-price-num { font-size: 36px; }
 }
+
+/* 真实已付款人数：低调灰字，数字略重 */
+.cp-joined {
+  display: block;
+  margin-top: 4rpx;
+  color: #64748b;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.cp-joined-n {
+  color: #0f172a;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}

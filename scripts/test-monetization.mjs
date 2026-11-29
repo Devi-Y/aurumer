@@ -102,12 +102,21 @@ test("an empty ad slot stays absent; native load and errors never count as reven
   assert.equal(calls.events.some((event) => /pay|fulfilled|income/.test(event.name)), false);
 });
 
-test("an ended group price cannot silently become an active promotion or a higher-price renewal", () => {
+test("after the promotion deadline the group price becomes the announced 365 and the countdown disappears", () => {
   const { page } = fixture("../miniprogram/pages/community/index.js", { now: Date.parse("2027-01-01T00:00:01+08:00") });
   page.onLoad();
-  assert.equal(page.data.priceLabel, "本期价格已结束");
-  assert.equal(page.data.checkoutReady, false);
-  assert.match(page.data.purchaseNote, /后续安排确认后公布/);
+  assert.equal(page.data.priceCny, 365);
+  assert.equal(page.data.priceLabel, "365 元 / 年");
+  assert.equal(page.data.countdown, null);
   assert.ok(community.serviceTerms && community.refundTerms && community.deliveryTerms);
-  assert.equal(community.priceCny, 298, "no automatic return to an unverified reference price");
+  assert.equal(community.priceCny, 298);
+  assert.equal(community.nextPriceCny, 365);
+});
+
+test("before the deadline the countdown is visible and the price is still 298", () => {
+  const { page } = fixture("../miniprogram/pages/community/index.js", { now: Date.parse("2026-12-01T00:00:00+08:00") });
+  page.onLoad();
+  assert.equal(page.data.priceCny, 298);
+  assert.equal(page.data.nextPriceCny, 365);
+  assert.ok(page.data.countdown && page.data.countdown.days >= 30);
 });

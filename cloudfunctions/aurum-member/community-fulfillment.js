@@ -44,7 +44,7 @@ function createCommunityFulfillment({ db, authorizeOperator, now = () => new Dat
     await db.runTransaction(async transaction => {
       const orderRef = transaction.collection(ORDER_COLLECTION).doc(orderId);
       const order = await optional(orderRef);
-      if (!order || !order.openid || order.planId !== PLAN || order.priceFen !== 29800 || order.days !== 365 ||
+      if (!order || !order.openid || order.planId !== PLAN || ![29800, 36500].includes(order.priceFen) || order.days !== 365 ||
           order.status !== 'paid' || order.wechatTradeState !== 'SUCCESS' || !order.wxTransactionId)
         throw failure('PAYMENT_NOT_VERIFIED', '订单付款未核验或需要退款复核');
       const memberRef = transaction.collection(LEDGER_COLLECTION).doc(ledgerId(order.openid));

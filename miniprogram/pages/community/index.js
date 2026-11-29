@@ -30,18 +30,20 @@ function calcCountdown(endIso) {
   return { days, hours, mins, secs };
 }
 
+function priceNow() {
+  return Date.now() > Date.parse(COMMUNITY.promotionEndsAt) ? COMMUNITY.nextPriceCny : COMMUNITY.priceCny;
+}
+
 Page({
   data: {
     perks: SHORT_PERKS,
     join: null,
-    originalPriceCny: COMMUNITY.originalPriceCny || 29800,
-    originalPriceText: COMMUNITY.originalPriceText || "¥29,800",
-    priceCny: COMMUNITY.priceCny,
+    priceCny: priceNow(),
+    nextPriceCny: COMMUNITY.nextPriceCny,
     dailyCostText: COMMUNITY.dailyCostText || "每天仅 ¥0.82",
-    saveAmountText: COMMUNITY.saveAmountText || "立省 ¥29,502",
     termLabel: COMMUNITY.termLabel,
     canPayConfig: Boolean(COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage),
-    priceLabel: `${COMMUNITY.priceCny} 元 / ${COMMUNITY.termLabel}`,
+    priceLabel: `${priceNow()} 元 / ${COMMUNITY.termLabel}`,
     purchaseNote: COMMUNITY.checkoutEnabled ? "正在核对支付状态…" : "暂未开放付款，可先咨询。",
     promotionNote: COMMUNITY.promotionNote,
     countdown: calcCountdown(COMMUNITY.promotionEndsAt),
@@ -60,13 +62,11 @@ Page({
   onLoad(options = {}) {
     const offer = OFFERS.find((item) => item && item.id === OFFER_ID);
     const join = offer && offer.copy ? { label: offer.label || "复制微信号", disclosure: offer.disclosure || "" } : null;
-    const expired = Date.now() > Date.parse(COMMUNITY.promotionEndsAt);
     this.setData({
       join,
       countdown: calcCountdown(COMMUNITY.promotionEndsAt),
-      ...(expired
-        ? { priceLabel: "本期价格已结束", purchaseNote: "后续安排确认后公布，可先咨询。", checkoutReady: false, canPayConfig: false }
-        : {}),
+      priceCny: priceNow(),
+      priceLabel: `${priceNow()} 元 / ${COMMUNITY.termLabel}`,
     });
     this.startCountdown();
     track("community_open", { from: String(options.from || "direct") });
@@ -90,7 +90,10 @@ Page({
     if (typeof setInterval !== "function") return;
     this._cdTimer = setInterval(() => {
       const next = calcCountdown(COMMUNITY.promotionEndsAt);
-      this.setData({ countdown: next });
+      this.setData({
+        countdown: next,
+        ...(next ? {} : { priceCny: priceNow(), priceLabel: `${priceNow()} 元 / ${COMMUNITY.termLabel}` }),
+      });
       if (!next) this.stopCountdown();
     }, 1000);
   },
@@ -103,14 +106,11 @@ Page({
   refreshStatus(openAfterPaid = false, attempt = 0) {
     this.setData({ checking: true });
     const req = communityService.status().then((state) => {
-      const expired = Date.now() > Date.parse(COMMUNITY.promotionEndsAt);
       const rawOrder = state.order || null;
       const order = rawOrder && rawOrder.paid && !state.verificationPending && rawOrder.fulfillment
         ? { ...rawOrder, endsText: displayBeijing(rawOrder.fulfillment.endsAt) } : rawOrder;
-      const checkoutReady = Boolean(!expired && COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage && state.checkoutReady);
-      const nextNote = expired
-        ? "后续安排确认后公布，可先咨询。"
-        : (checkoutReady ? "" : (COMMUNITY.checkoutEnabled ? "当前暂未开放付款，可先了解服务约定或添加微信咨询。" : "暂未开放付款，可先了解服务与退款约定。"));
+      const checkoutReady = Boolean(COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage && state.checkoutReady);
+      const nextNote = checkoutReady ? "" : (COMMUNITY.checkoutEnabled ? "当前暂未开放付款，可先了解服务约定或添加微信咨询。" : "暂未开放付款，可先了解服务与退款约定。");
       this.setData({ checkoutReady, order, verificationPending: Boolean(state.verificationPending), checking: false, purchaseNote: nextNote,
         ...(!order || !order.paid || state.verificationPending ? { showQr: false } : {}) });
       if (order && order.paid && !state.verificationPending && openAfterPaid) {

@@ -1,5 +1,6 @@
-// 负责人确认：原价 29,800 元/年，现价 298 元/年；公开收款开启，支付受客户端及服务端双重开关控制。
+// 负责人确认：本期 298 元/年至 2026-12-31，之后 365 元/年（服务端同步定价）；公开收款开启，支付受客户端及服务端双重开关控制。
 module.exports = {
+  nextPriceCny: 365,
   originalPriceCny: 29800,
   originalPriceText: "¥29,800",
   priceCny: 298,
@@ -53,7 +54,7 @@ module.exports = {
   refundTerms: "入群前可全额退款；入群后7日内可无理由退出并全额退款；第8日起可按剩余未使用天数占365天的比例退款，不影响法定消费者权利。",
   refundHandling: "退款申请3个工作日内受理，核实后原路退回；到账时间以支付平台和银行为准。",
   promotionEndsAt: "2026-12-31T23:59:59+08:00",
-  promotionNote: "原价 29,800 元/年，本期特惠现价 298 元/年（至2026年12月31日）；期满后以重新公布的价格为准，到期不自动续费。",
+  promotionNote: "本期 298 元/年至 2026 年 12 月 31 日，之后 365 元/年；到期不自动续费。",
   checkoutEnabled: true,
   // 负责人提供的个人微信二维码；仅在服务端核验支付成功后自动弹出。
   wechatQrImage: "/assets/offers/community-wechat.jpg",

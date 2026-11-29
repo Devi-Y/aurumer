@@ -37,7 +37,7 @@ function createCommunityAdmin({ values = process.env, verifyOrder, createFulfill
     // app and buyer, and atomically persist the resulting status before return.
     const order = await verifyOrder(event.orderId);
     if (!order || order._id !== event.orderId || order.planId !== "community-365d"
-        || order.priceFen !== 29800 || order.days !== 365 || order.status !== "paid"
+        || ![29800, 36500].includes(order.priceFen) || order.days !== 365 || order.status !== "paid"
         || order.wechatTradeState !== "SUCCESS" || order.verified !== true || !order.wxTransactionId) {
       throw adminError("COMMUNITY_ADMIN_PAYMENT_UNCONFIRMED", "订单未确认付款或需要人工复核");
     }

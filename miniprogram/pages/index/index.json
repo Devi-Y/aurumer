@@ -1,8 +1,8 @@
 {
   "navigationBarTitleText": "望潮 Aurum",
-  "navigationBarBackgroundColor": "#FFFFFF",
+  "navigationBarBackgroundColor": "#F7F7F5",
   "navigationBarTextStyle": "black",
-  "backgroundColor": "#F4F6F9",
+  "backgroundColor": "#F7F7F5",
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark"
 }

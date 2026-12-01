@@ -14,6 +14,9 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const requireCjs = createRequire(import.meta.url);
 const { SMART_MONEY_PROFILES } = requireCjs("../miniprogram/utils/smart-money.js");
+const { US_NO_GROSS_MARGIN, US_BANK_SYMBOLS, isABankCode } = requireCjs("../miniprogram/utils/market-lenses.js");
+const { getHistoricalDividendYield } = requireCjs("../miniprogram/utils/historical-dividend-yield.js");
+const HK_NOISE_RE = /^(禁售期|国际财务报告准则|国际会计准则理事会|补充协议|配发结果公告|历史财务资料|以公允价值计量.*)$/u;
 
 function inferHkIndustry(name = "", existing = "") {
   if (existing && String(existing).trim() && existing !== "待整理") return existing;
@@ -88,6 +91,10 @@ export async function repairAndEnrichSnapshotFile(filePath) {
   for (const q of snap.aShare?.quotes || []) {
     const v = valMap.get(q.code);
     if (v) Object.assign(q, v);
+    if (q.dataStatus === "live" && q.fallbackReason) delete q.fallbackReason;
+  }
+  for (const fund of snap.aShare?.funds || []) {
+    if (fund.dataStatus === "live" && fund.fallbackReason) delete fund.fallbackReason;
   }
 
   const emByCode = new Map();
@@ -102,6 +109,11 @@ export async function repairAndEnrichSnapshotFile(filePath) {
   }
 
   for (const f of snap.aShare?.fundamentals || []) {
+    if (isABankCode(f.code)) {
+      f.freeCashFlow = null;
+      f.cashConversion = null;
+      f.operatingCashFlow = null;
+    }
     const em = emByCode.get(f.code);
     if (!em) continue;
     if (em.eps != null) f.eps = em.eps;
@@ -122,6 +134,71 @@ export async function repairAndEnrichSnapshotFile(filePath) {
           f.payoutYear = fy;
           break;
         }
+      }
+    }
+  }
+
+  const aFundByCode = new Map((snap.aShare?.fundamentals || []).map((f) => [f.code, f]));
+  for (const q of snap.aShare?.quotes || []) {
+    const f = aFundByCode.get(q.code);
+    const hy = f ? getHistoricalDividendYield({ ...q, financials: f }) : null;
+    if (hy && hy.yieldPercent > 0) {
+      q.currentDividendYield = Number(hy.yieldPercent.toFixed(2));
+    }
+  }
+
+  for (const f of snap.us?.fundamentals || []) {
+    if (US_NO_GROSS_MARGIN.has(f.symbol)) f.grossMargin = null;
+    if (US_BANK_SYMBOLS.has(f.symbol)) {
+      f.operatingCashFlow = null;
+      f.freeCashFlow = null;
+    }
+    if (f.symbol === "BRK.B" && Number(f.targetPrice) >= 5000) {
+      f.targetPrice = null;
+      f.targetUpside = null;
+    }
+  }
+  for (const s of snap.us?.stocks || []) {
+    if (s.symbol === "BRK.B" && Number(s.targetPrice) >= 5000) {
+      s.targetPrice = null;
+      s.targetUpside = null;
+    }
+  }
+
+  const bundledSge = requireCjs("../miniprogram/data/gold-sge-close.js");
+  if (Array.isArray(snap.gold?.history?.domestic) || Array.isArray(bundledSge?.rows)) {
+    const sgeByDate = new Map();
+    for (const r of bundledSge?.rows || []) {
+      if (r?.date && Number.isFinite(Number(r.close))) sgeByDate.set(r.date, { date: r.date, close: Number(r.close) });
+    }
+    for (const r of snap.gold?.history?.domestic || []) {
+      if (r?.date && Number.isFinite(Number(r.close))) sgeByDate.set(r.date, { date: r.date, close: Number(r.close) });
+    }
+    const mergedDom = [...sgeByDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+    if (mergedDom.length >= 2) {
+      snap.gold.history.domestic = mergedDom;
+      const firstDate = mergedDom[0].date;
+      const lastDom = mergedDom[mergedDom.length - 1];
+      snap.gold.historyMeta = snap.gold.historyMeta || {};
+      snap.gold.historyMeta.domestic = {
+        ...(bundledSge?.meta || {}),
+        ...(snap.gold.historyMeta.domestic || {}),
+        symbol: "Au99.99",
+        currency: "CNY/g",
+        priceType: "daily-close",
+        sourceUrl: "https://www.sge.com.cn/sjzx/quotation_daily_new",
+        completeQueries: true,
+        interpolated: false,
+        sessions: mergedDom.length,
+        points: mergedDom.length,
+        firstDate,
+        lastDate: lastDom.date,
+        requestedStart: firstDate < String(snap.gold.historyMeta.domestic?.requestedStart || firstDate) ? firstDate : String(snap.gold.historyMeta.domestic?.requestedStart || firstDate),
+        requestedEnd: lastDom.date > String(snap.gold.historyMeta.domestic?.requestedEnd || lastDom.date) ? lastDom.date : String(snap.gold.historyMeta.domestic?.requestedEnd || lastDom.date),
+      };
+      if (snap.gold?.quotes?.domestic) {
+        snap.gold.quotes.domestic.price = lastDom.close;
+        snap.gold.quotes.domestic.asOf = lastDom.date;
       }
     }
   }
@@ -156,6 +233,18 @@ export async function repairAndEnrichSnapshotFile(filePath) {
 
   for (const l of snap.hk?.listings || []) {
     l.industry = inferHkIndustry(l.name, l.industry);
+    if (Array.isArray(l.cornerstoneInvestors)) {
+      l.cornerstoneInvestors = l.cornerstoneInvestors.filter((cs) => !HK_NOISE_RE.test(String(cs || "").trim()));
+    }
+    const lotNum = Number(String(l.boardLot || "").replace(/,/g, "").trim());
+    const rangeNums = String(l.offerPrice || "").match(/\d+(?:\.\d+)?/g);
+    const hiPrice = Number(l.priceHigh || (rangeNums && rangeNums[rangeNums.length - 1]));
+    if (Number.isFinite(lotNum) && lotNum > 0 && Number.isFinite(hiPrice) && hiPrice > 0 && Number.isFinite(Number(l.entryFee))) {
+      const expectedFee = hiPrice * lotNum * 1.010085;
+      if (Math.abs(Number(l.entryFee) - expectedFee) > 2.5) {
+        l.entryFee = Number(expectedFee.toFixed(2));
+      }
+    }
     const patch = HK_VERIFIED_LIVE_PATCHES[String(l.code || "").toUpperCase()];
     if (patch) {
       if (patch.cornerstonePercent != null) l.cornerstonePercent = patch.cornerstonePercent;

@@ -2,8 +2,8 @@ page {
   box-sizing: border-box;
   width: 100%;
   min-height: 100%;
-  background: #f6f3ec;
-  color: #12263a;
+  background: #f7f7f5;
+  color: #102437;
   font-size: 32rpx;
   line-height: 1.55;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
@@ -23,15 +23,15 @@ button {
   width: 100%;
   min-height: 100vh;
   padding: 0 0 calc(16rpx + env(safe-area-inset-bottom));
-  background: #f6f3ec;
+  background: #f7f7f5;
 }
 
 .page-card {
   overflow: hidden;
-  border: 1rpx solid rgba(19, 58, 99, 0.065);
+  border: 1rpx solid rgba(15, 41, 71, 0.055);
   border-radius: 24rpx;
   background: #ffffff;
-  box-shadow: 0 6rpx 22rpx rgba(18, 38, 58, 0.036);
+  box-shadow: 0 8rpx 24rpx rgba(15, 41, 71, 0.038);
 }
 
 .arrow {

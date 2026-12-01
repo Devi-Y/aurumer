@@ -38,7 +38,7 @@ const { asOfText } = require("../../utils/dates");
 const { marketReferenceAsOf, referenceDateText } = require("../../utils/historical-reference");
 const { historicalGoldSeries, domesticGoldClose } = require("../../utils/gold-series");
 const { goldParity } = require("../../utils/gold-parity");
-const { PALETTE, donutSvg, gaugeSvg, groupedBarsSvg, monthDensitySvg, cleanSparkSvg } = require("../../utils/svg-charts");
+const { PALETTE, donutSvg, gaugeSvg, groupedBarsSvg, monthDensitySvg, cleanSparkSvg, hkHeroSkylineSvg } = require("../../utils/svg-charts");
 
 const SHORT_TAG_MAP = {
   NVDA: "AI芯片",
@@ -331,8 +331,11 @@ function buildHkModule(snapshot) {
       }
     }
     const countdownPill = !closed && deadlineOffset != null
-      ? (deadlineOffset === 0 ? "今日截止" : `剩 ${deadlineOffset} 天`)
+      ? (deadlineOffset === 0 ? "今日截止" : `剩${deadlineOffset}天`)
       : "";
+    const applyWindowText = raw.offerStart && deadline && deadlineOffset != null
+      ? `${String(raw.offerStart).slice(5, 10).replace("-", "月")}日 – ${String(deadline).slice(5, 10).replace("-", "月")}日`
+      : (deadlineOffset == null ? "待港交所披露日程" : `${String(deadline).slice(0, 10)} 截止`);
     return {
       id: item.id,
       name: shortCompanyName(item.name, item.code || "新股", 10),
@@ -344,6 +347,7 @@ function buildHkModule(snapshot) {
       tone: verdictTone,
       reason: item.one || "招股资料仅供参考，请核对最新公告",
       deadlineLabel: deadlineOffset == null ? "截止日期待核" : `截止 ${String(deadline).slice(0, 10)}`,
+      applyWindowText,
       scheduleLine: scheduleParts.join(" · "),
       countdownPill,
       cornerstoneLine,
@@ -351,8 +355,8 @@ function buildHkModule(snapshot) {
       closed,
       isStaleClosed: Boolean(closed && deadlineOffset != null && deadlineOffset < -14),
       stats: [
-        { label: "招股价", value: offer != null ? `HK$${offer}` : "待更新" },
-        { label: "一手本金", value: entryFee != null ? `HK$${Math.round(entryFee).toLocaleString("en-US")}` : "待更新" },
+        { label: "发行价", value: offer != null ? (Number.isFinite(Number(offer)) ? `HK$${Number(offer).toFixed(2)}` : `HK$${offer}`) : "待披露" },
+        { label: "一手本金", value: entryFee != null ? `HK$${Math.round(entryFee).toLocaleString("en-US")}` : "待披露" },
         hkCornerstoneStat(raw),
       ],
     };
@@ -364,9 +368,10 @@ function buildHkModule(snapshot) {
     return 0;
   };
   applyList.sort((left, right) => applyOrder(left) - applyOrder(right));
-  // 四步进度轴只给“值得申购”和排第一的在售新股展开，其余卡片不再重复画一条一模一样的轴。
+  // 首张及值得申购新股突出展示深海蓝主行动栏，其余用轻瓷灰辅栏，形成清晰单焦点主次秩序。
   applyList.forEach((row, rowIndex) => {
     row.showStageTrack = !row.closed && (row.tone === "worth" || rowIndex === 0);
+    row.isPrimaryCta = row.tone === "worth" || rowIndex === 0;
   });
   const hasScheduledFresh = applyList.some((r) => !r.isStaleClosed && r.deadlineOffset != null);
   const freshApplyList = hasScheduledFresh
@@ -630,15 +635,16 @@ function hkFirstDayChart(snapshot) {
   const maxVal = Math.max(...changes);
   const minVal = Math.min(...changes);
   const donutSrc = donutSvg([
-    { value: up, color: "#dc4c3e" },
-    ...(flat > 0 ? [{ value: flat, color: "#94a3b8" }] : []),
-    { value: down, color: "#159960" },
-  ], { size: 148, strokeWidth: 15 });
+    { value: up, color: "#E8BC76" },
+    ...(flat > 0 ? [{ value: flat, color: "#93B0CD" }] : []),
+    { value: down, color: "#4AC493" },
+  ], { size: 148, strokeWidth: 15, trackColor: "#244D78", innerFill: "none" });
   return {
     count: changes.length,
     lastDate: series[series.length - 1].date,
     winPctText: `${winPct}%`,
     donutSrc,
+    skylineSrc: hkHeroSkylineSvg(),
     upText: `${up}只涨`,
     flatDownText: `${changes.length - up}只平/跌`,
     rangeText: `最高 ${signedPct(maxVal, 1)} · 最低 ${signedPct(minVal, 1)}`,
@@ -2022,20 +2028,20 @@ function paintGoldLineChart(ctx, width, height, values) {
   const low = Math.min(...values);
   const high = Math.max(...values);
   const span = Math.max(high - low, 1e-6);
-  const padTop = 10, padBottom = 4, padX = 2;
+  const padTop = 10, padBottom = 6, padLeft = 4, padRight = 8;
   const plotH = height - padTop - padBottom;
-  const plotW = width - padX * 2;
+  const plotW = width - padLeft - padRight;
   const stepX = plotW / (values.length - 1);
-  const xAt = (i) => padX + i * stepX;
+  const xAt = (i) => padLeft + i * stepX;
   const yAt = (v) => padTop + (1 - (v - low) / span) * plotH;
 
-  ctx.strokeStyle = "#e8e3d8";
+  ctx.strokeStyle = "#e6ebf2";
   ctx.lineWidth = 1;
   [0.33, 0.66].forEach((f) => {
     const y = padTop + plotH * f;
     ctx.beginPath();
-    ctx.moveTo(padX, y);
-    ctx.lineTo(width - padX, y);
+    ctx.moveTo(padLeft, y);
+    ctx.lineTo(width - padRight, y);
     ctx.stroke();
   });
 

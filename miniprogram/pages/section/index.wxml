@@ -55,14 +55,18 @@
     </view>
 
     <block wx:if="{{hkSubTab === 'apply'}}">
-      <!-- 首屏置顶：近期上市新股首日涨跌晴雨表（捷利交易宝同款零轴柱图） -->
+      <!-- 首屏置顶：维港深海蓝压舱晴雨表头卡 -->
       <view
         wx:if="{{hkFirstDayChart}}"
         class="hk-fd"
         aria-label="{{hkFirstDayChart.count}}只历史新股上市首日，样本上市日期至 {{hkFirstDayChart.lastDate}}，{{hkFirstDayChart.upText}}，{{hkFirstDayChart.flatDownText}}"
       >
+        <image wx:if="{{hkFirstDayChart.skylineSrc}}" class="hk-fd-skyline" src="{{hkFirstDayChart.skylineSrc}}" mode="scaleToFill" aria-hidden="true"></image>
         <view class="hk-fd-head">
-          <text class="hk-fd-title">近{{hkFirstDayChart.count}}只新股首日 · 至 {{hkFirstDayChart.lastDate}}</text>
+          <view class="hk-fd-title-group">
+            <text class="hk-fd-kicker">港股打新 · 首日战绩晴雨表</text>
+            <text class="hk-fd-title">近{{hkFirstDayChart.count}}只新股 · 至 {{hkFirstDayChart.lastDate}}</text>
+          </view>
           <view class="hk-fd-figs">
             <text class="hk-fd-value is-up">{{hkFirstDayChart.upText}}</text>
             <text class="hk-fd-value is-down">{{hkFirstDayChart.flatDownText}}</text>
@@ -73,7 +77,7 @@
             <image class="hk-fd-donut-img" src="{{hkFirstDayChart.donutSrc}}" mode="aspectFit"></image>
             <view class="hk-fd-donut-center">
               <text class="hk-fd-donut-v">{{hkFirstDayChart.winPctText}}</text>
-              <text class="hk-fd-donut-k">胜率</text>
+              <text class="hk-fd-donut-k">首日胜率</text>
             </view>
           </view>
           <view class="hk-fd-bars">
@@ -102,33 +106,26 @@
         >
           <view class="hk-row-between">
             <view class="hk-row-name-wrap">
-              <view class="code-name-line">
-                <text class="hk-stock-name">{{item.name}}</text>
-                <text class="plain-meta-inline">{{item.code}}</text>
+              <text class="hk-stock-name">{{item.name}}</text>
+              <text class="hk-stock-subline">{{item.code}}{{item.tagPills && item.tagPills.length ? ' · ' + item.tagPills[0] : ''}}{{item.tagPills && item.tagPills[1] ? ' · ' + item.tagPills[1] : ''}}</text>
+            </view>
+            <text class="hk-badge tone-{{item.tone}}">{{item.countdownPill ? (item.statusLabel || item.badgeText) + ' · ' + item.countdownPill : (item.statusLabel || item.badgeText)}}</text>
+          </view>
+          <view class="hk-kv-list">
+            <view class="hk-kv-row">
+              <text class="hk-kv-label">申购节点</text>
+              <text class="hk-kv-value">{{item.applyWindowText || item.deadlineLabel}}</text>
+            </view>
+            <view wx:for="{{item.stats}}" wx:for-item="stat" wx:key="label" class="hk-kv-row">
+              <text class="hk-kv-label">{{stat.label}}</text>
+              <view class="hk-kv-val-wrap">
+                <view wx:if="{{stat.pct > 0}}" class="hk-kv-bar" aria-hidden="true"><view class="hk-kv-bar-fill" style="width: {{stat.pct}}%;"></view></view>
+                <text class="hk-kv-value">{{stat.value}}</text>
               </view>
-              <text wx:if="{{item.tagPills && item.tagPills.length}}" class="plain-sub-meta">{{item.tagPills[0]}}{{item.tagPills[1] ? ' · ' + item.tagPills[1] : ''}}{{item.tagPills[2] ? ' · ' + item.tagPills[2] : ''}}</text>
-            </view>
-            <text class="hk-badge tone-{{item.tone}}">{{item.statusLabel || item.badgeText}}</text>
-          </view>
-          <view wx:if="{{item.showStageTrack && item.stageSteps && item.stageSteps.length}}" class="hk-stage-track" aria-hidden="true">
-            <view wx:for="{{item.stageSteps}}" wx:for-item="st" wx:key="label" class="hk-stage-step is-{{st.state}}">
-              <view class="hk-stage-dot"></view>
-              <text class="hk-stage-label">{{st.label}}</text>
             </view>
           </view>
-          <view class="hk-stats">
-            <view wx:for="{{item.stats}}" wx:for-item="stat" wx:key="label" class="hk-stat">
-              <text class="hk-stat-label">{{stat.label}}</text>
-              <text class="hk-stat-value">{{stat.value}}</text>
-              <view wx:if="{{stat.pct != null}}" class="hk-stat-bar" aria-hidden="true"><view class="hk-stat-bar-fill" style="width: {{stat.pct}}%;"></view></view>
-            </view>
-          </view>
-          <view class="hk-row-meta">
-            <view class="hk-deadline-wrap">
-              <text>{{item.deadlineLabel}}</text>
-              <text wx:if="{{item.countdownPill}}" class="hk-countdown-pill">{{item.countdownPill}}</text>
-            </view>
-            <text class="hk-row-caret">详情 ›</text>
+          <view class="hk-cta-bar {{item.isPrimaryCta ? 'is-primary' : ''}}" aria-hidden="true">
+            <text class="hk-cta-text">查看打新分析 ›</text>
           </view>
         </view>
         <view

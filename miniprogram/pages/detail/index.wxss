@@ -256,7 +256,7 @@
   margin-top: 14rpx;
   white-space: nowrap;
   border-radius: 18rpx;
-  background: #ece8df;
+  background: #ebeff4;
 }
 
 .detail-tabs-inner {
@@ -3308,13 +3308,13 @@
 /* ---------- 0.5.3 全站极简高级视觉统一：去套娃 · 去胶囊海 · 通透走势图 ---------- */
 
 .detail-shell {
-  background: #f6f3ec !important;
+  background: #f7f7f5 !important;
 }
 
 .hero-judgment {
   padding: 0 !important;
   background: transparent !important;
-  color: #8c5a20 !important;
+  color: #8a5618 !important;
   font-weight: 640 !important;
 }
 
@@ -3330,7 +3330,7 @@
   padding: 4rpx 14rpx !important;
   border: none !important;
   border-radius: 10rpx !important;
-  background: #f5f1e8 !important;
+  background: #eff3f8 !important;
   color: #52606d !important;
   font-weight: 620 !important;
 }
@@ -3354,12 +3354,12 @@
 .hero-stage-track,
 .ref-plan-card,
 .more-charts-toggle {
-  background: #faf8f3 !important;
+  background: #f7f9fb !important;
   border: none !important;
 }
 
 .more-charts-toggle {
-  background: #f5f1e8 !important;
+  background: #eff3f8 !important;
   color: #133a63 !important;
 }
 
@@ -3368,13 +3368,13 @@
 }
 
 .hero-label {
-  background: #f2efe7 !important;
+  background: #eff2f6 !important;
   color: #52606d !important;
 }
 
 .hero-delta-pill.tone-brand {
-  background: #f7efe1 !important;
-  color: #8c5a20 !important;
+  background: #fbf1df !important;
+  color: #8a5618 !important;
 }
 
 .meter-dot {
@@ -3387,11 +3387,11 @@
 }
 
 .pentagon-chart-box {
-  background: #faf8f3 !important;
+  background: #f7f9fb !important;
 }
 
 .pentagon-dim-track {
-  background: #ece7dc !important;
+  background: #e8edf4 !important;
 }
 
 .pentagon-dim-fill {
@@ -3399,12 +3399,12 @@
 }
 
 .pentagon-score-pill {
-  background: #f5efe4 !important;
+  background: #eff4fa !important;
   color: #133a63 !important;
 }
 
 .guru-inline-pill {
-  background: #f3efe6 !important;
+  background: #eff4fa !important;
   color: #133a63 !important;
 }
 

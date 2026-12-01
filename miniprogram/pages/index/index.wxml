@@ -1,20 +1,30 @@
 <view class="page-shell home-shell">
   <view class="home-main">
-    <!-- 顶部一体化搜索与港美A热度代表股（带股票代码，左右边缘与九宫格严丝合缝） -->
+    <!-- 顶部深海蓝海浪压舱头卡 × 纯白全球市场概览托盘 -->
     <view class="page-card home-search-wrap">
-      <view class="home-search-box {{searchFocused ? 'is-focused' : ''}}">
-        <image class="home-search-svg" src="{{searchIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
-        <input
-          class="home-search-input"
-          type="text"
-          confirm-type="search"
-          value="{{searchQuery}}"
-          placeholder="搜索股票名称或代码"
-          placeholder-class="home-search-placeholder"
-          bindfocus="onSearchFocus"
-          bindinput="onSearchInput"
-        />
-        <text wx:if="{{searchQuery || searchFocused}}" class="home-search-clear" bindtap="clearSearch" aria-role="button" aria-label="清空搜索">清空</text>
+      <view class="home-hero-banner">
+        <image class="home-hero-art" src="{{heroArtSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+        <view class="home-hero-head">
+          <view class="home-hero-brand">
+            <image class="home-crest-img" src="{{brandCrestSrc}}" mode="aspectFit" aria-hidden="true"></image>
+            <text class="home-crest-title">望潮</text>
+          </view>
+          <text class="home-hero-slogan">看懂全球资产 · 掌握财富方向</text>
+        </view>
+        <view class="home-search-box {{searchFocused ? 'is-focused' : ''}}">
+          <image class="home-search-svg" src="{{searchIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
+          <input
+            class="home-search-input"
+            type="text"
+            confirm-type="search"
+            value="{{searchQuery}}"
+            placeholder="搜索股票名称或代码"
+            placeholder-class="home-search-placeholder"
+            bindfocus="onSearchFocus"
+            bindinput="onSearchInput"
+          />
+          <text wx:if="{{searchQuery || searchFocused}}" class="home-search-clear" bindtap="clearSearch" aria-role="button" aria-label="清空搜索">清空</text>
+        </view>
       </view>
 
       <view wx:if="{{searchQuery && searchResults.length}}" class="search-dropdown">
@@ -41,66 +51,73 @@
         <text>未找到“{{searchQuery}}”，可换简称或代码试试</text>
       </view>
 
-      <view wx:if="{{hotPicks.length}}" class="search-picks-grid" aria-label="港美A热度代表">
-        <view
-          wx:for="{{hotPicks}}"
-          wx:key="key"
-          class="search-pick-card"
-          data-market="{{item.market}}"
-          data-id="{{item.id}}"
-          bindtap="openSearchResult"
-          hover-class="tap-active"
-          aria-role="button"
-          aria-label="热度代表 {{item.label}} {{item.figure}} {{item.shortDelta}}"
-        >
-          <view class="pick-head-row">
-            <text class="search-pick-name">{{item.label}}</text>
-            <text wx:if="{{item.shortDelta}}" class="pick-delta tone-{{item.deltaTone}}">{{item.shortDelta}}</text>
+      <view wx:if="{{hotPicks.length || starPicks.length}}" class="home-picks-tray">
+        <view wx:if="{{hotPicks.length}}" class="search-picks-grid" aria-label="港美A热度代表">
+          <view
+            wx:for="{{hotPicks}}"
+            wx:key="key"
+            class="search-pick-card"
+            data-market="{{item.market}}"
+            data-id="{{item.id}}"
+            bindtap="openSearchResult"
+            hover-class="tap-active"
+            aria-role="button"
+            aria-label="热度代表 {{item.label}} {{item.figure}} {{item.shortDelta}}"
+          >
+            <view class="pick-head-row">
+              <text class="search-pick-name">{{item.label}}</text>
+              <text wx:if="{{item.marketLabel}}" class="pick-mkt-tag" aria-hidden="true">{{item.marketLabel}}</text>
+            </view>
+            <text wx:if="{{item.figure}}" class="pick-figure">{{item.figure}}</text>
+            <view class="pick-foot-row">
+              <text wx:if="{{item.shortDelta}}" class="pick-delta tone-{{item.deltaTone}}">{{item.shortDelta}}</text>
+              <image wx:if="{{item.isCleanLine && item.sparkSrc}}" class="pick-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+              <view wx:else class="pick-ipo-mid" aria-hidden="true">
+                <view class="pick-ipo-bar"><view class="pick-ipo-fill"></view></view>
+              </view>
+            </view>
           </view>
-          <image wx:if="{{item.isCleanLine && item.sparkSrc}}" class="pick-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
-          <view wx:else class="pick-ipo-mid" aria-hidden="true">
-            <view class="pick-ipo-bar"><view class="pick-ipo-fill"></view></view>
-            <text class="pick-ipo-note">{{item.hkSubNote}}</text>
-          </view>
-          <text wx:if="{{item.figure}}" class="pick-figure">{{item.figure}}</text>
         </view>
-      </view>
 
-      <view wx:if="{{starPicks.length}}" class="star-picks-bar">
-        <text class="star-picks-label">★ 收藏</text>
-        <scroll-view class="star-picks-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false" enhanced="true">
-          <view class="star-picks-inner">
-            <text
-              wx:for="{{starPicks}}"
-              wx:key="key"
-              class="star-pick-pill"
-              data-market="{{item.market}}"
-              data-id="{{item.id}}"
-              bindtap="openSearchResult"
-              aria-role="button"
-            >{{item.label}}</text>
-          </view>
-        </scroll-view>
+        <view wx:if="{{starPicks.length}}" class="star-picks-bar">
+          <text class="star-picks-label">★ 收藏</text>
+          <scroll-view class="star-picks-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false" enhanced="true">
+            <view class="star-picks-inner">
+              <text
+                wx:for="{{starPicks}}"
+                wx:key="key"
+                class="star-pick-pill"
+                data-market="{{item.market}}"
+                data-id="{{item.id}}"
+                bindtap="openSearchResult"
+                aria-role="button"
+              >{{item.label}}</text>
+            </view>
+          </scroll-view>
+        </view>
       </view>
     </view>
 
-    <!-- 方正协调的 3×3 九宫格：统一色系大图标 + 适老化大标题 -->
-    <view class="page-card home-panel">
+    <!-- 9 张独立悬浮纯白圆角卡：深海蓝×香槟金图标 + 大字标题 + 白话短副标 -->
+    <view class="home-panel">
       <view class="entry-grid">
         <block wx:for="{{entries}}" wx:key="id">
         <view
           class="grid-card"
           data-id="{{item.id}}"
           bindtap="openGridEntry"
-          hover-class="tap-active"
+          hover-class="grid-tap-active"
           hover-stay-time="80"
           aria-role="button"
           aria-label="{{item.help ? item.title + '，' + item.help : item.title}}"
         >
-          <view class="entry-icon-chip">
-            <image class="entry-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image>
+          <view class="grid-card-surface">
+            <view class="entry-icon-chip">
+              <image class="entry-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image>
+            </view>
+            <text class="card-title">{{item.title}}</text>
+            <text wx:if="{{item.sub}}" class="card-sub" aria-hidden="true">{{item.sub}}</text>
           </view>
-          <text class="card-title">{{item.title}}</text>
         </view>
         </block>
       </view>

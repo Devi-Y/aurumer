@@ -1,6 +1,6 @@
 .legal-shell {
   padding: 14rpx 20rpx calc(20rpx + env(safe-area-inset-bottom));
-  background: #f6f3ec;
+  background: #f7f7f5;
 }
 
 .legal-summary-card,

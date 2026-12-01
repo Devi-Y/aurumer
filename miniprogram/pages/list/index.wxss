@@ -2,7 +2,7 @@
   min-height: 100vh;
   box-sizing: border-box;
   padding: 12rpx 18rpx calc(18rpx + env(safe-area-inset-bottom));
-  background: #f6f3ec;
+  background: #f7f7f5;
 }.freshness-banner {
   margin-top: 16rpx;
   padding: 16rpx 20rpx;
@@ -91,8 +91,8 @@
 .list-stat {
   padding: 6rpx 16rpx;
   border-radius: 999rpx;
-  background: #efeae0;
-  color: #12263a;
+  background: #eff3f8;
+  color: #133a63;
   font-size: 24rpx;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -120,7 +120,7 @@
   white-space: nowrap;
   border: none;
   border-radius: 999rpx;
-  background: #ece8df;
+  background: #ebeff4;
   color: #52606d;
   font-size: 24rpx;
   font-weight: 600;
@@ -198,7 +198,7 @@
   flex-direction: column;
   gap: 4rpx;
   border-radius: 14rpx;
-  background: #faf8f3;
+  background: #f7f9fb;
 }
 
 .hk-stats-tile-value {

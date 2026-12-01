@@ -6216,31 +6216,63 @@
   margin-top: 0;
 }
 
-/* ---------- 0.5.8 望潮私人银行级风格：「深海蓝 × 暖象牙白 × 香槟金」统一秩序 ---------- */
+/* ---------- 0.5.9 望潮私人银行级纯净秩序：「亮瓷白底 × 深海蓝压舱 × 香槟金点睛」 ---------- */
 
 .section-shell {
-  background: #f6f3ec;
+  background: #f7f7f5;
+  padding-top: 10rpx;
 }
 
+.section-hero {
+  padding: 0 8rpx 10rpx !important;
+}
+
+.hero-top {
+  justify-content: flex-end;
+}
+
+/* 原生微信导航栏已显示栏目名，视觉隐藏重复标题胶囊但完整保留读屏标签 */
 .hero-title {
-  background: #efeae0 !important;
-  color: #133a63 !important;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0 !important;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .hero-meta {
-  color: #7c8794;
+  color: #7b8794;
+  font-size: 22rpx;
+}
+
+/* 港股打新拆解套娃：分段切换 + 维港深海蓝晴雨表头卡 + 独立悬浮纯白招股卡 */
+.hk-card {
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
 }
 
 .hk-tabs,
 .us-tabs,
 .a-tabs {
-  background: #ece8df;
+  background: #ebeff4;
+}
+
+.hk-tabs {
+  padding: 6rpx;
+  border-radius: 18rpx;
 }
 
 .hk-tab,
 .us-tab,
 .a-tab {
-  color: #5c6b7a;
+  color: #5a6978;
 }
 
 .hk-tab.is-active,
@@ -6248,14 +6280,14 @@
 .a-tab.is-active {
   background: #ffffff;
   color: #133a63;
-  box-shadow: 0 3rpx 10rpx rgba(18, 38, 58, 0.07);
+  box-shadow: 0 3rpx 10rpx rgba(15, 41, 71, 0.07);
 }
 
 .sort-pill,
 .a-calc-pill,
 .gold-period,
 .guru-pill {
-  background: #f2efe7;
+  background: #eff2f6;
   color: #52606d;
 }
 
@@ -6267,68 +6299,160 @@
   color: #ffffff !important;
 }
 
-.a-xiji-board {
-  border: 1rpx solid #ece2d0;
-  background: #faf6ee;
+/* 港股维港深海蓝头卡（复刻预览图 Screen 3 质感） */
+.hk-fd {
+  position: relative;
+  overflow: hidden;
+  margin-top: 16rpx !important;
+  padding: 26rpx 26rpx 22rpx !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 24rpx !important;
+  background: linear-gradient(142deg, #0c233d 0%, #16406b 58%, #22588c 100%) !important;
+  box-shadow: 0 12rpx 28rpx rgba(12, 35, 61, 0.14);
 }
 
-.a-cash-hero-grid {
-  border-top-color: #ebe2d3;
+.hk-fd-skyline {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
-.a-cash-cell {
-  border-right-color: #ebe2d3;
+.hk-fd-head,
+.hk-fd-visual-row,
+.hk-fd-foot {
+  position: relative;
+  z-index: 2;
 }
 
-.a-cash-v {
-  color: #12263a;
+.hk-fd-head {
+  align-items: flex-start !important;
 }
 
-.a-cash-v.is-em {
-  color: #133a63;
+.hk-fd-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  min-width: 0;
 }
 
-.a-xiji-yield {
-  color: #12263a;
+.hk-fd-kicker {
+  color: #ffffff;
+  font-size: 31rpx;
+  font-weight: 780;
+  letter-spacing: 0.3rpx;
+  line-height: 1.2;
 }
 
-.a-rank {
-  background: #f2efe7 !important;
-  color: #52606d !important;
+.hk-fd-title {
+  color: #bfd3e8 !important;
+  font-size: 22rpx !important;
+  font-weight: 540 !important;
 }
 
-.a-row:first-child .a-rank,
-.a-rank.is-top {
-  background: #133a63 !important;
-  color: #f5dfbb !important;
+.hk-fd-figs {
+  gap: 12rpx !important;
 }
 
-.hk-fd,
-.hk-stage-track,
-.guru-conc-box,
-.guru-sold-box {
-  background: #faf8f3;
+.hk-fd-value {
+  font-size: 24rpx !important;
+  font-weight: 720 !important;
+}
+
+.hk-fd-value.is-up {
+  color: #ffd79a !important;
+}
+
+.hk-fd-value.is-down {
+  color: #8ee2bd !important;
+}
+
+.hk-fd-donut-v {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+.hk-fd-donut-k {
+  color: #c2d6eb !important;
+}
+
+.hk-fd-zero {
+  background: rgba(255, 255, 255, 0.22) !important;
+}
+
+.hk-fd-bar {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.hk-fd-bar.up {
+  background: #f27565 !important;
+}
+
+.hk-fd-bar.down {
+  background: #4ac493 !important;
+}
+
+.hk-fd-foot {
+  margin-top: 14rpx !important;
+  padding-top: 12rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.12);
+}
+
+.hk-fd-range {
+  color: #bdd2e8 !important;
+}
+
+.hk-fd-link {
+  margin-top: 0 !important;
+  padding: 0 !important;
+  color: #f3d4a0 !important;
+  font-size: 24rpx !important;
+  font-weight: 680 !important;
+}
+
+/* 港股独立悬浮纯白招股分析卡（复刻预览图「先通医药」卡片秩序） */
+.hk-stock-list {
+  margin-top: 16rpx !important;
+  gap: 16rpx !important;
 }
 
 .hk-stock-row {
-  border-color: #eee9de;
+  padding: 26rpx 26rpx 24rpx !important;
+  border: 1rpx solid rgba(15, 41, 71, 0.06) !important;
+  border-radius: 24rpx !important;
+  background: #ffffff !important;
+  box-shadow: 0 8rpx 22rpx rgba(15, 41, 71, 0.042);
 }
 
-.hk-stats {
-  border-top-color: #f0ece3;
-  border-bottom-color: #f0ece3;
+.hk-stock-name {
+  color: #0e2439 !important;
+  font-size: 34rpx !important;
+  font-weight: 780 !important;
+  line-height: 1.22;
 }
 
-.hk-stat + .hk-stat {
-  border-left-color: #f0ece3 !important;
+.hk-stock-subline {
+  display: block;
+  margin-top: 6rpx;
+  overflow: hidden;
+  color: #64748b;
+  font-size: 23rpx;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.hk-stat-bar {
-  background: #ece7dc;
-}
-
-.hk-stat-bar-fill {
-  background: #c89b5e;
+.hk-badge {
+  padding: 7rpx 18rpx !important;
+  border-radius: 999rpx !important;
+  font-size: 23rpx !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
 }
 
 .hk-badge.tone-worth {
@@ -6338,12 +6462,163 @@
 
 .hk-badge.tone-caution,
 .hk-countdown-pill {
-  background: #f7ebd9 !important;
-  color: #8c5a20 !important;
+  background: #fbf0dc !important;
+  color: #8a5618 !important;
 }
 
-.gold-quote-button {
-  background: #faf8f3;
+.hk-badge.tone-avoid {
+  background: #fdeee9 !important;
+  color: #b43c2f !important;
+}
+
+.hk-badge.tone-settled {
+  background: #eff2f6 !important;
+  color: #64748b !important;
+}
+
+.hk-kv-list {
+  display: flex;
+  margin-top: 20rpx;
+  padding-top: 16rpx;
+  flex-direction: column;
+  gap: 14rpx;
+  border-top: 1rpx solid #eef2f7;
+}
+
+.hk-kv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.hk-kv-label {
+  flex: none;
+  color: #64748b;
+  font-size: 25rpx;
+  font-weight: 520;
+}
+
+.hk-kv-val-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.hk-kv-bar {
+  width: 84rpx;
+  height: 8rpx;
+  overflow: hidden;
+  border-radius: 999rpx;
+  background: #eaeff5;
+}
+
+.hk-kv-bar-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #133a63 0%, #c89b5e 100%);
+}
+
+.hk-kv-value {
+  color: #0e2439;
+  font-size: 26rpx;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.hk-cta-bar {
+  display: flex;
+  height: 70rpx;
+  margin-top: 22rpx;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  background: #f1f5f9;
+}
+
+.hk-cta-bar.is-primary {
+  height: 76rpx;
+  background: linear-gradient(135deg, #0f2c4c 0%, #194673 100%);
+  box-shadow: 0 6rpx 16rpx rgba(15, 44, 76, 0.18);
+}
+
+.hk-cta-text {
+  color: #133a63;
+  font-size: 26rpx;
+  font-weight: 720;
+  letter-spacing: 0.4rpx;
+}
+
+.hk-cta-bar.is-primary .hk-cta-text {
+  color: #ffffff;
+}
+
+/* 港股中签与战绩 / 保荐人胜率子面板独立成白卡 */
+.hk-picker-value,
+.hk-exit-card,
+.hk-hist-summary,
+.hk-stage-cmp-box,
+.hk-tier-chart,
+.hk-scoreboard,
+.hk-crowd-box,
+.hk-sponsor-box {
+  background: #ffffff !important;
+  border: 1rpx solid rgba(15, 41, 71, 0.055) !important;
+  border-radius: 22rpx !important;
+  box-shadow: 0 6rpx 20rpx rgba(15, 41, 71, 0.035);
+}
+
+.hk-tier-chart,
+.hk-stage-cmp-box,
+.hk-crowd-box,
+.hk-sponsor-box {
+  padding: 22rpx 22rpx 20rpx !important;
+}
+
+/* 其余栏目仅保留一处香槟金焦点，子面板统一冷白瓷灰去黄 */
+.a-xiji-board {
+  border: 1rpx solid #ead9bc;
+  background: linear-gradient(145deg, #fcf7ec 0%, #f8eedb 100%);
+}
+
+.a-cash-hero-grid {
+  border-top-color: #eadbc2;
+}
+
+.a-cash-cell {
+  border-right-color: #eadbc2;
+}
+
+.a-cash-v,
+.a-xiji-yield {
+  color: #102437;
+}
+
+.a-cash-v.is-em {
+  color: #133a63;
+}
+
+.a-rank {
+  background: #eff2f6 !important;
+  color: #52606d !important;
+}
+
+.a-row:first-child .a-rank,
+.a-rank.is-top {
+  background: #133a63 !important;
+  color: #f5dfbb !important;
+}
+
+.hk-stage-track,
+.guru-conc-box,
+.guru-sold-box,
+.gold-quote-button,
+.gold-linear-zone {
+  border: 1rpx solid #ebeef3;
+  background: #f7f9fb;
 }
 
 .gold-quote-button.is-active {
@@ -6353,12 +6628,7 @@
 }
 
 .gold-quote-price-row .gold-quote-price {
-  color: #12263a;
-}
-
-.gold-linear-zone {
-  border: 1rpx solid #ede3d2;
-  background: #faf6ee;
+  color: #102437;
 }
 
 .gold-lz-dot {
@@ -6376,34 +6646,19 @@
 .gold-detail-link,
 .more-list-link,
 .hk-sb-more {
-  background: #f5f1e8;
+  background: #eff3f8;
   color: #133a63;
 }
 
 .next-link {
-  border: 1rpx solid rgba(200, 155, 94, 0.24);
-  background: #faf6ee;
+  border: 1rpx solid rgba(200, 155, 94, 0.28);
+  background: linear-gradient(90deg, #fbf4e6 0%, #f7ebd5 100%);
 }
 
 .next-go {
-  color: #8c5a20;
+  color: #8a5618;
 }
 
-.hk-stage-step.is-now .hk-stage-dot {
-  background: #133a63 !important;
-  box-shadow: 0 0 0 6rpx rgba(19, 58, 99, 0.14) !important;
-}
-
-.hk-stage-step.is-done .hk-stage-dot {
-  background: #c89b5e !important;
-}
-
-.hk-stage-step.is-now .hk-stage-label,
-.hk-stage-step.is-done .hk-stage-label {
-  color: #133a63 !important;
-}
-
-.hk-fd-link,
 .hk-row-caret,
 .guru-conc-donut-v,
 .guru-conc-sum,

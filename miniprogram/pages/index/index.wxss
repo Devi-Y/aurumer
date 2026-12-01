@@ -1,102 +1,166 @@
-/* 适老化对称协调首页：一体化搜索热度卡 × 方正等比 3×3 九宫格 × 底部免责声明 */
+/* 望潮私人银行级首页：深海蓝海浪头卡 × 纯白全球市场概览 × 9张独立悬浮纯白圆角卡 */
 
 .home-shell {
   display: flex;
   min-height: 100vh;
   box-sizing: border-box;
-  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+  padding: 12rpx 24rpx calc(14rpx + env(safe-area-inset-bottom));
   flex-direction: column;
   justify-content: space-between;
   overflow-x: hidden;
-  background: #f6f3ec;
+  background: #f7f7f5;
 }
 
 .home-main {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 18rpx;
+  gap: 16rpx;
 }
 
-/* ---------- 顶部一体化搜索 + 三地精选纯净行情磁贴 ---------- */
+/* ---------- 顶部深海蓝海浪头卡 + 底部纯白全球市场概览托盘 ---------- */
 
 .home-search-wrap {
   position: relative;
   z-index: 20;
   flex: none;
-  padding: 20rpx 20rpx 18rpx;
-  border-radius: 28rpx;
+  overflow: visible;
+  padding: 0;
+  border-radius: 26rpx;
   background: #ffffff;
-  border: 1rpx solid rgba(19, 58, 99, 0.065);
-  box-shadow: 0 6rpx 22rpx rgba(18, 38, 58, 0.036);
+  border: 1rpx solid rgba(15, 41, 71, 0.06);
+  box-shadow: 0 10rpx 28rpx rgba(13, 38, 66, 0.065);
+}
+
+.home-hero-banner {
+  position: relative;
+  overflow: hidden;
+  padding: 22rpx 22rpx 24rpx;
+  border-radius: 26rpx 26rpx 0 0;
+  background: linear-gradient(142deg, #0c233d 0%, #163e69 56%, #22588c 100%);
+}
+
+.home-hero-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.home-hero-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+  margin-bottom: 18rpx;
+}
+
+.home-hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex: none;
+}
+
+.home-crest-img {
+  width: 44rpx;
+  height: 44rpx;
+  flex: none;
+}
+
+.home-crest-title {
+  color: #ffffff;
+  font-size: 34rpx;
+  font-weight: 780;
+  letter-spacing: 1.2rpx;
+  line-height: 1.15;
+}
+
+.home-hero-slogan {
+  overflow: hidden;
+  color: #edd5b1;
+  font-size: 23rpx;
+  font-weight: 560;
+  letter-spacing: 0.4rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .home-search-box {
+  position: relative;
+  z-index: 2;
   display: flex;
-  height: 92rpx;
-  padding: 0 20rpx 0 24rpx;
+  height: 82rpx;
+  padding: 0 18rpx 0 22rpx;
   align-items: center;
-  gap: 14rpx;
-  border: 2rpx solid rgba(19, 58, 99, 0.06);
-  border-radius: 20rpx;
-  background: #f6f3ec;
+  gap: 12rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.85);
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 6rpx 18rpx rgba(8, 24, 43, 0.16);
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .home-search-box.is-focused {
-  border-color: #133a63;
+  border-color: #c89b5e;
   background: #ffffff;
 }
 
 .home-search-svg {
   flex: none;
-  width: 36rpx;
-  height: 36rpx;
+  width: 34rpx;
+  height: 34rpx;
 }
 
 .home-search-input {
   flex: 1;
   min-width: 0;
-  height: 90rpx;
-  color: #0f172a;
-  font-size: 32rpx;
+  height: 80rpx;
+  color: #0f2439;
+  font-size: 29rpx;
   font-weight: 600;
 }
 
 .home-search-placeholder {
-  color: #64748b;
-  font-size: 32rpx;
+  color: #708090;
+  font-size: 28rpx;
   font-weight: 500;
 }
 
 .home-search-clear {
   flex: none;
-  padding: 10rpx 20rpx;
-  border-radius: 16rpx;
-  background: #f3ece0;
+  padding: 8rpx 18rpx;
+  border-radius: 12rpx;
+  background: #eff3f8;
   color: #133a63;
-  font-size: 27rpx;
+  font-size: 25rpx;
   font-weight: 700;
   line-height: 1.2;
 }
 
 .search-dropdown {
   position: absolute;
-  top: 122rpx;
+  top: 176rpx;
   right: 0;
   left: 0;
   z-index: 30;
   overflow: hidden;
   border: 2rpx solid rgba(15, 23, 42, 0.08);
-  border-radius: 28rpx;
+  border-radius: 24rpx;
   background: #ffffff;
-  box-shadow: 0 20rpx 48rpx rgba(15, 23, 42, 0.14);
+  box-shadow: 0 22rpx 52rpx rgba(12, 35, 61, 0.16);
 }
 
 .search-result-row {
   display: flex;
-  min-height: 100rpx;
-  padding: 18rpx 26rpx;
+  min-height: 96rpx;
+  padding: 16rpx 24rpx;
   align-items: center;
   gap: 16rpx;
 }
@@ -110,14 +174,14 @@
   padding: 6rpx 14rpx;
   border-radius: 10rpx;
   background: #eef3fb;
-  color: #1d5fd1;
+  color: #133a63;
   font-size: 24rpx;
   font-weight: 720;
 }
 
 .search-tag.tag-a { background: #fdf1ef; color: #c2412d; }
-.search-tag.tag-gold { background: #fef6e7; color: #9a5b13; }
-.search-tag.tag-guru { background: #f3effe; color: #6d28d9; }
+.search-tag.tag-gold { background: #fbf3e4; color: #8c5a20; }
+.search-tag.tag-guru { background: #eff4fa; color: #1b4978; }
 
 .search-result-main {
   display: flex;
@@ -129,7 +193,7 @@
 
 .search-result-name {
   overflow: hidden;
-  color: #0f172a;
+  color: #102437;
   font-size: 32rpx;
   font-weight: 720;
   text-overflow: ellipsis;
@@ -144,7 +208,7 @@
 
 .search-result-fig {
   flex: none;
-  color: #0f172a;
+  color: #102437;
   font-size: 29rpx;
   font-weight: 720;
   font-variant-numeric: tabular-nums;
@@ -164,11 +228,16 @@
   text-align: center;
 }
 
+.home-picks-tray {
+  padding: 16rpx 16rpx 14rpx;
+  border-radius: 0 0 26rpx 26rpx;
+  background: #ffffff;
+}
+
 .search-picks-grid {
   display: flex;
   width: 100%;
-  margin-top: 16rpx;
-  gap: 12rpx;
+  gap: 0;
 }
 
 .search-pick-card {
@@ -176,30 +245,66 @@
   display: flex;
   flex: 1;
   min-width: 0;
-  padding: 14rpx 14rpx 12rpx;
+  padding: 6rpx 14rpx 4rpx;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8rpx;
-  border: 1rpx solid #efeae0;
-  border-radius: 18rpx;
-  background: #faf8f3;
+  gap: 6rpx;
+  border-radius: 14rpx;
+  background: #ffffff;
+}
+
+.search-pick-card + .search-pick-card {
+  border-left: 1rpx solid #edf1f6;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
 }
 
 .pick-head-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 4rpx;
+  gap: 6rpx;
   min-width: 0;
 }
 
 .search-pick-name {
   overflow: hidden;
-  color: #12263a;
+  color: #102437;
   font-size: 25rpx;
   font-weight: 720;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.pick-mkt-tag {
+  flex: none;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  background: #f2f5f9;
+  color: #5c6f82;
+  font-size: 19rpx;
+  font-weight: 640;
+  line-height: 1.3;
+}
+
+.pick-figure {
+  overflow: hidden;
+  color: #0e2439;
+  font-size: 29rpx;
+  font-weight: 790;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5rpx;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick-foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+  min-width: 0;
 }
 
 .pick-delta {
@@ -217,67 +322,50 @@
 
 .pick-spark {
   display: block;
-  width: 100%;
-  height: 44rpx;
+  flex: 1;
+  min-width: 56rpx;
+  max-width: 96rpx;
+  height: 34rpx;
 }
 
 .pick-ipo-mid {
   display: flex;
-  height: 44rpx;
+  flex: 1;
+  min-width: 56rpx;
+  max-width: 92rpx;
+  height: 34rpx;
   flex-direction: column;
   justify-content: center;
-  gap: 6rpx;
 }
 
 .pick-ipo-bar {
   height: 6rpx;
   overflow: hidden;
   border-radius: 999rpx;
-  background: #e9e3d7;
+  background: #eaedf2;
 }
 
 .pick-ipo-fill {
-  width: 38%;
+  width: 48%;
   height: 100%;
   border-radius: 999rpx;
   background: linear-gradient(90deg, #133a63 0%, #c89b5e 100%);
 }
 
-.pick-ipo-note {
-  overflow: hidden;
-  color: #6b7684;
-  font-size: 20rpx;
-  font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pick-figure {
-  overflow: hidden;
-  color: #12263a;
-  font-size: 28rpx;
-  font-weight: 780;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.4rpx;
-  line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .star-picks-bar {
   display: flex;
-  margin-top: 14rpx;
-  padding-top: 12rpx;
+  margin-top: 12rpx;
+  padding-top: 10rpx;
   align-items: center;
   gap: 12rpx;
-  border-top: 1rpx solid #eef2f8;
+  border-top: 1rpx solid #eef2f7;
 }
 
 .star-picks-label {
   flex: none;
-  color: #b45309;
-  font-size: 25rpx;
-  font-weight: 760;
+  color: #8c5a20;
+  font-size: 24rpx;
+  font-weight: 740;
 }
 
 .star-picks-scroll {
@@ -292,83 +380,114 @@
 }
 
 .star-pick-pill {
-  padding: 6rpx 16rpx;
+  padding: 5rpx 16rpx;
   border-radius: 999rpx;
-  background: #fef7ea;
-  color: #92400e;
-  font-size: 25rpx;
-  font-weight: 680;
+  background: #fbf3e4;
+  color: #7c4f1a;
+  font-size: 24rpx;
+  font-weight: 660;
 }
 
-/* ---------- 撑满主屏黄金比例的 3×3 适老化九宫格 ---------- */
+/* ---------- 9 张独立悬浮纯白圆角卡（复刻预览图「投资工具 / 常用功能」质感） ---------- */
 
 .home-panel {
   display: flex;
   flex: 1;
-  padding: 18rpx 12rpx;
-  border-radius: 28rpx;
-  background: #ffffff;
-  border: 1rpx solid rgba(19, 58, 99, 0.065);
-  box-shadow: 0 6rpx 22rpx rgba(18, 38, 58, 0.036);
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
 }
 
 .entry-grid {
   display: flex;
-  width: 100%;
+  width: calc(100% + 14rpx);
+  margin: -7rpx;
   flex: 1;
   flex-wrap: wrap;
-  align-content: space-evenly;
+  align-content: stretch;
 }
 
 .grid-card {
   box-sizing: border-box;
   display: flex;
   width: 33.333%;
-  min-height: 176rpx;
+  min-height: 210rpx;
   min-width: 0;
   flex: 0 0 33.333%;
+  padding: 7rpx;
+  border-radius: 16rpx;
+}
+
+.grid-card-surface {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  flex: 1;
+  padding: 18rpx 10rpx 16rpx;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12rpx;
-  padding: 8rpx 6rpx;
-  border-radius: 16rpx;
+  gap: 8rpx;
+  border: 1rpx solid rgba(15, 41, 71, 0.055);
+  border-radius: 22rpx;
+  background: #ffffff;
+  box-shadow: 0 6rpx 18rpx rgba(15, 41, 71, 0.038);
   text-align: center;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
 .entry-icon-chip {
   display: flex;
-  width: 98rpx;
-  height: 98rpx;
+  width: 80rpx;
+  height: 80rpx;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid rgba(200, 155, 94, 0.22);
-  border-radius: 26rpx;
-  background: #f7f3eb;
-  box-shadow: 0 2rpx 8rpx rgba(19, 58, 99, 0.03);
+  border: 1rpx solid rgba(19, 58, 99, 0.065);
+  border-radius: 22rpx;
+  background: linear-gradient(145deg, #f4f7fb 0%, #fbf7f0 100%);
   transition: transform 0.12s ease;
 }
 
 .entry-icon {
-  width: 48rpx;
-  height: 48rpx;
+  width: 46rpx;
+  height: 46rpx;
 }
 
 .card-title {
   display: block;
   max-width: 100%;
+  margin-top: 2rpx;
   overflow: hidden;
-  color: #12263a;
-  font-size: 28rpx;
-  font-weight: 680;
+  color: #102437;
+  font-size: 27rpx;
+  font-weight: 720;
   letter-spacing: 0.1rpx;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-sub {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: #6e7d8c;
+  font-size: 21rpx;
+  font-weight: 500;
+  line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .tap-active {
-  background: #f4efe4;
-  transform: scale(0.985);
+  background: #f3f6fa;
+}
+
+.grid-tap-active .grid-card-surface {
+  background: #f8fafc;
+  transform: scale(0.98);
 }
 
 /* ---------- 底部一句话免责声明：沉稳居中 ---------- */
@@ -395,36 +514,40 @@
     padding-right: 16rpx;
     padding-left: 16rpx;
   }
+  .home-hero-slogan {
+    display: none;
+  }
   .home-search-box {
-    height: 92rpx;
-    padding: 0 16rpx 0 20rpx;
+    height: 78rpx;
+    padding: 0 14rpx 0 18rpx;
   }
   .grid-card {
     min-height: 188rpx;
-    padding: 14rpx 6rpx;
-    gap: 12rpx;
+    padding: 5rpx;
+  }
+  .grid-card-surface {
+    padding: 14rpx 6rpx 12rpx;
+    gap: 6rpx;
   }
   .entry-icon-chip {
-    width: 98rpx;
-    height: 98rpx;
+    width: 72rpx;
+    height: 72rpx;
   }
   .entry-icon {
-    width: 48rpx;
-    height: 48rpx;
+    width: 42rpx;
+    height: 42rpx;
   }
   .card-title {
-    font-size: 27rpx;
+    font-size: 26rpx;
   }
-  .search-picks-grid {
-    gap: 8rpx;
+  .card-sub {
+    font-size: 20rpx;
   }
   .search-pick-card {
-    padding: 12rpx 8rpx 10rpx;
+    padding: 6rpx 8rpx 4rpx;
   }
-  .pick-fig-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4rpx;
+  .pick-mkt-tag {
+    display: none;
   }
 }
 
@@ -458,31 +581,42 @@
     margin-left: auto;
     gap: 16px;
   }
-  .home-search-wrap,
-  .home-panel {
-    padding: 18px 20px;
+  .home-search-wrap {
+    padding: 0;
     border-radius: 22px;
   }
-  .home-search-box { height: 54px; padding: 0 16px 0 18px; border-radius: 14px; }
+  .home-hero-banner {
+    padding: 16px 20px 18px;
+    border-radius: 22px 22px 0 0;
+  }
+  .home-picks-tray {
+    padding: 12px 16px;
+    border-radius: 0 0 22px 22px;
+  }
+  .home-panel {
+    padding: 0;
+  }
+  .home-search-box { height: 50px; padding: 0 16px 0 18px; border-radius: 14px; }
   .home-search-svg { width: 20px; height: 20px; }
-  .home-search-input { height: 50px; font-size: 17px; }
-  .home-search-placeholder { font-size: 16px; }
+  .home-search-input { height: 48px; font-size: 16px; }
+  .home-search-placeholder { font-size: 15px; }
   .home-search-clear { padding: 6px 14px; font-size: 14px; border-radius: 10px; }
-  .search-dropdown { top: 82px; border-radius: 16px; }
+  .search-dropdown { top: 112px; border-radius: 16px; }
   .search-result-row { min-height: 52px; padding: 10px 16px; }
   .search-result-name { font-size: 16px; }
   .search-result-code, .search-tag { font-size: 13px; }
   .search-result-fig { font-size: 15px; }
   .search-picks-badge, .search-picks-sub, .star-picks-label, .star-pick-pill { font-size: 13px; }
-  .search-picks-grid { gap: 12px; }
-  .search-pick-card { padding: 12px 14px; border-radius: 14px; }
+  .search-pick-card { padding: 8px 14px; }
   .search-pick-name, .pick-figure { font-size: 16px; }
   .search-pick-code, .pick-mkt-dot, .pick-delta, .pick-ipo-tag { font-size: 12px; }
-  .pick-spark, .pick-spark-placeholder { height: 34px; }
-  .grid-card { min-height: 128px; gap: 10px; padding: 14px 10px; border-radius: 14px; }
-  .entry-icon-chip { width: 58px; height: 58px; border-radius: 16px; }
-  .entry-icon { width: 28px; height: 28px; }
+  .pick-spark, .pick-spark-placeholder { height: 26px; }
+  .grid-card { min-height: 128px; padding: 6px; border-radius: 14px; }
+  .grid-card-surface { padding: 14px 10px; border-radius: 16px; gap: 6px; }
+  .entry-icon-chip { width: 52px; height: 52px; border-radius: 15px; }
+  .entry-icon { width: 26px; height: 26px; }
   .card-title { font-size: 16px; }
+  .card-sub { font-size: 12px; }
   .footer-note { max-width: 640px; font-size: 13px; }
   .footer-legal-link { font-size: 13px; }
 }

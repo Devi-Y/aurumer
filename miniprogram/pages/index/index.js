@@ -8,7 +8,7 @@ const SERVICE_LINKS = require("../../config/services");
 const { asOfText } = require("../../utils/dates");
 const { openPage } = require("../../utils/nav");
 const { toneOf, sampleSeries } = require("../../utils/sparkline");
-const { searchIconSvg, cleanSparkSvg, ipoTrackSvg } = require("../../utils/svg-charts");
+const { searchIconSvg, cleanSparkSvg, ipoTrackSvg, brandCrestSvg, homeHeroArtSvg } = require("../../utils/svg-charts");
 const { listQuickStars } = require("../../utils/quick-stars");
 
 const SERVICES = SERVICE_LINKS.filter((entry) => OFFERS.some((offer) =>
@@ -36,6 +36,7 @@ const CORE_ENTRIES = [
     action: "section",
     icon: "/assets/home/hk.svg",
     title: "港股打新",
+    sub: "招股与战绩",
     help: "招股资料和上市首日涨跌",
   },
   {
@@ -44,6 +45,7 @@ const CORE_ENTRIES = [
     action: "section",
     icon: "/assets/home/us.svg",
     title: "美股投资",
+    sub: "七巨头估值",
     help: "七家大公司和热门股票",
   },
   {
@@ -52,6 +54,7 @@ const CORE_ENTRIES = [
     action: "section",
     icon: "/assets/home/a.svg",
     title: "A股收息",
+    sub: "稳分红高息",
     help: "分红稳定性和历史股息率",
   },
   {
@@ -60,6 +63,7 @@ const CORE_ENTRIES = [
     action: "section",
     icon: "/assets/home/gold.svg",
     title: "黄金追踪",
+    sub: "上海金走势",
     help: "金价·历史走势·对照",
   },
   {
@@ -68,14 +72,22 @@ const CORE_ENTRIES = [
     action: "section",
     icon: "/assets/home/guru.svg",
     title: "聪明钱跟踪",
+    sub: "大佬重仓股",
     help: "持仓·动向·趋势",
   },
 ];
 
+const SERVICE_SUBS = {
+  "paid-group": "全年陪伴群",
+  "overseas-accounts": "主流渠道对比",
+  "a-open-account": "低佣开户指引",
+  "global-access": "海外财报查阅",
+};
+
 // 用户指定九格：五个免费研究栏目 + 四个服务入口。
 const GRID_ENTRIES = [
   ...CORE_ENTRIES.map((item) => ({ ...item })),
-  ...SERVICES.map((item) => ({ ...item, action: "page" })),
+  ...SERVICES.map((item) => ({ ...item, sub: SERVICE_SUBS[item.id] || "", action: "page" })),
 ];
 
 function signedPct(value, digits = 1) {
@@ -350,6 +362,7 @@ function buildHotPicks(snapshot) {
       key,
       market,
       marketTag: SHORT_MKT[market] || MARKET_TAG[market] || "",
+      marketLabel: MARKET_TAG[market] || "",
       id: item.id,
       label,
       code: formatHotCode(market, item.code, item.id),
@@ -369,7 +382,9 @@ function buildHotPicks(snapshot) {
 Page({
   data: {
     entries: GRID_ENTRIES,
-    searchIconSrc: searchIconSvg("#1d5fd1"),
+    brandCrestSrc: brandCrestSvg(),
+    heroArtSrc: homeHeroArtSvg(),
+    searchIconSrc: searchIconSvg("#133A63"),
     searchQuery: "",
     searchFocused: false,
     searchResults: [],

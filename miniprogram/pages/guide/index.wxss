@@ -4,7 +4,7 @@
   min-height: 100vh;
   box-sizing: border-box;
   padding: 14rpx 0 calc(16rpx + env(safe-area-inset-bottom));
-  background: #f6f3ec;
+  background: #f7f7f5;
 }
 
 .section-list {
@@ -195,7 +195,7 @@
 }
 
 .sec-matrix-row:nth-child(even) {
-  background: #faf8f3;
+  background: #f8fafc;
 }
 
 .sec-matrix-row:last-child {

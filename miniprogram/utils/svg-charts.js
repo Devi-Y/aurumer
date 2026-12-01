@@ -37,7 +37,7 @@ function toDataUri(svg) {
  * 1. 环形饼图 / 扇形占比图 (donutSvg)
  * 对标富途明星机构持仓饼图、捷利交易宝首日涨跌扇形图、息记资产结构环图。
  */
-function donutSvg(segments, { size = 180, strokeWidth = 28 } = {}) {
+function donutSvg(segments, { size = 180, strokeWidth = 28, trackColor = "#eef1f5", innerFill = "#ffffff" } = {}) {
   const valid = (Array.isArray(segments) ? segments : [])
     .map((seg, idx) => ({
       value: Number(seg && seg.value),
@@ -65,10 +65,13 @@ function donutSvg(segments, { size = 180, strokeWidth = 28 } = {}) {
   }).join("");
 
   const innerR = Math.max(8, r - strokeWidth / 2 - 4);
+  const centerCircle = innerFill && innerFill !== "none"
+    ? `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(innerR)}" fill="${innerFill}"/>`
+    : "";
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">`
-    + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="none" stroke="#efece4" stroke-width="${f1(strokeWidth)}"/>`
+    + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="none" stroke="${trackColor}" stroke-width="${f1(strokeWidth)}"/>`
     + rings
-    + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(innerR)}" fill="#ffffff"/>`
+    + centerCircle
     + "</svg>";
   return toDataUri(svg);
 }
@@ -269,7 +272,7 @@ function cleanSparkSvg(values, { width = 196, height = 56, color = "#1B4978" } =
   const end = pts[pts.length - 1];
   line += `L${f1(end[0])} ${f1(end[1])}`;
   const area = `${line}L${f1(end[0])} ${height}L${f1(pts[0][0])} ${height}Z`;
-  const baseLine = `<line x1="${padX}" y1="${f1(pts[0][1])}" x2="${width - padX}" y2="${f1(pts[0][1])}" stroke="#e5dfd3" stroke-width="1" stroke-dasharray="3 3"/>`;
+  const baseLine = `<line x1="${padX}" y1="${f1(pts[0][1])}" x2="${width - padX}" y2="${f1(pts[0][1])}" stroke="#e6ebf2" stroke-width="1" stroke-dasharray="3 3"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
     + `<defs><linearGradient id="cs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="0.18"/><stop offset="0.85" stop-color="${color}" stop-opacity="0.02"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>`
     + baseLine
@@ -300,15 +303,15 @@ function ipoTrackSvg({ stepIndex = 0, lockPercent = 28, width = 196, height = 56
     if (idx === step) {
       return `<circle cx="${f1(x)}" cy="${yTop}" r="8.5" fill="#C89B5E" fill-opacity="0.22"/><circle cx="${f1(x)}" cy="${yTop}" r="4.8" fill="#133A63"/>`;
     }
-    return `<circle cx="${f1(x)}" cy="${yTop}" r="3.8" fill="#ffffff" stroke="#d4cec2" stroke-width="2"/>`;
+    return `<circle cx="${f1(x)}" cy="${yTop}" r="3.8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>`;
   }).join("");
   const yBar = 40;
   const fillW = (spanW * lock) / 100;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
-    + `<line x1="${f1(xs[0])}" y1="${yTop}" x2="${f1(xs[3])}" y2="${yTop}" stroke="#e6e1d6" stroke-width="2.6" stroke-linecap="round"/>`
+    + `<line x1="${f1(xs[0])}" y1="${yTop}" x2="${f1(xs[3])}" y2="${yTop}" stroke="#e5eaf1" stroke-width="2.6" stroke-linecap="round"/>`
     + (step > 0 ? `<line x1="${f1(xs[0])}" y1="${yTop}" x2="${f1(activeX)}" y2="${yTop}" stroke="#133A63" stroke-width="2.6" stroke-linecap="round"/>` : "")
     + nodes
-    + `<rect x="${padX}" y="${yBar}" width="${f1(spanW)}" height="6.5" rx="3.25" fill="#ede9e0"/>`
+    + `<rect x="${padX}" y="${yBar}" width="${f1(spanW)}" height="6.5" rx="3.25" fill="#edf1f6"/>`
     + `<rect x="${padX}" y="${yBar}" width="${f1(fillW)}" height="6.5" rx="3.25" fill="#C89B5E"/>`
     + "</svg>";
   return toDataUri(svg);
@@ -335,7 +338,7 @@ function pentagonSvg(scores, { size = 196, color = "#133A63" } = {}) {
 
   const spokes = [0, 1, 2, 3, 4].map((i) => {
     const [x, y] = ptAt(i, 1);
-    return `<line x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(x)}" y2="${f1(y)}" stroke="#e6e1d6" stroke-width="1"/>`;
+    return `<line x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(x)}" y2="${f1(y)}" stroke="#e2e8f0" stroke-width="1"/>`;
   }).join("");
 
   const dataPts = vals.map((v, i) => ptAt(i, v / 100));
@@ -345,9 +348,9 @@ function pentagonSvg(scores, { size = 196, color = "#133A63" } = {}) {
   )).join("");
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">`
-    + `<polygon points="${polyPoints(1)}" fill="#faf8f3" stroke="#e2dcd0" stroke-width="1.3"/>`
-    + `<polygon points="${polyPoints(0.66)}" fill="none" stroke="#eae5da" stroke-width="1"/>`
-    + `<polygon points="${polyPoints(0.33)}" fill="none" stroke="#f0ece3" stroke-width="1"/>`
+    + `<polygon points="${polyPoints(1)}" fill="#f8fafc" stroke="#dbe3ee" stroke-width="1.3"/>`
+    + `<polygon points="${polyPoints(0.66)}" fill="none" stroke="#e5ebf3" stroke-width="1"/>`
+    + `<polygon points="${polyPoints(0.33)}" fill="none" stroke="#eef2f7" stroke-width="1"/>`
     + spokes
     + `<polygon points="${dataPoly}" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="2.3" stroke-linejoin="round"/>`
     + dots
@@ -376,12 +379,12 @@ function monthDensitySvg(counts12, { width = 340, height = 84, activeMonth = 0 }
     const h = c > 0 ? Math.max(8, (c / maxC) * plotH) : 4;
     const x = padX + slotW * idx + (slotW - barW) / 2;
     const y = padTop + plotH - h;
-    const fill = isSel ? "#133A63" : (c >= 4 ? "#C89B5E" : (c > 0 ? "#3B6E9C" : "#eae5da"));
+    const fill = isSel ? "#133A63" : (c >= 4 ? "#C89B5E" : (c > 0 ? "#3B6E9C" : "#e6ebf2"));
     return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(barW)}" height="${f1(h)}" rx="3.5" fill="${fill}"/>`;
   }).join("");
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
-    + `<line x1="${padX}" y1="${padTop + plotH}" x2="${width - padX}" y2="${padTop + plotH}" stroke="#e5dfd3" stroke-width="1"/>`
+    + `<line x1="${padX}" y1="${padTop + plotH}" x2="${width - padX}" y2="${padTop + plotH}" stroke="#e2e8f0" stroke-width="1"/>`
     + bars
     + "</svg>";
   return toDataUri(svg);
@@ -446,6 +449,61 @@ function dualLineSvg(seriesA, seriesB, { width = 340, height = 136, colorA = "#1
   return toDataUri(svg);
 }
 
+function brandCrestSvg() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">`
+    + `<defs><linearGradient id="bc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B4D80"/><stop offset="1" stop-color="#0B223C"/></linearGradient></defs>`
+    + `<rect x="1" y="1" width="38" height="38" rx="11" fill="url(#bc)" stroke="#D8B074" stroke-opacity="0.45" stroke-width="1.2"/>`
+    + `<path d="M5 24.5C10.5 24.5 13.5 15.2 20.5 15.2C25.6 15.2 28.2 19.8 35 18.2V29.5C28.5 31 24.2 26.8 18.8 26.8C13.5 26.8 9.8 30.2 5 29.8Z" fill="#FFFFFF" fill-opacity="0.95"/>`
+    + `<path d="M6.5 29.5C12.2 28.2 16.5 24.6 22.4 25.2C27.5 25.8 30.8 28.4 34.5 27.6" fill="none" stroke="#E4BD82" stroke-width="2.2" stroke-linecap="round"/>`
+    + `</svg>`;
+  return toDataUri(svg);
+}
+
+function homeHeroArtSvg() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 156" width="380" height="156" preserveAspectRatio="none">`
+    + `<defs>`
+    + `<radialGradient id="hg" cx="0.8" cy="0.68" r="0.44"><stop offset="0" stop-color="#F6DFB7" stop-opacity="0.24"/><stop offset="0.55" stop-color="#6BA3D6" stop-opacity="0.1"/><stop offset="1" stop-color="#133A63" stop-opacity="0"/></radialGradient>`
+    + `<linearGradient id="hw1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1E5285" stop-opacity="0.12"/><stop offset="0.6" stop-color="#2D6BA3" stop-opacity="0.34"/><stop offset="1" stop-color="#17426D" stop-opacity="0.48"/></linearGradient>`
+    + `</defs>`
+    + `<rect width="380" height="156" fill="url(#hg)"/>`
+    + `<line x1="178" y1="102" x2="368" y2="102" stroke="#F0D7AE" stroke-opacity="0.22" stroke-width="1"/>`
+    + `<path d="M0 116C68 102 134 124 208 108C274 96 328 106 380 98V156H0Z" fill="url(#hw1)"/>`
+    + `<path d="M0 130C78 118 154 136 236 122C298 110 342 120 380 114V156H0Z" fill="#0B223B" fill-opacity="0.38"/>`
+    + `<path d="M196 112C248 102 302 104 360 108" fill="none" stroke="#F5DEC0" stroke-opacity="0.22" stroke-width="1.2"/>`
+    + `<polygon points="334,58 334,96 350,96" fill="#FAF2E4" fill-opacity="0.32"/>`
+    + `<polygon points="331,66 331,96 320,96" fill="#E6C594" fill-opacity="0.26"/>`
+    + `<path d="M317 98H353L348 103H322Z" fill="#091D34" fill-opacity="0.52"/>`
+    + `<line x1="324" y1="107" x2="346" y2="107" stroke="#F5DEC0" stroke-opacity="0.28" stroke-width="1.2" stroke-linecap="round"/>`
+    + `</svg>`;
+  return toDataUri(svg);
+}
+
+function hkHeroSkylineSvg() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 150" width="380" height="150" preserveAspectRatio="none">`
+    + `<defs>`
+    + `<radialGradient id="sg" cx="0.76" cy="0.58" r="0.48"><stop offset="0" stop-color="#F2D5A7" stop-opacity="0.22"/><stop offset="0.6" stop-color="#4A86BE" stop-opacity="0.12"/><stop offset="1" stop-color="#0F2D4E" stop-opacity="0"/></radialGradient>`
+    + `</defs>`
+    + `<rect width="380" height="150" fill="url(#sg)"/>`
+    + `<g fill="#4D88C0" fill-opacity="0.24">`
+    + `<rect x="206" y="64" width="14" height="44" rx="1"/>`
+    + `<rect x="224" y="52" width="16" height="56" rx="1"/>`
+    + `<polygon points="248,34 262,48 262,108 248,108"/>`
+    + `<rect x="268" y="58" width="15" height="50" rx="1"/>`
+    + `<rect x="290" y="24" width="18" height="84" rx="1.5"/>`
+    + `<rect x="297" y="14" width="4" height="12" rx="1"/>`
+    + `<rect x="314" y="46" width="16" height="62" rx="1"/>`
+    + `<rect x="335" y="56" width="14" height="52" rx="1"/>`
+    + `<rect x="353" y="68" width="13" height="40" rx="1"/>`
+    + `</g>`
+    + `<path d="M248 48L262 66L248 84L262 102" fill="none" stroke="#F4D9AE" stroke-opacity="0.24" stroke-width="1"/>`
+    + `<line x1="182" y1="108" x2="374" y2="108" stroke="#F4D9AE" stroke-opacity="0.28" stroke-width="1.1"/>`
+    + `<path d="M0 122C74 112 152 130 238 118C304 108 346 116 380 112V150H0Z" fill="#0A2139" fill-opacity="0.42"/>`
+    + `<line x1="286" y1="115" x2="314" y2="115" stroke="#F4D9AE" stroke-opacity="0.28" stroke-width="1.3" stroke-linecap="round"/>`
+    + `<line x1="244" y1="120" x2="268" y2="120" stroke="#F4D9AE" stroke-opacity="0.2" stroke-width="1.1" stroke-linecap="round"/>`
+    + `</svg>`;
+  return toDataUri(svg);
+}
+
 module.exports = {
   PALETTE,
   donutSvg,
@@ -458,4 +516,7 @@ module.exports = {
   pentagonSvg,
   monthDensitySvg,
   dualLineSvg,
+  brandCrestSvg,
+  homeHeroArtSvg,
+  hkHeroSkylineSvg,
 };

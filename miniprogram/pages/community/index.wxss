@@ -2,7 +2,7 @@
 
 .community-shell {
   padding-top: 14rpx;
-  background: #f6f3ec;
+  background: #f7f7f5;
 }
 
 .community-pay-hero {
@@ -51,9 +51,9 @@
   padding: 18rpx 20rpx;
   flex-direction: column;
   gap: 10rpx;
-  border: 1rpx solid #ede7db;
+  border: 1rpx solid #e8edf4;
   border-radius: 20rpx;
-  background: #faf8f3;
+  background: #f8fafc;
 }
 
 .cp-countdown-bar {

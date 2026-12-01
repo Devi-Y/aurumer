@@ -1,4 +1,4 @@
-.terms-shell { background:#f6f3ec; }
+.terms-shell { background:#f7f7f5; }
 .terms-head { display:flex; flex-direction:column; gap:12rpx; padding:28rpx; }
 .terms-title { font-size:38rpx; font-weight:750; color:#12263a; }
 .terms-muted { color:#6b7684; font-size:24rpx; line-height:1.7; }

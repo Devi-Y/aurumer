@@ -102,21 +102,16 @@ test("an empty ad slot stays absent; native load and errors never count as reven
   assert.equal(calls.events.some((event) => /pay|fulfilled|income/.test(event.name)), false);
 });
 
-test("after the promotion deadline the group price becomes the announced 365 and the countdown disappears", () => {
-  const { page } = fixture("../miniprogram/pages/community/index.js", { now: Date.parse("2027-01-01T00:00:01+08:00") });
+test("founder floor price starts at 298 against 29,800 original price and steps +100 per real paid order", () => {
+  const { page } = fixture("../miniprogram/pages/community/index.js");
   page.onLoad();
-  assert.equal(page.data.priceCny, 365);
-  assert.equal(page.data.priceLabel, "365 元 / 年");
-  assert.equal(page.data.countdown, null);
-  assert.ok(community.serviceTerms && community.refundTerms && community.deliveryTerms);
+  assert.equal(community.originalPriceCny, 29800);
   assert.equal(community.priceCny, 298);
-  assert.equal(community.nextPriceCny, 365);
-});
-
-test("before the deadline the countdown is visible and the price is still 298", () => {
-  const { page } = fixture("../miniprogram/pages/community/index.js", { now: Date.parse("2026-12-01T00:00:00+08:00") });
-  page.onLoad();
+  assert.equal(community.stepPriceCny, 100);
+  assert.equal(page.data.seatNumber, 1);
   assert.equal(page.data.priceCny, 298);
-  assert.equal(page.data.nextPriceCny, 365);
-  assert.ok(page.data.countdown && page.data.countdown.days >= 30);
+  assert.equal(page.data.nextPriceCny, 398);
+  assert.equal(page.data.priceLabel, "298 元 / 年");
+  assert.match(page.data.seatBadge, /0\.1折创始地板价/);
+  assert.ok(community.serviceTerms && community.refundTerms && community.deliveryTerms);
 });

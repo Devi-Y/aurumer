@@ -88,6 +88,11 @@ test("fresh snapshots expose plain-language verdict badges and reference ranges 
     stock.asOf = nowIso;
     delete stock.actionsFresh;
   });
+  rawSnapshot.aShare.quotes.forEach((quote) => {
+    quote.priceAsOf = nowIso.slice(0, 10);
+    if (quote.historicalDividendYield) quote.historicalDividendYield.priceAsOf = nowIso.slice(0, 10);
+    delete quote.actionsFresh;
+  });
   const snapshot = sanitizeSnapshot(rawSnapshot, Date.parse(nowIso));
 
   const { buildUsModule, buildAModule } = pageFunctions("miniprogram/pages/section/index.js", ["buildUsModule", "buildAModule"]);

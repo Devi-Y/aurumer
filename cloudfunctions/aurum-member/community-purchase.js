@@ -6,13 +6,21 @@ const { communityPaymentReadiness } = require("./community-payment-readiness");
 const COLLECTION = "community_orders";
 const PLAN = Object.freeze({ id: "community-365d", name: "望潮会员群", priceFen: 29800, days: 365 });
 const TERMS = "2026-10-27-v1";
-const PROMOTION_END = Date.parse("2026-12-31T23:59:59+08:00");
-// 本期价 298 元至 PROMOTION_END；之后不停单，统一按 365 元收款。服务端定价，客户端只展示。
-const PRICE_FEN_PROMO = 29800;
-const PRICE_FEN_REGULAR = 36500;
-const VALID_PRICE_FEN = Object.freeze([PRICE_FEN_PROMO, PRICE_FEN_REGULAR]);
+// 阶梯涨价规则：原价 29,800 元/人/年，第 1 位享 0.1 折创始地板价 298 元/人/年；每成功下单 1 人，价格立刻上涨 100 元（服务端实时统计真实已付款单数定价）。
+const BASE_PRICE_FEN = 29800;
+const STEP_PRICE_FEN = 10000;
+const MAX_PRICE_FEN = 2980000;
+const LEGACY_PRICE_FEN = 36500;
 const SALE_END = Date.parse("2099-12-31T23:59:59+08:00");
-function priceFenAt(timeMs) { return timeMs > PROMOTION_END ? PRICE_FEN_REGULAR : PRICE_FEN_PROMO; }
+function stepPriceFen(paidCount = 0) {
+  const count = Number.isInteger(paidCount) && paidCount > 0 ? paidCount : 0;
+  return Math.min(MAX_PRICE_FEN, BASE_PRICE_FEN + count * STEP_PRICE_FEN);
+}
+function isValidCommunityPriceFen(priceFen) {
+  if (!Number.isInteger(priceFen) || priceFen < BASE_PRICE_FEN || priceFen > MAX_PRICE_FEN) return false;
+  if (priceFen === MAX_PRICE_FEN || priceFen === LEGACY_PRICE_FEN) return true;
+  return (priceFen - BASE_PRICE_FEN) % STEP_PRICE_FEN === 0;
+}
 const RECONCILE_CURSOR = "__community_reconcile_state__";
 const RECONCILE_PAGE_SIZE = 25;
 const RECONCILE_MAX_ATTEMPTS = 5;
@@ -81,7 +89,7 @@ function createCommunityPurchase({ cloud, db, queryOrder, paymentParams, values 
   }
   async function reconcile(order) {
     if (!["creating", "create_uncertain", "prepared", "pending", "paid", "review", "closed"].includes(order.status)) return { ...order, verified: false };
-    if (order.planId !== PLAN.id || !VALID_PRICE_FEN.includes(order.priceFen) || order.days !== PLAN.days) throw groupError("COMMUNITY_ORDER_MISMATCH", "会员群订单不匹配");
+    if (order.planId !== PLAN.id || !isValidCommunityPriceFen(order.priceFen) || order.days !== PLAN.days) throw groupError("COMMUNITY_ORDER_MISMATCH", "会员群订单不匹配");
     const result = await queryOrder(order._id);
     const state = validateCommunityQuery(order._id, order, result, values);
     let updated;
@@ -115,6 +123,12 @@ function createCommunityPurchase({ cloud, db, queryOrder, paymentParams, values 
     return { orderId: order._id, status: order.status, paid: order.status === "paid", amountFen: order.priceFen,
       paidAt: order.paidAt || null, delivery: order.status === "paid" ? "待添加微信，由工作人员安排入群" : "", fulfillment };
   }
+  async function readPaidCount() {
+    const query = db.collection(COLLECTION).where({ status: "paid" });
+    if (!query || typeof query.count !== "function") return null;
+    const counted = await query.count();
+    return counted && Number.isInteger(counted.total) && counted.total >= 0 ? counted.total : null;
+  }
   async function status(openid) {
     let order = await current(openid);
     let verificationPending = false;
@@ -123,13 +137,21 @@ function createCommunityPurchase({ cloud, db, queryOrder, paymentParams, values 
     }
     const view = visible(order);
     if (verificationPending && view) view.paid = false;
-    // 真实已付款人数（仅汇总数字，不含任何个人信息）；查不到就不显示，绝不用假数字顶替。
+    // 真实累计已付款人数（仅汇总数字，不含任何个人信息）；同时驱动当前阶梯价。
     let joinedCount = null;
-    try {
-      const counted = await db.collection(COLLECTION).where({ status: "paid" }).count();
-      if (counted && Number.isInteger(counted.total) && counted.total >= 0) joinedCount = counted.total;
-    } catch (_) { joinedCount = null; }
-    return { checkoutReady: groupReady(values, openid, clock()), verificationPending, joinedCount, order: view };
+    try { joinedCount = await readPaidCount(); } catch (_) { joinedCount = null; }
+    const countForPrice = joinedCount == null ? 0 : joinedCount;
+    const priceFen = stepPriceFen(countForPrice);
+    const nextPriceFen = stepPriceFen(countForPrice + 1);
+    return {
+      checkoutReady: groupReady(values, openid, clock()),
+      verificationPending,
+      joinedCount,
+      seatNumber: joinedCount == null ? null : joinedCount + 1,
+      priceFen,
+      nextPriceFen,
+      order: view,
+    };
   }
   async function verifyForAdmin(orderId) {
     const id = String(orderId || "");
@@ -138,15 +160,15 @@ function createCommunityPurchase({ cloud, db, queryOrder, paymentParams, values 
     if (!order) throw groupError("COMMUNITY_ORDER_MISMATCH", "会员群订单不匹配");
     return reconcile({ ...order, _id: id });
   }
-  async function closeExpiredUnpaid(order) {
-    // 关单可恢复过期收银台：未显式设为 false 时默认开启，仅在微信查单确认未支付且满 30 分钟后执行。
+  async function closeExpiredUnpaid(order, { force = false } = {}) {
+    // 关单可恢复过期或已跳档的未付收银台：仅在微信查单确认 NOTPAY 时执行。
     const closeAllowed = values.WANGCHAO_COMMUNITY_CLOSE_ORDER_ENABLED == null
       ? true
       : enabled(values.WANGCHAO_COMMUNITY_CLOSE_ORDER_ENABLED);
-    if (!closeAllowed || !["pending", "prepared"].includes(order.status) || order.wechatTradeState !== "NOTPAY") return order;
+    if ((!closeAllowed && !force) || !["pending", "prepared"].includes(order.status) || order.wechatTradeState !== "NOTPAY") return order;
     const created = new Date(order.prepayCreatedAt || order.createdAt || 0).getTime();
     const age = clock() - created;
-    if (!Number.isFinite(created) || created <= 0 || age < 30 * 60 * 1000) return order;
+    if (!force && (!Number.isFinite(created) || created <= 0 || age < 30 * 60 * 1000)) return order;
     try {
       await cloud.cloudPay.closeOrder({ subMchId: cloudPaySubMchId(values), outTradeNo: order._id, nonceStr: cloudPayNonce() });
     } catch (_) {
@@ -161,17 +183,21 @@ function createCommunityPurchase({ cloud, db, queryOrder, paymentParams, values 
     const appId = String(context.APPID || values.WANGCHAO_MINI_APP_ID || "");
     const envId = String(values.TCB_ENV || context.ENV || values.WANGCHAO_CLOUD_ENV_ID || "");
     if (!appId || !envId) throw groupError("COMMUNITY_CONFIG_MISSING", "小程序支付环境尚未配置");
+    const paidCountRaw = await readPaidCount();
+    const priceFen = stepPriceFen(paidCountRaw == null ? 0 : paidCountRaw);
     const existing = await current(context.OPENID);
     if (existing) {
       let checked = await reconcile(existing);
       const prepayAge = clock() - new Date(checked.prepayCreatedAt || 0).getTime();
-      if (["prepared", "pending"].includes(checked.status) && checked.payment && prepayAge >= 0 && prepayAge < 30 * 60 * 1000) return { orderId: checked._id, payment: checked.payment };
-      checked = await closeExpiredUnpaid(checked);
+      const sameTier = checked.priceFen === priceFen;
+      if (sameTier && ["prepared", "pending"].includes(checked.status) && checked.payment && prepayAge >= 0 && prepayAge < 30 * 60 * 1000) {
+        return { orderId: checked._id, priceFen: checked.priceFen, payment: checked.payment };
+      }
+      checked = await closeExpiredUnpaid(checked, { force: !sameTier });
       if (checked.status !== "closed" || checked.wechatTradeState !== "CLOSED") throw groupError("COMMUNITY_ORDER_EXISTS", "已有会员群订单，请查看订单状态或联系客服");
     }
     const orderId = newId();
     const now = new Date(clock());
-    const priceFen = priceFenAt(clock());
     // 用户锁与订单在同一事务内建立，避免连续点击产生多笔待付款订单。
     await db.runTransaction(async (transaction) => {
       const ownerRef = transaction.collection(COLLECTION).doc(ownerKey(context.OPENID));
@@ -199,7 +225,7 @@ function createCommunityPurchase({ cloud, db, queryOrder, paymentParams, values 
         else if (latest.status === "paid") alreadyPaid = true;
         else throw groupError("COMMUNITY_ORDER_REVIEW", "订单状态需人工核对，请联系客服");
       });
-      return alreadyPaid ? { orderId, alreadyPaid: true } : { orderId, payment };
+      return alreadyPaid ? { orderId, priceFen, alreadyPaid: true } : { orderId, priceFen, payment };
     } catch (error) {
       // 下单请求结果不确定时不能新建第二笔订单；人工核对后处理。
       await db.runTransaction(async (transaction) => {
@@ -213,7 +239,7 @@ function createCommunityPurchase({ cloud, db, queryOrder, paymentParams, values 
   async function callback(event) {
     const id = String(event.outTradeNo || event.out_trade_no || "");
     const order = await read(id);
-    if (!order || order.planId !== PLAN.id || !VALID_PRICE_FEN.includes(order.priceFen)) throw groupError("COMMUNITY_ORDER_MISMATCH", "会员群订单不匹配");
+    if (!order || order.planId !== PLAN.id || !isValidCommunityPriceFen(order.priceFen)) throw groupError("COMMUNITY_ORDER_MISMATCH", "会员群订单不匹配");
     // 通知本身不用于确认付款，必须重新查单。
     const checked = await reconcile({ ...order, _id: id });
     if (checked.status !== "paid") throw groupError("COMMUNITY_PAYMENT_PENDING", "支付结果未确认");
@@ -257,4 +283,4 @@ function createCommunityPurchase({ cloud, db, queryOrder, paymentParams, values 
   }
   return { status, prepare, callback, reconcileBatch, verifyForAdmin };
 }
-module.exports = { COLLECTION, PLAN, TERMS, PROMOTION_END, VALID_PRICE_FEN, priceFenAt, groupReady, isCommunityCallback, isCommunityTimer, validateCommunityQuery, createCommunityPurchase };
+module.exports = { COLLECTION, PLAN, TERMS, BASE_PRICE_FEN, STEP_PRICE_FEN, MAX_PRICE_FEN, stepPriceFen, isValidCommunityPriceFen, groupReady, isCommunityCallback, isCommunityTimer, validateCommunityQuery, createCommunityPurchase };

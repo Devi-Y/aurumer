@@ -117,7 +117,7 @@ for (const q of snapshot.aShare.quotes) {
     ...q,
     financials: f,
     historicalDividendYield: hy,
-    priceAsOf: snapshot.updatedAt.slice(0, 10),
+    priceAsOf: new Date().toISOString().slice(0, 10),
   };
   const plan = yieldImpliedPlan(freshRaw);
   assert(plan, `A股 ${q.code} 在新鲜行情下应生成有效分红回推区间`);

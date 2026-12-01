@@ -4,7 +4,7 @@ const { goHome } = require("../../utils/nav");
 
 Page({
   data: {
-    priceLabel: `现价 ${community.priceCny} 元 / ${community.termLabel}（12 月 31 日后 ${community.nextPriceCny} 元 / ${community.termLabel}）`,
+    priceLabel: `创始起售价 ${community.priceCny} 元/人/${community.termLabel}（原价 ${community.originalPriceText}/人/${community.termLabel}，每下单 1 人立涨 ${community.stepPriceCny || 100} 元）`,
     checkoutStatus: community.checkoutEnabled ? "支持小程序内微信支付一键开通，到期不自动续费。" : "当前尚未开放付款。",
     operator: legal.operatorName,
     version: community.termsVersion,

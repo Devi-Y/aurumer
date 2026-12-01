@@ -18,36 +18,95 @@ const SHORT_PERKS = [
   { no: "06", title: "主理人1对1" },
 ];
 
-function calcCountdown(endIso) {
-  const endMs = Date.parse(endIso);
-  const diff = Math.max(0, endMs - Date.now());
-  if (!Number.isFinite(endMs) || diff <= 0) return null;
-  const totalSec = Math.floor(diff / 1000);
-  const days = Math.floor(totalSec / 86400);
-  const hours = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, "0");
-  const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
-  const secs = String(totalSec % 60).padStart(2, "0");
-  return { days, hours, mins, secs };
+const LADDER_CACHE_KEY = "wangchao_community_ladder_v1";
+
+function stepPriceCny(paidCount = 0) {
+  const base = Number(COMMUNITY.priceCny) || 298;
+  const step = Number(COMMUNITY.stepPriceCny) || 100;
+  const cap = Number(COMMUNITY.originalPriceCny) || 29800;
+  const n = Number.isInteger(paidCount) && paidCount > 0 ? paidCount : 0;
+  return Math.min(cap, base + n * step);
 }
 
-function priceNow() {
-  return Date.now() > Date.parse(COMMUNITY.promotionEndsAt) ? COMMUNITY.nextPriceCny : COMMUNITY.priceCny;
+function buildLadderView(paidCount) {
+  const hasCount = Number.isInteger(paidCount) && paidCount >= 0;
+  const n = hasCount ? paidCount : 0;
+  const priceCny = stepPriceCny(n);
+  const nextPriceCny = stepPriceCny(n + 1);
+  const seatNumber = n + 1;
+  const capText = COMMUNITY.originalPriceText || "¥29,800";
+  const seatBadge = n === 0
+    ? (COMMUNITY.founderTagText || "第1位入群享0.1折创始地板价")
+    : (priceCny >= (COMMUNITY.originalPriceCny || 29800)
+      ? "已恢复标准年费"
+      : `当前第${seatNumber}位专享 · 下单后立涨至 ¥${nextPriceCny}`);
+  let ladderSteps;
+  if (n === 0) {
+    ladderSteps = [
+      { seat: "第1位", price: `¥${stepPriceCny(0)}`, state: "now" },
+      { seat: "第2位", price: `¥${stepPriceCny(1)}`, state: "next" },
+      { seat: "第3位", price: `¥${stepPriceCny(2)}`, state: "next" },
+      { seat: "原价", price: capText, state: "cap" },
+    ];
+  } else if (n === 1) {
+    ladderSteps = [
+      { seat: "第1位", price: `¥${stepPriceCny(0)}✓`, state: "sold" },
+      { seat: "第2位", price: `¥${priceCny}`, state: "now" },
+      { seat: "第3位", price: `¥${nextPriceCny}`, state: "next" },
+      { seat: "原价", price: capText, state: "cap" },
+    ];
+  } else {
+    ladderSteps = [
+      { seat: `前${n}位`, price: "已售✓", state: "sold" },
+      { seat: `第${seatNumber}位`, price: `¥${priceCny}`, state: "now" },
+      { seat: `第${seatNumber + 1}位`, price: `¥${nextPriceCny}`, state: "next" },
+      { seat: "原价", price: capText, state: "cap" },
+    ];
+  }
+  return {
+    joinedCount: hasCount ? n : null,
+    seatNumber,
+    priceCny,
+    nextPriceCny,
+    priceLabel: `${priceCny} 元 / ${COMMUNITY.termLabel}`,
+    dailyCostText: n === 0 ? (COMMUNITY.dailyCostText || "每天仅 ¥0.82") : `每天约 ¥${(priceCny / 365).toFixed(2)}`,
+    seatBadge,
+    ladderSteps,
+  };
 }
+
+function peekCachedJoinedCount() {
+  try {
+    if (typeof wx !== "undefined" && typeof wx.getStorageSync === "function") {
+      const cached = wx.getStorageSync(LADDER_CACHE_KEY);
+      if (cached && Number.isInteger(cached.joinedCount) && cached.joinedCount >= 0) return cached.joinedCount;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function saveCachedJoinedCount(joinedCount) {
+  try {
+    if (Number.isInteger(joinedCount) && joinedCount >= 0 && typeof wx !== "undefined" && typeof wx.setStorageSync === "function") {
+      wx.setStorageSync(LADDER_CACHE_KEY, { joinedCount, at: Date.now() });
+    }
+  } catch (_) {}
+}
+
+const initialLadder = buildLadderView(null);
 
 Page({
   data: {
     perks: SHORT_PERKS,
     join: null,
-    priceCny: priceNow(),
-    nextPriceCny: COMMUNITY.nextPriceCny,
-    joinedCount: null,
-    dailyCostText: COMMUNITY.dailyCostText || "每天仅 ¥0.82",
+    originalPriceCny: COMMUNITY.originalPriceCny || 29800,
+    originalPriceText: COMMUNITY.originalPriceText || "¥29,800",
+    stepPriceCny: COMMUNITY.stepPriceCny || 100,
+    ...initialLadder,
     termLabel: COMMUNITY.termLabel,
     canPayConfig: Boolean(COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage),
-    priceLabel: `${priceNow()} 元 / ${COMMUNITY.termLabel}`,
     purchaseNote: COMMUNITY.checkoutEnabled ? "正在核对支付状态…" : "暂未开放付款，可先咨询。",
     promotionNote: COMMUNITY.promotionNote,
-    countdown: calcCountdown(COMMUNITY.promotionEndsAt),
     footerDisclaimer: FOOTER_DISCLAIMER,
     checkoutReady: false,
     paying: false,
@@ -63,46 +122,22 @@ Page({
   onLoad(options = {}) {
     const offer = OFFERS.find((item) => item && item.id === OFFER_ID);
     const join = offer && offer.copy ? { label: offer.label || "复制微信号", disclosure: offer.disclosure || "" } : null;
+    const cachedCount = peekCachedJoinedCount();
     this.setData({
       join,
-      countdown: calcCountdown(COMMUNITY.promotionEndsAt),
-      priceCny: priceNow(),
-      priceLabel: `${priceNow()} 元 / ${COMMUNITY.termLabel}`,
+      ...buildLadderView(cachedCount),
     });
-    this.startCountdown();
     track("community_open", { from: String(options.from || "direct") });
     if (wx.cloud) this.refreshStatus(false);
     if (wx.cloud && typeof wx.cloud.callFunction === "function") this.checkAdminAccess();
   },
   onShow() {
-    this.startCountdown();
     if (this.hasShown && wx.cloud && !this.data.paying) this.refreshStatus(false);
     this.hasShown = true;
   },
-  onHide() {
-    this.stopCountdown();
-  },
+  onHide() {},
   onUnload() {
-    this.stopCountdown();
     if (this.refreshTimer) clearTimeout(this.refreshTimer);
-  },
-  startCountdown() {
-    this.stopCountdown();
-    if (typeof setInterval !== "function") return;
-    this._cdTimer = setInterval(() => {
-      const next = calcCountdown(COMMUNITY.promotionEndsAt);
-      this.setData({
-        countdown: next,
-        ...(next ? {} : { priceCny: priceNow(), priceLabel: `${priceNow()} 元 / ${COMMUNITY.termLabel}` }),
-      });
-      if (!next) this.stopCountdown();
-    }, 1000);
-  },
-  stopCountdown() {
-    if (this._cdTimer) {
-      clearInterval(this._cdTimer);
-      this._cdTimer = null;
-    }
   },
   refreshStatus(openAfterPaid = false, attempt = 0) {
     this.setData({ checking: true });
@@ -113,9 +148,20 @@ Page({
       const checkoutReady = Boolean(COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage && state.checkoutReady);
       const nextNote = checkoutReady ? "" : (COMMUNITY.checkoutEnabled ? "当前暂未开放付款，可先了解服务约定或添加微信咨询。" : "暂未开放付款，可先了解服务与退款约定。");
       const joinedRaw = Number(state.joinedCount);
-      const joinedCount = Number.isInteger(joinedRaw) && joinedRaw >= (COMMUNITY.joinedCountShowFrom || 10) ? joinedRaw : null;
-      this.setData({ joinedCount, checkoutReady, order, verificationPending: Boolean(state.verificationPending), checking: false, purchaseNote: nextNote,
-        ...(!order || !order.paid || state.verificationPending ? { showQr: false } : {}) });
+      const validJoined = state.joinedCount !== null && state.joinedCount !== undefined && Number.isInteger(joinedRaw) && joinedRaw >= 0
+        ? joinedRaw
+        : this.data.joinedCount;
+      if (validJoined !== null) saveCachedJoinedCount(validJoined);
+      const ladderPatch = buildLadderView(validJoined);
+      this.setData({
+        ...ladderPatch,
+        checkoutReady,
+        order,
+        verificationPending: Boolean(state.verificationPending),
+        checking: false,
+        purchaseNote: nextNote,
+        ...(!order || !order.paid || state.verificationPending ? { showQr: false } : {}),
+      });
       if (order && order.paid && !state.verificationPending && openAfterPaid) {
         this.openPaidQr();
       } else if (openAfterPaid && attempt < 5 && (!order || ["creating", "prepared", "pending"].includes(order.status) || state.verificationPending)) {

@@ -3,13 +3,16 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
-const { createCommunityPurchase, groupReady, isCommunityCallback, isCommunityTimer, validateCommunityQuery, priceFenAt, PLAN, TERMS } = require("../cloudfunctions/aurum-member/community-purchase.js");
+const { createCommunityPurchase, groupReady, isCommunityCallback, isCommunityTimer, validateCommunityQuery, stepPriceFen, PLAN, TERMS } = require("../cloudfunctions/aurum-member/community-purchase.js");
 
 const flags = { WANGCHAO_PAYMENT_COMPLIANCE_APPROVED: "true", WANGCHAO_PAYMENT_RELEASE_APPROVED: "true", WANGCHAO_COMMUNITY_CHECKOUT_ENABLED: "true", WANGCHAO_COMMUNITY_DELIVERY_READY: "true", WANGCHAO_COMMUNITY_RELEASE_APPROVED: "true" };
 const during = Date.parse("2026-11-04T12:00:00+08:00");
 function fixture({ closeEnabled = false } = {}) {
   const docs = new Map(); let state = "NOTPAY"; let mismatch = false; let calls = 0; let closeCalls = 0; let closeBehavior = "close"; let failCreate = false; let failRead = false; let queryGate = null; let duringCreate = null; let failingOrder = ""; let now = during;
-  const collection = (name) => ({ where: (condition) => ({ orderBy: () => ({ limit: (n) => ({ get: async () => ({ data: [...docs.entries()].filter(([key]) => key.startsWith(`${name}/`) && key.slice(name.length + 1) > condition._id.gt).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).slice(0, n).map(([key, value]) => ({ ...value, _id: key.slice(name.length + 1) })) }) }) }) }), doc: (id) => ({
+  const collection = (name) => ({ where: (condition) => ({
+    count: async () => ({ total: [...docs.entries()].filter(([key, value]) => key.startsWith(`${name}/`) && /^AC[A-Z0-9]{16,30}$/.test(key.slice(name.length + 1)) && (!condition.status || value.status === condition.status)).length }),
+    orderBy: () => ({ limit: (n) => ({ get: async () => ({ data: [...docs.entries()].filter(([key]) => key.startsWith(`${name}/`) && key.slice(name.length + 1) > condition._id.gt).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).slice(0, n).map(([key, value]) => ({ ...value, _id: key.slice(name.length + 1) })) }) }) }),
+  }), doc: (id) => ({
     get: async () => { if (failRead) { const e = new Error("database temporarily unavailable"); e.errCode = -1; throw e; } if (!docs.has(`${name}/${id}`)) { const e = new Error("document does not exist"); e.errCode = -1; throw e; } return { data: { ...docs.get(`${name}/${id}`) } }; },
     set: async ({ data }) => { docs.set(`${name}/${id}`, { ...data }); },
     update: async ({ data }) => { const key = `${name}/${id}`; if (!docs.has(key)) throw new Error("missing"); docs.set(key, { ...docs.get(key), ...data }); },
@@ -21,7 +24,8 @@ function fixture({ closeEnabled = false } = {}) {
     await before; try { return await fn({ collection }); } finally { release(); }
   } };
   const getDocument = async (name, id) => docs.get(`${name}/${id}`) || null;
-  const cloud = { cloudPay: { unifiedOrder: async (request) => { calls++; assert.equal(request.totalFee, priceFenAt(now)); assert.equal(request.attach, PLAN.id); if (failCreate) throw new Error("connection lost"); if (duringCreate) await duringCreate(request); return { errCode: 0, returnCode: "SUCCESS", resultCode: "SUCCESS", payment: { kind: "wechat-jsapi" } }; }, closeOrder: async (request) => {
+  let expectedFee = 29800;
+  const cloud = { cloudPay: { unifiedOrder: async (request) => { calls++; assert.equal(request.totalFee, expectedFee); assert.equal(request.attach, PLAN.id); if (failCreate) throw new Error("connection lost"); if (duringCreate) await duringCreate(request); return { errCode: 0, returnCode: "SUCCESS", resultCode: "SUCCESS", payment: { kind: "wechat-jsapi" } }; }, closeOrder: async (request) => {
     closeCalls++; assert.ok(request.outTradeNo); assert.equal(request.subMchId, "1745865229");
     if (closeBehavior === "fail") throw new Error("temporary failure");
     if (closeBehavior === "paid") { state = "SUCCESS"; throw new Error("ORDERPAID"); }
@@ -37,7 +41,7 @@ function fixture({ closeEnabled = false } = {}) {
     return result;
   };
   return { api: createCommunityPurchase({ cloud, db, queryOrder, paymentParams: (p) => p, values: { ...flags, WANGCHAO_COMMUNITY_CLOSE_ORDER_ENABLED: String(closeEnabled) }, clock: () => now }), docs,
-    setState: (s) => { state = s; }, setCloseBehavior: (v) => { closeBehavior = v; }, setMismatch: (v) => { mismatch = v; }, setFailCreate: (v) => { failCreate = v; }, setFailRead: (v) => { failRead = v; }, setFailingOrder: (v) => { failingOrder = v; }, setNow: (v) => { now = v; }, gateQuery: (v) => { queryGate = v; }, onCreate: (v) => { duringCreate = v; }, calls: () => calls, closeCalls: () => closeCalls };
+    setState: (s) => { state = s; }, setCloseBehavior: (v) => { closeBehavior = v; }, setMismatch: (v) => { mismatch = v; }, setFailCreate: (v) => { failCreate = v; }, setFailRead: (v) => { failRead = v; }, setFailingOrder: (v) => { failingOrder = v; }, setNow: (v) => { now = v; }, setExpectedFee: (v) => { expectedFee = v; }, gateQuery: (v) => { queryGate = v; }, onCreate: (v) => { duringCreate = v; }, calls: () => calls, closeCalls: () => closeCalls };
 }
 const context = { OPENID: "user-one", APPID: "wx-test", ENV: "env-test" };
 const consent = { legalConsent: { accepted: true, adultConfirmed: true, termsVersion: TERMS } };
@@ -64,12 +68,25 @@ test("payment requires all separate gates and stays open past the old promotion 
   assert.equal(groupReady({}, context.OPENID, during), false);
 });
 
-test("after the promotion deadline new group orders are charged 365 yuan and still verify", async () => {
-  const f = fixture(); f.setNow(Date.parse("2027-01-02T10:00:00+08:00"));
-  const result = await f.api.prepare(consent, context);
-  assert.equal(f.docs.get(`community_orders/${result.orderId}`).priceFen, 36500);
+test("each confirmed paid order immediately steps the next buyer's price up by 100 yuan (298 -> 398 -> 498)", async () => {
+  const f = fixture({ closeEnabled: true });
+  const first = await f.api.prepare(consent, { ...context, OPENID: "buyer-1" });
+  assert.equal(f.docs.get(`community_orders/${first.orderId}`).priceFen, stepPriceFen(0));
+  const staleSecond = await f.api.prepare(consent, { ...context, OPENID: "buyer-2" });
+  assert.equal(staleSecond.priceFen, 29800);
   f.setState("SUCCESS");
-  assert.equal((await f.api.status(context.OPENID)).order.paid, true);
+  assert.equal((await f.api.status("buyer-1")).order.paid, true);
+  f.setState("NOTPAY");
+  f.setExpectedFee(39800);
+  const upgradedSecond = await f.api.prepare(consent, { ...context, OPENID: "buyer-2" });
+  assert.notEqual(upgradedSecond.orderId, staleSecond.orderId);
+  assert.equal(f.docs.get(`community_orders/${upgradedSecond.orderId}`).priceFen, 39800);
+  f.setState("SUCCESS");
+  assert.equal((await f.api.status("buyer-2")).order.paid, true);
+  f.setState("NOTPAY");
+  f.setExpectedFee(49800);
+  const third = await f.api.prepare(consent, { ...context, OPENID: "buyer-3" });
+  assert.equal(f.docs.get(`community_orders/${third.orderId}`).priceFen, 49800);
 });
 
 test("controlled group testing stays restricted even when legacy public payment is enabled", () => {

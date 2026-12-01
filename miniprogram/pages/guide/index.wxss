@@ -4,7 +4,7 @@
   min-height: 100vh;
   box-sizing: border-box;
   padding: 14rpx 0 calc(16rpx + env(safe-area-inset-bottom));
-  background: #f5f7fa;
+  background: #f6f3ec;
 }
 
 .section-list {
@@ -53,8 +53,8 @@
   flex: none;
   padding: 14rpx 24rpx;
   border-radius: 999rpx;
-  background: #0f172a;
-  color: #ffffff;
+  background: #133a63;
+  color: #fffdf9;
   font-size: 25rpx;
   font-weight: 680;
   white-space: nowrap;
@@ -74,14 +74,14 @@
 .channel-badge {
   padding: 4rpx 12rpx;
   border-radius: 8rpx;
-  background: #f1f5f9;
-  color: #334155;
+  background: #f5ede0;
+  color: #8c5a20;
   font-size: 23rpx;
   font-weight: 700;
 }
 
 .offer-head {
-  color: #0f172a;
+  color: #12263a;
   font-size: 31rpx;
   font-weight: 780;
   line-height: 1.25;
@@ -101,8 +101,8 @@
 .offer-note {
   padding: 12rpx 16rpx;
   border-radius: 14rpx;
-  background: #f4f6fa;
-  color: #334155;
+  background: #faf6ee;
+  color: #5c4b34;
   font-size: 25rpx;
   font-weight: 680;
   line-height: 1.4;
@@ -130,8 +130,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 18rpx;
-  background: #0f172a;
-  color: #ffffff;
+  background: #133a63;
+  color: #fffdf9;
   font-size: 28rpx;
   font-weight: 720;
   line-height: 1.25;
@@ -180,7 +180,7 @@
 .sec-matrix {
   display: flex;
   flex-direction: column;
-  border: 1rpx solid #e5ecf6;
+  border: 1rpx solid #ebe5da;
   border-radius: 14rpx;
   overflow: hidden;
 }
@@ -190,12 +190,12 @@
   padding: 9rpx 14rpx;
   align-items: center;
   gap: 12rpx;
-  border-bottom: 1rpx solid #eef2f8;
+  border-bottom: 1rpx solid #f0ece3;
   background: #ffffff;
 }
 
 .sec-matrix-row:nth-child(even) {
-  background: #f8fafd;
+  background: #faf8f3;
 }
 
 .sec-matrix-row:last-child {
@@ -261,13 +261,13 @@
 
 .link-action {
   flex: none;
-  color: #1d5fd1;
+  color: #133a63;
   font-size: 25rpx;
   font-weight: 700;
 }
 
 .tap-active {
-  background: #edf2fb;
+  background: #f4efe4;
 }
 
 .page-footer {

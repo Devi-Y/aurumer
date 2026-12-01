@@ -6215,3 +6215,202 @@
   height: 6rpx;
   margin-top: 0;
 }
+
+/* ---------- 0.5.8 望潮私人银行级风格：「深海蓝 × 暖象牙白 × 香槟金」统一秩序 ---------- */
+
+.section-shell {
+  background: #f6f3ec;
+}
+
+.hero-title {
+  background: #efeae0 !important;
+  color: #133a63 !important;
+}
+
+.hero-meta {
+  color: #7c8794;
+}
+
+.hk-tabs,
+.us-tabs,
+.a-tabs {
+  background: #ece8df;
+}
+
+.hk-tab,
+.us-tab,
+.a-tab {
+  color: #5c6b7a;
+}
+
+.hk-tab.is-active,
+.us-tab.is-active,
+.a-tab.is-active {
+  background: #ffffff;
+  color: #133a63;
+  box-shadow: 0 3rpx 10rpx rgba(18, 38, 58, 0.07);
+}
+
+.sort-pill,
+.a-calc-pill,
+.gold-period,
+.guru-pill {
+  background: #f2efe7;
+  color: #52606d;
+}
+
+.sort-pill.is-active,
+.a-calc-pill.is-active,
+.gold-period.is-active,
+.guru-pill.is-active {
+  background: #133a63 !important;
+  color: #ffffff !important;
+}
+
+.a-xiji-board {
+  border: 1rpx solid #ece2d0;
+  background: #faf6ee;
+}
+
+.a-cash-hero-grid {
+  border-top-color: #ebe2d3;
+}
+
+.a-cash-cell {
+  border-right-color: #ebe2d3;
+}
+
+.a-cash-v {
+  color: #12263a;
+}
+
+.a-cash-v.is-em {
+  color: #133a63;
+}
+
+.a-xiji-yield {
+  color: #12263a;
+}
+
+.a-rank {
+  background: #f2efe7 !important;
+  color: #52606d !important;
+}
+
+.a-row:first-child .a-rank,
+.a-rank.is-top {
+  background: #133a63 !important;
+  color: #f5dfbb !important;
+}
+
+.hk-fd,
+.hk-stage-track,
+.guru-conc-box,
+.guru-sold-box {
+  background: #faf8f3;
+}
+
+.hk-stock-row {
+  border-color: #eee9de;
+}
+
+.hk-stats {
+  border-top-color: #f0ece3;
+  border-bottom-color: #f0ece3;
+}
+
+.hk-stat + .hk-stat {
+  border-left-color: #f0ece3 !important;
+}
+
+.hk-stat-bar {
+  background: #ece7dc;
+}
+
+.hk-stat-bar-fill {
+  background: #c89b5e;
+}
+
+.hk-badge.tone-worth {
+  background: #133a63 !important;
+  color: #f7e6c9 !important;
+}
+
+.hk-badge.tone-caution,
+.hk-countdown-pill {
+  background: #f7ebd9 !important;
+  color: #8c5a20 !important;
+}
+
+.gold-quote-button {
+  background: #faf8f3;
+}
+
+.gold-quote-button.is-active {
+  border-color: #c89b5e;
+  background: #ffffff;
+  box-shadow: 0 6rpx 18rpx rgba(200, 155, 94, 0.14);
+}
+
+.gold-quote-price-row .gold-quote-price {
+  color: #12263a;
+}
+
+.gold-linear-zone {
+  border: 1rpx solid #ede3d2;
+  background: #faf6ee;
+}
+
+.gold-lz-dot {
+  background: #133a63;
+}
+
+.gold-lz-labels .is-now {
+  color: #133a63;
+}
+
+.guru-hold-fill {
+  background: #133a63;
+}
+
+.gold-detail-link,
+.more-list-link,
+.hk-sb-more {
+  background: #f5f1e8;
+  color: #133a63;
+}
+
+.next-link {
+  border: 1rpx solid rgba(200, 155, 94, 0.24);
+  background: #faf6ee;
+}
+
+.next-go {
+  color: #8c5a20;
+}
+
+.hk-stage-step.is-now .hk-stage-dot {
+  background: #133a63 !important;
+  box-shadow: 0 0 0 6rpx rgba(19, 58, 99, 0.14) !important;
+}
+
+.hk-stage-step.is-done .hk-stage-dot {
+  background: #c89b5e !important;
+}
+
+.hk-stage-step.is-now .hk-stage-label,
+.hk-stage-step.is-done .hk-stage-label {
+  color: #133a63 !important;
+}
+
+.hk-fd-link,
+.hk-row-caret,
+.guru-conc-donut-v,
+.guru-conc-sum,
+.guru-holdings-more,
+.guru-institution-more-text,
+.source-link-action,
+.method-head,
+.method-plus {
+  color: #133a63 !important;
+}

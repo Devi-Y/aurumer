@@ -208,7 +208,7 @@ function hotSparkFor(market, item) {
   const closes = closesAll.slice(-30);
   if (closes.length < 6) return { sparkSrc: "", isCleanLine: false };
   return {
-    sparkSrc: cleanSparkSvg(sampleSeries(closes, 26), { width: 196, height: 48, color: "#3b66b0" }),
+    sparkSrc: cleanSparkSvg(sampleSeries(closes, 26), { width: 196, height: 48, color: "#1B4978" }),
     isCleanLine: true,
   };
 }

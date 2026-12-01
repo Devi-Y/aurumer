@@ -2,7 +2,7 @@
   min-height: 100vh;
   box-sizing: border-box;
   padding: 12rpx 18rpx calc(18rpx + env(safe-area-inset-bottom));
-  background: #f6f7fa;
+  background: #f6f3ec;
 }.freshness-banner {
   margin-top: 16rpx;
   padding: 16rpx 20rpx;
@@ -91,8 +91,8 @@
 .list-stat {
   padding: 6rpx 16rpx;
   border-radius: 999rpx;
-  background: #eaeff7;
-  color: #334155;
+  background: #efeae0;
+  color: #12263a;
   font-size: 24rpx;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -120,15 +120,15 @@
   white-space: nowrap;
   border: none;
   border-radius: 999rpx;
-  background: #eef1f6;
-  color: #475569;
+  background: #ece8df;
+  color: #52606d;
   font-size: 24rpx;
   font-weight: 600;
   line-height: 1.25;
 }
 
 .list-filter.active {
-  background: #0f172a;
+  background: #133a63;
   color: #ffffff;
   font-weight: 700;
 }
@@ -198,7 +198,7 @@
   flex-direction: column;
   gap: 4rpx;
   border-radius: 14rpx;
-  background: #f5f6f7;
+  background: #faf8f3;
 }
 
 .hk-stats-tile-value {
@@ -736,4 +736,8 @@
 .item-row.is-compact-row .item-head {
   flex: none;
   margin: 0;
+}
+
+.source-link-action {
+  color: #133a63 !important;
 }

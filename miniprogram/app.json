@@ -36,9 +36,9 @@
   ],
   "window": {
     "navigationBarTitleText": "望潮 Aurum",
-    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarBackgroundColor": "#F6F3EC",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#F6F7FA",
+    "backgroundColor": "#F6F3EC",
     "backgroundTextStyle": "dark"
   },
   "lazyCodeLoading": "requiredComponents",

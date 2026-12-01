@@ -3440,7 +3440,7 @@ function detailView(item, snapshot) {
     const uPlan = freshSnap && raw.actionsFresh !== false ? raw.pricePlan : null;
     const buyLv = uPlan && hasNumber(uPlan.buy) && !(base.orderPlan && base.orderPlan.rows?.[0]?.value === "暂不设低接位") ? Number(uPlan.buy) : null;
     const sellLv = uPlan && Array.isArray(uPlan.sell) && hasNumber(uPlan.sell[0]) ? Number(uPlan.sell[0]) : null;
-    if (uCloses.length >= 10 && (buyLv || sellLv)) {
+    if (uCloses.length >= 10) {
       heroSpark = zoneSparklineSvg(sampleSeries(uCloses, 60), { buyPrice: buyLv, sellPrice: sellLv });
       if (buyLv) heroSparkLegend.push({ tone: "buy", text: `低位参考 ${money(buyLv)}` });
       if (sellLv) heroSparkLegend.push({ tone: "sell", text: `高位参考 ${money(sellLv)}` });
@@ -3448,19 +3448,21 @@ function detailView(item, snapshot) {
   } else if (item.market === "a" && raw.assetType !== "fund" && Array.isArray(raw.history) && raw.history.length >= 10) {
     const aCloses = raw.history.map((e) => Number(e && e.close != null ? e.close : e)).filter((v) => Number.isFinite(v) && v > 0);
     const aPlan = freshSnap ? yieldImpliedPlan(raw) : null;
-    if (aCloses.length >= 10 && aPlan) {
-      heroSpark = zoneSparklineSvg(sampleSeries(aCloses, 60), { buyPrice: aPlan.addPrice, sellPrice: aPlan.trimPrice });
-      heroSparkLegend = [
-        { tone: "buy", text: `高息低位 ${money(aPlan.addPrice, "¥")}` },
-        { tone: "sell", text: `低息高位 ${money(aPlan.trimPrice, "¥")}` },
-      ];
+    if (aCloses.length >= 10) {
+      heroSpark = zoneSparklineSvg(sampleSeries(aCloses, 60), { buyPrice: aPlan ? aPlan.addPrice : null, sellPrice: aPlan ? aPlan.trimPrice : null });
+      if (aPlan) {
+        heroSparkLegend = [
+          { tone: "buy", text: `高息低位 ${money(aPlan.addPrice, "¥")}` },
+          { tone: "sell", text: `低息高位 ${money(aPlan.trimPrice, "¥")}` },
+        ];
+      }
     }
   } else if (item.market === "gold") {
     const intlRows = (historicalGoldSeries(raw, "international").rows || []).map((r) => Number(r.close)).filter((v) => Number.isFinite(v) && v > 0);
     const gPlan = freshSnap ? goldPlanView(raw.answer && raw.answer.pricePlan) : null;
     const gBuy = gPlan?.internationalWatch ? Number(gPlan.internationalWatch.high ?? gPlan.internationalWatch.low) : null;
     const gSell = gPlan?.internationalUpper ? Number(gPlan.internationalUpper.low ?? gPlan.internationalUpper.high) : null;
-    if (intlRows.length >= 10 && (gBuy || gSell)) {
+    if (intlRows.length >= 10) {
       heroSpark = zoneSparklineSvg(sampleSeries(intlRows, 60), { buyPrice: gBuy, sellPrice: gSell });
       if (gBuy) heroSparkLegend.push({ tone: "buy", text: `偏低关注 $${gBuy.toFixed(0)}` });
       if (gSell) heroSparkLegend.push({ tone: "sell", text: `上沿观察 $${gSell.toFixed(0)}` });

@@ -4,10 +4,10 @@
 // 线一律品牌蓝（蓝白灰主色调），涨跌只看旁边那个红涨绿跌的数字。
 // 黄金栏目那张带坐标标签的大图另有 paintGoldLineChart，不走这里。
 
-const LINE_COLOR = "#1d5fd1";
-const SLATE_LINE_COLOR = "#3b66b0";
-const UP_COLOR = "#d92d20";
-const DOWN_COLOR = "#15803d";
+const LINE_COLOR = "#133A63";
+const SLATE_LINE_COLOR = "#1B4978";
+const UP_COLOR = "#cf3f33";
+const DOWN_COLOR = "#1d8a5b";
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 function toneOf(value) {

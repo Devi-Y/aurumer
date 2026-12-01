@@ -480,12 +480,12 @@ assert(
 // 保留原色未变——这里核对现在这套统一色，而不是被替换掉的旧色。
 // 新闻资讯（news）2026-09-29 整页删掉，图标一起删了，不再核对。
 const expectedIconStrokes = {
-  hk: "#1d5fd1",
-  us: "#1d5fd1",
-  a: "#1d5fd1",
-  gold: "#1d5fd1",
+  hk: "#133A63",
+  us: "#133A63",
+  a: "#133A63",
+  gold: "#133A63",
   member: "#9B5DE5",
-  guru: "#1d5fd1",
+  guru: "#133A63",
   today: "#07C160",
   watch: "#07C160",
   decision: "#07C160",

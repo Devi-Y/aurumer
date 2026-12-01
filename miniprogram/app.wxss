@@ -2,8 +2,8 @@ page {
   box-sizing: border-box;
   width: 100%;
   min-height: 100%;
-  background: #f5f7fa;
-  color: #0f172a;
+  background: #f6f3ec;
+  color: #12263a;
   font-size: 32rpx;
   line-height: 1.55;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
@@ -23,21 +23,21 @@ button {
   width: 100%;
   min-height: 100vh;
   padding: 0 0 calc(16rpx + env(safe-area-inset-bottom));
-  background: #f5f7fa;
+  background: #f6f3ec;
 }
 
 .page-card {
   overflow: hidden;
-  border: 1rpx solid rgba(15, 23, 42, 0.045);
+  border: 1rpx solid rgba(19, 58, 99, 0.065);
   border-radius: 24rpx;
   background: #ffffff;
-  box-shadow: 0 2rpx 12rpx rgba(15, 23, 42, 0.028);
+  box-shadow: 0 6rpx 22rpx rgba(18, 38, 58, 0.036);
 }
 
 .arrow {
   margin-top: 2rpx;
   flex: none;
-  color: #94a3b8;
+  color: #8a96a3;
   font-size: 34rpx;
   font-weight: 300;
   line-height: 1;
@@ -50,13 +50,13 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 20rpx;
-  color: #64748b;
+  color: #5c6b7a;
   font-size: 26rpx;
   font-weight: 600;
 }
 
 .screen-section-title text:last-child {
-  color: #94a3b8;
+  color: #8a96a3;
   font-size: 24rpx;
   font-weight: 500;
 }
@@ -81,7 +81,7 @@ button {
   border: none;
   border-radius: 999rpx;
   background: transparent;
-  color: #64748b;
+  color: #5c6b7a;
   font-size: 25rpx;
   font-weight: 600;
   box-shadow: none;
@@ -91,13 +91,13 @@ button {
 .page-nav-button:last-child {
   border: none;
   background: transparent;
-  color: #475569;
+  color: #133a63;
   box-shadow: none;
 }
 
 .page-nav-button.tap-active,
 .page-nav-button:last-child.tap-active {
-  background: rgba(15, 23, 42, 0.05);
+  background: rgba(19, 58, 99, 0.06);
   transform: none;
 }
 

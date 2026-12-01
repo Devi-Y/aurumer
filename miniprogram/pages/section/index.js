@@ -1233,11 +1233,11 @@ function buildUsModule(snapshot) {
     if (_sectorDonut !== null) return _sectorDonut;
     const all = computeAllList();
     const buckets = [
-      { key: "chip", label: "AI与芯片", syms: new Set(["NVDA", "AMD", "AVGO", "TSM", "ASML", "ARM", "SMCI"]), color: "#1d5fd1", count: 0 },
-      { key: "cloud", label: "云与软件", syms: new Set(["MSFT", "ORCL", "PLTR", "CRWD", "NOW", "CRM", "SNOW"]), color: "#0f9f6e", count: 0 },
-      { key: "net", label: "消费科技", syms: new Set(["AAPL", "GOOGL", "AMZN", "META", "TSLA", "NFLX", "UBER", "SHOP"]), color: "#d97706", count: 0 },
-      { key: "fin", label: "金融支付", syms: new Set(["BRK.B", "JPM", "V", "MA", "COIN", "MSTR", "SLM", "HRB"]), color: "#6366f1", count: 0 },
-      { key: "life", label: "医药零售", syms: new Set(["LLY", "COST", "WMT", "UNH"]), color: "#ec4899", count: 0 },
+      { key: "chip", label: "AI与芯片", syms: new Set(["NVDA", "AMD", "AVGO", "TSM", "ASML", "ARM", "SMCI"]), color: "#133A63", count: 0 },
+      { key: "cloud", label: "云与软件", syms: new Set(["MSFT", "ORCL", "PLTR", "CRWD", "NOW", "CRM", "SNOW"]), color: "#3B6E9C", count: 0 },
+      { key: "net", label: "消费科技", syms: new Set(["AAPL", "GOOGL", "AMZN", "META", "TSLA", "NFLX", "UBER", "SHOP"]), color: "#C89B5E", count: 0 },
+      { key: "fin", label: "金融支付", syms: new Set(["BRK.B", "JPM", "V", "MA", "COIN", "MSTR", "SLM", "HRB"]), color: "#5E8C7A", count: 0 },
+      { key: "life", label: "医药零售", syms: new Set(["LLY", "COST", "WMT", "UNH"]), color: "#8D7B68", count: 0 },
     ];
     for (const row of all) {
       const sym = String(row.code || row.id || "").toUpperCase();
@@ -1711,10 +1711,10 @@ function buildAModule(snapshot) {
     return _calendar;
   };
   const sectorBuckets = [
-    { key: "bank", label: "银行金融", re: /银行|金融/u, color: "#1d5fd1", count: 0, yields: [] },
-    { key: "util", label: "公用交通", re: /水电|电力|火电|通信|高速|铁路|公用/u, color: "#0f9f6e", count: 0, yields: [] },
-    { key: "res", label: "能源材料", re: /煤炭|油气|石油|石化|钢铁|建材|水泥|能源/u, color: "#d97706", count: 0, yields: [] },
-    { key: "mfg", label: "家电制造", re: /家电|制造|白电/u, color: "#6366f1", count: 0, yields: [] },
+    { key: "bank", label: "银行金融", re: /银行|金融/u, color: "#133A63", count: 0, yields: [] },
+    { key: "util", label: "公用交通", re: /水电|电力|火电|通信|高速|铁路|公用/u, color: "#3B6E9C", count: 0, yields: [] },
+    { key: "res", label: "能源材料", re: /煤炭|油气|石油|石化|钢铁|建材|水泥|能源/u, color: "#C89B5E", count: 0, yields: [] },
+    { key: "mfg", label: "家电制造", re: /家电|制造|白电/u, color: "#5E8C7A", count: 0, yields: [] },
   ];
   for (const st of fullStocks) {
     const ind = String(st?.raw?.industry || st?.raw?.financials?.industry || "");
@@ -2029,7 +2029,7 @@ function paintGoldLineChart(ctx, width, height, values) {
   const xAt = (i) => padX + i * stepX;
   const yAt = (v) => padTop + (1 - (v - low) / span) * plotH;
 
-  ctx.strokeStyle = "#e3e6ec";
+  ctx.strokeStyle = "#e8e3d8";
   ctx.lineWidth = 1;
   [0.33, 0.66].forEach((f) => {
     const y = padTop + plotH * f;
@@ -2053,8 +2053,8 @@ function paintGoldLineChart(ctx, width, height, values) {
   ctx.beginPath();
   tracePath();
   const gradient = ctx.createLinearGradient(0, padTop, 0, height - padBottom);
-  gradient.addColorStop(0, "rgba(217, 119, 6, 0.22)");
-  gradient.addColorStop(1, "rgba(217, 119, 6, 0)");
+  gradient.addColorStop(0, "rgba(184, 134, 68, 0.24)");
+  gradient.addColorStop(1, "rgba(184, 134, 68, 0)");
   ctx.lineTo(pts[pts.length - 1][0], height - padBottom);
   ctx.lineTo(pts[0][0], height - padBottom);
   ctx.closePath();
@@ -2063,8 +2063,8 @@ function paintGoldLineChart(ctx, width, height, values) {
 
   ctx.beginPath();
   tracePath();
-  ctx.strokeStyle = "#d97706";
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#B88644";
+  ctx.lineWidth = 2.2;
   ctx.lineJoin = "round";
   ctx.stroke();
 
@@ -2074,12 +2074,12 @@ function paintGoldLineChart(ctx, width, height, values) {
     ctx.fillStyle = color;
     ctx.fill();
   }
-  dot(values.indexOf(high), "#b45309", 2.6);
-  dot(values.indexOf(low), "#94a3b8", 2.6);
+  dot(values.indexOf(high), "#8c5a20", 2.6);
+  dot(values.indexOf(low), "#8a96a3", 2.6);
 
   const lastIdx = pts.length - 1;
   ctx.setLineDash([2, 2]);
-  ctx.strokeStyle = "rgba(217, 119, 6, 0.55)";
+  ctx.strokeStyle = "rgba(184, 134, 68, 0.52)";
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(pts[lastIdx][0], pts[lastIdx][1]);
@@ -2088,9 +2088,9 @@ function paintGoldLineChart(ctx, width, height, values) {
   ctx.setLineDash([]);
   ctx.beginPath();
   ctx.arc(pts[lastIdx][0], pts[lastIdx][1], 4.5, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(217, 119, 6, 0.2)";
+  ctx.fillStyle = "rgba(184, 134, 68, 0.22)";
   ctx.fill();
-  dot(lastIdx, "#d97706", 3);
+  dot(lastIdx, "#133A63", 3.1);
 }
 
 function plainGoldZone(zoneLabel, fresh, pctRank = null) {
@@ -2550,7 +2550,7 @@ function buildGuruModule(snapshot) {
     let concentration = null;
     if (top5Rows.length >= 2 && top5Sum > 0) {
       const denom = Math.max(100, top5Sum);
-      const toneColors = ["#1d5fd1", "#0f9f6e", "#d97706", "#6366f1", "#ec4899"];
+      const toneColors = ["#133A63", "#3B6E9C", "#C89B5E", "#5E8C7A", "#8D7B68"];
       const segs = top5Rows.map((r, idx) => ({
         key: `seg-${idx}`,
         tone: `c${idx + 1}`,
@@ -2712,10 +2712,10 @@ function buildGuruModule(snapshot) {
     moveSold += Array.isArray(inv.sold) ? inv.sold.length : 0;
   }
   const actionSegs = [
-    { label: "新进建仓", value: moveNew, pctText: `${moveNew}笔`, color: "#0f9f6e" },
-    { label: "增持加仓", value: moveAdd, pctText: `${moveAdd}笔`, color: "#1d5fd1" },
-    { label: "减持缩仓", value: moveCut, pctText: `${moveCut}笔`, color: "#d97706" },
-    { label: "清仓退出", value: moveSold, pctText: `${moveSold}笔`, color: "#dc4c3e" },
+    { label: "新进建仓", value: moveNew, pctText: `${moveNew}笔`, color: "#133A63" },
+    { label: "增持加仓", value: moveAdd, pctText: `${moveAdd}笔`, color: "#3B6E9C" },
+    { label: "减持缩仓", value: moveCut, pctText: `${moveCut}笔`, color: "#C89B5E" },
+    { label: "清仓退出", value: moveSold, pctText: `${moveSold}笔`, color: "#cf3f33" },
   ].filter((s) => s.value > 0);
   const totalMoves = actionSegs.reduce((s, x) => s + x.value, 0);
   const actionDonut = actionSegs.length >= 2 ? {

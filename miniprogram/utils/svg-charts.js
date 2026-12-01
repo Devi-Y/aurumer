@@ -7,12 +7,12 @@
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 const PALETTE = [
-  "#1d5fd1", // 品牌蓝
-  "#0f9f6e", // 翡翠绿
-  "#d97706", // 琥珀金
-  "#6366f1", // 靛青紫
-  "#ec4899", // 珊瑚粉
-  "#94a3b8", // 岩石灰（其余项）
+  "#133A63", // 深海蓝
+  "#3B6E9C", // 海雾蓝
+  "#C89B5E", // 香槟金
+  "#5E8C7A", // 松石青
+  "#8D7B68", // 暖茶褐
+  "#A3ADB8", // 岩石灰
 ];
 
 function asciiBase64(text) {
@@ -66,7 +66,7 @@ function donutSvg(segments, { size = 180, strokeWidth = 28 } = {}) {
 
   const innerR = Math.max(8, r - strokeWidth / 2 - 4);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">`
-    + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="none" stroke="#eef2f7" stroke-width="${f1(strokeWidth)}"/>`
+    + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="none" stroke="#efece4" stroke-width="${f1(strokeWidth)}"/>`
     + rings
     + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(innerR)}" fill="#ffffff"/>`
     + "</svg>";
@@ -130,7 +130,7 @@ function gaugeSvg(percent, { width = 260, height = 142, mode = "price" } = {}) {
  * 3. 双色并排对比柱状走势图 (groupedBarsSvg)
  * 对标东方财富 F10 / 富途美股财报：同一坐标系并排展示「营收 vs 净利润」多年趋势（支持负值零轴）。
  */
-function groupedBarsSvg(groups, { width = 340, height = 148, colorA = "#1d5fd1", colorB = "#0f9f6e", negColorB = "#dc4c3e" } = {}) {
+function groupedBarsSvg(groups, { width = 340, height = 148, colorA = "#133A63", colorB = "#C89B5E", negColorB = "#cf3f33" } = {}) {
   const valid = (Array.isArray(groups) ? groups : []).filter((g) => g && (Number.isFinite(g.a) || Number.isFinite(g.b)));
   if (valid.length < 2) return "";
   const allVals = valid.flatMap((g) => [Number(g.a) || 0, Number(g.b) || 0]);
@@ -200,7 +200,7 @@ function zoneSparklineSvg(values, { width = 620, height = 116, buyPrice = null, 
   const stepX = (width - padX * 2) / (series.length - 1);
   const yAt = (v) => padTop + (1 - (v - low) / span) * plotH;
 
-  const strokeColor = "#3b66b0";
+  const strokeColor = "#133A63";
 
   const pts = series.map((v, i) => [padX + i * stepX, yAt(v)]);
   let line = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
@@ -215,15 +215,15 @@ function zoneSparklineSvg(values, { width = 620, height = 116, buyPrice = null, 
   if (buy !== null && sell !== null && sell > buy) {
     const yTop = yAt(sell);
     const yBot = yAt(buy);
-    zoneBand += `<rect x="${padX}" y="${f1(yTop)}" width="${width - padX * 2}" height="${f1(Math.max(2, yBot - yTop))}" fill="#1d5fd1" fill-opacity="0.045" rx="3"/>`;
+    zoneBand += `<rect x="${padX}" y="${f1(yTop)}" width="${width - padX * 2}" height="${f1(Math.max(2, yBot - yTop))}" fill="#C89B5E" fill-opacity="0.08" rx="3"/>`;
   }
   if (buy !== null) {
     const yb = yAt(buy);
-    zoneBand += `<line x1="${padX}" y1="${f1(yb)}" x2="${width - padX}" y2="${f1(yb)}" stroke="#159960" stroke-width="1.4" stroke-dasharray="4 3" stroke-opacity="0.72"/>`;
+    zoneBand += `<line x1="${padX}" y1="${f1(yb)}" x2="${width - padX}" y2="${f1(yb)}" stroke="#1d8a5b" stroke-width="1.4" stroke-dasharray="4 3" stroke-opacity="0.72"/>`;
   }
   if (sell !== null) {
     const ys = yAt(sell);
-    zoneBand += `<line x1="${padX}" y1="${f1(ys)}" x2="${width - padX}" y2="${f1(ys)}" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4 3" stroke-opacity="0.72"/>`;
+    zoneBand += `<line x1="${padX}" y1="${f1(ys)}" x2="${width - padX}" y2="${f1(ys)}" stroke="#b88644" stroke-width="1.4" stroke-dasharray="4 3" stroke-opacity="0.76"/>`;
   }
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
@@ -241,16 +241,16 @@ function zoneSparklineSvg(values, { width = 620, height = 116, buyPrice = null, 
  * 5. 搜索栏矢量放大镜图标 (searchIconSvg)
  * 替换原生字体偏基线的字符，保证各系统渲染锐利对齐。
  */
-function searchIconSvg(color = "#1d5fd1") {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="${color}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"/><line x1="15.9" y1="15.9" x2="20.6" y2="20.6"/></svg>`;
+function searchIconSvg(color = "#133A63") {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="${color}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"/><line x1="15.9" y1="15.9" x2="20.6" y2="20.6" stroke="#C89B5E"/></svg>`;
   return toDataUri(svg);
 }
 
 /**
  * 6. 首页三地代表卡片全宽极简走势曲线 (cleanSparkSvg)
- * 极窄左右留白、统一金融蓝渐变，避免与单日涨跌红绿胶囊产生撞色冲突。
+ * 极窄左右留白、统一深海蓝渐变，避免与单日涨跌红绿胶囊产生撞色冲突。
  */
-function cleanSparkSvg(values, { width = 196, height = 56, color = "#2563eb" } = {}) {
+function cleanSparkSvg(values, { width = 196, height = 56, color = "#1B4978" } = {}) {
   const series = (Array.isArray(values) ? values : []).map(Number).filter(Number.isFinite);
   if (series.length < 2) return "";
   const low = Math.min(...series);
@@ -269,13 +269,13 @@ function cleanSparkSvg(values, { width = 196, height = 56, color = "#2563eb" } =
   const end = pts[pts.length - 1];
   line += `L${f1(end[0])} ${f1(end[1])}`;
   const area = `${line}L${f1(end[0])} ${height}L${f1(pts[0][0])} ${height}Z`;
-  const baseLine = `<line x1="${padX}" y1="${f1(pts[0][1])}" x2="${width - padX}" y2="${f1(pts[0][1])}" stroke="#dbe4f0" stroke-width="1" stroke-dasharray="3 3"/>`;
+  const baseLine = `<line x1="${padX}" y1="${f1(pts[0][1])}" x2="${width - padX}" y2="${f1(pts[0][1])}" stroke="#e5dfd3" stroke-width="1" stroke-dasharray="3 3"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
-    + `<defs><linearGradient id="cs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="0.20"/><stop offset="0.85" stop-color="${color}" stop-opacity="0.02"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>`
+    + `<defs><linearGradient id="cs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="0.18"/><stop offset="0.85" stop-color="${color}" stop-opacity="0.02"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>`
     + baseLine
     + `<path d="${area}" fill="url(#cs)"/>`
     + `<path d="${line}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`
-    + `<circle cx="${f1(end[0])}" cy="${f1(end[1])}" r="6" fill="${color}" fill-opacity="0.16"/>`
+    + `<circle cx="${f1(end[0])}" cy="${f1(end[1])}" r="6" fill="#C89B5E" fill-opacity="0.22"/>`
     + `<circle cx="${f1(end[0])}" cy="${f1(end[1])}" r="3.2" fill="${color}"/>`
     + "</svg>";
   return toDataUri(svg);
@@ -295,21 +295,21 @@ function ipoTrackSvg({ stepIndex = 0, lockPercent = 28, width = 196, height = 56
   const activeX = xs[step];
   const nodes = xs.map((x, idx) => {
     if (idx < step) {
-      return `<circle cx="${f1(x)}" cy="${yTop}" r="4.2" fill="#2563eb"/>`;
+      return `<circle cx="${f1(x)}" cy="${yTop}" r="4.2" fill="#133A63"/>`;
     }
     if (idx === step) {
-      return `<circle cx="${f1(x)}" cy="${yTop}" r="8.5" fill="#2563eb" fill-opacity="0.16"/><circle cx="${f1(x)}" cy="${yTop}" r="4.8" fill="#2563eb"/>`;
+      return `<circle cx="${f1(x)}" cy="${yTop}" r="8.5" fill="#C89B5E" fill-opacity="0.22"/><circle cx="${f1(x)}" cy="${yTop}" r="4.8" fill="#133A63"/>`;
     }
-    return `<circle cx="${f1(x)}" cy="${yTop}" r="3.8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>`;
+    return `<circle cx="${f1(x)}" cy="${yTop}" r="3.8" fill="#ffffff" stroke="#d4cec2" stroke-width="2"/>`;
   }).join("");
   const yBar = 40;
   const fillW = (spanW * lock) / 100;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
-    + `<line x1="${f1(xs[0])}" y1="${yTop}" x2="${f1(xs[3])}" y2="${yTop}" stroke="#e2e8f0" stroke-width="2.6" stroke-linecap="round"/>`
-    + (step > 0 ? `<line x1="${f1(xs[0])}" y1="${yTop}" x2="${f1(activeX)}" y2="${yTop}" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round"/>` : "")
+    + `<line x1="${f1(xs[0])}" y1="${yTop}" x2="${f1(xs[3])}" y2="${yTop}" stroke="#e6e1d6" stroke-width="2.6" stroke-linecap="round"/>`
+    + (step > 0 ? `<line x1="${f1(xs[0])}" y1="${yTop}" x2="${f1(activeX)}" y2="${yTop}" stroke="#133A63" stroke-width="2.6" stroke-linecap="round"/>` : "")
     + nodes
-    + `<rect x="${padX}" y="${yBar}" width="${f1(spanW)}" height="6.5" rx="3.25" fill="#e8eef7"/>`
-    + `<rect x="${padX}" y="${yBar}" width="${f1(fillW)}" height="6.5" rx="3.25" fill="#0f9f6e"/>`
+    + `<rect x="${padX}" y="${yBar}" width="${f1(spanW)}" height="6.5" rx="3.25" fill="#ede9e0"/>`
+    + `<rect x="${padX}" y="${yBar}" width="${f1(fillW)}" height="6.5" rx="3.25" fill="#C89B5E"/>`
     + "</svg>";
   return toDataUri(svg);
 }
@@ -318,7 +318,7 @@ function ipoTrackSvg({ stepIndex = 0, lockPercent = 28, width = 196, height = 56
  * 8. 五维基本面多边形雷达图 (pentagonSvg)
  * 对标富途牛牛、东方财富、IBKR 基本面五维蛛网评分图，纯几何五边形无文字乱码。
  */
-function pentagonSvg(scores, { size = 196, color = "#1d5fd1" } = {}) {
+function pentagonSvg(scores, { size = 196, color = "#133A63" } = {}) {
   const vals = (Array.isArray(scores) ? scores : []).slice(0, 5).map((v) => Math.max(12, Math.min(100, Number(v) || 50)));
   if (vals.length < 5) return "";
   const cx = size / 2;
@@ -333,26 +333,23 @@ function pentagonSvg(scores, { size = 196, color = "#1d5fd1" } = {}) {
     return `${f1(x)},${f1(y)}`;
   }).join(" ");
 
-  const rings = [0.33, 0.66, 1].map((r, idx) => (
-    `<polygon points="${polyPoints(r)}" fill="${idx === 2 ? "#f8fafd" : "none"}" stroke="#dde5f0" stroke-width="${idx === 2 ? "1.4" : "1"}"/>`
-  )).join("");
   const spokes = [0, 1, 2, 3, 4].map((i) => {
     const [x, y] = ptAt(i, 1);
-    return `<line x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(x)}" y2="${f1(y)}" stroke="#e2e8f0" stroke-width="1"/>`;
+    return `<line x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(x)}" y2="${f1(y)}" stroke="#e6e1d6" stroke-width="1"/>`;
   }).join("");
 
   const dataPts = vals.map((v, i) => ptAt(i, v / 100));
   const dataPoly = dataPts.map(([x, y]) => `${f1(x)},${f1(y)}`).join(" ");
   const dots = dataPts.map(([x, y]) => (
-    `<circle cx="${f1(x)}" cy="${f1(y)}" r="4" fill="#ffffff" stroke="${color}" stroke-width="2.4"/>`
+    `<circle cx="${f1(x)}" cy="${f1(y)}" r="4" fill="#ffffff" stroke="#C89B5E" stroke-width="2.4"/>`
   )).join("");
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">`
-    + `<polygon points="${polyPoints(1)}" fill="#f8fafd" stroke="#dce4f0" stroke-width="1.3"/>`
-    + `<polygon points="${polyPoints(0.66)}" fill="none" stroke="#e5ebf4" stroke-width="1"/>`
-    + `<polygon points="${polyPoints(0.33)}" fill="none" stroke="#edf1f7" stroke-width="1"/>`
+    + `<polygon points="${polyPoints(1)}" fill="#faf8f3" stroke="#e2dcd0" stroke-width="1.3"/>`
+    + `<polygon points="${polyPoints(0.66)}" fill="none" stroke="#eae5da" stroke-width="1"/>`
+    + `<polygon points="${polyPoints(0.33)}" fill="none" stroke="#f0ece3" stroke-width="1"/>`
     + spokes
-    + `<polygon points="${dataPoly}" fill="${color}" fill-opacity="0.18" stroke="${color}" stroke-width="2.3" stroke-linejoin="round"/>`
+    + `<polygon points="${dataPoly}" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="2.3" stroke-linejoin="round"/>`
     + dots
     + "</svg>";
   return toDataUri(svg);
@@ -379,12 +376,12 @@ function monthDensitySvg(counts12, { width = 340, height = 84, activeMonth = 0 }
     const h = c > 0 ? Math.max(8, (c / maxC) * plotH) : 4;
     const x = padX + slotW * idx + (slotW - barW) / 2;
     const y = padTop + plotH - h;
-    const fill = isSel ? "#1d5fd1" : (c >= 4 ? "#0f9f6e" : (c > 0 ? "#7da6eb" : "#e5eaf2"));
+    const fill = isSel ? "#133A63" : (c >= 4 ? "#C89B5E" : (c > 0 ? "#3B6E9C" : "#eae5da"));
     return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(barW)}" height="${f1(h)}" rx="3.5" fill="${fill}"/>`;
   }).join("");
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
-    + `<line x1="${padX}" y1="${padTop + plotH}" x2="${width - padX}" y2="${padTop + plotH}" stroke="#e2e8f0" stroke-width="1"/>`
+    + `<line x1="${padX}" y1="${padTop + plotH}" x2="${width - padX}" y2="${padTop + plotH}" stroke="#e5dfd3" stroke-width="1"/>`
     + bars
     + "</svg>";
   return toDataUri(svg);
@@ -394,7 +391,7 @@ function monthDensitySvg(counts12, { width = 340, height = 84, activeMonth = 0 }
  * 10. 同起点收益率双曲线叠加走势对比图 (dualLineSvg)
  * 对标富途牛牛、东方财富、IBKR「个股 vs 基准指数/ETF」同起点累计涨跌幅叠加曲线图。
  */
-function dualLineSvg(seriesA, seriesB, { width = 340, height = 136, colorA = "#1d5fd1", colorB = "#94a3b8" } = {}) {
+function dualLineSvg(seriesA, seriesB, { width = 340, height = 136, colorA = "#133A63", colorB = "#C89B5E" } = {}) {
   const rawA = (Array.isArray(seriesA) ? seriesA : []).map(Number).filter((v) => Number.isFinite(v) && v > 0);
   const rawB = (Array.isArray(seriesB) ? seriesB : []).map(Number).filter((v) => Number.isFinite(v) && v > 0);
   const len = Math.min(rawA.length, rawB.length);

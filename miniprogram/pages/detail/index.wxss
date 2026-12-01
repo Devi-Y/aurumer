@@ -256,7 +256,7 @@
   margin-top: 14rpx;
   white-space: nowrap;
   border-radius: 18rpx;
-  background: #eef1f6;
+  background: #ece8df;
 }
 
 .detail-tabs-inner {
@@ -287,9 +287,9 @@
 
 .detail-tab.on {
   background: #ffffff;
-  color: #0f172a;
+  color: #133a63;
   font-weight: 740;
-  box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.06);
+  box-shadow: 0 2rpx 8rpx rgba(18, 38, 58, 0.07);
 }
 
 .detail-tab-tap { opacity: .72; }
@@ -3308,20 +3308,20 @@
 /* ---------- 0.5.3 全站极简高级视觉统一：去套娃 · 去胶囊海 · 通透走势图 ---------- */
 
 .detail-shell {
-  background: #f5f7fa !important;
+  background: #f6f3ec !important;
 }
 
 .hero-judgment {
   padding: 0 !important;
   background: transparent !important;
-  color: #64748b !important;
-  font-weight: 600 !important;
+  color: #8c5a20 !important;
+  font-weight: 640 !important;
 }
 
 .hero-code-pill {
   padding: 0 !important;
   background: transparent !important;
-  color: #64748b !important;
+  color: #6b7684 !important;
   font-size: 25rpx !important;
   font-weight: 600 !important;
 }
@@ -3330,19 +3330,19 @@
   padding: 4rpx 14rpx !important;
   border: none !important;
   border-radius: 10rpx !important;
-  background: #f4f6fa !important;
-  color: #475569 !important;
+  background: #f5f1e8 !important;
+  color: #52606d !important;
   font-weight: 620 !important;
 }
 
 .hero-delta-pill.tone-up {
   background: #fef2f2 !important;
-  color: #d92d20 !important;
+  color: #cf3f33 !important;
 }
 
 .hero-delta-pill.tone-down {
   background: #ecfdf5 !important;
-  color: #15803d !important;
+  color: #1d8a5b !important;
 }
 
 .hero-spark-img {
@@ -3351,11 +3351,63 @@
 }
 
 .hero-range-box,
-.hero-stage-track {
-  background: #f8fafc !important;
+.hero-stage-track,
+.ref-plan-card,
+.more-charts-toggle {
+  background: #faf8f3 !important;
   border: none !important;
 }
 
+.more-charts-toggle {
+  background: #f5f1e8 !important;
+  color: #133a63 !important;
+}
+
 .meter-fill {
-  background: #3b66b0 !important;
+  background: linear-gradient(90deg, #133a63 0%, #c89b5e 100%) !important;
+}
+
+.hero-label {
+  background: #f2efe7 !important;
+  color: #52606d !important;
+}
+
+.hero-delta-pill.tone-brand {
+  background: #f7efe1 !important;
+  color: #8c5a20 !important;
+}
+
+.meter-dot {
+  background: #133a63 !important;
+  box-shadow: 0 2rpx 6rpx rgba(19, 58, 99, 0.28) !important;
+}
+
+.meter-labels text:nth-child(2) {
+  color: #133a63 !important;
+}
+
+.pentagon-chart-box {
+  background: #faf8f3 !important;
+}
+
+.pentagon-dim-track {
+  background: #ece7dc !important;
+}
+
+.pentagon-dim-fill {
+  background: linear-gradient(90deg, #133a63 0%, #265484 100%) !important;
+}
+
+.pentagon-score-pill {
+  background: #f5efe4 !important;
+  color: #133a63 !important;
+}
+
+.guru-inline-pill {
+  background: #f3efe6 !important;
+  color: #133a63 !important;
+}
+
+.peer-nav-dir {
+  color: #133a63 !important;
 }

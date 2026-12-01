@@ -8,7 +8,7 @@
   flex-direction: column;
   justify-content: space-between;
   overflow-x: hidden;
-  background: #f5f7fa;
+  background: #f6f3ec;
 }
 
 .home-main {
@@ -27,8 +27,8 @@
   padding: 20rpx 20rpx 18rpx;
   border-radius: 28rpx;
   background: #ffffff;
-  border: 1rpx solid rgba(15, 23, 42, 0.045);
-  box-shadow: 0 2rpx 14rpx rgba(15, 23, 42, 0.03);
+  border: 1rpx solid rgba(19, 58, 99, 0.065);
+  box-shadow: 0 6rpx 22rpx rgba(18, 38, 58, 0.036);
 }
 
 .home-search-box {
@@ -37,14 +37,14 @@
   padding: 0 20rpx 0 24rpx;
   align-items: center;
   gap: 14rpx;
-  border: 2rpx solid transparent;
+  border: 2rpx solid rgba(19, 58, 99, 0.06);
   border-radius: 20rpx;
-  background: #f4f6fa;
+  background: #f6f3ec;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .home-search-box.is-focused {
-  border-color: #0f172a;
+  border-color: #133a63;
   background: #ffffff;
 }
 
@@ -73,8 +73,8 @@
   flex: none;
   padding: 10rpx 20rpx;
   border-radius: 16rpx;
-  background: #e8f0fe;
-  color: #1d5fd1;
+  background: #f3ece0;
+  color: #133a63;
   font-size: 27rpx;
   font-weight: 700;
   line-height: 1.2;
@@ -180,8 +180,9 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 8rpx;
+  border: 1rpx solid #efeae0;
   border-radius: 18rpx;
-  background: #f7f9fc;
+  background: #faf8f3;
 }
 
 .pick-head-row {
@@ -194,7 +195,7 @@
 
 .search-pick-name {
   overflow: hidden;
-  color: #0f172a;
+  color: #12263a;
   font-size: 25rpx;
   font-weight: 720;
   text-overflow: ellipsis;
@@ -207,12 +208,12 @@
   font-weight: 720;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: #3b66b0;
+  color: #133a63;
 }
 
-.pick-delta.tone-up { color: #d92d20; }
-.pick-delta.tone-down { color: #15803d; }
-.pick-delta.tone-info { color: #3b66b0; }
+.pick-delta.tone-up { color: #cf3f33; }
+.pick-delta.tone-down { color: #1d8a5b; }
+.pick-delta.tone-info { color: #8c5a20; }
 
 .pick-spark {
   display: block;
@@ -232,19 +233,19 @@
   height: 6rpx;
   overflow: hidden;
   border-radius: 999rpx;
-  background: #e2e8f0;
+  background: #e9e3d7;
 }
 
 .pick-ipo-fill {
   width: 38%;
   height: 100%;
   border-radius: 999rpx;
-  background: #3b66b0;
+  background: linear-gradient(90deg, #133a63 0%, #c89b5e 100%);
 }
 
 .pick-ipo-note {
   overflow: hidden;
-  color: #64748b;
+  color: #6b7684;
   font-size: 20rpx;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
@@ -253,7 +254,7 @@
 
 .pick-figure {
   overflow: hidden;
-  color: #0f172a;
+  color: #12263a;
   font-size: 28rpx;
   font-weight: 780;
   font-variant-numeric: tabular-nums;
@@ -307,8 +308,8 @@
   padding: 18rpx 12rpx;
   border-radius: 28rpx;
   background: #ffffff;
-  border: 1rpx solid rgba(15, 23, 42, 0.045);
-  box-shadow: 0 2rpx 14rpx rgba(15, 23, 42, 0.03);
+  border: 1rpx solid rgba(19, 58, 99, 0.065);
+  box-shadow: 0 6rpx 22rpx rgba(18, 38, 58, 0.036);
 }
 
 .entry-grid {
@@ -341,10 +342,10 @@
   height: 98rpx;
   align-items: center;
   justify-content: center;
-  border: none;
+  border: 1rpx solid rgba(200, 155, 94, 0.22);
   border-radius: 26rpx;
-  background: #f4f6fa;
-  box-shadow: none;
+  background: #f7f3eb;
+  box-shadow: 0 2rpx 8rpx rgba(19, 58, 99, 0.03);
   transition: transform 0.12s ease;
 }
 
@@ -357,7 +358,7 @@
   display: block;
   max-width: 100%;
   overflow: hidden;
-  color: #0f172a;
+  color: #12263a;
   font-size: 28rpx;
   font-weight: 680;
   letter-spacing: 0.1rpx;
@@ -366,7 +367,7 @@
 }
 
 .tap-active {
-  background: #eaf1fc;
+  background: #f4efe4;
   transform: scale(0.985);
 }
 

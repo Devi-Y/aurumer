@@ -1,6 +1,6 @@
 .legal-shell {
   padding: 14rpx 20rpx calc(20rpx + env(safe-area-inset-bottom));
-  background: #f5f7fa;
+  background: #f6f3ec;
 }
 
 .legal-summary-card,
@@ -125,7 +125,7 @@
   line-height: 1.35;
   text-align: left;
 }
-.primary-action { color: #0f172a; font-weight: 740; }
+.primary-action { color: #133a63; font-weight: 740; }
 .member-action { color: #64748b; }
 .primary-action text:last-child,
 .secondary-action text:last-child,
@@ -177,7 +177,7 @@
   height: auto !important;
   border-radius: 0 !important;
   background: transparent !important;
-  color: #0f172a !important;
+  color: #133a63 !important;
   font-size: 38rpx !important;
   font-weight: 820 !important;
   font-variant-numeric: tabular-nums;

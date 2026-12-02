@@ -4,7 +4,7 @@ const { cloudPayNonce, cloudPaySubMchId, cloudPayTradeState, validateCloudPayOrd
 const { paymentReadiness } = require("./payment-readiness");
 const { communityPaymentReadiness } = require("./community-payment-readiness");
 const COLLECTION = "community_orders";
-const PLAN = Object.freeze({ id: "community-365d", name: "望潮会员群", priceFen: 29800, days: 365 });
+const PLAN = Object.freeze({ id: "community-365d", name: "望岳年度会员群", priceFen: 29800, days: 365 });
 const TERMS = "2026-10-27-v1";
 // 阶梯涨价规则：原价 29,800 元/人/年，第 1 位享 0.1 折创始地板价 298 元/人/年；每成功下单 1 人，价格立刻上涨 100 元（服务端实时统计真实已付款单数定价）。
 const BASE_PRICE_FEN = 29800;
@@ -212,7 +212,7 @@ function createCommunityPurchase({ cloud, db, queryOrder, paymentParams, values 
       await ownerRef.set({ data: { orderId, updatedAt: now } });
     });
     try {
-      const result = await cloud.cloudPay.unifiedOrder({ body: "望潮会员群年费", outTradeNo: orderId, spbillCreateIp: "127.0.0.1", subMchId: cloudPaySubMchId(values), subAppid: appId,
+      const result = await cloud.cloudPay.unifiedOrder({ body: "望岳年度会员群年费", outTradeNo: orderId, spbillCreateIp: "127.0.0.1", subMchId: cloudPaySubMchId(values), subAppid: appId,
         totalFee: priceFen, tradeType: "JSAPI", nonceStr: cloudPayNonce(), attach: PLAN.id, envId, functionName: "aurum-member" });
       if (!result || Number(result.errCode) !== 0 || String(result.returnCode).toUpperCase() !== "SUCCESS" || String(result.resultCode).toUpperCase() !== "SUCCESS")
         throw groupError("COMMUNITY_CREATE_FAILED", "微信支付下单未确认，请查看订单状态或联系客服");

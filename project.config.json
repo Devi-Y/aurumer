@@ -1,5 +1,5 @@
 {
-  "description": "望潮 Aurum 微信小程序壳层",
+  "description": "望岳 微信小程序壳层",
   "miniprogramRoot": "miniprogram/",
   "cloudfunctionRoot": "cloudfunctions/",
   "compileType": "miniprogram",

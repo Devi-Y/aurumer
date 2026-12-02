@@ -81,7 +81,9 @@ for (const page of requiredPages) {
     await access(path.join(miniRoot, `${page}.${extension}`));
   }
   const pageConfig = JSON.parse(await readFile(path.join(miniRoot, `${page}.json`), "utf8"));
-  assert(!("navigationStyle" in pageConfig), `${page} 不应覆盖微信原生导航栏`);
+  if (page !== "pages/index/index") {
+    assert(!("navigationStyle" in pageConfig), `${page} 不应覆盖微信原生导航栏`);
+  }
   assert(pageConfig.navigationBarTitleText, `${page} 缺少清晰的原生导航标题`);
   const pageStyles = await readFile(path.join(miniRoot, `${page}.wxss`), "utf8");
   const pageTemplate = await readFile(path.join(miniRoot, `${page}.wxml`), "utf8");

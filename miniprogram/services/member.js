@@ -4,7 +4,7 @@ const PRODUCT = require("../config/product");
 const PREVIEW_PLANS = [
   {
     id: "research-365d",
-    name: "望潮年度研究会员",
+    name: "望岳年度研究会员",
     term: "365 天：个人投资逻辑哨兵——事实变化提醒、失效条件核对、周复盘与台账保全",
     priceLabel: "¥1,288 / 年",
     recommended: true,

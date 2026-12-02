@@ -67,8 +67,30 @@ function toggleQuickStar({ market, id, name, code = "" } = {}) {
   return { starred: true, list: next };
 }
 
+function mergeQuickStars(remoteList = []) {
+  const local = listQuickStars();
+  const seen = new Set(local.map((x) => starKey(x.market, x.id)));
+  const merged = [...local];
+  for (const r of Array.isArray(remoteList) ? remoteList : []) {
+    if (!r || !r.market || !r.id || !r.name) continue;
+    const k = starKey(r.market, r.id);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    merged.push({
+      key: k,
+      market: String(r.market),
+      id: String(r.id),
+      name: String(r.name).slice(0, 16),
+      code: String(r.code || "").slice(0, 16),
+      savedAt: Number(r.savedAt) || Date.now(),
+    });
+  }
+  return writeRawStars(merged);
+}
+
 module.exports = {
   listQuickStars,
   isQuickStarred,
   toggleQuickStar,
+  mergeQuickStars,
 };

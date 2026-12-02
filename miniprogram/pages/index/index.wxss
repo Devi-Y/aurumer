@@ -1,12 +1,12 @@
-/* 望岳 0.6.2 极简首页：单抬头 × 胶囊搜索框 × 九大核心板块 × 底部三行宣言 × 双栏轻底导 */
+/* 望岳 0.6.3 首页：问岳式通栏沉浸云峰单抬头 × 压边胶囊搜索框 × 3×3九宫格 × 底部三行宣言 × 双栏底导 */
 
 .home-shell {
   display: flex;
   min-height: 100vh;
   box-sizing: border-box;
-  padding: 14rpx 24rpx calc(144rpx + env(safe-area-inset-bottom));
+  padding: 0 24rpx calc(144rpx + env(safe-area-inset-bottom));
   flex-direction: column;
-  gap: 24rpx;
+  gap: 22rpx;
   background: #f7f6f2;
   overflow-x: hidden;
 }
@@ -18,30 +18,77 @@
   bottom: 0;
   left: 0;
   z-index: 25;
-  background: rgba(12, 26, 46, 0.18);
+  background: rgba(10, 24, 44, 0.24);
 }
 
-/* 问岳同款悬浮胶囊搜索栏 */
-.home-search-stage {
+/* 通栏沉浸深海云峰抬头（消除重复系统白条，只留唯一一个大气磅礴的「望岳」） */
+.home-sky-hero {
   position: relative;
   z-index: 30;
+  margin: 0 -24rpx 44rpx;
+  padding: 48px 28rpx 52rpx;
+  box-sizing: border-box;
+  background: #102a49;
+}
+
+.home-sky-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.home-brand-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.home-brand-crest {
+  width: 52rpx;
+  height: 52rpx;
+  flex: none;
+}
+
+.home-brand-only {
+  color: #ffffff;
+  font-size: 46rpx;
+  font-weight: 860;
+  letter-spacing: 5rpx;
+  line-height: 1;
+  text-shadow: 0 2rpx 12rpx rgba(6, 16, 30, 0.45);
+}
+
+/* 紧接抬头往下：半悬浮压边纯白大胶囊搜索栏 */
+.home-search-stage {
+  position: relative;
+  z-index: 3;
+  margin-top: 34rpx;
+  margin-bottom: -96rpx;
 }
 
 .home-search-capsule {
   display: flex;
-  height: 96rpx;
-  padding: 0 12rpx 0 28rpx;
+  height: 98rpx;
+  padding: 0 12rpx 0 30rpx;
   align-items: center;
   gap: 14rpx;
   border-radius: 999rpx;
   background: #ffffff;
-  border: 1.5rpx solid rgba(19, 58, 99, 0.08);
-  box-shadow: 0 12rpx 34rpx rgba(15, 36, 66, 0.07);
+  border: 1.5rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 16rpx 42rpx rgba(12, 31, 56, 0.11), 0 2rpx 8rpx rgba(12, 31, 56, 0.04);
 }
 
 .home-search-capsule.is-focused {
-  border-color: rgba(19, 58, 99, 0.32);
-  box-shadow: 0 16rpx 42rpx rgba(15, 36, 66, 0.12);
+  border-color: rgba(19, 58, 99, 0.34);
+  box-shadow: 0 20rpx 48rpx rgba(12, 31, 56, 0.16);
 }
 
 .home-search-icon {
@@ -53,7 +100,7 @@
 .home-search-input {
   flex: 1;
   min-width: 0;
-  height: 92rpx;
+  height: 94rpx;
   font-size: 28rpx;
   color: #0f2439;
 }
@@ -66,7 +113,7 @@
 .home-search-clear {
   flex: none;
   width: 56rpx;
-  height: 92rpx;
+  height: 94rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -76,19 +123,19 @@
 
 .home-search-btn {
   flex: none;
-  height: 74rpx;
-  min-width: 128rpx;
-  padding: 0 30rpx;
+  height: 76rpx;
+  min-width: 132rpx;
+  padding: 0 32rpx;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 999rpx;
   background: linear-gradient(135deg, #21497d 0%, #132c4e 100%);
-  box-shadow: 0 6rpx 18rpx rgba(19, 44, 78, 0.22);
+  box-shadow: 0 8rpx 20rpx rgba(19, 44, 78, 0.24);
   color: #ffffff;
-  font-size: 27rpx;
-  font-weight: 740;
+  font-size: 28rpx;
+  font-weight: 760;
   letter-spacing: 1rpx;
 }
 
@@ -103,7 +150,7 @@
   border-radius: 26rpx;
   background: #ffffff;
   border: 1rpx solid rgba(15, 36, 66, 0.06);
-  box-shadow: 0 20rpx 50rpx rgba(15, 36, 66, 0.14);
+  box-shadow: 0 22rpx 54rpx rgba(15, 36, 66, 0.15);
 }
 
 .home-quick-panel {
@@ -219,6 +266,7 @@
 
 /* 九大核心板块 3×3 纯白高留白立体宫格 */
 .home-core-section {
+  margin-top: 24rpx;
   display: flex;
   flex-direction: column;
 }
@@ -255,8 +303,8 @@
 
 .core-icon-wrap {
   display: flex;
-  width: 82rpx;
-  height: 82rpx;
+  width: 84rpx;
+  height: 84rpx;
   align-items: center;
   justify-content: center;
   border-radius: 24rpx;
@@ -287,20 +335,20 @@
   line-height: 1.2;
 }
 
-/* 小程序最下面：望岳三行核心家业宣言卡 */
+/* 小程序最下面（自然紧凑衔接，无空洞断层）：望岳三行核心家业宣言卡 */
 .wangyue-bottom-creed {
   position: relative;
   overflow: hidden;
-  margin-top: auto;
-  padding: 28rpx 32rpx 24rpx;
+  margin-top: 6rpx;
+  padding: 28rpx 32rpx 22rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16rpx;
+  gap: 14rpx;
   border-radius: 26rpx;
   background: linear-gradient(180deg, #ffffff 0%, #faf7f0 100%);
-  border: 1rpx solid rgba(200, 155, 94, 0.24);
-  box-shadow: 0 6rpx 20rpx rgba(15, 41, 71, 0.03);
+  border: 1rpx solid rgba(200, 155, 94, 0.26);
+  box-shadow: 0 6rpx 20rpx rgba(15, 41, 71, 0.032);
   text-align: center;
 }
 
@@ -310,7 +358,7 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 110rpx;
+  height: 112rpx;
   pointer-events: none;
 }
 
@@ -326,7 +374,7 @@
 .creed-line {
   color: #133a63;
   font-size: 27rpx;
-  font-weight: 760;
+  font-weight: 780;
   letter-spacing: 2rpx;
   line-height: 1.48;
 }
@@ -393,7 +441,10 @@
 
 @media (max-width: 340px) {
   .home-shell {
-    padding: 10rpx 18rpx calc(136rpx + env(safe-area-inset-bottom));
+    padding: 0 18rpx calc(136rpx + env(safe-area-inset-bottom));
+  }
+  .home-sky-hero {
+    margin: 0 -18rpx 40rpx;
   }
   .core-nine-card {
     padding: 24rpx 8rpx 20rpx;
@@ -410,6 +461,10 @@
   .home-shell {
     max-width: 820px;
     margin: 0 auto;
-    padding: 20px 28px 110px;
+    padding: 0 28px 110px;
+  }
+  .home-sky-hero {
+    margin: 0 0 36px;
+    border-radius: 0 0 28px 28px;
   }
 }

@@ -76,14 +76,14 @@ function validateCloudPayOrder(orderId, order, result, options = {}) {
   const expectedMerchant = String(options.subMchId || cloudPaySubMchId());
   const actualMerchant = String(firstField(result, ["subMchId", "sub_mch_id", "mchId", "mch_id"]) || "");
   if (!actualMerchant || actualMerchant !== expectedMerchant) {
-    const error = new Error("微信商户与望潮支付配置不一致，未发放权益");
+    const error = new Error("微信商户与望岳支付配置不一致，未发放权益");
     error.code = "CLOUDPAY_ORDER_MISMATCH";
     throw error;
   }
 
   const actualAppId = String(firstField(result, ["subAppid", "sub_appid", "appid", "appId"]) || "");
   if (!actualAppId || !order.appId || actualAppId !== order.appId) {
-    const error = new Error("微信支付 AppID 与望潮小程序不一致，未发放权益");
+    const error = new Error("微信支付 AppID 与望岳小程序不一致，未发放权益");
     error.code = "CLOUDPAY_ORDER_MISMATCH";
     throw error;
   }

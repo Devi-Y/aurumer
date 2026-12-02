@@ -1,5 +1,5 @@
 <view class="page-shell me-shell">
-  <!-- 1:1 参考问岳「我的」：顶部深海远山流金横幅 + 微信快捷登录栏 + 皇冠麦穗徽章 -->
+  <!-- 1:1 对标问岳「我的」：暗色融顶深海远山流金头图 + 真实微信头像/昵称登录 + 皇冠麦穗徽章 -->
   <view class="me-hero">
     <image class="me-hero-bg" src="{{heroMountainsSrc}}" mode="scaleToFill" aria-hidden="true"></image>
 
@@ -8,21 +8,22 @@
         <view class="wx-avatar"><view class="wx-avatar-ring">岳</view></view>
         <view class="wx-main">
           <text class="wx-title">{{quickLogging ? '正在连接微信…' : '微信快捷登录'}}</text>
-          <text class="wx-sub">一键同步自选收藏、浏览足迹与会员状态</text>
+          <text class="wx-sub">云端同步自选收藏、浏览足迹与会员权益</text>
         </view>
         <view class="wx-cta-pill">{{quickLogging ? '连接中' : '一键登录 ›'}}</view>
       </view>
 
       <view wx:else class="wx-quick-row logged">
-        <view class="wx-avatar on" bindtap="toggleProfileEdit" role="button" aria-role="button">
-          <view class="wx-avatar-ring">{{nickInitial}}</view>
-        </view>
+        <button class="wx-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" aria-label="点击更换微信头像">
+          <image wx:if="{{avatarUrl}}" class="wx-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
+          <view wx:else class="wx-avatar-ring">{{nickInitial}}</view>
+        </button>
         <view class="wx-main" bindtap="toggleProfileEdit" role="button" aria-role="button">
           <view class="wx-name-line">
             <text class="wx-title">{{wxNick || '微信投资人'}}</text>
             <text class="wx-role-badge {{joinedGroup ? 'vip' : ''}}">{{joinedGroup ? '年度会员' : '已登录'}}</text>
           </view>
-          <text class="wx-sub">{{wxContact ? (wxContact + ' · ') : ''}}已关联 {{favTotal}} 只自选收藏标的</text>
+          <text class="wx-sub">{{uidCode ? uidCode + ' · ' : ''}}已同步 {{favTotal}} 只自选标的{{avatarUrl ? '' : '（点头像换微信头像）'}}</text>
         </view>
         <view class="wx-edit-pill" hover-class="tap-active" bindtap="toggleProfileEdit" role="button" aria-role="button">{{profileEditing ? '收起' : (wxNick ? '资料' : '填昵称')}}</view>
       </view>
@@ -60,7 +61,8 @@
     <view wx:if="{{favItems.length || footprintItems.length}}" class="fav-box page-card">
       <view class="fav-head">
         <text class="fav-title">我的收藏{{favTotal > 0 ? ' (' + favTotal + ')' : ''}}</text>
-        <text class="fav-go-home" bindtap="goHomeTab" role="button" aria-role="button">去搜标的 ›</text>
+        <view wx:if="{{favCompareMarket}}" class="fav-pk-pill" hover-class="tap-active" bindtap="compareFavs" role="button" aria-role="button">横评对比 ›</view>
+        <text wx:else class="fav-go-home" bindtap="goHomeTab" role="button" aria-role="button">去搜标的 ›</text>
       </view>
       <view wx:if="{{!favItems.length}}" class="fav-empty" bindtap="goHomeTab" role="button" aria-role="button">
         <text class="muted">在股票、新股或机构详情页点「☆ 收藏」，将保存在这里随时对照</text>
@@ -113,15 +115,28 @@
       </view>
     </view>
 
-    <!-- 已加入年度会员群状态条 -->
-    <view wx:if="{{joinedGroup}}" class="mem-active-card page-card" hover-class="tap-active" bindtap="openCommunityJoin" role="button" aria-role="button">
+    <!-- 已开通年度会员群状态卡 -->
+    <view wx:if="{{joinedGroup}}" class="mem-active-card page-card">
       <view class="mem-progress-head">
-        <text class="mem-progress-title">已开通望岳年度会员群{{joinedExpiry ? ' · 有效期至 ' + joinedExpiry : ''}}</text>
-        <text class="mem-progress-meta">查看群主微信 ›</text>
+        <text class="mem-progress-title">✓ 已开通望岳年度会员群{{joinedExpiry ? ' · 有效期至 ' + joinedExpiry : ''}}</text>
+        <text class="mem-progress-meta" bindtap="openPaidQr" role="button" aria-role="button">群主二维码 ›</text>
       </view>
     </view>
 
-    <!-- 1:1 参考问岳：纯白大留白 5 项金标核心权益卡（点任意行直达体验） -->
+    <!-- 问岳同款限时阶梯涨价倒计时横幅 -->
+    <view wx:elif="{{countdownText}}" class="cd-banner" hover-class="tap-active" bindtap="buyDirect" role="button" aria-role="button">
+      <view class="cd-left">
+        <view class="cd-top">
+          <text class="cd-label">当前 ¥{{priceCny}}/年</text>
+          <text class="cd-sep">·</text>
+          <text class="cd-time-inline">窗口剩 {{countdownText}}</text>
+        </view>
+        <text class="cd-note">{{joinedCount !== null ? '已有 ' + joinedCount + ' 人付费加入 · ' : ''}}每下单1人立刻涨 ¥100（下位 ¥{{nextPriceCny}}）</text>
+      </view>
+      <view class="cd-action">{{paying ? '拉起中' : '抢占 ›'}}</view>
+    </view>
+
+    <!-- 1:1 参考问岳：纯白大留白 5 项金标核心权益卡 -->
     <view class="vip-perks-card page-card">
       <view
         wx:for="{{perks}}"
@@ -142,26 +157,43 @@
       </view>
     </view>
 
-    <!-- 1:1 参考问岳：暖金描边「年度会员群 (推荐)」阶梯价卡 + 深海蓝全宽主按钮 + 三栏信任底栏 -->
+    <!-- 1:1 参考问岳：暖金描边「年度陪伴会员群 (推荐)」真实阶梯价卡 + 一键微信直付按钮 -->
     <block wx:if="{{!joinedGroup}}">
-      <view class="vip-price-card" hover-class="tap-active" bindtap="openCommunityJoin" role="button" aria-role="button">
+      <view class="vip-price-card">
         <view class="vpc-badge">年度陪伴会员群 (推荐)</view>
         <view class="vpc-body">
           <view class="vpc-left">
             <view class="vpc-price-line">
-              <text class="vpc-price">¥{{priceYuan}}</text>
-              <text class="vpc-unit"> / 年</text>
+              <text class="vpc-price">¥{{priceCny}}</text>
+              <text class="vpc-unit"> / 人 / 年</text>
             </view>
-            <text class="vpc-sub">平均每天 {{perDayText}} 元 · 每满1人立涨100元{{joinedCount !== null ? ' · 已入群 ' + joinedCount + ' 人' : ''}}</text>
+            <text class="vpc-sub">日均 ¥{{perDayText}} · {{joinedCount !== null ? '累计已付费 ' + joinedCount + ' 人' : '365天不自动续费'}}</text>
           </view>
           <view class="vpc-right">
-            <text class="vpc-save-pill">创始阶梯价</text>
-            <text class="vpc-old">¥{{originalYuan}} / 年</text>
+            <text class="vpc-save-pill">{{seatTagText}}</text>
+            <text class="vpc-old">原价 {{originalPriceText}} / 年</text>
           </view>
+        </view>
+        <view class="me-step-track" aria-hidden="true">
+          <block wx:for="{{ladderSteps}}" wx:key="seat">
+            <text wx:if="{{index > 0}}" class="me-step-arrow">→</text>
+            <view class="me-step-node is-{{item.state}}">
+              <text class="me-step-seat">{{item.seat}}</text>
+              <text class="me-step-val">{{item.price}}</text>
+            </view>
+          </block>
         </view>
       </view>
 
-      <view class="vip-cta-btn" hover-class="tap-active" bindtap="openCommunityJoin" role="button" aria-role="button">前往会员沟通 · 开通入群</view>
+      <view class="vip-cta-btn" hover-class="tap-active" bindtap="buyDirect" role="button" aria-role="button">
+        {{paying ? '正在拉起微信支付…' : ('立即微信支付 ¥' + priceCny + ' 加入年度会员群')}}
+      </view>
+
+      <view class="me-sub-links">
+        <text class="me-sub-link" bindtap="copyConsultWechat" role="button" aria-role="button">{{copiedWechat ? '✓ 已复制群主微信' : '付款前咨询群主微信 ›'}}</text>
+        <text class="me-sub-dot">·</text>
+        <text class="me-sub-link" bindtap="openTerms" role="button" aria-role="button">《服务与退款约定》</text>
+      </view>
 
       <view class="vip-trust-row">
         <view class="vt-col">
@@ -188,11 +220,21 @@
         <text class="fav-title">我的自选收藏</text>
         <text class="fav-go-home">去查标的 ›</text>
       </view>
-      <view class="fav-empty-line muted">在港美A股、新股或大佬持仓详情页点「☆ 收藏」，自动汇总在此随时查看</view>
+      <view class="fav-empty-line muted">在港美A股、新股或大佬持仓详情页点「☆ 收藏」，自动云同步在此随时对照</view>
     </view>
 
     <view class="me-legal-row">
       <text class="me-legal-link" bindtap="openLegal" role="button" aria-role="button">《服务协议与隐私说明》</text>
+    </view>
+  </view>
+
+  <!-- 付款成功后自动弹出群主微信二维码 -->
+  <view wx:if="{{showQr && joinedGroup}}" class="qr-overlay" bindtap="closePaidQr">
+    <view class="qr-dialog" catchtap="keepPaidQrOpen">
+      <text class="qr-title">长按二维码 2 秒，添加群主进群</text>
+      <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
+      <text class="qr-hint">通过后第一时间拉你进望岳年度会员群</text>
+      <view class="qr-close" bindtap="closePaidQr" role="button" aria-role="button">关闭</view>
     </view>
   </view>
 

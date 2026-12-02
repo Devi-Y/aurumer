@@ -8,7 +8,7 @@
 function postOpsAlert(payload) {
   const url = String(process.env.WANGCHAO_OPS_ALERT_WEBHOOK || "").trim();
   const body = JSON.stringify({
-    source: "望潮 aurum",
+    source: "望岳",
     at: new Date().toISOString(),
     ...payload,
   });

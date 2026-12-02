@@ -102,7 +102,7 @@ const IPO_RESULTS = {
 const PLAN_DEFINITIONS = [
   {
     id: "research-365d",
-    name: "望潮年度研究会员",
+    name: "望岳年度研究会员",
     term: "365 天：个人投资逻辑哨兵——事实变化提醒、失效条件核对、周复盘与台账保全",
     days: 365,
     priceFen: 128800,
@@ -886,7 +886,7 @@ async function sendEventReminders() {
             data: {
               thing1: { value: String(mark.title || "投资事件").slice(0, 20) },
               time2: { value: String(mark.dateLabel || today) },
-              thing3: { value: String(mark.detail || mark.marketLabel || "打开望潮查看").slice(0, 20) },
+              thing3: { value: String(mark.detail || mark.marketLabel || "打开望岳查看").slice(0, 20) },
             },
             miniprogramState: "formal",
           });
@@ -1416,7 +1416,7 @@ async function handleCloudPayCallback(event) {
   const orderId = String(event.outTradeNo || event.out_trade_no || "");
   const order = await getDocument(ORDERS, orderId);
   if (!order || order.paymentProvider !== "wechat-jsapi") {
-    throw new MemberError("CLOUDPAY_ORDER_MISMATCH", "支付回调没有对应的望潮订单");
+    throw new MemberError("CLOUDPAY_ORDER_MISMATCH", "支付回调没有对应的望岳订单");
   }
   const result = await cloudPayQueryOrder(orderId);
   validateCloudPayOrder(orderId, order, result, {
@@ -1524,7 +1524,7 @@ async function prepareCloudPayPurchase(context, plan, legalConsent) {
 
   try {
     const result = await cloud.cloudPay.unifiedOrder({
-      body: "望潮Aurum-年度研究会员",
+      body: "望岳-年度研究会员",
       outTradeNo: orderId,
       spbillCreateIp: "127.0.0.1",
       subMchId: cloudPaySubMchId(),
@@ -1622,7 +1622,49 @@ exports.main = async (event = {}) => {
       const push = await sendEventReminders();
       return ok({ inbox, push });
     }
-    if (!context.OPENID) return fail("NO_OPENID", "请从望潮小程序内打开会员页");
+    if (!context.OPENID) return fail("NO_OPENID", "请从望岳小程序内打开会员页");
+    if (event.action === "getUserProfile") {
+      const docId = `profile_${workspaceId(context.OPENID)}`;
+      const doc = await getDocument(WORKSPACES, docId);
+      const uidTail = crypto.createHash("sha256").update(String(context.OPENID)).digest("hex").slice(0, 6).toUpperCase();
+      return ok({
+        uidCode: `WY-${uidTail}`,
+        connected: Boolean(doc && doc.connected !== false),
+        nick: String((doc && doc.nick) || ""),
+        contact: String((doc && doc.contact) || ""),
+        stars: Array.isArray(doc && doc.stars) ? doc.stars.slice(0, 24) : [],
+        updatedAt: (doc && doc.updatedAt) || null,
+      });
+    }
+    if (event.action === "syncUserProfile") {
+      const docId = `profile_${workspaceId(context.OPENID)}`;
+      const uidTail = crypto.createHash("sha256").update(String(context.OPENID)).digest("hex").slice(0, 6).toUpperCase();
+      const existing = (await getDocument(WORKSPACES, docId)) || {};
+      const connected = event.connected === undefined ? true : Boolean(event.connected);
+      const nick = event.nick !== undefined ? String(event.nick || "").trim().slice(0, 24) : String(existing.nick || "");
+      const contact = event.contact !== undefined ? String(event.contact || "").trim().slice(0, 32) : String(existing.contact || "");
+      const stars = Array.isArray(event.stars)
+        ? event.stars.filter((s) => s && s.market && s.id && s.name).slice(0, 24).map((s) => ({
+            key: `${String(s.market)}:${String(s.id)}`,
+            market: String(s.market).slice(0, 12),
+            id: String(s.id).slice(0, 24),
+            name: String(s.name).slice(0, 20),
+            code: String(s.code || "").slice(0, 20),
+            savedAt: Number(s.savedAt) || Date.now(),
+          }))
+        : (Array.isArray(existing.stars) ? existing.stars : []);
+      const payload = {
+        kind: "user_profile",
+        uidCode: `WY-${uidTail}`,
+        connected,
+        nick,
+        contact,
+        stars,
+        updatedAt: new Date().toISOString(),
+      };
+      await db.collection(WORKSPACES).doc(docId).set({ data: payload });
+      return ok(payload);
+    }
     if (event.action === "communityAdminAccess") return ok(communityAdmin.access(context));
     if (event.action === "communityAdminLookup") return ok(await communityAdmin.lookup(event, context));
     if (event.action === "communityAdminRecordJoin") return ok(await communityAdmin.recordJoin(event, context));

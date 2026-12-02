@@ -1,7 +1,7 @@
 {
-  "description": "望潮 Aurum 港股打新、美股投资与A股收息答案工具",
+  "description": "望岳 港股打新、美股投资与A股收息答案工具",
   "miniprogramRoot": "./",
-  "projectname": "望潮 Aurum",
+  "projectname": "望岳",
   "compileType": "miniprogram",
   "cloudfunctionRoot": "../cloudfunctions/",
   "appid": "wx4329d5e05c2f13f9",

@@ -472,6 +472,6 @@ Page({
   goHome() { goHome(); },
   onShareAppMessage() {
     track("share_tap", { page: "list" });
-    return { title: `${this.data.title}｜望岳 Aurum`, path: `/pages/list/index?market=${this.data.market}&group=${this.data.group}` };
+    return { title: `${this.data.title}｜望岳`, path: `/pages/list/index?market=${this.data.market}&group=${this.data.group}` };
   },
 });

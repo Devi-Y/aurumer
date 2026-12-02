@@ -442,7 +442,7 @@ function paintSharePoster(ctx, width, height, view, dataAsOf) {
   ctx.font = "600 11px -apple-system, sans-serif";
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.fillText(`望岳 Aurum · ${view.marketLabel || "公开研究卡片"}`, 20, 18);
+  ctx.fillText(`望岳 · ${view.marketLabel || "公开研究卡片"}`, 20, 18);
 
   ctx.textAlign = "right";
   ctx.fillText(String(dataAsOf || "历史资料参考").slice(0, 22), width - 20, 18);
@@ -3890,7 +3890,7 @@ function buildPeerCompare(snapshot, item) {
 function buildShareCardText(view, dataAsOf) {
   if (!view) return "";
   const lines = [
-    `【望岳 Aurum · 历史资料参考】`,
+    `【望岳 · 历史资料参考】`,
     `${view.title || ""}${view.code && !view.hideCode ? `（${view.code}）` : ""}`,
     dataAsOf ? `时间口径：${dataAsOf}` : "",
     view.overview?.reason ? `核心结论：${view.overview.reason}` : "",
@@ -4663,6 +4663,6 @@ Page({
   },
   onShareAppMessage() {
     track("share_tap", { page: "detail" });
-    return { title: `${this.data.view.title || "研究资料"}｜望岳 Aurum`, path: `/pages/detail/index?market=${this.data.market}&id=${encodeURIComponent(this.data.id)}` };
+    return { title: `${this.data.view.title || "研究资料"}｜望岳`, path: `/pages/detail/index?market=${this.data.market}&id=${encodeURIComponent(this.data.id)}` };
   },
 });

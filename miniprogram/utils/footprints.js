@@ -73,16 +73,21 @@ function readQuickProfile() {
       connected: Boolean(raw.connected),
       nick: String(raw.nick || "").trim(),
       contact: String(raw.contact || "").trim(),
+      avatarUrl: String(raw.avatarUrl || "").trim(),
+      uidCode: String(raw.uidCode || "").trim(),
     };
   }
-  return { connected: false, nick: "", contact: "" };
+  return { connected: false, nick: "", contact: "", avatarUrl: "", uidCode: "" };
 }
 
-function writeQuickProfile({ connected = true, nick = "", contact = "" } = {}) {
+function writeQuickProfile({ connected = true, nick = "", contact = "", avatarUrl = "", uidCode = "" } = {}) {
+  const prev = readQuickProfile();
   const next = {
     connected: Boolean(connected),
     nick: String(nick || "").trim().slice(0, 24),
     contact: String(contact || "").trim().slice(0, 32),
+    avatarUrl: avatarUrl !== undefined ? String(avatarUrl || "").trim() : prev.avatarUrl,
+    uidCode: uidCode !== undefined ? String(uidCode || "").trim() : prev.uidCode,
     updatedAt: Date.now(),
   };
   safeSet(PROFILE_KEY, next);

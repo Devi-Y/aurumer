@@ -1,19 +1,22 @@
 const { loadSnapshot } = require("../../data/store");
 const community = require("../../services/community");
-const COMMUNITY_CFG = require("../../config/community");
+const COMMUNITY = require("../../config/community");
+const OFFERS = require("../../config/offers");
 const { allItems, allAShareStockItems, usPoolItems } = require("../../utils/answers");
 const { getHistoricalDividendYield } = require("../../utils/historical-dividend-yield");
-const { listQuickStars, toggleQuickStar } = require("../../utils/quick-stars");
+const { listQuickStars, toggleQuickStar, mergeQuickStars } = require("../../utils/quick-stars");
 const { listFootprints, clearFootprints, readQuickProfile, writeQuickProfile } = require("../../utils/footprints");
+const { displayBeijing } = require("../../utils/community-admin");
 const { openPage, goHome } = require("../../utils/nav");
 const { track } = require("../../utils/analytics");
 const { meUiIcons } = require("../../utils/svg-charts");
 
 const ICONS = meUiIcons();
+const LADDER_CACHE_KEY = "wangchao_community_ladder_v1";
 
 const HERO_MOUNTAINS_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 400" preserveAspectRatio="none">'
-  + '<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0C1E36"/><stop offset="58%" stop-color="#17365E"/><stop offset="100%" stop-color="#10233E"/></linearGradient>'
+  + '<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10233E"/><stop offset="58%" stop-color="#17365E"/><stop offset="100%" stop-color="#10233E"/></linearGradient>'
   + '<linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#284E80" stop-opacity="0.52"/><stop offset="100%" stop-color="#112542" stop-opacity="0.95"/></linearGradient></defs>'
   + '<rect width="750" height="400" fill="url(#s)"/>'
   + '<path d="M0 282L150 176l112 72 158-108 145 96 185-80v244H0z" fill="url(#m)"/>'
@@ -33,7 +36,7 @@ const VIP_PERKS = [
   {
     id: "hk",
     iconKey: "perkRank",
-    title: "港股打新 · 招股日程与首日战绩",
+    title: "港股打新 · 招股日程与首日胜率",
     sub: "在招新股截止提醒、基石锁仓与保荐人历史胜率",
     url: "/pages/section/index?market=hk",
   },
@@ -59,13 +62,92 @@ const VIP_PERKS = [
     url: "/pages/guide/index?topic=info",
   },
   {
-    id: "club",
+    id: "guru",
     iconKey: "perkClub",
-    title: "365天全年陪伴群 · 主理人1对1答疑",
-    sub: "15家大佬每季调仓中文清单与纯净无广告交流圈",
-    url: "/pages/community/index",
+    title: "名人持仓 · 15家顶级机构季度调仓",
+    sub: "巴菲特等大佬重仓环图、跨市场撞车股与加减仓",
+    url: "/pages/section/index?market=guru",
   },
 ];
+
+function stepPriceCny(paidCount = 0) {
+  const base = Number(COMMUNITY.priceCny) || 298;
+  const step = Number(COMMUNITY.stepPriceCny) || 100;
+  const cap = Number(COMMUNITY.originalPriceCny) || 29800;
+  const n = Number.isInteger(paidCount) && paidCount > 0 ? paidCount : 0;
+  return Math.min(cap, base + n * step);
+}
+
+function buildLadderState(paidCount) {
+  const hasCount = Number.isInteger(paidCount) && paidCount >= 0;
+  const n = hasCount ? paidCount : 0;
+  const priceCny = stepPriceCny(n);
+  const nextPriceCny = stepPriceCny(n + 1);
+  const seatNumber = n + 1;
+  const capText = COMMUNITY.originalPriceText || "¥29,800";
+  let ladderSteps;
+  if (n === 0) {
+    ladderSteps = [
+      { seat: "第1位", price: `¥${stepPriceCny(0)}`, state: "now" },
+      { seat: "第2位", price: `¥${stepPriceCny(1)}`, state: "next" },
+      { seat: "第3位", price: `¥${stepPriceCny(2)}`, state: "next" },
+      { seat: "原价", price: capText, state: "cap" },
+    ];
+  } else if (n === 1) {
+    ladderSteps = [
+      { seat: "第1位", price: `¥${stepPriceCny(0)}✓`, state: "sold" },
+      { seat: "第2位", price: `¥${priceCny}`, state: "now" },
+      { seat: "第3位", price: `¥${nextPriceCny}`, state: "next" },
+      { seat: "原价", price: capText, state: "cap" },
+    ];
+  } else {
+    ladderSteps = [
+      { seat: `前${n}位`, price: "已售✓", state: "sold" },
+      { seat: `第${seatNumber}位`, price: `¥${priceCny}`, state: "now" },
+      { seat: `第${seatNumber + 1}位`, price: `¥${nextPriceCny}`, state: "next" },
+      { seat: "原价", price: capText, state: "cap" },
+    ];
+  }
+  return {
+    joinedCount: hasCount ? n : null,
+    seatNumber,
+    priceCny,
+    nextPriceCny,
+    perDayText: (priceCny / 365).toFixed(2),
+    seatTagText: n === 0 ? "第1位0.1折创始地板价" : `第${seatNumber}位专享 · 下单后涨至¥${nextPriceCny}`,
+    ladderSteps,
+  };
+}
+
+function peekCachedJoinedCount() {
+  try {
+    if (typeof wx !== "undefined" && typeof wx.getStorageSync === "function") {
+      const cached = wx.getStorageSync(LADDER_CACHE_KEY);
+      if (cached && Number.isInteger(cached.joinedCount) && cached.joinedCount >= 0) return cached.joinedCount;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function saveCachedJoinedCount(joinedCount) {
+  try {
+    if (Number.isInteger(joinedCount) && joinedCount >= 0 && typeof wx !== "undefined" && typeof wx.setStorageSync === "function") {
+      wx.setStorageSync(LADDER_CACHE_KEY, { joinedCount, at: Date.now() });
+    }
+  } catch (_) {}
+}
+
+function formatPromoCountdown(endIso) {
+  const endMs = Date.parse(endIso || COMMUNITY.promotionEndsAt || "2026-12-31T23:59:59+08:00");
+  if (!Number.isFinite(endMs)) return "";
+  const diff = endMs - Date.now();
+  if (diff <= 0) return "";
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  if (days > 0) return `${days}天${String(hours).padStart(2, "0")}小时`;
+  return `${String(hours).padStart(2, "0")}小时${String(mins).padStart(2, "0")}分`;
+}
 
 function enrichFavorites(stars, snapshot) {
   if (!Array.isArray(stars) || !stars.length) return [];
@@ -121,6 +203,8 @@ function enrichFavorites(stars, snapshot) {
   });
 }
 
+const initLadder = buildLadderState(null);
+
 Page({
   data: {
     heroMountainsSrc: HERO_MOUNTAINS_SVG,
@@ -135,66 +219,182 @@ Page({
     profileEditing: false,
     wxNick: "",
     wxContact: "",
+    avatarUrl: "",
+    uidCode: "",
     nickInitial: "岳",
+    ...initLadder,
+    originalPriceText: COMMUNITY.originalPriceText || "¥29,800",
+    countdownText: formatPromoCountdown(),
+    checkoutReady: false,
+    canPayConfig: Boolean(COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage),
+    paying: false,
+    checking: false,
     joinedGroup: false,
     joinedExpiry: "",
-    joinedCount: null,
-    priceYuan: Math.round((COMMUNITY_CFG.basePriceFen || 29800) / 100),
-    originalYuan: Math.round((COMMUNITY_CFG.originalPriceFen || 2980000) / 100).toLocaleString("en-US"),
-    perDayText: ((COMMUNITY_CFG.basePriceFen || 29800) / 100 / 365).toFixed(1),
+    orderId: "",
+    qrReady: Boolean(COMMUNITY.wechatQrImage),
+    qrImage: COMMUNITY.wechatQrImage || "",
+    showQr: false,
+    consultWechat: "",
+    copiedWechat: false,
     favTotal: 0,
     favItems: [],
+    favCompareMarket: "",
     favShowAll: false,
     footprintItems: [],
   },
   onLoad() {
     this._snapshot = null;
+    const offer = OFFERS.find((x) => x && x.id === "paid-group");
+    const cachedCount = peekCachedJoinedCount();
+    this.setData({
+      consultWechat: (offer && offer.copy) || "",
+      ...buildLadderState(cachedCount),
+      countdownText: formatPromoCountdown(),
+    });
     loadSnapshot((snap) => {
       this._snapshot = snap;
       this.syncLocalLists();
     });
   },
   onShow() {
+    if (typeof wx !== "undefined" && typeof wx.hideHomeButton === "function") {
+      try { wx.hideHomeButton(); } catch (_) {}
+    }
     const qp = readQuickProfile();
-    this.setData({
+    const cachedCount = peekCachedJoinedCount();
+    const patch = {
       quickLogged: qp.connected,
       wxNick: qp.nick,
       wxContact: qp.contact,
+      avatarUrl: qp.avatarUrl || "",
+      uidCode: qp.uidCode || "",
       nickInitial: qp.nick ? qp.nick.slice(0, 1) : (qp.connected ? "微" : "岳"),
-    });
+      countdownText: formatPromoCountdown(),
+    };
+    if (cachedCount !== null && this.data.joinedCount === null) {
+      Object.assign(patch, buildLadderState(cachedCount));
+    }
+    this.setData(patch);
     this.syncLocalLists();
-    this.refreshGroupState();
+    if (typeof wx !== "undefined" && wx.cloud) {
+      this.refreshGroupState(false);
+      if (qp.connected) this.pullCloudProfile();
+    }
+    this.startCountdownTimer();
+  },
+  onHide() {
+    this.stopCountdownTimer();
+  },
+  onUnload() {
+    this.stopCountdownTimer();
+    if (this._payPollTimer) clearTimeout(this._payPollTimer);
+  },
+  startCountdownTimer() {
+    this.stopCountdownTimer();
+    this._cdTimer = setInterval(() => {
+      const next = formatPromoCountdown();
+      if (next !== this.data.countdownText) this.setData({ countdownText: next });
+    }, 30000);
+  },
+  stopCountdownTimer() {
+    if (this._cdTimer) {
+      clearInterval(this._cdTimer);
+      this._cdTimer = null;
+    }
   },
   syncLocalLists() {
     const stars = listQuickStars();
     const footprints = listFootprints();
+    const usCnt = stars.filter((s) => s.market === "us").length;
+    const aCnt = stars.filter((s) => s.market === "a").length;
+    const favCompareMarket = usCnt >= 2 ? "us" : (aCnt >= 2 ? "a" : "");
     this.setData({
       favTotal: stars.length,
       favItems: enrichFavorites(stars, this._snapshot),
+      favCompareMarket,
       footprintItems: footprints,
     });
   },
-  refreshGroupState() {
-    community.status().then((res) => {
-      if (!res) return;
-      const yuan = Number.isFinite(Number(res.currentPriceFen))
-        ? Math.round(Number(res.currentPriceFen) / 100)
-        : Math.round((COMMUNITY_CFG.basePriceFen || 29800) / 100);
-      const patch = {
-        priceYuan: yuan,
-        perDayText: (yuan / 365).toFixed(1),
-      };
-      if (Number.isFinite(Number(res.joinedCount))) {
-        patch.joinedCount = Number(res.joinedCount);
+  pullCloudProfile() {
+    if (!community.getProfile) return;
+    community.getProfile().then((remote) => {
+      if (!remote || !remote.connected) return;
+      if (Array.isArray(remote.stars) && remote.stars.length) {
+        mergeQuickStars(remote.stars);
       }
-      if (res.entitlement && res.entitlement.active) {
-        patch.joinedGroup = true;
-        patch.joinedExpiry = String(res.entitlement.expiresAt || "").slice(0, 10);
+      const cur = readQuickProfile();
+      const saved = writeQuickProfile({
+        connected: true,
+        nick: cur.nick || remote.nick || "",
+        contact: cur.contact || remote.contact || "",
+        avatarUrl: cur.avatarUrl || "",
+        uidCode: remote.uidCode || cur.uidCode || "",
+      });
+      this.setData({
+        wxNick: saved.nick,
+        wxContact: saved.contact,
+        uidCode: saved.uidCode,
+        nickInitial: saved.nick ? saved.nick.slice(0, 1) : "微",
+      });
+      this.syncLocalLists();
+    }).catch(() => {});
+  },
+  pushCloudProfile(connected = true) {
+    if (!community.syncProfile || typeof wx === "undefined" || !wx.cloud) return Promise.resolve(null);
+    return community.syncProfile({
+      connected,
+      nick: this.data.wxNick,
+      contact: this.data.wxContact,
+      stars: listQuickStars(),
+    }).then((res) => {
+      if (res && res.uidCode) {
+        writeQuickProfile({
+          connected,
+          nick: this.data.wxNick,
+          contact: this.data.wxContact,
+          avatarUrl: this.data.avatarUrl,
+          uidCode: res.uidCode,
+        });
+        this.setData({ uidCode: res.uidCode });
       }
-      this.setData(patch);
+      return res;
+    }).catch(() => null);
+  },
+  refreshGroupState(openAfterPaid = false, attempt = 0) {
+    this.setData({ checking: true });
+    const req = community.status().then((state) => {
+      if (!state) return;
+      const joinedRaw = Number(state.joinedCount);
+      const validJoined = state.joinedCount !== null && state.joinedCount !== undefined && Number.isInteger(joinedRaw) && joinedRaw >= 0
+        ? joinedRaw
+        : this.data.joinedCount;
+      if (validJoined !== null) saveCachedJoinedCount(validJoined);
+      const ladderPatch = buildLadderState(validJoined);
+      const rawOrder = state.order || null;
+      const isPaid = Boolean(rawOrder && rawOrder.paid && !state.verificationPending);
+      const expiry = isPaid && rawOrder.fulfillment && rawOrder.fulfillment.endsAt
+        ? displayBeijing(rawOrder.fulfillment.endsAt)
+        : "";
+      const checkoutReady = Boolean(COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage && state.checkoutReady);
+      this.setData({
+        ...ladderPatch,
+        checkoutReady,
+        checking: false,
+        joinedGroup: isPaid,
+        joinedExpiry: expiry,
+        orderId: (rawOrder && rawOrder.orderId) || "",
+      });
+      if (isPaid && openAfterPaid) {
+        this.setData({ showQr: true });
+      } else if (openAfterPaid && attempt < 5) {
+        this._payPollTimer = setTimeout(() => this.refreshGroupState(true, attempt + 1), [800, 1600, 2600, 4000, 6000][attempt]);
+      }
     }).catch(() => {
-      // 离线或未连接云端时保留默认阶梯价展示
+      this.setData({ checking: false });
     });
+    this._statusPromise = req;
+    return req;
   },
   onQuickWxLogin() {
     if (this.data.quickLogging) return;
@@ -204,6 +404,8 @@ Page({
         connected: true,
         nick: this.data.wxNick,
         contact: this.data.wxContact,
+        avatarUrl: this.data.avatarUrl,
+        uidCode: this.data.uidCode,
       });
       this.setData({
         quickLogging: false,
@@ -212,7 +414,8 @@ Page({
         nickInitial: saved.nick ? saved.nick.slice(0, 1) : "微",
       });
       track("wx_quick_login", { page: "me" });
-      this.refreshGroupState();
+      this.pushCloudProfile(true).then(() => this.pullCloudProfile());
+      if (typeof wx !== "undefined" && wx.cloud) this.refreshGroupState(false);
       if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
         wx.showToast({ title: "登录成功", icon: "success" });
       }
@@ -225,6 +428,24 @@ Page({
       return;
     }
     finishLogin();
+  },
+  onChooseAvatar(e) {
+    const url = (e && e.detail && e.detail.avatarUrl) || "";
+    if (!url) return;
+    const saved = writeQuickProfile({
+      connected: true,
+      nick: this.data.wxNick,
+      contact: this.data.wxContact,
+      avatarUrl: url,
+      uidCode: this.data.uidCode,
+    });
+    this.setData({
+      quickLogged: true,
+      avatarUrl: saved.avatarUrl,
+    });
+    if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+      wx.showToast({ title: "头像已更新", icon: "success" });
+    }
   },
   toggleProfileEdit() {
     this.setData({ profileEditing: !this.data.profileEditing });
@@ -246,6 +467,8 @@ Page({
       connected: true,
       nick: this.data.wxNick,
       contact: this.data.wxContact,
+      avatarUrl: this.data.avatarUrl,
+      uidCode: this.data.uidCode,
     });
     this.setData({
       quickLogged: true,
@@ -254,25 +477,95 @@ Page({
       nickInitial: saved.nick ? saved.nick.slice(0, 1) : "微",
       profileEditing: false,
     });
+    this.pushCloudProfile(true);
     if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
       wx.showToast({ title: "已保存档案", icon: "success" });
     }
   },
   logoutProfile() {
-    writeQuickProfile({ connected: false, nick: "", contact: "" });
+    writeQuickProfile({ connected: false, nick: "", contact: "", avatarUrl: "", uidCode: "" });
+    this.pushCloudProfile(false);
     this.setData({
       quickLogged: false,
       profileEditing: false,
       wxNick: "",
       wxContact: "",
+      avatarUrl: "",
+      uidCode: "",
       nickInitial: "岳",
     });
     if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
       wx.showToast({ title: "已退出登录", icon: "none" });
     }
   },
+  async buyDirect() {
+    if (this.data.paying) return;
+    if (this.data.joinedGroup) {
+      this.openPaidQr();
+      return;
+    }
+    if (!this.data.checkoutReady) {
+      if (this._statusPromise && this.data.checking) {
+        try { await this._statusPromise; } catch (_) {}
+      } else if (typeof wx !== "undefined" && wx.cloud) {
+        await this.refreshGroupState(false);
+      }
+      if (!this.data.checkoutReady) {
+        openPage("/pages/community/index");
+        return;
+      }
+    }
+    this.setData({ paying: true });
+    track("pay_click", {
+      page: "me",
+      price: this.data.priceCny,
+      seat: this.data.seatNumber,
+    });
+    try {
+      await community.purchase(COMMUNITY.termsVersion);
+      await this.refreshGroupState(true);
+    } catch (error) {
+      const msg = String((error && (error.errMsg || error.message)) || "");
+      if (!msg.includes("cancel")) {
+        wx.showToast({ title: msg.slice(0, 18) || "支付未完成", icon: "none" });
+      }
+    } finally {
+      this.setData({ paying: false });
+    }
+  },
+  openPaidQr() {
+    if (!this.data.joinedGroup || !this.data.qrReady) return;
+    this.setData({ showQr: true });
+  },
+  closePaidQr() {
+    this.setData({ showQr: false });
+  },
+  keepPaidQrOpen() {},
+  copyConsultWechat() {
+    if (!this.data.consultWechat || typeof wx === "undefined" || typeof wx.setClipboardData !== "function") {
+      openPage("/pages/community/index");
+      return;
+    }
+    wx.setClipboardData({
+      data: this.data.consultWechat,
+      success: () => {
+        this.setData({ copiedWechat: true });
+        wx.showToast({ title: "已复制群主微信号", icon: "none" });
+      },
+    });
+  },
+  openTerms() {
+    openPage("/pages/community-terms/index");
+  },
+  openCommunityDetail() {
+    openPage("/pages/community/index");
+  },
   toggleFavShowAll() {
     this.setData({ favShowAll: !this.data.favShowAll });
+  },
+  compareFavs() {
+    const mkt = this.data.favCompareMarket || "us";
+    wx.navigateTo({ url: `/pages/section/index?market=${encodeURIComponent(mkt)}` });
   },
   openFavItem(e) {
     const { market, id } = e.currentTarget.dataset || {};
@@ -284,6 +577,7 @@ Page({
     if (!market || !id) return;
     toggleQuickStar({ market, id, name: name || id });
     this.syncLocalLists();
+    if (this.data.quickLogged) this.pushCloudProfile(true);
     if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
       wx.showToast({ title: "已移除收藏", icon: "none" });
     }
@@ -297,16 +591,12 @@ Page({
     clearFootprints();
     this.setData({ footprintItems: [] });
     if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-      wx.showToast({ title: "已清空浏览足迹", icon: "none" });
+      wx.showToast({ title: "已清空足迹", icon: "none" });
     }
   },
   openPerkEntry(e) {
     const url = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.url;
     if (url) openPage(url);
-  },
-  openCommunityJoin() {
-    track("path_open", { path: "paid-group", from: "me_cta" });
-    openPage("/pages/community/index");
   },
   openLegal() {
     openPage("/pages/legal/index");

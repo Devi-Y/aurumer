@@ -55,6 +55,43 @@
     </view>
 
     <block wx:if="{{hkSubTab === 'apply'}}">
+      <!-- 近50只新股首日战绩晴雨表置顶首屏（捷利交易宝同款胜率扇形环 + 零轴红绿柱状图） -->
+      <view
+        wx:if="{{hkFirstDayChart}}"
+        class="hk-fd hk-fd-top"
+        aria-label="{{hkFirstDayChart.count}}只历史新股上市首日，样本上市日期至 {{hkFirstDayChart.lastDate}}，{{hkFirstDayChart.upText}}，{{hkFirstDayChart.flatDownText}}"
+      >
+        <view class="hk-fd-head">
+          <view class="hk-fd-title-group">
+            <text class="hk-fd-kicker">近{{hkFirstDayChart.count}}只新股首日晴雨表</text>
+            <text class="hk-fd-title">统计样本至 {{hkFirstDayChart.lastDate}}</text>
+          </view>
+          <view class="hk-fd-figs">
+            <text class="hk-fd-value is-up">{{hkFirstDayChart.upText}}</text>
+            <text class="hk-fd-value is-down">{{hkFirstDayChart.flatDownText}}</text>
+          </view>
+        </view>
+        <view class="hk-fd-visual-row" aria-hidden="true">
+          <view wx:if="{{hkFirstDayChart.donutSrc}}" class="hk-fd-donut-wrap">
+            <image class="hk-fd-donut-img" src="{{hkFirstDayChart.donutSrc}}" mode="aspectFit"></image>
+            <view class="hk-fd-donut-center">
+              <text class="hk-fd-donut-v">{{hkFirstDayChart.winPctText}}</text>
+              <text class="hk-fd-donut-k">首日胜率</text>
+            </view>
+          </view>
+          <view class="hk-fd-bars">
+            <view class="hk-fd-zero" style="{{hkFirstDayChart.zeroStyle}}"></view>
+            <view wx:for="{{hkFirstDayChart.bars}}" wx:for-item="bar" wx:key="key" class="hk-fd-slot">
+              <view class="hk-fd-bar {{bar.tone}}" style="{{bar.style}}"></view>
+            </view>
+          </view>
+        </view>
+        <view class="hk-fd-foot">
+          <text wx:if="{{hkFirstDayChart.rangeText}}" class="hk-fd-range">{{hkFirstDayChart.rangeText}}</text>
+          <view class="hk-fd-link" data-group="ended" bindtap="openGroup" hover-class="tap-active" aria-role="button">新股首日明细 ›</view>
+        </view>
+      </view>
+
       <!-- 在招/待招新股分析白卡（无静态重复头图，打开直达实时招股信息） -->
       <view class="hk-stock-list" wx:if="{{hkApplyShown.length}}">
         <view
@@ -127,43 +164,6 @@
           </view>
           <text class="hk-recent-pill">已上市</text>
           <text class="hk-recent-pct is-{{item.firstDayTone}}">{{item.firstDayText}}</text>
-        </view>
-      </view>
-
-      <!-- 近50只新股首日战绩晴雨表（保留捷利交易宝同款胜率环与零轴柱图） -->
-      <view
-        wx:if="{{hkFirstDayChart}}"
-        class="hk-fd"
-        aria-label="{{hkFirstDayChart.count}}只历史新股上市首日，样本上市日期至 {{hkFirstDayChart.lastDate}}，{{hkFirstDayChart.upText}}，{{hkFirstDayChart.flatDownText}}"
-      >
-        <view class="hk-fd-head">
-          <view class="hk-fd-title-group">
-            <text class="hk-fd-kicker">近{{hkFirstDayChart.count}}只新股首日晴雨表</text>
-            <text class="hk-fd-title">统计样本至 {{hkFirstDayChart.lastDate}}</text>
-          </view>
-          <view class="hk-fd-figs">
-            <text class="hk-fd-value is-up">{{hkFirstDayChart.upText}}</text>
-            <text class="hk-fd-value is-down">{{hkFirstDayChart.flatDownText}}</text>
-          </view>
-        </view>
-        <view class="hk-fd-visual-row" aria-hidden="true">
-          <view wx:if="{{hkFirstDayChart.donutSrc}}" class="hk-fd-donut-wrap">
-            <image class="hk-fd-donut-img" src="{{hkFirstDayChart.donutSrc}}" mode="aspectFit"></image>
-            <view class="hk-fd-donut-center">
-              <text class="hk-fd-donut-v">{{hkFirstDayChart.winPctText}}</text>
-              <text class="hk-fd-donut-k">首日胜率</text>
-            </view>
-          </view>
-          <view class="hk-fd-bars">
-            <view class="hk-fd-zero" style="{{hkFirstDayChart.zeroStyle}}"></view>
-            <view wx:for="{{hkFirstDayChart.bars}}" wx:for-item="bar" wx:key="key" class="hk-fd-slot">
-              <view class="hk-fd-bar {{bar.tone}}" style="{{bar.style}}"></view>
-            </view>
-          </view>
-        </view>
-        <view class="hk-fd-foot">
-          <text wx:if="{{hkFirstDayChart.rangeText}}" class="hk-fd-range">{{hkFirstDayChart.rangeText}}</text>
-          <view class="hk-fd-link" data-group="ended" bindtap="openGroup" hover-class="tap-active" aria-role="button">新股首日明细 ›</view>
         </view>
       </view>
     </block>
@@ -408,9 +408,12 @@
         </view>
       </view>
 
-      <view class="us-idx-hero-num-row">
-        <text class="us-idx-big-price">{{usIndexBoard.priceText}}</text>
-        <text class="us-idx-big-delta tone-{{usIndexBoard.tone}}">{{usIndexBoard.deltaText}}</text>
+      <view class="us-idx-hero-head">
+        <text wx:if="{{usIndexBoard.activeName}}" class="us-idx-active-name">{{usIndexBoard.activeName}}</text>
+        <view class="us-idx-hero-num-row">
+          <text class="us-idx-big-price">{{usIndexBoard.priceText}}</text>
+          <text class="us-idx-big-delta tone-{{usIndexBoard.tone}}">{{usIndexBoard.deltaText}}</text>
+        </view>
       </view>
 
       <image wx:if="{{usIndexBoard.chartSrc}}" class="us-idx-area-img" src="{{usIndexBoard.chartSrc}}" mode="scaleToFill" aria-hidden="true"></image>
@@ -433,7 +436,17 @@
       </view>
 
       <view wx:if="{{usEtfList.length}}" class="us-etf-quick-grid">
-        <view wx:for="{{usEtfList}}" wx:key="symbol" class="us-etf-quick-cell">
+        <view
+          wx:for="{{usEtfList}}"
+          wx:key="symbol"
+          class="us-etf-quick-cell {{usIndexBoard.activeKey === item.symbol ? 'is-active' : ''}}"
+          data-key="{{item.symbol}}"
+          bindtap="selectUsIndexKey"
+          hover-class="tap-active"
+          role="button"
+          aria-role="button"
+          aria-label="切换查看{{item.zhName}}走势"
+        >
           <view class="us-etf-q-top">
             <text class="us-etf-q-sym">{{item.symbol}}</text>
             <text class="us-etf-q-chg is-{{item.changeTone}}">{{item.changeText}}</text>
@@ -510,7 +523,16 @@
             <text class="guru-conc-title">美股宽基与收息 ETF 基准</text>
             <text class="guru-conc-sum">近60日走势 · 实时息率</text>
           </view>
-          <view wx:for="{{usEtfList}}" wx:key="symbol" class="us-etf-row">
+          <view
+            wx:for="{{usEtfList}}"
+            wx:key="symbol"
+            class="us-etf-row"
+            data-key="{{item.symbol}}"
+            bindtap="selectUsIndexKey"
+            hover-class="tap-active"
+            role="button"
+            aria-role="button"
+          >
             <view class="us-etf-left">
               <view class="code-name-line">
                 <text class="us-etf-title">{{item.zhName}}</text>
@@ -535,6 +557,20 @@
           <view wx:for="{{usSevenCompare.benchPills}}" wx:key="label" class="ibkr-bench-cell">
             <text class="ibkr-bench-k">{{item.label}}</text>
             <text class="ibkr-bench-v">{{item.value}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{(usCompareDim === 'val' || usCompareDim === 'growth') && usSevenCompare.compareChartSrc}}" class="us-cmp-chart-box" aria-hidden="true">
+          <view class="us-cmp-chart-head">
+            <text class="us-cmp-chart-title">七巨头市盈率 vs 营收增速双柱对照</text>
+            <view class="us-cmp-legend">
+              <view class="us-cmp-lg-item"><view class="us-cmp-dot is-a"></view><text>市盈率(倍)</text></view>
+              <view class="us-cmp-lg-item"><view class="us-cmp-dot is-b"></view><text>营收增速(%)</text></view>
+            </view>
+          </view>
+          <image class="us-cmp-chart-img" src="{{usSevenCompare.compareChartSrc}}" mode="scaleToFill" />
+          <view class="us-cmp-ticks">
+            <text wx:for="{{usSevenCompare.chartTickNames}}" wx:key="*this" class="us-cmp-tick">{{item}}</text>
           </view>
         </view>
 
@@ -883,7 +919,7 @@
         </view>
       </view>
     </view>
-    <view wx:if="{{aSubTab === 'all' && aSectorDonut}}" class="a-sector-strip" aria-hidden="true">
+    <view wx:if="{{(aSubTab === 'stable' || aSubTab === 'all') && aSectorDonut}}" class="a-sector-strip" aria-hidden="true">
       <view class="a-sector-donut-wrap">
         <image class="a-sector-donut-img" src="{{aSectorDonut.src}}" mode="aspectFit"></image>
         <text class="a-sector-donut-center">{{aSectorDonut.centerMain}}</text>
@@ -1162,6 +1198,12 @@
       </view>
     </view>
     <text wx:if="{{goldSpreadBadge}}" class="gold-spread-note">{{goldSpreadBadge}}</text>
+    <view wx:if="{{goldReturnPills.length}}" class="gold-ret-strip" aria-hidden="true">
+      <view wx:for="{{goldReturnPills}}" wx:key="label" class="gold-ret-pill">
+        <text class="gold-ret-k">{{item.label}}</text>
+        <text class="gold-ret-v is-{{item.tone}}">{{item.valueText}}</text>
+      </view>
+    </view>
 
     <!-- 视觉核心 1：收盘价格走势曲线 -->
     <view class="gold-panel">
@@ -1602,7 +1644,7 @@
         </view>
         <view class="a-empty" wx:else><text>{{guruHistoryChartEmptyText}}</text></view>
 
-        <view class="a-table" wx:if="{{guruHistoryRowsData.length}}">
+        <view class="a-table" wx:if="{{!guruHistoryChart && guruHistoryRowsData.length}}">
           <view class="a-table-head">
             <text class="a-col-name">报告期</text>
             <text class="a-col-metric">持仓规模</text>

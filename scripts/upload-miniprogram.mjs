@@ -4,10 +4,10 @@ import { existsSync, mkdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
-const version = process.argv[2] || "0.2.45";
+const version = process.argv[2] || "0.6.3";
 const desc =
   process.argv.slice(3).join(" ") ||
-  "P1–P1.7：群卡片、热度前十、性价比观察、历史样本、机构披露边界、全站研究观察口径";
+  "0.6.3 接入望岳极简后台看板全链路匿名埋点（渠道/热搜/阶梯抢位同步）";
 const cli = "/Applications/wechatwebdevtools.app/Contents/MacOS/cli";
 const logDir = resolve(root, ".tmp-preview");
 mkdirSync(logDir, { recursive: true });

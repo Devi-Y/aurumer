@@ -1,5 +1,5 @@
 const MAX_PAGE_STACK = 10;
-const TAB_PAGES = new Set();
+const TAB_PAGES = new Set(["/pages/index/index", "/pages/me/index"]);
 
 function currentStack() {
   return typeof getCurrentPages === "function" ? getCurrentPages() || [] : [];
@@ -10,6 +10,21 @@ function routeOf(url) {
 }
 
 function openTab(url) {
+  const target = routeOf(url);
+  if (TAB_PAGES.has(target)) {
+    const stack = currentStack();
+    const idx = stack.findIndex((page) => `/${page.route}` === target);
+    if (idx >= 0 && idx < stack.length - 1) {
+      wx.navigateBack({ delta: stack.length - 1 - idx });
+      return;
+    }
+    if (stack.length <= 1) {
+      wx.redirectTo({ url, fail: () => wx.reLaunch({ url }) });
+      return;
+    }
+    wx.reLaunch({ url });
+    return;
+  }
   openPage(url);
 }
 
@@ -17,13 +32,14 @@ function consumeTabQuery() {
   return null;
 }
 
-/**
- * 页面栈保护：目标页已在栈里（无新参数）就回退过去，接近 10 层上限时改用 redirectTo。
- */
 function openPage(url) {
   const target = routeOf(url);
   if (target === "/pages/index/index") {
     goHome();
+    return;
+  }
+  if (target === "/pages/me/index") {
+    openTab(url);
     return;
   }
   const hasQuery = String(url).includes("?");
@@ -49,6 +65,10 @@ function goHome() {
   const homeIdx = stack.findIndex((page) => `/${page.route}` === "/pages/index/index");
   if (homeIdx >= 0 && homeIdx < stack.length - 1) {
     wx.navigateBack({ delta: stack.length - 1 - homeIdx });
+    return;
+  }
+  if (stack.length === 1 && `/${stack[0].route}` === "/pages/me/index") {
+    wx.redirectTo({ url: "/pages/index/index", fail: () => wx.reLaunch({ url: "/pages/index/index" }) });
     return;
   }
   wx.reLaunch({ url: "/pages/index/index" });

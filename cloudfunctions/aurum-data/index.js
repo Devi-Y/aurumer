@@ -274,7 +274,7 @@ async function refreshSnapshot(timeoutMs = WARM_REQUEST_TIMEOUT_MS) {
   cachedResult = {
     ok: true,
     data,
-    source: "望潮最新公开数据",
+    source: "望岳最新公开数据",
     sourceUrl: result.url,
     updatedAt: data.updatedAt,
     revisionAt: data.revisionAt || data.updatedAt,

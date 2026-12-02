@@ -630,6 +630,24 @@ function meUiIcons() {
     trustRefund: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M13 21A11.5 11.5 0 0 1 34 15.5L36.5 18M36.5 11.5V18H30M35 27A11.5 11.5 0 0 1 14 32.5L11.5 30M11.5 36.5V30H18" stroke="#183660" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
     trustData: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><rect x="12" y="21" width="24" height="18" rx="3.5" stroke="#183660" stroke-width="2.8"/><path d="M17 21v-5a7 7 0 0 1 14 0v5" stroke="#183660" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="30" r="2.4" fill="#183660"/></svg>`),
     peaksWatermark: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 120" preserveAspectRatio="none"><path d="M0 105L110 56l78 34 128-64 114 54 170-48v88H0z" fill="#133A63" fill-opacity="0.045"/><path d="M0 112L165 74l105 28 148-44 182 40v22H0z" fill="#C89B5E" fill-opacity="0.06"/></svg>`),
+    homePeaksHero: toDataUri(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 320" preserveAspectRatio="none">`
+      + `<defs>`
+      + `<linearGradient id="hs" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0%" stop-color="#091B32"/><stop offset="56%" stop-color="#13345B"/><stop offset="100%" stop-color="#1B4676"/></linearGradient>`
+      + `<radialGradient id="hg" cx="0.78" cy="0.62" r="0.46"><stop offset="0%" stop-color="#F6D8A2" stop-opacity="0.34"/><stop offset="55%" stop-color="#D9A860" stop-opacity="0.10"/><stop offset="100%" stop-color="#13345B" stop-opacity="0"/></radialGradient>`
+      + `<linearGradient id="hm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2B5B8E" stop-opacity="0.58"/><stop offset="100%" stop-color="#102949" stop-opacity="0.92"/></linearGradient>`
+      + `<linearGradient id="hm2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#183B65" stop-opacity="0.88"/><stop offset="100%" stop-color="#0B1F38" stop-opacity="0.98"/></linearGradient>`
+      + `</defs>`
+      + `<rect width="750" height="320" fill="url(#hs)"/>`
+      + `<rect width="750" height="320" fill="url(#hg)"/>`
+      + `<circle cx="586" cy="168" r="36" fill="#F6D8A0" fill-opacity="0.22"/>`
+      + `<path d="M0 238L118 166l86 44 148-92 118 68 138-72 142 66v140H0z" fill="url(#hm1)"/>`
+      + `<path d="M292 178L352 118l56 48-68 18z" fill="#F7DFB2" fill-opacity="0.12"/>`
+      + `<path d="M510 186L588 114l74 58-92 22z" fill="#F7DFB2" fill-opacity="0.16"/>`
+      + `<path d="M0 266L164 198l118 46 176-82 142 64 150-54v148H0z" fill="url(#hm2)"/>`
+      + `<path d="M0 288C160 272 310 296 480 278C600 266 680 282 750 274V320H0z" fill="#F7F6F2" fill-opacity="0.10"/>`
+      + `</svg>`,
+    ),
   };
 }
 

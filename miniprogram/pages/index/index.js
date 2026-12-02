@@ -9,7 +9,7 @@ const { openPage } = require("../../utils/nav");
 const { listQuickStars } = require("../../utils/quick-stars");
 const { listSearchHistory, recordSearchHistory, clearSearchHistory } = require("../../utils/footprints");
 const { sampleSeries } = require("../../utils/sparkline");
-const { searchIconSvg, cleanSparkSvg, ipoTrackSvg, meUiIcons } = require("../../utils/svg-charts");
+const { searchIconSvg, cleanSparkSvg, ipoTrackSvg, brandCrestSvg, meUiIcons } = require("../../utils/svg-charts");
 
 const SERVICES = SERVICE_LINKS.filter((entry) => OFFERS.some((offer) =>
   entry.offerIds.includes(offer.id) && (offer.copy || offer.image || offer.pending)));
@@ -207,6 +207,11 @@ const ICONS = meUiIcons();
 Page({
   data: {
     entries: GRID_ENTRIES,
+    navTopPx: 48,
+    navHeightPx: 32,
+    navRightPadPx: 98,
+    brandCrestSrc: brandCrestSvg(),
+    homePeaksHeroSrc: ICONS.homePeaksHero,
     searchIconSrc: searchIconSvg("#133A63"),
     peaksWatermarkSrc: ICONS.peaksWatermark,
     navIcons: {
@@ -227,6 +232,20 @@ Page({
     this._snapshot = null;
     this._searchIndex = null;
     this._dataKey = "";
+    try {
+      if (typeof wx !== "undefined" && typeof wx.getMenuButtonBoundingClientRect === "function") {
+        const rect = wx.getMenuButtonBoundingClientRect();
+        const win = wx.getWindowInfo ? wx.getWindowInfo() : (wx.getSystemInfoSync ? wx.getSystemInfoSync() : null);
+        if (rect && rect.top > 0) {
+          const winW = (win && win.windowWidth) || 375;
+          this.setData({
+            navTopPx: Math.round(rect.top),
+            navHeightPx: Math.max(30, Math.round(rect.height || 32)),
+            navRightPadPx: Math.max(94, Math.round(winW - rect.left + 12)),
+          });
+        }
+      }
+    } catch (_) {}
     this.syncQuickState();
     this.refreshAnswers();
   },

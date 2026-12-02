@@ -6,11 +6,51 @@ const { goHome, openPage } = require("../../utils/nav");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
 
 const GUIDE_PILLS = {
-  accounts: ["① 备齐证件与境外卡", "② 复制机构网址", "③ 浏览器自主核验"],
-  "hk-open": ["① 备齐证件与香港卡", "② 复制机构网址", "③ 浏览器自主核验"],
-  "us-start": ["① 备齐证件与境外卡", "② 复制机构网址", "③ 浏览器自主核验"],
-  info: ["① 复制下方网址", "② 手机浏览器打开", "③ 合规查阅公开财报"],
+  accounts: ["① 查监管牌照", "② 对照交收税费", "③ 官网自主核验"],
+  "hk-open": ["① 查香港证监会牌照", "② 备齐香港卡", "③ 官网自主核验"],
+  "us-start": ["① 查FINRA牌照", "② 备齐境外卡", "③ 官网自主核验"],
+  info: ["① 对比政策门槛", "② 核算税务续签", "③ 查阅官方原文"],
 };
+
+function buildGuideVisual(topic) {
+  if (topic === "a-open") {
+    return {
+      mode: "tax",
+      kicker: "A股现金分红税率阶梯图",
+      sub: "持有时间越长，红利税越低；满 1 年全额免征",
+      bars: [
+        { key: "t1", label: "持股 ≤1个月", rateText: "20%", widthPct: 100, tone: "high", note: "短线卖出补缴全额红利税" },
+        { key: "t2", label: "1个月 – 1年", rateText: "10%", widthPct: 50, tone: "mid", note: "中期持有减半征收" },
+        { key: "t3", label: "持股 >1年", rateText: "0% 免税", widthPct: 14, tone: "zero", note: "长期收息到账不扣税" },
+      ],
+      footTag: "红利 ETF 特例：买卖免征印花税 · 分红免缴红利税",
+    };
+  }
+  if (topic === "info") {
+    return {
+      mode: "identity",
+      kicker: "主流海外身份核心门槛速览",
+      sub: "配好合适的海外身份 · 先厘清硬性条件与续签底线",
+      cards: [
+        { key: "ttps", badge: "香港高才通", main: "≥250万港元", desc: "或百强学士 · 审批快" },
+        { key: "qmas", badge: "香港优才", main: "综合计分制", desc: "12项评核 · 免先获聘" },
+        { key: "sgep", badge: "新加坡 EP", main: "学历薪资制", desc: "重本地实质雇佣运营" },
+      ],
+      footTag: "核心原则：先核算税务居民判定与 7 年续签维护成本",
+    };
+  }
+  return {
+    mode: "market",
+    kicker: "港 · 美 · A 核心交易机制速览",
+    sub: "投好香港美国的股票 · 先核验持牌资质再看交收规则",
+    cards: [
+      { key: "m1", badge: "交收效率", main: "港美 T+0 买卖", desc: "当日可回转交易 · A股为 T+1" },
+      { key: "m2", badge: "涨跌弹性", main: "港美无涨跌幅", desc: "考验仓位纪律 · A股主板 ±10%" },
+      { key: "m3", badge: "起买门槛", main: "美股 1 股起买", desc: "港股按 1 手 · A股按 100 股" },
+    ],
+    footTag: "牌照核验：香港证监会 SFC 公众纪录册 · 美国 FINRA BrokerCheck",
+  };
+}
 
 function buildSections(guide) {
   return (guide.sections || []).map((section, index) => ({
@@ -79,6 +119,7 @@ Page({
     title: "",
     lead: "",
     guidePills: [],
+    guideVisual: null,
     sections: [],
     choices: [],
     offer: null,
@@ -98,6 +139,7 @@ Page({
       title: guide.title,
       lead: guide.lead || "",
       guidePills: GUIDE_PILLS[topic] || [],
+      guideVisual: buildGuideVisual(topic),
       sections: buildSections(guide),
       choices: buildChoices(guide),
       offer,

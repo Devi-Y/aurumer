@@ -1,53 +1,35 @@
 <view class="page-shell guide-shell">
-  <!-- 港美股双渠道通栏直达：单卡双行留白舒展，一屏完整呈现 -->
-  <view wx:if="{{choices.length}}" class="page-card offer-card is-dual-card">
-    <view wx:for="{{choices}}" wx:key="topic" class="dual-channel-row">
-      <view class="dual-channel-main">
-        <view class="channel-top">
-          <text class="channel-badge">{{item.title}}</text>
-          <text class="offer-head is-compact-head">{{item.broker}}</text>
+  <!-- 顶部深海蓝可视化核心图卡：一屏直观看清红利税阶梯 / 三地交易机制 / 海外身份门槛 -->
+  <view wx:if="{{guideVisual}}" class="gv-hero-card">
+    <view class="gv-head">
+      <text class="gv-kicker">{{guideVisual.kicker}}</text>
+      <text class="gv-sub">{{guideVisual.sub}}</text>
+    </view>
+
+    <view wx:if="{{guideVisual.mode === 'tax'}}" class="gv-tax-bars">
+      <view wx:for="{{guideVisual.bars}}" wx:key="key" class="gv-tax-row">
+        <view class="gv-tax-top">
+          <text class="gv-tax-label">{{item.label}}</text>
+          <text class="gv-tax-rate is-{{item.tone}}">{{item.rateText}}</text>
         </view>
-        <text wx:if="{{item.disclosure}}" class="offer-disclosure">{{item.disclosure}}</text>
+        <view class="gv-tax-track">
+          <view class="gv-tax-fill is-{{item.tone}}" style="width: {{item.widthPct}}%;"></view>
+        </view>
+        <text class="gv-tax-note">{{item.note}}</text>
       </view>
-      <view
-        class="offer-pill-btn {{copiedChoiceId === item.offerId ? 'is-done' : ''}}"
-        data-topic="{{item.topic}}"
-        data-offer-id="{{item.offerId}}"
-        bindtap="copyChoiceOffer"
-        hover-class="offer-action-active"
-        aria-role="button"
-        aria-label="{{item.actionLabel}}"
-      >{{copiedChoiceId === item.offerId ? '✓ 已复制' : '复制网址'}}</view>
-    </view>
-  </view>
-
-  <!-- 单项渠道卡：港股 / 美股 / A股二维码 / 海外访问 -->
-  <view wx:if="{{offer}}" class="page-card offer-card">
-    <view class="channel-top">
-      <text wx:if="{{offer.badge}}" class="channel-badge">{{offer.badge}}</text>
-      <text class="offer-head">{{offer.head}}</text>
     </view>
 
-    <block wx:if="{{offer.mode === 'copy'}}">
-      <text class="offer-way">{{offer.body}}</text>
-      <view class="offer-action {{copiedSuccess ? 'is-done' : ''}}" bindtap="copyOffer" hover-class="offer-action-active" aria-role="button" aria-label="{{offer.label}}">{{copiedSuccess ? '✓ 已复制，去手机浏览器粘贴查看' : offer.label}}</view>
-      <text class="offer-disclosure">{{offer.disclosure}}</text>
-    </block>
+    <view wx:else class="gv-tri-grid">
+      <view wx:for="{{guideVisual.cards}}" wx:key="key" class="gv-tri-cell">
+        <text class="gv-tri-badge">{{item.badge}}</text>
+        <text class="gv-tri-main">{{item.main}}</text>
+        <text class="gv-tri-desc">{{item.desc}}</text>
+      </view>
+    </view>
 
-    <block wx:elif="{{offer.mode === 'image'}}">
-      <text class="offer-way">{{offer.body}}</text>
-      <image class="offer-qr" src="{{offer.image}}" mode="widthFix" show-menu-by-longpress="{{true}}" bindload="onOfferImageLoad" binderror="onOfferImageError" aria-label="开户联系二维码" />
-      <text wx:if="{{offerImageError}}" class="offer-note">二维码加载失败，请返回重试。</text>
-      <text class="offer-disclosure">{{offer.disclosure}}</text>
-    </block>
-
-    <block wx:else>
-      <text class="offer-note">{{offer.note}}</text>
-      <block wx:if="{{offer.canCopy}}">
-        <view class="offer-action" bindtap="copyPendingContact" hover-class="offer-action-active" aria-role="button" aria-label="{{offer.label}}">{{offer.label}}</view>
-        <text class="offer-disclosure">{{offer.disclosure}}</text>
-      </block>
-    </block>
+    <view wx:if="{{guideVisual.footTag}}" class="gv-foot-pill">
+      <text class="gv-foot-text">{{guideVisual.footTag}}</text>
+    </view>
   </view>
 
   <view wx:if="{{sections.length}}" class="section-list">
@@ -80,6 +62,57 @@
         </view>
       </view>
     </view>
+  </view>
+
+  <!-- 港美股双渠道通栏直达：置于规则与官方核验下方 -->
+  <view wx:if="{{choices.length}}" class="page-card offer-card is-dual-card">
+    <view wx:for="{{choices}}" wx:key="topic" class="dual-channel-row">
+      <view class="dual-channel-main">
+        <view class="channel-top">
+          <text class="channel-badge">{{item.title}}</text>
+          <text class="offer-head is-compact-head">{{item.broker}}</text>
+        </view>
+        <text wx:if="{{item.disclosure}}" class="offer-disclosure">{{item.disclosure}}</text>
+      </view>
+      <view
+        class="offer-pill-btn {{copiedChoiceId === item.offerId ? 'is-done' : ''}}"
+        data-topic="{{item.topic}}"
+        data-offer-id="{{item.offerId}}"
+        bindtap="copyChoiceOffer"
+        hover-class="offer-action-active"
+        aria-role="button"
+        aria-label="{{item.actionLabel}}"
+      >{{copiedChoiceId === item.offerId ? '✓ 已复制' : '复制网址'}}</view>
+    </view>
+  </view>
+
+  <!-- 单项渠道卡：置于公开政策与规则对照下方 -->
+  <view wx:if="{{offer}}" class="page-card offer-card">
+    <view class="channel-top">
+      <text wx:if="{{offer.badge}}" class="channel-badge">{{offer.badge}}</text>
+      <text class="offer-head">{{offer.head}}</text>
+    </view>
+
+    <block wx:if="{{offer.mode === 'copy'}}">
+      <text class="offer-way">{{offer.body}}</text>
+      <view class="offer-action {{copiedSuccess ? 'is-done' : ''}}" bindtap="copyOffer" hover-class="offer-action-active" aria-role="button" aria-label="{{offer.label}}">{{copiedSuccess ? '✓ 已复制，去手机浏览器粘贴查看' : offer.label}}</view>
+      <text class="offer-disclosure">{{offer.disclosure}}</text>
+    </block>
+
+    <block wx:elif="{{offer.mode === 'image'}}">
+      <text class="offer-way">{{offer.body}}</text>
+      <image class="offer-qr" src="{{offer.image}}" mode="widthFix" show-menu-by-longpress="{{true}}" bindload="onOfferImageLoad" binderror="onOfferImageError" aria-label="开户联系二维码" />
+      <text wx:if="{{offerImageError}}" class="offer-note">二维码加载失败，请返回重试。</text>
+      <text class="offer-disclosure">{{offer.disclosure}}</text>
+    </block>
+
+    <block wx:else>
+      <text class="offer-note">{{offer.note}}</text>
+      <block wx:if="{{offer.canCopy}}">
+        <view class="offer-action" bindtap="copyPendingContact" hover-class="offer-action-active" aria-role="button" aria-label="{{offer.label}}">{{offer.label}}</view>
+        <text class="offer-disclosure">{{offer.disclosure}}</text>
+      </block>
+    </block>
   </view>
 
   <view class="page-footer">

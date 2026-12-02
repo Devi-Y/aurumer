@@ -1,5 +1,5 @@
 {
-  "desc": "望潮 Aurum 页面索引",
+  "desc": "望岳 页面索引",
   "rules": [
     { "action": "disallow", "page": "pages/workspace/index" },
     { "action": "disallow", "page": "pages/member/index" },

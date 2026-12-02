@@ -271,6 +271,10 @@ Page({
     this.setData({ searchFocused: false });
   },
   runSearch(rawQuery) {
+    if (this._missTimer && typeof clearTimeout === "function") {
+      clearTimeout(this._missTimer);
+      this._missTimer = null;
+    }
     const query = String(rawQuery || "").trim();
     if (!query) {
       this.setData({ searchQuery: "", searchResults: [] });
@@ -292,6 +296,20 @@ Page({
         return row;
       });
     this.setData({ searchQuery: query, searchResults: matches, searchFocused: true });
+    if (
+      matches.length === 0 &&
+      query.length >= 2 &&
+      this._searchIndex &&
+      this._searchIndex.length > 0 &&
+      typeof setTimeout === "function"
+    ) {
+      this._missTimer = setTimeout(() => {
+        this._missTimer = null;
+        if (this.data.searchQuery === query && this.data.searchResults.length === 0) {
+          track("search_miss", { q: query });
+        }
+      }, 900);
+    }
     return matches;
   },
   onSearchInput(event) {
@@ -307,14 +325,18 @@ Page({
     if (matches.length) {
       const top = matches[0];
       recordSearchHistory({ name: top.name, market: top.market, id: top.id });
+      track("search_submit", { q: String(q), market: String(top.market), id: String(top.id), title: String(top.name || "") });
       this.setData({ searchQuery: "", searchResults: [], searchFocused: false });
       wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(top.market)}&id=${encodeURIComponent(top.id)}` });
+    } else if (String(q).trim().length >= 2) {
+      track("search_miss", { q: String(q).trim() });
     }
   },
   tapQuickChip(event) {
     const { market, id, name, q } = event.currentTarget.dataset;
     if (market && id) {
       recordSearchHistory({ name: name || id, market, id });
+      track("search_submit", { q: String(name || q || id), market: String(market), id: String(id), title: String(name || "") });
       this.setData({ searchFocused: false });
       wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}` });
       return;
@@ -331,8 +353,12 @@ Page({
   openSearchResult(event) {
     const { market, id, name } = event.currentTarget.dataset;
     if (!market || !id) return;
+    const rawQ = String(this.data.searchQuery || name || id).trim();
     recordSearchHistory({ name: name || id, market, id });
-    track("detail_open", { market: String(market), from: "home_search" });
+    if (rawQ) {
+      track("search_submit", { q: rawQ, market: String(market), id: String(id), title: String(name || "") });
+    }
+    track("detail_open", { market: String(market), id: String(id), title: String(name || ""), from: "home_search" });
     this.setData({ searchQuery: "", searchResults: [], searchFocused: false });
     wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}` });
   },

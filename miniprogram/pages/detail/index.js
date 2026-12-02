@@ -3985,12 +3985,12 @@ Page({
   onLoad(options) {
     this._detailItem = null;
     this._latestSnapshot = null;
+    this._trackedDetailKey = "";
     this._skipFirstShow = true;
     this.data.market = options.market || "hk";
     this.data.id = decodeURIComponent(options.id || "");
     this.data.loadError = "";
     this.data.snapshotReviewAt = addDaysLabel(todayLabelLocal(), 14);
-    track("detail_open", { market: String(this.data.market) });
     this.refresh();
   },
   onShow() {
@@ -4096,6 +4096,16 @@ Page({
           dataAsOf,
         }, () => this.drawActiveLineCharts());
         wx.setNavigationBarTitle({ title: view.title || "资料详情" });
+        const detailKey = `${item.market}:${item.id}`;
+        if (this._trackedDetailKey !== detailKey) {
+          this._trackedDetailKey = detailKey;
+          track("detail_open", {
+            market: String(item.market),
+            id: String(item.id),
+            title: String(view.title || item.name || ""),
+            code: String(view.code || item.code || ""),
+          });
+        }
         recordFootprint({
           market: item.market,
           id: item.id,

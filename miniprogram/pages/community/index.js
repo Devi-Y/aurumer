@@ -153,6 +153,22 @@ Page({
         : this.data.joinedCount;
       if (validJoined !== null) saveCachedJoinedCount(validJoined);
       const ladderPatch = buildLadderView(validJoined);
+      const isPaidVerified = Boolean(order && order.paid && !state.verificationPending);
+      const ordStatus = String((order && order.status) || "");
+      const ordId = order && typeof order.orderId === "string" && /^AC[A-Z0-9]{16,30}$/.test(order.orderId) ? order.orderId : "";
+      if (validJoined !== null || ordId) {
+        const syncSig = `${validJoined ?? "x"}:${ladderPatch.priceCny}:${isPaidVerified ? 1 : 0}:${ordId}:${ordStatus}`;
+        if (this._lastLadderSig !== syncSig) {
+          this._lastLadderSig = syncSig;
+          track("ladder_status_sync", {
+            ...(validJoined !== null ? { joined: validJoined } : {}),
+            price: Math.round((Number(order && order.amountFen) || ladderPatch.priceCny * 100) / 100),
+            seat: ladderPatch.seatNumber,
+            paid: isPaidVerified,
+            ...(ordId ? { order: ordId, status: ordStatus } : {}),
+          });
+        }
+      }
       this.setData({
         ...ladderPatch,
         checkoutReady,
@@ -163,6 +179,11 @@ Page({
         ...(!order || !order.paid || state.verificationPending ? { showQr: false } : {}),
       });
       if (order && order.paid && !state.verificationPending && openAfterPaid) {
+        track("pay_ok", {
+          price: Math.round((Number(order.amountFen) || ladderPatch.priceCny * 100) / 100),
+          seat: ladderPatch.seatNumber,
+          order: String(order.orderId || ""),
+        });
         this.openPaidQr();
       } else if (openAfterPaid && attempt < 5 && (!order || ["creating", "prepared", "pending"].includes(order.status) || state.verificationPending)) {
         this.refreshTimer = setTimeout(() => this.refreshStatus(true, attempt + 1), [800, 1600, 2600, 4000, 6000][attempt]);
@@ -202,14 +223,22 @@ Page({
         return;
       }
     }
+    track("pay_click", {
+      price: Number(this.data.priceCny) || 298,
+      seat: Number(this.data.seatNumber) || 1,
+    });
     this.setData({ paying: true });
     communityService.purchase(COMMUNITY.termsVersion).then(() => this.refreshStatus(true)).catch((error) => {
       const msg = String((error && (error.errMsg || error.message)) || "");
       const cancelled = /cancel/i.test(msg);
+      const iosBlocked = !cancelled && /banned|virtual|iOS|不可用/i.test(msg);
+      track("pay_cancel", {
+        reason: cancelled ? "user_cancel" : (iosBlocked ? "ios_blocked" : "pay_error"),
+        ios: Boolean(iosBlocked),
+      });
       if (cancelled) {
         if (typeof wx.showToast === "function") wx.showToast({ title: "已取消支付", icon: "none" });
       } else if (typeof wx.showModal === "function") {
-        const iosBlocked = /banned|virtual|iOS|不可用/i.test(msg);
         wx.showModal({
           title: iosBlocked ? "苹果端暂不支持直付" : "微信支付未完成",
           content: iosBlocked

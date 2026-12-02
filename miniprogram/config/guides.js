@@ -23,11 +23,20 @@ module.exports = {
     ],
   },
   info: {
-    title: "海外访问指引",
+    title: "海外指引",
     sections: [
       {
-        title: "全球官方数据源",
-        links: ["sec", "hkexnews", "gold-fred"],
+        title: "海外身份公开政策对照",
+        rows: [
+          ["香港高才通", "年薪≥250万港元或百强本科"],
+          ["香港优才计划", "综合计分制 · 无需先获聘"],
+          ["新加坡EP准证", "看重薪资学历与本地实质运营"],
+          ["家庭配置底线", "先厘清税务居民与续签维护成本"],
+        ],
+      },
+      {
+        title: "官方身份政策与全球财报库",
+        links: ["hk-immd", "sec", "hkexnews", "gold-fred"],
       },
     ],
     offer: {
@@ -83,7 +92,7 @@ module.exports = {
     },
   },
   "a-open": {
-    title: "A股开户",
+    title: "A股指引",
     sections: [
       {
         title: "A股红利税对照",

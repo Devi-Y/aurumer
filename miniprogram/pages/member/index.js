@@ -8,7 +8,7 @@ const PRODUCT = require("../../config/product");
 
 const ANNUAL_PLAN = {
   id: "research-365d",
-  name: "望潮年费会员",
+  name: "望岳年费会员",
   term: "一次购买，使用 365 天，不自动续费",
   priceLabel: "¥1,288 / 年",
   priceMain: "¥1,288",
@@ -265,6 +265,6 @@ Page({
   },
   onShareAppMessage() {
     track("share_tap", { page: "member" });
-    return { title: "望潮年费会员｜365 天，不自动续费", path: "/pages/member/index" };
+    return { title: "望岳年费会员｜365 天，不自动续费", path: "/pages/member/index" };
   },
 });

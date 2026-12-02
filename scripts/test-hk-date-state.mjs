@@ -50,6 +50,17 @@ test("historical IPO page labels pending and ended dates without implying a curr
           dateValidation: { status: "unverified", reason: "截止日期待核" },
           publicAnswer: { verdict: "待核验", action: "待核验", score: null },
         },
+        {
+          id: "hk-99998",
+          rawCode: "99998",
+          code: "99998.HK",
+          name: "测试已截止新股",
+          isLive: false,
+          offerStart: "2026-11-01",
+          offerDeadline: "2026-11-05",
+          listingDate: "2026-11-10",
+          publicAnswer: { verdict: "暂缓观察", action: "已截止", score: null },
+        },
       ],
     },
   };
@@ -57,7 +68,7 @@ test("historical IPO page labels pending and ended dates without implying a curr
   const pending = view.applyList.find((entry) => entry.id === "99999");
   assert.equal(pending.badgeText, "日期待核");
   assert.equal(pending.deadlineLabel, "截止日期待核");
-  const ended = view.applyList.find((entry) => entry.id === "06157");
+  const ended = view.applyList.find((entry) => entry.id === "99998");
   assert.equal(ended.badgeText, "已截止");
   assert.match(ended.deadlineLabel, /^截止 \d{4}-\d{2}-\d{2}$/);
   assert.equal(ended.score, undefined);

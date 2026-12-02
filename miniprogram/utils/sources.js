@@ -25,6 +25,7 @@ const OFFICIAL_SOURCES = {
   "finra-brokercheck": { name: "美国 FINRA 券商牌照查询", url: "https://brokercheck.finra.org/" },
   "sfc-register": { name: "香港证监会 SFC 持牌人查询", url: "https://apps.sfc.hk/publicregWeb/" },
   "csrc-brokers": { name: "中国证监会合法证券机构名录", url: "https://www.csrc.gov.cn/csrc/c101900/common_list.shtml" },
+  "hk-immd": { name: "香港入境事务处官方指南", url: "https://www.immd.gov.hk/hks/services/visas/TTPS.html" },
 };
 
 // 每个栏目对应哪几个官方入口。黄金那条另有活的 gold.sources，见 marketSources()。

@@ -4,7 +4,7 @@ const SECTIONS = [
   {
     title: "一、会员商品与价格",
     paragraphs: [
-      "各项付费服务均以页面实时公示金额为准（交流群原价 29,800 元/人/年，第 1 位享 298 元创始价，每成交 1 人立涨 100 元；研究工具会员年费人民币 1288 元；均 365 天有效且不自动续费），支持记录同步与导出；望潮不提供荐股或具体买卖建议。",
+      "各项付费服务均以页面实时公示金额为准（交流群原价 29,800 元/人/年，第 1 位享 298 元创始价，每成交 1 人立涨 100 元；研究工具会员年费人民币 1288 元；均 365 天有效且不自动续费），支持记录同步与导出；望岳不提供荐股或具体买卖建议。",
     ],
   },
   {
@@ -47,7 +47,7 @@ const SECTIONS = [
 
 function policyText() {
   const header = [
-    "望潮会员服务协议与隐私说明",
+    "望岳会员服务协议与隐私说明",
     `版本：${legalInfo.termsVersion} / ${legalInfo.privacyVersion}`,
     `生效日期：${legalInfo.effectiveDate}`,
     `运营主体：${legalInfo.operatorName}`,
@@ -76,7 +76,7 @@ Page({
   openPlatformPrivacy() {
     const fallback = () => wx.showModal({
       title: "隐私指引",
-      content: "请点右上角“…”进入更多资料查看《望潮用户隐私保护指引》。",
+      content: "请点右上角“…”进入更多资料查看《望岳用户隐私保护指引》。",
       showCancel: false,
     });
     if (typeof wx.openPrivacyContract !== "function") {

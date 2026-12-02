@@ -451,10 +451,12 @@ function dualLineSvg(seriesA, seriesB, { width = 340, height = 136, colorA = "#1
 
 function brandCrestSvg() {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">`
-    + `<defs><linearGradient id="bc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B4D80"/><stop offset="1" stop-color="#0B223C"/></linearGradient></defs>`
-    + `<rect x="1" y="1" width="38" height="38" rx="11" fill="url(#bc)" stroke="#D8B074" stroke-opacity="0.45" stroke-width="1.2"/>`
-    + `<path d="M5 24.5C10.5 24.5 13.5 15.2 20.5 15.2C25.6 15.2 28.2 19.8 35 18.2V29.5C28.5 31 24.2 26.8 18.8 26.8C13.5 26.8 9.8 30.2 5 29.8Z" fill="#FFFFFF" fill-opacity="0.95"/>`
-    + `<path d="M6.5 29.5C12.2 28.2 16.5 24.6 22.4 25.2C27.5 25.8 30.8 28.4 34.5 27.6" fill="none" stroke="#E4BD82" stroke-width="2.2" stroke-linecap="round"/>`
+    + `<defs><linearGradient id="bc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19487A"/><stop offset="1" stop-color="#091D36"/></linearGradient></defs>`
+    + `<rect x="1" y="1" width="38" height="38" rx="11" fill="url(#bc)" stroke="#E2BE84" stroke-opacity="0.58" stroke-width="1.3"/>`
+    + `<circle cx="27.2" cy="12.8" r="4.2" fill="#E9C58B" fill-opacity="0.92"/>`
+    + `<path d="M5.8 29.2L16.4 11.4L23.2 21.8L28.2 15.6L34.4 29.2Z" fill="#FFFFFF" fill-opacity="0.96"/>`
+    + `<path d="M16.4 11.4L20.1 29.2H5.8Z" fill="#DCE8F5" fill-opacity="0.32"/>`
+    + `<path d="M7.2 31.8C13.8 30.1 20.6 32.8 32.8 30.8" fill="none" stroke="#E8C387" stroke-width="2.1" stroke-linecap="round"/>`
     + `</svg>`;
   return toDataUri(svg);
 }
@@ -538,6 +540,11 @@ function marketAreaSvg(values, { width = 640, height = 180, tone = "up" } = {}) 
     stopTop = "#E5BE82";
     topOp = "0.30";
     gridStroke = "rgba(255,255,255,0.08)";
+  } else if (tone === "navy") {
+    stroke = "#133A63";
+    stopTop = "#1E5285";
+    topOp = "0.20";
+    gridStroke = "#EAEFF5";
   }
 
   const g1 = f1(padTop + plotH * 0.35);

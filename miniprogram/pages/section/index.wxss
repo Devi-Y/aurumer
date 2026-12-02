@@ -6822,6 +6822,314 @@
 .guru-institution-more-text,
 .source-link-action,
 .method-head,
-.method-plus {
+.method-plus,
+.a-details-toggle,
+.guru-more-toggle,
+.a-cal-density-tag {
   color: #133a63 !important;
+}
+
+/* ---------- 0.6.1 美股指数全景卡（对标预览图 Screen 2）+ A股未来分红时间轴（对标预览图 Screen 7） ---------- */
+.us-index-board {
+  display: flex;
+  margin-bottom: 22rpx;
+  padding: 22rpx 22rpx 20rpx;
+  flex-direction: column;
+  gap: 16rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(180deg, #f9fbfd 0%, #ffffff 100%);
+  border: 1rpx solid rgba(19, 58, 99, 0.08);
+}
+
+.us-idx-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+
+.us-idx-tabs,
+.us-idx-ranges {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.us-idx-tab {
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+  font-weight: 680;
+  color: #5b6b7c;
+  background: #eff3f8;
+}
+
+.us-idx-tab.is-active {
+  color: #ffffff;
+  background: #133a63;
+}
+
+.us-idx-range {
+  padding: 6rpx 12rpx;
+  border-radius: 10rpx;
+  font-size: 21rpx;
+  font-weight: 640;
+  color: #6b7a8a;
+}
+
+.us-idx-range.is-active {
+  color: #133a63;
+  font-weight: 780;
+  background: #e6eef8;
+}
+
+.us-idx-hero-num-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16rpx;
+  flex-wrap: wrap;
+}
+
+.us-idx-big-price {
+  color: #0e2238;
+  font-size: 46rpx;
+  font-weight: 860;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.8rpx;
+  line-height: 1.1;
+}
+
+.us-idx-big-delta {
+  font-size: 25rpx;
+  font-weight: 740;
+  font-variant-numeric: tabular-nums;
+}
+
+.us-idx-big-delta.tone-up,
+.us-idx-sub-delta.tone-up {
+  color: #d84a3a;
+}
+
+.us-idx-big-delta.tone-down,
+.us-idx-sub-delta.tone-down {
+  color: #1d8a5b;
+}
+
+.us-idx-big-delta.tone-flat,
+.us-idx-sub-delta.tone-flat {
+  color: #64748b;
+}
+
+.us-idx-area-img {
+  width: 100%;
+  height: 168rpx;
+  border-radius: 14rpx;
+}
+
+.us-idx-sub-grid {
+  display: flex;
+  gap: 14rpx;
+}
+
+.us-idx-sub-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  padding: 16rpx 18rpx;
+  flex-direction: column;
+  gap: 4rpx;
+  border-radius: 18rpx;
+  background: #f5f7fa;
+  border: 1rpx solid rgba(15, 41, 71, 0.045);
+}
+
+.us-idx-sub-name {
+  color: #5b6b7c;
+  font-size: 22rpx;
+  font-weight: 640;
+}
+
+.us-idx-sub-price {
+  color: #0e2238;
+  font-size: 29rpx;
+  font-weight: 820;
+  font-variant-numeric: tabular-nums;
+}
+
+.us-idx-sub-delta {
+  font-size: 22rpx;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+
+.us-etf-quick-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -5rpx;
+}
+
+.us-etf-quick-cell {
+  box-sizing: border-box;
+  width: 33.3333%;
+  padding: 5rpx;
+}
+
+.us-etf-quick-cell > view,
+.us-etf-quick-cell {
+  min-width: 0;
+}
+
+.us-etf-quick-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.us-etf-q-top {
+  display: flex;
+  padding: 12rpx 12rpx 0;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+  border: 1rpx solid #edf1f6;
+  border-bottom: none;
+  border-radius: 14rpx 14rpx 0 0;
+}
+
+.us-etf-q-sym {
+  color: #133a63;
+  font-size: 23rpx;
+  font-weight: 820;
+}
+
+.us-etf-q-chg {
+  font-size: 20rpx;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+
+.us-etf-q-chg.is-up { color: #d84a3a; }
+.us-etf-q-chg.is-down { color: #1d8a5b; }
+.us-etf-q-chg.is-flat { color: #64748b; }
+
+.us-etf-q-name {
+  padding: 2rpx 12rpx;
+  background: #f8fafc;
+  border-left: 1rpx solid #edf1f6;
+  border-right: 1rpx solid #edf1f6;
+  color: #64748b;
+  font-size: 20rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.us-etf-q-bot {
+  display: flex;
+  flex: 1;
+  padding: 2rpx 12rpx 12rpx;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6rpx;
+  background: #f8fafc;
+  border: 1rpx solid #edf1f6;
+  border-top: none;
+  border-radius: 0 0 14rpx 14rpx;
+}
+
+.us-etf-q-price {
+  color: #0e2238;
+  font-size: 23rpx;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+}
+
+.us-etf-q-yield {
+  color: #9a6620;
+  font-size: 19rpx;
+  font-weight: 680;
+  white-space: nowrap;
+}
+
+.us-macro-strip {
+  padding: 12rpx 16rpx;
+  border-radius: 14rpx;
+  background: linear-gradient(90deg, #fcf5e7 0%, #f6ead2 100%);
+  border: 1rpx solid rgba(200, 155, 94, 0.28);
+}
+
+.us-macro-text {
+  color: #5c401d;
+  font-size: 22rpx;
+  font-weight: 640;
+}
+
+/* A股分红时间轴（还原预览图 Screen 7 日期左栏 + 右侧派息详情） */
+.a-upcoming-box {
+  margin-bottom: 18rpx;
+  padding: 18rpx 20rpx 10rpx;
+  border-radius: 20rpx;
+  background: #fdfaf3;
+  border: 1rpx solid rgba(200, 155, 94, 0.3);
+}
+
+.a-tl-row {
+  display: flex;
+  padding: 16rpx 4rpx;
+  align-items: center;
+  gap: 18rpx;
+  border-top: 1rpx solid #f0f3f7;
+}
+
+.a-tl-row.is-upcoming {
+  border-top-color: rgba(200, 155, 94, 0.18);
+}
+
+.a-tl-date-col {
+  display: flex;
+  width: 84rpx;
+  padding: 10rpx 6rpx;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14rpx;
+  background: #f2f6fb;
+}
+
+.a-tl-date-col.is-gold {
+  background: #f6ead2;
+}
+
+.a-tl-day {
+  color: #133a63;
+  font-size: 29rpx;
+  font-weight: 840;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.a-tl-date-col.is-gold .a-tl-day {
+  color: #7c4f15;
+  font-size: 24rpx;
+}
+
+.a-tl-mon {
+  color: #64748b;
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+.a-tl-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.a-tl-plan {
+  color: #5b6b7c;
+  font-size: 23rpx;
+  line-height: 1.35;
 }

@@ -1,131 +1,123 @@
-<view class="page-shell home-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
-  <!-- 顶部品牌栏：望潮波浪徽章 + 搜索与日历提醒图标（1:1 对齐预览图 Screen 1） -->
-  <view class="home-topbar">
-    <view class="home-brand-left">
-      <image class="home-logo-img" src="{{brandCrestSrc}}" mode="aspectFit" aria-hidden="true"></image>
-      <text class="home-brand-text">望潮</text>
-    </view>
-    <view class="home-top-actions">
-      <view class="home-icon-btn" bindtap="toggleSearchPanel" hover-class="tap-active" aria-role="button" aria-label="搜索股票">
-        <image class="home-top-icon" src="{{searchIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
-      </view>
-      <view class="home-icon-btn" bindtap="openCalendarBell" hover-class="tap-active" aria-role="button" aria-label="分红与打新日历提醒">
-        <image class="home-top-icon" src="{{bellIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
-      </view>
-    </view>
-  </view>
-
-  <!-- 点击放大镜展开极速搜索浮层 -->
-  <view wx:if="{{showSearchPanel}}" class="home-search-drawer page-card">
-    <view class="home-search-bar">
-      <image class="home-search-svg" src="{{searchIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
-      <input
-        class="home-search-input"
-        type="text"
-        focus="{{showSearchPanel}}"
-        confirm-type="search"
-        value="{{searchQuery}}"
-        placeholder="搜索港美A股票简称、代码或大佬持仓"
-        placeholder-class="home-search-placeholder"
-        bindinput="onSearchInput"
-      />
-      <text class="home-search-cancel" bindtap="clearSearch" aria-role="button">收起</text>
-    </view>
-    <view wx:if="{{searchQuery && searchResults.length}}" class="search-result-list">
-      <view
-        wx:for="{{searchResults}}"
-        wx:key="key"
-        class="search-result-row"
-        data-market="{{item.market}}"
-        data-id="{{item.id}}"
-        bindtap="openSearchResult"
-        hover-class="tap-active"
-        aria-role="button"
-      >
-        <text class="search-tag tag-{{item.market}}">{{item.marketTag}}</text>
-        <view class="search-result-main">
-          <text class="search-result-name">{{item.name}}</text>
-          <text wx:if="{{item.code}}" class="search-result-code">{{item.code}}</text>
-        </view>
-        <text wx:if="{{item.figure}}" class="search-result-fig">{{item.figure}}</text>
-        <text class="search-result-go" aria-hidden="true">›</text>
-      </view>
-    </view>
-    <view wx:elif="{{searchQuery && !searchResults.length}}" class="search-empty">
-      <text>未找到“{{searchQuery}}”，可换简称或代码试试</text>
-    </view>
-  </view>
-
-  <!-- 海天一色远帆视觉头图 + 叠层全球市场概览白卡（1:1 还原预览图 Screen 1） -->
+<view class="page-shell home-shell">
+  <!-- 大气磅礴「望岳」云海群峰视觉抬头 + 叠层全球市场概览白卡 -->
   <view class="home-hero-stage">
-    <view class="home-ocean-banner">
-      <image class="home-ocean-img" src="/assets/banners/home-ocean.jpg" mode="aspectFill" aria-hidden="true"></image>
-      <view class="home-ocean-copy">
-        <text class="home-ocean-line">看懂全球资产</text>
-        <text class="home-ocean-line">掌握财富方向</text>
+    <view class="wangyue-hero">
+      <image class="wangyue-hero-bg" src="/assets/banners/wangyue-peaks.jpg" mode="aspectFill" aria-hidden="true"></image>
+      <view class="wangyue-hero-scrim" aria-hidden="true"></view>
+
+      <view class="wangyue-hero-inner">
+        <view class="wangyue-brand-row">
+          <image class="wangyue-crest" src="{{brandCrestSrc}}" mode="aspectFit" aria-hidden="true"></image>
+          <text class="wangyue-brand-name">望岳</text>
+          <view class="wangyue-brand-sep" aria-hidden="true"></view>
+          <text class="wangyue-brand-kicker">会当凌绝顶 · 全球家业视野</text>
+        </view>
+
+        <view class="wangyue-manifesto">
+          <text class="wangyue-manifesto-line">投好香港美国的股票</text>
+          <text class="wangyue-manifesto-line">配好合适的海外身份</text>
+          <text class="wangyue-manifesto-line">守好家庭的现金流</text>
+        </view>
+
+        <view class="wangyue-search-bar">
+          <image class="wangyue-search-icon" src="{{searchIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
+          <input
+            class="wangyue-search-input"
+            type="text"
+            confirm-type="search"
+            value="{{searchQuery}}"
+            placeholder="搜索港美A股票简称、代码或名人持仓"
+            placeholder-class="wangyue-search-placeholder"
+            bindinput="onSearchInput"
+          />
+          <text wx:if="{{searchQuery}}" class="wangyue-search-clear" bindtap="clearSearch" role="button" aria-role="button">清空</text>
+        </view>
       </view>
     </view>
 
+    <!-- 实时搜索结果面板 -->
+    <view wx:if="{{searchQuery}}" class="page-card home-search-results">
+      <block wx:if="{{searchResults.length}}">
+        <view
+          wx:for="{{searchResults}}"
+          wx:key="key"
+          class="search-result-row"
+          data-market="{{item.market}}"
+          data-id="{{item.id}}"
+          bindtap="openSearchResult"
+          hover-class="tap-active"
+          role="button"
+          aria-role="button"
+        >
+          <text class="search-tag tag-{{item.market}}">{{item.marketTag}}</text>
+          <view class="search-result-main">
+            <text class="search-result-name">{{item.name}}</text>
+            <text wx:if="{{item.code}}" class="search-result-code">{{item.code}}</text>
+          </view>
+          <text wx:if="{{item.figure}}" class="search-result-fig">{{item.figure}}</text>
+          <text class="search-result-go" aria-hidden="true">›</text>
+        </view>
+      </block>
+      <view wx:else class="search-empty">
+        <text>未找到“{{searchQuery}}”，可换简称或代码试试</text>
+      </view>
+    </view>
+
+    <!-- 叠层纯白「全球市场概览」卡（点港股/美股/A股直达对应板块） -->
     <view class="page-card home-market-card">
-      <view class="sec-head-row" data-tab="a" bindtap="openMarketOverview" aria-role="button">
+      <view class="sec-head-row">
         <text class="sec-head-title">全球市场概览</text>
-        <text class="sec-head-more">更多 ›</text>
+        <text class="sec-head-meta">{{marketAsOfShort}}</text>
       </view>
       <view class="market-tri-grid">
         <view
           wx:for="{{marketOverview}}"
           wx:key="key"
           class="market-tri-cell"
-          data-tab="{{item.marketTab}}"
+          data-market="{{item.market}}"
           bindtap="openMarketOverview"
           hover-class="tap-active"
+          role="button"
           aria-role="button"
           aria-label="{{item.label}} {{item.subName}} {{item.priceText}} {{item.deltaText}}"
         >
-          <text class="market-tri-label">{{item.label}}</text>
+          <text class="market-tri-label">{{item.label}} · {{item.subName}}</text>
           <text class="market-tri-price">{{item.priceText}}</text>
           <text class="market-tri-delta tone-{{item.tone}}">{{item.deltaText}}</text>
         </view>
       </view>
+      <view class="home-pulse-strip" data-market="hk" bindtap="openMarketOverview" hover-class="tap-active" role="button" aria-role="button">
+        <view class="home-pulse-dot" aria-hidden="true"></view>
+        <text class="home-pulse-text">{{pulseSummary}}</text>
+        <text class="home-pulse-arrow" aria-hidden="true">›</text>
+      </view>
     </view>
   </view>
 
-  <!-- 香槟金「今日市场解读」焦点横幅 -->
-  <view class="home-insight-card" bindtap="openInsight" hover-class="insight-tap" aria-role="button">
-    <view class="insight-icon-wrap">
-      <image class="insight-bulb" src="{{bulbIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
+  <!-- 九大核心板块（3×3 纯白立体宫格，无冗余层级） -->
+  <view class="home-core-section">
+    <view class="sec-head-row core-head-row">
+      <text class="sec-head-title">核心板块</text>
+      <text class="sec-head-meta">投研数据 · 渠道指引 · 会员沟通</text>
     </view>
-    <view class="insight-body">
-      <text class="insight-title">{{marketInsight.title}}</text>
-      <text class="insight-desc">{{marketInsight.summary}}</text>
-    </view>
-    <text class="insight-arrow" aria-hidden="true">›</text>
-  </view>
-
-  <!-- 常用功能 2×2 纯白大圆角卡片（还原预览图「港股打新 / 资产估值 / 分红日历 / 名人持仓」） -->
-  <view class="home-fn-section">
-    <view class="sec-head-row" bindtap="openToolsTab" aria-role="button">
-      <text class="sec-head-title">常用功能</text>
-      <text class="sec-head-more">更多 ›</text>
-    </view>
-    <view class="fn-quad-grid">
+    <view class="core-nine-grid">
       <view
-        wx:for="{{featuredFunctions}}"
+        wx:for="{{entries}}"
         wx:key="id"
-        class="fn-quad-cell"
+        class="core-nine-cell"
         data-id="{{item.id}}"
-        data-url="{{item.url}}"
-        bindtap="openFeaturedFn"
+        bindtap="openGridEntry"
         hover-class="grid-tap-active"
+        role="button"
         aria-role="button"
         aria-label="{{item.title}}，{{item.sub}}"
       >
-        <view class="fn-quad-card">
-          <view class="fn-icon-wrap">
-            <image class="fn-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image>
+        <view class="core-nine-card {{item.id === 'paid-group' ? 'core-nine-card-gold' : ''}}">
+          <view class="core-icon-wrap {{item.id === 'paid-group' ? 'core-icon-gold' : ''}}">
+            <image class="core-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image>
           </view>
-          <text class="card-title">{{item.title}}</text>
-          <text wx:if="{{displayMode === 'pro'}}" class="card-sub">{{item.sub}}</text>
+          <text class="core-card-title">{{item.title}}</text>
+          <text class="core-card-sub">{{item.sub}}</text>
         </view>
       </view>
     </view>

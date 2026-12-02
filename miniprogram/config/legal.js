@@ -8,5 +8,5 @@ module.exports = {
   effectiveDate: "2026-07-28",
   operatorName: "深圳岳大科技有限公司",
   operatorReady: true,
-  contactMethod: "望潮小程序内微信客服",
+  contactMethod: "望岳小程序内微信客服",
 };

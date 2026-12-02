@@ -149,8 +149,8 @@ for (const f of snapshot.us.fundamentals) {
   }
 }
 const sleeveFile = JSON.parse(fs.readFileSync(path.join(rootDir, "data", "sleeve-quotes.json"), "utf8"));
-assert.equal((sleeveFile.quotes || []).length, 5, "美股核心与收息 ETF 基准应完整包含 5 只标的");
-for (const sym of ["VOO", "JEPQ", "SCHD", "O", "SGOV"]) {
+assert.equal((sleeveFile.quotes || []).length, 6, "美股核心指数与收息 ETF 基准应完整包含 6 只标的");
+for (const sym of ["VOO", "QQQ", "SCHD", "JEPQ", "O", "SGOV"]) {
   const hit = sleeveFile.quotes.find((x) => x.symbol === sym);
   assert(hit && Number(hit.price) > 0, `美股基准 ETF ${sym} 价格缺失或无效`);
 }
@@ -280,7 +280,8 @@ for (const market of ["hk", "us", "a", "gold", "guru"]) {
     }
   }
   if (market === "us") {
-    assert.equal((page.data.usEtfList || []).length, 5, "美股栏目必须加载 5 只宽基与收息 ETF 基准");
+    assert.equal((page.data.usEtfList || []).length, 6, "美股指数栏目必须加载 6 只宽基与收息 ETF 基准");
+    assert(page.data.usIndexBoard && page.data.usIndexBoard.chartSrc.startsWith("data:image/svg+xml;base64,"), "美股指数栏目必须渲染三大核心指数面积曲线");
     page.switchUsSubTab({ currentTarget: { dataset: { id: "all" } } });
     assert(page.data.usSectorDonut && page.data.usSectorDonut.src.startsWith("data:image/svg+xml;base64,"), "美股全部30只必须渲染行业分布环图");
   }

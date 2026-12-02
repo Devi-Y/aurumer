@@ -35,7 +35,7 @@ test("home has exactly nine working entries and keeps services after free resear
   assert.equal(entries.length, 9);
   assert.equal(new Set(entries.map((entry) => entry.id)).size, 9);
   assert.equal(entries.some((entry) => entry.reserved), false);
-  assert.equal(JSON.stringify(entries.slice(5).map((entry) => entry.title)), JSON.stringify(["会员群", "港美股指引", "A股开户", "海外访问"]));
+  assert.equal(JSON.stringify(entries.slice(5).map((entry) => entry.title)), JSON.stringify(["港美股指引", "A股指引", "海外指引", "会员沟通"]));
   for (const entry of entries.slice(5)) page.openGridEntry({ currentTarget: { dataset: { id: entry.id } } });
   assert.equal(calls.routes.length, 4);
   assert.equal(calls.copies.length, 0, "home opens service pages instead of copying promotional material");

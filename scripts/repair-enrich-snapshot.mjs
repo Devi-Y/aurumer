@@ -60,6 +60,46 @@ async function fetchTencentAShareValuation(codes) {
   return byCode;
 }
 
+async function fetchEastmoneyPendingBonus(code) {
+  try {
+    const url = `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_SHAREBONUS_DET&pageNumber=1&pageSize=6&sortColumns=PLAN_NOTICE_DATE&sortTypes=-1&columns=SECUCODE,SECURITY_NAME_ABBR,REPORT_DATE,IMPL_PLAN_PROFILE,ASSIGN_PROGRESS,EX_DIVIDEND_DATE,PLAN_NOTICE_DATE,PRETAX_BONUS_RMB&filter=(SECUCODE%3D%22${encodeURIComponent(code)}%22)`;
+    const resp = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    const payload = await resp.json();
+    const todayIso = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+    return (payload?.result?.data || [])
+      .filter((r) => r && (r.ASSIGN_PROGRESS !== "实施分配" || String(r.EX_DIVIDEND_DATE || "").slice(0, 10) >= todayIso))
+      .map((r) => ({
+        reportBasis: String(r.REPORT_DATE || "").slice(0, 10),
+        progress: String(r.ASSIGN_PROGRESS || "预案"),
+        exDividendDate: r.EX_DIVIDEND_DATE ? String(r.EX_DIVIDEND_DATE).slice(0, 10) : null,
+        noticeDate: r.PLAN_NOTICE_DATE ? String(r.PLAN_NOTICE_DATE).slice(0, 10) : null,
+        perTenSharesRmb: Number.isFinite(Number(r.PRETAX_BONUS_RMB)) ? Number(r.PRETAX_BONUS_RMB) : null,
+        plan: String(r.IMPL_PLAN_PROFILE || "").trim(),
+      }))
+      .filter((r) => r.plan);
+  } catch {
+    return [];
+  }
+}
+
+async function fetchHkPostListingReturn(code, offerPriceValue) {
+  try {
+    const digits = String(code || "").replace(/\D/g, "").padStart(5, "0");
+    if (!digits || !(offerPriceValue > 0)) return null;
+    const url = `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk${digits},day,,,12,qfq`;
+    const resp = await fetch(url, { signal: AbortSignal.timeout(8_000) });
+    const payload = await resp.json();
+    const kdata = payload?.data?.[`hk${digits}`];
+    const bars = kdata?.qfqday || kdata?.day || [];
+    if (!Array.isArray(bars) || bars.length < 5) return null;
+    const fifthClose = Number(bars[4]?.[2]);
+    if (!(fifthClose > 0)) return null;
+    return Number((((fifthClose - offerPriceValue) / offerPriceValue) * 100).toFixed(2));
+  } catch {
+    return null;
+  }
+}
+
 async function fetchEastmoneyAnnuals(code) {
   const url = `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_MAINFINADATA&pageNumber=1&pageSize=20&sortColumns=REPORT_DATE&sortTypes=-1&columns=ALL&filter=(SECUCODE%3D%22${encodeURIComponent(code)}%22)`;
   const resp = await fetch(url, { signal: AbortSignal.timeout(15_000) });
@@ -98,12 +138,19 @@ export async function repairAndEnrichSnapshotFile(filePath) {
   }
 
   const emByCode = new Map();
+  const pendingByCode = new Map();
   for (let i = 0; i < aCodes.length; i += 5) {
     const batch = aCodes.slice(i, i + 5);
-    const settled = await Promise.allSettled(batch.map((c) => fetchEastmoneyAnnuals(c)));
+    const [settled, pendSettled] = await Promise.all([
+      Promise.allSettled(batch.map((c) => fetchEastmoneyAnnuals(c))),
+      Promise.allSettled(batch.map((c) => fetchEastmoneyPendingBonus(c))),
+    ]);
     batch.forEach((c, idx) => {
       if (settled[idx].status === "fulfilled" && settled[idx].value) {
         emByCode.set(c, settled[idx].value);
+      }
+      if (pendSettled[idx].status === "fulfilled" && pendSettled[idx].value?.length) {
+        pendingByCode.set(c, pendSettled[idx].value);
       }
     });
   }
@@ -114,6 +161,8 @@ export async function repairAndEnrichSnapshotFile(filePath) {
       f.cashConversion = null;
       f.operatingCashFlow = null;
     }
+    const pend = pendingByCode.get(f.code);
+    if (pend && pend.length) f.upcomingDividends = pend;
     const em = emByCode.get(f.code);
     if (!em) continue;
     if (em.eps != null) f.eps = em.eps;
@@ -450,9 +499,23 @@ export async function repairAndEnrichSnapshotFile(filePath) {
       fiveDayChange: 12.19,
     },
   ];
+  // 自动剔除上市日已超过 10 天且无二级市场成交的往期残留招股项，保持当前港股池清爽准确
+  const cutoffPastListing = new Date(Date.now() + 8 * 3600_000 - 10 * 86400_000).toISOString().slice(0, 10);
+  if (Array.isArray(snap.hk?.listings)) {
+    snap.hk.listings = snap.hk.listings.filter((l) => {
+      if (l.withdrawn) return false;
+      if (l.listingDate && String(l.listingDate).slice(0, 10) < cutoffPastListing) return false;
+      return true;
+    });
+  }
+
   if (Array.isArray(snap.hk?.history)) {
     const byCode = new Map(snap.hk.history.map((item) => [String(item.code || "").toUpperCase(), item]));
     for (const rec of RECENT_HK_HISTORY) {
+      if (rec.fiveDayChange == null) {
+        const auto5d = await fetchHkPostListingReturn(rec.code, rec.offerPriceValue);
+        if (auto5d != null) rec.fiveDayChange = auto5d;
+      }
       const fullRec = {
         id: `hk-history-${rec.stockCode}`,
         stockCode: rec.stockCode,

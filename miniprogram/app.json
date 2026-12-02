@@ -1,9 +1,6 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/market/index",
-    "pages/tools/index",
-    "pages/mine/index",
     "pages/section/index",
     "pages/list/index",
     "pages/detail/index",
@@ -11,26 +8,6 @@
     "pages/community/index"
   ],
   "subpackages": [
-    {
-      "root": "pages/calendar",
-      "name": "calendar",
-      "pages": ["index"]
-    },
-    {
-      "root": "pages/knowledge",
-      "name": "knowledge",
-      "pages": ["index"]
-    },
-    {
-      "root": "pages/mode-settings",
-      "name": "modeSettings",
-      "pages": ["index"]
-    },
-    {
-      "root": "pages/tool-lab",
-      "name": "toolLab",
-      "pages": ["index"]
-    },
     {
       "root": "pages/community-terms",
       "name": "communityTerms",
@@ -57,40 +34,8 @@
       "pages": ["index"]
     }
   ],
-  "tabBar": {
-    "color": "#7A8694",
-    "selectedColor": "#133A63",
-    "backgroundColor": "#FFFFFF",
-    "borderStyle": "white",
-    "list": [
-      {
-        "pagePath": "pages/index/index",
-        "text": "首页",
-        "iconPath": "assets/tabs/home.png",
-        "selectedIconPath": "assets/tabs/home-active.png"
-      },
-      {
-        "pagePath": "pages/market/index",
-        "text": "市场",
-        "iconPath": "assets/tabs/market.png",
-        "selectedIconPath": "assets/tabs/market-active.png"
-      },
-      {
-        "pagePath": "pages/tools/index",
-        "text": "工具",
-        "iconPath": "assets/tabs/tools.png",
-        "selectedIconPath": "assets/tabs/tools-active.png"
-      },
-      {
-        "pagePath": "pages/mine/index",
-        "text": "我的",
-        "iconPath": "assets/tabs/mine.png",
-        "selectedIconPath": "assets/tabs/mine-active.png"
-      }
-    ]
-  },
   "window": {
-    "navigationBarTitleText": "望潮",
+    "navigationBarTitleText": "望岳",
     "navigationBarBackgroundColor": "#F7F6F2",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#F7F6F2",

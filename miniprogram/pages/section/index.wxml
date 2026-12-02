@@ -398,6 +398,70 @@
        涨跌算出来的 heatDriver 说明「为什么热」，不编发布会剧情。每行下面那条参考价
        跟详情页「下单参考」卡同一个价，数据过期时整条不显示。 -->
   <view wx:if="{{market === 'us'}}" class="page-card us-card">
+    <!-- 对标预览图 Screen 2：三大美股核心指数实时走势 + 六只宽基与现金流 ETF + FOMC 宏观议息窗口 -->
+    <view wx:if="{{usIndexBoard}}" class="us-index-board">
+      <view class="us-idx-top-row">
+        <view class="us-idx-tabs">
+          <text
+            wx:for="{{usIndexBoard.tabs}}"
+            wx:key="key"
+            class="us-idx-tab {{usIndexBoard.activeKey === item.key ? 'is-active' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="selectUsIndexKey"
+            role="button"
+            aria-role="button"
+          >{{item.name}}</text>
+        </view>
+        <view class="us-idx-ranges">
+          <text class="us-idx-range {{usIndexBoard.rangeKey === '1m' ? 'is-active' : ''}}" data-range="1m" bindtap="selectUsIndexRange" role="button" aria-role="button">近1月</text>
+          <text class="us-idx-range {{usIndexBoard.rangeKey === '3m' ? 'is-active' : ''}}" data-range="3m" bindtap="selectUsIndexRange" role="button" aria-role="button">近3月</text>
+          <text class="us-idx-range {{usIndexBoard.rangeKey === '1y' ? 'is-active' : ''}}" data-range="1y" bindtap="selectUsIndexRange" role="button" aria-role="button">近1年</text>
+        </view>
+      </view>
+
+      <view class="us-idx-hero-num-row">
+        <text class="us-idx-big-price">{{usIndexBoard.priceText}}</text>
+        <text class="us-idx-big-delta tone-{{usIndexBoard.tone}}">{{usIndexBoard.deltaText}}</text>
+      </view>
+
+      <image wx:if="{{usIndexBoard.chartSrc}}" class="us-idx-area-img" src="{{usIndexBoard.chartSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+
+      <view class="us-idx-sub-grid">
+        <view
+          wx:for="{{usIndexBoard.subCards}}"
+          wx:key="key"
+          class="us-idx-sub-card"
+          data-key="{{item.key}}"
+          bindtap="selectUsIndexKey"
+          hover-class="tap-active"
+          role="button"
+          aria-role="button"
+        >
+          <text class="us-idx-sub-name">{{item.name}}</text>
+          <text class="us-idx-sub-price">{{item.priceText}}</text>
+          <text class="us-idx-sub-delta tone-{{item.tone}}">{{item.shortDeltaText}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{usEtfList.length}}" class="us-etf-quick-grid">
+        <view wx:for="{{usEtfList}}" wx:key="symbol" class="us-etf-quick-cell">
+          <view class="us-etf-q-top">
+            <text class="us-etf-q-sym">{{item.symbol}}</text>
+            <text class="us-etf-q-chg is-{{item.changeTone}}">{{item.changeText}}</text>
+          </view>
+          <text class="us-etf-q-name">{{item.zhName}}</text>
+          <view class="us-etf-q-bot">
+            <text class="us-etf-q-price">{{item.priceText}}</text>
+            <text wx:if="{{item.yieldText}}" class="us-etf-q-yield">{{item.yieldText}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{usIndexBoard.macroLine}}" class="us-macro-strip">
+        <text class="us-macro-text">{{usIndexBoard.macroLine}}</text>
+      </view>
+    </view>
+
     <view class="us-tabs">
       <view
         class="us-tab {{usSubTab === 'seven' ? 'is-active' : ''}}"
@@ -848,6 +912,36 @@
     </view>
 
     <block wx:if="{{aSubTab === 'calendar'}}">
+      <view wx:if="{{aUpcomingDividends.length}}" class="a-upcoming-box">
+        <view class="a-cal-list-head">
+          <text class="a-cal-head-title">未来待实施分红预案（{{aUpcomingDividends.length}}条）</text>
+          <text class="a-cal-head-sub">东财最新预披露/决议</text>
+        </view>
+        <view
+          wx:for="{{aUpcomingDividends}}"
+          wx:key="key"
+          class="a-tl-row is-upcoming"
+          data-id="{{item.id}}"
+          bindtap="openADetail"
+          hover-class="tap-active"
+          role="button"
+          aria-role="button"
+        >
+          <view class="a-tl-date-col is-gold">
+            <text class="a-tl-day">预案</text>
+            <text class="a-tl-mon">{{item.noticeShort}}</text>
+          </view>
+          <view class="a-tl-main">
+            <view class="code-name-line">
+              <text class="a-stock-name">{{item.name}}</text>
+              <text class="code-pill">{{item.code}}</text>
+            </view>
+            <text class="a-tl-plan">{{item.planText}}</text>
+          </view>
+          <text class="hk-row-caret">详情 ›</text>
+        </view>
+      </view>
+
       <view wx:if="{{aCalendarChartSrc}}" class="a-cal-density-box" aria-hidden="true">
         <view class="a-cal-density-head">
           <text class="a-cal-density-title">12个月除息热度分布</text>
@@ -877,24 +971,25 @@
         <view
           wx:for="{{aCalendarRows}}"
           wx:key="key"
-          class="a-cal-row"
+          class="a-tl-row"
           data-id="{{item.id}}"
           bindtap="openADetail"
           hover-class="tap-active"
           aria-role="button"
         >
-          <view class="a-cal-row-top">
+          <view class="a-tl-date-col">
+            <text class="a-tl-day">{{item.dayNum}}</text>
+            <text class="a-tl-mon">{{item.monthLabel}}</text>
+          </view>
+          <view class="a-tl-main">
             <view class="code-name-line">
               <text class="a-stock-name">{{item.name}}</text>
               <text class="code-pill">{{item.code}}</text>
               <text class="mini-tag {{item.isMulti ? 'is-multi-div' : ''}}">{{item.freqLabel}}</text>
             </view>
-            <text class="hk-row-caret">复投试算 ›</text>
+            <text class="a-tl-plan">分红派息：{{item.planShort}}{{item.cashNote ? ' · ' + item.cashNote : ''}}</text>
           </view>
-          <view class="a-cal-row-bottom">
-            <text class="a-cal-plan">{{item.exDate}} 除息 · {{item.planShort}}</text>
-            <text wx:if="{{item.cashNote}}" class="a-cal-cash">{{item.cashNote}}</text>
-          </view>
+          <text class="hk-row-caret">试算 ›</text>
         </view>
       </view>
       <view class="a-empty" wx:else><text>{{aCalendarMonth}}月暂无已收录的除息记录，请点击上方高亮月份查看。</text></view>

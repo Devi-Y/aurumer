@@ -53,6 +53,9 @@ function prepareSnapshot(snapshot) {
   ) {
     next.us = { ...next.us, sleeveQuotes: bundledSnapshot.us.sleeveQuotes };
   }
+  if (next && !next.globalMarkets && bundledSnapshot?.globalMarkets) {
+    next.globalMarkets = bundledSnapshot.globalMarkets;
+  }
   preparedRef = snapshot;
   preparedMinute = minute;
   preparedValue = next;
@@ -120,7 +123,7 @@ function isUsableSnapshot(snapshot) {
   const investors = snapshot && Array.isArray(snapshot.investors) ? snapshot.investors : null;
   if (investors && investors.length >= INVESTOR_MINIMUM && investors.length < INVESTOR_EXPECTED) {
     console.warn(
-      `[望潮] 机构持仓只有 ${investors.length} 位（预期 ${INVESTOR_EXPECTED} 位），其余数据照常展示`,
+      `[望岳] 机构持仓只有 ${investors.length} 位（预期 ${INVESTOR_EXPECTED} 位），其余数据照常展示`,
     );
   }
   return Boolean(

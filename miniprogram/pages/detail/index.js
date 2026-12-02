@@ -20,7 +20,7 @@ const { marketSources, dedupeSources, sourceName } = require("../../utils/source
 const { filingsFor, formatFiling, formatFilingLine, filingCoverageNote } = require("../../utils/us-filings");
 const { eventSummary, eventSources, eventFactFor } = require("../../utils/us-event-facts");
 const { getDividendStability } = require("../../utils/dividend-stability");
-// 「毛利率 43%」本身不回答"这算高还是低"。望潮池子里 30 只美股、20 只 A 股
+// 「毛利率 43%」本身不回答"这算高还是低"。望岳池子里 30 只美股、20 只 A 股
 // 的同口径字段就摆在快照里，把它算成「池内第 6/30」是零新增数据的一次密度提升。
 const { poolRankVisual } = require("../../utils/pool-rank");
 const { sparklineSvg, sampleSeries } = require("../../utils/sparkline");
@@ -441,7 +441,7 @@ function paintSharePoster(ctx, width, height, view, dataAsOf) {
   ctx.font = "600 11px -apple-system, sans-serif";
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.fillText(`望潮 Aurum · ${view.marketLabel || "公开研究卡片"}`, 20, 18);
+  ctx.fillText(`望岳 Aurum · ${view.marketLabel || "公开研究卡片"}`, 20, 18);
 
   ctx.textAlign = "right";
   ctx.fillText(String(dataAsOf || "历史资料参考").slice(0, 22), width - 20, 18);
@@ -551,7 +551,7 @@ function paintSharePoster(ctx, width, height, view, dataAsOf) {
   ctx.fillStyle = "#94a3b8";
   ctx.font = "500 10px -apple-system, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("公开历史资料整理，不构成投资建议 · 微信搜「望潮」免费查阅", width / 2, height - 24);
+  ctx.fillText("公开历史资料整理，不构成投资建议 · 微信搜「望岳」免费查阅", width / 2, height - 24);
   ctx.textAlign = "left";
 }
 
@@ -1512,7 +1512,7 @@ function buildUSView(base, item, snapshot) {
       pool: usPoolOf("pe"),
     },
   ], "池内分位 · 质量与估值", {
-    poolLabel: `望潮美股池 ${usPool.length} 只`,
+    poolLabel: `望岳美股池 ${usPool.length} 只`,
     reading: "池内排名，非全市场",
   });
 
@@ -2434,8 +2434,8 @@ function buildGuruView(base, item, snapshot) {
   // 报告期/披露日/滞后天数已经在「资料」tab 的 facts 表里各出现过一次，
   // 「只含多头」在风险卡里单独有一条，这里不重复。
   base.analysis = [
-    { title: "为什么看它", body: `【望潮研究归纳】${String(profile.why || "公开业绩与持仓可对照学习。").slice(0, 100)}` },
-    { title: "怎么学", body: `【望潮研究归纳】${String(profile.how || "学框架，不照抄持仓。").slice(0, 100)}` },
+    { title: "为什么看它", body: `【望岳研究归纳】${String(profile.why || "公开业绩与持仓可对照学习。").slice(0, 100)}` },
+    { title: "怎么学", body: `【望岳研究归纳】${String(profile.how || "学框架，不照抄持仓。").slice(0, 100)}` },
     {
       title: "应该避免",
       body: "不照抄旧仓位；几个月前公布的持仓不等于今天的操作；不学它加杠杆、重仓一两只。",
@@ -3889,7 +3889,7 @@ function buildPeerCompare(snapshot, item) {
 function buildShareCardText(view, dataAsOf) {
   if (!view) return "";
   const lines = [
-    `【望潮 Aurum · 历史资料参考】`,
+    `【望岳 Aurum · 历史资料参考】`,
     `${view.title || ""}${view.code && !view.hideCode ? `（${view.code}）` : ""}`,
     dataAsOf ? `时间口径：${dataAsOf}` : "",
     view.overview?.reason ? `核心结论：${view.overview.reason}` : "",
@@ -4097,7 +4097,7 @@ Page({
         wx.setNavigationBarTitle({ title: view.title || "资料详情" });
         if (PRODUCT.memberToolsEnabled) this.refreshMemberLink();
       } catch (error) {
-        console.error("[望潮] detail render failed", error);
+        console.error("[望岳] detail render failed", error);
         this.setData({
           ready: false,
           loading: false,
@@ -4646,6 +4646,6 @@ Page({
   },
   onShareAppMessage() {
     track("share_tap", { page: "detail" });
-    return { title: `${this.data.view.title || "研究资料"}｜望潮 Aurum`, path: `/pages/detail/index?market=${this.data.market}&id=${encodeURIComponent(this.data.id)}` };
+    return { title: `${this.data.view.title || "研究资料"}｜望岳 Aurum`, path: `/pages/detail/index?market=${this.data.market}&id=${encodeURIComponent(this.data.id)}` };
   },
 });

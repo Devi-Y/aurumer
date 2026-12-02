@@ -270,12 +270,12 @@ Page({
   },
   onShareAppMessage() {
     track("share_tap", { page: "community" });
-    return { title: "年度会员群｜望潮", path: "/pages/community/index" };
+    return { title: "年度会员群｜望岳", path: "/pages/community/index" };
   },
   onShareTimeline() {
-    return { title: "年度会员群｜望潮" };
+    return { title: "年度会员群｜望岳" };
   },
   onAddToFavorites() {
-    return { title: "年度会员群｜望潮" };
+    return { title: "年度会员群｜望岳" };
   },
 });

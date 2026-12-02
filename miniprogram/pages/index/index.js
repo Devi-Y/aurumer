@@ -1,15 +1,14 @@
 const { loadSnapshot, snapshotVersionKey } = require("../../data/store");
-const globalMarkets = require("../../data/global-markets");
+const bundledGlobalMarkets = require("../../data/global-markets");
 const { track, trackHomeVisit } = require("../../utils/analytics");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
 const { allItems, usPoolItems } = require("../../utils/answers");
 const OFFERS = require("../../config/offers");
 const SERVICE_LINKS = require("../../config/services");
 const { asOfText } = require("../../utils/dates");
-const { openPage, openTab } = require("../../utils/nav");
-const { getDisplayMode } = require("../../utils/display-mode");
+const { openPage } = require("../../utils/nav");
 const { sampleSeries } = require("../../utils/sparkline");
-const { searchIconSvg, cleanSparkSvg, ipoTrackSvg, brandCrestSvg, uiMiniIconSvg } = require("../../utils/svg-charts");
+const { searchIconSvg, cleanSparkSvg, ipoTrackSvg, brandCrestSvg } = require("../../utils/svg-charts");
 
 const SERVICES = SERVICE_LINKS.filter((entry) => OFFERS.some((offer) =>
   entry.offerIds.includes(offer.id) && (offer.copy || offer.image || offer.pending)));
@@ -19,7 +18,7 @@ const MARKET_TAG = {
   us: "美股",
   a: "A股",
   gold: "黄金",
-  guru: "机构",
+  guru: "名人",
 };
 
 const CORE_ENTRIES = [
@@ -29,7 +28,7 @@ const CORE_ENTRIES = [
     action: "section",
     icon: "/assets/home/hk.svg",
     title: "港股打新",
-    sub: "招股与战绩",
+    sub: "新股与战绩",
     help: "招股资料和上市首日涨跌",
   },
   {
@@ -37,9 +36,9 @@ const CORE_ENTRIES = [
     market: "us",
     action: "section",
     icon: "/assets/home/us.svg",
-    title: "美股投资",
-    sub: "七巨头估值",
-    help: "七家大公司和热门股票",
+    title: "美股指数",
+    sub: "标普纳指七雄",
+    help: "宽基指数ETF与核心龙头",
   },
   {
     id: "a",
@@ -55,68 +54,25 @@ const CORE_ENTRIES = [
     market: "gold",
     action: "section",
     icon: "/assets/home/gold.svg",
-    title: "黄金追踪",
-    sub: "上海金走势",
-    help: "金价·历史走势·对照",
+    title: "黄金投资",
+    sub: "沪金与国际金",
+    help: "金价·历史走势·折算价差",
   },
   {
     id: "guru",
     market: "guru",
     action: "section",
     icon: "/assets/home/guru.svg",
-    title: "聪明钱跟踪",
-    sub: "大佬重仓股",
-    help: "持仓·动向·趋势",
+    title: "名人持仓",
+    sub: "15家大佬重仓",
+    help: "持仓·动向·长期策略",
   },
 ];
 
-// 保留完整九项入口供服务门禁核验与更多服务抽屉调用
+// 九宫格完整九大核心模块：前五项投研（港股打新/美股指数/A股收息/黄金投资/名人持仓）+ 后四项指引与沟通
 const GRID_ENTRIES = [
   ...CORE_ENTRIES.map((item) => ({ ...item })),
   ...SERVICES.map((item) => ({ ...item, action: "page" })),
-];
-
-// 首页「常用功能」2×2 核心四宫格（严格对齐预览图 Screen 1）
-const FEATURED_FUNCTIONS = [
-  {
-    id: "fn-hk",
-    title: "港股打新",
-    sub: "招股与首日战绩",
-    icon: "/assets/home/hk.svg",
-    url: "/pages/section/index?market=hk",
-  },
-  {
-    id: "fn-val",
-    title: "资产估值",
-    sub: "港美A高低分位",
-    icon: "/assets/home/valuation.svg",
-    url: "/pages/tool-lab/index?tool=valuation",
-  },
-  {
-    id: "fn-cal",
-    title: "分红日历",
-    sub: "派息与打新排期",
-    icon: "/assets/home/calendar.svg",
-    url: "/pages/calendar/index?tab=div",
-  },
-  {
-    id: "fn-guru",
-    title: "名人持仓",
-    sub: "15家顶级机构",
-    icon: "/assets/home/guru.svg",
-    url: "/pages/section/index?market=guru",
-  },
-];
-
-const QUICK_PILLS = [
-  { id: "a", title: "A股收息", url: "/pages/section/index?market=a" },
-  { id: "us", title: "美股七巨头", url: "/pages/section/index?market=us" },
-  { id: "gold", title: "黄金追踪", url: "/pages/section/index?market=gold" },
-  { id: "know", title: "财富知识", url: "/pages/knowledge/index" },
-  { id: "paid-group", title: "会员群", url: "/pages/community/index" },
-  { id: "accounts", title: "港美股指引", url: "/pages/guide/index?topic=accounts" },
-  { id: "a-open", title: "A股开户", url: "/pages/guide/index?topic=a-open" },
-  { id: "info", title: "海外访问", url: "/pages/guide/index?topic=info" },
 ];
 
 const SEARCH_ALIASES = {
@@ -131,6 +87,9 @@ const SEARCH_ALIASES = {
   "600938": "海油 中海油",
   "600941": "移动 中移动",
   "515180": "红利etf 中证红利 etf",
+  VOO: "标普500 etf 标普",
+  QQQ: "纳指100 纳斯达克 etf",
+  SCHD: "美股红利 etf",
   GOOGL: "google 谷歌 alphabet",
   META: "facebook fb 脸书",
   AAPL: "iphone 苹果",
@@ -147,12 +106,13 @@ function formatIndexNum(val, digits = 1) {
   return n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
-function buildGlobalOverview() {
-  const idx = (globalMarkets && globalMarkets.indices) || {};
+function buildGlobalOverview(snapshot) {
+  const gm = (snapshot && snapshot.globalMarkets) || bundledGlobalMarkets || {};
+  const idx = gm.indices || {};
   const specs = [
-    { key: "sse", label: "A股", tab: "a" },
-    { key: "hsi", label: "港股", tab: "hk" },
-    { key: "spx", label: "美股", tab: "us" },
+    { key: "hsi", label: "港股", sub: "恒生指数", market: "hk" },
+    { key: "spx", label: "美股", sub: "标普500", market: "us" },
+    { key: "sse", label: "A股", sub: "上证指数", market: "a" },
   ];
   return specs.map((sp) => {
     const item = idx[sp.key] || {};
@@ -161,14 +121,28 @@ function buildGlobalOverview() {
     const sign = pct > 0 ? "+" : "";
     return {
       key: sp.key,
-      marketTab: sp.tab,
+      market: sp.market,
       label: sp.label,
-      subName: item.name || sp.label,
+      subName: sp.sub,
       priceText: formatIndexNum(item.price, 1),
       deltaText: `${arrow} ${sign}${pct.toFixed(2)}%`,
       tone: pct > 0 ? "up" : (pct < 0 ? "down" : "flat"),
     };
   });
+}
+
+function buildPulseSummary(snapshot) {
+  const hkActive = Array.isArray(snapshot?.hk?.listings)
+    ? snapshot.hk.listings.filter((x) => x && !x.withdrawn).length
+    : 0;
+  const sleeves = Array.isArray(snapshot?.us?.sleeveQuotes) ? snapshot.us.sleeveQuotes : [];
+  const voo = sleeves.find((x) => x && x.symbol === "VOO");
+  const domGold = Number(snapshot?.gold?.quotes?.domestic?.price);
+  const parts = [];
+  if (hkActive > 0) parts.push(`港股招股关注 ${hkActive} 只`);
+  if (voo && Number.isFinite(Number(voo.price))) parts.push(`标普VOO $${Number(voo.price).toFixed(0)}`);
+  if (Number.isFinite(domGold) && domGold > 0) parts.push(`沪金 ¥${domGold.toFixed(0)}/克`);
+  return parts.length ? parts.join(" · ") : "港美核心指数、A股分红与沪金数据每日盘后自动同步";
 }
 
 function buildHotPicks(snapshot) {
@@ -266,20 +240,12 @@ function buildSearchIndex(snapshot) {
 
 Page({
   data: {
-    displayMode: "simple",
     entries: GRID_ENTRIES,
-    featuredFunctions: FEATURED_FUNCTIONS,
-    quickPills: QUICK_PILLS,
     brandCrestSrc: brandCrestSvg(),
     searchIconSrc: searchIconSvg("#133A63"),
-    bellIconSrc: uiMiniIconSvg("bell"),
-    bulbIconSrc: uiMiniIconSvg("bulb"),
-    marketOverview: buildGlobalOverview(),
-    marketInsight: (globalMarkets && globalMarkets.insight) || {
-      title: "今日市场解读",
-      summary: "全球核心指数与龙头分红稳健，点击查看多市场全景",
-    },
-    showSearchPanel: false,
+    marketOverview: buildGlobalOverview(null),
+    pulseSummary: buildPulseSummary(null),
+    marketAsOfShort: "盘后自动同步",
     searchQuery: "",
     searchResults: [],
     dataAsOf: "",
@@ -290,14 +256,7 @@ Page({
     this._snapshot = null;
     this._searchIndex = null;
     this._dataKey = "";
-    this.setData({ displayMode: getDisplayMode() });
     this.refreshAnswers();
-  },
-  onShow() {
-    const mode = getDisplayMode();
-    if (mode !== this.data.displayMode) {
-      this.setData({ displayMode: mode });
-    }
   },
   onPullDownRefresh() {
     this.refreshAnswers(() => wx.stopPullDownRefresh(), true);
@@ -308,29 +267,23 @@ Page({
         const kind = meta.kind || "aging";
         const dataKey = snapshotVersionKey(data, "");
         const nextAsOf = asOfText(data.updatedAt, kind);
+        const rawDate = String(data?.globalMarkets?.updatedAt || data?.updatedAt || "").slice(5, 10);
         this._snapshot = data;
-        const patch = {};
+        const patch = {
+          marketOverview: buildGlobalOverview(data),
+          pulseSummary: buildPulseSummary(data),
+          marketAsOfShort: rawDate ? `截至 ${rawDate} · 自动更新` : "盘后自动更新",
+        };
         if (nextAsOf !== this.data.dataAsOf) patch.dataAsOf = nextAsOf;
         if (force || !this._dataKey || dataKey !== this._dataKey) {
           this._dataKey = dataKey;
           this._searchIndex = null;
         }
-        if (Object.keys(patch).length) this.setData(patch);
+        this.setData(patch);
       },
       done,
       { force },
     );
-  },
-  toggleSearchPanel() {
-    const next = !this.data.showSearchPanel;
-    if (next && !this._searchIndex && this._snapshot) {
-      this._searchIndex = buildSearchIndex(this._snapshot);
-    }
-    this.setData({
-      showSearchPanel: next,
-      searchQuery: next ? this.data.searchQuery : "",
-      searchResults: next ? this.data.searchResults : [],
-    });
   },
   onSearchInput(event) {
     const query = String((event.detail && event.detail.value) || "").trim();
@@ -356,43 +309,19 @@ Page({
     this.setData({ searchQuery: query, searchResults: matches });
   },
   clearSearch() {
-    this.setData({ searchQuery: "", searchResults: [], showSearchPanel: false });
+    this.setData({ searchQuery: "", searchResults: [] });
   },
   openSearchResult(event) {
     const { market, id } = event.currentTarget.dataset;
     if (!market || !id) return;
     track("detail_open", { market: String(market), from: "home_search" });
-    this.setData({ searchQuery: "", searchResults: [], showSearchPanel: false });
+    this.setData({ searchQuery: "", searchResults: [] });
     wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}` });
   },
   openMarketOverview(event) {
-    const tab = (event && event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.tab) || "a";
-    track("market_tab_open", { tab: String(tab), from: "home_overview" });
-    openTab(`/pages/market/index?tab=${encodeURIComponent(tab)}`);
-  },
-  openToolsTab() {
-    track("tools_tab_open", { from: "home_more" });
-    openTab("/pages/tools/index");
-  },
-  openCalendarBell() {
-    track("calendar_open", { from: "home_bell" });
-    openPage("/pages/calendar/index?tab=div");
-  },
-  openInsight() {
-    track("knowledge_open", { from: "home_insight" });
-    openPage("/pages/knowledge/index");
-  },
-  openFeaturedFn(event) {
-    const url = event.currentTarget.dataset.url;
-    if (!url) return;
-    track("path_open", { path: String(event.currentTarget.dataset.id || ""), from: "home_fn" });
-    openPage(url);
-  },
-  openQuickPill(event) {
-    const url = event.currentTarget.dataset.url;
-    if (!url) return;
-    track("path_open", { path: String(event.currentTarget.dataset.id || ""), from: "home_pill" });
-    openPage(url);
+    const market = (event && event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.market) || "us";
+    track("section_open", { market: String(market), from: "home_overview" });
+    wx.navigateTo({ url: `/pages/section/index?market=${encodeURIComponent(market)}` });
   },
   openGridEntry(event) {
     const id = event.currentTarget.dataset.id;
@@ -411,11 +340,11 @@ Page({
   onShareAppMessage() {
     track("share_tap", { page: "home" });
     return {
-      title: "望潮｜看懂全球资产 · 掌握财富方向",
+      title: "望岳｜投好香港美国的股票 · 配好合适的海外身份 · 守好家庭的现金流",
       path: "/pages/index/index",
     };
   },
   onShareTimeline() {
-    return { title: "望潮｜看懂全球资产 · 掌握财富方向" };
+    return { title: "望岳｜投好香港美国的股票 · 配好合适的海外身份 · 守好家庭的现金流" };
   },
 });

@@ -253,7 +253,7 @@ function hkExtractionNote(item) {
     .filter((entry) => entry && entry.ok === false);
   if (!failures.length) return null;
   return failures.some((entry) => entry.engine === "missing-pdftotext")
-    ? "招股文件解析组件缺失，字段暂时取不到；这是望潮的问题，不是公司未披露。"
+    ? "招股文件解析组件缺失，字段暂时取不到；这是望岳的问题，不是公司未披露。"
     : "招股文件解析失败，字段暂时取不到；已记录待修复，不是公司未披露。";
 }
 

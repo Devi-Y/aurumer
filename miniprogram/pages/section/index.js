@@ -17,6 +17,8 @@ const { buildStrategySignal } = require("../../utils/strategy-signals");
 const strategyEvidence = require("../../data/strategy-evidence");
 let bundledSnapshot = null;
 try { bundledSnapshot = require("../../data/live-snapshot"); } catch (_) { bundledSnapshot = null; }
+let bundledGlobalMarkets = null;
+try { bundledGlobalMarkets = require("../../data/global-markets"); } catch (_) { bundledGlobalMarkets = null; }
 const { goHome, openPage } = require("../../utils/nav");
 const { track } = require("../../utils/analytics");
 const { eventBrief, eventFactFor } = require("../../utils/us-event-facts");
@@ -38,7 +40,7 @@ const { asOfText } = require("../../utils/dates");
 const { marketReferenceAsOf, referenceDateText } = require("../../utils/historical-reference");
 const { historicalGoldSeries, domesticGoldClose } = require("../../utils/gold-series");
 const { goldParity } = require("../../utils/gold-parity");
-const { PALETTE, donutSvg, gaugeSvg, groupedBarsSvg, monthDensitySvg, cleanSparkSvg, hkHeroSkylineSvg } = require("../../utils/svg-charts");
+const { PALETTE, donutSvg, gaugeSvg, groupedBarsSvg, monthDensitySvg, cleanSparkSvg, hkHeroSkylineSvg, marketAreaSvg } = require("../../utils/svg-charts");
 
 const SHORT_TAG_MAP = {
   NVDA: "AI芯片",
@@ -121,12 +123,12 @@ const META = {
     kicker: "新股申购",
   },
   us: {
-    title: "美股投资",
+    title: "美股指数",
     // 长期观察与行业观察并入七姐妹、底仓两张卡后，副标题只留还在首屏的四件事。
-    one: "七姐妹近况 / 低估 / 高估 / 最热三只",
+    one: "标普纳指 / 宽基ETF / 七大巨头",
     tone: "us",
     icon: "/assets/home/us.svg",
-    kicker: "全球公司",
+    kicker: "宽基与龙头",
   },
   a: {
     title: "A股收息",
@@ -138,7 +140,7 @@ const META = {
     kicker: "分红清单",
   },
   gold: {
-    title: "黄金追踪",
+    title: "黄金投资",
     // 这行是栏目页的副标题，要跟今日答案那四问对上：什么价、能不能买、要不要卖、拐点。
     one: "历史价格 / 区间涨跌 / 均线变化",
     tone: "gold",
@@ -146,7 +148,7 @@ const META = {
     kicker: "价格观察",
   },
   guru: {
-    title: "聪明钱跟踪",
+    title: "名人持仓",
     one: "持仓 · 历史披露变化",
     tone: "guru",
     icon: "/assets/home/guru.svg",
@@ -1204,10 +1206,70 @@ function buildUsModule(snapshot) {
 
   const ETF_ROLE_META = {
     VOO: { zhName: "标普500ETF", role: "美股宽基底仓" },
+    QQQ: { zhName: "纳指100ETF", role: "科技成长宽基" },
     SCHD: { zhName: "嘉信红利ETF", role: "高股息成长" },
     JEPQ: { zhName: "纳指备兑ETF", role: "月度派息高息" },
     O: { zhName: "Realty房产", role: "月度派息收租" },
     SGOV: { zhName: "短债现金ETF", role: "美元短债管理" },
+  };
+  const gm = (snapshot && snapshot.globalMarkets) || bundledGlobalMarkets || {};
+  const gmIndices = gm.indices || {};
+  const formatIdxNum = (v) => {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return "—";
+    return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+  const indexSpecs = [
+    { key: "spx", name: "标普500" },
+    { key: "ixic", name: "纳斯达克" },
+    { key: "dji", name: "道琼斯" },
+  ];
+  const indexEntries = indexSpecs.map((sp) => {
+    const rawIdx = gmIndices[sp.key] || {};
+    const price = Number(rawIdx.price);
+    const chg = Number(rawIdx.change) || 0;
+    const pct = Number(rawIdx.changePercent) || 0;
+    const arrow = pct > 0 ? "▲" : (pct < 0 ? "▼" : "•");
+    const sign = pct > 0 ? "+" : "";
+    const rawSeries = Array.isArray(rawIdx.series) ? rawIdx.series : (Array.isArray(rawIdx.history) ? rawIdx.history : []);
+    const closes = rawSeries
+      .map((h) => Number(h && h.close != null ? h.close : h))
+      .filter((v) => Number.isFinite(v) && v > 0);
+    return {
+      key: sp.key,
+      name: sp.name,
+      priceText: formatIdxNum(price),
+      deltaText: `${arrow} ${sign}${chg.toFixed(2)}  ${sign}${pct.toFixed(2)}%`,
+      shortDeltaText: `${arrow} ${sign}${pct.toFixed(2)}%`,
+      tone: pct > 0 ? "up" : (pct < 0 ? "down" : "flat"),
+      closes,
+    };
+  });
+  const nextMacro = Array.isArray(gm.upcomingMacro) && gm.upcomingMacro.length ? gm.upcomingMacro[0] : null;
+  const macroLine = nextMacro && nextMacro.date
+    ? `下次议息窗口：${nextMacro.date} · ${String(nextMacro.title || nextMacro.label || "FOMC利率决议").replace(/^美联储\s*/, "")}`
+    : "";
+  const buildIndexBoard = (activeKey = "spx", rangeKey = "3m") => {
+    const active = indexEntries.find((e) => e.key === activeKey) || indexEntries[0];
+    if (!active) return null;
+    const lenMap = { "1m": 22, "3m": 63, "1y": 250 };
+    const take = lenMap[rangeKey] || 63;
+    const slice = active.closes.slice(-take);
+    const chartSrc = slice.length >= 4
+      ? marketAreaSvg(slice, { width: 640, height: 170, tone: "navy" })
+      : "";
+    return {
+      activeKey: active.key,
+      rangeKey,
+      tabs: indexEntries.map((e) => ({ key: e.key, name: e.name })),
+      activeName: active.name,
+      priceText: active.priceText,
+      deltaText: active.deltaText,
+      tone: active.tone,
+      chartSrc,
+      subCards: indexEntries.filter((e) => e.key !== active.key),
+      macroLine,
+    };
   };
   const rawSleeves = Array.isArray(snapshot && snapshot.us && snapshot.us.sleeveQuotes) && snapshot.us.sleeveQuotes.length
     ? snapshot.us.sleeveQuotes
@@ -1229,7 +1291,7 @@ function buildUsModule(snapshot) {
         priceText: `$${Number(q.price).toFixed(2)}`,
         changeText: signedPct(chg, 2),
         changeTone: chg == null ? "flat" : (chg >= 0 ? "up" : "down"),
-        yieldText: dy != null && dy > 0 ? `息率 ${dy.toFixed(1)}%` : "",
+        yieldText: dy != null && dy > 0 ? `息${dy.toFixed(1)}%` : "",
         sparkSrc: closes.length >= 10 ? cleanSparkSvg(closes, { width: 148, height: 42 }) : "",
         asOfText: q.asOf ? String(q.asOf).slice(5, 10) : "",
       };
@@ -1344,6 +1406,7 @@ function buildUsModule(snapshot) {
     sevenMix,
     hotHint,
     etfList,
+    buildIndexBoard,
     get sectorDonut() { return computeSectorDonut(); },
     get allList() { return computeAllList(); },
     get hotList() { return computeHotList(); },
@@ -1603,10 +1666,26 @@ function extractRecentAnnualDistributions(raw) {
   return [...byMonth.values()].sort((a, b) => a.month - b.month);
 }
 
-function buildADividendCalendar(items) {
+function buildADividendCalendar(items, snapshot) {
   const byMonth = new Map();
   for (let m = 1; m <= 12; m += 1) byMonth.set(m, []);
   let multiCount = 0;
+  const upcomingRows = [];
+  const gmUpcoming = snapshot?.globalMarkets?.calendar?.upcomingDividends || bundledGlobalMarkets?.calendar?.upcomingDividends || [];
+  for (const u of (Array.isArray(gmUpcoming) ? gmUpcoming : [])) {
+    if (String(u.status || "").includes("实施分配")) continue;
+    const cleanId = String(u.targetId || u.code || "").replace(/\.(SH|SZ)$/i, "");
+    upcomingRows.push({
+      key: u.id || `${cleanId}-${u.date || ""}`,
+      id: cleanId,
+      name: u.name || cleanId,
+      code: formatACode(u.code, cleanId),
+      status: u.status || "待实施预案",
+      planText: u.detail || "分红预案待实施",
+      noticeShort: String(u.date || "").slice(5, 10) || "待定",
+    });
+    if (upcomingRows.length >= 6) break;
+  }
   for (const item of items) {
     const raw = item.raw || {};
     if (raw.assetType === "fund") continue;
@@ -1626,6 +1705,8 @@ function buildADividendCalendar(items) {
         freqLabel,
         isMulti: dists.length >= 2,
         exDate: d.exDate,
+        dayNum: String(d.exDate || "").slice(8, 10) || "--",
+        monthLabel: `${Number(String(d.exDate || "").slice(5, 7)) || d.month}月`,
         planShort: d.plan || `10派${d.perTen.toFixed(2)}元`,
         dps,
         price,
@@ -1658,6 +1739,7 @@ function buildADividendCalendar(items) {
   return {
     months,
     byMonth,
+    upcomingRows,
     defaultMonth,
     summaryText,
     chartSrcFor(activeM) {
@@ -1722,7 +1804,7 @@ function buildAModule(snapshot) {
     return _allPack;
   };
   const ensureCalendar = () => {
-    if (!_calendar) _calendar = buildADividendCalendar(fullStocks);
+    if (!_calendar) _calendar = buildADividendCalendar(fullStocks, snapshot);
     return _calendar;
   };
   const sectorBuckets = [
@@ -3021,6 +3103,9 @@ Page({
     sectionAnswerBar: "",
     // 美股专属：原型的「七姐妹/热门三只/SEC公告」视图，只有 market==='us' 时渲染。
     usSubTab: "seven",
+    usIndexKey: "spx",
+    usIndexRange: "3m",
+    usIndexBoard: null,
     usCompareDim: "val",
     usSevenCompare: null,
     usHeatMode: "day",
@@ -3050,6 +3135,7 @@ Page({
     aCalendarMonths: [],
     aCalendarMonth: 7,
     aCalendarRows: [],
+    aUpcomingDividends: [],
     aCalendarSummary: "",
     aHeatMode: "yield",
     aHeatmap: [],
@@ -3271,6 +3357,7 @@ Page({
           hkApplyShown: this.data.hkShowStaleApply ? hkModule.applyList : (hkModule.freshApplyList || hkModule.applyList),
           hkStaleApplyCount: hkModule.staleApplyCount || 0,
           hkFirstDayChart: hkModule.firstDayChart,
+          hkHistoryRows: (hkModule.historyRowsAll || hkModule.historyRows || []).slice(0, 6),
         });
         if (this.data.hkSubTab === "exit") {
           const hkSelection = resolveHkExitSelection(hkModule.exitList, this.data.hkExitSelectedId);
@@ -3300,6 +3387,7 @@ Page({
           usSevenList: usModule.sevenList,
           usSevenSummaryBar: usModule.sevenSummaryBar || null,
           usEtfList: usModule.etfList || [],
+          usIndexBoard: usModule.buildIndexBoard ? usModule.buildIndexBoard(this.data.usIndexKey, this.data.usIndexRange) : null,
         });
         if (this.data.usSubTab === "compare") {
           patch.usSevenCompare = usModule.sevenCompare || null;
@@ -3340,6 +3428,7 @@ Page({
           patch.aCalendarSummary = cal.summaryText;
           patch.aCalendarChartSrc = cal.chartSrcFor(m);
           patch.aCalendarRows = formatCalendarRows(cal.byMonth.get(m) || [], wan);
+          patch.aUpcomingDividends = cal.upcomingRows || [];
         }
         if (this.data.aSubTab === "heatmap") patch.aHeatmap = buildAHeatmap(aModule.allList, this.data.aHeatMode);
         if (this.data.aSubTab === "all") {
@@ -3595,6 +3684,22 @@ Page({
     if (!id) return;
     this.openDetail(id, "section_us");
   },
+  selectUsIndexKey(event) {
+    const key = String(event.currentTarget.dataset.key || "spx");
+    if (key === this.data.usIndexKey || !this._usModule || !this._usModule.buildIndexBoard) return;
+    this.setData({
+      usIndexKey: key,
+      usIndexBoard: this._usModule.buildIndexBoard(key, this.data.usIndexRange),
+    });
+  },
+  selectUsIndexRange(event) {
+    const range = String(event.currentTarget.dataset.range || "3m");
+    if (range === this.data.usIndexRange || !this._usModule || !this._usModule.buildIndexBoard) return;
+    this.setData({
+      usIndexRange: range,
+      usIndexBoard: this._usModule.buildIndexBoard(this.data.usIndexKey, range),
+    });
+  },
   switchASubTab(event) {
     const id = event.currentTarget.dataset.id;
     if (!id || id === this.data.aSubTab) return;
@@ -3619,6 +3724,7 @@ Page({
       patch.aCalendarSummary = cal.summaryText;
       patch.aCalendarChartSrc = cal.chartSrcFor(m);
       patch.aCalendarRows = formatCalendarRows(cal.byMonth.get(m) || [], wan);
+      patch.aUpcomingDividends = cal.upcomingRows || [];
     }
     if (id === "heatmap" && mod) {
       patch.aHeatmap = buildAHeatmap(mod.allList, this.data.aHeatMode);
@@ -4058,7 +4164,7 @@ Page({
   onShareAppMessage() {
     track("share_tap", { page: "section", market: this.data.market });
     return {
-      title: `${this.data.meta.title}｜望潮研究观察`,
+      title: `${this.data.meta.title}｜望岳`,
       path: `/pages/section/index?market=${this.data.market}`,
     };
   },

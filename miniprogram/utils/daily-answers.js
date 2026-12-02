@@ -1178,7 +1178,7 @@ function buildGuruAnswers(snapshot) {
           "表观年化不可跨市场、跨币种横比。",
           ...avoid,
         ].join("\n"),
-        "「他们怎么想」「我们如何借鉴」是望潮研究归纳，不是投资人原话。",
+        "「他们怎么想」「我们如何借鉴」是望岳研究归纳，不是投资人原话。",
       ].filter(Boolean).join("\n\n"),
     }),
   ];

@@ -3,7 +3,7 @@
  */
 function buildDailyCard({ points = [], extraLines = [], asOf = "", holdingsReminder = null } = {}) {
   const lines = [
-    "【望潮今日重点】",
+    "【望岳今日重点】",
     asOf ? `数据 ${asOf.replace(/^数据截至\s*/, "")}` : null,
     "",
   ];
@@ -23,7 +23,7 @@ function buildDailyCard({ points = [], extraLines = [], asOf = "", holdingsRemin
     lines.push(`持仓对照：${String(holdingsReminder.text).slice(0, 48)}`);
   }
   lines.push("");
-  lines.push("以上为研究观察，不是买卖建议；打开望潮查看依据与风险。");
+  lines.push("以上为研究观察，不是买卖建议；打开望岳查看依据与风险。");
   return lines.filter((line) => line !== null).join("\n");
 }
 

@@ -1,178 +1,31 @@
-/* 望潮 0.6.0 首页：1:1 对齐品牌预览图 Screen 1（顶部品牌栏 × 海天远帆头图 × 全球市场概览 × 今日市场解读 × 2×2常用功能） */
+/* 望岳 0.6.1 首页：大气磅礴云海群峰抬头 × 叠层全球市场概览 × 九大核心板块 3×3 纯净秩序 */
 
 .home-shell {
   display: flex;
   min-height: 100vh;
   box-sizing: border-box;
-  padding: 6rpx 26rpx 16rpx;
+  padding: 10rpx 26rpx 24rpx;
   flex-direction: column;
-  gap: 18rpx;
+  gap: 20rpx;
   background: #f7f6f2;
   overflow-x: hidden;
 }
 
-.home-topbar {
-  display: flex;
-  height: 68rpx;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.home-brand-left {
-  display: flex;
-  align-items: center;
-  gap: 14rpx;
-}
-
-.home-logo-img {
-  width: 48rpx;
-  height: 48rpx;
-}
-
-.home-brand-text {
-  color: #0e2742;
-  font-size: 38rpx;
-  font-weight: 820;
-  letter-spacing: 1rpx;
-}
-
-.home-top-actions {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-
-.home-icon-btn {
-  display: flex;
-  width: 64rpx;
-  height: 64rpx;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1rpx solid rgba(19, 58, 99, 0.06);
-}
-
-.home-top-icon {
-  width: 36rpx;
-  height: 36rpx;
-}
-
-/* 展开式搜索抽屉 */
-.home-search-drawer {
-  padding: 16rpx 18rpx;
-  border-radius: 24rpx;
-}
-
-.home-search-bar {
-  display: flex;
-  height: 76rpx;
-  padding: 0 18rpx;
-  align-items: center;
-  gap: 12rpx;
-  border-radius: 16rpx;
-  background: #f3f5f8;
-}
-
-.home-search-svg {
-  width: 32rpx;
-  height: 32rpx;
-  flex: none;
-}
-
-.home-search-input {
-  flex: 1;
-  min-width: 0;
-  height: 74rpx;
-  font-size: 28rpx;
-  color: #0f2439;
-}
-
-.home-search-placeholder {
-  color: #7b8794;
-  font-size: 26rpx;
-}
-
-.home-search-cancel {
-  flex: none;
-  padding: 8rpx 14rpx;
-  color: #133a63;
-  font-size: 26rpx;
-  font-weight: 700;
-}
-
-.search-result-list {
-  margin-top: 12rpx;
-}
-
-.search-result-row {
-  display: flex;
-  min-height: 88rpx;
-  padding: 14rpx 10rpx;
-  align-items: center;
-  gap: 14rpx;
-  border-top: 1rpx solid #eef2f6;
-}
-
-.search-tag {
-  flex: none;
-  padding: 4rpx 12rpx;
-  border-radius: 8rpx;
-  background: #eef3fb;
-  color: #133a63;
-  font-size: 22rpx;
-  font-weight: 720;
-}
-.search-tag.tag-a { background: #fdf1ef; color: #c2412d; }
-.search-tag.tag-gold { background: #fbf3e4; color: #8c5a20; }
-
-.search-result-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.search-result-name {
-  font-size: 29rpx;
-  font-weight: 720;
-  color: #102437;
-}
-.search-result-code {
-  font-size: 22rpx;
-  color: #64748b;
-}
-.search-result-fig {
-  font-size: 27rpx;
-  font-weight: 720;
-  color: #102437;
-  font-variant-numeric: tabular-nums;
-}
-.search-result-go {
-  color: #94a3b8;
-  font-size: 34rpx;
-}
-.search-empty {
-  padding: 24rpx 12rpx 10rpx;
-  color: #64748b;
-  font-size: 26rpx;
-  text-align: center;
-}
-
-/* 海天一色远帆视觉头图 + 叠层白卡 */
 .home-hero-stage {
   display: flex;
   flex-direction: column;
 }
 
-.home-ocean-banner {
+/* 云海群峰「望岳」抬头：无顶部重复栏，一气呵成 */
+.wangyue-hero {
   position: relative;
-  height: 258rpx;
   overflow: hidden;
   border-radius: 28rpx 28rpx 0 0;
-  background: #dce6f0;
+  background: #0b213b;
+  box-shadow: 0 12rpx 32rpx rgba(10, 29, 54, 0.14);
 }
 
-.home-ocean-img {
+.wangyue-hero-bg {
   position: absolute;
   top: 0;
   right: 0;
@@ -182,31 +35,211 @@
   height: 100%;
 }
 
-.home-ocean-copy {
+.wangyue-hero-scrim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(
+    102deg,
+    rgba(8, 22, 42, 0.92) 0%,
+    rgba(11, 31, 56, 0.78) 54%,
+    rgba(14, 36, 64, 0.22) 100%
+  );
+}
+
+.wangyue-hero-inner {
   position: relative;
   z-index: 2;
   display: flex;
-  padding: 36rpx 32rpx 0;
+  padding: 28rpx 28rpx 46rpx;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.wangyue-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.wangyue-crest {
+  width: 44rpx;
+  height: 44rpx;
+  flex: none;
+}
+
+.wangyue-brand-name {
+  color: #ffffff;
+  font-size: 42rpx;
+  font-weight: 860;
+  letter-spacing: 4rpx;
+  line-height: 1.1;
+}
+
+.wangyue-brand-sep {
+  width: 2rpx;
+  height: 24rpx;
+  background: rgba(232, 200, 142, 0.48);
+}
+
+.wangyue-brand-kicker {
+  color: #ebd09c;
+  font-size: 22rpx;
+  font-weight: 600;
+  letter-spacing: 1.4rpx;
+}
+
+.wangyue-manifesto {
+  display: flex;
+  padding-left: 18rpx;
   flex-direction: column;
   gap: 6rpx;
+  border-left: 5rpx solid #dfb778;
 }
 
-.home-ocean-line {
-  color: #102a46;
-  font-size: 40rpx;
-  font-weight: 820;
-  letter-spacing: 0.8rpx;
-  line-height: 1.28;
-  text-shadow: 0 2rpx 10rpx rgba(255, 255, 255, 0.55);
+.wangyue-manifesto-line {
+  color: #f8fafc;
+  font-size: 29rpx;
+  font-weight: 740;
+  line-height: 1.42;
+  letter-spacing: 1.2rpx;
+  text-shadow: 0 2rpx 8rpx rgba(6, 16, 30, 0.48);
 }
 
+/* 内嵌通透搜索栏 */
+.wangyue-search-bar {
+  display: flex;
+  height: 70rpx;
+  margin-top: 2rpx;
+  padding: 0 20rpx;
+  align-items: center;
+  gap: 12rpx;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1rpx solid rgba(226, 190, 132, 0.36);
+  box-shadow: 0 6rpx 18rpx rgba(7, 20, 38, 0.16);
+}
+
+.wangyue-search-icon {
+  width: 30rpx;
+  height: 30rpx;
+  flex: none;
+}
+
+.wangyue-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 68rpx;
+  font-size: 26rpx;
+  color: #0f2439;
+}
+
+.wangyue-search-placeholder {
+  color: #728091;
+  font-size: 25rpx;
+}
+
+.wangyue-search-clear {
+  flex: none;
+  padding: 6rpx 12rpx;
+  color: #133a63;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+/* 搜索结果浮层卡 */
+.home-search-results {
+  position: relative;
+  z-index: 4;
+  margin-top: -16rpx;
+  margin-bottom: 14rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 22rpx;
+  background: #ffffff;
+  box-shadow: 0 12rpx 28rpx rgba(15, 41, 71, 0.08);
+}
+
+.search-result-row {
+  display: flex;
+  min-height: 84rpx;
+  padding: 12rpx 8rpx;
+  align-items: center;
+  gap: 14rpx;
+  border-bottom: 1rpx solid #f1f4f8;
+}
+
+.search-result-row:last-child {
+  border-bottom: none;
+}
+
+.search-tag {
+  flex: none;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  background: #eef3fb;
+  color: #133a63;
+  font-size: 21rpx;
+  font-weight: 720;
+}
+
+.search-tag.tag-a {
+  background: #fdf1ef;
+  color: #c2412d;
+}
+
+.search-tag.tag-gold {
+  background: #fbf3e4;
+  color: #8c5a20;
+}
+
+.search-result-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.search-result-name {
+  font-size: 28rpx;
+  font-weight: 720;
+  color: #102437;
+}
+
+.search-result-code {
+  font-size: 22rpx;
+  color: #64748b;
+}
+
+.search-result-fig {
+  font-size: 26rpx;
+  font-weight: 720;
+  color: #102437;
+  font-variant-numeric: tabular-nums;
+}
+
+.search-result-go {
+  color: #94a3b8;
+  font-size: 32rpx;
+}
+
+.search-empty {
+  padding: 22rpx 12rpx;
+  color: #64748b;
+  font-size: 25rpx;
+  text-align: center;
+}
+
+/* 叠层全球市场概览白卡 */
 .home-market-card {
   position: relative;
   z-index: 3;
-  margin-top: -26rpx;
-  padding: 24rpx 24rpx 22rpx;
-  border-radius: 28rpx;
+  margin-top: -24rpx;
+  padding: 22rpx 22rpx 20rpx;
+  border-radius: 26rpx;
   background: #ffffff;
+  border: 1rpx solid rgba(15, 41, 71, 0.05);
   box-shadow: 0 10rpx 28rpx rgba(15, 41, 71, 0.055);
 }
 
@@ -214,53 +247,58 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16rpx;
+  margin-bottom: 14rpx;
+}
+
+.core-head-row {
+  padding: 0 4rpx;
 }
 
 .sec-head-title {
   color: #0e2439;
-  font-size: 31rpx;
-  font-weight: 800;
-  letter-spacing: 0.2rpx;
+  font-size: 30rpx;
+  font-weight: 820;
+  letter-spacing: 0.4rpx;
 }
 
-.sec-head-more {
-  color: #6e7d8c;
-  font-size: 25rpx;
+.sec-head-meta {
+  color: #748292;
+  font-size: 22rpx;
   font-weight: 560;
 }
 
 .market-tri-grid {
   display: flex;
-  gap: 14rpx;
+  gap: 12rpx;
 }
 
 .market-tri-cell {
   flex: 1;
   min-width: 0;
   display: flex;
-  padding: 18rpx 12rpx 16rpx;
+  padding: 16rpx 10rpx 14rpx;
   flex-direction: column;
   align-items: center;
-  gap: 6rpx;
-  border-radius: 20rpx;
+  gap: 5rpx;
+  border-radius: 18rpx;
   background: #f8f9fb;
-  border: 1rpx solid rgba(15, 41, 71, 0.04);
+  border: 1rpx solid rgba(15, 41, 71, 0.045);
 }
 
 .market-tri-label {
-  color: #5c6b7a;
-  font-size: 24rpx;
+  color: #5b6b7c;
+  font-size: 21rpx;
   font-weight: 640;
+  white-space: nowrap;
 }
 
 .market-tri-price {
   color: #0e2238;
-  font-size: 31rpx;
-  font-weight: 820;
+  font-size: 30rpx;
+  font-weight: 840;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.6rpx;
-  line-height: 1.18;
+  letter-spacing: -0.5rpx;
+  line-height: 1.2;
 }
 
 .market-tri-delta {
@@ -268,189 +306,169 @@
   font-weight: 720;
   font-variant-numeric: tabular-nums;
 }
-.market-tri-delta.tone-up { color: #d84a3a; }
-.market-tri-delta.tone-down { color: #1d8a5b; }
-.market-tri-delta.tone-flat { color: #64748b; }
 
-/* 香槟金今日市场解读条 */
-.home-insight-card {
+.market-tri-delta.tone-up {
+  color: #d84a3a;
+}
+
+.market-tri-delta.tone-down {
+  color: #1d8a5b;
+}
+
+.market-tri-delta.tone-flat {
+  color: #64748b;
+}
+
+/* 暖香槟金今日数据脉搏条 */
+.home-pulse-strip {
   display: flex;
-  padding: 22rpx 24rpx;
+  margin-top: 14rpx;
+  padding: 14rpx 18rpx;
   align-items: center;
-  gap: 18rpx;
-  border-radius: 24rpx;
-  background: linear-gradient(135deg, #fbf1de 0%, #f5e5c7 100%);
-  border: 1rpx solid rgba(200, 155, 94, 0.34);
-  box-shadow: 0 6rpx 18rpx rgba(168, 122, 56, 0.07);
+  gap: 12rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(135deg, #fcf5e7 0%, #f6ead2 100%);
+  border: 1rpx solid rgba(200, 155, 94, 0.28);
 }
 
-.insight-tap {
-  opacity: 0.9;
-}
-
-.insight-icon-wrap {
-  display: flex;
-  width: 60rpx;
-  height: 60rpx;
+.home-pulse-dot {
+  width: 12rpx;
+  height: 12rpx;
   flex: none;
-  align-items: center;
-  justify-content: center;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.66);
+  background: #c89b5e;
+  box-shadow: 0 0 0 4rpx rgba(200, 155, 94, 0.2);
 }
 
-.insight-bulb {
-  width: 38rpx;
-  height: 38rpx;
-}
-
-.insight-body {
+.home-pulse-text {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4rpx;
+  color: #4a351b;
+  font-size: 23rpx;
+  font-weight: 640;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.insight-title {
-  color: #2c1e0f;
-  font-size: 28rpx;
-  font-weight: 780;
-}
-
-.insight-desc {
-  color: #6b5335;
-  font-size: 24rpx;
-  font-weight: 520;
-  line-height: 1.4;
-}
-
-.insight-arrow {
+.home-pulse-arrow {
   flex: none;
   color: #8c6229;
-  font-size: 36rpx;
+  font-size: 30rpx;
+  line-height: 1;
 }
 
-/* 常用功能 2×2 大圆角白卡 */
-.home-fn-section {
+/* 九大核心板块 3×3 纯白立体宫格 */
+.home-core-section {
   display: flex;
   flex-direction: column;
 }
 
-.fn-quad-grid {
+.core-nine-grid {
   display: flex;
   flex-wrap: wrap;
-  margin: -8rpx;
+  margin: -7rpx;
 }
 
-.fn-quad-cell {
+.core-nine-cell {
   box-sizing: border-box;
-  width: 50%;
-  padding: 8rpx;
+  width: 33.3333%;
+  padding: 7rpx;
 }
 
-.fn-quad-card {
+.core-nine-card {
   display: flex;
-  padding: 24rpx 20rpx 22rpx;
+  padding: 22rpx 10rpx 18rpx;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12rpx;
-  border-radius: 24rpx;
+  gap: 8rpx;
+  border-radius: 22rpx;
   background: #ffffff;
   border: 1rpx solid rgba(15, 41, 71, 0.055);
-  box-shadow: 0 6rpx 20rpx rgba(15, 41, 71, 0.036);
+  box-shadow: 0 6rpx 18rpx rgba(15, 41, 71, 0.036);
 }
 
-.fn-icon-wrap {
+.core-nine-card-gold {
+  background: linear-gradient(180deg, #ffffff 0%, #fdf9f0 100%);
+  border-color: rgba(200, 155, 94, 0.32);
+}
+
+.core-icon-wrap {
   display: flex;
-  width: 78rpx;
-  height: 78rpx;
+  width: 68rpx;
+  height: 68rpx;
   align-items: center;
   justify-content: center;
-  border-radius: 22rpx;
-  background: linear-gradient(145deg, #f3f7fc 0%, #faf6ee 100%);
+  border-radius: 20rpx;
+  background: linear-gradient(145deg, #f1f6fc 0%, #faf6ee 100%);
 }
 
-.fn-icon {
-  width: 46rpx;
-  height: 46rpx;
+.core-icon-gold {
+  background: linear-gradient(145deg, #fbf2e1 0%, #f5e5c7 100%);
 }
 
-.card-title {
+.core-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.core-card-title {
   color: #0f2439;
-  font-size: 29rpx;
-  font-weight: 760;
+  font-size: 27rpx;
+  font-weight: 780;
+  line-height: 1.25;
 }
 
-.card-sub {
-  color: #6e7d8c;
-  font-size: 22rpx;
-}
-
-/* 横向精选频道直达胶囊 */
-.home-quick-scroll {
-  width: 100%;
-  white-space: nowrap;
-}
-
-.home-quick-inner {
-  display: inline-flex;
-  gap: 12rpx;
-  padding: 2rpx 0;
-}
-
-.home-quick-pill {
-  padding: 12rpx 24rpx;
-  border-radius: 999rpx;
-  background: #ffffff;
-  border: 1rpx solid rgba(15, 41, 71, 0.07);
-  color: #133a63;
-  font-size: 24rpx;
-  font-weight: 660;
+.core-card-sub {
+  color: #6b7a8a;
+  font-size: 21rpx;
+  font-weight: 520;
+  line-height: 1.2;
 }
 
 .tap-active {
-  opacity: 0.82;
+  opacity: 0.86;
 }
 
-.grid-tap-active .fn-quad-card {
-  background: #f8fafc;
-  transform: scale(0.985);
+.grid-tap-active .core-nine-card {
+  transform: scale(0.98);
+  background: #f4f7fb;
 }
 
 .page-footer {
-  padding: 4rpx 12rpx 8rpx;
+  padding: 8rpx 8rpx 4rpx;
   text-align: center;
 }
 
 .footer-note {
-  color: #8793a0;
-  font-size: 22rpx;
+  color: #8a96a3;
+  font-size: 21rpx;
+  line-height: 1.5;
 }
 
 @media (max-width: 340px) {
-  .home-shell { padding-right: 18rpx; padding-left: 18rpx; }
-  .home-ocean-banner { height: 232rpx; }
-  .home-ocean-line { font-size: 36rpx; }
-  .market-tri-price { font-size: 27rpx; }
-  .fn-quad-card { padding: 22rpx 14rpx 20rpx; }
+  .home-shell {
+    padding: 8rpx 18rpx 20rpx;
+  }
+  .wangyue-hero-inner {
+    padding: 22rpx 20rpx 40rpx;
+  }
+  .wangyue-manifesto-line {
+    font-size: 26rpx;
+  }
+  .market-tri-price {
+    font-size: 27rpx;
+  }
+  .core-card-title {
+    font-size: 25rpx;
+  }
 }
 
 @media (min-width: 700px) {
-  .home-topbar,
-  .home-search-drawer,
-  .home-hero-stage,
-  .home-insight-card,
-  .home-fn-section,
-  .home-quick-scroll,
-  .page-footer {
-    width: 100%;
+  .home-shell {
     max-width: 820px;
-    margin-right: auto;
-    margin-left: auto;
+    margin: 0 auto;
+    padding: 20px 28px 36px;
   }
-  .home-ocean-banner { height: 180px; border-radius: 22px 22px 0 0; }
-  .home-ocean-line { font-size: 26px; }
-  .home-market-card { padding: 18px 22px; border-radius: 22px; }
 }

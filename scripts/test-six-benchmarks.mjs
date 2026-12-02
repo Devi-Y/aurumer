@@ -89,7 +89,7 @@ test("US Mag7 & Smart-Money Futu/Eastmoney/IBKR benchmark: FCF vs CapEx matrix, 
   assert.ok(usMod.sevenCompare && usMod.sevenCompare.rows.length === 7);
   assert.ok(usMod.sevenCompare.rows.some((r) => r.fcfText && r.fcfText !== "—" && r.capexText !== "—"), "computes CapEx & Free Cash Flow across Mag7");
   assert.ok(usMod.sevenCompare.benchPills.length >= 3);
-  assert.equal(usMod.etfList.length, 5, "activates all 5 US sleeve benchmark ETFs with live Yahoo quotes");
+  assert.equal(usMod.etfList.length, 6, "activates all 6 US sleeve benchmark ETFs with live Yahoo quotes");
   assert.ok(usMod.etfList.every((e) => e.sparkSrc && e.yieldText), "every US benchmark ETF carries 60d sparkline and TTM yield");
   assert.ok(usMod.sectorDonut && usMod.sectorDonut.src.startsWith("data:image/svg+xml;base64,"), "exposes 30-stock US sector donut SVG");
   assert.ok(usMod.sevenList.some((r) => r.guruChip.includes("大师重仓")));

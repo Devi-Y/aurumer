@@ -384,16 +384,67 @@ export async function buildGlobalMarkets() {
   const szse = byKey.get("szse");
   const totalTurnoverYi = (Number(sse?.amountYi) || 0) + (Number(szse?.amountYi) || 0);
 
+  // 同时采集 A股已公告但尚未实施的未来分红预案（董事会预案 / 股东大会决议通过）
+  const upcomingDividends = [];
+  for (const f of snap.aShare?.fundamentals || []) {
+    const stockName = aQuoteNameMap.get(f.code) || f.name || f.code;
+    for (const up of f.upcomingDividends || []) {
+      const dt = String(up.exDividendDate || up.noticeDate || "").slice(0, 10);
+      upcomingDividends.push({
+        id: `up-a-${f.code}-${up.reportBasis || dt}`,
+        date: dt || "待公告",
+        month: /^\d{4}-\d{2}/.test(dt) ? dt.slice(0, 7) : new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 7),
+        day: /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt.slice(8, 10) : "待定",
+        weekday: /^\d{4}-\d{2}-\d{2}$/.test(dt) ? weekdayZh(dt) : up.progress,
+        market: "a",
+        targetId: f.code.replace(/\.(SH|SZ)$/i, ""),
+        name: stockName,
+        code: f.code,
+        detail: `${up.progress}：${up.plan}`,
+        status: up.progress,
+        isUpcoming: true,
+      });
+    }
+  }
+
+  // 美联储官方提前一年公布的 FOMC 利率决议日程（影响美股指数与黄金定价的关键未来宏观节点）
+  const todayCn = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+  const FOMC_DATES = [
+    { date: "2026-12-17", title: "美联储 12 月议息决议（含点阵图）", impact: "美股指数 · 黄金" },
+    { date: "2027-01-28", title: "美联储 1 月 FOMC 利率决议", impact: "美股指数 · 黄金" },
+    { date: "2027-03-18", title: "美联储 3 月议息决议（含经济预测）", impact: "美股指数 · 黄金" },
+  ].filter((ev) => ev.date >= todayCn);
+
   const payload = {
     updatedAt: new Date().toISOString(),
     insight: buildMarketInsight(byKey),
     aShareTurnoverYi: totalTurnoverYi > 0 ? Number(totalTurnoverYi.toFixed(0)) : null,
     indices: Object.fromEntries(byKey.entries()),
+    upcomingMacro: FOMC_DATES,
     calendar: {
+      upcomingDividends,
       dividends: dividendEvents,
       ipos: ipoEvents,
     },
   };
+
+  // 同步写入 live-snapshot.json，确保云函数 aurum-data 每日自动回源时一并下发最新指数与未来日历
+  snap.globalMarkets = {
+    updatedAt: payload.updatedAt,
+    insight: payload.insight,
+    aShareTurnoverYi: payload.aShareTurnoverYi,
+    upcomingMacro: payload.upcomingMacro,
+    indices: Object.fromEntries(
+      Object.entries(payload.indices).map(([k, v]) => [k, { ...v, series: (v.series || []).slice(-120) }]),
+    ),
+    calendar: {
+      upcomingDividends: payload.calendar.upcomingDividends,
+      dividends: payload.calendar.dividends.slice(-60),
+      ipos: payload.calendar.ipos.slice(-30),
+    },
+  };
+  snap.revisionAt = new Date().toISOString();
+  await writeFile(snapshotPath, `${JSON.stringify(snap, null, 2)}\n`, "utf8");
 
   await writeFile(outJsonPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
   await mkdir(path.dirname(outMiniPath), { recursive: true });

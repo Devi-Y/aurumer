@@ -275,7 +275,7 @@ function viewWorkspace(workspace) {
 
 function exportText(state, review, events) {
   const lines = [
-    "望潮逻辑哨兵导出",
+    "望岳逻辑哨兵导出",
     `导出时间：${formatDate(new Date())}`,
     state.expireLabel ? `权益：${state.expireLabel}` : "",
     "",

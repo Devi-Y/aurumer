@@ -1,7 +1,7 @@
 /**
  * 拉取底仓与对比框架用到的美股 ETF 公开行情（含近60日收盘走势与过去12个月真实已实施派息股息率）。
  */
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,8 +9,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 export const SLEEVE_ETFS = [
   { symbol: "VOO", name: "Vanguard 标普500 ETF" },
-  { symbol: "JEPQ", name: "JPMorgan 纳指备兑 ETF" },
+  { symbol: "QQQ", name: "Invesco 纳斯达克100 ETF" },
   { symbol: "SCHD", name: "Schwab 美股红利 ETF" },
+  { symbol: "JEPQ", name: "JPMorgan 纳指备兑 ETF" },
   { symbol: "O", name: "Realty Income" },
   { symbol: "SGOV", name: "iShares 短债 ETF" },
 ];
@@ -89,6 +90,27 @@ export async function fetchSleeveQuotes() {
 
 export async function writeSleeveQuotes(payload, outputPath = path.join(root, "data", "sleeve-quotes.json")) {
   await writeFile(outputPath, `${JSON.stringify(payload, null, 2)}\n`);
+  try {
+    const snapPath = path.join(root, "data", "live-snapshot.json");
+    const snap = JSON.parse(await readFile(snapPath, "utf8"));
+    if (snap && snap.us && Array.isArray(payload.quotes) && payload.quotes.length) {
+      snap.us.sleeveQuotes = payload.quotes.map((q) => ({
+        symbol: q.symbol,
+        name: q.name,
+        price: q.price,
+        changePercent: q.changePercent,
+        dividendYield: q.dividendYield,
+        asOf: q.asOf,
+        history: Array.isArray(q.history)
+          ? q.history.map((h) => Number(h?.close ?? h)).filter((v) => Number.isFinite(v) && v > 0)
+          : [],
+      }));
+      snap.revisionAt = new Date().toISOString();
+      await writeFile(snapPath, `${JSON.stringify(snap, null, 2)}\n`);
+    }
+  } catch (err) {
+    // 若 live-snapshot.json 暂不存在则跳过回写
+  }
   return outputPath;
 }
 

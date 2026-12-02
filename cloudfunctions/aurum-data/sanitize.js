@@ -447,6 +447,7 @@ function sanitizeSnapshot(snapshot, now = Date.now()) {
       filings: sanitizeUsFilings(snapshot.us && snapshot.us.filings),
       eventFacts: sanitizeEventFacts(snapshot.us?.eventFacts),
       filingCoverage: snapshot.us?.filingCoverage && typeof snapshot.us.filingCoverage === "object" ? snapshot.us.filingCoverage : {},
+      ...(Array.isArray(snapshot.us?.sleeveQuotes) ? { sleeveQuotes: snapshot.us.sleeveQuotes } : {}),
     },
     hk: {
       listings: (snapshot.hk && snapshot.hk.listings || []).map(sanitizeHKListing),
@@ -460,6 +461,7 @@ function sanitizeSnapshot(snapshot, now = Date.now()) {
     },
     gold: sanitizeGold(snapshot.gold),
     investors: (snapshot.investors || []).map(sanitizeInvestor),
+    ...(snapshot.globalMarkets && typeof snapshot.globalMarkets === "object" ? { globalMarkets: snapshot.globalMarkets } : {}),
   };
   return degradeStaleActions(sanitized, now);
 }

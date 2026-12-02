@@ -203,7 +203,7 @@
 }
 
 .sec-matrix-k {
-  width: 120rpx;
+  width: 152rpx;
   flex: none;
   color: #475569;
   font-size: 24rpx;
@@ -294,7 +294,7 @@
 @media (max-width: 340px) {
   .choices-row { flex-direction: column; margin-left: 14rpx; margin-right: 14rpx; }
   .section-list, .offer-card { margin-left: 14rpx; margin-right: 14rpx; }
-  .sec-matrix-k { width: 108rpx; }
+  .sec-matrix-k { width: 136rpx; }
 }
 
 @media (min-width: 700px) {

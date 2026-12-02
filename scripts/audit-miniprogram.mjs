@@ -9,9 +9,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const miniRoot = path.join(root, "miniprogram");
 const requiredPages = [
   "pages/index/index",
-  "pages/market/index",
-  "pages/tools/index",
-  "pages/mine/index",
   "pages/section/index",
   "pages/list/index",
   "pages/detail/index",
@@ -366,25 +363,22 @@ assert(
     && appStyles.includes("max-width: none"),
   "小程序全局页面仍被网页式窄容器限制，未铺满实际视口",
 );
-// 2026-12-02 按品牌预览图整体落地 4-Tab（首页 / 市场 / 工具 / 我的）+ 8 大核心画面：
+// 2026-12-02 望岳 0.6.1 极简聚焦契约：去除冗余底部 tabBar 与多级迷宫，聚焦九大核心板块：
 assert(
-  appConfig.tabBar
-    && Array.isArray(appConfig.tabBar.list)
-    && appConfig.tabBar.list.length === 4
-    && JSON.stringify(appConfig.tabBar.list.map((t) => t.text)) === JSON.stringify(["首页", "市场", "工具", "我的"]),
-  "小程序底部 tabBar 必须对齐预览图的「首页 / 市场 / 工具 / 我的」四栏结构",
+  !appConfig.tabBar && appConfig.window && appConfig.window.navigationBarTitleText === "望岳",
+  "小程序导航栏应统一命名为「望岳」且去除冗余底部 tabBar",
 );
-for (const subPage of ["pages/calendar/index", "pages/knowledge/index", "pages/mode-settings/index", "pages/tool-lab/index"]) {
-  assert(allRegisteredPages.includes(subPage), `缺少预览图对应分包页面：${subPage}`);
+for (const removedPage of ["pages/market/index", "pages/tools/index", "pages/mine/index", "pages/knowledge/index", "pages/mode-settings/index", "pages/tool-lab/index"]) {
+  assert(!allRegisteredPages.includes(removedPage), `已精简下线的冗余页面不应保留路由：${removedPage}`);
 }
 assert(
-  indexTemplate.includes("看懂全球资产")
-    && indexTemplate.includes("掌握财富方向")
+  indexTemplate.includes("投好香港美国的股票")
+    && indexTemplate.includes("配好合适的海外身份")
+    && indexTemplate.includes("守好家庭的现金流")
     && indexTemplate.includes("全球市场概览")
-    && indexTemplate.includes("今日市场解读")
-    && indexTemplate.includes("常用功能")
-    && indexStyles.includes("width: 50%"),
-  "小程序首页必须包含远帆标语、全球市场概览、今日市场解读与 2×2 常用功能卡片",
+    && indexTemplate.includes("核心板块")
+    && indexStyles.includes("width: 33.3333%"),
+  "望岳首页必须包含三句核心品牌宣言、叠层全球市场概览与 3×3 九大核心板块",
 );
 assert(indexTemplate.includes('role="button"') && !indexTemplate.includes("<button"), "小程序首页整块入口不应受原生 button 默认宽度干扰");
 assert(
@@ -485,7 +479,7 @@ for (const page of ["pages/section/index", "pages/list/index"]) {
 const gridDefinition = indexSource.match(/const CORE_ENTRIES = \[([\s\S]*?)\n\];/)?.[1] || "";
 assert((gridDefinition.match(/\n\s+id: /g) || []).length === 5, "小程序首页应只保留 5 个核心入口");
 // 年费会员已按产品要求从宫格里撤掉；新闻资讯 2026-09-29 整页删掉，宫格是五个研究栏目。
-for (const title of ["港股打新", "美股投资", "A股收息", "黄金追踪", "聪明钱跟踪"]) {
+for (const title of ["港股打新", "美股指数", "A股收息", "黄金投资", "名人持仓"]) {
   assert(gridDefinition.includes(`title: "${title}"`), `小程序首页缺少准确入口标题：${title}`);
 }
 assert(!gridDefinition.includes('title: "年费会员"'), "年费会员不应再占用六宫格的位置");
@@ -511,9 +505,9 @@ for (const removedId of ['id: "today"', 'id: "watch"', 'id: "decision"']) {
 // 整张卡可点，按 data-market 进对应栏目页。
 assert(
   indexSource.includes("openGridEntry")
-    && indexTemplate.includes('bindtap="openFeaturedFn"')
+    && indexTemplate.includes('bindtap="openGridEntry"')
     && indexSource.includes("pages/section/index?market="),
-  "首页常用功能与研究入口应支持点击进入对应栏目或服务页",
+  "首页核心板块应支持点击进入对应栏目或指引沟通页",
 );
 assert(!indexSource.includes("pages/workspace/index"), "首页不应再挂研究记录入口");
 for (const label of ["值得打", "暂缓观察", "暂不建议", "已结束", "高杠杆观察", "七姐妹", "低估七姐妹", "风险七姐妹", "长期观察", "热度前三", "热度前十", "性价比观察", "行业观察", "交叉重叠", "优等收息", "稳健收息", "高息待核", "底仓长期", "周期短持", "加大观察", "兑现观察", "现在怎么做", "观察区参考", "分红稳定性 前五", "分红收益性 前五", "收息样本", "港股 · 3 个", "美股 · 9 个", "A股 · 3 个", "公开长期年化排序"]) {
@@ -604,7 +598,7 @@ const offers = offersModule.exports;
   // 九格 = 五个研究 + 会员群、港美股指引、A股开户、海外访问（合规去敏名称）。
   const serviceSource = await readFile(path.join(miniRoot, "config", "services.js"), "utf8");
   const services = requireCjs("../miniprogram/config/services.js");
-  assert(JSON.stringify(services.map((entry) => entry.title)) === JSON.stringify(["会员群", "港美股指引", "A股开户", "海外访问"]), "首页后四格应保留合规去敏后的服务标题及顺序");
+  assert(JSON.stringify(services.map((entry) => entry.title)) === JSON.stringify(["港美股指引", "A股指引", "海外指引", "会员沟通"]), "首页后四格应保持「港美股指引 / A股指引 / 海外指引 / 会员沟通」标题及顺序");
   assert(new Set(services.map((entry) => entry.url)).size === 4, "四格服务应进入对应二级页");
   for (const service of services) {
     assert(service.offerIds.length && service.offerIds.every((id) => offers.some((offer) => offer.id === id)), `服务入口 ${service.title} 缺少物料配置`);
@@ -783,8 +777,8 @@ assert(detailSource.includes("应该避免"), "机构详情应说明应该避免
 assert(
   detailSource.includes("公开事实")
     && detailSource.includes("跟随边界")
-    && detailSource.includes("【望潮研究归纳】"),
-  "聪明钱跟踪详情应区分公开事实与望潮研究归纳，并展示跟随边界",
+    && detailSource.includes("【望岳研究归纳】"),
+  "名人持仓详情应区分公开事实与望岳研究归纳，并展示跟随边界",
 );
 for (const label of ["近 60 日最低", "近 60 日中位数", "近 60 日最高", "历史样本区间", "自由现金流", "公开持仓", "完整分析", "为什么看它", "怎么学"]) {
   assert(detailContract.includes(label), `小程序详情缺少关键内容：${label}`);

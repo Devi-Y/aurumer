@@ -217,6 +217,8 @@ Page({
     quickLogged: false,
     quickLogging: false,
     profileEditing: false,
+    nickFocus: false,
+    contactFocus: false,
     wxNick: "",
     wxContact: "",
     avatarUrl: "",
@@ -328,12 +330,13 @@ Page({
         connected: true,
         nick: cur.nick || remote.nick || "",
         contact: cur.contact || remote.contact || "",
-        avatarUrl: cur.avatarUrl || "",
+        avatarUrl: cur.avatarUrl || remote.avatarUrl || "",
         uidCode: remote.uidCode || cur.uidCode || "",
       });
       this.setData({
         wxNick: saved.nick,
         wxContact: saved.contact,
+        avatarUrl: saved.avatarUrl || "",
         uidCode: saved.uidCode,
         nickInitial: saved.nick ? saved.nick.slice(0, 1) : "微",
       });
@@ -346,7 +349,7 @@ Page({
       connected,
       nick: this.data.wxNick,
       contact: this.data.wxContact,
-      stars: listQuickStars(),
+      avatarUrl: this.data.avatarUrl,
     }).then((res) => {
       if (res && res.uidCode) {
         writeQuickProfile({
@@ -396,6 +399,7 @@ Page({
     this._statusPromise = req;
     return req;
   },
+  noop() {},
   onQuickWxLogin() {
     if (this.data.quickLogging) return;
     this.setData({ quickLogging: true });
@@ -407,17 +411,21 @@ Page({
         avatarUrl: this.data.avatarUrl,
         uidCode: this.data.uidCode,
       });
+      const needNick = !saved.nick;
+      const needContact = !saved.contact;
       this.setData({
         quickLogging: false,
         quickLogged: true,
-        profileEditing: !saved.nick,
+        profileEditing: needNick || needContact,
+        nickFocus: needNick,
+        contactFocus: !needNick && needContact,
         nickInitial: saved.nick ? saved.nick.slice(0, 1) : "微",
       });
       track("wx_quick_login", { page: "me" });
       this.pushCloudProfile(true).then(() => this.pullCloudProfile());
       if (typeof wx !== "undefined" && wx.cloud) this.refreshGroupState(false);
       if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-        wx.showToast({ title: "登录成功", icon: "success" });
+        wx.showToast({ title: needNick ? "点键盘上方填入微信名" : "已连接微信身份", icon: "none" });
       }
     };
     if (typeof wx !== "undefined" && typeof wx.login === "function") {
@@ -432,31 +440,109 @@ Page({
   onChooseAvatar(e) {
     const url = (e && e.detail && e.detail.avatarUrl) || "";
     if (!url) return;
-    const saved = writeQuickProfile({
-      connected: true,
-      nick: this.data.wxNick,
-      contact: this.data.wxContact,
-      avatarUrl: url,
-      uidCode: this.data.uidCode,
-    });
-    this.setData({
-      quickLogged: true,
-      avatarUrl: saved.avatarUrl,
-    });
+    const applyAvatar = (finalUrl) => {
+      const saved = writeQuickProfile({
+        connected: true,
+        nick: this.data.wxNick,
+        contact: this.data.wxContact,
+        avatarUrl: finalUrl,
+        uidCode: this.data.uidCode,
+      });
+      const needNick = !saved.nick;
+      this.setData({
+        quickLogged: true,
+        avatarUrl: saved.avatarUrl,
+        profileEditing: needNick || !saved.contact,
+        nickFocus: needNick,
+        nickInitial: saved.nick ? saved.nick.slice(0, 1) : "微",
+      });
+      this.pushCloudProfile(true);
+    };
+    applyAvatar(url);
+    if (/^(wxfile|http:\/\/tmp)\b/i.test(url) && typeof wx !== "undefined" && wx.cloud && typeof wx.cloud.uploadFile === "function") {
+      const cloudPath = `user-avatars/${this.data.uidCode || Date.now()}-${Math.floor(Math.random() * 1000)}.jpg`;
+      wx.cloud.uploadFile({
+        cloudPath,
+        filePath: url,
+        success: (up) => {
+          if (up && up.fileID) applyAvatar(up.fileID);
+        },
+      });
+    }
     if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-      wx.showToast({ title: "头像已更新", icon: "success" });
+      wx.showToast({ title: this.data.wxNick ? "头像已同步" : "请继续点选微信昵称", icon: "none" });
     }
   },
   toggleProfileEdit() {
-    this.setData({ profileEditing: !this.data.profileEditing });
+    const next = !this.data.profileEditing;
+    this.setData({
+      profileEditing: next,
+      nickFocus: next && !this.data.wxNick,
+      contactFocus: next && Boolean(this.data.wxNick) && !this.data.wxContact,
+    });
   },
   onNickInput(e) {
     const val = (e && e.detail && e.detail.value) || "";
     this.setData({ wxNick: val });
   },
+  onNickChange(e) {
+    const val = String((e && e.detail && e.detail.value) || "").trim();
+    if (!val) return;
+    const saved = writeQuickProfile({
+      connected: true,
+      nick: val,
+      contact: this.data.wxContact,
+      avatarUrl: this.data.avatarUrl,
+      uidCode: this.data.uidCode,
+    });
+    this.setData({
+      wxNick: saved.nick,
+      nickInitial: saved.nick.slice(0, 1),
+      nickFocus: false,
+      contactFocus: !saved.contact,
+    });
+    this.pushCloudProfile(true);
+  },
   onNickBlur(e) {
-    const val = e && e.detail && typeof e.detail.value === "string" ? e.detail.value : this.data.wxNick;
-    if (val !== this.data.wxNick) this.setData({ wxNick: val });
+    const val = e && e.detail && typeof e.detail.value === "string" ? e.detail.value.trim() : this.data.wxNick;
+    if (val && val !== this.data.wxNick) {
+      this.onNickChange({ detail: { value: val } });
+    }
+  },
+  onGetPhoneNumber(e) {
+    const cloudID = e && e.detail && e.detail.cloudID;
+    if (!cloudID || !community.bindPhone) {
+      this.setData({ contactFocus: true });
+      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+        wx.showToast({ title: "请在左侧直接输入微信号", icon: "none" });
+      }
+      return;
+    }
+    community.bindPhone(cloudID).then((res) => {
+      const phone = (res && res.contact) || "";
+      if (!phone) throw new Error("empty");
+      const saved = writeQuickProfile({
+        connected: true,
+        nick: this.data.wxNick,
+        contact: phone,
+        avatarUrl: this.data.avatarUrl,
+        uidCode: (res && res.uidCode) || this.data.uidCode,
+      });
+      this.setData({
+        wxContact: saved.contact,
+        uidCode: saved.uidCode,
+        contactFocus: false,
+        profileEditing: !saved.nick,
+      });
+      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+        wx.showToast({ title: "已带出绑定手机号", icon: "success" });
+      }
+    }).catch(() => {
+      this.setData({ contactFocus: true });
+      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+        wx.showToast({ title: "请直接输入微信号或手机号", icon: "none" });
+      }
+    });
   },
   onContactInput(e) {
     const val = (e && e.detail && e.detail.value) || "";

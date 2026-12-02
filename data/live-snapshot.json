@@ -206,7 +206,9 @@
             184.9,
             201.8
           ]
-        }
+        },
+        "currentPrice": 156.67,
+        "previousClose": 152.55
       },
       {
         "symbol": "MSFT",
@@ -289,7 +291,9 @@
             511.1,
             532.5
           ]
-        }
+        },
+        "currentPrice": 475.46,
+        "previousClose": 487.2
       },
       {
         "symbol": "AAPL",
@@ -372,7 +376,9 @@
             368.6,
             379
           ]
-        }
+        },
+        "currentPrice": 351.19,
+        "previousClose": 354
       },
       {
         "symbol": "GOOGL",
@@ -455,7 +461,9 @@
             324.8,
             339.6
           ]
-        }
+        },
+        "currentPrice": 299.98,
+        "previousClose": 295.16
       },
       {
         "symbol": "AMZN",
@@ -538,7 +546,9 @@
             285.4,
             299.2
           ]
-        }
+        },
+        "currentPrice": 262.48,
+        "previousClose": 258.74
       },
       {
         "symbol": "META",
@@ -621,7 +631,9 @@
             698.6,
             729
           ]
-        }
+        },
+        "currentPrice": 647.97,
+        "previousClose": 633.47
       },
       {
         "symbol": "TSLA",
@@ -704,7 +716,9 @@
             466.7,
             492
           ]
-        }
+        },
+        "currentPrice": 424.46,
+        "previousClose": 413.73
       },
       {
         "symbol": "AMD",
@@ -787,7 +801,9 @@
             562.7,
             622.1
           ]
-        }
+        },
+        "currentPrice": 463.7,
+        "previousClose": 427.78
       },
       {
         "symbol": "AVGO",
@@ -870,7 +886,9 @@
             386.4,
             413.1
           ]
-        }
+        },
+        "currentPrice": 341.86,
+        "previousClose": 324.3
       },
       {
         "symbol": "PLTR",
@@ -953,7 +971,9 @@
             200.6,
             212.6
           ]
-        }
+        },
+        "currentPrice": 180.55,
+        "previousClose": 168.39
       },
       {
         "symbol": "SMCI",
@@ -1036,7 +1056,9 @@
             30.55,
             33.5
           ]
-        }
+        },
+        "currentPrice": 25.63,
+        "previousClose": 23.78
       },
       {
         "symbol": "ARM",
@@ -1119,7 +1141,9 @@
             213.8,
             234.4
           ]
-        }
+        },
+        "currentPrice": 179.48,
+        "previousClose": 171.32
       },
       {
         "symbol": "TSM",
@@ -1202,7 +1226,9 @@
             426.5,
             455.4
           ]
-        }
+        },
+        "currentPrice": 378.32,
+        "previousClose": 365.37
       },
       {
         "symbol": "ASML",
@@ -1285,7 +1311,9 @@
             1482.1,
             1571.9
           ]
-        }
+        },
+        "currentPrice": 1332.5,
+        "previousClose": 1316.13
       },
       {
         "symbol": "COIN",
@@ -1368,7 +1396,9 @@
             126.2,
             136.2
           ]
-        }
+        },
+        "currentPrice": 109.59,
+        "previousClose": 103.91
       },
       {
         "symbol": "MSTR",
@@ -1451,7 +1481,9 @@
             102.3,
             112.5
           ]
-        }
+        },
+        "currentPrice": 85.39,
+        "previousClose": 79.55
       },
       {
         "symbol": "CRWD",
@@ -1534,7 +1566,9 @@
             264.1,
             282.8
           ]
-        }
+        },
+        "currentPrice": 232.97,
+        "previousClose": 235.24
       },
       {
         "symbol": "NOW",
@@ -1617,7 +1651,9 @@
             99.38,
             104.7
           ]
-        }
+        },
+        "currentPrice": 90.58,
+        "previousClose": 90.68
       },
       {
         "symbol": "V",
@@ -1700,7 +1736,9 @@
             444.4,
             456.1
           ]
-        }
+        },
+        "currentPrice": 424.97,
+        "previousClose": 428.75
       },
       {
         "symbol": "MA",
@@ -1783,7 +1821,9 @@
             691.7,
             709.8
           ]
-        }
+        },
+        "currentPrice": 661.42,
+        "previousClose": 663.77
       },
       {
         "symbol": "NFLX",
@@ -1866,7 +1906,9 @@
             65.04,
             67.45
           ]
-        }
+        },
+        "currentPrice": 61.02,
+        "previousClose": 61.58
       },
       {
         "symbol": "ORCL",
@@ -1949,7 +1991,9 @@
             125,
             134.5
           ]
-        }
+        },
+        "currentPrice": 109.23,
+        "previousClose": 110.44
       },
       {
         "symbol": "CRM",
@@ -2032,7 +2076,9 @@
             210.9,
             220.8
           ]
-        }
+        },
+        "currentPrice": 194.49,
+        "previousClose": 193.56
       },
       {
         "symbol": "SNOW",
@@ -2115,7 +2161,9 @@
             332.3,
             351.8
           ]
-        }
+        },
+        "currentPrice": 299.72,
+        "previousClose": 291.21
       },
       {
         "symbol": "SHOP",
@@ -2198,7 +2246,9 @@
             158.4,
             169
           ]
-        }
+        },
+        "currentPrice": 140.88,
+        "previousClose": 136.86
       },
       {
         "symbol": "UBER",
@@ -2281,7 +2331,9 @@
             71.2,
             74.35
           ]
-        }
+        },
+        "currentPrice": 65.96,
+        "previousClose": 65.84
       },
       {
         "symbol": "JPM",
@@ -2364,7 +2416,9 @@
             341.3,
             351.6
           ]
-        }
+        },
+        "currentPrice": 324.11,
+        "previousClose": 322.31
       },
       {
         "symbol": "BRK.B",
@@ -2447,7 +2501,9 @@
             594.4,
             606.8
           ]
-        }
+        },
+        "currentPrice": 573.72,
+        "previousClose": 574.12
       },
       {
         "symbol": "LLY",
@@ -2530,7 +2586,9 @@
             1460.9,
             1511.3
           ]
-        }
+        },
+        "currentPrice": 1376.94,
+        "previousClose": 1394.32
       },
       {
         "symbol": "COST",
@@ -2613,7 +2671,9 @@
             1116.5,
             1140.1
           ]
-        }
+        },
+        "currentPrice": 1077.06,
+        "previousClose": 1079.73
       }
     ],
     "fundamentals": [
@@ -5086,26 +5146,28 @@
         "stabilizingManager": null,
         "publicOfferShares": 343200,
         "extractedFrom": "HKEX 新上市公告",
-        "sponsorNames": [],
-        "sponsor": null,
+        "sponsorNames": [
+          "华泰金融控股（香港）有限公司"
+        ],
+        "sponsor": "华泰金融控股（香港）有限公司",
         "underwriterNames": [],
         "cornerstoneInvestors": [],
         "cornerstoneAmount": null,
         "cornerstonePercent": null,
-        "prospectusExtracted": false,
+        "prospectusExtracted": true,
         "prospectusExtraction": {
-          "ok": false,
-          "matchedFields": 0,
+          "ok": true,
+          "matchedFields": 1,
           "totalFields": 3,
-          "reason": "招股章程正文已取回，但保荐人、承销商与基石均未匹配到",
+          "reason": null,
           "engine": "pdftotext"
         },
-        "hasHuatai": false,
+        "hasHuatai": true,
         "hasLivermore": false,
         "publicAnswer": {
           "verdict": "谨慎打",
-          "action": "先观察，价格答案暂不发布。",
-          "score": 65
+          "action": "独家保荐人为华泰国际且未设基石锁仓，建议控制仓位观察认购热度。",
+          "score": 58
         },
         "historicalReview": null,
         "publishedEstimate": null,
@@ -10493,10 +10555,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 23.16,
+        "pe": 23.18,
         "pb": 3.31,
-        "marketCap": 756313000000,
-        "turnoverRate": 0.35
+        "marketCap": 757047000000,
+        "turnoverRate": 0.41
       },
       {
         "code": "600941.SH",
@@ -11528,10 +11590,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 17.51,
-        "pb": 1.6,
-        "marketCap": 2239889000000,
-        "turnoverRate": 1.02
+        "pe": 17.52,
+        "pb": 1.61,
+        "marketCap": 2242060000000,
+        "turnoverRate": 1.16
       },
       {
         "code": "601398.SH",
@@ -12563,10 +12625,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 8.46,
+        "pe": 8.44,
         "pb": 0.81,
-        "marketCap": 3250425000000,
-        "turnoverRate": 0.12
+        "marketCap": 3243297000000,
+        "turnoverRate": 0.14
       },
       {
         "code": "600036.SH",
@@ -13600,8 +13662,8 @@
         "historySource": "腾讯证券前复权日线",
         "pe": 6.93,
         "pb": 0.9,
-        "marketCap": 1060242000000,
-        "turnoverRate": 0.29
+        "marketCap": 1058981000000,
+        "turnoverRate": 0.35
       },
       {
         "code": "601939.SH",
@@ -14633,10 +14695,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 9.02,
+        "pe": 9.03,
         "pb": 0.87,
-        "marketCap": 3209837000000,
-        "turnoverRate": 1.34
+        "marketCap": 3212453000000,
+        "turnoverRate": 1.54
       },
       {
         "code": "600377.SH",
@@ -15668,10 +15730,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 15.88,
+        "pe": 15.94,
         "pb": 1.66,
-        "marketCap": 73198000000,
-        "turnoverRate": 0.43
+        "marketCap": 73501000000,
+        "turnoverRate": 0.51
       },
       {
         "code": "601088.SH",
@@ -16706,7 +16768,7 @@
         "pe": 19.95,
         "pb": 2.44,
         "marketCap": 1086762000000,
-        "turnoverRate": 0.12
+        "turnoverRate": 0.14
       },
       {
         "code": "600938.SH",
@@ -17738,10 +17800,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 10.54,
+        "pe": 10.53,
         "pb": 1.73,
-        "marketCap": 1467250000000,
-        "turnoverRate": 1.08
+        "marketCap": 1466299000000,
+        "turnoverRate": 1.23
       },
       {
         "code": "000651.SZ",
@@ -18773,10 +18835,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 9.03,
-        "pb": 1.49,
-        "marketCap": 224000000000,
-        "turnoverRate": 0.52
+        "pe": 9,
+        "pb": 1.48,
+        "marketCap": 223440000000,
+        "turnoverRate": 0.6
       },
       {
         "code": "600585.SH",
@@ -19808,10 +19870,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 20.42,
+        "pe": 20.44,
         "pb": 0.48,
-        "marketCap": 91768000000,
-        "turnoverRate": 0.91
+        "marketCap": 91821000000,
+        "turnoverRate": 1.1
       },
       {
         "code": "000333.SZ",
@@ -20843,10 +20905,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 14.77,
+        "pe": 14.76,
         "pb": 3.2,
-        "marketCap": 700927000000,
-        "turnoverRate": 0.32
+        "marketCap": 700316000000,
+        "turnoverRate": 0.4
       },
       {
         "code": "600011.SH",
@@ -21878,10 +21940,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 16.23,
+        "pe": 16.27,
         "pb": 1.82,
-        "marketCap": 119933000000,
-        "turnoverRate": 0.42
+        "marketCap": 120247000000,
+        "turnoverRate": 0.48
       },
       {
         "code": "601288.SH",
@@ -22913,10 +22975,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 8.76,
+        "pe": 8.75,
         "pb": 0.93,
-        "marketCap": 2687870000000,
-        "turnoverRate": 0.08
+        "marketCap": 2684370000000,
+        "turnoverRate": 0.09
       },
       {
         "code": "601328.SH",
@@ -23948,10 +24010,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 7.86,
+        "pe": 7.85,
         "pb": 0.66,
-        "marketCap": 784670000000,
-        "turnoverRate": 0.49
+        "marketCap": 783787000000,
+        "turnoverRate": 0.58
       },
       {
         "code": "601166.SH",
@@ -24983,10 +25045,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 5.52,
+        "pe": 5.51,
         "pb": 0.49,
-        "marketCap": 414792000000,
-        "turnoverRate": 0.3
+        "marketCap": 413522000000,
+        "turnoverRate": 0.37
       },
       {
         "code": "600000.SH",
@@ -26018,10 +26080,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 6.64,
+        "pe": 6.6,
         "pb": 0.45,
-        "marketCap": 343716000000,
-        "turnoverRate": 0.17
+        "marketCap": 341718000000,
+        "turnoverRate": 0.22
       },
       {
         "code": "601006.SH",
@@ -27056,7 +27118,7 @@
         "pe": 16.96,
         "pb": 0.57,
         "marketCap": 93266000000,
-        "turnoverRate": 0.48
+        "turnoverRate": 0.62
       },
       {
         "code": "600028.SH",
@@ -28088,10 +28150,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 17.15,
-        "pb": 0.83,
-        "marketCap": 700144000000,
-        "turnoverRate": 0.19
+        "pe": 17.18,
+        "pb": 0.84,
+        "marketCap": 701351000000,
+        "turnoverRate": 0.22
       },
       {
         "code": "601857.SH",
@@ -29123,10 +29185,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 12.46,
-        "pb": 1.41,
-        "marketCap": 2307895000000,
-        "turnoverRate": 0.05
+        "pe": 12.5,
+        "pb": 1.42,
+        "marketCap": 2315215000000,
+        "turnoverRate": 0.06
       },
       {
         "code": "600019.SH",
@@ -30158,10 +30220,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 14.56,
+        "pe": 14.54,
         "pb": 0.65,
-        "marketCap": 132871000000,
-        "turnoverRate": 0.28
+        "marketCap": 132653000000,
+        "turnoverRate": 0.33
       }
     ],
     "fundamentals": [
@@ -37423,228 +37485,232 @@
         },
         "history": [
           {
+            "date": "2026-07-21",
+            "close": 1.32
+          },
+          {
             "date": "2026-07-22",
-            "close": 1.396
+            "close": 1.335
           },
           {
             "date": "2026-07-23",
-            "close": 1.409
+            "close": 1.348
           },
           {
             "date": "2026-07-24",
-            "close": 1.387
+            "close": 1.326
           },
           {
             "date": "2026-07-27",
-            "close": 1.391
+            "close": 1.33
           },
           {
             "date": "2026-07-28",
-            "close": 1.392
+            "close": 1.331
           },
           {
             "date": "2026-07-29",
-            "close": 1.414
+            "close": 1.353
           },
           {
             "date": "2026-07-30",
-            "close": 1.43
+            "close": 1.369
           },
           {
             "date": "2026-07-31",
-            "close": 1.432
+            "close": 1.371
           },
           {
             "date": "2026-08-03",
-            "close": 1.424
+            "close": 1.363
           },
           {
             "date": "2026-08-04",
-            "close": 1.403
+            "close": 1.342
           },
           {
             "date": "2026-08-05",
-            "close": 1.399
+            "close": 1.338
           },
           {
             "date": "2026-08-06",
-            "close": 1.417
+            "close": 1.356
           },
           {
             "date": "2026-08-07",
-            "close": 1.414
+            "close": 1.353
           },
           {
             "date": "2026-08-10",
-            "close": 1.429
+            "close": 1.368
           },
           {
             "date": "2026-08-11",
-            "close": 1.421
+            "close": 1.36
           },
           {
             "date": "2026-08-12",
-            "close": 1.424
+            "close": 1.363
           },
           {
             "date": "2026-08-13",
-            "close": 1.405
+            "close": 1.344
           },
           {
             "date": "2026-08-14",
-            "close": 1.408
+            "close": 1.347
           },
           {
             "date": "2026-08-17",
-            "close": 1.411
+            "close": 1.35
           },
           {
             "date": "2026-08-18",
-            "close": 1.42
+            "close": 1.359
           },
           {
             "date": "2026-08-19",
-            "close": 1.427
+            "close": 1.366
           },
           {
             "date": "2026-08-20",
-            "close": 1.434
+            "close": 1.373
           },
           {
             "date": "2026-08-21",
-            "close": 1.433
+            "close": 1.372
           },
           {
             "date": "2026-08-24",
-            "close": 1.453
+            "close": 1.392
           },
           {
             "date": "2026-08-25",
-            "close": 1.445
+            "close": 1.384
           },
           {
             "date": "2026-08-26",
-            "close": 1.455
+            "close": 1.394
           },
           {
             "date": "2026-08-27",
-            "close": 1.459
+            "close": 1.398
           },
           {
             "date": "2026-08-28",
-            "close": 1.462
+            "close": 1.401
           },
           {
             "date": "2026-08-31",
-            "close": 1.468
+            "close": 1.407
           },
           {
             "date": "2026-09-01",
-            "close": 1.469
+            "close": 1.408
           },
           {
             "date": "2026-09-02",
-            "close": 1.448
+            "close": 1.387
           },
           {
             "date": "2026-09-03",
-            "close": 1.45
+            "close": 1.389
           },
           {
             "date": "2026-09-04",
-            "close": 1.453
+            "close": 1.392
           },
           {
             "date": "2026-09-07",
-            "close": 1.436
+            "close": 1.375
           },
           {
             "date": "2026-09-08",
-            "close": 1.454
+            "close": 1.393
           },
           {
             "date": "2026-09-09",
-            "close": 1.471
+            "close": 1.41
           },
           {
             "date": "2026-09-10",
-            "close": 1.46
-          },
-          {
-            "date": "2026-09-11",
-            "close": 1.435
-          },
-          {
-            "date": "2026-09-14",
-            "close": 1.432
-          },
-          {
-            "date": "2026-09-15",
-            "close": 1.422
-          },
-          {
-            "date": "2026-09-16",
-            "close": 1.416
-          },
-          {
-            "date": "2026-09-17",
-            "close": 1.411
-          },
-          {
-            "date": "2026-09-18",
-            "close": 1.409
-          },
-          {
-            "date": "2026-09-21",
-            "close": 1.423
-          },
-          {
-            "date": "2026-09-22",
-            "close": 1.423
-          },
-          {
-            "date": "2026-09-23",
-            "close": 1.412
-          },
-          {
-            "date": "2026-09-24",
-            "close": 1.409
-          },
-          {
-            "date": "2026-09-28",
             "close": 1.399
           },
           {
+            "date": "2026-09-11",
+            "close": 1.374
+          },
+          {
+            "date": "2026-09-14",
+            "close": 1.371
+          },
+          {
+            "date": "2026-09-15",
+            "close": 1.361
+          },
+          {
+            "date": "2026-09-16",
+            "close": 1.355
+          },
+          {
+            "date": "2026-09-17",
+            "close": 1.35
+          },
+          {
+            "date": "2026-09-18",
+            "close": 1.348
+          },
+          {
+            "date": "2026-09-21",
+            "close": 1.362
+          },
+          {
+            "date": "2026-09-22",
+            "close": 1.362
+          },
+          {
+            "date": "2026-09-23",
+            "close": 1.351
+          },
+          {
+            "date": "2026-09-24",
+            "close": 1.348
+          },
+          {
+            "date": "2026-09-28",
+            "close": 1.338
+          },
+          {
             "date": "2026-09-29",
-            "close": 1.397
+            "close": 1.336
           },
           {
             "date": "2026-09-30",
-            "close": 1.417
+            "close": 1.356
           },
           {
             "date": "2026-10-08",
-            "close": 1.433
+            "close": 1.372
           },
           {
             "date": "2026-10-09",
-            "close": 1.443
+            "close": 1.382
           },
           {
             "date": "2026-10-12",
-            "close": 1.446
+            "close": 1.385
           },
           {
             "date": "2026-10-13",
-            "close": 1.451
+            "close": 1.39
           },
           {
             "date": "2026-10-14",
-            "close": 1.464
+            "close": 1.403
           },
           {
             "date": "2026-10-15",
-            "close": 1.428
+            "close": 1.367
           },
           {
             "date": "2026-10-16",
@@ -42158,7 +42224,29 @@
       "trackingSummary": "定期披露持仓完整，可用于跟踪方向变化，但更新频率低于 13F。",
       "source": "东方财富基金定期报告持仓",
       "sourceUrl": "https://fundf10.eastmoney.com/ccmx_000011.html",
-      "isLive": false
+      "isLive": false,
+      "history": [
+        {
+          "reportDate": "2026-09-30",
+          "portfolioValue": 3978000000
+        },
+        {
+          "reportDate": "2026-06-30",
+          "portfolioValue": 4959000000
+        },
+        {
+          "reportDate": "2026-03-31",
+          "portfolioValue": 3716000000
+        },
+        {
+          "reportDate": "2025-12-31",
+          "portfolioValue": 3989000000
+        },
+        {
+          "reportDate": "2025-09-30",
+          "portfolioValue": 4238000000
+        }
+      ]
     },
     {
       "id": "fullgoal-tianhui",
@@ -42234,7 +42322,29 @@
       "trackingSummary": "定期披露持仓完整，可用于跟踪方向变化，但更新频率低于 13F。",
       "source": "东方财富基金定期报告持仓",
       "sourceUrl": "https://fundf10.eastmoney.com/ccmx_161005.html",
-      "isLive": false
+      "isLive": false,
+      "history": [
+        {
+          "reportDate": "2026-09-30",
+          "portfolioValue": 15757000000
+        },
+        {
+          "reportDate": "2026-06-30",
+          "portfolioValue": 18397000000
+        },
+        {
+          "reportDate": "2026-03-31",
+          "portfolioValue": 18532000000
+        },
+        {
+          "reportDate": "2025-12-31",
+          "portfolioValue": 21102000000
+        },
+        {
+          "reportDate": "2025-09-30",
+          "portfolioValue": 22661000000
+        }
+      ]
     },
     {
       "id": "xq-herun",
@@ -42310,17 +42420,39 @@
       "trackingSummary": "定期披露持仓完整，可用于跟踪方向变化，但更新频率低于 13F。",
       "source": "东方财富基金定期报告持仓",
       "sourceUrl": "https://fundf10.eastmoney.com/ccmx_163406.html",
-      "isLive": false
+      "isLive": false,
+      "history": [
+        {
+          "reportDate": "2026-09-30",
+          "portfolioValue": 17743000000
+        },
+        {
+          "reportDate": "2026-06-30",
+          "portfolioValue": 24058000000
+        },
+        {
+          "reportDate": "2026-03-31",
+          "portfolioValue": 19288000000
+        },
+        {
+          "reportDate": "2025-12-31",
+          "portfolioValue": 21688000000
+        },
+        {
+          "reportDate": "2025-09-30",
+          "portfolioValue": 24914000000
+        }
+      ]
     }
   ],
-  "revisionAt": "2026-12-02T06:28:27.275Z",
+  "revisionAt": "2026-12-02T12:07:16.730Z",
   "globalMarkets": {
-    "updatedAt": "2026-12-02T06:21:42.220Z",
+    "updatedAt": "2026-12-02T12:07:16.730Z",
     "insight": {
       "title": "今日市场解读",
       "summary": "全球股市震荡分化，标普500偏强（+0.81%），高息与龙头抗跌"
     },
-    "aShareTurnoverYi": 15861,
+    "aShareTurnoverYi": 18183,
     "upcomingMacro": [
       {
         "date": "2026-12-17",
@@ -42346,10 +42478,10 @@
         "shortName": "A股",
         "code": "000001.SH",
         "digits": 2,
-        "price": 3670.86,
-        "change": 17.64,
-        "changePercent": 0.48,
-        "amountYi": 7283.7,
+        "price": 3667.76,
+        "change": 14.54,
+        "changePercent": 0.4,
+        "amountYi": 8354.4,
         "asOf": "2026-12-02",
         "series": [
           4010.03,
@@ -42471,7 +42603,7 @@
           3606.49,
           3674.49,
           3653.22,
-          3670.86
+          3667.76
         ],
         "recentBars": [
           {
@@ -42512,7 +42644,7 @@
           },
           {
             "date": "12-02",
-            "pct": 0.46
+            "pct": 0.4
           }
         ]
       },
@@ -42523,10 +42655,10 @@
         "shortName": "深证成指",
         "code": "399001.SZ",
         "digits": 2,
-        "price": 11068.1,
-        "change": 66.64,
-        "changePercent": 0.61,
-        "amountYi": 8576.8,
+        "price": 11062.43,
+        "change": 60.97,
+        "changePercent": 0.55,
+        "amountYi": 9828.4,
         "asOf": "2026-12-02",
         "series": [
           15268.71,
@@ -42648,7 +42780,7 @@
           10814.02,
           11153.74,
           11001.46,
-          11068.1
+          11062.43
         ],
         "recentBars": [
           {
@@ -42689,7 +42821,7 @@
           },
           {
             "date": "12-02",
-            "pct": 0.59
+            "pct": 0.55
           }
         ]
       },
@@ -42700,13 +42832,132 @@
         "shortName": "创业板指",
         "code": "399006.SZ",
         "digits": 2,
-        "price": 2484.58,
-        "change": 15.49,
-        "changePercent": 0.63,
-        "amountYi": 4215.9,
+        "price": 2484.3,
+        "change": 15.21,
+        "changePercent": 0.62,
+        "amountYi": 4846.5,
         "asOf": "2026-12-02",
         "series": [
-          2484.58
+          3961.75,
+          3854.79,
+          3811.25,
+          3830.35,
+          4033.53,
+          4102.94,
+          4167.05,
+          4252.39,
+          4359.39,
+          4192.19,
+          4251.42,
+          4371.99,
+          4194.21,
+          4216.7,
+          4342.71,
+          4260.72,
+          4017.27,
+          4019.93,
+          3948.86,
+          3911.91,
+          3845.35,
+          4018.17,
+          3842.73,
+          3723.52,
+          3851.14,
+          3804.7,
+          3692.46,
+          3428.63,
+          3443.1,
+          3685.97,
+          3566.73,
+          3575.52,
+          3480.87,
+          3590.79,
+          3327.03,
+          3378.7,
+          3244.62,
+          3343.96,
+          3302.55,
+          3488.97,
+          3535.14,
+          3515.56,
+          3563.12,
+          3537.21,
+          3549.16,
+          3602.08,
+          3586.04,
+          3626.3,
+          3740.16,
+          3705.56,
+          3473.49,
+          3495.59,
+          3545.58,
+          3431.89,
+          3397.52,
+          3414.88,
+          3473.35,
+          3424.4,
+          3438.68,
+          3393.43,
+          3312.24,
+          3312.54,
+          3286.55,
+          3398.68,
+          3359.72,
+          3354.97,
+          3338.42,
+          3322.04,
+          3285.58,
+          3247.92,
+          3311.47,
+          3298.31,
+          3372.68,
+          3399.59,
+          3399.93,
+          3379.61,
+          3288.95,
+          3139.82,
+          3142.56,
+          3135.28,
+          3036.66,
+          3043.33,
+          2963.82,
+          2958.34,
+          2866.76,
+          2783.17,
+          2772.38,
+          2746.29,
+          2739.2,
+          2694.71,
+          2576.9,
+          2684.1,
+          2638.23,
+          2548.15,
+          2634.76,
+          2517.59,
+          2413.63,
+          2458.7,
+          2391.65,
+          2544.73,
+          2566.8,
+          2465.23,
+          2458.56,
+          2494.4,
+          2572.07,
+          2509.43,
+          2426.08,
+          2320.02,
+          2292.2,
+          2311.62,
+          2293.34,
+          2212.13,
+          2280.2,
+          2278.99,
+          2183.58,
+          2189.82,
+          2443.96,
+          2542.18,
+          2469.09,
+          2484.3
         ],
         "recentBars": [
           {
@@ -42722,10 +42973,10 @@
         "shortName": "港股",
         "code": "HSI.HK",
         "digits": 2,
-        "price": 22617.74,
-        "change": -183.15,
-        "changePercent": -0.8,
-        "amountYi": 1367.9,
+        "price": 22663.35,
+        "change": -137.54,
+        "changePercent": -0.6,
+        "amountYi": 1915.2,
         "asOf": "2026-12-02",
         "series": [
           24718.1,
@@ -42847,7 +43098,7 @@
           22694.77,
           22902.43,
           22800.89,
-          22617.74
+          22663.35
         ],
         "recentBars": [
           {
@@ -42888,7 +43139,7 @@
           },
           {
             "date": "12-02",
-            "pct": -0.81
+            "pct": -0.6
           }
         ]
       },
@@ -42899,13 +43150,12 @@
         "shortName": "恒生科技",
         "code": "HSTECH",
         "digits": 2,
-        "price": 3536.9,
-        "change": -50.17,
-        "changePercent": -1.4,
-        "amountYi": 371.8,
+        "price": 3540.35,
+        "change": -46.72,
+        "changePercent": -1.3,
+        "amountYi": 534.4,
         "asOf": "2026-12-02",
         "series": [
-          4.56,
           4.61,
           4.67,
           4.56,
@@ -43024,16 +43274,13 @@
           3.35,
           3.56,
           3.59,
-          3536.9
+          3.51,
+          3540.35
         ],
         "recentBars": [
           {
-            "date": "11-18",
-            "pct": 0
-          },
-          {
             "date": "11-19",
-            "pct": -2.46
+            "pct": 0
           },
           {
             "date": "11-20",
@@ -43064,8 +43311,12 @@
             "pct": 0.84
           },
           {
+            "date": "12-01",
+            "pct": -2.23
+          },
+          {
             "date": "12-02",
-            "pct": -3.34
+            "pct": -1.14
           }
         ]
       },
@@ -43076,10 +43327,10 @@
         "shortName": "国企指数",
         "code": "HSCEI",
         "digits": 2,
-        "price": 7597.3,
-        "change": -79.29,
-        "changePercent": -1.03,
-        "amountYi": 405.9,
+        "price": 7605.91,
+        "change": -70.68,
+        "changePercent": -0.92,
+        "amountYi": 619.4,
         "asOf": "2026-12-02",
         "series": [
           8374.43,
@@ -43201,7 +43452,7 @@
           7644.18,
           7708.72,
           7676.59,
-          7597.3
+          7605.91
         ],
         "recentBars": [
           {
@@ -43242,7 +43493,7 @@
           },
           {
             "date": "12-02",
-            "pct": -1.03
+            "pct": -0.92
           }
         ]
       },
@@ -43784,9 +44035,9 @@
         "shortName": "美元兑人民币",
         "code": "USD/CNY",
         "digits": 4,
-        "price": 6.6596,
-        "change": -0.0044,
-        "changePercent": -0.07,
+        "price": 6.6488,
+        "change": -0.0152,
+        "changePercent": -0.23,
         "amountYi": null,
         "asOf": "2026-12-02",
         "series": [
@@ -43909,7 +44160,7 @@
           6.664,
           6.664,
           6.664,
-          6.6596
+          6.6488
         ],
         "recentBars": [
           {
@@ -43950,7 +44201,7 @@
           },
           {
             "date": "12-02",
-            "pct": -0.07
+            "pct": -0.23
           }
         ]
       },
@@ -43961,9 +44212,9 @@
         "shortName": "港币兑人民币",
         "code": "HKD/CNY",
         "digits": 4,
-        "price": 0.8492,
-        "change": -0.0016,
-        "changePercent": -0.19,
+        "price": 0.8498,
+        "change": -0.001,
+        "changePercent": -0.12,
         "amountYi": null,
         "asOf": "2026-12-02",
         "series": [
@@ -44086,7 +44337,7 @@
           0.8504,
           0.8513,
           0.8508,
-          0.8492
+          0.8498
         ],
         "recentBars": [
           {
@@ -44127,7 +44378,7 @@
           },
           {
             "date": "12-02",
-            "pct": -0.19
+            "pct": -0.12
           }
         ]
       },
@@ -44138,9 +44389,9 @@
         "shortName": "欧元兑美元",
         "code": "EUR/USD",
         "digits": 4,
-        "price": 1.0864,
-        "change": -0.0019,
-        "changePercent": -0.17,
+        "price": 1.0871,
+        "change": -0.0012,
+        "changePercent": -0.11,
         "amountYi": null,
         "asOf": "2026-12-02",
         "series": [
@@ -44263,7 +44514,7 @@
           1.0972,
           1.0933,
           1.0883,
-          1.0864
+          1.0871
         ],
         "recentBars": [
           {
@@ -44304,7 +44555,7 @@
           },
           {
             "date": "12-02",
-            "pct": -0.17
+            "pct": -0.11
           }
         ]
       },
@@ -44317,7 +44568,7 @@
         "digits": 2,
         "price": 780,
         "change": 0.01,
-        "changePercent": 0,
+        "changePercent": -0.63,
         "asOf": "2026-12-02",
         "series": [
           872.5,
@@ -44835,7 +45086,7 @@
           "targetId": "",
           "name": "阿里巴巴-W",
           "code": "09988.HK",
-          "detail": "分红派息：每股 1.0287 港元",
+          "detail": "分红派息：每股 1.0285 港元",
           "status": "现金派息"
         },
         {
@@ -45407,7 +45658,7 @@
           "targetId": "",
           "name": "汇丰控股",
           "code": "00005.HK",
-          "detail": "分红派息：每股 0.7838 港元",
+          "detail": "分红派息：每股 0.7836 港元",
           "status": "现金派息"
         },
         {

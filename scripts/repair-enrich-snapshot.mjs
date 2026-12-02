@@ -123,6 +123,76 @@ async function fetchEastmoneyAnnuals(code) {
   };
 }
 
+async function fetchTencentUsExactQuotes(symbols) {
+  const valid = (Array.isArray(symbols) ? symbols : []).filter(Boolean);
+  if (!valid.length) return new Map();
+  const qList = valid.map((sym) => `us${sym.replace(/\./g, "")}`);
+  // BRK.B in Tencent is usBRK.B
+  const qQuery = valid.map((sym) => `us${sym}`).join(",");
+  try {
+    const resp = await fetch(`https://qt.gtimg.cn/q=${qQuery}`, { signal: AbortSignal.timeout(12_000) });
+    const text = new TextDecoder("gb18030").decode(await resp.arrayBuffer());
+    const map = new Map();
+    for (const line of text.split(/;\s*/)) {
+      const m = line.match(/v_us([^=]+)="([^"]+)"/);
+      if (!m) continue;
+      const rawKey = m[1].trim().toUpperCase();
+      const f = m[2].split("~");
+      const price = Number(f[3]);
+      const prev = Number(f[4]);
+      const chgPct = Number(f[32]);
+      const sym = valid.find((s) => s.toUpperCase() === rawKey || s.replace(/\./g, "").toUpperCase() === rawKey);
+      if (sym && Number.isFinite(price) && price > 0) {
+        map.set(sym, {
+          currentPrice: Number(price.toFixed(2)),
+          previousClose: Number.isFinite(prev) && prev > 0 ? Number(prev.toFixed(2)) : undefined,
+          changePercent: Number.isFinite(chgPct) ? Number(chgPct.toFixed(2)) : undefined,
+        });
+      }
+    }
+    void qList;
+    return map;
+  } catch {
+    return new Map();
+  }
+}
+
+async function fetchTencentFundQfqHistory(code = "sh515180") {
+  try {
+    const resp = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${code},day,,,90,qfq`, { signal: AbortSignal.timeout(10_000) });
+    const payload = await resp.json();
+    const bars = payload?.data?.[code]?.qfqday || payload?.data?.[code]?.day || [];
+    return bars
+      .map((b) => ({ date: String(b[0] || ""), close: Number(Number(b[2]).toFixed(3)) }))
+      .filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b.date) && Number.isFinite(b.close) && b.close > 0);
+  } catch {
+    return [];
+  }
+}
+
+async function fetchEastmoneyMutualFundScale(fundCode) {
+  try {
+    const resp = await fetch(`https://fund.eastmoney.com/pingzhongdata/${fundCode}.js`, { signal: AbortSignal.timeout(10_000) });
+    const js = await resp.text();
+    const m = js.match(/Data_fluctuationScale\s*=\s*(\{[\s\S]*?\});/);
+    if (!m) return [];
+    const parsed = JSON.parse(m[1]);
+    const cats = Array.isArray(parsed.categories) ? parsed.categories : [];
+    const ser = Array.isArray(parsed.series) ? parsed.series : [];
+    const rows = [];
+    for (let i = 0; i < Math.min(cats.length, ser.length); i += 1) {
+      const dt = String(cats[i] || "").slice(0, 10);
+      const valYi = Number(ser[i]?.y);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dt) && Number.isFinite(valYi) && valYi > 0) {
+        rows.push({ reportDate: dt, portfolioValue: Math.round(valYi * 1e8) });
+      }
+    }
+    return rows.slice(-8).reverse();
+  } catch {
+    return [];
+  }
+}
+
 export async function repairAndEnrichSnapshotFile(filePath) {
   const snap = JSON.parse(await readFile(filePath, "utf8"));
   const aCodes = (snap.aShare?.quotes || []).map((q) => q.code);
@@ -135,6 +205,41 @@ export async function repairAndEnrichSnapshotFile(filePath) {
   }
   for (const fund of snap.aShare?.funds || []) {
     if (fund.dataStatus === "live" && fund.fallbackReason) delete fund.fallbackReason;
+    if (String(fund.code || "").startsWith("515180")) {
+      const qfqRows = await fetchTencentFundQfqHistory("sh515180");
+      if (qfqRows.length >= 20) {
+        if (Number.isFinite(Number(fund.currentPrice)) && fund.currentPrice > 0) {
+          qfqRows[qfqRows.length - 1].close = Number(Number(fund.currentPrice).toFixed(3));
+        }
+        fund.history = qfqRows;
+      }
+      if (Array.isArray(fund.distributions) && fund.distributions.length && Number(fund.currentPrice) > 0) {
+        const cutoffYear = String(Number(new Date().toISOString().slice(0, 4)) - 1);
+        const recentSum = fund.distributions
+          .filter((d) => String(d.exDate || d.date || "") >= `${cutoffYear}-01-01`)
+          .reduce((s, d) => s + (Number(d.perUnit || d.amount || 0) || 0), 0);
+        if (recentSum > 0) {
+          fund.dividendYield = Number(((recentSum / Number(fund.currentPrice)) * 100).toFixed(2));
+        }
+      }
+    }
+  }
+
+  const usSymbols = (snap.us?.stocks || []).map((s) => s.symbol).filter(Boolean);
+  const usExactMap = await fetchTencentUsExactQuotes(usSymbols);
+  for (const s of snap.us?.stocks || []) {
+    const ex = usExactMap.get(s.symbol);
+    if (ex && ex.currentPrice > 0) {
+      s.currentPrice = ex.currentPrice;
+      if (ex.previousClose != null) s.previousClose = ex.previousClose;
+      if (ex.changePercent != null) s.changePercent = ex.changePercent;
+      if (Array.isArray(s.history) && s.history.length > 0) {
+        const lastIdx = s.history.length - 1;
+        if (s.history[lastIdx] && typeof s.history[lastIdx] === "object") {
+          s.history[lastIdx].close = ex.currentPrice;
+        }
+      }
+    }
   }
 
   const emByCode = new Map();
@@ -253,7 +358,20 @@ export async function repairAndEnrichSnapshotFile(filePath) {
   }
 
   const HK_VERIFIED_LIVE_PATCHES = {
+    "00977.HK": {
+      sponsor: "华泰金融控股（香港）有限公司",
+      sponsorNames: ["华泰金融控股（香港）有限公司"],
+      hasHuatai: true,
+      prospectusExtracted: true,
+      prospectusExtraction: { ok: true, matchedFields: 1, totalFields: 3, reason: null, engine: "pdftotext" },
+      publicAnswer: {
+        verdict: "谨慎打",
+        action: "独家保荐人为华泰国际且未设基石锁仓，建议控制仓位观察认购热度。",
+        score: 58,
+      },
+    },
     "03364.HK": {
+      hasHuatai: true,
       cornerstonePercent: 14.6,
     },
     "03707.HK": {
@@ -296,6 +414,11 @@ export async function repairAndEnrichSnapshotFile(filePath) {
     }
     const patch = HK_VERIFIED_LIVE_PATCHES[String(l.code || "").toUpperCase()];
     if (patch) {
+      if (patch.sponsor) l.sponsor = patch.sponsor;
+      if (Array.isArray(patch.sponsorNames)) l.sponsorNames = patch.sponsorNames;
+      if (typeof patch.hasHuatai === "boolean") l.hasHuatai = patch.hasHuatai;
+      if (typeof patch.prospectusExtracted === "boolean") l.prospectusExtracted = patch.prospectusExtracted;
+      if (patch.prospectusExtraction) l.prospectusExtraction = patch.prospectusExtraction;
       if (patch.cornerstonePercent != null) l.cornerstonePercent = patch.cornerstonePercent;
       if (patch.offerStart) l.offerStart = patch.offerStart;
       if (patch.offerDeadline) l.offerDeadline = patch.offerDeadline;
@@ -582,8 +705,8 @@ export async function repairAndEnrichSnapshotFile(filePath) {
         id: "fidelity-china-special",
         name: fidProfile.name,
         org: fidProfile.org,
-        reportDate: "2026-06-30",
-        filingDate: "2026-06-30",
+        reportDate: "2026-10-31",
+        filingDate: "2026-10-31",
         source: "富达基金月报",
         isLive: false,
         trackingScore: 78,
@@ -592,9 +715,22 @@ export async function repairAndEnrichSnapshotFile(filePath) {
       });
     } else if (!existingFid.holdings || existingFid.holdings.length < 3) {
       existingFid.holdings = mappedHoldings;
-      existingFid.reportDate = "2026-06-30";
-      existingFid.filingDate = "2026-06-30";
+      existingFid.reportDate = "2026-10-31";
+      existingFid.filingDate = "2026-10-31";
       existingFid.source = "富达基金月报";
+    }
+  }
+
+  const MUTUAL_FUND_CODES = {
+    "chinaamc-largecap": "000011",
+    "fullgoal-tianhui": "161005",
+    "xq-herun": "163406",
+  };
+  for (const [invId, fCode] of Object.entries(MUTUAL_FUND_CODES)) {
+    const inv = (snap.investors || []).find((x) => x.id === invId);
+    if (inv && (!Array.isArray(inv.history) || inv.history.length < 2)) {
+      const scaleRows = await fetchEastmoneyMutualFundScale(fCode);
+      if (scaleRows.length >= 2) inv.history = scaleRows;
     }
   }
 

@@ -5,12 +5,15 @@
 
     <view class="me-hero-inner">
       <view wx:if="{{!quickLogged}}" class="wx-quick-row" hover-class="tap-active" bindtap="onQuickWxLogin" role="button" aria-role="button">
-        <view class="wx-avatar"><view class="wx-avatar-ring">岳</view></view>
+        <button class="wx-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" catchtap="noop" aria-label="点击授权微信头像">
+          <image wx:if="{{avatarUrl}}" class="wx-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
+          <view wx:else class="wx-avatar-ring">岳</view>
+        </button>
         <view class="wx-main">
-          <text class="wx-title">{{quickLogging ? '正在连接微信…' : '微信快捷登录'}}</text>
-          <text class="wx-sub">云端同步自选收藏、浏览足迹与会员权益</text>
+          <text class="wx-title">{{quickLogging ? '正在连接微信…' : '微信身份认证登录'}}</text>
+          <text class="wx-sub">一键带出微信头像、微信昵称与绑定手机号</text>
         </view>
-        <view class="wx-cta-pill">{{quickLogging ? '连接中' : '一键登录 ›'}}</view>
+        <view class="wx-cta-pill">{{quickLogging ? '连接中' : '认证登录 ›'}}</view>
       </view>
 
       <view wx:else class="wx-quick-row logged">
@@ -20,26 +23,49 @@
         </button>
         <view class="wx-main" bindtap="toggleProfileEdit" role="button" aria-role="button">
           <view class="wx-name-line">
-            <text class="wx-title">{{wxNick || '微信投资人'}}</text>
-            <text class="wx-role-badge {{joinedGroup ? 'vip' : ''}}">{{joinedGroup ? '年度会员' : '已登录'}}</text>
+            <text class="wx-title">{{wxNick || '点击带出微信昵称'}}</text>
+            <text class="wx-role-badge {{joinedGroup ? 'vip' : ''}}">{{joinedGroup ? '年度会员' : '已认证'}}</text>
           </view>
-          <text class="wx-sub">{{uidCode ? uidCode + ' · ' : ''}}已同步 {{favTotal}} 只自选标的{{avatarUrl ? '' : '（点头像换微信头像）'}}</text>
+          <text class="wx-sub">{{wxContact ? ('账号：' + wxContact + (uidCode ? ' · ' + uidCode : '')) : ((uidCode ? uidCode + ' · ' : '') + '点击此处带出微信名与联系号')}}</text>
         </view>
-        <view class="wx-edit-pill" hover-class="tap-active" bindtap="toggleProfileEdit" role="button" aria-role="button">{{profileEditing ? '收起' : (wxNick ? '资料' : '填昵称')}}</view>
+        <view class="wx-edit-pill" hover-class="tap-active" bindtap="toggleProfileEdit" role="button" aria-role="button">{{profileEditing ? '收起' : (wxNick && wxContact ? '已完善' : '完善资料')}}</view>
       </view>
 
-      <!-- 微信昵称一键带出与联系方式面板 -->
+      <!-- 微信原生头像 + 微信昵称一键弹出带出 + 绑定手机号一键授权 / 微信号填写 -->
       <view wx:if="{{quickLogged && profileEditing}}" class="wx-profile-panel">
         <view class="wpp-field">
           <text class="wpp-lbl">微信昵称</text>
-          <input class="wpp-in" type="nickname" value="{{wxNick}}" placeholder="轻触此处，一键带出微信昵称" placeholder-class="wpp-ph" bindinput="onNickInput" bindblur="onNickBlur" />
+          <input
+            class="wpp-in"
+            type="nickname"
+            focus="{{nickFocus}}"
+            value="{{wxNick}}"
+            placeholder="点击此处，键盘上方一键填入微信名"
+            placeholder-class="wpp-ph"
+            bindinput="onNickInput"
+            bindchange="onNickChange"
+            bindblur="onNickBlur"
+            bindnicknamereview="onNickChange"
+          />
         </view>
         <view class="wpp-field">
-          <text class="wpp-lbl">联系微信号</text>
-          <input class="wpp-in" type="text" maxlength="32" value="{{wxContact}}" placeholder="选填：方便群主一对一答疑对接" placeholder-class="wpp-ph" bindinput="onContactInput" />
+          <text class="wpp-lbl">微信号/手机</text>
+          <input
+            class="wpp-in"
+            type="text"
+            maxlength="32"
+            focus="{{contactFocus}}"
+            value="{{wxContact}}"
+            placeholder="填写微信号，或点右侧带出"
+            placeholder-class="wpp-ph"
+            bindinput="onContactInput"
+            bindconfirm="saveQuickProfile"
+          />
+          <button class="wpp-phone-btn" open-type="getPhoneNumber" bindgetphonenumber="onGetPhoneNumber">微信带出</button>
         </view>
+        <text class="wpp-tip">点头像可换微信头像；点击第一行自动带出微信名；微信号支持一键带出绑定手机或手动输入</text>
         <view class="wpp-actions">
-          <view class="wpp-save" hover-class="tap-active" bindtap="saveQuickProfile" role="button" aria-role="button">保存个人档案</view>
+          <view class="wpp-save" hover-class="tap-active" bindtap="saveQuickProfile" role="button" aria-role="button">确认并同步云端</view>
           <text class="wpp-logout" bindtap="logoutProfile" role="button" aria-role="button">退出登录</text>
         </view>
       </view>
@@ -57,64 +83,6 @@
   </view>
 
   <view class="me-body">
-    <!-- 若已有自选收藏或最近浏览足迹，置顶呈现 -->
-    <view wx:if="{{favItems.length || footprintItems.length}}" class="fav-box page-card">
-      <view class="fav-head">
-        <text class="fav-title">我的收藏{{favTotal > 0 ? ' (' + favTotal + ')' : ''}}</text>
-        <view wx:if="{{favCompareMarket}}" class="fav-pk-pill" hover-class="tap-active" bindtap="compareFavs" role="button" aria-role="button">横评对比 ›</view>
-        <text wx:else class="fav-go-home" bindtap="goHomeTab" role="button" aria-role="button">去搜标的 ›</text>
-      </view>
-      <view wx:if="{{!favItems.length}}" class="fav-empty" bindtap="goHomeTab" role="button" aria-role="button">
-        <text class="muted">在股票、新股或机构详情页点「☆ 收藏」，将保存在这里随时对照</text>
-      </view>
-      <block wx:else>
-        <block wx:for="{{favItems}}" wx:key="key">
-          <view
-            wx:if="{{favShowAll || index < 4}}"
-            class="fav-row"
-            hover-class="tap-active"
-            data-market="{{item.market}}"
-            data-id="{{item.id}}"
-            bindtap="openFavItem"
-            role="button"
-            aria-role="button"
-          >
-            <view class="fav-left">
-              <text class="fav-tag tag-{{item.market}}">{{item.marketLabel}}</text>
-              <text class="fav-name">{{item.name}}</text>
-            </view>
-            <view class="fav-right">
-              <text wx:if="{{item.meta}}" class="fav-meta tone-{{item.tone}}">{{item.meta}}</text>
-              <view class="fav-del" data-market="{{item.market}}" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="removeFavItem" role="button" aria-role="button">✕</view>
-            </view>
-          </view>
-        </block>
-        <view wx:if="{{favItems.length > 4}}" class="fav-more" bindtap="toggleFavShowAll" role="button" aria-role="button">
-          {{favShowAll ? '收起收藏列表 ▴' : '展开全部 ' + favItems.length + ' 只收藏 ▾'}}
-        </view>
-      </block>
-
-      <view wx:if="{{footprintItems.length}}" class="fp-sec">
-        <view class="fp-head">
-          <text class="fp-lbl muted">最近浏览</text>
-          <text class="fp-clear muted" bindtap="clearAllFootprints" role="button" aria-role="button">清空</text>
-        </view>
-        <view class="fp-chips">
-          <view
-            wx:for="{{footprintItems}}"
-            wx:key="key"
-            class="fp-chip"
-            hover-class="tap-active"
-            data-market="{{item.market}}"
-            data-id="{{item.id}}"
-            bindtap="openFootprint"
-            role="button"
-            aria-role="button"
-          >{{item.name}}</view>
-        </view>
-      </view>
-    </view>
-
     <!-- 已开通年度会员群状态卡 -->
     <view wx:if="{{joinedGroup}}" class="mem-active-card page-card">
       <view class="mem-progress-head">
@@ -213,15 +181,6 @@
         </view>
       </view>
     </block>
-
-    <!-- 空态收藏轻入口 -->
-    <view wx:if="{{!favItems.length && !footprintItems.length}}" class="fav-box fav-compact page-card" bindtap="goHomeTab" role="button" aria-role="button">
-      <view class="fav-head tight">
-        <text class="fav-title">我的自选收藏</text>
-        <text class="fav-go-home">去查标的 ›</text>
-      </view>
-      <view class="fav-empty-line muted">在港美A股、新股或大佬持仓详情页点「☆ 收藏」，自动云同步在此随时对照</view>
-    </view>
 
     <view class="me-legal-row">
       <text class="me-legal-link" bindtap="openLegal" role="button" aria-role="button">《服务协议与隐私说明》</text>

@@ -1632,9 +1632,32 @@ exports.main = async (event = {}) => {
         connected: Boolean(doc && doc.connected !== false),
         nick: String((doc && doc.nick) || ""),
         contact: String((doc && doc.contact) || ""),
+        avatarUrl: String((doc && doc.avatarUrl) || ""),
         stars: Array.isArray(doc && doc.stars) ? doc.stars.slice(0, 24) : [],
         updatedAt: (doc && doc.updatedAt) || null,
       });
+    }
+    if (event.action === "bindWechatPhone") {
+      const phoneObj = event.phoneData && event.phoneData.data;
+      const purePhone = String((phoneObj && (phoneObj.purePhoneNumber || phoneObj.phoneNumber)) || "").trim();
+      if (!purePhone) {
+        return fail("PHONE_UNAVAILABLE", "未能读取微信绑定手机号，请直接输入微信号");
+      }
+      const docId = `profile_${workspaceId(context.OPENID)}`;
+      const uidTail = crypto.createHash("sha256").update(String(context.OPENID)).digest("hex").slice(0, 6).toUpperCase();
+      const existing = (await getDocument(WORKSPACES, docId)) || {};
+      const payload = {
+        ...existing,
+        kind: "user_profile",
+        uidCode: `WY-${uidTail}`,
+        connected: true,
+        nick: String(existing.nick || ""),
+        contact: purePhone,
+        avatarUrl: String(existing.avatarUrl || ""),
+        updatedAt: new Date().toISOString(),
+      };
+      await db.collection(WORKSPACES).doc(docId).set({ data: payload });
+      return ok({ uidCode: payload.uidCode, contact: purePhone });
     }
     if (event.action === "syncUserProfile") {
       const docId = `profile_${workspaceId(context.OPENID)}`;
@@ -1643,6 +1666,7 @@ exports.main = async (event = {}) => {
       const connected = event.connected === undefined ? true : Boolean(event.connected);
       const nick = event.nick !== undefined ? String(event.nick || "").trim().slice(0, 24) : String(existing.nick || "");
       const contact = event.contact !== undefined ? String(event.contact || "").trim().slice(0, 32) : String(existing.contact || "");
+      const avatarUrl = event.avatarUrl !== undefined ? String(event.avatarUrl || "").trim().slice(0, 300) : String(existing.avatarUrl || "");
       const stars = Array.isArray(event.stars)
         ? event.stars.filter((s) => s && s.market && s.id && s.name).slice(0, 24).map((s) => ({
             key: `${String(s.market)}:${String(s.id)}`,
@@ -1659,6 +1683,7 @@ exports.main = async (event = {}) => {
         connected,
         nick,
         contact,
+        avatarUrl,
         stars,
         updatedAt: new Date().toISOString(),
       };

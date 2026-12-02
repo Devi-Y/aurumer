@@ -233,14 +233,19 @@ function normalizeHkSponsorShort(rawName) {
 // 一行是钱数还共用一个「基石」，读者分不清哪个是哪个。
 function hkCornerstoneStat(raw) {
   const percent = finiteOrNull(raw.cornerstonePercent);
-  if (percent != null) return { label: "机构锁仓", value: `${percent.toFixed(1)}%`, pct: Math.max(0, Math.min(100, Math.round(percent))) };
+  if (percent != null && percent > 0) return { label: "机构锁仓", value: `${percent.toFixed(1)}%`, pct: Math.max(0, Math.min(100, Math.round(percent))) };
   const match = String(raw.cornerstoneAmount || "").replace(/,/g, "").match(/([\d.]+)\s*(百万|亿)/);
   const value = match ? Number(match[1]) * (match[2] === "亿" ? 1e8 : 1e6) : NaN;
-  if (!Number.isFinite(value) || value <= 0) return { label: "机构锁仓", value: "无基石", pct: 0 };
-  return {
-    label: "机构锁仓",
-    value: value >= 1e8 ? `HK$${(value / 1e8).toFixed(1)}亿` : `HK$${Math.round(value / 1e4)}万`,
-  };
+  if (Number.isFinite(value) && value > 0) {
+    return {
+      label: "机构锁仓",
+      value: value >= 1e8 ? `HK$${(value / 1e8).toFixed(1)}亿` : `HK$${Math.round(value / 1e4)}万`,
+    };
+  }
+  if (raw.prospectusExtracted === false) {
+    return { label: "机构锁仓", value: "待核招股书", pct: 0 };
+  }
+  return { label: "机构锁仓", value: "无基石", pct: 0 };
 }
 
 function hkTone(group) {
@@ -279,7 +284,8 @@ function buildHkModule(snapshot) {
     const entryFee = finiteOrNull(raw.entryFee);
     const deadline = raw.offerDeadline || raw.offerEnd;
     const deadlineOffset = hkDeadlineOffset(deadline);
-    const closed = deadlineOffset != null && deadlineOffset < 0;
+    const hkHourNow = new Date(Date.now() + 8 * 3600_000).getUTCHours();
+    const closed = deadlineOffset != null && (deadlineOffset < 0 || (deadlineOffset === 0 && hkHourNow >= 12));
     const rawFirstSponsor = Array.isArray(raw.sponsorNames) && raw.sponsorNames.length
       ? String(raw.sponsorNames[0] || "")
       : (raw.sponsor ? String(raw.sponsor).split(/[、,，/]/)[0] : "");

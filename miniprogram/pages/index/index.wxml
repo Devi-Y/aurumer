@@ -1,12 +1,21 @@
 <view class="page-shell home-shell">
   <view wx:if="{{searchFocused && (searchQuery || quickChips.length)}}" class="search-mask" bindtap="dismissSearchPanel" catchtouchmove="noop"></view>
 
-  <!-- 1:1 对标问岳：沉浸式通栏远山云海抬头（全屏仅留唯一一个「望岳」）+ 往下紧接悬浮胶囊搜索框 -->
+  <!-- 1:1 对标问岳：大气磅礴通栏破晓群峰抬头 + 主张置顶居中 + 压边悬浮纯白胶囊搜索框 -->
   <view class="home-sky-hero" style="padding-top: {{navTopPx}}px;">
     <image class="home-sky-bg" src="{{homePeaksHeroSrc}}" mode="scaleToFill" aria-hidden="true"></image>
     <view class="home-brand-bar" style="min-height: {{navHeightPx}}px; padding-right: {{navRightPadPx}}px;">
       <image class="home-brand-crest" src="{{brandCrestSrc}}" mode="aspectFit" aria-hidden="true"></image>
       <text class="home-brand-only">望岳</text>
+    </view>
+
+    <view class="home-hero-center">
+      <text class="home-hero-headline">投好香港美国的股票</text>
+      <view class="home-hero-subrow">
+        <text class="home-hero-sub">配好合适的海外身份</text>
+        <text class="home-hero-dot">·</text>
+        <text class="home-hero-sub">守好家庭的现金流</text>
+      </view>
     </view>
 
     <view class="home-search-stage">
@@ -95,7 +104,7 @@
         aria-label="{{item.title}}，{{item.sub}}"
       >
         <view class="core-nine-card {{item.id === 'paid-group' ? 'core-nine-card-gold' : ''}}">
-          <view class="core-icon-wrap {{item.id === 'paid-group' ? 'core-icon-gold' : ''}}">
+          <view class="core-icon-wrap {{item.id === 'paid-group' ? 'core-icon-gold' : ''}}" style="background: {{item.iconBg}};">
             <image class="core-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image>
           </view>
           <text class="core-card-title">{{item.title}}</text>
@@ -105,15 +114,8 @@
     </view>
   </view>
 
-  <!-- 小程序最下面（自然紧凑衔接，无断层空白）：望岳三行核心家业宣言 -->
-  <view class="wangyue-bottom-creed" aria-label="投好香港美国的股票，配好合适的海外身份，守好家庭的现金流。{{footerDisclaimer}}{{dataAsOf ? '，' + dataAsOf : ''}}">
-    <image class="creed-watermark" src="{{peaksWatermarkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
-    <view class="creed-lines">
-      <text class="creed-line">投好香港美国的股票</text>
-      <text class="creed-line">配好合适的海外身份</text>
-      <text class="creed-line">守好家庭的现金流</text>
-    </view>
-    <text class="footer-note">{{footerDisclaimer}}</text>
+  <view class="home-foot-line">
+    <text class="footer-note">{{footerDisclaimer}}{{dataAsOf ? ' · ' + dataAsOf : ''}}</text>
   </view>
 
   <!-- 对标问岳：底部纯净双栏轻导航（仅「首页」与「我的」） -->
@@ -123,9 +125,9 @@
         <image class="hd-ic" src="{{navIcons.homeOn}}" mode="aspectFit" aria-hidden="true"></image>
         <text class="hd-txt">首页</text>
       </view>
-      <view class="hd-item" hover-class="tap-active" bindtap="openMe" role="button" aria-role="button" aria-label="我的登录、自选收藏与会员权益">
+      <view class="hd-item" hover-class="tap-active" bindtap="openMe" role="button" aria-role="button" aria-label="我的认证登录与年度会员">
         <image class="hd-ic" src="{{navIcons.meOff}}" mode="aspectFit" aria-hidden="true"></image>
-        <text class="hd-txt">我的{{favCount > 0 ? '(' + favCount + ')' : ''}}</text>
+        <text class="hd-txt">我的</text>
       </view>
     </view>
   </view>

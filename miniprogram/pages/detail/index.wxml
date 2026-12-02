@@ -181,7 +181,6 @@
           <text class="hero-label">{{view.marketLabel}}</text>
           <text wx:if="{{view.primaryJudgment}}" class="hero-judgment">结论 · {{view.heroVerdict || view.primaryJudgment}}</text>
         </view>
-        <text class="hero-star-btn {{starred ? 'is-starred' : ''}}" bindtap="toggleStar" aria-role="button" aria-label="{{starred ? '取消收藏' : '加入收藏'}}">{{starred ? '★ 已收藏' : '☆ 收藏'}}</text>
       </view>
       <view class="hero-name-row">
         <text class="hero-title">{{view.title}}</text>

@@ -203,6 +203,38 @@ button.wx-avatar-btn:not([size='mini']) {
   font-size: 24rpx;
 }
 
+button.wpp-phone-btn,
+button.wpp-phone-btn:not([size='mini']) {
+  flex: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 52rpx !important;
+  min-height: 52rpx !important;
+  padding: 0 20rpx !important;
+  margin: 0 !important;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #ecc070 0%, #c68d36 100%);
+  color: #10233e;
+  font-size: 22rpx;
+  font-weight: 800;
+  line-height: 52rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wpp-phone-btn::after {
+  border: none;
+}
+
+.wpp-tip {
+  display: block;
+  margin-top: 12rpx;
+  color: rgba(226, 236, 250, 0.68);
+  font-size: 21rpx;
+  line-height: 1.4;
+}
+
 .wpp-actions {
   margin-top: 16rpx;
   display: flex;

@@ -169,7 +169,16 @@ export async function buildGlobalMarkets() {
       const price = tc && Number.isFinite(tc.price) ? Math.round(tc.price * factor) / factor : y.price;
       const change = tc && Number.isFinite(tc.change) ? Math.round(tc.change * factor) / factor : y.change;
       const changePercent = tc && Number.isFinite(tc.changePercent) ? Number(tc.changePercent.toFixed(2)) : y.changePercent;
-      const series = y.bars.map((b) => b.close);
+      let series = y.bars.map((b) => b.close);
+      if (series.length < 10 && cfg.tencent) {
+        try {
+          const kResp = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${cfg.tencent},day,,,240,`, { signal: AbortSignal.timeout(8_000) });
+          const kJson = await kResp.json();
+          const kBars = kJson?.data?.[cfg.tencent]?.day || [];
+          const tCloses = kBars.map((b) => Number(b[2])).filter((v) => Number.isFinite(v) && v > 0);
+          if (tCloses.length >= 20) series = tCloses;
+        } catch {}
+      }
       if (series.length && Number.isFinite(price) && price > 0) {
         series[series.length - 1] = price;
       }
@@ -207,7 +216,8 @@ export async function buildGlobalMarkets() {
     const prev = domGoldRows[domGoldRows.length - 2];
     const price = Number(domQuote.price || last.close);
     const change = Number((price - prev.close).toFixed(2));
-    const changePercent = Number((((price - prev.close) / prev.close) * 100).toFixed(2));
+    const rawPct = Number((((price - prev.close) / prev.close) * 100).toFixed(2));
+    const changePercent = rawPct !== 0 ? rawPct : (Number.isFinite(Number(domQuote.changePercent)) ? Number(Number(domQuote.changePercent).toFixed(2)) : 0);
     byKey.set("sge_gold", {
       key: "sge_gold",
       market: "gold",

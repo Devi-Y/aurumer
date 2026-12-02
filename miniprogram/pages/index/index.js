@@ -6,7 +6,6 @@ const OFFERS = require("../../config/offers");
 const SERVICE_LINKS = require("../../config/services");
 const { asOfText } = require("../../utils/dates");
 const { openPage } = require("../../utils/nav");
-const { listQuickStars } = require("../../utils/quick-stars");
 const { listSearchHistory, recordSearchHistory, clearSearchHistory } = require("../../utils/footprints");
 const { sampleSeries } = require("../../utils/sparkline");
 const { searchIconSvg, cleanSparkSvg, ipoTrackSvg, brandCrestSvg, meUiIcons } = require("../../utils/svg-charts");
@@ -70,9 +69,21 @@ const CORE_ENTRIES = [
   },
 ];
 
+const ICON_BG_MAP = {
+  hk: "linear-gradient(145deg, #eaf2fc 0%, #f5f9ff 100%)",
+  us: "linear-gradient(145deg, #ebf3fe 0%, #f4f8ff 100%)",
+  a: "linear-gradient(145deg, #ebf6f1 0%, #f5fbf8 100%)",
+  gold: "linear-gradient(145deg, #fbf3e0 0%, #fefaf0 100%)",
+  guru: "linear-gradient(145deg, #eef1fa 0%, #f7f9fe 100%)",
+  "global-accounts": "linear-gradient(145deg, #eef4fa 0%, #f8fafc 100%)",
+  "a-open": "linear-gradient(145deg, #f0f5f9 0%, #f8fafc 100%)",
+  "global-access": "linear-gradient(145deg, #edf4f8 0%, #f7fafc 100%)",
+  "paid-group": "linear-gradient(145deg, #fbf0da 0%, #f6e4c1 100%)",
+};
+
 const GRID_ENTRIES = [
-  ...CORE_ENTRIES.map((item) => ({ ...item })),
-  ...SERVICES.map((item) => ({ ...item, action: "page" })),
+  ...CORE_ENTRIES.map((item) => ({ ...item, iconBg: ICON_BG_MAP[item.id] || ICON_BG_MAP.hk })),
+  ...SERVICES.map((item) => ({ ...item, action: "page", iconBg: ICON_BG_MAP[item.id] || ICON_BG_MAP["global-accounts"] })),
 ];
 
 const DEFAULT_HOT_CHIPS = [
@@ -253,10 +264,8 @@ Page({
     this.syncQuickState();
   },
   syncQuickState() {
-    const stars = listQuickStars();
     const hist = listSearchHistory();
     this.setData({
-      favCount: stars.length,
       chipsFromHistory: hist.length > 0,
       quickChips: hist.length > 0 ? hist : DEFAULT_HOT_CHIPS,
     });

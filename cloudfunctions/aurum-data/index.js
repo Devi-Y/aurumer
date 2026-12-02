@@ -7,7 +7,7 @@ const { degradeStaleActions, snapshotAgeMs, isActionFresh, compareSnapshotVersio
 const { alertOpsOnce } = require("./ops-alert");
 
 /** 部署后可用 health 核对：必须与 Git 该文件一致。 */
-const SOURCE_REVISION = "2026-12-02-wangyue-global-v2";
+const SOURCE_REVISION = "2026-12-02-wangyue-064";
 const SOURCE_URL = "https://devi-y.github.io/aurumer/data/live-snapshot.json";
 // 三条官方通道都读取同一 main 分支的公开文件。有效来源胜出后取消其他请求；
 // 单独校验结构、日期和版本水位，较旧的来源不能覆盖已验证的新批次。

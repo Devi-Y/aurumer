@@ -230,6 +230,7 @@ export async function repairAndEnrichSnapshotFile(filePath) {
   for (const s of snap.us?.stocks || []) {
     const ex = usExactMap.get(s.symbol);
     if (ex && ex.currentPrice > 0) {
+      s.price = ex.currentPrice;
       s.currentPrice = ex.currentPrice;
       if (ex.previousClose != null) s.previousClose = ex.previousClose;
       if (ex.changePercent != null) s.changePercent = ex.changePercent;

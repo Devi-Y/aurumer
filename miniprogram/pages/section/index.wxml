@@ -1607,11 +1607,12 @@
 
     <block wx:if="{{guruSubTab === 'history'}}">
       <block wx:if="{{guruInstitutionList.length}}">
-        <scroll-view class="guru-pills" scroll-x="true" enable-flex="true" show-scrollbar="false" enhanced="true">
+        <scroll-view class="guru-pills" scroll-x="true" scroll-into-view="gp-{{guruInstitutionId}}" enable-flex="true" show-scrollbar="false" enhanced="true">
           <view class="guru-pills-inner">
             <view
               wx:for="{{guruInstitutionList}}"
               wx:key="id"
+              id="gp-{{item.id}}"
               class="guru-pill {{guruInstitutionId === item.id ? 'is-active' : ''}}"
               data-id="{{item.id}}"
               bindtap="tapGuruPill"
@@ -1625,7 +1626,7 @@
           </view>
         </scroll-view>
 
-        <view class="a-hint" wx:if="{{guruHistoryHint}}"><text>{{guruHistoryHint}}</text></view>
+        <view class="a-hint" wx:if="{{guruHistoryHint}}"><text>{{guruInstitutionName ? guruInstitutionName + ' · ' : ''}}{{guruHistoryHint}}</text></view>
 
         <view wx:if="{{guruHistoryChart}}" class="guru-history-chart">
           <view class="guru-history-bars">

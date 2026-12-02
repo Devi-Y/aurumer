@@ -2357,13 +2357,13 @@
 .guru-history-bar {
   width: 70%;
   min-height: 8rpx;
-  border-radius: 4rpx 4rpx 0 0;
-  background: #3168c0;
+  border-radius: 6rpx 6rpx 0 0;
+  background: #466d9b;
 }
 
-.guru-history-bar.latest { background: #1d5fd1; }
-.guru-history-bar.peak { background: #d99a12; }
-.guru-history-bar.floor { background: #8fb2ee; }
+.guru-history-bar.latest { background: #133a63; }
+.guru-history-bar.peak { background: #c89b5e; }
+.guru-history-bar.floor { background: #9db4d0; }
 
 .guru-history-ticks {
   display: flex;
@@ -2392,7 +2392,7 @@
   font-size: 24rpx;
 }
 
-.guru-history-labels text:nth-child(2) { color: #1d5fd1; font-weight: 700; text-align: center; }
+.guru-history-labels text:nth-child(2) { color: #133a63; font-weight: 800; text-align: center; }
 .guru-history-labels text:last-child { text-align: right; }
 
 .gold-card {

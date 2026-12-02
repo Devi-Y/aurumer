@@ -236,7 +236,7 @@ Page({
     searchQuery: "",
     searchResults: [],
     dataAsOf: "",
-    footerDisclaimer: FOOTER_DISCLAIMER,
+    footerDisclaimer: FOOTER_DISCLAIMER.replace(/。$/, ""),
   },
   onLoad() {
     trackHomeVisit();

@@ -219,6 +219,7 @@ Page({
     profileEditing: false,
     nickFocus: false,
     contactFocus: false,
+    inputActive: false,
     wxNick: "",
     wxContact: "",
     avatarUrl: "",
@@ -503,11 +504,18 @@ Page({
     });
     this.pushCloudProfile(true);
   },
+  onInputFocus() {
+    this.setData({ inputActive: true });
+  },
   onNickBlur(e) {
     const val = e && e.detail && typeof e.detail.value === "string" ? e.detail.value.trim() : this.data.wxNick;
+    this.setData({ inputActive: false, nickFocus: false });
     if (val && val !== this.data.wxNick) {
       this.onNickChange({ detail: { value: val } });
     }
+  },
+  onContactBlur() {
+    this.setData({ inputActive: false, contactFocus: false });
   },
   onGetPhoneNumber(e) {
     const cloudID = e && e.detail && e.detail.cloudID;

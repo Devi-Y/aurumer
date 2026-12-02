@@ -20,8 +20,8 @@ const UPSTREAM_DOWN_RE = /UPSTREAM_TEMPORARILY_UNAVAILABLE|上游暂不可用/i;
 const CURRENT_PUBLISH_MAX_AGE_MS = 36 * 60 * 60 * 1000;
 const STALE_MAX_AGE_MS = 36 * 60 * 60 * 1000;
 
-const STORAGE_CACHE_KEY = "aurum_snapshot_cache_v1";
-const STORAGE_META_KEY = "aurum_snapshot_meta_v1";
+const STORAGE_CACHE_KEY = "aurum_snapshot_cache_v2";
+const STORAGE_META_KEY = "aurum_snapshot_meta_v2";
 
 let memorySnapshot = null;
 let memorySource = "离线备用数据";
@@ -44,6 +44,32 @@ function prepareSnapshot(snapshot) {
     return preparedValue;
   }
   const next = degradeStaleActions(snapshot);
+  if (next && next.us && Array.isArray(next.us.stocks)) {
+    const bundledMap = new Map(
+      ((bundledSnapshot && bundledSnapshot.us && bundledSnapshot.us.stocks) || [])
+        .filter((b) => b && b.symbol)
+        .map((b) => [b.symbol, b]),
+    );
+    next.us = {
+      ...next.us,
+      stocks: next.us.stocks.map((s) => {
+        if (!s || typeof s !== "object") return s;
+        const rawP = Number(s.price);
+        if (Number.isFinite(rawP) && rawP > 0 && Number(rawP.toFixed(1)) === rawP) {
+          const b = bundledMap.get(s.symbol);
+          const bPrice = b && Number.isFinite(Number(b.price)) ? Number(b.price) : NaN;
+          if (
+            Number.isFinite(bPrice)
+            && String(b.asOf || "").slice(0, 10) === String(s.asOf || "").slice(0, 10)
+            && Math.abs(bPrice - rawP) <= 0.06
+          ) {
+            return { ...s, price: bPrice };
+          }
+        }
+        return s;
+      }),
+    };
+  }
   if (
     next
     && next.us

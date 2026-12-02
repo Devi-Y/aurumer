@@ -43,6 +43,7 @@
             placeholder="点击此处，键盘上方一键填入微信名"
             placeholder-class="wpp-ph"
             bindinput="onNickInput"
+            bindfocus="onInputFocus"
             bindchange="onNickChange"
             bindblur="onNickBlur"
             bindnicknamereview="onNickChange"
@@ -58,6 +59,8 @@
             value="{{wxContact}}"
             placeholder="填写微信号，或点右侧带出"
             placeholder-class="wpp-ph"
+            bindfocus="onInputFocus"
+            bindblur="onContactBlur"
             bindinput="onContactInput"
             bindconfirm="saveQuickProfile"
           />
@@ -197,8 +200,8 @@
     </view>
   </view>
 
-  <!-- 与首页一致的双栏纯净底栏：仅「首页」与「我的」 -->
-  <view class="home-me-bar">
+  <!-- 与首页一致的双栏纯净底栏：仅「首页」与「我的」（键盘输入时自动收起避让） -->
+  <view wx:if="{{!inputActive && !nickFocus && !contactFocus}}" class="home-me-bar">
     <view class="home-dock">
       <view class="hd-item" hover-class="tap-active" bindtap="goHomeTab" role="button" aria-role="button" aria-label="返回首页">
         <image class="hd-ic" src="{{navIcons.homeOff}}" mode="aspectFit" aria-hidden="true"></image>

@@ -127,7 +127,7 @@
     "stocks": [
       {
         "symbol": "NVDA",
-        "price": 156.7,
+        "price": 156.67,
         "changePercent": 2.7,
         "weeklyChange": -5.08,
         "volumeRatio": 0.64,
@@ -212,7 +212,7 @@
       },
       {
         "symbol": "MSFT",
-        "price": 475.5,
+        "price": 475.46,
         "changePercent": -2.41,
         "weeklyChange": -3.46,
         "volumeRatio": 1.16,
@@ -297,7 +297,7 @@
       },
       {
         "symbol": "AAPL",
-        "price": 351.2,
+        "price": 351.19,
         "changePercent": -0.79,
         "weeklyChange": 0.6,
         "volumeRatio": 0.76,
@@ -382,7 +382,7 @@
       },
       {
         "symbol": "GOOGL",
-        "price": 300,
+        "price": 299.98,
         "changePercent": 1.63,
         "weeklyChange": 6.34,
         "volumeRatio": 1.05,
@@ -467,7 +467,7 @@
       },
       {
         "symbol": "AMZN",
-        "price": 262.5,
+        "price": 262.48,
         "changePercent": 1.45,
         "weeklyChange": 2.78,
         "volumeRatio": 1.14,
@@ -552,7 +552,7 @@
       },
       {
         "symbol": "META",
-        "price": 648,
+        "price": 647.97,
         "changePercent": 2.29,
         "weeklyChange": 8.43,
         "volumeRatio": 0.88,
@@ -637,7 +637,7 @@
       },
       {
         "symbol": "TSLA",
-        "price": 424.5,
+        "price": 424.46,
         "changePercent": 2.59,
         "weeklyChange": 10.12,
         "volumeRatio": 0.97,
@@ -807,7 +807,7 @@
       },
       {
         "symbol": "AVGO",
-        "price": 341.9,
+        "price": 341.86,
         "changePercent": 5.41,
         "weeklyChange": 9.03,
         "volumeRatio": 0.81,
@@ -892,7 +892,7 @@
       },
       {
         "symbol": "PLTR",
-        "price": 180.6,
+        "price": 180.55,
         "changePercent": 7.22,
         "weeklyChange": 13.3,
         "volumeRatio": 1.05,
@@ -1062,7 +1062,7 @@
       },
       {
         "symbol": "ARM",
-        "price": 179.5,
+        "price": 179.48,
         "changePercent": 4.76,
         "weeklyChange": 1.59,
         "volumeRatio": 0.81,
@@ -1147,7 +1147,7 @@
       },
       {
         "symbol": "TSM",
-        "price": 378.3,
+        "price": 378.32,
         "changePercent": 3.54,
         "weeklyChange": 4.05,
         "volumeRatio": 0.72,
@@ -1317,7 +1317,7 @@
       },
       {
         "symbol": "COIN",
-        "price": 109.6,
+        "price": 109.59,
         "changePercent": 5.47,
         "weeklyChange": 0.74,
         "volumeRatio": 0.99,
@@ -1487,7 +1487,7 @@
       },
       {
         "symbol": "CRWD",
-        "price": 233,
+        "price": 232.97,
         "changePercent": -0.96,
         "weeklyChange": 11.48,
         "volumeRatio": 0.87,
@@ -1657,7 +1657,7 @@
       },
       {
         "symbol": "V",
-        "price": 425,
+        "price": 424.97,
         "changePercent": -0.88,
         "weeklyChange": 3.8,
         "volumeRatio": 0.85,
@@ -1742,7 +1742,7 @@
       },
       {
         "symbol": "MA",
-        "price": 661.4,
+        "price": 661.42,
         "changePercent": -0.35,
         "weeklyChange": 4.08,
         "volumeRatio": 0.8,
@@ -1912,7 +1912,7 @@
       },
       {
         "symbol": "ORCL",
-        "price": 109.2,
+        "price": 109.23,
         "changePercent": -1.1,
         "weeklyChange": -3.91,
         "volumeRatio": 0.69,
@@ -1997,7 +1997,7 @@
       },
       {
         "symbol": "CRM",
-        "price": 194.5,
+        "price": 194.49,
         "changePercent": 0.48,
         "weeklyChange": 4.87,
         "volumeRatio": 0.89,
@@ -2082,7 +2082,7 @@
       },
       {
         "symbol": "SNOW",
-        "price": 299.7,
+        "price": 299.72,
         "changePercent": 2.92,
         "weeklyChange": 10.49,
         "volumeRatio": 2.06,
@@ -2167,7 +2167,7 @@
       },
       {
         "symbol": "SHOP",
-        "price": 140.9,
+        "price": 140.88,
         "changePercent": 2.94,
         "weeklyChange": 4.9,
         "volumeRatio": 1.02,
@@ -2337,7 +2337,7 @@
       },
       {
         "symbol": "JPM",
-        "price": 324.1,
+        "price": 324.11,
         "changePercent": 0.56,
         "weeklyChange": 2.35,
         "volumeRatio": 0.78,
@@ -2422,7 +2422,7 @@
       },
       {
         "symbol": "BRK.B",
-        "price": 573.7,
+        "price": 573.72,
         "changePercent": -0.07,
         "weeklyChange": 0.24,
         "volumeRatio": 0.62,
@@ -2507,7 +2507,7 @@
       },
       {
         "symbol": "LLY",
-        "price": 1376.9,
+        "price": 1376.94,
         "changePercent": -1.25,
         "weeklyChange": 0.9,
         "volumeRatio": 1.29,
@@ -2592,7 +2592,7 @@
       },
       {
         "symbol": "COST",
-        "price": 1077.1,
+        "price": 1077.06,
         "changePercent": -0.25,
         "weeklyChange": -1.9,
         "volumeRatio": 1.06,
@@ -42445,7 +42445,7 @@
       ]
     }
   ],
-  "revisionAt": "2026-12-02T12:07:16.730Z",
+  "revisionAt": "2026-12-02T12:17:06.972Z",
   "globalMarkets": {
     "updatedAt": "2026-12-02T12:07:16.730Z",
     "insight": {

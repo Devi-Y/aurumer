@@ -1,0 +1,132 @@
+<view class="page-shell mine-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
+  <!-- 顶部状态与显示模式设置齿轮（点击进入 Screen 8 显示模式设置） -->
+  <view class="mine-topbar">
+    <view class="mine-top-left">
+      <text class="mine-mode-badge" bindtap="openModeSettings" aria-role="button">{{modeLabel}}</text>
+      <text wx:if="{{isDemo}}" class="mine-demo-tag">本地示例组合 · 可自由修改</text>
+    </view>
+    <view class="mine-gear-btn" bindtap="openModeSettings" hover-class="tap-active" aria-role="button" aria-label="显示模式设置">
+      <image class="mine-gear-icon" src="{{gearIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
+    </view>
+  </view>
+
+  <!-- 深海蓝总资产压舱头卡 + 香槟金净值曲线（1:1 复刻预览图 Screen 4） -->
+  <view class="mine-hero-card">
+    <view class="mine-hero-top">
+      <text class="mine-hero-label">总资产 (人民币 · 本地记账)</text>
+      <text class="mine-edit-pill" bindtap="toggleEditModal" aria-role="button">+ 记一笔</text>
+    </view>
+    <text class="mine-hero-total">{{portfolio.totalText}}</text>
+    <text class="mine-hero-delta">{{portfolio.dayDeltaText}}</text>
+    <image wx:if="{{portfolio.heroCurveSrc}}" class="mine-hero-curve" src="{{portfolio.heroCurveSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+  </view>
+
+  <!-- 周期切换胶囊 + 四维资产结构圆环饼图 -->
+  <view class="page-card mine-alloc-card">
+    <view class="mine-periods">
+      <view
+        wx:for="{{periods}}"
+        wx:key="id"
+        class="mine-period-pill {{activePeriod === item.id ? 'is-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="switchPeriod"
+        aria-role="button"
+      >{{item.label}}</view>
+    </view>
+
+    <view class="mine-donut-row">
+      <image wx:if="{{portfolio.donutSrc}}" class="mine-donut-img" src="{{portfolio.donutSrc}}" mode="aspectFit" aria-hidden="true"></image>
+      <view class="mine-legend">
+        <view wx:for="{{portfolio.legend}}" wx:key="key" class="mine-legend-row">
+          <view class="mine-legend-left">
+            <view class="mine-legend-dot" style="background: {{item.color}};"></view>
+            <text class="mine-legend-name">{{item.label}}</text>
+          </view>
+          <text class="mine-legend-pct">{{item.pctText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 香槟金「望潮会员」横卡（1:1 复刻预览图 Screen 4 皇冠香槟卡） -->
+  <view class="mine-vip-card" bindtap="openVipCard" hover-class="tap-active" aria-role="button">
+    <view class="mine-vip-icon-wrap">
+      <image class="mine-vip-icon" src="{{crownIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
+    </view>
+    <view class="mine-vip-body">
+      <text class="mine-vip-title">望潮会员群</text>
+      <text class="mine-vip-desc">解锁全年陪伴交流与深度复盘</text>
+    </view>
+    <text class="mine-vip-arrow" aria-hidden="true">›</text>
+  </view>
+
+  <!-- 资产明细列表 -->
+  <view class="page-card mine-list-card">
+    <view class="sec-head-row">
+      <text class="sec-head-title">资产明细</text>
+      <text class="sec-head-more" bindtap="toggleEditModal" aria-role="button">管理持仓 ›</text>
+    </view>
+
+    <view class="mine-holding-list">
+      <view
+        wx:for="{{portfolio.holdings}}"
+        wx:key="id"
+        class="mine-holding-row"
+        data-market="{{item.market}}"
+        data-target-id="{{item.targetId}}"
+        bindtap="openHoldingRow"
+        hover-class="tap-active"
+        aria-role="button"
+      >
+        <view class="mine-badge tone-{{item.badgeTone}}">
+          <text>{{item.badge}}</text>
+        </view>
+        <view class="mine-holding-main">
+          <text class="mine-holding-name">{{item.name}}</text>
+          <text class="mine-holding-code">{{item.code}} · {{item.amountText}}</text>
+        </view>
+        <text class="mine-holding-pct tone-{{item.pctTone}}">{{item.pctText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部辅助入口：研究工作台与隐私协议 -->
+  <view class="mine-sub-links">
+    <text class="mine-sub-link" bindtap="openWorkspace" aria-role="button">逻辑哨兵工作台</text>
+    <text class="mine-sub-sep">·</text>
+    <text class="mine-sub-link" bindtap="openModeSettings" aria-role="button">显示模式（{{modeLabel}}）</text>
+    <text class="mine-sub-sep">·</text>
+    <text class="mine-sub-link" bindtap="openLegal" aria-role="button">协议与隐私</text>
+  </view>
+
+  <!-- 本地记账编辑浮层 -->
+  <view wx:if="{{showEditModal}}" class="mine-modal-mask" bindtap="toggleEditModal">
+    <view class="mine-modal-sheet" catchtap="noop">
+      <view class="sec-head-row">
+        <text class="sec-head-title">本地模拟组合管理</text>
+        <text class="sec-head-more" bindtap="toggleEditModal">关闭</text>
+      </view>
+      <text class="mine-modal-tip">数据仅保存在您本机微信存储中，不联网上传。</text>
+
+      <view class="mine-cat-pills">
+        <view class="mine-cat-pill {{newCategory === 'stock' ? 'is-on' : ''}}" data-cat="stock" bindtap="selectCategory">股票</view>
+        <view class="mine-cat-pill {{newCategory === 'fund' ? 'is-on' : ''}}" data-cat="fund" bindtap="selectCategory">基金</view>
+        <view class="mine-cat-pill {{newCategory === 'cash' ? 'is-on' : ''}}" data-cat="cash" bindtap="selectCategory">现金</view>
+        <view class="mine-cat-pill {{newCategory === 'other' ? 'is-on' : ''}}" data-cat="other" bindtap="selectCategory">黄金/其他</view>
+      </view>
+
+      <input class="mine-input" placeholder="资产名称（如：腾讯控股 / 招商银行）" value="{{newName}}" bindinput="onInputName" />
+      <input class="mine-input" placeholder="股票代码（选填，如 600036.SH / NVDA）" value="{{newCode}}" bindinput="onInputCode" />
+      <input class="mine-input" type="digit" placeholder="持有市值（人民币元，如 100000）" value="{{newAmount}}" bindinput="onInputAmount" />
+
+      <view class="mine-save-btn" bindtap="addCustomPosition" aria-role="button">添加至我的组合</view>
+
+      <view wx:if="{{!isDemo}}" class="mine-cur-tags">
+        <view wx:for="{{portfolio.holdings}}" wx:key="id" class="mine-del-chip" data-id="{{item.id}}" bindtap="deletePosition">
+          <text>删除 {{item.name}} ×</text>
+        </view>
+      </view>
+      <view wx:if="{{!isDemo}}" class="mine-reset-link" bindtap="resetDemoPositions" aria-role="button">恢复默认示例组合</view>
+    </view>
+  </view>
+</view>

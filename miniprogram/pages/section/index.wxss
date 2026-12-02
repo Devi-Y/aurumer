@@ -6299,7 +6299,163 @@
   color: #ffffff !important;
 }
 
-/* 港股维港深海蓝头卡（复刻预览图 Screen 3 质感） */
+/* 维港暮色实景头卡 + 叠层先通医药同款白卡 + 市场新股列表（1:1 对齐 Screen 3） */
+.hk-harbour-hero {
+  position: relative;
+  height: 268rpx;
+  margin-top: 16rpx;
+  overflow: hidden;
+  border-radius: 28rpx 28rpx 0 0;
+  background: #102d4f;
+}
+
+.hk-harbour-img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hk-harbour-mask {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(95deg, rgba(11, 35, 62, 0.72) 0%, rgba(16, 46, 80, 0.36) 52%, rgba(16, 46, 80, 0.08) 100%);
+}
+
+.hk-harbour-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  padding: 36rpx 32rpx 0;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.hk-harbour-title {
+  color: #ffffff;
+  font-size: 42rpx;
+  font-weight: 840;
+  letter-spacing: 0.8rpx;
+  margin-bottom: 6rpx;
+}
+
+.hk-harbour-sub {
+  color: #dce8f6;
+  font-size: 25rpx;
+  font-weight: 540;
+  line-height: 1.38;
+}
+
+.hk-overlap-list {
+  position: relative;
+  z-index: 3;
+  margin-top: -28rpx !important;
+}
+
+.hk-window-block {
+  display: flex;
+  margin-top: 22rpx;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.hk-window-label {
+  color: #64748b;
+  font-size: 24rpx;
+}
+
+.hk-window-val {
+  color: #0e2439;
+  font-size: 32rpx;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hk-recent-card {
+  margin-top: 18rpx;
+  padding: 24rpx 26rpx 18rpx;
+  border-radius: 26rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(15, 41, 71, 0.055);
+  box-shadow: 0 6rpx 20rpx rgba(15, 41, 71, 0.038);
+}
+
+.hk-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.hk-recent-title {
+  color: #0e2439;
+  font-size: 30rpx;
+  font-weight: 800;
+}
+
+.hk-recent-more {
+  color: #6e7d8c;
+  font-size: 25rpx;
+}
+
+.hk-recent-row {
+  display: flex;
+  padding: 18rpx 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  border-top: 1rpx solid #f1f4f8;
+}
+
+.hk-recent-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.hk-recent-name {
+  color: #0f2439;
+  font-size: 29rpx;
+  font-weight: 760;
+}
+
+.hk-recent-code {
+  color: #7b8794;
+  font-size: 23rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+.hk-recent-pill {
+  flex: none;
+  padding: 6rpx 18rpx;
+  border-radius: 12rpx;
+  background: #dff3e8;
+  color: #1f7a4c;
+  font-size: 23rpx;
+  font-weight: 680;
+}
+
+.hk-recent-pct {
+  flex: none;
+  min-width: 128rpx;
+  font-size: 31rpx;
+  font-weight: 820;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.hk-recent-pct.is-up { color: #d84a3a; }
+.hk-recent-pct.is-down { color: #1d8a5b; }
+.hk-recent-pct.is-flat { color: #64748b; }
+
+/* 港股首日晴雨表深海蓝数据卡 */
 .hk-fd {
   position: relative;
   overflow: hidden;

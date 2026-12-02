@@ -1,125 +1,132 @@
-<view class="page-shell home-shell">
-  <view class="home-main">
-    <!-- 顶部深海蓝海浪压舱头卡 × 纯白全球市场概览托盘 -->
-    <view class="page-card home-search-wrap">
-      <view class="home-hero-banner">
-        <image class="home-hero-art" src="{{heroArtSrc}}" mode="scaleToFill" aria-hidden="true"></image>
-        <view class="home-hero-head">
-          <view class="home-hero-brand">
-            <image class="home-crest-img" src="{{brandCrestSrc}}" mode="aspectFit" aria-hidden="true"></image>
-            <text class="home-crest-title">望潮</text>
-          </view>
-          <text class="home-hero-slogan">看懂全球资产 · 掌握财富方向</text>
-        </view>
-        <view class="home-search-box {{searchFocused ? 'is-focused' : ''}}">
-          <image class="home-search-svg" src="{{searchIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
-          <input
-            class="home-search-input"
-            type="text"
-            confirm-type="search"
-            value="{{searchQuery}}"
-            placeholder="搜索股票名称或代码"
-            placeholder-class="home-search-placeholder"
-            bindfocus="onSearchFocus"
-            bindinput="onSearchInput"
-          />
-          <text wx:if="{{searchQuery || searchFocused}}" class="home-search-clear" bindtap="clearSearch" aria-role="button" aria-label="清空搜索">清空</text>
-        </view>
+<view class="page-shell home-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
+  <!-- 顶部品牌栏：望潮波浪徽章 + 搜索与日历提醒图标（1:1 对齐预览图 Screen 1） -->
+  <view class="home-topbar">
+    <view class="home-brand-left">
+      <image class="home-logo-img" src="{{brandCrestSrc}}" mode="aspectFit" aria-hidden="true"></image>
+      <text class="home-brand-text">望潮</text>
+    </view>
+    <view class="home-top-actions">
+      <view class="home-icon-btn" bindtap="toggleSearchPanel" hover-class="tap-active" aria-role="button" aria-label="搜索股票">
+        <image class="home-top-icon" src="{{searchIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
       </view>
-
-      <view wx:if="{{searchQuery && searchResults.length}}" class="search-dropdown">
-        <view
-          wx:for="{{searchResults}}"
-          wx:key="key"
-          class="search-result-row"
-          data-market="{{item.market}}"
-          data-id="{{item.id}}"
-          bindtap="openSearchResult"
-          hover-class="tap-active"
-          aria-role="button"
-        >
-          <text class="search-tag tag-{{item.market}}">{{item.marketTag}}</text>
-          <view class="search-result-main">
-            <text class="search-result-name">{{item.name}}</text>
-            <text wx:if="{{item.code}}" class="search-result-code">{{item.code}}</text>
-          </view>
-          <text wx:if="{{item.figure}}" class="search-result-fig">{{item.figure}}</text>
-          <text class="search-result-go" aria-hidden="true">›</text>
-        </view>
+      <view class="home-icon-btn" bindtap="openCalendarBell" hover-class="tap-active" aria-role="button" aria-label="分红与打新日历提醒">
+        <image class="home-top-icon" src="{{bellIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
       </view>
-      <view wx:elif="{{searchQuery && !searchResults.length}}" class="search-dropdown search-empty">
-        <text>未找到“{{searchQuery}}”，可换简称或代码试试</text>
+    </view>
+  </view>
+
+  <!-- 点击放大镜展开极速搜索浮层 -->
+  <view wx:if="{{showSearchPanel}}" class="home-search-drawer page-card">
+    <view class="home-search-bar">
+      <image class="home-search-svg" src="{{searchIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
+      <input
+        class="home-search-input"
+        type="text"
+        focus="{{showSearchPanel}}"
+        confirm-type="search"
+        value="{{searchQuery}}"
+        placeholder="搜索港美A股票简称、代码或大佬持仓"
+        placeholder-class="home-search-placeholder"
+        bindinput="onSearchInput"
+      />
+      <text class="home-search-cancel" bindtap="clearSearch" aria-role="button">收起</text>
+    </view>
+    <view wx:if="{{searchQuery && searchResults.length}}" class="search-result-list">
+      <view
+        wx:for="{{searchResults}}"
+        wx:key="key"
+        class="search-result-row"
+        data-market="{{item.market}}"
+        data-id="{{item.id}}"
+        bindtap="openSearchResult"
+        hover-class="tap-active"
+        aria-role="button"
+      >
+        <text class="search-tag tag-{{item.market}}">{{item.marketTag}}</text>
+        <view class="search-result-main">
+          <text class="search-result-name">{{item.name}}</text>
+          <text wx:if="{{item.code}}" class="search-result-code">{{item.code}}</text>
+        </view>
+        <text wx:if="{{item.figure}}" class="search-result-fig">{{item.figure}}</text>
+        <text class="search-result-go" aria-hidden="true">›</text>
       </view>
+    </view>
+    <view wx:elif="{{searchQuery && !searchResults.length}}" class="search-empty">
+      <text>未找到“{{searchQuery}}”，可换简称或代码试试</text>
+    </view>
+  </view>
 
-      <view wx:if="{{hotPicks.length || starPicks.length}}" class="home-picks-tray">
-        <view wx:if="{{hotPicks.length}}" class="search-picks-grid" aria-label="港美A热度代表">
-          <view
-            wx:for="{{hotPicks}}"
-            wx:key="key"
-            class="search-pick-card"
-            data-market="{{item.market}}"
-            data-id="{{item.id}}"
-            bindtap="openSearchResult"
-            hover-class="tap-active"
-            aria-role="button"
-            aria-label="热度代表 {{item.label}} {{item.figure}} {{item.shortDelta}}"
-          >
-            <view class="pick-head-row">
-              <text class="search-pick-name">{{item.label}}</text>
-              <text wx:if="{{item.marketLabel}}" class="pick-mkt-tag" aria-hidden="true">{{item.marketLabel}}</text>
-            </view>
-            <text wx:if="{{item.figure}}" class="pick-figure">{{item.figure}}</text>
-            <view class="pick-foot-row">
-              <text wx:if="{{item.shortDelta}}" class="pick-delta tone-{{item.deltaTone}}">{{item.shortDelta}}</text>
-              <image wx:if="{{item.isCleanLine && item.sparkSrc}}" class="pick-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
-              <view wx:else class="pick-ipo-mid" aria-hidden="true">
-                <view class="pick-ipo-bar"><view class="pick-ipo-fill"></view></view>
-              </view>
-            </view>
-          </view>
-        </view>
-
-        <view wx:if="{{starPicks.length}}" class="star-picks-bar">
-          <text class="star-picks-label">★ 收藏</text>
-          <scroll-view class="star-picks-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false" enhanced="true">
-            <view class="star-picks-inner">
-              <text
-                wx:for="{{starPicks}}"
-                wx:key="key"
-                class="star-pick-pill"
-                data-market="{{item.market}}"
-                data-id="{{item.id}}"
-                bindtap="openSearchResult"
-                aria-role="button"
-              >{{item.label}}</text>
-            </view>
-          </scroll-view>
-        </view>
+  <!-- 海天一色远帆视觉头图 + 叠层全球市场概览白卡（1:1 还原预览图 Screen 1） -->
+  <view class="home-hero-stage">
+    <view class="home-ocean-banner">
+      <image class="home-ocean-img" src="/assets/banners/home-ocean.jpg" mode="aspectFill" aria-hidden="true"></image>
+      <view class="home-ocean-copy">
+        <text class="home-ocean-line">看懂全球资产</text>
+        <text class="home-ocean-line">掌握财富方向</text>
       </view>
     </view>
 
-    <!-- 9 张独立悬浮纯白圆角卡：深海蓝×香槟金图标 + 大字标题 + 白话短副标 -->
-    <view class="home-panel">
-      <view class="entry-grid">
-        <block wx:for="{{entries}}" wx:key="id">
+    <view class="page-card home-market-card">
+      <view class="sec-head-row" data-tab="a" bindtap="openMarketOverview" aria-role="button">
+        <text class="sec-head-title">全球市场概览</text>
+        <text class="sec-head-more">更多 ›</text>
+      </view>
+      <view class="market-tri-grid">
         <view
-          class="grid-card"
-          data-id="{{item.id}}"
-          bindtap="openGridEntry"
-          hover-class="grid-tap-active"
-          hover-stay-time="80"
+          wx:for="{{marketOverview}}"
+          wx:key="key"
+          class="market-tri-cell"
+          data-tab="{{item.marketTab}}"
+          bindtap="openMarketOverview"
+          hover-class="tap-active"
           aria-role="button"
-          aria-label="{{item.help ? item.title + '，' + item.help : item.title}}"
+          aria-label="{{item.label}} {{item.subName}} {{item.priceText}} {{item.deltaText}}"
         >
-          <view class="grid-card-surface">
-            <view class="entry-icon-chip">
-              <image class="entry-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image>
-            </view>
-            <text class="card-title">{{item.title}}</text>
-            <text wx:if="{{item.sub}}" class="card-sub" aria-hidden="true">{{item.sub}}</text>
-          </view>
+          <text class="market-tri-label">{{item.label}}</text>
+          <text class="market-tri-price">{{item.priceText}}</text>
+          <text class="market-tri-delta tone-{{item.tone}}">{{item.deltaText}}</text>
         </view>
-        </block>
+      </view>
+    </view>
+  </view>
+
+  <!-- 香槟金「今日市场解读」焦点横幅 -->
+  <view class="home-insight-card" bindtap="openInsight" hover-class="insight-tap" aria-role="button">
+    <view class="insight-icon-wrap">
+      <image class="insight-bulb" src="{{bulbIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
+    </view>
+    <view class="insight-body">
+      <text class="insight-title">{{marketInsight.title}}</text>
+      <text class="insight-desc">{{marketInsight.summary}}</text>
+    </view>
+    <text class="insight-arrow" aria-hidden="true">›</text>
+  </view>
+
+  <!-- 常用功能 2×2 纯白大圆角卡片（还原预览图「港股打新 / 资产估值 / 分红日历 / 名人持仓」） -->
+  <view class="home-fn-section">
+    <view class="sec-head-row" bindtap="openToolsTab" aria-role="button">
+      <text class="sec-head-title">常用功能</text>
+      <text class="sec-head-more">更多 ›</text>
+    </view>
+    <view class="fn-quad-grid">
+      <view
+        wx:for="{{featuredFunctions}}"
+        wx:key="id"
+        class="fn-quad-cell"
+        data-id="{{item.id}}"
+        data-url="{{item.url}}"
+        bindtap="openFeaturedFn"
+        hover-class="grid-tap-active"
+        aria-role="button"
+        aria-label="{{item.title}}，{{item.sub}}"
+      >
+        <view class="fn-quad-card">
+          <view class="fn-icon-wrap">
+            <image class="fn-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image>
+          </view>
+          <text class="card-title">{{item.title}}</text>
+          <text wx:if="{{displayMode === 'pro'}}" class="card-sub">{{item.sub}}</text>
+        </view>
       </view>
     </view>
   </view>

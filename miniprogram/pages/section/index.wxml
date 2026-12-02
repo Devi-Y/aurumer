@@ -55,17 +55,102 @@
     </view>
 
     <block wx:if="{{hkSubTab === 'apply'}}">
-      <!-- 首屏置顶：维港深海蓝压舱晴雨表头卡 -->
+      <!-- 维港暮色实景压舱头卡（1:1 复刻预览图 Screen 3） -->
+      <view class="hk-harbour-hero">
+        <image class="hk-harbour-img" src="/assets/banners/hk-harbour.jpg" mode="aspectFill" aria-hidden="true"></image>
+        <view class="hk-harbour-mask"></view>
+        <view class="hk-harbour-copy">
+          <text class="hk-harbour-title">港股打新</text>
+          <text class="hk-harbour-sub">精选优质项目，</text>
+          <text class="hk-harbour-sub">把握申购机会</text>
+        </view>
+      </view>
+
+      <!-- 在招/待招新股分析白卡（1:1 复刻预览图「先通医药」版式） -->
+      <view class="hk-stock-list hk-overlap-list" wx:if="{{hkApplyShown.length}}">
+        <view
+          wx:for="{{hkApplyShown}}"
+          wx:key="id"
+          class="hk-stock-row"
+          data-id="{{item.id}}"
+          bindtap="openHkDetail"
+          hover-class="tap-active"
+          aria-role="button"
+          aria-label="{{item.name}}，{{item.code}}，{{item.badgeText}}，{{item.deadlineLabel}}"
+        >
+          <view class="hk-row-between">
+            <view class="hk-row-name-wrap">
+              <text class="hk-stock-name">{{item.name}}</text>
+              <text class="hk-stock-subline">{{item.code}}{{item.tagPills && item.tagPills.length ? ' · ' + item.tagPills[0] : ''}}{{item.tagPills && item.tagPills[1] ? ' · ' + item.tagPills[1] : ''}}</text>
+            </view>
+            <text class="hk-badge tone-{{item.tone}}">{{item.countdownPill && item.countdownPill !== item.statusLabel ? item.statusLabel + ' · ' + item.countdownPill : item.statusLabel}}</text>
+          </view>
+
+          <view class="hk-window-block">
+            <text class="hk-window-label">申购时间</text>
+            <text class="hk-window-val">{{item.applyWindowText || item.deadlineLabel}}</text>
+          </view>
+
+          <view class="hk-kv-list">
+            <view wx:for="{{item.stats}}" wx:for-item="stat" wx:key="label" class="hk-kv-row">
+              <text class="hk-kv-label">{{stat.label}}</text>
+              <view class="hk-kv-val-wrap">
+                <view wx:if="{{stat.pct > 0}}" class="hk-kv-bar" aria-hidden="true"><view class="hk-kv-bar-fill" style="width: {{stat.pct}}%;"></view></view>
+                <text class="hk-kv-value">{{stat.value}}</text>
+              </view>
+            </view>
+          </view>
+          <view class="hk-cta-bar {{item.isPrimaryCta ? 'is-primary' : ''}}" aria-hidden="true">
+            <text class="hk-cta-text">查看打新分析</text>
+          </view>
+        </view>
+        <view
+          wx:if="{{hkStaleApplyCount > 0}}"
+          class="hk-sb-more"
+          bindtap="toggleHkStaleApply"
+          hover-class="tap-active"
+          aria-role="button"
+        >
+          <text>{{hkShowStaleApply ? '收起待定与往期记录 ▴' : '展开其余待定与往期记录（' + hkStaleApplyCount + '只）▾'}}</text>
+        </view>
+      </view>
+      <view class="hk-empty" wx:else><text>暂无可展示的招股资料，请以最新公告为准。</text></view>
+
+      <!-- 市场新股近期首日表现速览（1:1 复刻预览图 Screen 3 底部「市场新股 / 映恩生物 +37.5%」） -->
+      <view wx:if="{{hkHistoryRows.length}}" class="hk-recent-card">
+        <view class="hk-recent-head" data-group="ended" bindtap="openGroup" aria-role="button">
+          <text class="hk-recent-title">市场新股</text>
+          <text class="hk-recent-more">更多 ›</text>
+        </view>
+        <view
+          wx:for="{{hkHistoryRows}}"
+          wx:key="id"
+          wx:if="{{index < 4}}"
+          class="hk-recent-row"
+          data-id="{{item.id}}"
+          bindtap="openHkDetail"
+          hover-class="tap-active"
+          aria-role="button"
+        >
+          <view class="hk-recent-left">
+            <text class="hk-recent-name">{{item.name}}</text>
+            <text class="hk-recent-code">{{item.code}}</text>
+          </view>
+          <text class="hk-recent-pill">已上市</text>
+          <text class="hk-recent-pct is-{{item.firstDayTone}}">{{item.firstDayText}}</text>
+        </view>
+      </view>
+
+      <!-- 近50只新股首日战绩晴雨表（保留捷利交易宝同款胜率环与零轴柱图） -->
       <view
         wx:if="{{hkFirstDayChart}}"
         class="hk-fd"
         aria-label="{{hkFirstDayChart.count}}只历史新股上市首日，样本上市日期至 {{hkFirstDayChart.lastDate}}，{{hkFirstDayChart.upText}}，{{hkFirstDayChart.flatDownText}}"
       >
-        <image wx:if="{{hkFirstDayChart.skylineSrc}}" class="hk-fd-skyline" src="{{hkFirstDayChart.skylineSrc}}" mode="scaleToFill" aria-hidden="true"></image>
         <view class="hk-fd-head">
           <view class="hk-fd-title-group">
-            <text class="hk-fd-kicker">港股打新 · 首日战绩晴雨表</text>
-            <text class="hk-fd-title">近{{hkFirstDayChart.count}}只新股 · 至 {{hkFirstDayChart.lastDate}}</text>
+            <text class="hk-fd-kicker">近{{hkFirstDayChart.count}}只新股首日晴雨表</text>
+            <text class="hk-fd-title">统计样本至 {{hkFirstDayChart.lastDate}}</text>
           </view>
           <view class="hk-fd-figs">
             <text class="hk-fd-value is-up">{{hkFirstDayChart.upText}}</text>
@@ -92,53 +177,6 @@
           <view class="hk-fd-link" data-group="ended" bindtap="openGroup" hover-class="tap-active" aria-role="button">新股首日明细 ›</view>
         </view>
       </view>
-
-      <view class="hk-stock-list" wx:if="{{hkApplyShown.length}}">
-        <view
-          wx:for="{{hkApplyShown}}"
-          wx:key="id"
-          class="hk-stock-row"
-          data-id="{{item.id}}"
-          bindtap="openHkDetail"
-          hover-class="tap-active"
-          aria-role="button"
-          aria-label="{{item.name}}，{{item.code}}，{{item.badgeText}}，{{item.deadlineLabel}}"
-        >
-          <view class="hk-row-between">
-            <view class="hk-row-name-wrap">
-              <text class="hk-stock-name">{{item.name}}</text>
-              <text class="hk-stock-subline">{{item.code}}{{item.tagPills && item.tagPills.length ? ' · ' + item.tagPills[0] : ''}}{{item.tagPills && item.tagPills[1] ? ' · ' + item.tagPills[1] : ''}}</text>
-            </view>
-            <text class="hk-badge tone-{{item.tone}}">{{item.countdownPill ? (item.statusLabel || item.badgeText) + ' · ' + item.countdownPill : (item.statusLabel || item.badgeText)}}</text>
-          </view>
-          <view class="hk-kv-list">
-            <view class="hk-kv-row">
-              <text class="hk-kv-label">申购节点</text>
-              <text class="hk-kv-value">{{item.applyWindowText || item.deadlineLabel}}</text>
-            </view>
-            <view wx:for="{{item.stats}}" wx:for-item="stat" wx:key="label" class="hk-kv-row">
-              <text class="hk-kv-label">{{stat.label}}</text>
-              <view class="hk-kv-val-wrap">
-                <view wx:if="{{stat.pct > 0}}" class="hk-kv-bar" aria-hidden="true"><view class="hk-kv-bar-fill" style="width: {{stat.pct}}%;"></view></view>
-                <text class="hk-kv-value">{{stat.value}}</text>
-              </view>
-            </view>
-          </view>
-          <view class="hk-cta-bar {{item.isPrimaryCta ? 'is-primary' : ''}}" aria-hidden="true">
-            <text class="hk-cta-text">查看打新分析 ›</text>
-          </view>
-        </view>
-        <view
-          wx:if="{{hkStaleApplyCount > 0}}"
-          class="hk-sb-more"
-          bindtap="toggleHkStaleApply"
-          hover-class="tap-active"
-          aria-role="button"
-        >
-          <text>{{hkShowStaleApply ? '收起待定与往期记录 ▴' : '展开其余待定与往期记录（' + hkStaleApplyCount + '只）▾'}}</text>
-        </view>
-      </view>
-      <view class="hk-empty" wx:else><text>暂无可展示的招股资料，请以最新公告为准。</text></view>
     </block>
 
     <block wx:if="{{hkSubTab === 'exit'}}">

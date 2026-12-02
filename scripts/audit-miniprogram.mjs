@@ -9,6 +9,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const miniRoot = path.join(root, "miniprogram");
 const requiredPages = [
   "pages/index/index",
+  "pages/market/index",
+  "pages/tools/index",
+  "pages/mine/index",
   "pages/section/index",
   "pages/list/index",
   "pages/detail/index",
@@ -358,63 +361,32 @@ assert(allRegisteredPages.includes("pages/member/index"), "小程序仍应保留
 assert(!indexSource.includes("pages/member/index") && !indexTemplate.includes("member-bar"), "首页不应再挂年费会员条");
 assert(detailSource.includes('openPage("/pages/member/index")'), "撤掉首页年费条后，详情页必须仍能进入会员页");
 assert(
-  indexTemplate.includes("entry-grid")
-    && indexStyles.includes("display: flex")
-    && indexStyles.includes("flex-wrap: wrap")
-    && /width:\s*33\.3{2,}%/.test(indexStyles),
-  "小程序首页核心入口不是手机端 3 列布局",
-);
-assert(
   appStyles.includes("width: 100%")
     && appStyles.includes("min-height: 100vh")
     && appStyles.includes("max-width: none"),
   "小程序全局页面仍被网页式窄容器限制，未铺满实际视口",
 );
-// 「今日重点」列表卡已按产品要求从首页整块撤掉（2026-09-29），年费条随后也撤掉；
-// 2026-10-07 产品负责人纠偏：首页回到「市场走势 + 核心研究入口」，不要路径卡、不要入门卡。
-// 首屏走势卡在上、九宫格在下，这里认这两块的先后，并要求今日重点卡、路径卡不再出现。
-// 2026-11-26 产品负责人明确决定：首页删除四张历史走势卡（trend-grid），只保留搜索栏与九宫格。
+// 2026-12-02 按品牌预览图整体落地 4-Tab（首页 / 市场 / 工具 / 我的）+ 8 大核心画面：
 assert(
-  indexTemplate.includes("home-search-wrap")
-    && indexTemplate.includes("entry-grid")
-    && indexTemplate.indexOf("home-search-wrap") < indexTemplate.indexOf("entry-grid")
-    && !indexTemplate.includes("trend-grid")
-    && !indexTemplate.includes("today-card")
-    && !indexTemplate.includes("path-grid")
-    && !indexTemplate.includes("is-intro"),
-  "小程序首页应只保留顶部搜索栏与九宫格，不放历史走势卡、路径卡和入门卡",
+  appConfig.tabBar
+    && Array.isArray(appConfig.tabBar.list)
+    && appConfig.tabBar.list.length === 4
+    && JSON.stringify(appConfig.tabBar.list.map((t) => t.text)) === JSON.stringify(["首页", "市场", "工具", "我的"]),
+  "小程序底部 tabBar 必须对齐预览图的「首页 / 市场 / 工具 / 我的」四栏结构",
 );
-assert(
-  indexStyles.includes("min-height: 100vh")
-    && (indexStyles.includes("min-height: 108rpx") || indexStyles.includes("min-height: 176rpx") || indexStyles.includes("min-height: 188rpx") || indexStyles.includes("min-height: 210rpx") || indexStyles.includes("min-height: 244rpx"))
-    && indexTemplate.includes("entry-grid"),
-  "小程序首页没有以搜索栏和核心九宫格铺满移动视口",
-);
-{
-  const gridCardRule = (indexStyles.match(/\.grid-card\s*\{[^}]*\}/) || [""])[0];
-  assert(
-    /border-radius:\s*16rpx/.test(gridCardRule)
-      && !/border-right|border-bottom/.test(gridCardRule),
-    "小程序首页核心入口没有使用原型的圆角卡片间距分隔（不应回退为细分隔线）",
-  );
+for (const subPage of ["pages/calendar/index", "pages/knowledge/index", "pages/mode-settings/index", "pages/tool-lab/index"]) {
+  assert(allRegisteredPages.includes(subPage), `缺少预览图对应分包页面：${subPage}`);
 }
-assert(indexTemplate.includes('class="entry-icon"') && !indexTemplate.includes('class="entry-badge"'), "小程序核心入口应只保留大图标，不应恢复年度会员角标");
 assert(
-  (indexTemplate.includes('aria-label="{{item.title}}，{{item.help}}"')
-    || indexTemplate.includes("aria-label=\"{{item.help ? item.title + '，' + item.help : item.title}}\""))
-    && indexTemplate.includes('aria-hidden="true"'),
-  "小程序核心入口缺少按钮朗读标签或装饰图标隐藏语义",
+  indexTemplate.includes("看懂全球资产")
+    && indexTemplate.includes("掌握财富方向")
+    && indexTemplate.includes("全球市场概览")
+    && indexTemplate.includes("今日市场解读")
+    && indexTemplate.includes("常用功能")
+    && indexStyles.includes("width: 50%"),
+  "小程序首页必须包含远帆标语、全球市场概览、今日市场解读与 2×2 常用功能卡片",
 );
 assert(indexTemplate.includes('role="button"') && !indexTemplate.includes("<button"), "小程序首页整块入口不应受原生 button 默认宽度干扰");
-// 2026-11-27 产品负责人明确决定：首页删掉「公开资料」抬头与「免费决策参考」标题，搜索框放大并展示港美A「热度」股票。
-assert(
-  !indexTemplate.includes("免费决策参考")
-    && !indexTemplate.includes("home-brand-bar")
-    && indexTemplate.includes("热度")
-    && indexSource.includes("buildHotPicks"),
-  "小程序首页应移除公开资料抬头与免费决策参考标题，并展示港美A热度推荐",
-);
-// 只看会渲染出来的部分：WXML 注释里记一句「今日重点已撤掉」不算回潮。
 assert(
   !indexTemplate.replace(/<!--[\s\S]*?-->/g, "").includes("今日重点") && !indexSource.includes('"今日重点"'),
   "首页今日重点已按产品要求撤掉，不应重新出现",
@@ -422,15 +394,11 @@ assert(
 for (const marker of ["港股", "美股", "A股", "黄金"]) {
   assert(indexSource.includes(marker), `首页缺少方向：${marker}`);
 }
-// 四个方向既要在六宫格里有入口，也要各有一张走势卡（market 字段就是点进去的栏目）。
 assert(
   ['id: "hk"', 'id: "us"', 'id: "a"', 'id: "gold"'].every((marker) => indexSource.includes(marker))
     && ['market: "hk"', 'market: "us"', 'market: "a"', 'market: "gold"'].every((marker) => indexSource.includes(marker)),
-  "首页入口与走势卡应覆盖港股、美股、A股、黄金四个方向",
+  "首页入口与索引应覆盖港股、美股、A股、黄金四个方向",
 );
-// 我的持仓闭环已按产品要求整体从首页撤掉（首页现在只留六宫格 / 走势卡 / 年费条三块），
-// 滚动思路条 / 本机速记条 / 研究记录条 / 展开速览等历史尝试也都撤掉了，
-// 这里改为要求它们确实都不在首页上，不再要求首页保留持仓闭环。
 assert(
   !indexTemplate.includes("我的持仓")
     && !indexSource.includes("openHoldingDetail")
@@ -438,7 +406,7 @@ assert(
     && !indexTemplate.includes("本机速记")
     && !indexTemplate.includes("我的研究记录")
     && !indexTemplate.includes("查看 4 项速览"),
-  "首页不应恢复我的持仓闭环、滚动思路条、本机速记条、研究记录条或展开速览",
+  "首页不应恢复旧版持仓条或滚动思路条",
 );
 assert(await access(path.join(miniRoot, "utils", "holding-observe.js")).then(() => true).catch(() => false), "首页持仓观察缺少 holding-observe 工具");
 assert(await access(path.join(miniRoot, "utils", "master-playbooks.js")).then(() => true).catch(() => false), "缺少大师策略摘要模块");
@@ -452,18 +420,7 @@ for (const name of ["李嘉诚", "潘石屹", "沈南鹏", "桥水基金", "文�
 }
 assert(playbookSource.includes("不可照抄") || playbookSource.includes("copyHoldings: false"), "大师策略必须标明不可照抄仓位");
 assert((pageTemplatesByPath.get("pages/section/index") || "").includes("大师策略摘要"), "聪明钱跟踪栏目应露出大师策略摘要");
-assert(!appConfig.tabBar, "首页已去掉记录/会员后不应再保留底部 tabBar");
-assert(indexStyles.includes("width: 33.333%") && (indexStyles.includes("font-size: 27rpx") || indexStyles.includes("font-size: 32rpx")), "小程序首页方向标签或标题没有使用清晰统一尺寸");
-// 「今日重点」列表卡（today-row）撤掉后，首页的品类信息改由走势卡承担：
-// 每张卡一个数 + 一张图（零轴柱或 SVG 折线），序列来自快照、不够就整张不出。
-assert(
-  !indexTemplate.includes("trend-card")
-    && !indexTemplate.includes("today-row")
-    && indexSource.includes("buildSearchIndex"),
-  "首页已按负责人要求移除四张走势卡，仅保留极简搜索与九宫格",
-);
-// 这四个品类点位（homePoint）是群卡片和公开摘要的数据源（pages/today 页已于 2026-09-29 删除），
-// 这里继续在 daily-answers.js 里核对四个品类都还在。
+assert(indexSource.includes("buildSearchIndex"), "首页应保留跨市场极速本地搜索索引");
 const dailyAnswersForHomePoints = await readFile(path.join(miniRoot, "utils", "daily-answers.js"), "utf8");
 for (const [marketId, label] of [["hk", "港股"], ["us", "美股"], ["a", "A股"], ["gold", "黄金"]]) {
   assert(dailyAnswersForHomePoints.includes(`homePoint("${marketId}", "${label}"`), `今日重点缺少品类标签：${label}`);
@@ -554,9 +511,9 @@ for (const removedId of ['id: "today"', 'id: "watch"', 'id: "decision"']) {
 // 整张卡可点，按 data-market 进对应栏目页。
 assert(
   indexSource.includes("openGridEntry")
-    && indexTemplate.includes('bindtap="openGridEntry"')
+    && indexTemplate.includes('bindtap="openFeaturedFn"')
     && indexSource.includes("pages/section/index?market="),
-  "首页九宫格应支持点击进入对应栏目或服务页",
+  "首页常用功能与研究入口应支持点击进入对应栏目或服务页",
 );
 assert(!indexSource.includes("pages/workspace/index"), "首页不应再挂研究记录入口");
 for (const label of ["值得打", "暂缓观察", "暂不建议", "已结束", "高杠杆观察", "七姐妹", "低估七姐妹", "风险七姐妹", "长期观察", "热度前三", "热度前十", "性价比观察", "行业观察", "交叉重叠", "优等收息", "稳健收息", "高息待核", "底仓长期", "周期短持", "加大观察", "兑现观察", "现在怎么做", "观察区参考", "分红稳定性 前五", "分红收益性 前五", "收息样本", "港股 · 3 个", "美股 · 9 个", "A股 · 3 个", "公开长期年化排序"]) {
@@ -1017,9 +974,9 @@ assert(!`${memberPageSource}\n${memberTemplate}`.includes("暗盘/首周出价")
 // 明确写着「一格只有图标和名字，不用先读一行说明」，help 现在只留作 aria-label
 // 读屏用；today-sub 随今日重点一起撤掉，走势卡同样靠 aria-label 读出数值与涨跌。
 assert(
-  indexTemplate.includes("item.help")
+  indexTemplate.includes("item.sub")
     && !indexTemplate.includes("today-sub"),
-  "首页应通过读屏标签保留九宫格入口的帮助信息",
+  "首页应通过读屏标签保留常用功能入口的帮助说明",
 );
 // group-help 在 711b420 里改名为 hero-help；2026-09-29 按产品要求（字太多）
 // 标题下那行说明整行撤掉，栏目用途 meta.one 只留在标题的读屏标签里。

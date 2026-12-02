@@ -1,0 +1,63 @@
+<view class="page-shell tools-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
+  <!-- 2×3 悬浮纯白圆角工具卡（1:1 复刻预览图 Screen 5） -->
+  <view class="tools-grid">
+    <view
+      wx:for="{{coreTools}}"
+      wx:key="id"
+      class="tool-cell"
+      data-id="{{item.id}}"
+      data-url="{{item.url}}"
+      bindtap="openTool"
+      hover-class="grid-tap-active"
+      aria-role="button"
+      aria-label="{{item.title}}，{{item.sub}}"
+    >
+      <view class="tool-card">
+        <view class="tool-icon-box">
+          <image class="tool-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image>
+        </view>
+        <text class="tool-card-title">{{item.title}}</text>
+        <text class="tool-card-sub">{{item.sub}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 复利计算器通栏浅海蓝插画卡（1:1 复刻预览图 Screen 5 底部焦点卡） -->
+  <view class="compound-banner" bindtap="openCompound" hover-class="tap-active" aria-role="button">
+    <view class="compound-copy">
+      <text class="compound-title">复利计算器</text>
+      <text class="compound-sub">看看时间的力量 ›</text>
+    </view>
+    <image class="compound-illus" src="{{compoundIllusSrc}}" mode="aspectFit" aria-hidden="true"></image>
+  </view>
+
+  <!-- 日历 · 财富知识 · 深度频道与合规指引全收录 -->
+  <view class="extra-section">
+    <text class="extra-heading">日历 · 知识与服务</text>
+    <view class="page-card extra-list">
+      <view
+        wx:for="{{extraModules}}"
+        wx:key="id"
+        class="extra-row"
+        data-id="{{item.id}}"
+        data-url="{{item.url}}"
+        bindtap="openTool"
+        hover-class="tap-active"
+        aria-role="button"
+      >
+        <view class="extra-icon-chip">
+          <image class="extra-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image>
+        </view>
+        <view class="extra-main">
+          <text class="extra-title">{{item.title}}</text>
+          <text class="extra-sub">{{item.sub}}</text>
+        </view>
+        <text class="extra-arrow" aria-hidden="true">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="page-footer">
+    <text class="footer-note">{{footerDisclaimer}}</text>
+  </view>
+</view>

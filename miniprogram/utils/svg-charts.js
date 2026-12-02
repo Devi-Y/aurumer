@@ -504,6 +504,107 @@ function hkHeroSkylineSvg() {
   return toDataUri(svg);
 }
 
+function marketAreaSvg(values, { width = 640, height = 180, tone = "up" } = {}) {
+  const series = (Array.isArray(values) ? values : []).map(Number).filter(Number.isFinite);
+  if (series.length < 2) return "";
+  const low = Math.min(...series);
+  const high = Math.max(...series);
+  const span = Math.max(high - low, 1e-6);
+  const padX = 6;
+  const padTop = 12;
+  const padBottom = 10;
+  const plotH = height - padTop - padBottom;
+  const stepX = (width - padX * 2) / (series.length - 1);
+  const pts = series.map((v, i) => [padX + i * stepX, padTop + (1 - (v - low) / span) * plotH]);
+  let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+  for (let i = 1; i < pts.length - 1; i += 1) {
+    d += `Q${f1(pts[i][0])} ${f1(pts[i][1])} ${f1((pts[i][0] + pts[i + 1][0]) / 2)} ${f1((pts[i][1] + pts[i + 1][1]) / 2)}`;
+  }
+  const end = pts[pts.length - 1];
+  d += `L${f1(end[0])} ${f1(end[1])}`;
+  const area = `${d}L${f1(end[0])} ${height}L${f1(pts[0][0])} ${height}Z`;
+
+  let stroke = "#D84A3A";
+  let stopTop = "#E85B4B";
+  let topOp = "0.24";
+  let gridStroke = "#F1E8E6";
+  if (tone === "down") {
+    stroke = "#1D8A5B";
+    stopTop = "#24A16C";
+    topOp = "0.22";
+    gridStroke = "#E6F2EC";
+  } else if (tone === "navyGold") {
+    stroke = "#DFB778";
+    stopTop = "#E5BE82";
+    topOp = "0.30";
+    gridStroke = "rgba(255,255,255,0.08)";
+  }
+
+  const g1 = f1(padTop + plotH * 0.35);
+  const g2 = f1(padTop + plotH * 0.72);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
+    + `<defs><linearGradient id="ma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${stopTop}" stop-opacity="${topOp}"/><stop offset="0.88" stop-color="${stopTop}" stop-opacity="0.03"/><stop offset="1" stop-color="${stopTop}" stop-opacity="0"/></linearGradient></defs>`
+    + `<line x1="${padX}" y1="${g1}" x2="${width - padX}" y2="${g1}" stroke="${gridStroke}" stroke-width="1"/>`
+    + `<line x1="${padX}" y1="${g2}" x2="${width - padX}" y2="${g2}" stroke="${gridStroke}" stroke-width="1"/>`
+    + `<path d="${area}" fill="url(#ma)"/>`
+    + `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`
+    + `<circle cx="${f1(end[0])}" cy="${f1(end[1])}" r="4.2" fill="${stroke}"/>`
+    + `</svg>`;
+  return toDataUri(svg);
+}
+
+function flowBarsSvg(bars, { width = 280, height = 96 } = {}) {
+  const list = (Array.isArray(bars) ? bars : []).slice(-8);
+  if (!list.length) return "";
+  const maxAbs = Math.max(0.4, ...list.map((b) => Math.abs(Number(b.pct) || 0.2)));
+  const padX = 6;
+  const padY = 8;
+  const plotW = width - padX * 2;
+  const plotH = height - padY * 2;
+  const slotW = plotW / list.length;
+  const barW = Math.min(20, slotW * 0.62);
+  const rects = list.map((b, idx) => {
+    const val = Number(b.pct) || 0;
+    const h = Math.max(14, (Math.abs(val) / maxAbs) * plotH);
+    const x = padX + idx * slotW + (slotW - barW) / 2;
+    const y = height - padY - h;
+    const fill = val >= 0 ? "#DF4B3B" : "#229A68";
+    return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(barW)}" height="${f1(h)}" rx="4" fill="${fill}"/>`;
+  }).join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${rects}</svg>`;
+  return toDataUri(svg);
+}
+
+function compoundIllusSvg() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 92" width="220" height="92">`
+    + `<defs><linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F78B5"/><stop offset="1" stop-color="#83ADD8"/></linearGradient></defs>`
+    + `<rect x="18" y="68" width="20" height="18" rx="4" fill="url(#cb)" fill-opacity="0.45"/>`
+    + `<rect x="48" y="58" width="20" height="28" rx="4" fill="url(#cb)" fill-opacity="0.58"/>`
+    + `<rect x="78" y="45" width="20" height="41" rx="4" fill="url(#cb)" fill-opacity="0.72"/>`
+    + `<rect x="108" y="30" width="20" height="56" rx="4" fill="url(#cb)" fill-opacity="0.86"/>`
+    + `<rect x="138" y="14" width="22" height="72" rx="4" fill="#1A4D82"/>`
+    + `<path d="M16 60C64 54 108 36 154 10" fill="none" stroke="#133A63" stroke-width="3" stroke-linecap="round"/>`
+    + `<polyline points="142,8 156,9 153,23" fill="none" stroke="#133A63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`
+    + `</svg>`;
+  return toDataUri(svg);
+}
+
+function uiMiniIconSvg(kind) {
+  if (kind === "bell") {
+    return toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#133A63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="#C89B5E"/></svg>`);
+  }
+  if (kind === "gear") {
+    return toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#133A63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" stroke="#C89B5E"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`);
+  }
+  if (kind === "bulb") {
+    return toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="#9B6722" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18.5c-1.8-1.5-3-3.7-3-6.2a7.5 7.5 0 0 1 15 0c0 2.5-1.2 4.7-3 6.2-.8.7-1.3 1.7-1.5 2.8h-6c-.2-1.1-.7-2.1-1.5-2.8z" fill="#F6DFB2" fill-opacity="0.55"/><path d="M11 24.5h6"/></svg>`);
+  }
+  if (kind === "crown") {
+    return toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="#9A6620" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L6.5 9l6 5 1.5-6 1.5 6 6-5L24 20H4z" fill="#E8BF7E" fill-opacity="0.65"/><path d="M5 23.5h18"/></svg>`);
+  }
+  return "";
+}
+
 module.exports = {
   PALETTE,
   donutSvg,
@@ -519,4 +620,8 @@ module.exports = {
   brandCrestSvg,
   homeHeroArtSvg,
   hkHeroSkylineSvg,
+  marketAreaSvg,
+  flowBarsSvg,
+  compoundIllusSvg,
+  uiMiniIconSvg,
 };

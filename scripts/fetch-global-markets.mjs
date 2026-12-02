@@ -1,0 +1,416 @@
+#!/usr/bin/env node
+/**
+ * 抓取全球五大市场核心指数（A股、港股、美股、黄金、外汇）近1年真实日线与最新涨跌，
+ * 以及港美A龙头真实除权派息记录与港股新股申购/上市日历，供「首页」「全球市场」「分红与打新日历」使用。
+ */
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const snapshotPath = path.join(root, "data", "live-snapshot.json");
+const outJsonPath = path.join(root, "data", "global-markets.json");
+const outMiniPath = path.join(root, "miniprogram", "data", "global-markets.js");
+
+const YAHOO_INDICES = [
+  { key: "sse", market: "a", symbol: "000001.SS", tencent: "sh000001", name: "上证指数", shortName: "A股", code: "000001.SH", digits: 2 },
+  { key: "szse", market: "a", symbol: "399001.SZ", tencent: "sz399001", name: "深证成指", shortName: "深证成指", code: "399001.SZ", digits: 2 },
+  { key: "chinext", market: "a", symbol: "399006.SZ", tencent: "sz399006", name: "创业板指", shortName: "创业板指", code: "399006.SZ", digits: 2 },
+  { key: "hsi", market: "hk", symbol: "^HSI", tencent: "hkHSI", name: "恒生指数", shortName: "港股", code: "HSI.HK", digits: 2 },
+  { key: "hstech", market: "hk", symbol: "3033.HK", tencent: "hkHSTECH", name: "恒生科技", shortName: "恒生科技", code: "HSTECH", digits: 2 },
+  { key: "hscei", market: "hk", symbol: "^HSCE", tencent: "hkHSCEI", name: "国企指数", shortName: "国企指数", code: "HSCEI", digits: 2 },
+  { key: "spx", market: "us", symbol: "^GSPC", tencent: "usINX", name: "标普500", shortName: "美股", code: "SPX.US", digits: 2 },
+  { key: "ixic", market: "us", symbol: "^IXIC", tencent: "usIXIC", name: "纳斯达克", shortName: "纳斯达克", code: "IXIC.US", digits: 2 },
+  { key: "dji", market: "us", symbol: "^DJI", tencent: "usDJI", name: "道琼斯", shortName: "道琼斯", code: "DJI.US", digits: 2 },
+  { key: "usdcnh", market: "fx", symbol: "CNY=X", tencent: "", name: "美元/人民币", shortName: "美元兑人民币", code: "USD/CNY", digits: 4 },
+  { key: "hkdcny", market: "fx", symbol: "HKDCNY=X", tencent: "", name: "港币/人民币", shortName: "港币兑人民币", code: "HKD/CNY", digits: 4 },
+  { key: "eurusd", market: "fx", symbol: "EURUSD=X", tencent: "", name: "欧元/美元", shortName: "欧元兑美元", code: "EUR/USD", digits: 4 },
+];
+
+const GLOBAL_DIV_TICKERS = [
+  { symbol: "0700.HK", name: "腾讯控股", displayCode: "00700.HK", currency: "港元" },
+  { symbol: "9988.HK", name: "阿里巴巴-W", displayCode: "09988.HK", currency: "港元" },
+  { symbol: "0941.HK", name: "中国移动(港)", displayCode: "00941.HK", currency: "港元" },
+  { symbol: "0005.HK", name: "汇丰控股", displayCode: "00005.HK", currency: "港元" },
+  { symbol: "0883.HK", name: "中国海洋石油(港)", displayCode: "00883.HK", currency: "港元" },
+  { symbol: "AAPL", name: "苹果", displayCode: "AAPL.US", currency: "美元" },
+  { symbol: "MSFT", name: "微软", displayCode: "MSFT.US", currency: "美元" },
+  { symbol: "NVDA", name: "英伟达", displayCode: "NVDA.US", currency: "美元" },
+  { symbol: "VOO", name: "标普500 ETF", displayCode: "VOO.US", currency: "美元" },
+  { symbol: "SCHD", name: "美股红利 ETF", displayCode: "SCHD.US", currency: "美元" },
+  { symbol: "JEPQ", name: "纳指高息 ETF", displayCode: "JEPQ.US", currency: "美元" },
+];
+
+const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+function weekdayZh(dateIso) {
+  const d = new Date(`${dateIso}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? "" : WEEKDAYS[d.getUTCDay()];
+}
+
+async function fetchTencentQuotes(codes) {
+  const valid = codes.filter(Boolean);
+  if (!valid.length) return new Map();
+  try {
+    const resp = await fetch(`https://qt.gtimg.cn/q=${valid.join(",")}`, { signal: AbortSignal.timeout(10_000) });
+    const text = new TextDecoder("gb18030").decode(await resp.arrayBuffer());
+    const map = new Map();
+    for (const line of text.split(/;\s*/)) {
+      const m = line.match(/v_([^=]+)="([^"]+)"/);
+      if (!m) continue;
+      const key = m[1].trim();
+      const f = m[2].split("~");
+      const price = Number(f[3]);
+      const prev = Number(f[4]);
+      const chg = Number(f[31]);
+      const chgPct = Number(f[32]);
+      const amountWan = Number(f[37]); // 成交额(万) 或 港元/美元成交
+      if (Number.isFinite(price) && price > 0) {
+        map.set(key, {
+          price,
+          change: Number.isFinite(chg) ? chg : (Number.isFinite(prev) ? price - prev : 0),
+          changePercent: Number.isFinite(chgPct) ? chgPct : (Number.isFinite(prev) && prev > 0 ? ((price - prev) / prev) * 100 : 0),
+          amountYi: Number.isFinite(amountWan) && amountWan > 0 ? Number((amountWan / 10000).toFixed(1)) : null,
+        });
+      }
+    }
+    return map;
+  } catch {
+    return new Map();
+  }
+}
+
+async function fetchYahooSeries(symbol, digits = 2, withDividends = false) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1y${withDividends ? "&events=div" : ""}`;
+  const resp = await fetch(url, {
+    headers: { "user-agent": "Mozilla/5.0 (compatible; AurumGlobal/1.0)" },
+    signal: AbortSignal.timeout(12_000),
+  });
+  if (!resp.ok) throw new Error(`${symbol} HTTP ${resp.status}`);
+  const payload = await resp.json();
+  const res0 = payload?.chart?.result?.[0] || {};
+  const meta = res0.meta || {};
+  const tsList = Array.isArray(res0.timestamp) ? res0.timestamp : [];
+  const closes = res0.indicators?.quote?.[0]?.close || [];
+  const volumes = res0.indicators?.quote?.[0]?.volume || [];
+  const bars = [];
+  for (let i = 0; i < tsList.length; i += 1) {
+    const ts = Number(tsList[i]);
+    const cl = Number(closes[i]);
+    if (!Number.isFinite(ts) || !Number.isFinite(cl) || cl <= 0) continue;
+    const date = new Date(ts * 1000).toISOString().slice(0, 10);
+    const factor = 10 ** digits;
+    bars.push({
+      date,
+      close: Math.round(cl * factor) / factor,
+      volume: Number.isFinite(Number(volumes[i])) ? Number(volumes[i]) : 0,
+    });
+  }
+  const factor = 10 ** digits;
+  const priceRaw = Number(meta.regularMarketPrice) || (bars.length ? bars[bars.length - 1].close : NaN);
+  const prevRaw = bars.length >= 2 ? bars[bars.length - 2].close : Number(meta.regularMarketPreviousClose ?? meta.previousClose);
+  const price = Math.round(priceRaw * factor) / factor;
+  const change = Number.isFinite(prevRaw) ? Math.round((priceRaw - prevRaw) * factor) / factor : 0;
+  const changePercent = Number.isFinite(prevRaw) && prevRaw > 0 ? Number((((priceRaw - prevRaw) / prevRaw) * 100).toFixed(2)) : 0;
+  const divEvents = res0.events?.dividends ? Object.values(res0.events.dividends) : [];
+  const dividends = divEvents
+    .filter((d) => d && Number(d.date) > 0 && Number(d.amount) > 0)
+    .map((d) => ({
+      date: new Date(Number(d.date) * 1000).toISOString().slice(0, 10),
+      amount: Number(Number(d.amount).toFixed(4)),
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  return {
+    price,
+    change,
+    changePercent,
+    asOf: bars.length ? bars[bars.length - 1].date : new Date().toISOString().slice(0, 10),
+    bars: bars.slice(-240),
+    dividends,
+  };
+}
+
+function buildMarketInsight(byKey) {
+  const sse = byKey.get("sse");
+  const hsi = byKey.get("hsi");
+  const spx = byKey.get("spx");
+  const upCount = [sse, hsi, spx].filter((x) => x && x.changePercent > 0).length;
+  const leader = [sse, hsi, spx]
+    .filter(Boolean)
+    .sort((a, b) => (b.changePercent || 0) - (a.changePercent || 0))[0];
+  if (upCount === 3) {
+    return {
+      title: "今日市场解读",
+      summary: `全球三大市场同步回暖，${leader ? `${leader.shortName}领涨（+${leader.changePercent.toFixed(2)}%）` : "核心资产表现稳健"}`,
+    };
+  }
+  if (upCount >= 1 && leader) {
+    return {
+      title: "今日市场解读",
+      summary: `全球股市震荡分化，${leader.name}${leader.changePercent >= 0 ? `偏强（+${leader.changePercent.toFixed(2)}%）` : "盘整蓄势"}，高息与龙头抗跌`,
+    };
+  }
+  return {
+    title: "今日市场解读",
+    summary: "全球主要指数高位回调休整，宜重估值安全边际与分红现金流",
+  };
+}
+
+export async function buildGlobalMarkets() {
+  const snap = JSON.parse(await readFile(snapshotPath, "utf8"));
+  const tencentMap = await fetchTencentQuotes(YAHOO_INDICES.map((x) => x.tencent).filter(Boolean));
+  const byKey = new Map();
+
+  for (const cfg of YAHOO_INDICES) {
+    try {
+      const y = await fetchYahooSeries(cfg.symbol, cfg.digits, false);
+      const tc = cfg.tencent ? tencentMap.get(cfg.tencent) : null;
+      const factor = 10 ** cfg.digits;
+      const price = tc && Number.isFinite(tc.price) ? Math.round(tc.price * factor) / factor : y.price;
+      const change = tc && Number.isFinite(tc.change) ? Math.round(tc.change * factor) / factor : y.change;
+      const changePercent = tc && Number.isFinite(tc.changePercent) ? Number(tc.changePercent.toFixed(2)) : y.changePercent;
+      const series = y.bars.map((b) => b.close);
+      if (series.length && Number.isFinite(price) && price > 0) {
+        series[series.length - 1] = price;
+      }
+      byKey.set(cfg.key, {
+        key: cfg.key,
+        market: cfg.market,
+        name: cfg.name,
+        shortName: cfg.shortName,
+        code: cfg.code,
+        digits: cfg.digits,
+        price,
+        change,
+        changePercent,
+        amountYi: tc?.amountYi || null,
+        asOf: y.asOf,
+        series,
+        recentBars: y.bars.slice(-10).map((b, idx, arr) => {
+          const prev = idx > 0 ? arr[idx - 1].close : b.close;
+          const pct = prev > 0 ? Number((((b.close - prev) / prev) * 100).toFixed(2)) : 0;
+          return { date: b.date.slice(5), pct };
+        }),
+      });
+    } catch (err) {
+      console.warn(`[global-markets] ${cfg.key} 抓取失败: ${err.message}`);
+    }
+  }
+
+  // 黄金双指数直接取自已核验 live-snapshot 黄金模块
+  const domGoldRows = snap.gold?.history?.domestic || [];
+  const intlGoldRows = snap.gold?.history?.international || [];
+  const domQuote = snap.gold?.quotes?.domestic || {};
+  const intlQuote = snap.gold?.quotes?.international || {};
+  if (domGoldRows.length >= 2) {
+    const last = domGoldRows[domGoldRows.length - 1];
+    const prev = domGoldRows[domGoldRows.length - 2];
+    const price = Number(domQuote.price || last.close);
+    const change = Number((price - prev.close).toFixed(2));
+    const changePercent = Number((((price - prev.close) / prev.close) * 100).toFixed(2));
+    byKey.set("sge_gold", {
+      key: "sge_gold",
+      market: "gold",
+      name: "上海金 Au99.99",
+      shortName: "上海金",
+      code: "Au99.99",
+      digits: 2,
+      price,
+      change,
+      changePercent,
+      asOf: String(domQuote.asOf || last.date).slice(0, 10),
+      series: domGoldRows.slice(-240).map((r) => Number(r.close)),
+      recentBars: domGoldRows.slice(-10).map((b, idx, arr) => {
+        const p = idx > 0 ? arr[idx - 1].close : b.close;
+        return { date: b.date.slice(5), pct: Number((((b.close - p) / p) * 100).toFixed(2)) };
+      }),
+    });
+  }
+  if (intlGoldRows.length >= 2) {
+    const last = intlGoldRows[intlGoldRows.length - 1];
+    const prev = intlGoldRows[intlGoldRows.length - 2];
+    const price = Number(intlQuote.price || last.close);
+    const change = Number((price - prev.close).toFixed(2));
+    const changePercent = Number((((price - prev.close) / prev.close) * 100).toFixed(2));
+    byKey.set("comex_gold", {
+      key: "comex_gold",
+      market: "gold",
+      name: "国际金 COMEX",
+      shortName: "国际金",
+      code: "GC.CMX",
+      digits: 1,
+      price,
+      change,
+      changePercent,
+      asOf: String(intlQuote.asOf || last.date).slice(0, 10),
+      series: intlGoldRows.slice(-240).map((r) => Number(r.close)),
+      recentBars: [],
+    });
+  }
+
+  // 构建分红日历（A股真实已披露分红除权日 + 港美龙头真实派息日）
+  const dividendEvents = [];
+  const aQuoteNameMap = new Map((snap.aShare?.quotes || []).map((q) => [q.code, q.name]));
+  for (const f of snap.aShare?.fundamentals || []) {
+    const stockName = aQuoteNameMap.get(f.code) || f.name || f.code;
+    for (const yr of f.dividendHistory || []) {
+      for (const dist of yr.distributions || []) {
+        const exDate = String(dist.exDividendDate || dist.noticeDate || "").slice(0, 10);
+        const perTen = Number(dist.perTenSharesRmb);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(exDate) || exDate < "2025-05-01" || !(perTen > 0)) continue;
+        const perShare = Number((perTen / 10).toFixed(4));
+        dividendEvents.push({
+          id: `div-a-${f.code}-${exDate}`,
+          date: exDate,
+          month: exDate.slice(0, 7),
+          day: exDate.slice(8, 10),
+          weekday: weekdayZh(exDate),
+          market: "a",
+          targetId: f.code.replace(/\.(SH|SZ)$/i, ""),
+          name: stockName,
+          code: f.code,
+          detail: `分红派息：每股 ${perShare} 元${dist.exDividendDate ? "" : "（预案公告）"}`,
+          status: dist.exDividendDate ? "除权派息" : "董事会预案",
+        });
+      }
+    }
+  }
+
+  for (const tk of GLOBAL_DIV_TICKERS) {
+    try {
+      const y = await fetchYahooSeries(tk.symbol, 2, true);
+      for (const dv of y.dividends) {
+        if (dv.date < "2025-05-01") continue;
+        const isHk = tk.symbol.endsWith(".HK");
+        const cleanUsId = tk.symbol;
+        dividendEvents.push({
+          id: `div-g-${tk.symbol}-${dv.date}`,
+          date: dv.date,
+          month: dv.date.slice(0, 7),
+          day: dv.date.slice(8, 10),
+          weekday: weekdayZh(dv.date),
+          market: isHk ? "" : (["AAPL", "MSFT", "NVDA"].includes(cleanUsId) ? "us" : ""),
+          targetId: ["AAPL", "MSFT", "NVDA"].includes(cleanUsId) ? cleanUsId : "",
+          name: tk.name,
+          code: tk.displayCode,
+          detail: `分红派息：每股 ${dv.amount} ${tk.currency}`,
+          status: "现金派息",
+        });
+      }
+    } catch {
+      // 忽略单只网络超时
+    }
+  }
+  dividendEvents.sort((a, b) => a.date.localeCompare(b.date));
+
+  // 构建港股打新日历（来自港交所招股与近期上市记录）
+  const ipoEvents = [];
+  for (const l of snap.hk?.listings || []) {
+    const cleanName = String(l.name || "").replace(/-B|-W|-SW/g, "").trim();
+    const code = String(l.code || "").toUpperCase();
+    const rawId = code.replace(/\.HK$/i, "");
+    const priceNote = l.offerPrice ? `发行价 ${String(l.offerPrice).replace(/\s+/g, "")}` : "招股日程跟进";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(l.offerStart || ""))) {
+      const dt = String(l.offerStart).slice(0, 10);
+      ipoEvents.push({
+        id: `ipo-start-${code}-${dt}`,
+        date: dt,
+        month: dt.slice(0, 7),
+        day: dt.slice(8, 10),
+        weekday: weekdayZh(dt),
+        market: "hk",
+        targetId: rawId,
+        name: cleanName,
+        code,
+        detail: `开启申购 · ${priceNote}`,
+        status: "申购开启",
+      });
+    }
+    const endDt = String(l.offerDeadline || l.offerEnd || "").slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(endDt)) {
+      ipoEvents.push({
+        id: `ipo-end-${code}-${endDt}`,
+        date: endDt,
+        month: endDt.slice(0, 7),
+        day: endDt.slice(8, 10),
+        weekday: weekdayZh(endDt),
+        market: "hk",
+        targetId: rawId,
+        name: cleanName,
+        code,
+        detail: `申购截止 · 一手本金 HK$${Math.round(Number(l.entryFee) || 0).toLocaleString("en-US")}`,
+        status: "截止认购",
+      });
+    }
+    const listDt = String(l.listingDate || "").slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(listDt)) {
+      ipoEvents.push({
+        id: `ipo-list-${code}-${listDt}`,
+        date: listDt,
+        month: listDt.slice(0, 7),
+        day: listDt.slice(8, 10),
+        weekday: weekdayZh(listDt),
+        market: "hk",
+        targetId: rawId,
+        name: cleanName,
+        code,
+        detail: `港交所挂牌上市 · ${priceNote}`,
+        status: "挂牌上市",
+      });
+    }
+  }
+  for (const h of (snap.hk?.history || []).slice(0, 20)) {
+    const dt = String(h.listingDate || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) continue;
+    const code = String(h.code || "").toUpperCase();
+    const fd = Number(h.historicalReview?.firstDayChange);
+    ipoEvents.push({
+      id: `ipo-hist-${code}-${dt}`,
+      date: dt,
+      month: dt.slice(0, 7),
+      day: dt.slice(8, 10),
+      weekday: weekdayZh(dt),
+      market: "hk",
+      targetId: String(h.id || code.replace(/\.HK$/i, "")),
+      name: String(h.name || "").replace(/-B|-W/g, ""),
+      code,
+      detail: `已挂牌上市 · 首日表现 ${Number.isFinite(fd) ? `${fd > 0 ? "+" : ""}${fd.toFixed(1)}%` : "已收盘"}`,
+      status: "已上市",
+    });
+  }
+  ipoEvents.sort((a, b) => a.date.localeCompare(b.date));
+
+  const sse = byKey.get("sse");
+  const szse = byKey.get("szse");
+  const totalTurnoverYi = (Number(sse?.amountYi) || 0) + (Number(szse?.amountYi) || 0);
+
+  const payload = {
+    updatedAt: new Date().toISOString(),
+    insight: buildMarketInsight(byKey),
+    aShareTurnoverYi: totalTurnoverYi > 0 ? Number(totalTurnoverYi.toFixed(0)) : null,
+    indices: Object.fromEntries(byKey.entries()),
+    calendar: {
+      dividends: dividendEvents,
+      ipos: ipoEvents,
+    },
+  };
+
+  await writeFile(outJsonPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+  await mkdir(path.dirname(outMiniPath), { recursive: true });
+  await writeFile(
+    outMiniPath,
+    `// Generated by scripts/fetch-global-markets.mjs\nmodule.exports = ${JSON.stringify(payload)};\n`,
+    "utf8",
+  );
+  return payload;
+}
+
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+if (isMain) {
+  const res = await buildGlobalMarkets();
+  const keys = Object.keys(res.indices);
+  console.log(
+    `全球市场与日历已同步：指数 ${keys.length} 个（${keys.map((k) => `${res.indices[k].shortName} ${res.indices[k].price}`).join(" · ")}），`
+    + `分红事件 ${res.calendar.dividends.length} 条，打新事件 ${res.calendar.ipos.length} 条`,
+  );
+}

@@ -334,8 +334,16 @@ function buildHkModule(snapshot) {
       ? (deadlineOffset === 0 ? "今日截止" : `剩${deadlineOffset}天`)
       : "";
     const applyWindowText = raw.offerStart && deadline && deadlineOffset != null
-      ? `${String(raw.offerStart).slice(5, 10).replace("-", "月")}日 – ${String(deadline).slice(5, 10).replace("-", "月")}日`
+      ? `${String(raw.offerStart).slice(5, 10).replace(/^0/, "").replace("-", "月").replace(/-0?/, "")}日–${String(deadline).slice(5, 10).replace(/^0/, "").replace("-", "月").replace(/-0?/, "")}日`
       : (deadlineOffset == null ? "待港交所披露日程" : `${String(deadline).slice(0, 10)} 截止`);
+    const lotFormatted = /^\d+$/.test(lotRaw) ? `${Number(lotRaw).toLocaleString("en-US")} 股` : "待披露";
+    const priceRangeMatch = String(raw.offerPrice || "").match(/\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?/);
+    const offerDisplay = priceRangeMatch
+      ? `${priceRangeMatch[0].replace(/\s+/g, "")} 港元`
+      : (offer != null ? `${Number.isFinite(Number(offer)) ? Number(offer).toFixed(2) : offer} 港元` : "待披露");
+    const feeDisplay = entryFee != null
+      ? `${Number(entryFee).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} 港元`
+      : "待披露";
     return {
       id: item.id,
       name: shortCompanyName(item.name, item.code || "新股", 10),
@@ -343,7 +351,7 @@ function buildHkModule(snapshot) {
       tagPills,
       stageSteps,
       badgeText: verdictBadge,
-      statusLabel: verdictBadge,
+      statusLabel: !closed && deadlineOffset != null ? (deadlineOffset === 0 ? "今日截止" : "即将截止") : verdictBadge,
       tone: verdictTone,
       reason: item.one || "招股资料仅供参考，请核对最新公告",
       deadlineLabel: deadlineOffset == null ? "截止日期待核" : `截止 ${String(deadline).slice(0, 10)}`,
@@ -355,8 +363,9 @@ function buildHkModule(snapshot) {
       closed,
       isStaleClosed: Boolean(closed && deadlineOffset != null && deadlineOffset < -14),
       stats: [
-        { label: "发行价", value: offer != null ? (Number.isFinite(Number(offer)) ? `HK$${Number(offer).toFixed(2)}` : `HK$${offer}`) : "待披露" },
-        { label: "一手本金", value: entryFee != null ? `HK$${Math.round(entryFee).toLocaleString("en-US")}` : "待披露" },
+        { label: "发行价", value: offerDisplay },
+        { label: "每手股数", value: lotFormatted },
+        { label: "入场费", value: feeDisplay },
         hkCornerstoneStat(raw),
       ],
     };

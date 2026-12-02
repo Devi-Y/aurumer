@@ -1,23 +1,18 @@
 const { loadSnapshot, snapshotVersionKey } = require("../../data/store");
+const globalMarkets = require("../../data/global-markets");
 const { track, trackHomeVisit } = require("../../utils/analytics");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
-const { MAGNIFICENT_SEVEN } = require("../../utils/market-lenses");
 const { allItems, usPoolItems } = require("../../utils/answers");
 const OFFERS = require("../../config/offers");
 const SERVICE_LINKS = require("../../config/services");
 const { asOfText } = require("../../utils/dates");
-const { openPage } = require("../../utils/nav");
-const { toneOf, sampleSeries } = require("../../utils/sparkline");
-const { searchIconSvg, cleanSparkSvg, ipoTrackSvg, brandCrestSvg, homeHeroArtSvg } = require("../../utils/svg-charts");
-const { listQuickStars } = require("../../utils/quick-stars");
+const { openPage, openTab } = require("../../utils/nav");
+const { getDisplayMode } = require("../../utils/display-mode");
+const { sampleSeries } = require("../../utils/sparkline");
+const { searchIconSvg, cleanSparkSvg, ipoTrackSvg, brandCrestSvg, uiMiniIconSvg } = require("../../utils/svg-charts");
 
 const SERVICES = SERVICE_LINKS.filter((entry) => OFFERS.some((offer) =>
   entry.offerIds.includes(offer.id) && (offer.copy || offer.image || offer.pending)));
-const SHORT_MKT = {
-  hk: "港",
-  us: "美",
-  a: "A",
-};
 
 const MARKET_TAG = {
   hk: "港股",
@@ -27,8 +22,6 @@ const MARKET_TAG = {
   guru: "机构",
 };
 
-// 九宫格的前五格是这五个研究栏目，照微信「服务」页的分组图标网格：只有图标和名字，
-// 没有副标题也没有箭头。help 不再上屏，但留着当读屏标签用。
 const CORE_ENTRIES = [
   {
     id: "hk",
@@ -77,28 +70,54 @@ const CORE_ENTRIES = [
   },
 ];
 
-const SERVICE_SUBS = {
-  "paid-group": "全年陪伴群",
-  "overseas-accounts": "主流渠道对比",
-  "a-open-account": "低佣开户指引",
-  "global-access": "海外财报查阅",
-};
-
-// 用户指定九格：五个免费研究栏目 + 四个服务入口。
+// 保留完整九项入口供服务门禁核验与更多服务抽屉调用
 const GRID_ENTRIES = [
   ...CORE_ENTRIES.map((item) => ({ ...item })),
-  ...SERVICES.map((item) => ({ ...item, sub: SERVICE_SUBS[item.id] || "", action: "page" })),
+  ...SERVICES.map((item) => ({ ...item, action: "page" })),
 ];
 
-function signedPct(value, digits = 1) {
-  if (!Number.isFinite(value)) return "";
-  return `${value > 0 ? "+" : ""}${value.toFixed(digits)}%`;
-}
+// 首页「常用功能」2×2 核心四宫格（严格对齐预览图 Screen 1）
+const FEATURED_FUNCTIONS = [
+  {
+    id: "fn-hk",
+    title: "港股打新",
+    sub: "招股与首日战绩",
+    icon: "/assets/home/hk.svg",
+    url: "/pages/section/index?market=hk",
+  },
+  {
+    id: "fn-val",
+    title: "资产估值",
+    sub: "港美A高低分位",
+    icon: "/assets/home/valuation.svg",
+    url: "/pages/tool-lab/index?tool=valuation",
+  },
+  {
+    id: "fn-cal",
+    title: "分红日历",
+    sub: "派息与打新排期",
+    icon: "/assets/home/calendar.svg",
+    url: "/pages/calendar/index?tab=div",
+  },
+  {
+    id: "fn-guru",
+    title: "名人持仓",
+    sub: "15家顶级机构",
+    icon: "/assets/home/guru.svg",
+    url: "/pages/section/index?market=guru",
+  },
+];
 
-function positivePrice(raw) {
-  return (typeof raw === "number" || typeof raw === "string") && Number.isFinite(Number(raw)) && Number(raw) > 0
-    ? Number(raw) : null;
-}
+const QUICK_PILLS = [
+  { id: "a", title: "A股收息", url: "/pages/section/index?market=a" },
+  { id: "us", title: "美股七巨头", url: "/pages/section/index?market=us" },
+  { id: "gold", title: "黄金追踪", url: "/pages/section/index?market=gold" },
+  { id: "know", title: "财富知识", url: "/pages/knowledge/index" },
+  { id: "paid-group", title: "会员群", url: "/pages/community/index" },
+  { id: "accounts", title: "港美股指引", url: "/pages/guide/index?topic=accounts" },
+  { id: "a-open", title: "A股开户", url: "/pages/guide/index?topic=a-open" },
+  { id: "info", title: "海外访问", url: "/pages/guide/index?topic=info" },
+];
 
 const SEARCH_ALIASES = {
   "600036": "招行",
@@ -107,15 +126,10 @@ const SEARCH_ALIASES = {
   "601288": "农行",
   "601988": "中行",
   "601328": "交行",
-  "600000": "浦发",
-  "601166": "兴业",
   "600900": "长电 水电",
   "601088": "神华 煤炭",
   "600938": "海油 中海油",
   "600941": "移动 中移动",
-  "600028": "石化 中石化",
-  "601857": "石油 中石油",
-  "601006": "大秦",
   "515180": "红利etf 中证红利 etf",
   GOOGL: "google 谷歌 alphabet",
   META: "facebook fb 脸书",
@@ -127,7 +141,70 @@ const SEARCH_ALIASES = {
   TSM: "tsmc 台积电",
 };
 
-// 借鉴 DeepSeek / 集思录极速本地索引：涵盖 5 大市场全部标的，去重并支持口语简称与大佬持仓反查。
+function formatIndexNum(val, digits = 1) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return "—";
+  return n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+function buildGlobalOverview() {
+  const idx = (globalMarkets && globalMarkets.indices) || {};
+  const specs = [
+    { key: "sse", label: "A股", tab: "a" },
+    { key: "hsi", label: "港股", tab: "hk" },
+    { key: "spx", label: "美股", tab: "us" },
+  ];
+  return specs.map((sp) => {
+    const item = idx[sp.key] || {};
+    const pct = Number(item.changePercent) || 0;
+    const arrow = pct > 0 ? "▲" : (pct < 0 ? "▼" : "•");
+    const sign = pct > 0 ? "+" : "";
+    return {
+      key: sp.key,
+      marketTab: sp.tab,
+      label: sp.label,
+      subName: item.name || sp.label,
+      priceText: formatIndexNum(item.price, 1),
+      deltaText: `${arrow} ${sign}${pct.toFixed(2)}%`,
+      tone: pct > 0 ? "up" : (pct < 0 ? "down" : "flat"),
+    };
+  });
+}
+
+function buildHotPicks(snapshot) {
+  const usPool = usPoolItems(snapshot);
+  const hkPool = allItems(snapshot, "hk");
+  const aPool = allItems(snapshot, "a").filter((item) => (item.raw && item.raw.assetType) !== "fund");
+  const itemMap = new Map();
+  for (const item of usPool) itemMap.set(`us:${item.id}`, { market: "us", item });
+  for (const item of hkPool) itemMap.set(`hk:${item.id}`, { market: "hk", item });
+  for (const item of aPool) itemMap.set(`a:${item.id}`, { market: "a", item });
+  const keys = [
+    usPool[0] && `us:${usPool[0].id}`,
+    aPool[0] && `a:${aPool[0].id}`,
+    hkPool[0] && `hk:${hkPool[0].id}`,
+  ].filter(Boolean);
+  return keys.map((key) => {
+    const { market, item } = itemMap.get(key);
+    const raw = item.raw || {};
+    let figure = "";
+    if (market === "us" && Number.isFinite(Number(raw.price))) figure = `$${Number(raw.price).toFixed(2)}`;
+    else if (market === "a" && Number.isFinite(Number(raw.currentPrice))) figure = `¥${Number(raw.currentPrice).toFixed(2)}`;
+    else if (market === "hk" && raw.offerPrice) figure = `HK$${String(raw.offerPrice).replace(/[^\d.-]/g, "")}`;
+    let sparkSrc = "";
+    if (market === "hk") {
+      sparkSrc = ipoTrackSvg({ stepIndex: 0, lockPercent: Number(raw.cornerstonePercent) || 32, width: 180, height: 48 });
+    } else {
+      const closes = (Array.isArray(raw.history) ? raw.history : [])
+        .map((e) => Number(e && e.close != null ? e.close : e))
+        .filter((v) => Number.isFinite(v) && v > 0)
+        .slice(-30);
+      if (closes.length >= 6) sparkSrc = cleanSparkSvg(sampleSeries(closes, 24), { width: 180, height: 48 });
+    }
+    return { key, market, id: item.id, label: item.name, figure, sparkSrc };
+  });
+}
+
 function buildSearchIndex(snapshot) {
   const rows = [];
   const seen = new Set();
@@ -187,239 +264,39 @@ function buildSearchIndex(snapshot) {
   return rows;
 }
 
-function shortHotLabel(rawName) {
-  let text = String(rawName || "").trim();
-  if (!text) return "";
-  text = text
-    .replace(/集团股份有限公司|集团控股有限公司|股份有限公司|有限责任公司|控股有限公司|集团|有限公司/gu, "")
-    .replace(/\s*-\s*(B|W|SW|S|A)$/iu, "")
-    .replace(/^(赣州|常州|镇江|江苏|深圳|北京|上海|广东|浙江|杭州|苏州)/u, "")
-    .replace(/^易方达中证/u, "")
-    .trim();
-  if (text.length > 4 && /新材料|半导体|科技|资讯|文化旅游/u.test(text)) {
-    text = text.replace(/(新材料|科技|资讯|文化旅游)$/u, "").trim();
-  }
-  return text.length > 4 ? text.slice(0, 4) : text;
-}
-
-function hotSparkFor(market, item) {
-  const raw = (item && item.raw) || {};
-  if (market === "hk") {
-    const rev = raw.historicalReview || {};
-    const stepIndex = item.group === "settled" ? 2 : (Number.isFinite(Number(rev.firstDayChange)) ? 3 : 0);
-    const csPct = Number(raw.cornerstonePercent);
-    const lockPercent = Number.isFinite(csPct) && csPct > 0 ? csPct : 32;
-    return {
-      sparkSrc: ipoTrackSvg({ stepIndex, lockPercent, width: 196, height: 56 }),
-      isCleanLine: false,
-    };
-  }
-  const closesAll = (Array.isArray(raw.history) ? raw.history : [])
-    .map((entry) => positivePrice(entry && entry.close != null ? entry.close : entry))
-    .filter((v) => v != null);
-  const closes = closesAll.slice(-30);
-  if (closes.length < 6) return { sparkSrc: "", isCleanLine: false };
-  return {
-    sparkSrc: cleanSparkSvg(sampleSeries(closes, 26), { width: 196, height: 48, color: "#1B4978" }),
-    isCleanLine: true,
-  };
-}
-
-// 自动从最新快照拉取美、港、A 三地高热度代表股票（含走势小图与最新价），零滚动铺满展示。
-function buildHotPicks(snapshot) {
-  const usPool = usPoolItems(snapshot);
-  const hkPool = allItems(snapshot, "hk");
-  const aPool = allItems(snapshot, "a").filter((item) => (item.raw && item.raw.assetType) !== "fund");
-
-  const itemMap = new Map();
-  for (const item of usPool) itemMap.set(`us:${item.id}`, { market: "us", item });
-  for (const item of hkPool) itemMap.set(`hk:${item.id}`, { market: "hk", item });
-  for (const item of aPool) itemMap.set(`a:${item.id}`, { market: "a", item });
-
-  const usCandidates = usPool
-    .map((item) => {
-      const symbol = String(item.id || item.code || "");
-      const heat = Number(item.raw && item.raw.heatScore) || 0;
-      const bonus = symbol === "NVDA" ? 36 : (symbol === "TSLA" ? 22 : (MAGNIFICENT_SEVEN.includes(symbol) ? 10 : 0));
-      return { key: `us:${item.id}`, score: heat + bonus };
-    })
-    .sort((a, b) => b.score - a.score);
-
-  const hkCandidates = hkPool
-    .filter((item) => String(item.badge || "") !== "发行已取消")
-    .map((item, idx) => {
-      const raw = item.raw || {};
-      const liveScore = item.badge === "值得打" ? 120 : (raw.isLive ? 85 : 0);
-      const starScore = /希音|商米|中际旭创|梅卡曼德/u.test(String(item.name || "")) ? 70 : 0;
-      const csScore = Number(raw.cornerstonePercent) || 0;
-      return { key: `hk:${item.id}`, score: liveScore + starScore + csScore - idx * 0.5 };
-    })
-    .sort((a, b) => b.score - a.score);
-
-  const aCandidates = aPool
-    .map((item, idx) => {
-      const raw = item.raw || {};
-      const move = Math.abs(Number(raw.changePercent) || 0) * 6;
-      const div = Number(raw.currentDividendYield || (raw.historicalDividendYield && raw.historicalDividendYield.yieldPercent)) || 0;
-      const flagship = /^(600900|600036|600941|601088|000333)/.test(String(item.id || "")) ? 18 : 0;
-      return { key: `a:${item.id}`, score: flagship + div * 2 + move - idx * 0.3 };
-    })
-    .sort((a, b) => b.score - a.score);
-
-  const interleaved = [
-    usCandidates[0] && usCandidates[0].key,
-    aCandidates[0] && aCandidates[0].key,
-    hkCandidates[0] && hkCandidates[0].key,
-    "us:NVDA",
-    "a:600900",
-    "us:TSLA",
-    "a:600036",
-  ].filter(Boolean);
-
-  const formatHotCode = (market, code, id) => {
-    const rawCode = String(code || id || "").trim();
-    if (!rawCode) return "";
-    if (market === "hk") return rawCode.replace(/\.HK$/i, "").toUpperCase();
-    if (market === "a") return rawCode.replace(/\.(SH|SZ)$/i, "").toUpperCase();
-    return rawCode.toUpperCase();
-  };
-
-  const formatHotFigure = (market, item) => {
-    const raw = item.raw || {};
-    if (market === "us" && positivePrice(raw.price) != null) return `$${Number(raw.price).toFixed(2)}`;
-    if (market === "a" && positivePrice(raw.currentPrice) != null) return `¥${Number(raw.currentPrice).toFixed(2)}`;
-    if (market === "hk") {
-      const match = String(raw.offerPrice || "").match(/\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?/);
-      if (match) {
-        const numText = match[0].replace(/\s+/g, "");
-        return /^\d+$/.test(numText) ? `HK$${Number(numText).toFixed(2)}` : `HK$${numText}`;
-      }
-      return item.badge || "新股";
-    }
-    return "";
-  };
-
-  const formatHotDelta = (market, item) => {
-    const raw = item.raw || {};
-    if (market === "us") {
-      const ch = Number(raw.changePercent);
-      return Number.isFinite(ch)
-        ? { deltaText: `单日 ${signedPct(ch, 1)}`, shortDelta: signedPct(ch, 1), deltaTone: toneOf(ch) }
-        : { deltaText: "美股龙头", shortDelta: "龙头", deltaTone: "info" };
-    }
-    if (market === "a") {
-      const yld = Number(raw.historicalDividendYield && raw.historicalDividendYield.yieldPercent);
-      if (Number.isFinite(yld) && yld > 0) {
-        return { deltaText: `股息 ${yld.toFixed(1)}%`, shortDelta: `息${yld.toFixed(1)}%`, deltaTone: "info" };
-      }
-      const ch = Number(raw.changePercent);
-      return Number.isFinite(ch)
-        ? { deltaText: `单日 ${signedPct(ch, 1)}`, shortDelta: signedPct(ch, 1), deltaTone: toneOf(ch) }
-        : { deltaText: "稳分红", shortDelta: "收息", deltaTone: "info" };
-    }
-    if (market === "hk") {
-      const rev = raw.historicalReview || {};
-      const fd = Number(rev.firstDayChange);
-      if (Number.isFinite(fd)) return { deltaText: `首日 ${signedPct(fd, 0)}`, shortDelta: signedPct(fd, 0), deltaTone: toneOf(fd) };
-      const deadline = String(raw.offerDeadline || raw.offerEnd || "").match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-      if (deadline) {
-        const target = new Date(Number(deadline[1]), Number(deadline[2]) - 1, Number(deadline[3]));
-        const now = new Date();
-        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const diff = Math.round((target.getTime() - start.getTime()) / 86400000);
-        if (diff >= 0) {
-          return {
-            deltaText: diff === 0 ? "今日截止" : `招股剩${diff}天`,
-            shortDelta: diff === 0 ? "今日截" : "招股中",
-            deltaTone: "info",
-          };
-        }
-      }
-      const fee = Number(raw.entryFee);
-      if (Number.isFinite(fee) && fee > 0) return { deltaText: `一手$${Math.round(fee)}`, shortDelta: "新股", deltaTone: "info" };
-      return { deltaText: "新股关注", shortDelta: "新股", deltaTone: "info" };
-    }
-    return { deltaText: "", shortDelta: "", deltaTone: "flat" };
-  };
-
-  const picks = [];
-  const used = new Set();
-  for (const key of interleaved) {
-    if (used.has(key)) continue;
-    const hit = itemMap.get(key);
-    if (!hit) continue;
-    const { market, item } = hit;
-    const label = shortHotLabel(item.name);
-    if (!label) continue;
-    used.add(key);
-    const { sparkSrc, isCleanLine } = hotSparkFor(market, item);
-    const { deltaText, shortDelta, deltaTone } = formatHotDelta(market, item);
-    const entryFee = Number(item.raw && item.raw.entryFee);
-    const hkSubNote = market === "hk" && Number.isFinite(entryFee) && entryFee > 0
-      ? `一手 HK$${Math.round(entryFee).toLocaleString("en-US")}`
-      : (market === "hk" ? "港交所招股" : "");
-    picks.push({
-      key,
-      market,
-      marketTag: SHORT_MKT[market] || MARKET_TAG[market] || "",
-      marketLabel: MARKET_TAG[market] || "",
-      id: item.id,
-      label,
-      code: formatHotCode(market, item.code, item.id),
-      figure: formatHotFigure(market, item),
-      deltaText,
-      shortDelta: shortDelta || deltaText,
-      deltaTone,
-      sparkSrc,
-      isCleanLine,
-      hkSubNote,
-    });
-    if (picks.length >= 3) break;
-  }
-  return picks;
-}
-
 Page({
   data: {
+    displayMode: "simple",
     entries: GRID_ENTRIES,
+    featuredFunctions: FEATURED_FUNCTIONS,
+    quickPills: QUICK_PILLS,
     brandCrestSrc: brandCrestSvg(),
-    heroArtSrc: homeHeroArtSvg(),
     searchIconSrc: searchIconSvg("#133A63"),
+    bellIconSrc: uiMiniIconSvg("bell"),
+    bulbIconSrc: uiMiniIconSvg("bulb"),
+    marketOverview: buildGlobalOverview(),
+    marketInsight: (globalMarkets && globalMarkets.insight) || {
+      title: "今日市场解读",
+      summary: "全球核心指数与龙头分红稳健，点击查看多市场全景",
+    },
+    showSearchPanel: false,
     searchQuery: "",
-    searchFocused: false,
     searchResults: [],
-    hotPicks: [],
-    starPicks: [],
     dataAsOf: "",
-    freshnessKind: "offline",
     footerDisclaimer: FOOTER_DISCLAIMER,
   },
   onLoad() {
     trackHomeVisit();
     this._snapshot = null;
     this._searchIndex = null;
-    this._trendsDataKey = "";
-    this._loadedOnce = true;
-    this.syncStarPicks();
+    this._dataKey = "";
+    this.setData({ displayMode: getDisplayMode() });
     this.refreshAnswers();
   },
   onShow() {
-    this.syncStarPicks();
-    if (this._loadedOnce) {
-      this._loadedOnce = false;
-      return;
-    }
-    this.refreshAnswers();
-  },
-  syncStarPicks() {
-    const stars = listQuickStars().slice(0, 6).map((item) => ({
-      key: item.key,
-      market: item.market,
-      id: item.id,
-      label: item.name.length > 6 ? item.name.slice(0, 6) : item.name,
-    }));
-    if (JSON.stringify(stars) !== JSON.stringify(this.data.starPicks)) {
-      this.setData({ starPicks: stars });
+    const mode = getDisplayMode();
+    if (mode !== this.data.displayMode) {
+      this.setData({ displayMode: mode });
     }
   },
   onPullDownRefresh() {
@@ -430,15 +307,13 @@ Page({
       (data, source, meta = {}) => {
         const kind = meta.kind || "aging";
         const dataKey = snapshotVersionKey(data, "");
-        const nextAsOf = this.formatAsOf(data.updatedAt, kind);
+        const nextAsOf = asOfText(data.updatedAt, kind);
         this._snapshot = data;
         const patch = {};
         if (nextAsOf !== this.data.dataAsOf) patch.dataAsOf = nextAsOf;
-        if (kind !== this.data.freshnessKind) patch.freshnessKind = kind;
-        if (force || !this._trendsDataKey || dataKey !== this._trendsDataKey) {
-          this._trendsDataKey = dataKey;
+        if (force || !this._dataKey || dataKey !== this._dataKey) {
+          this._dataKey = dataKey;
           this._searchIndex = null;
-          patch.hotPicks = buildHotPicks(data);
         }
         if (Object.keys(patch).length) this.setData(patch);
       },
@@ -446,11 +321,16 @@ Page({
       { force },
     );
   },
-  onSearchFocus() {
-    if (!this._searchIndex && this._snapshot) {
+  toggleSearchPanel() {
+    const next = !this.data.showSearchPanel;
+    if (next && !this._searchIndex && this._snapshot) {
       this._searchIndex = buildSearchIndex(this._snapshot);
     }
-    this.setData({ searchFocused: true });
+    this.setData({
+      showSearchPanel: next,
+      searchQuery: next ? this.data.searchQuery : "",
+      searchResults: next ? this.data.searchResults : [],
+    });
   },
   onSearchInput(event) {
     const query = String((event.detail && event.detail.value) || "").trim();
@@ -476,22 +356,43 @@ Page({
     this.setData({ searchQuery: query, searchResults: matches });
   },
   clearSearch() {
-    this.setData({ searchQuery: "", searchResults: [], searchFocused: false });
+    this.setData({ searchQuery: "", searchResults: [], showSearchPanel: false });
   },
   openSearchResult(event) {
     const { market, id } = event.currentTarget.dataset;
     if (!market || !id) return;
     track("detail_open", { market: String(market), from: "home_search" });
-    this.setData({ searchQuery: "", searchResults: [], searchFocused: false });
+    this.setData({ searchQuery: "", searchResults: [], showSearchPanel: false });
     wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}` });
   },
-  formatTime(date) {
-    const pad = (value) => String(value).padStart(2, "0");
-    if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
-    return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  openMarketOverview(event) {
+    const tab = (event && event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.tab) || "a";
+    track("market_tab_open", { tab: String(tab), from: "home_overview" });
+    openTab(`/pages/market/index?tab=${encodeURIComponent(tab)}`);
   },
-  formatAsOf(value, kind = "aging") {
-    return asOfText(value, kind);
+  openToolsTab() {
+    track("tools_tab_open", { from: "home_more" });
+    openTab("/pages/tools/index");
+  },
+  openCalendarBell() {
+    track("calendar_open", { from: "home_bell" });
+    openPage("/pages/calendar/index?tab=div");
+  },
+  openInsight() {
+    track("knowledge_open", { from: "home_insight" });
+    openPage("/pages/knowledge/index");
+  },
+  openFeaturedFn(event) {
+    const url = event.currentTarget.dataset.url;
+    if (!url) return;
+    track("path_open", { path: String(event.currentTarget.dataset.id || ""), from: "home_fn" });
+    openPage(url);
+  },
+  openQuickPill(event) {
+    const url = event.currentTarget.dataset.url;
+    if (!url) return;
+    track("path_open", { path: String(event.currentTarget.dataset.id || ""), from: "home_pill" });
+    openPage(url);
   },
   openGridEntry(event) {
     const id = event.currentTarget.dataset.id;
@@ -505,20 +406,16 @@ Page({
     if (entry.action === "section") {
       track("section_open", { market: String(entry.id), from: "grid" });
       wx.navigateTo({ url: `/pages/section/index?market=${entry.id}` });
-      return;
     }
-  },
-  openLegal() {
-    openPage("/pages/legal/index");
   },
   onShareAppMessage() {
     track("share_tap", { page: "home" });
     return {
-      title: "望潮 Aurum｜港美A股与黄金走势",
+      title: "望潮｜看懂全球资产 · 掌握财富方向",
       path: "/pages/index/index",
     };
   },
   onShareTimeline() {
-    return { title: "望潮 Aurum｜港美A股与黄金走势" };
+    return { title: "望潮｜看懂全球资产 · 掌握财富方向" };
   },
 });

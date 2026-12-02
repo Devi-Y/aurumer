@@ -1,0 +1,71 @@
+<view class="page-shell know-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
+  <!-- 顶部分类栏（推荐 | 投资 | 收息 | 风控，1:1 复刻预览图 Screen 6） -->
+  <view class="know-tabs">
+    <view
+      wx:for="{{categories}}"
+      wx:key="id"
+      class="know-tab {{activeCat === item.id ? 'is-active' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="switchCat"
+      aria-role="button"
+    >
+      <text class="know-tab-text">{{item.label}}</text>
+      <view wx:if="{{activeCat === item.id}}" class="know-tab-line"></view>
+    </view>
+  </view>
+
+  <!-- 暮色远帆实景头卡 -->
+  <view class="know-hero-card" bindtap="openHeroArticle" hover-class="tap-active" aria-role="button">
+    <image class="know-hero-img" src="./assets/knowledge-sea.jpg" mode="aspectFill" aria-hidden="true"></image>
+    <view class="know-hero-mask"></view>
+    <view class="know-hero-copy">
+      <text class="know-hero-title">普通人如何实现</text>
+      <text class="know-hero-title">长期稳健投资？</text>
+      <text class="know-hero-sub">{{hero.sub}}</text>
+    </view>
+  </view>
+
+  <!-- 图文精选知识卡片列表 -->
+  <view class="know-list">
+    <view
+      wx:for="{{articles}}"
+      wx:key="id"
+      class="page-card know-row-card"
+      data-id="{{item.id}}"
+      bindtap="openArticle"
+      hover-class="tap-active"
+      aria-role="button"
+    >
+      <image class="know-thumb" src="{{item.thumb}}" mode="aspectFill" aria-hidden="true"></image>
+      <view class="know-body">
+        <text class="know-title">{{item.title}}</text>
+        <text class="know-desc">{{item.desc}}</text>
+        <text class="know-time">{{item.readMin}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="page-nav">
+    <view class="page-nav-button" bindtap="goBack" aria-role="button">‹ 返回</view>
+    <view class="page-nav-button" bindtap="goHome" aria-role="button">回首页</view>
+  </view>
+
+  <!-- 原生精读卡片抽屉 -->
+  <view wx:if="{{readingArticle}}" class="know-modal-mask" bindtap="closeReader">
+    <view class="know-modal-sheet" catchtap="noop">
+      <view class="know-reader-head">
+        <text class="know-reader-title">{{readingArticle.title}}</text>
+        <text class="know-reader-close" bindtap="closeReader">关闭</text>
+      </view>
+      <view class="know-reader-points">
+        <view wx:for="{{readingArticle.points}}" wx:key="*this" class="know-point-row">
+          <view class="know-point-dot"></view>
+          <text class="know-point-text">{{item}}</text>
+        </view>
+      </view>
+      <view wx:if="{{readingArticle.actionLabel}}" class="know-action-btn" bindtap="openArticleAction" aria-role="button">
+        <text>{{readingArticle.actionLabel}}</text>
+      </view>
+    </view>
+  </view>
+</view>

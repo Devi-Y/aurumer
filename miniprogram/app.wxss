@@ -126,8 +126,25 @@ button {
     padding-left: 0;
   }
 
-  .screen-section-title {
-    padding-right: 32px;
-    padding-left: 32px;
+    .screen-section-title {
+      padding-right: 32px;
+      padding-left: 32px;
+    }
   }
+
+/* 全局适老化「大字模式」动态缩放（Screen 8 显示模式设置生效） */
+.mode-large {
+  font-size: 36rpx;
+}
+.mode-large .card-title,
+.mode-large .tool-card-title,
+.mode-large .gm-sub-title,
+.mode-large .cal-name {
+  font-size: 33rpx !important;
+}
+.mode-large .card-sub,
+.mode-large .tool-card-sub,
+.mode-large .gm-idx-label,
+.mode-large .cal-desc {
+  font-size: 26rpx !important;
 }

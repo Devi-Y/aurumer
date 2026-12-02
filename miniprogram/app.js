@@ -1,8 +1,10 @@
 const runtime = require("./config/runtime");
 const { prefetchSnapshot } = require("./data/store");
+const { getDisplayMode } = require("./utils/display-mode");
 
 App({
   onLaunch() {
+    this.globalData.displayMode = getDisplayMode();
     if (!runtime.cloudEnv || !wx.cloud) return;
     wx.cloud.init({
       env: runtime.cloudEnv,
@@ -13,5 +15,6 @@ App({
   globalData: {
     dataMode: "cloud-live-with-bundled-fallback",
     memberBackendReady: Boolean(runtime.cloudEnv),
+    displayMode: "simple",
   },
 });

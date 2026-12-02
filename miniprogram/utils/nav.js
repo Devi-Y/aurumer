@@ -1,6 +1,11 @@
 const MAX_PAGE_STACK = 10;
-/** 已去掉底部 tabBar；保留空集合与 openTab API，避免旧调用方报错。 */
-const TAB_PAGES = new Set();
+/** 四大核心底部导航页：切换统一走原生 switchTab，秒开不压栈。 */
+const TAB_PAGES = new Set([
+  "/pages/index/index",
+  "/pages/market/index",
+  "/pages/tools/index",
+  "/pages/mine/index",
+]);
 
 function currentStack() {
   return typeof getCurrentPages === "function" ? getCurrentPages() || [] : [];
@@ -10,24 +15,24 @@ function routeOf(url) {
   return String(url || "").split("?")[0];
 }
 
-/**
- * 历史 tab 跳转入口：首页用 reLaunch，其余走普通页面栈。
- */
 function openTab(url) {
   const target = routeOf(url);
   const query = String(url).includes("?") ? String(url).slice(String(url).indexOf("?") + 1) : "";
-  if (target === "/pages/index/index") {
-    wx.reLaunch({ url: target });
-    return;
-  }
-  const full = query ? `${target}?${query}` : target;
   if (query) {
     try {
       wx.setStorageSync("aurum_tab_query", { target, query, at: Date.now() });
     } catch (error) {
-      // storage 失败时仍跳转，只是丢预填参数。
+      // storage 失败时仍跳转
     }
   }
+  if (TAB_PAGES.has(target) && typeof wx.switchTab === "function") {
+    wx.switchTab({
+      url: target,
+      fail: () => wx.reLaunch({ url: target }),
+    });
+    return;
+  }
+  const full = query ? `${target}?${query}` : target;
   wx.navigateTo({
     url: full,
     fail: () => wx.redirectTo({ url: full }),
@@ -87,12 +92,11 @@ function openPage(url) {
 }
 
 function goHome() {
-  const stack = currentStack();
-  if (stack.length > 1 && stack[0] && stack[0].route === "pages/index/index" && typeof wx.navigateBack === "function") {
-    wx.navigateBack({ delta: stack.length - 1, fail: () => wx.reLaunch({ url: "/pages/index/index" }) });
-    return;
-  }
-  if (stack.length === 1 && stack[0] && stack[0].route === "pages/index/index") {
+  if (typeof wx.switchTab === "function") {
+    wx.switchTab({
+      url: "/pages/index/index",
+      fail: () => wx.reLaunch({ url: "/pages/index/index" }),
+    });
     return;
   }
   wx.reLaunch({ url: "/pages/index/index" });

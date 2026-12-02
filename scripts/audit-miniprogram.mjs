@@ -9,6 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const miniRoot = path.join(root, "miniprogram");
 const requiredPages = [
   "pages/index/index",
+  "pages/me/index",
   "pages/section/index",
   "pages/list/index",
   "pages/detail/index",
@@ -372,13 +373,15 @@ for (const removedPage of ["pages/market/index", "pages/tools/index", "pages/min
   assert(!allRegisteredPages.includes(removedPage), `已精简下线的冗余页面不应保留路由：${removedPage}`);
 }
 assert(
-  indexTemplate.includes("投好香港美国的股票")
+  indexTemplate.includes("home-search-capsule")
+    && indexTemplate.includes("core-nine-grid")
+    && indexTemplate.includes("投好香港美国的股票")
     && indexTemplate.includes("配好合适的海外身份")
     && indexTemplate.includes("守好家庭的现金流")
-    && indexTemplate.includes("全球市场概览")
-    && indexTemplate.includes("核心板块")
+    && indexTemplate.includes("home-me-bar")
+    && !indexTemplate.includes("全球市场概览")
     && indexStyles.includes("width: 33.3333%"),
-  "望岳首页必须包含三句核心品牌宣言、叠层全球市场概览与 3×3 九大核心板块",
+  "望岳首页必须采用单顶栏+胶囊搜索+3×3九宫格+底部三行宣言+首页/我的双栏轻底导结构",
 );
 assert(indexTemplate.includes('role="button"') && !indexTemplate.includes("<button"), "小程序首页整块入口不应受原生 button 默认宽度干扰");
 assert(

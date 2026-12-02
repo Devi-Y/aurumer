@@ -3202,40 +3202,45 @@
 
 .heatmap-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10rpx;
+  width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12rpx;
 }
 
 .heat-tile {
+  min-width: 0;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 4rpx;
-  padding: 14rpx 14rpx 12rpx;
-  border-radius: 16rpx;
+  gap: 6rpx;
+  padding: 16rpx 12rpx 14rpx;
+  border-radius: 18rpx;
   background: #f1f4f9;
   color: #0f172a;
+  overflow: hidden;
 }
 
 .heat-tile-name {
   overflow: hidden;
-  font-size: 24rpx;
-  font-weight: 700;
+  font-size: 25rpx;
+  font-weight: 740;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .heat-tile-val {
-  font-size: 28rpx;
-  font-weight: 760;
+  font-size: 29rpx;
+  font-weight: 820;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  line-height: 1.18;
 }
 
 .heat-tile-sub {
   overflow: hidden;
-  opacity: 0.78;
-  font-size: 24rpx;
+  opacity: 0.82;
+  font-size: 20rpx;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3245,9 +3250,9 @@
 .heat-tile.tone-up-soft { background: #fdf0ed; color: #b93829; }
 .heat-tile.tone-down-strong { background: #0d7a54; color: #ffffff; }
 .heat-tile.tone-down-soft { background: #ebf8f2; color: #0b7a53; }
-.heat-tile.tone-yield-high { background: linear-gradient(135deg, #163363 0%, #1d5fd1 100%); color: #ffffff; }
-.heat-tile.tone-yield-mid { background: #eaf2ff; color: #1648a8; }
-.heat-tile.tone-yield-low { background: #f3f5f9; color: #334155; }
+.heat-tile.tone-yield-high { background: linear-gradient(135deg, #0f2949 0%, #1c4c80 100%); color: #ffffff; }
+.heat-tile.tone-yield-mid { background: #ecf2fa; color: #133a63; }
+.heat-tile.tone-yield-low { background: #f4f6fa; color: #334155; }
 
 
 /* ---------- 适老化大字号 × 顶栏去重瘦身 × 股票代码徽章 × 图表置顶 ---------- */
@@ -4016,11 +4021,11 @@
 }
 
 .heat-tile-name {
-  font-size: 26rpx;
+  font-size: 25rpx;
 }
 
 .heat-tile-sub {
-  font-size: 24rpx;
+  font-size: 20rpx;
 }
 
 .hk-sb-sub {
@@ -4830,9 +4835,12 @@
     margin-right: auto;
     margin-left: auto;
   }
+  .heatmap-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
   .heatmap-grid .heat-tile {
-    width: calc(25% - 8px);
-    flex: 0 0 calc(25% - 8px);
+    width: auto;
+    flex: initial;
   }
   .us-spark { flex: 0 0 88px; width: 88px; height: 36px; }
   .a-mini-spark { flex: 0 0 68px; width: 68px; height: 32px; }
@@ -4874,11 +4882,14 @@
   .a-mini-spark { flex: 0 0 76px; width: 76px; height: 34px; }
   .verdict-stamp { font-size: 13px; padding: 3px 10px; }
   .verdict-range-text, .us-range-num, .us-event-line { font-size: 13px; }
-  .heatmap-grid { gap: 10px; }
+  .heatmap-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
   .heatmap-grid .heat-tile {
-    width: calc(20% - 8px);
-    flex: 0 0 calc(20% - 8px);
-    padding: 12px 8px;
+    width: auto;
+    flex: initial;
+    padding: 12px 10px;
     border-radius: 12px;
   }
   .heat-tile-name { font-size: 14px; }

@@ -43,6 +43,7 @@ const ALLOWED = new Set([
   "holding_delete",
   "return_visit",
   "daily_card_copy",
+  "wx_quick_login",
   "news_source_copy",
   "list_group_switch",
   "service_copy",

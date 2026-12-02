@@ -1,5 +1,4 @@
 const { loadSnapshot, snapshotVersionKey } = require("../../data/store");
-const bundledGlobalMarkets = require("../../data/global-markets");
 const { track, trackHomeVisit } = require("../../utils/analytics");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
 const { allItems, usPoolItems } = require("../../utils/answers");
@@ -7,8 +6,10 @@ const OFFERS = require("../../config/offers");
 const SERVICE_LINKS = require("../../config/services");
 const { asOfText } = require("../../utils/dates");
 const { openPage } = require("../../utils/nav");
+const { listQuickStars } = require("../../utils/quick-stars");
+const { listSearchHistory, recordSearchHistory, clearSearchHistory } = require("../../utils/footprints");
 const { sampleSeries } = require("../../utils/sparkline");
-const { searchIconSvg, cleanSparkSvg, ipoTrackSvg, brandCrestSvg } = require("../../utils/svg-charts");
+const { searchIconSvg, cleanSparkSvg, ipoTrackSvg, meUiIcons } = require("../../utils/svg-charts");
 
 const SERVICES = SERVICE_LINKS.filter((entry) => OFFERS.some((offer) =>
   entry.offerIds.includes(offer.id) && (offer.copy || offer.image || offer.pending)));
@@ -69,10 +70,18 @@ const CORE_ENTRIES = [
   },
 ];
 
-// 九宫格完整九大核心模块：前五项投研（港股打新/美股指数/A股收息/黄金投资/名人持仓）+ 后四项指引与沟通
 const GRID_ENTRIES = [
   ...CORE_ENTRIES.map((item) => ({ ...item })),
   ...SERVICES.map((item) => ({ ...item, action: "page" })),
+];
+
+const DEFAULT_HOT_CHIPS = [
+  { name: "英伟达", q: "NVDA", market: "us", id: "NVDA" },
+  { name: "长江电力", q: "600900", market: "a", id: "600900" },
+  { name: "巴菲特", q: "巴菲特", market: "guru", id: "buffett" },
+  { name: "苹果", q: "AAPL", market: "us", id: "AAPL" },
+  { name: "招商银行", q: "600036", market: "a", id: "600036" },
+  { name: "上海金", q: "上海金", market: "gold", id: "track" },
 ];
 
 const SEARCH_ALIASES = {
@@ -99,51 +108,6 @@ const SEARCH_ALIASES = {
   TSLA: "tesla 特斯拉 马斯克",
   TSM: "tsmc 台积电",
 };
-
-function formatIndexNum(val, digits = 1) {
-  const n = Number(val);
-  if (!Number.isFinite(n)) return "—";
-  return n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
-}
-
-function buildGlobalOverview(snapshot) {
-  const gm = (snapshot && snapshot.globalMarkets) || bundledGlobalMarkets || {};
-  const idx = gm.indices || {};
-  const specs = [
-    { key: "hsi", label: "港股", sub: "恒生指数", market: "hk" },
-    { key: "spx", label: "美股", sub: "标普500", market: "us" },
-    { key: "sse", label: "A股", sub: "上证指数", market: "a" },
-  ];
-  return specs.map((sp) => {
-    const item = idx[sp.key] || {};
-    const pct = Number(item.changePercent) || 0;
-    const arrow = pct > 0 ? "▲" : (pct < 0 ? "▼" : "•");
-    const sign = pct > 0 ? "+" : "";
-    return {
-      key: sp.key,
-      market: sp.market,
-      label: sp.label,
-      subName: sp.sub,
-      priceText: formatIndexNum(item.price, 1),
-      deltaText: `${arrow} ${sign}${pct.toFixed(2)}%`,
-      tone: pct > 0 ? "up" : (pct < 0 ? "down" : "flat"),
-    };
-  });
-}
-
-function buildPulseSummary(snapshot) {
-  const hkActive = Array.isArray(snapshot?.hk?.listings)
-    ? snapshot.hk.listings.filter((x) => x && !x.withdrawn).length
-    : 0;
-  const sleeves = Array.isArray(snapshot?.us?.sleeveQuotes) ? snapshot.us.sleeveQuotes : [];
-  const voo = sleeves.find((x) => x && x.symbol === "VOO");
-  const domGold = Number(snapshot?.gold?.quotes?.domestic?.price);
-  const parts = [];
-  if (hkActive > 0) parts.push(`港股招股关注 ${hkActive} 只`);
-  if (voo && Number.isFinite(Number(voo.price))) parts.push(`标普VOO $${Number(voo.price).toFixed(0)}`);
-  if (Number.isFinite(domGold) && domGold > 0) parts.push(`沪金 ¥${domGold.toFixed(0)}/克`);
-  return parts.length ? parts.join(" · ") : "港美核心指数、A股分红与沪金数据每日盘后自动同步";
-}
 
 function buildHotPicks(snapshot) {
   const usPool = usPoolItems(snapshot);
@@ -238,14 +202,21 @@ function buildSearchIndex(snapshot) {
   return rows;
 }
 
+const ICONS = meUiIcons();
+
 Page({
   data: {
     entries: GRID_ENTRIES,
-    brandCrestSrc: brandCrestSvg(),
     searchIconSrc: searchIconSvg("#133A63"),
-    marketOverview: buildGlobalOverview(null),
-    pulseSummary: buildPulseSummary(null),
-    marketAsOfShort: "盘后自动同步",
+    peaksWatermarkSrc: ICONS.peaksWatermark,
+    navIcons: {
+      homeOn: ICONS.navHomeOn,
+      meOff: ICONS.navMeOff,
+    },
+    favCount: 0,
+    searchFocused: false,
+    quickChips: DEFAULT_HOT_CHIPS,
+    chipsFromHistory: false,
     searchQuery: "",
     searchResults: [],
     dataAsOf: "",
@@ -256,7 +227,20 @@ Page({
     this._snapshot = null;
     this._searchIndex = null;
     this._dataKey = "";
+    this.syncQuickState();
     this.refreshAnswers();
+  },
+  onShow() {
+    this.syncQuickState();
+  },
+  syncQuickState() {
+    const stars = listQuickStars();
+    const hist = listSearchHistory();
+    this.setData({
+      favCount: stars.length,
+      chipsFromHistory: hist.length > 0,
+      quickChips: hist.length > 0 ? hist : DEFAULT_HOT_CHIPS,
+    });
   },
   onPullDownRefresh() {
     this.refreshAnswers(() => wx.stopPullDownRefresh(), true);
@@ -267,29 +251,30 @@ Page({
         const kind = meta.kind || "aging";
         const dataKey = snapshotVersionKey(data, "");
         const nextAsOf = asOfText(data.updatedAt, kind);
-        const rawDate = String(data?.globalMarkets?.updatedAt || data?.updatedAt || "").slice(5, 10);
         this._snapshot = data;
-        const patch = {
-          marketOverview: buildGlobalOverview(data),
-          pulseSummary: buildPulseSummary(data),
-          marketAsOfShort: rawDate ? `截至 ${rawDate} · 自动更新` : "盘后自动更新",
-        };
+        const patch = {};
         if (nextAsOf !== this.data.dataAsOf) patch.dataAsOf = nextAsOf;
         if (force || !this._dataKey || dataKey !== this._dataKey) {
           this._dataKey = dataKey;
           this._searchIndex = null;
         }
-        this.setData(patch);
+        if (Object.keys(patch).length) this.setData(patch);
       },
       done,
       { force },
     );
   },
-  onSearchInput(event) {
-    const query = String((event.detail && event.detail.value) || "").trim();
+  onSearchFocus() {
+    this.setData({ searchFocused: true });
+  },
+  dismissSearchPanel() {
+    this.setData({ searchFocused: false });
+  },
+  runSearch(rawQuery) {
+    const query = String(rawQuery || "").trim();
     if (!query) {
       this.setData({ searchQuery: "", searchResults: [] });
-      return;
+      return [];
     }
     if (!this._searchIndex && this._snapshot) {
       this._searchIndex = buildSearchIndex(this._snapshot);
@@ -306,22 +291,50 @@ Page({
         }
         return row;
       });
-    this.setData({ searchQuery: query, searchResults: matches });
+    this.setData({ searchQuery: query, searchResults: matches, searchFocused: true });
+    return matches;
+  },
+  onSearchInput(event) {
+    this.runSearch((event.detail && event.detail.value) || "");
+  },
+  onSearchSubmit() {
+    const q = this.data.searchQuery;
+    if (!q) {
+      this.setData({ searchFocused: true });
+      return;
+    }
+    const matches = this.data.searchResults.length ? this.data.searchResults : this.runSearch(q);
+    if (matches.length) {
+      const top = matches[0];
+      recordSearchHistory({ name: top.name, market: top.market, id: top.id });
+      this.setData({ searchQuery: "", searchResults: [], searchFocused: false });
+      wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(top.market)}&id=${encodeURIComponent(top.id)}` });
+    }
+  },
+  tapQuickChip(event) {
+    const { market, id, name, q } = event.currentTarget.dataset;
+    if (market && id) {
+      recordSearchHistory({ name: name || id, market, id });
+      this.setData({ searchFocused: false });
+      wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}` });
+      return;
+    }
+    this.runSearch(q || name || "");
+  },
+  clearHistoryChips() {
+    clearSearchHistory();
+    this.syncQuickState();
   },
   clearSearch() {
-    this.setData({ searchQuery: "", searchResults: [] });
+    this.setData({ searchQuery: "", searchResults: [], searchFocused: false });
   },
   openSearchResult(event) {
-    const { market, id } = event.currentTarget.dataset;
+    const { market, id, name } = event.currentTarget.dataset;
     if (!market || !id) return;
+    recordSearchHistory({ name: name || id, market, id });
     track("detail_open", { market: String(market), from: "home_search" });
-    this.setData({ searchQuery: "", searchResults: [] });
+    this.setData({ searchQuery: "", searchResults: [], searchFocused: false });
     wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}` });
-  },
-  openMarketOverview(event) {
-    const market = (event && event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.market) || "us";
-    track("section_open", { market: String(market), from: "home_overview" });
-    wx.navigateTo({ url: `/pages/section/index?market=${encodeURIComponent(market)}` });
   },
   openGridEntry(event) {
     const id = event.currentTarget.dataset.id;
@@ -337,6 +350,11 @@ Page({
       wx.navigateTo({ url: `/pages/section/index?market=${entry.id}` });
     }
   },
+  openMe() {
+    track("path_open", { path: "me", from: "home_dock" });
+    openPage("/pages/me/index");
+  },
+  noop() {},
   onShareAppMessage() {
     track("share_tap", { page: "home" });
     return {

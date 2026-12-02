@@ -59,6 +59,7 @@ const { marketReferenceAsOf } = require("../../utils/historical-reference");
 // 2026-09-02T20:00:00.000Z」和「披露日期 2026-08-14」。共用同一个归一函数。
 const { dayText, asOfText } = require("../../utils/dates");
 const { isQuickStarred, toggleQuickStar } = require("../../utils/quick-stars");
+const { recordFootprint } = require("../../utils/footprints");
 const {
   REASON_OPTIONS,
   REVIEW_CONDITION_OPTIONS,
@@ -4095,6 +4096,12 @@ Page({
           dataAsOf,
         }, () => this.drawActiveLineCharts());
         wx.setNavigationBarTitle({ title: view.title || "资料详情" });
+        recordFootprint({
+          market: item.market,
+          id: item.id,
+          name: view.title || item.name,
+          code: view.code || item.code || "",
+        });
         if (PRODUCT.memberToolsEnabled) this.refreshMemberLink();
       } catch (error) {
         console.error("[望岳] detail render failed", error);
@@ -4174,7 +4181,7 @@ Page({
       track("holding_delete", { market: String(item.market), from: "quick_star" });
     }
     if (typeof wx.showToast === "function") {
-      wx.showToast({ title: result.starred ? "已收藏 · 首页直达" : "已取消收藏", icon: "none" });
+      wx.showToast({ title: result.starred ? "已收藏 · 我的页面直达" : "已取消收藏", icon: "none" });
     }
   },
   formatDividendCalc(calc, shares, years = 5, costMode = "spot") {

@@ -872,44 +872,55 @@ function yieldTileTone(yieldPct) {
 }
 
 function buildUsHeatmap(allList, mode = "day") {
-  return (Array.isArray(allList) ? allList : []).map((row) => {
+  const list = (Array.isArray(allList) ? allList : []).map((row) => {
     const rawDelta = mode === "perf60" ? row.sortPerf60 : parseFloat(String(row.changeText || "").replace("%", ""));
     const val = Number.isFinite(rawDelta) ? rawDelta : null;
     const threshold = mode === "perf60" ? 12 : 2.5;
     return {
       id: row.id,
-      shortName: String(row.name || "").slice(0, 6),
+      shortName: String(row.name || "").slice(0, 5),
       code: row.code,
+      val,
       valText: val != null ? signedPct(val, 1) : "—",
       subText: row.priceText || "",
       tileTone: heatTileTone(val, threshold),
     };
   });
+  return list.sort((a, b) => (b.val ?? -1e9) - (a.val ?? -1e9));
 }
 
 function buildAHeatmap(allList, mode = "yield") {
-  return (Array.isArray(allList) ? allList : []).map((row) => {
-    if (mode === "change") {
-      const val = row.sortChange;
+  const list = Array.isArray(allList) ? allList : [];
+  if (mode === "change") {
+    return list
+      .map((row) => {
+        const val = row.sortChange;
+        return {
+          id: row.id,
+          shortName: String(row.name || "").slice(0, 5),
+          code: String(row.code || "").replace(/\.(SH|SZ)$/i, ""),
+          val,
+          valText: val != null ? signedPct(val, 2) : "—",
+          subText: row.priceText || "",
+          tileTone: heatTileTone(val, 2),
+        };
+      })
+      .sort((a, b) => (b.val ?? -1e9) - (a.val ?? -1e9));
+  }
+  return list
+    .map((row) => {
+      const y = row.sortYield;
       return {
         id: row.id,
         shortName: String(row.name || "").slice(0, 5),
         code: String(row.code || "").replace(/\.(SH|SZ)$/i, ""),
-        valText: val != null ? signedPct(val, 2) : "—",
-        subText: row.priceText || "",
-        tileTone: heatTileTone(val, 2),
+        y,
+        valText: y != null ? `${y.toFixed(2)}%` : "暂缺",
+        subText: row.sortStability > 0 ? `稳${row.sortStability}分` : row.priceText,
+        tileTone: yieldTileTone(y),
       };
-    }
-    const y = row.sortYield;
-    return {
-      id: row.id,
-      shortName: String(row.name || "").slice(0, 5),
-      code: String(row.code || "").replace(/\.(SH|SZ)$/i, ""),
-      valText: y != null ? `${y.toFixed(2)}%` : "暂缺",
-      subText: row.sortStability != null ? `稳定${row.sortStability}分` : row.priceText,
-      tileTone: yieldTileTone(y),
-    };
-  });
+    })
+    .sort((a, b) => (b.y ?? -1e9) - (a.y ?? -1e9));
 }
 
 function formatUsdLarge(value) {

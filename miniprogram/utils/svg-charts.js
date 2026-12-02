@@ -612,6 +612,27 @@ function uiMiniIconSvg(kind) {
   return "";
 }
 
+function meUiIcons() {
+  return {
+    navHomeOn: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M8 22L24 9l16 13v16a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V22z" fill="#133A63"/><rect x="20" y="27" width="8" height="13" rx="1" fill="#FFFFFF"/></svg>`),
+    navHomeOff: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M8 22L24 9l16 13v16a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V22z" stroke="#64748B" stroke-width="3" stroke-linejoin="round"/><path d="M20 40V28h8v12" stroke="#64748B" stroke-width="2.8" stroke-linejoin="round"/></svg>`),
+    navMeOff: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="16" r="7.5" stroke="#64748B" stroke-width="3"/><path d="M10 39c1.8-6.8 7.2-11 14-11s12.2 4.2 14 11" stroke="#64748B" stroke-width="3" stroke-linecap="round"/></svg>`),
+    navMeOn: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="16" r="8" fill="#133A63"/><path d="M9.5 39.5c1.8-7.2 7.5-11.5 14.5-11.5s12.7 4.3 14.5 11.5" fill="#133A63"/></svg>`),
+    crownEmblem: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 48" fill="none"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F9DF9F"/><stop offset="55%" stop-color="#E3B15A"/><stop offset="100%" stop-color="#C2882E"/></linearGradient></defs><path d="M16 36l4-19 12 10 12-15 12 15 12-10 4 19H16z" fill="url(#cg)"/><rect x="16" y="39" width="56" height="5" rx="2.5" fill="url(#cg)"/><circle cx="20" cy="14" r="3" fill="#F9DF9F"/><circle cx="44" cy="9" r="3.5" fill="#F9DF9F"/><circle cx="68" cy="14" r="3" fill="#F9DF9F"/></svg>`),
+    wheatLeft: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 48" fill="none"><path d="M26 42C14 35 9 23 11 8" stroke="#E5B869" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="10" cy="14" rx="3" ry="6" transform="rotate(-28 10 14)" fill="#F1CA82"/><ellipse cx="12" cy="23" rx="3" ry="6" transform="rotate(-20 12 23)" fill="#E5B869"/><ellipse cx="16" cy="32" rx="3" ry="6" transform="rotate(-12 16 32)" fill="#D6A24C"/><ellipse cx="17" cy="18" rx="2.6" ry="5.5" transform="rotate(24 17 18)" fill="#F1CA82"/><ellipse cx="20" cy="27" rx="2.6" ry="5.5" transform="rotate(30 20 27)" fill="#E5B869"/></svg>`),
+    wheatRight: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 48" fill="none"><path d="M6 42C18 35 23 23 21 8" stroke="#E5B869" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="22" cy="14" rx="3" ry="6" transform="rotate(28 22 14)" fill="#F1CA82"/><ellipse cx="20" cy="23" rx="3" ry="6" transform="rotate(20 20 23)" fill="#E5B869"/><ellipse cx="16" cy="32" rx="3" ry="6" transform="rotate(12 16 32)" fill="#D6A24C"/><ellipse cx="15" cy="18" rx="2.6" ry="5.5" transform="rotate(-24 15 18)" fill="#F1CA82"/><ellipse cx="12" cy="27" rx="2.6" ry="5.5" transform="rotate(-30 12 27)" fill="#E5B869"/></svg>`),
+    perkRank: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><rect x="10" y="25" width="6" height="13" rx="1.8" fill="#D49B3E"/><rect x="21" y="17" width="6" height="21" rx="1.8" fill="#D49B3E"/><rect x="32" y="10" width="6" height="28" rx="1.8" fill="#B87E24"/><path d="M8 38.5h32" stroke="#B87E24" stroke-width="2.6" stroke-linecap="round"/></svg>`),
+    perkShield: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M24 9l13 5v9.5c0 8.2-5.4 14.8-13 17.5-7.6-2.7-13-9.3-13-17.5V14l13-5z" fill="#FDE6B6" stroke="#C68B2C" stroke-width="2.8" stroke-linejoin="round"/><path d="M18.5 24l3.8 3.8 7.5-7.6" stroke="#B4781E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
+    perkCompare: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M11 18h24l-5.5-5.5M37 30H13l5.5 5.5" stroke="#C68B2C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
+    perkGlobe: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="14" fill="#FDE6B6" stroke="#C68B2C" stroke-width="2.8"/><ellipse cx="24" cy="24" rx="6.5" ry="14" stroke="#B4781E" stroke-width="2.4"/><path d="M10.5 24h27" stroke="#B4781E" stroke-width="2.4"/></svg>`),
+    perkClub: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M10 15a5 5 0 0 1 5-5h18a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H21l-7.5 5.5V33H15a5 5 0 0 1-5-5V15z" fill="#FDE6B6" stroke="#C68B2C" stroke-width="2.8" stroke-linejoin="round"/><circle cx="19" cy="21.5" r="2" fill="#B4781E"/><circle cx="24" cy="21.5" r="2" fill="#B4781E"/><circle cx="29" cy="21.5" r="2" fill="#B4781E"/></svg>`),
+    trustPay: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M24 8l13 5v10c0 8.2-5.5 14.8-13 17.5C16.5 37.8 11 31.2 11 23V13l13-5z" stroke="#183660" stroke-width="2.8" stroke-linejoin="round"/><path d="M18.5 24l3.8 3.8 7.5-7.6" stroke="#183660" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
+    trustRefund: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M13 21A11.5 11.5 0 0 1 34 15.5L36.5 18M36.5 11.5V18H30M35 27A11.5 11.5 0 0 1 14 32.5L11.5 30M11.5 36.5V30H18" stroke="#183660" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
+    trustData: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><rect x="12" y="21" width="24" height="18" rx="3.5" stroke="#183660" stroke-width="2.8"/><path d="M17 21v-5a7 7 0 0 1 14 0v5" stroke="#183660" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="30" r="2.4" fill="#183660"/></svg>`),
+    peaksWatermark: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 120" preserveAspectRatio="none"><path d="M0 105L110 56l78 34 128-64 114 54 170-48v88H0z" fill="#133A63" fill-opacity="0.045"/><path d="M0 112L165 74l105 28 148-44 182 40v22H0z" fill="#C89B5E" fill-opacity="0.06"/></svg>`),
+  };
+}
+
 module.exports = {
   PALETTE,
   donutSvg,
@@ -631,4 +652,5 @@ module.exports = {
   flowBarsSvg,
   compoundIllusSvg,
   uiMiniIconSvg,
+  meUiIcons,
 };

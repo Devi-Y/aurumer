@@ -1,42 +1,27 @@
 <view class="page-shell home-shell">
-  <!-- 大气磅礴「望岳」云海群峰视觉抬头 + 叠层全球市场概览白卡 -->
-  <view class="home-hero-stage">
-    <view class="wangyue-hero">
-      <image class="wangyue-hero-bg" src="/assets/banners/wangyue-peaks.jpg" mode="aspectFill" aria-hidden="true"></image>
-      <view class="wangyue-hero-scrim" aria-hidden="true"></view>
+  <view wx:if="{{searchFocused && (searchQuery || quickChips.length)}}" class="search-mask" bindtap="dismissSearchPanel" catchtouchmove="noop"></view>
 
-      <view class="wangyue-hero-inner">
-        <view class="wangyue-brand-row">
-          <image class="wangyue-crest" src="{{brandCrestSrc}}" mode="aspectFit" aria-hidden="true"></image>
-          <text class="wangyue-brand-name">望岳</text>
-          <view class="wangyue-brand-sep" aria-hidden="true"></view>
-          <text class="wangyue-brand-kicker">会当凌绝顶 · 全球家业视野</text>
-        </view>
-
-        <view class="wangyue-manifesto">
-          <text class="wangyue-manifesto-line">投好香港美国的股票</text>
-          <text class="wangyue-manifesto-line">配好合适的海外身份</text>
-          <text class="wangyue-manifesto-line">守好家庭的现金流</text>
-        </view>
-
-        <view class="wangyue-search-bar">
-          <image class="wangyue-search-icon" src="{{searchIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
-          <input
-            class="wangyue-search-input"
-            type="text"
-            confirm-type="search"
-            value="{{searchQuery}}"
-            placeholder="搜索港美A股票简称、代码或名人持仓"
-            placeholder-class="wangyue-search-placeholder"
-            bindinput="onSearchInput"
-          />
-          <text wx:if="{{searchQuery}}" class="wangyue-search-clear" bindtap="clearSearch" role="button" aria-role="button">清空</text>
-        </view>
-      </view>
+  <!-- 抬头只保留微信原生「望岳」，往下直接是悬浮胶囊搜索框 -->
+  <view class="home-search-stage">
+    <view class="home-search-capsule {{searchFocused ? 'is-focused' : ''}}">
+      <image class="home-search-icon" src="{{searchIconSrc}}" mode="aspectFit" aria-hidden="true"></image>
+      <input
+        class="home-search-input"
+        type="text"
+        confirm-type="search"
+        value="{{searchQuery}}"
+        placeholder="搜索港美A股票简称、代码或名人持仓"
+        placeholder-class="home-search-placeholder"
+        bindfocus="onSearchFocus"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchSubmit"
+      />
+      <view wx:if="{{searchQuery}}" class="home-search-clear" bindtap="clearSearch" role="button" aria-role="button">✕</view>
+      <view class="home-search-btn" hover-class="tap-active" bindtap="onSearchSubmit" role="button" aria-role="button">查询</view>
     </view>
 
-    <!-- 实时搜索结果面板 -->
-    <view wx:if="{{searchQuery}}" class="page-card home-search-results">
+    <!-- 实时联想下拉面板 / 热搜与最近搜索快捷词条 -->
+    <view wx:if="{{searchFocused && searchQuery}}" class="page-card home-search-dropdown">
       <block wx:if="{{searchResults.length}}">
         <view
           wx:for="{{searchResults}}"
@@ -44,6 +29,7 @@
           class="search-result-row"
           data-market="{{item.market}}"
           data-id="{{item.id}}"
+          data-name="{{item.name}}"
           bindtap="openSearchResult"
           hover-class="tap-active"
           role="button"
@@ -63,43 +49,31 @@
       </view>
     </view>
 
-    <!-- 叠层纯白「全球市场概览」卡（点港股/美股/A股直达对应板块） -->
-    <view class="page-card home-market-card">
-      <view class="sec-head-row">
-        <text class="sec-head-title">全球市场概览</text>
-        <text class="sec-head-meta">{{marketAsOfShort}}</text>
+    <view wx:elif="{{searchFocused && !searchQuery && quickChips.length}}" class="page-card home-search-dropdown home-quick-panel">
+      <view class="quick-head">
+        <text class="quick-lbl">{{chipsFromHistory ? '最近搜索' : '热门直达'}}</text>
+        <text wx:if="{{chipsFromHistory}}" class="quick-clear" bindtap="clearHistoryChips" role="button" aria-role="button">清空</text>
       </view>
-      <view class="market-tri-grid">
+      <view class="quick-chips">
         <view
-          wx:for="{{marketOverview}}"
-          wx:key="key"
-          class="market-tri-cell"
-          data-market="{{item.market}}"
-          bindtap="openMarketOverview"
+          wx:for="{{quickChips}}"
+          wx:key="name"
+          class="quick-chip"
           hover-class="tap-active"
+          data-market="{{item.market}}"
+          data-id="{{item.id}}"
+          data-name="{{item.name}}"
+          data-q="{{item.q}}"
+          bindtap="tapQuickChip"
           role="button"
           aria-role="button"
-          aria-label="{{item.label}} {{item.subName}} {{item.priceText}} {{item.deltaText}}"
-        >
-          <text class="market-tri-label">{{item.label}} · {{item.subName}}</text>
-          <text class="market-tri-price">{{item.priceText}}</text>
-          <text class="market-tri-delta tone-{{item.tone}}">{{item.deltaText}}</text>
-        </view>
-      </view>
-      <view class="home-pulse-strip" data-market="hk" bindtap="openMarketOverview" hover-class="tap-active" role="button" aria-role="button">
-        <view class="home-pulse-dot" aria-hidden="true"></view>
-        <text class="home-pulse-text">{{pulseSummary}}</text>
-        <text class="home-pulse-arrow" aria-hidden="true">›</text>
+        >{{item.name}}</view>
       </view>
     </view>
   </view>
 
-  <!-- 九大核心板块（3×3 纯白立体宫格，无冗余层级） -->
+  <!-- 九大核心板块（3×3 纯白高留白立体宫格） -->
   <view class="home-core-section">
-    <view class="sec-head-row core-head-row">
-      <text class="sec-head-title">核心板块</text>
-      <text class="sec-head-meta">投研数据 · 渠道指引 · 会员沟通</text>
-    </view>
     <view class="core-nine-grid">
       <view
         wx:for="{{entries}}"
@@ -123,7 +97,28 @@
     </view>
   </view>
 
-  <view class="page-footer" aria-label="{{footerDisclaimer}}{{dataAsOf ? '，' + dataAsOf : ''}}">
+  <!-- 小程序底部：望岳三行核心家业宣言 + 免责声明 -->
+  <view class="wangyue-bottom-creed" aria-label="投好香港美国的股票，配好合适的海外身份，守好家庭的现金流。{{footerDisclaimer}}{{dataAsOf ? '，' + dataAsOf : ''}}">
+    <image class="creed-watermark" src="{{peaksWatermarkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+    <view class="creed-lines">
+      <text class="creed-line">投好香港美国的股票</text>
+      <text class="creed-line">配好合适的海外身份</text>
+      <text class="creed-line">守好家庭的现金流</text>
+    </view>
     <text class="footer-note">{{footerDisclaimer}}</text>
+  </view>
+
+  <!-- 对标问岳：底部纯净双栏轻导航（仅「首页」与「我的」登录/自选中心） -->
+  <view class="home-me-bar">
+    <view class="home-dock">
+      <view class="hd-item on" aria-label="当前在首页">
+        <image class="hd-ic" src="{{navIcons.homeOn}}" mode="aspectFit" aria-hidden="true"></image>
+        <text class="hd-txt">首页</text>
+      </view>
+      <view class="hd-item" hover-class="tap-active" bindtap="openMe" role="button" aria-role="button" aria-label="我的登录、自选收藏与会员权益">
+        <image class="hd-ic" src="{{navIcons.meOff}}" mode="aspectFit" aria-hidden="true"></image>
+        <text class="hd-txt">我的{{favCount > 0 ? '(' + favCount + ')' : ''}}</text>
+      </view>
+    </view>
   </view>
 </view>

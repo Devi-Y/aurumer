@@ -55,19 +55,8 @@
     </view>
 
     <block wx:if="{{hkSubTab === 'apply'}}">
-      <!-- 维港暮色实景压舱头卡（1:1 复刻预览图 Screen 3） -->
-      <view class="hk-harbour-hero">
-        <image class="hk-harbour-img" src="/assets/banners/hk-harbour.jpg" mode="aspectFill" aria-hidden="true"></image>
-        <view class="hk-harbour-mask"></view>
-        <view class="hk-harbour-copy">
-          <text class="hk-harbour-title">港股打新</text>
-          <text class="hk-harbour-sub">精选优质项目，</text>
-          <text class="hk-harbour-sub">把握申购机会</text>
-        </view>
-      </view>
-
-      <!-- 在招/待招新股分析白卡（1:1 复刻预览图「先通医药」版式） -->
-      <view class="hk-stock-list hk-overlap-list" wx:if="{{hkApplyShown.length}}">
+      <!-- 在招/待招新股分析白卡（无静态重复头图，打开直达实时招股信息） -->
+      <view class="hk-stock-list" wx:if="{{hkApplyShown.length}}">
         <view
           wx:for="{{hkApplyShown}}"
           wx:key="id"

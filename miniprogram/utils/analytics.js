@@ -49,13 +49,11 @@ const ALLOWED = new Set([
   "news_source_copy",
   "list_group_switch",
   "service_copy",
-  // 栏目页和详情页里的切换动作：早就在页面里调用，但漏登记，一直被静默丢弃（2026-10 补上）。
   "section_tab",
   "section_answer",
   "section_hk_exit_select",
   "section_guru_institution_select",
   "detail_module_switch",
-  // 2026-10 二级页与交流群页的使用埋点（首页服务格、研究页底部入口进了哪一页）。
   "path_open",
   "guide_open",
   "guide_link_copy",
@@ -69,12 +67,11 @@ const ALLOWED = new Set([
   "mode_switch",
   "tool_lab_open",
   "portfolio_edit",
-  // 2026-12 经营看板匿名统计：热搜词、无结果缺口、阶梯席位同步、页面停留。
   "search_submit",
   "search_miss",
   "ladder_status_sync",
+  "page_enter",
   "page_dwell",
-  // 组件加载仅用于排错，不代表广告收入或最终结算。
   "ad_load",
   "ad_error",
 ]);
@@ -83,12 +80,16 @@ const VISIT_KEY = "aurum_last_home_visit_day";
 const ANON_KEY = "aurum_anon_id_v1";
 const PROFILE_KEY = "aurum_wx_quick_profile_v1";
 const STAR_KEY = "aurum_quick_stars_v1";
+const JOURNEY_KEY = "aurum_journey_v1";
 
 let cachedAnonId = "";
 let sessionId = "";
 let cachedOs = "";
+let journeyCache = null;
 let launchContext = { scene: 0, ch: "", refFrom: "" };
 let currentRoute = "pages/index/index";
+let lastManualViewAt = 0;
+let autoEnterTimer = null;
 let pendingQueue = [];
 let flushTimer = null;
 let pageHooksInstalled = false;
@@ -169,6 +170,87 @@ function getDeviceOs() {
   return cachedOs || "other";
 }
 
+function readJourney(now = Date.now()) {
+  if (!journeyCache) {
+    try {
+      const raw = hasWxStorage() ? wx.getStorageSync(JOURNEY_KEY) : null;
+      const parsed = typeof raw === "string" && raw ? JSON.parse(raw) : raw;
+      if (parsed && typeof parsed === "object") {
+        journeyCache = {
+          lastMod: String(parsed.lastMod || ""),
+          lastAsset: String(parsed.lastAsset || ""),
+          lastTitle: String(parsed.lastTitle || ""),
+          v: parsed.v && typeof parsed.v === "object" ? { ...parsed.v } : {},
+        };
+      }
+    } catch (_) {}
+    if (!journeyCache) {
+      journeyCache = { lastMod: "", lastAsset: "", lastTitle: "", v: {} };
+    }
+  }
+  let changed = false;
+  Object.keys(journeyCache.v || {}).forEach((k) => {
+    if (!(journeyCache.v[k] > 0) || now - journeyCache.v[k] > 7 * 86400 * 1000) {
+      delete journeyCache.v[k];
+      changed = true;
+    }
+  });
+  if (changed && hasWxStorage() && typeof wx.setStorageSync === "function") {
+    try { wx.setStorageSync(JOURNEY_KEY, journeyCache); } catch (_) {}
+  }
+  return journeyCache;
+}
+
+function inferResearchMod(name, page, safe) {
+  const m = String((safe && safe.market) || "");
+  const p = String(page || "");
+  const topic = String((safe && safe.topic) || "");
+  if (name === "section_open" || name.startsWith("section_") || name === "list_open" || p.includes("pages/section")) {
+    const mk = m || ((p.match(/market=([a-z]+)/) || [])[1] || "");
+    if (mk === "hk" || mk === "us" || mk === "a" || mk === "gold" || mk === "guru") return `sec_${mk}`;
+  }
+  if (name === "detail_open" || p.includes("pages/detail")) {
+    if (m === "hk" || m === "us" || m === "a" || m === "gold" || m === "guru") return `sec_${m}`;
+    return "detail";
+  }
+  if (name === "guide_open" || p.includes("pages/guide")) {
+    const t = topic || ((p.match(/topic=([a-z-]+)/) || [])[1] || "");
+    if (t === "hk-open") return "guide_hk";
+    if (t === "us-start" || t === "accounts") return "guide_us";
+    if (t === "a-open") return "guide_a";
+    return "guide_info";
+  }
+  if (name === "workspace_open" || p.includes("pages/workspace")) return "me_workspace";
+  return "";
+}
+
+function recordJourney(name, page, safe) {
+  const now = Date.now();
+  const mod = inferResearchMod(name, page, safe);
+  const itemKey = safe && safe.market && safe.id ? `${safe.market}:${safe.id}` : "";
+  const title = safe && safe.title ? String(safe.title).trim().slice(0, 24) : "";
+  if (!mod && !itemKey) return;
+  const j = readJourney(now);
+  let changed = false;
+  if (mod) {
+    const prevAt = Number(j.v[mod]) || 0;
+    if (j.lastMod !== mod || now - prevAt > 60_000) changed = true;
+    j.lastMod = mod;
+    j.v[mod] = now;
+  }
+  if (itemKey && j.lastAsset !== itemKey) {
+    j.lastAsset = itemKey;
+    changed = true;
+  }
+  if (title && j.lastTitle !== title) {
+    j.lastTitle = title;
+    changed = true;
+  }
+  if (changed && hasWxStorage() && typeof wx.setStorageSync === "function") {
+    try { wx.setStorageSync(JOURNEY_KEY, j); } catch (_) {}
+  }
+}
+
 function readLocalProfileMeta() {
   const out = {};
   try {
@@ -176,6 +258,7 @@ function readLocalProfileMeta() {
     const rawProf = wx.getStorageSync(PROFILE_KEY);
     const prof = typeof rawProf === "string" && rawProf ? JSON.parse(rawProf) : rawProf;
     if (prof && prof.nick) out.nick = String(prof.nick).trim().slice(0, 16);
+    if (prof && prof.contact) out.contact = String(prof.contact).trim().slice(0, 24);
     const rawStars = wx.getStorageSync(STAR_KEY);
     const stars = typeof rawStars === "string" && rawStars ? JSON.parse(rawStars) : rawStars;
     if (Array.isArray(stars) && stars.length > 0) {
@@ -278,6 +361,7 @@ function mapTrackType(name) {
   if (name === "search_submit" || name === "search_miss") return "search";
   if (
     name === "home_open" ||
+    name === "page_enter" ||
     name === "section_open" ||
     name === "detail_open" ||
     name === "guide_open" ||
@@ -289,6 +373,16 @@ function mapTrackType(name) {
     return "view";
   }
   return "click";
+}
+
+function buildRouteWithOptions(route, options) {
+  const clean = String(route || "pages/index/index").replace(/^\/+/, "");
+  if (!options || typeof options !== "object") return clean;
+  const pairs = [];
+  ["market", "topic", "id", "group"].forEach((k) => {
+    if (options[k]) pairs.push(`${k}=${encodeURIComponent(String(options[k]).slice(0, 24))}`);
+  });
+  return pairs.length > 0 ? `${clean}?${pairs.join("&")}` : clean;
 }
 
 function installPageHooks() {
@@ -305,28 +399,65 @@ function installPageHooks() {
     const origShare = config.onShareAppMessage;
 
     config.onLoad = function hookedOnLoad(options) {
-      if (this && this.route) currentRoute = String(this.route).replace(/^\/+/, "");
+      const baseRoute = this && this.route ? String(this.route).replace(/^\/+/, "") : "";
+      const fullRoute = buildRouteWithOptions(baseRoute, options);
+      if (this) this.__auFullRoute = fullRoute;
+      if (fullRoute) currentRoute = fullRoute;
       if (options && (options.ch || options.f)) {
-        setLaunch({ path: currentRoute, query: options });
+        setLaunch({ path: fullRoute, query: options });
       }
       if (typeof origOnLoad === "function") return origOnLoad.call(this, options);
       return undefined;
     };
 
     config.onShow = function hookedOnShow() {
-      if (this && this.route) currentRoute = String(this.route).replace(/^\/+/, "");
+      const route = (this && (this.__auFullRoute || this.route) ? String(this.__auFullRoute || this.route) : currentRoute).replace(/^\/+/, "");
+      if (route) currentRoute = route;
       this.__auEnterAt = Date.now();
+      if (autoEnterTimer && typeof clearTimeout === "function") {
+        clearTimeout(autoEnterTimer);
+        autoEnterTimer = null;
+      }
+      if (route && typeof setTimeout === "function") {
+        autoEnterTimer = setTimeout(() => {
+          autoEnterTimer = null;
+          if (Date.now() - lastManualViewAt < 180) return;
+          recordJourney("page_enter", route, {});
+          if (!hasWxRequest()) return;
+          const profileMeta = readLocalProfileMeta();
+          enqueueRemoteEvent({
+            type: "view",
+            page: route,
+            timestamp: Date.now(),
+            anonymousId: getAnonId(),
+            sessionId: getSessionId(),
+            meta: {
+              app: "wangyue",
+              event: "page_enter",
+              os: getDeviceOs(),
+              ...(launchContext.scene ? { scene: launchContext.scene } : {}),
+              ...(launchContext.ch ? { ch: launchContext.ch } : {}),
+              ...(launchContext.refFrom ? { refFrom: launchContext.refFrom } : {}),
+              ...profileMeta,
+            },
+          });
+        }, 65);
+      }
       if (typeof origOnShow === "function") return origOnShow.call(this);
       return undefined;
     };
 
     const recordLeave = function recordPageLeave() {
+      if (autoEnterTimer && typeof clearTimeout === "function") {
+        clearTimeout(autoEnterTimer);
+        autoEnterTimer = null;
+      }
       const enterAt = Number(this && this.__auEnterAt);
       if (this) this.__auEnterAt = 0;
       if (!enterAt || !hasWxRequest()) return;
       const durMs = Date.now() - enterAt;
       if (durMs >= 2000 && durMs <= 30 * 60 * 1000) {
-        const route = (this && this.route ? String(this.route) : currentRoute).replace(/^\/+/, "");
+        const route = (this && (this.__auFullRoute || this.route) ? String(this.__auFullRoute || this.route) : currentRoute).replace(/^\/+/, "");
         enqueueRemoteEvent({
           type: "dwell",
           page: route || "pages/index/index",
@@ -419,20 +550,40 @@ function track(event, payload = {}) {
   }
 
   try {
-    if (!hasWxRequest()) return;
-    const profileMeta = readLocalProfileMeta();
+    const tType = mapTrackType(name);
+    if (tType === "view" && name !== "page_enter") {
+      lastManualViewAt = Date.now();
+      if (autoEnterTimer && typeof clearTimeout === "function") {
+        clearTimeout(autoEnterTimer);
+        autoEnterTimer = null;
+      }
+    }
     const page = inferPageFromEvent(name, safe);
+    recordJourney(name, page, safe);
+    if (!hasWxRequest()) return;
+
+    const profileMeta = readLocalProfileMeta();
     const itemKey = safe.market && safe.id ? `${safe.market}:${safe.id}` : "";
+    const isConversionFlow =
+      name === "community_open" ||
+      name === "ladder_status_sync" ||
+      name === "pay_click" ||
+      name === "pay_ok" ||
+      name === "pay_cancel" ||
+      name === "service_copy" ||
+      name === "offer_qr_open";
+    const journey = isConversionFlow ? readJourney(Date.now()) : null;
     const immediate =
       name === "pay_click" ||
       name === "pay_ok" ||
       name === "pay_cancel" ||
       name === "service_copy" ||
+      name === "offer_qr_open" ||
       name === "ladder_status_sync";
 
     enqueueRemoteEvent(
       {
-        type: mapTrackType(name),
+        type: tType,
         page,
         ...(itemKey ? { communityId: itemKey } : {}),
         ...(safe.q ? { query: String(safe.q) } : {}),
@@ -451,6 +602,12 @@ function track(event, payload = {}) {
           ...(launchContext.scene ? { scene: launchContext.scene } : {}),
           ...(launchContext.ch ? { ch: launchContext.ch } : {}),
           ...(launchContext.refFrom ? { refFrom: launchContext.refFrom } : {}),
+          ...(journey && journey.lastMod ? { lastMod: journey.lastMod } : {}),
+          ...(journey && journey.lastAsset ? { lastAsset: journey.lastAsset } : {}),
+          ...(journey && journey.lastTitle ? { lastTitle: journey.lastTitle } : {}),
+          ...(journey && Object.keys(journey.v || {}).length > 0
+            ? { visited7d: Object.keys(journey.v) }
+            : {}),
           ...profileMeta,
           ...safe,
         },

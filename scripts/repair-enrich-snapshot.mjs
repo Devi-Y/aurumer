@@ -82,22 +82,33 @@ async function fetchEastmoneyPendingBonus(code) {
   }
 }
 
-async function fetchHkPostListingReturn(code, offerPriceValue) {
+async function fetchHkKlineAndQuote(code) {
   try {
     const digits = String(code || "").replace(/\D/g, "").padStart(5, "0");
-    if (!digits || !(offerPriceValue > 0)) return null;
-    const url = `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk${digits},day,,,12,qfq`;
-    const resp = await fetch(url, { signal: AbortSignal.timeout(8_000) });
-    const payload = await resp.json();
+    if (!digits) return { bars: [], prevClose: null };
+    const [kResp, qResp] = await Promise.all([
+      fetch(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk${digits},day,,,12,qfq`, { signal: AbortSignal.timeout(8_000) }),
+      fetch(`https://qt.gtimg.cn/q=hk${digits}`, { signal: AbortSignal.timeout(8_000) }),
+    ]);
+    const payload = await kResp.json();
+    const qText = new TextDecoder("gb18030").decode(await qResp.arrayBuffer());
+    const qMatch = qText.match(/="([^"]+)"/);
+    const qFields = qMatch ? qMatch[1].split("~") : [];
     const kdata = payload?.data?.[`hk${digits}`];
     const bars = kdata?.qfqday || kdata?.day || [];
-    if (!Array.isArray(bars) || bars.length < 5) return null;
-    const fifthClose = Number(bars[4]?.[2]);
-    if (!(fifthClose > 0)) return null;
-    return Number((((fifthClose - offerPriceValue) / offerPriceValue) * 100).toFixed(2));
+    const prevClose = Number.isFinite(Number(qFields[4])) && Number(qFields[4]) > 0 ? Number(qFields[4]) : null;
+    return { bars: Array.isArray(bars) ? bars : [], prevClose };
   } catch {
-    return null;
+    return { bars: [], prevClose: null };
   }
+}
+
+async function fetchHkPostListingReturn(code, offerPriceValue) {
+  const { bars } = await fetchHkKlineAndQuote(code);
+  if (!Array.isArray(bars) || bars.length < 5 || !(offerPriceValue > 0)) return null;
+  const fifthClose = Number(bars[4]?.[2]);
+  if (!(fifthClose > 0)) return null;
+  return Number((((fifthClose - offerPriceValue) / offerPriceValue) * 100).toFixed(2));
 }
 
 async function fetchEastmoneyAnnuals(code) {
@@ -121,6 +132,23 @@ async function fetchEastmoneyAnnuals(code) {
       .map((r) => ({ period: String(r.REPORT_DATE).slice(0, 4), value: Math.round(Number(r.PARENTNETPROFIT)) }))
       .filter((x) => Number.isFinite(x.value)),
   };
+}
+
+async function fetchYahooUs60dCloses(symbol) {
+  try {
+    const qSym = symbol === "BRK.B" ? "BRK-B" : symbol;
+    const resp = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(qSym)}?interval=1d&range=3mo`, {
+      headers: { "user-agent": "Mozilla/5.0 (compatible; AurumRepair/1.0)" },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!resp.ok) return null;
+    const payload = await resp.json();
+    const closes = payload?.chart?.result?.[0]?.indicators?.quote?.[0]?.close || [];
+    const clean = closes.map(Number).filter((v) => Number.isFinite(v) && v > 0).map((v) => Number(v.toFixed(2)));
+    return clean.length >= 40 ? clean.slice(-60) : null;
+  } catch {
+    return null;
+  }
 }
 
 async function fetchTencentUsExactQuotes(symbols) {
@@ -226,8 +254,21 @@ export async function repairAndEnrichSnapshotFile(filePath) {
   }
 
   const usSymbols = (snap.us?.stocks || []).map((s) => s.symbol).filter(Boolean);
-  const usExactMap = await fetchTencentUsExactQuotes(usSymbols);
+  const [usExactMap, usHistSettled] = await Promise.all([
+    fetchTencentUsExactQuotes(usSymbols),
+    Promise.allSettled(usSymbols.map((sym) => fetchYahooUs60dCloses(sym))),
+  ]);
+  const usHistBySym = new Map();
+  usSymbols.forEach((sym, idx) => {
+    if (usHistSettled[idx]?.status === "fulfilled" && usHistSettled[idx].value) {
+      usHistBySym.set(sym, usHistSettled[idx].value);
+    }
+  });
   for (const s of snap.us?.stocks || []) {
+    const hist60 = usHistBySym.get(s.symbol);
+    if (hist60 && hist60.length >= 40) {
+      s.history = hist60;
+    }
     const ex = usExactMap.get(s.symbol);
     if (ex && ex.currentPrice > 0) {
       s.price = ex.currentPrice;
@@ -238,6 +279,8 @@ export async function repairAndEnrichSnapshotFile(filePath) {
         const lastIdx = s.history.length - 1;
         if (s.history[lastIdx] && typeof s.history[lastIdx] === "object") {
           s.history[lastIdx].close = ex.currentPrice;
+        } else if (typeof s.history[lastIdx] === "number") {
+          s.history[lastIdx] = ex.currentPrice;
         }
       }
     }
@@ -623,14 +666,76 @@ export async function repairAndEnrichSnapshotFile(filePath) {
       fiveDayChange: 12.19,
     },
   ];
-  // 自动剔除上市日已超过 10 天且无二级市场成交的往期残留招股项，保持当前港股池清爽准确
+  // 自动归档已挂牌上市的新股至 hk.history，并剔除往期残留无期招股项
+  const todayBeijing = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
   const cutoffPastListing = new Date(Date.now() + 8 * 3600_000 - 10 * 86400_000).toISOString().slice(0, 10);
+  const cutoffDoc25d = new Date(Date.now() + 8 * 3600_000 - 25 * 86400_000).toISOString().slice(0, 10);
+  const archivedFromLive = new Set();
+  for (const l of snap.hk?.listings || []) {
+    const digits = String(l.code || "").replace(/\D/g, "").padStart(5, "0");
+    const listDt = l.listingDate ? String(l.listingDate).slice(0, 10) : null;
+    if (Boolean(l.allotmentUrl) || (listDt && listDt <= todayBeijing)) {
+      const { bars, prevClose } = await fetchHkKlineAndQuote(digits);
+      if (bars.length >= 1) {
+        const rangeNums = String(l.offerPrice || "").match(/\d+(?:\.\d+)?/g);
+        const parsedOffer = Number(l.offerPriceValue || l.priceHigh || (rangeNums && rangeNums[rangeNums.length - 1]));
+        const offerVal = Number.isFinite(parsedOffer) && parsedOffer > 0
+          ? parsedOffer
+          : (bars.length === 1 && prevClose > 0 ? prevClose : NaN);
+        const day1Close = Number(bars[0]?.[2]);
+        if (Number.isFinite(offerVal) && offerVal > 0 && Number.isFinite(day1Close) && day1Close > 0) {
+          const firstDayChange = Number((((day1Close - offerVal) / offerVal) * 100).toFixed(2));
+          const fiveDayChange = bars.length >= 5 && Number(bars[4]?.[2]) > 0
+            ? Number((((Number(bars[4][2]) - offerVal) / offerVal) * 100).toFixed(2))
+            : null;
+          const lotShares = Number(l.boardLotShares || String(l.boardLot || "").replace(/\D/g, "")) || null;
+          const effectiveListDt = listDt || String(bars[0]?.[0] || todayBeijing).slice(0, 10);
+          RECENT_HK_HISTORY.unshift({
+            stockCode: digits,
+            code: `${digits}.HK`,
+            name: String(l.name || "").replace(/股份有限公司/g, ""),
+            industry: inferHkIndustry(l.name, l.industry),
+            offerPrice: `${offerVal.toFixed(2)} 港元`,
+            offerPriceValue: offerVal,
+            boardLotShares: lotShares,
+            boardLot: lotShares ? String(lotShares) : (l.boardLot || ""),
+            entryFee: l.entryFee || (lotShares ? Number((offerVal * lotShares * 1.010085).toFixed(2)) : null),
+            listingDate: effectiveListDt,
+            sponsor: l.sponsor || null,
+            sponsorNames: l.sponsorNames || (l.sponsor ? [l.sponsor] : []),
+            publicOversubscription: l.publicOversubscription ?? null,
+            oneLotRate: l.oneLotRate ?? null,
+            oneLotPnl: lotShares ? Math.round((day1Close - offerVal) * lotShares) : null,
+            isAH: Boolean(l.isAH),
+            greyMarketChange: null,
+            firstDayChange,
+            fiveDayChange,
+          });
+          if (effectiveListDt < todayBeijing) {
+            archivedFromLive.add(`${digits}.HK`);
+          }
+        }
+      }
+    }
+  }
   if (Array.isArray(snap.hk?.listings)) {
-    snap.hk.listings = snap.hk.listings.filter((l) => {
+    const cleanedListings = snap.hk.listings.filter((l) => {
       if (l.withdrawn) return false;
+      const code = String(l.code || "").toUpperCase();
+      if (archivedFromLive.has(code)) return false;
       if (l.listingDate && String(l.listingDate).slice(0, 10) < cutoffPastListing) return false;
+      if (!l.offerDeadline && !l.listingDate) {
+        const urls = [l.allotmentUrl, l.announcementUrl, l.prospectusUrl].filter(Boolean);
+        const docDates = urls.map((u) => {
+          const m = String(u).match(/\/listedco\/listconews\/sehk\/(\d{4})\/(\d{2})(\d{2})\//i);
+          return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+        }).filter(Boolean).sort();
+        if (l.announcementExtraction?.ok === false) return false;
+        if (!l.allotmentUrl && docDates.length && docDates[docDates.length - 1] < cutoffDoc25d) return false;
+      }
       return true;
     });
+    snap.hk.listings = cleanedListings.length ? cleanedListings : snap.hk.listings.slice(0, 1);
   }
 
   if (Array.isArray(snap.hk?.history)) {

@@ -4,7 +4,7 @@
     <image class="me-hero-bg" src="{{heroMountainsSrc}}" mode="scaleToFill" aria-hidden="true"></image>
 
     <view class="me-hero-inner">
-      <view wx:if="{{!quickLogged}}" class="wx-quick-row" hover-class="tap-active" bindtap="onQuickWxLogin" role="button" aria-role="button">
+      <view wx:if="{{!quickLogged}}" class="wx-quick-row" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="onQuickWxLogin" role="button" aria-role="button">
         <button class="wx-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" catchtap="noop" aria-label="点击授权微信头像">
           <image wx:if="{{avatarUrl}}" class="wx-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
           <view wx:else class="wx-avatar-ring">岳</view>
@@ -28,7 +28,7 @@
           </view>
           <text class="wx-sub">{{wxContact ? ('账号：' + wxContact + (uidCode ? ' · ' + uidCode : '')) : ((uidCode ? uidCode + ' · ' : '') + '点击此处带出微信名与联系号')}}</text>
         </view>
-        <view class="wx-edit-pill" hover-class="tap-active" bindtap="toggleProfileEdit" role="button" aria-role="button">{{profileEditing ? '收起' : (wxNick && wxContact ? '已完善' : '完善资料')}}</view>
+        <view class="wx-edit-pill" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="toggleProfileEdit" role="button" aria-role="button">{{profileEditing ? '收起' : (wxNick && wxContact ? '已完善' : '完善资料')}}</view>
       </view>
 
       <!-- 微信原生头像 + 微信昵称一键弹出带出 + 绑定手机号一键授权 / 微信号填写 -->
@@ -95,7 +95,7 @@
     </view>
 
     <!-- 问岳同款限时阶梯涨价倒计时横幅 -->
-    <view wx:elif="{{countdownText}}" class="cd-banner" hover-class="tap-active" bindtap="buyDirect" role="button" aria-role="button">
+    <view wx:elif="{{countdownText}}" class="cd-banner" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="buyDirect" role="button" aria-role="button">
       <view class="cd-left">
         <view class="cd-top">
           <text class="cd-label">当前 ¥{{priceCny}}/年</text>
@@ -114,6 +114,8 @@
         wx:key="id"
         class="vp-row"
         hover-class="tap-active"
+        hover-start-time="0"
+        hover-stay-time="60"
         data-url="{{item.url}}"
         bindtap="openPerkEntry"
         role="button"
@@ -156,7 +158,7 @@
         </view>
       </view>
 
-      <view class="vip-cta-btn" hover-class="tap-active" bindtap="buyDirect" role="button" aria-role="button">
+      <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="buyDirect" role="button" aria-role="button">
         {{paying ? '正在拉起微信支付…' : ('立即微信支付 ¥' + priceCny + ' 加入年度会员群')}}
       </view>
 
@@ -203,7 +205,7 @@
   <!-- 与首页一致的双栏纯净底栏：仅「首页」与「我的」（键盘输入时自动收起避让） -->
   <view wx:if="{{!inputActive && !nickFocus && !contactFocus}}" class="home-me-bar">
     <view class="home-dock">
-      <view class="hd-item" hover-class="tap-active" bindtap="goHomeTab" role="button" aria-role="button" aria-label="返回首页">
+      <view class="hd-item" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="goHomeTab" role="button" aria-role="button" aria-label="返回首页">
         <image class="hd-ic" src="{{navIcons.homeOff}}" mode="aspectFit" aria-hidden="true"></image>
         <text class="hd-txt">首页</text>
       </view>

@@ -3,5 +3,6 @@
   "navigationBarBackgroundColor": "#10233E",
   "navigationBarTextStyle": "white",
   "backgroundColor": "#F7F6F2",
-  "backgroundTextStyle": "dark"
+  "backgroundTextStyle": "dark",
+  "initialRenderingCache": "static"
 }

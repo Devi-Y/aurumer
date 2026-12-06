@@ -1,4 +1,6 @@
 const { openPage, goHome } = require("../../utils/nav");
+const { takeDetailSeed } = require("../../utils/nav-seed");
+const { setDataIfChanged } = require("../../utils/set-data");
 const PRODUCT = require("../../config/product");
 const { track } = require("../../utils/analytics");
 const { RESEARCH_DISCLAIMER, RISK_LABEL } = require("../../utils/disclaimer");
@@ -3986,11 +3988,37 @@ Page({
     this._detailItem = null;
     this._latestSnapshot = null;
     this._trackedDetailKey = "";
+    this._renderedKey = "";
     this._skipFirstShow = true;
     this.data.market = options.market || "hk";
     this.data.id = decodeURIComponent(options.id || "");
     this.data.loadError = "";
     this.data.snapshotReviewAt = addDaysLabel(todayLabelLocal(), 14);
+    const seed = takeDetailSeed(this.data.market, this.data.id);
+    if (seed) {
+      this.setData({
+        market: this.data.market,
+        id: this.data.id,
+        ready: true,
+        loading: false,
+        view: {
+          market: seed.market,
+          marketLabel: seed.marketLabel,
+          title: seed.title,
+          code: seed.code,
+          displayCode: seed.code,
+          heroFigure: seed.heroFigure,
+          heroDelta: seed.heroDelta,
+          heroTone: seed.heroTone,
+          primaryJudgment: seed.primaryJudgment,
+          heroVerdict: seed.primaryJudgment,
+          heroTags: seed.heroTags || [],
+          modules: [],
+          highlights: [],
+        },
+      });
+      if (seed.title) wx.setNavigationBarTitle({ title: seed.title });
+    }
     this.refresh();
   },
   onShow() {
@@ -4042,7 +4070,7 @@ Page({
     loadSnapshot((snapshot, source, meta = {}) => {
       rendered = true;
       const versionKey = meta.versionKey || snapshotVersionKey(snapshot, meta.kind);
-      if (!force && this.data.ready && versionKey && versionKey === this._renderedKey) return;
+      if (!force && this._renderedKey && versionKey && versionKey === this._renderedKey) return;
       this._renderedKey = versionKey;
       this._latestSnapshot = snapshot;
       const freshness = freshnessBanner(source, meta.kind);

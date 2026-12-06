@@ -33,7 +33,7 @@
           bindconfirm="onSearchSubmit"
         />
         <view wx:if="{{searchQuery}}" class="home-search-clear" bindtap="clearSearch" role="button" aria-role="button">✕</view>
-        <view class="home-search-btn" hover-class="tap-active" bindtap="onSearchSubmit" role="button" aria-role="button">查询</view>
+        <view class="home-search-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="onSearchSubmit" role="button" aria-role="button">查询</view>
       </view>
 
       <!-- 实时联想下拉面板 / 热搜与最近搜索快捷词条 -->
@@ -48,6 +48,8 @@
             data-name="{{item.name}}"
             bindtap="openSearchResult"
             hover-class="tap-active"
+            hover-start-time="0"
+            hover-stay-time="60"
             role="button"
             aria-role="button"
           >
@@ -76,6 +78,8 @@
             wx:key="name"
             class="quick-chip"
             hover-class="tap-active"
+            hover-start-time="0"
+            hover-stay-time="60"
             data-market="{{item.market}}"
             data-id="{{item.id}}"
             data-name="{{item.name}}"
@@ -99,6 +103,8 @@
         data-id="{{item.id}}"
         bindtap="openGridEntry"
         hover-class="grid-tap-active"
+        hover-start-time="0"
+        hover-stay-time="60"
         role="button"
         aria-role="button"
         aria-label="{{item.title}}，{{item.sub}}"
@@ -125,7 +131,7 @@
         <image class="hd-ic" src="{{navIcons.homeOn}}" mode="aspectFit" aria-hidden="true"></image>
         <text class="hd-txt">首页</text>
       </view>
-      <view class="hd-item" hover-class="tap-active" bindtap="openMe" role="button" aria-role="button" aria-label="我的认证登录与年度会员">
+      <view class="hd-item" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openMe" role="button" aria-role="button" aria-label="我的认证登录与年度会员">
         <image class="hd-ic" src="{{navIcons.meOff}}" mode="aspectFit" aria-hidden="true"></image>
         <text class="hd-txt">我的</text>
       </view>

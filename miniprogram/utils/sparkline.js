@@ -36,8 +36,10 @@ const fmt = (value) => String(Math.round(value * 10) / 10);
 
 // width/height 用 rpx 数值，和 WXML 里图片的 CSS 尺寸同比例；默认按期末相对期初涨跌自动切换护眼红/绿（Robinhood / Apple 股市同款）。
 function sparklineSvg(values, { width = 300, height = 100, color = "auto", grid = false } = {}) {
-  const series = (values || []).filter((value) => Number.isFinite(value));
-  if (series.length < 2) return "";
+  const rawSeries = (values || []).filter((value) => Number.isFinite(value));
+  if (rawSeries.length < 2) return "";
+  const maxPts = width <= 320 ? 24 : 52;
+  const series = sampleSeries(rawSeries, maxPts);
   const strokeColor = color === "auto"
     ? (series[series.length - 1] > series[0] ? UP_COLOR : (series[series.length - 1] < series[0] ? DOWN_COLOR : LINE_COLOR))
     : (color === "slate" ? SLATE_LINE_COLOR : (color || LINE_COLOR));
@@ -49,16 +51,15 @@ function sparklineSvg(values, { width = 300, height = 100, color = "auto", grid 
   const padX = 8;
   const plotH = height - padTop - padBottom;
   const stepX = (width - padX * 2) / (series.length - 1);
-  const pts = series.map((value, index) => [padX + index * stepX, padTop + (1 - (value - low) / span) * plotH]);
-  let line = `M${fmt(pts[0][0])} ${fmt(pts[0][1])}`;
-  for (let i = 1; i < pts.length - 1; i++) {
-    line += `Q${fmt(pts[i][0])} ${fmt(pts[i][1])} ${fmt((pts[i][0] + pts[i + 1][0]) / 2)} ${fmt((pts[i][1] + pts[i + 1][1]) / 2)}`;
+  const pts = series.map((value, index) => [Math.round(padX + index * stepX), Math.round((padTop + (1 - (value - low) / span) * plotH) * 2) / 2]);
+  let line = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++) {
+    line += `L${pts[i][0]},${pts[i][1]}`;
   }
   const end = pts[pts.length - 1];
-  line += `L${fmt(end[0])} ${fmt(end[1])}`;
-  const area = `${line}L${fmt(end[0])} ${height}L${fmt(pts[0][0])} ${height}Z`;
+  const area = `${line}V${height}H${pts[0][0]}Z`;
   // 起点参考虚线：一眼看出期末相对期初的高低位置，干净克制不抢视觉。
-  const baseLine = `<path d="M${padX} ${fmt(pts[0][1])}H${width - padX}" stroke="#dce3ee" stroke-width="1.2" stroke-dasharray="4 4" fill="none"/>`;
+  const baseLine = `<path d="M${padX} ${pts[0][1]}H${width - padX}" stroke="#dce3ee" stroke-width="1.2" stroke-dasharray="4 4" fill="none"/>`;
   // 详情页大图多两条浅网格线（1/3、2/3 高度），首页小卡不画，保持干净。
   const gridLines = grid
     ? [1 / 3, 2 / 3].map((f) => `<path d="M${padX} ${fmt(padTop + plotH * f)}H${width - padX}" stroke="#e7ecf3" stroke-width="1.2" fill="none"/>`).join("")
@@ -69,8 +70,8 @@ function sparklineSvg(values, { width = 300, height = 100, color = "auto", grid 
     + `<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${strokeColor}" stop-opacity="0.18"/><stop offset="0.7" stop-color="${strokeColor}" stop-opacity="0.03"/><stop offset="1" stop-color="${strokeColor}" stop-opacity="0"/></linearGradient></defs>`
     + `<path d="${area}" fill="url(#f)"/>`
     + `<path d="${line}" fill="none" stroke="${strokeColor}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`
-    + `<circle cx="${fmt(end[0])}" cy="${fmt(end[1])}" r="8" fill="${strokeColor}" fill-opacity="0.16"/>`
-    + `<circle cx="${fmt(end[0])}" cy="${fmt(end[1])}" r="4.2" fill="${strokeColor}"/>`
+    + `<circle cx="${end[0]}" cy="${end[1]}" r="8" fill="${strokeColor}" fill-opacity="0.16"/>`
+    + `<circle cx="${end[0]}" cy="${end[1]}" r="4.2" fill="${strokeColor}"/>`
     + "</svg>";
   return `data:image/svg+xml;base64,${asciiBase64(svg)}`;
 }

@@ -253,9 +253,15 @@ function searchIconSvg(color = "#133A63") {
  * 6. 首页三地代表卡片全宽极简走势曲线 (cleanSparkSvg)
  * 极窄左右留白、统一深海蓝渐变，避免与单日涨跌红绿胶囊产生撞色冲突。
  */
+function sampleSvgPoints(arr, limit = 24) {
+  if (arr.length <= limit) return arr;
+  return Array.from({ length: limit }, (_, idx) => arr[Math.round((idx / (limit - 1)) * (arr.length - 1))]);
+}
+
 function cleanSparkSvg(values, { width = 196, height = 56, color = "#1B4978" } = {}) {
-  const series = (Array.isArray(values) ? values : []).map(Number).filter(Number.isFinite);
-  if (series.length < 2) return "";
+  const raw = (Array.isArray(values) ? values : []).map(Number).filter(Number.isFinite);
+  if (raw.length < 2) return "";
+  const series = sampleSvgPoints(raw, width <= 240 ? 22 : 40);
   const low = Math.min(...series);
   const high = Math.max(...series);
   const span = Math.max(high - low, 1e-6);
@@ -264,22 +270,21 @@ function cleanSparkSvg(values, { width = 196, height = 56, color = "#1B4978" } =
   const padBottom = 6;
   const plotH = height - padTop - padBottom;
   const stepX = (width - padX * 2) / (series.length - 1);
-  const pts = series.map((v, i) => [padX + i * stepX, padTop + (1 - (v - low) / span) * plotH]);
-  let line = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
-  for (let i = 1; i < pts.length - 1; i += 1) {
-    line += `Q${f1(pts[i][0])} ${f1(pts[i][1])} ${f1((pts[i][0] + pts[i + 1][0]) / 2)} ${f1((pts[i][1] + pts[i + 1][1]) / 2)}`;
+  const pts = series.map((v, i) => [Math.round(padX + i * stepX), Math.round((padTop + (1 - (v - low) / span) * plotH) * 2) / 2]);
+  let line = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i += 1) {
+    line += `L${pts[i][0]},${pts[i][1]}`;
   }
   const end = pts[pts.length - 1];
-  line += `L${f1(end[0])} ${f1(end[1])}`;
-  const area = `${line}L${f1(end[0])} ${height}L${f1(pts[0][0])} ${height}Z`;
-  const baseLine = `<line x1="${padX}" y1="${f1(pts[0][1])}" x2="${width - padX}" y2="${f1(pts[0][1])}" stroke="#e6ebf2" stroke-width="1" stroke-dasharray="3 3"/>`;
+  const area = `${line}V${height}H${pts[0][0]}Z`;
+  const baseLine = `<line x1="${padX}" y1="${pts[0][1]}" x2="${width - padX}" y2="${pts[0][1]}" stroke="#e6ebf2" stroke-width="1" stroke-dasharray="3 3"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
     + `<defs><linearGradient id="cs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="0.18"/><stop offset="0.85" stop-color="${color}" stop-opacity="0.02"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>`
     + baseLine
     + `<path d="${area}" fill="url(#cs)"/>`
     + `<path d="${line}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`
-    + `<circle cx="${f1(end[0])}" cy="${f1(end[1])}" r="6" fill="#C89B5E" fill-opacity="0.22"/>`
-    + `<circle cx="${f1(end[0])}" cy="${f1(end[1])}" r="3.2" fill="${color}"/>`
+    + `<circle cx="${end[0]}" cy="${end[1]}" r="6" fill="#C89B5E" fill-opacity="0.22"/>`
+    + `<circle cx="${end[0]}" cy="${end[1]}" r="3.2" fill="${color}"/>`
     + "</svg>";
   return toDataUri(svg);
 }
@@ -420,21 +425,24 @@ function dualLineSvg(seriesA, seriesB, { width = 340, height = 136, colorA = "#1
   const stepX = plotW / (len - 1);
   const yAt = (v) => padTop + (1 - (v - lo) / span) * plotH;
 
+  const sampleDual = (arr) => sampleSvgPoints(arr, 48);
+  const sPctA = sampleDual(pctA);
+  const sPctB = sampleDual(pctB);
+  const sStepX = plotW / (sPctA.length - 1);
   const buildPath = (arr) => {
-    const pts = arr.map((v, i) => [padX + i * stepX, yAt(v)]);
-    let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
-    for (let i = 1; i < pts.length - 1; i += 1) {
-      d += `Q${f1(pts[i][0])} ${f1(pts[i][1])} ${f1((pts[i][0] + pts[i + 1][0]) / 2)} ${f1((pts[i][1] + pts[i + 1][1]) / 2)}`;
+    const pts = arr.map((v, i) => [Math.round(padX + i * sStepX), Math.round(yAt(v) * 2) / 2]);
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i += 1) {
+      d += `L${pts[i][0]},${pts[i][1]}`;
     }
     const end = pts[pts.length - 1];
-    d += `L${f1(end[0])} ${f1(end[1])}`;
     return { d, pts, end };
   };
 
-  const pathA = buildPath(pctA);
-  const pathB = buildPath(pctB);
+  const pathA = buildPath(sPctA);
+  const pathB = buildPath(sPctB);
   const yZero = yAt(0);
-  const areaA = `${pathA.d}L${f1(pathA.end[0])} ${height}L${f1(pathA.pts[0][0])} ${height}Z`;
+  const areaA = `${pathA.d}V${height}H${pathA.pts[0][0]}Z`;
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
     + `<defs><linearGradient id="dlf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colorA}" stop-opacity="0.16"/><stop offset="0.85" stop-color="${colorA}" stop-opacity="0.02"/><stop offset="1" stop-color="${colorA}" stop-opacity="0"/></linearGradient></defs>`
@@ -507,8 +515,9 @@ function hkHeroSkylineSvg() {
 }
 
 function marketAreaSvg(values, { width = 640, height = 180, tone = "up" } = {}) {
-  const series = (Array.isArray(values) ? values : []).map(Number).filter(Number.isFinite);
-  if (series.length < 2) return "";
+  const raw = (Array.isArray(values) ? values : []).map(Number).filter(Number.isFinite);
+  if (raw.length < 2) return "";
+  const series = sampleSvgPoints(raw, 56);
   const low = Math.min(...series);
   const high = Math.max(...series);
   const span = Math.max(high - low, 1e-6);
@@ -517,14 +526,13 @@ function marketAreaSvg(values, { width = 640, height = 180, tone = "up" } = {}) 
   const padBottom = 10;
   const plotH = height - padTop - padBottom;
   const stepX = (width - padX * 2) / (series.length - 1);
-  const pts = series.map((v, i) => [padX + i * stepX, padTop + (1 - (v - low) / span) * plotH]);
-  let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
-  for (let i = 1; i < pts.length - 1; i += 1) {
-    d += `Q${f1(pts[i][0])} ${f1(pts[i][1])} ${f1((pts[i][0] + pts[i + 1][0]) / 2)} ${f1((pts[i][1] + pts[i + 1][1]) / 2)}`;
+  const pts = series.map((v, i) => [Math.round(padX + i * stepX), Math.round((padTop + (1 - (v - low) / span) * plotH) * 2) / 2]);
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i += 1) {
+    d += `L${pts[i][0]},${pts[i][1]}`;
   }
   const end = pts[pts.length - 1];
-  d += `L${f1(end[0])} ${f1(end[1])}`;
-  const area = `${d}L${f1(end[0])} ${height}L${f1(pts[0][0])} ${height}Z`;
+  const area = `${d}V${height}H${pts[0][0]}Z`;
 
   let stroke = "#D84A3A";
   let stopTop = "#E85B4B";

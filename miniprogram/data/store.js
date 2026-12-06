@@ -391,8 +391,18 @@ function loadSnapshot(onUpdate, onComplete, options = {}) {
   }
 }
 
+function peekBundledUpdatedAt() {
+  return (bundledSnapshot && bundledSnapshot.updatedAt) || "";
+}
+
+function warmSnapshotCache() {
+  hydrateFromStorage();
+}
+
 module.exports = {
   bundledSnapshot,
+  peekBundledUpdatedAt,
+  warmSnapshotCache,
   isUsableSnapshot,
   loadSnapshot,
   prefetchSnapshot,

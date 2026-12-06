@@ -2,6 +2,7 @@ const { loadSnapshot } = require("../../data/store");
 const { freshnessBanner } = require("../../utils/freshness-ui");
 const { allItems, groupDefinitions, shortCompanyName, shortOrgName, matchesGroup, aShareDividendStability, tickerShortZh } = require("../../utils/answers");
 const { goHome } = require("../../utils/nav");
+const { setDetailSeed } = require("../../utils/nav-seed");
 const { track } = require("../../utils/analytics");
 const { RESEARCH_DISCLAIMER } = require("../../utils/disclaimer");
 const { scoreForItem } = require("../../utils/strategy-score");
@@ -182,6 +183,7 @@ Page({
     groups: [],
     filters: [],
     items: [],
+    itemsTotal: 0,
     itemsShown: [],
     showAllItems: false,
     sourcesOpen: false,
@@ -296,9 +298,10 @@ Page({
         const rawHist = Array.isArray(item.raw?.history)
           ? item.raw.history.map((e) => Number(e?.close ?? e)).filter((v) => Number.isFinite(v) && v > 0)
           : [];
-        const sparkSrc = (market === "us" || market === "a") && rawHist.length >= 10
+        const sparkSrc = (this.data.showAllItems || index < 5) && (market === "us" || market === "a") && rawHist.length >= 10
           ? cleanSparkSvg(sampleSeries(rawHist, 24), { width: 136, height: 38 })
           : "";
+        const _lazyHist = !sparkSrc && (market === "us" || market === "a") && rawHist.length >= 10 ? rawHist : null;
 
         return {
           id: item.id,
@@ -306,6 +309,7 @@ Page({
           shortName: resolvedShortName,
           code: cleanCode,
           sparkSrc,
+          _lazyHist,
           badge: dedupBadge,
           badgeTone: market,
           badgeSentiment: badgeSentimentFor(market, item.group),
@@ -394,8 +398,9 @@ Page({
         groupHelp,
         statsBanner,
         hkStatsVisual,
-        items: items.map(({ sparkSrc: _spark, ...rest }) => rest),
-        itemsShown: showAll ? items : items.slice(0, 5),
+        items: items.map(({ sparkSrc: _spark, _lazyHist: _lh, ...rest }) => rest),
+        itemsTotal: items.length,
+        itemsShown: (showAll ? items : items.slice(0, 5)).map(({ _lazyHist: _lh, ...rest }) => rest),
         source,
         freshness: freshnessBanner(source, meta.kind),
         sourceLinks: marketSources(snapshot, this.data.market),
@@ -418,7 +423,14 @@ Page({
   },
   toggleAllItems() {
     const next = !this.data.showAllItems;
-    const all = this._fullItems || this.data.items || [];
+    const all = (this._fullItems || this.data.items || []).map((row) => {
+      if (next && !row.sparkSrc && row._lazyHist) {
+        row.sparkSrc = cleanSparkSvg(sampleSeries(row._lazyHist, 24), { width: 136, height: 38 });
+        row._lazyHist = null;
+      }
+      const { _lazyHist: _lh, ...clean } = row;
+      return clean;
+    });
     this.setData({
       showAllItems: next,
       itemsShown: next ? all : all.slice(0, 5),
@@ -429,10 +441,8 @@ Page({
   },
   openItem(event) {
     const id = event.currentTarget.dataset.id;
+    const item = (this._fullItems || this.data.itemsShown || []).find((row) => row.id === id);
     if (String(id || "").startsWith("overlap-")) {
-      const item = (this.data.items || []).find((row) => row.id === id);
-      // 这里原来读的是 row.raw.overlap，但列表行里从来没有 raw 字段，
-      // 于是弹窗永远出不来，点一下会跳去一个不存在的详情页。
       const overlap = item?.overlap;
       if (overlap) {
         const zhTitle = tickerShortZh(overlap.symbol, overlap.name);
@@ -449,6 +459,16 @@ Page({
         });
         return;
       }
+    }
+    if (item) {
+      setDetailSeed({
+        market: this.data.market,
+        id,
+        title: item.shortName || item.name || "",
+        code: item.code || "",
+        heroFigure: item.metricLabel || "",
+        primaryJudgment: item.badge || "",
+      });
     }
     wx.navigateTo({ url: `/pages/detail/index?market=${this.data.market}&id=${encodeURIComponent(id)}` });
   },

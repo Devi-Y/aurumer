@@ -235,6 +235,7 @@ Page({
       track("pay_cancel", {
         reason: cancelled ? "user_cancel" : (iosBlocked ? "ios_blocked" : "pay_error"),
         ios: Boolean(iosBlocked),
+        message: msg.slice(0, 80),
       });
       if (cancelled) {
         if (typeof wx.showToast === "function") wx.showToast({ title: "已取消支付", icon: "none" });

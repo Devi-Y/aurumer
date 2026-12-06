@@ -620,7 +620,14 @@ Page({
       await this.refreshGroupState(true);
     } catch (error) {
       const msg = String((error && (error.errMsg || error.message)) || "");
-      if (!msg.includes("cancel")) {
+      const cancelled = /cancel/i.test(msg);
+      const iosBlocked = !cancelled && /banned|virtual|iOS|不可用/i.test(msg);
+      track("pay_cancel", {
+        reason: cancelled ? "user_cancel" : (iosBlocked ? "ios_blocked" : "pay_error"),
+        ios: Boolean(iosBlocked),
+        message: msg.slice(0, 80),
+      });
+      if (!cancelled) {
         wx.showToast({ title: msg.slice(0, 18) || "支付未完成", icon: "none" });
       }
     } finally {

@@ -20,6 +20,8 @@ try { bundledSnapshot = require("../../data/live-snapshot"); } catch (_) { bundl
 let bundledGlobalMarkets = null;
 try { bundledGlobalMarkets = require("../../data/global-markets"); } catch (_) { bundledGlobalMarkets = null; }
 const { goHome, openPage } = require("../../utils/nav");
+const { setDetailSeed } = require("../../utils/nav-seed");
+const { setDataIfChanged } = require("../../utils/set-data");
 const { track } = require("../../utils/analytics");
 const { eventBrief, eventFactFor } = require("../../utils/us-event-facts");
 const { plainLabel, plainOverview } = require("../../utils/plain-reading");
@@ -294,7 +296,11 @@ function buildHkModule(snapshot) {
     const lotRaw = String(raw.boardLot || raw.boardLotShares || "").replace(/,/g, "").trim();
     const lotTag = /^\d+$/.test(lotRaw) ? `一手${lotRaw}股` : "";
     const tagPills = [indTag, sponsorClean ? `保荐 ${sponsorClean}` : "", lotTag].filter(Boolean);
-    const stageStep = item.group === "settled" ? 2 : (closed ? 1 : (deadlineOffset == null ? -1 : 0));
+    const listingOffset = hkDeadlineOffset(raw.listingDate);
+    const pendingList = Boolean(closed && listingOffset != null && listingOffset >= 0);
+    const stageStep = item.group === "settled"
+      ? 2
+      : (pendingList ? (listingOffset === 0 ? 3 : 2) : (closed ? 1 : (deadlineOffset == null ? -1 : 0)));
     const stageSteps = ["招股", "截止", "配发", "上市"].map((label, idx) => ({
       label,
       state: stageStep < 0 ? "todo" : (idx < stageStep ? "done" : (idx === stageStep ? "now" : "todo")),
@@ -303,7 +309,10 @@ function buildHkModule(snapshot) {
     const freshHk = snapshot.actionsFresh !== false;
     let verdictBadge = "日期待核";
     let verdictTone = "caution";
-    if (closed) {
+    if (pendingList) {
+      verdictBadge = listingOffset === 0 ? "今日上市" : (listingOffset === 1 ? "明日上市" : "待挂牌上市");
+      verdictTone = listingOffset <= 1 ? "worth" : "caution";
+    } else if (closed) {
       verdictBadge = "已截止";
       verdictTone = "settled";
     } else if (deadlineOffset == null) {
@@ -330,7 +339,6 @@ function buildHkModule(snapshot) {
     if (raw.offerStart && deadline && deadlineOffset != null) {
       scheduleParts.push(`招股 ${String(raw.offerStart).slice(5, 10)} 至 ${String(deadline).slice(5, 10)}`);
     }
-    const listingOffset = hkDeadlineOffset(raw.listingDate);
     if (raw.listingDate && deadlineOffset != null) {
       if (listingOffset != null && listingOffset < 0) {
         scheduleParts.push(`原定上市 ${String(raw.listingDate).slice(5, 10)}（待核结果）`);
@@ -338,9 +346,12 @@ function buildHkModule(snapshot) {
         scheduleParts.push(`预计上市 ${String(raw.listingDate).slice(5, 10)}`);
       }
     }
+    const listDayLabel = raw.listingDate
+      ? `${String(raw.listingDate).slice(5, 10).replace(/^0/, "").replace("-", "月").replace(/月0/, "月")}日上市`
+      : "";
     const countdownPill = !closed && deadlineOffset != null
       ? (deadlineOffset === 0 ? "今日截止" : `剩${deadlineOffset}天`)
-      : "";
+      : (pendingList ? (listingOffset === 0 ? "今日挂牌" : (listingOffset === 1 ? "明日挂牌" : listDayLabel)) : "");
     const applyWindowText = raw.offerStart && deadline && deadlineOffset != null
       ? `${String(raw.offerStart).slice(5, 10).replace(/^0/, "").replace("-", "月").replace(/-0?/, "")}日–${String(deadline).slice(5, 10).replace(/^0/, "").replace("-", "月").replace(/-0?/, "")}日`
       : (deadlineOffset == null ? "待港交所披露日程" : `${String(deadline).slice(0, 10)} 截止`);
@@ -368,8 +379,10 @@ function buildHkModule(snapshot) {
       countdownPill,
       cornerstoneLine,
       deadlineOffset,
+      listingOffset,
+      pendingList,
       closed,
-      isStaleClosed: Boolean(closed && deadlineOffset != null && deadlineOffset < -14),
+      isStaleClosed: Boolean(closed && !pendingList && deadlineOffset != null && deadlineOffset < -14),
       stats: [
         { label: "发行价", value: offerDisplay },
         { label: "每手股数", value: lotFormatted },
@@ -378,16 +391,24 @@ function buildHkModule(snapshot) {
       ],
     };
   });
-  // 真正招股中的排最前，日期待核次之，已过截止日的排最后。
+  // 招股中排最前，待挂牌上市按最近上市日紧随其后，日期待核次之，往期已截止排最后。
   const applyOrder = (row) => {
-    if (row.closed) return 2;
-    if (row.deadlineOffset == null) return 1;
-    return 0;
+    if (!row.closed && row.deadlineOffset != null) return 0;
+    if (row.pendingList) return 1;
+    if (row.deadlineOffset == null) return 2;
+    return 3;
   };
-  applyList.sort((left, right) => applyOrder(left) - applyOrder(right));
-  // 首张及值得申购新股突出展示深海蓝主行动栏，其余用轻瓷灰辅栏，形成清晰单焦点主次秩序。
+  applyList.sort((left, right) => {
+    const diff = applyOrder(left) - applyOrder(right);
+    if (diff !== 0) return diff;
+    if (left.pendingList && right.pendingList) {
+      return (left.listingOffset ?? 99) - (right.listingOffset ?? 99);
+    }
+    return 0;
+  });
+  // 首张及值得申购/即将挂牌新股突出展示四步进度与深海蓝主行动栏，形成清晰单焦点主次秩序。
   applyList.forEach((row, rowIndex) => {
-    row.showStageTrack = !row.closed && (row.tone === "worth" || rowIndex === 0);
+    row.showStageTrack = (!row.closed && (row.tone === "worth" || rowIndex === 0)) || (row.pendingList && rowIndex < 2);
     row.isPrimaryCta = row.tone === "worth" || rowIndex === 0;
   });
   const hasScheduledFresh = applyList.some((r) => !r.isStaleClosed && r.deadlineOffset != null);
@@ -610,6 +631,7 @@ function buildHkModule(snapshot) {
   }).filter(Boolean);
 
   const openApply = applyList.filter((r) => !r.closed && r.deadlineOffset != null && r.deadlineOffset >= 0);
+  const pendingListApply = applyList.filter((r) => r.pendingList);
   const worthApply = openApply.filter((r) => r.tone === "worth");
   const answerBar = snapshot.actionsFresh === false
     ? "数据待更新 · 招股状态请核对港交所公告"
@@ -617,7 +639,9 @@ function buildHkModule(snapshot) {
       ? (worthApply.length
         ? `招股中 ${openApply.length} 只 · 样本靠前：${worthApply.slice(0, 3).map((r) => r.name).join("、")}`
         : `招股中 ${openApply.length} 只 · 暂无高分样本`)
-      : `暂无在招新股 · 近 ${statsSummary.sampleCount || historyRowsAll.length} 只首日胜率 ${statsSummary.firstDayWinRate || "—"}`);
+      : (pendingListApply.length
+        ? `待上市 ${pendingListApply.length} 只（${pendingListApply[0].name} ${pendingListApply[0].countdownPill}）· 近 ${statsSummary.sampleCount || historyRowsAll.length} 只胜率 ${statsSummary.firstDayWinRate || "—"}`
+        : `暂无在招新股 · 近 ${statsSummary.sampleCount || historyRowsAll.length} 只首日胜率 ${statsSummary.firstDayWinRate || "—"}`));
 
   return {
     answerBar,
@@ -1187,7 +1211,17 @@ function buildUsModule(snapshot) {
   const sevenCompare = buildUsSevenCompare(sevenRaw);
   const triggerOrders = sevenRaw.map((r) => r.order).filter(Boolean);
   const triggerTiles = triggerOrders.length ? countTiles(triggerOrders, US_TRIGGERS) : [];
-  const sevenList = sevenRaw.map(({ order, ...row }) => ({
+  const sevenList = sevenRaw.map(({
+    order: _order,
+    sortPe: _sp,
+    sortMargin: _sm,
+    sortGrowth: _sg,
+    sortPerf60: _sf,
+    sortPos60: _spos,
+    sortMcap: _smc,
+    fcfNum: _fcf,
+    ...row
+  }) => ({
     ...row,
     event: eventBrief(snapshot, row.code),
     eventDate: eventFactFor(snapshot, row.code).eventDate || "",
@@ -1250,6 +1284,7 @@ function buildUsModule(snapshot) {
     { key: "ixic", name: "纳斯达克" },
     { key: "dji", name: "道琼斯" },
   ];
+  const closesByKey = new Map();
   const indexEntries = indexSpecs.map((sp) => {
     const rawIdx = gmIndices[sp.key] || {};
     const price = Number(rawIdx.price);
@@ -1261,6 +1296,7 @@ function buildUsModule(snapshot) {
     const closes = rawSeries
       .map((h) => Number(h && h.close != null ? h.close : h))
       .filter((v) => Number.isFinite(v) && v > 0);
+    closesByKey.set(sp.key, closes);
     return {
       key: sp.key,
       name: sp.name,
@@ -1268,12 +1304,14 @@ function buildUsModule(snapshot) {
       deltaText: `${arrow} ${sign}${chg.toFixed(2)}  ${sign}${pct.toFixed(2)}%`,
       shortDeltaText: `${arrow} ${sign}${pct.toFixed(2)}%`,
       tone: pct > 0 ? "up" : (pct < 0 ? "down" : "flat"),
-      closes,
     };
   });
-  const nextMacro = Array.isArray(gm.upcomingMacro) && gm.upcomingMacro.length ? gm.upcomingMacro[0] : null;
+  const macroList = Array.isArray(gm.upcomingMacro) && gm.upcomingMacro.length
+    ? gm.upcomingMacro
+    : (Array.isArray(gm.calendar && gm.calendar.macros) ? gm.calendar.macros : []);
+  const nextMacro = macroList.length ? macroList[0] : null;
   const macroLine = nextMacro && nextMacro.date
-    ? `下次议息窗口：${nextMacro.date} · ${String(nextMacro.title || nextMacro.label || "FOMC利率决议").replace(/^美联储\s*/, "")}`
+    ? `下次议息窗口：${nextMacro.date} · ${String(nextMacro.title || nextMacro.label || nextMacro.name || "FOMC利率决议").replace(/^美联储\s*/, "")}`
     : "";
   const rawSleeves = Array.isArray(snapshot && snapshot.us && snapshot.us.sleeveQuotes) && snapshot.us.sleeveQuotes.length
     ? snapshot.us.sleeveQuotes
@@ -1288,6 +1326,7 @@ function buildUsModule(snapshot) {
       const closes = Array.isArray(q.history)
         ? q.history.map((h) => finiteOrNull(h?.close ?? h)).filter((v) => v != null && v > 0)
         : [];
+      closesByKey.set(sym, closes);
       const chgText = signedPct(chg, 2);
       const arrow = chg == null ? "•" : (chg > 0 ? "▲" : (chg < 0 ? "▼" : "•"));
       const dyTag = dy != null && dy > 0 ? ` · 年化股息率 ${dy.toFixed(2)}%` : "";
@@ -1300,13 +1339,13 @@ function buildUsModule(snapshot) {
         changeTone: chg == null ? "flat" : (chg >= 0 ? "up" : "down"),
         yieldText: dy != null && dy > 0 ? `息${dy.toFixed(1)}%` : "",
         deltaLine: `${arrow} ${chgText}${dyTag} · ${meta.role}`,
-        closes,
         sparkSrc: closes.length >= 10 ? cleanSparkSvg(closes, { width: 148, height: 42 }) : "",
         asOfText: q.asOf ? String(q.asOf).slice(5, 10) : "",
       };
     });
   const buildIndexBoard = (activeKey = "spx", rangeKey = "3m") => {
-    const etfMatch = etfList.find((e) => e.symbol === String(activeKey || "").toUpperCase());
+    const upperKey = String(activeKey || "").toUpperCase();
+    const etfMatch = etfList.find((e) => e.symbol === upperKey);
     const idxMatch = indexEntries.find((e) => e.key === activeKey);
     const active = etfMatch
       ? {
@@ -1315,9 +1354,9 @@ function buildUsModule(snapshot) {
         priceText: etfMatch.priceText,
         deltaText: etfMatch.deltaLine,
         tone: etfMatch.changeTone,
-        closes: etfMatch.closes,
+        closes: closesByKey.get(etfMatch.symbol) || [],
       }
-      : (idxMatch || indexEntries[0]);
+      : (idxMatch ? { ...idxMatch, closes: closesByKey.get(idxMatch.key) || [] } : (indexEntries[0] ? { ...indexEntries[0], closes: closesByKey.get(indexEntries[0].key) || [] } : null));
     if (!active) return null;
     const lenMap = { "1m": 22, "3m": 63, "1y": 250 };
     const take = lenMap[rangeKey] || 63;
@@ -3569,7 +3608,7 @@ Page({
         }
       }
 
-      this.setData(patch, () => {
+      setDataIfChanged(this, patch, () => {
         if (market === "gold") this.drawGoldChart();
       });
     }, done, { force });
@@ -4125,9 +4164,35 @@ Page({
     wx.showToast({ title: "暂无分组可打开", icon: "none" });
   },
   openDetail(id, from = "section") {
-    track("detail_open", { market: this.data.market, from });
+    const mkt = this.data.market;
+    const pools = [
+      this.data.hkApplyList,
+      this.data.hkHistoryRows,
+      this.data.usSevenList,
+      this.data.usAllShown,
+      this.data.aStableList,
+      this.data.aAllShown,
+      this.data.guruInstitutionList,
+    ];
+    for (const pool of pools) {
+      const hit = Array.isArray(pool) ? pool.find((r) => r && String(r.id) === String(id)) : null;
+      if (hit) {
+        setDetailSeed({
+          market: mkt,
+          id,
+          title: hit.name || "",
+          code: hit.code || "",
+          heroFigure: hit.priceText || hit.yieldMainText || "",
+          heroDelta: hit.changeText || hit.firstDayText || "",
+          heroTone: hit.changeTone || hit.firstDayTone || "flat",
+          primaryJudgment: hit.verdictBadge || hit.badgeText || "",
+        });
+        break;
+      }
+    }
+    track("detail_open", { market: mkt, from });
     wx.navigateTo({
-      url: `/pages/detail/index?market=${encodeURIComponent(this.data.market)}&id=${encodeURIComponent(id)}`,
+      url: `/pages/detail/index?market=${encodeURIComponent(mkt)}&id=${encodeURIComponent(id)}`,
     });
   },
   openPlaybook(event) {

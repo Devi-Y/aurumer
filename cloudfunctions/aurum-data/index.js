@@ -3,11 +3,11 @@
 const https = require("node:https");
 const { sanitizeSnapshot } = require("./sanitize");
 const { writeFactVersions } = require("./fact-versions");
-const { degradeStaleActions, snapshotAgeMs, isActionFresh, compareSnapshotVersions } = require("./action-freshness");
+const { degradeStaleActions, snapshotAgeMs, isActionFresh, weekdayAgeMs, compareSnapshotVersions } = require("./action-freshness");
 const { alertOpsOnce } = require("./ops-alert");
 
 /** 部署后可用 health 核对：必须与 Git 该文件一致。 */
-const SOURCE_REVISION = "2026-12-02-wangyue-064";
+const SOURCE_REVISION = "2026-12-06-wangyue-065";
 const SOURCE_URL = "https://devi-y.github.io/aurumer/data/live-snapshot.json";
 // 三条官方通道都读取同一 main 分支的公开文件。有效来源胜出后取消其他请求；
 // 单独校验结构、日期和版本水位，较旧的来源不能覆盖已验证的新批次。
@@ -22,8 +22,9 @@ const SOURCE_URLS = [
 ];
 /** 10 分钟内视为新鲜；超过则后台回源，前台仍先读缓存。 */
 const CACHE_TTL_MS = 10 * 60 * 1000;
-/** 可读的陈旧缓存上限；超过则不再当作可用交付。 */
+/** 可读的陈旧缓存上限（按交易日计 36 小时，跨周末最长保留 96 小时自然时，避免周日晚/周一早误丢周五收盘缓存）。 */
 const SERVE_STALE_MAX_MS = 36 * 60 * 60 * 1000;
+const SERVE_STALE_WALL_MAX_MS = 96 * 60 * 60 * 1000;
 /**
  * 平台默认超时常为 3 秒，CLI 不一定写入 config.json 的超时。
  * 前台读路径必须在该预算内结束；回源放后台。
@@ -62,6 +63,12 @@ function ageMs(storedAt) {
   return Math.max(0, Date.now() - stamp);
 }
 
+function isServeCacheUsable(storedAt, updatedAt) {
+  if (ageMs(storedAt) > SERVE_STALE_WALL_MAX_MS) return false;
+  if (updatedAt) return weekdayAgeMs(updatedAt) <= SERVE_STALE_MAX_MS;
+  return ageMs(storedAt) <= SERVE_STALE_MAX_MS;
+}
+
 async function readPersistedSnapshot() {
   const db = getDatabase();
   if (!db) return null;
@@ -69,7 +76,8 @@ async function readPersistedSnapshot() {
     const result = await db.collection(CACHE_COLLECTION).doc(CACHE_DOC_ID).get();
     const record = result && result.data;
     if (!record || !record.payload) return null;
-    if (ageMs(record.storedAt) > SERVE_STALE_MAX_MS) return null;
+    const snapUpdatedAt = record.updatedAt || record.payload.updatedAt || record.payload.data?.updatedAt;
+    if (!isServeCacheUsable(record.storedAt, snapUpdatedAt)) return null;
     return { ...record.payload,
       revisionAt: record.payload.revisionAt || record.payload.data?.revisionAt || record.revisionAt || record.payload.updatedAt,
       storedAt: record.storedAt };
@@ -432,7 +440,7 @@ exports.main = async (event = {}) => {
     if (cachedResult && ageMs(cachedAt) < CACHE_TTL_MS) {
       return withCacheMeta(cachedResult, "memory", {}, event);
     }
-    if (cachedResult && ageMs(cachedAt) < SERVE_STALE_MAX_MS) {
+    if (cachedResult && isServeCacheUsable(cachedAt, cachedResult.updatedAt)) {
       scheduleBackgroundRefresh();
       return withCacheMeta(cachedResult, "stale-memory", {
         warning: ageMs(cachedAt) > CACHE_TTL_MS ? "CACHE_REFRESHING" : undefined,

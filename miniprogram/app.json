@@ -42,6 +42,20 @@
     "backgroundColor": "#F7F6F2",
     "backgroundTextStyle": "dark"
   },
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": ["member", "legal", "communityTerms", "workspace"]
+    },
+    "pages/me/index": {
+      "network": "all",
+      "packages": ["member", "legal", "communityTerms", "workspace"]
+    },
+    "pages/community/index": {
+      "network": "all",
+      "packages": ["communityTerms", "legal", "member"]
+    }
+  },
   "lazyCodeLoading": "requiredComponents",
   "resizable": true,
   "sitemapLocation": "sitemap.json",

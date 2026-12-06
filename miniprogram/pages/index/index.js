@@ -1,4 +1,4 @@
-const { loadSnapshot, snapshotVersionKey } = require("../../data/store");
+const { loadSnapshot, snapshotVersionKey, peekBundledUpdatedAt, warmSnapshotCache } = require("../../data/store");
 const { track, trackHomeVisit } = require("../../utils/analytics");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
 const { allItems, usPoolItems } = require("../../utils/answers");
@@ -6,6 +6,8 @@ const OFFERS = require("../../config/offers");
 const SERVICE_LINKS = require("../../config/services");
 const { asOfText } = require("../../utils/dates");
 const { openPage } = require("../../utils/nav");
+const { setDetailSeed } = require("../../utils/nav-seed");
+const { setDataIfChanged } = require("../../utils/set-data");
 const { listSearchHistory, recordSearchHistory, clearSearchHistory } = require("../../utils/footprints");
 const { sampleSeries } = require("../../utils/sparkline");
 const { searchIconSvg, cleanSparkSvg, ipoTrackSvg, brandCrestSvg, meUiIcons } = require("../../utils/svg-charts");
@@ -96,28 +98,62 @@ const DEFAULT_HOT_CHIPS = [
 ];
 
 const SEARCH_ALIASES = {
-  "600036": "招行",
-  "601398": "工行 宇宙行",
-  "601939": "建行",
-  "601288": "农行",
-  "601988": "中行",
-  "601328": "交行",
-  "600900": "长电 水电",
-  "601088": "神华 煤炭",
-  "600938": "海油 中海油",
-  "600941": "移动 中移动",
-  "515180": "红利etf 中证红利 etf",
-  VOO: "标普500 etf 标普",
-  QQQ: "纳指100 纳斯达克 etf",
-  SCHD: "美股红利 etf",
-  GOOGL: "google 谷歌 alphabet",
-  META: "facebook fb 脸书",
-  AAPL: "iphone 苹果",
-  MSFT: "microsoft 微软",
-  NVDA: "nvidia 英伟达 老黄",
-  AMZN: "amazon 亚马逊",
-  TSLA: "tesla 特斯拉 马斯克",
-  TSM: "tsmc 台积电",
+  "600036": "招行 zsyh zhaohang",
+  "601398": "工行 宇宙行 gsyh gonghang",
+  "601939": "建行 jsyh jianhang",
+  "601288": "农行 nyyh nonghang",
+  "601988": "中行 zgyh",
+  "601328": "交行 jtyh jiaohang",
+  "601166": "兴业 xyyh",
+  "600000": "浦发 pfyh",
+  "600900": "长电 水电 cjdl changjiangdianli",
+  "601088": "神华 煤炭 zgsh shenhua",
+  "600938": "海油 中海油 zghy haiyou",
+  "600941": "移动 中移动 zgyd yidong",
+  "601857": "中石油 石油 zgsy",
+  "600028": "中石化 石化 zgshh",
+  "000651": "格力 空调 gldq geli",
+  "000333": "美的 家电 mdjt meidi",
+  "600585": "海螺 水泥 hlsn hailuo",
+  "600019": "宝钢 钢铁 bggf baogang",
+  "600011": "华能 火电 hngj huaneng",
+  "601006": "大秦 运煤 dqtl daqin",
+  "600377": "宁沪 高速 nhgs ninghu",
+  "515180": "红利etf 中证红利 etf hletf",
+  "00977": "酷芯微 合肥酷芯 kxw",
+  "03364": "袁记 袁记云饺 yjsp yuanji",
+  "03707": "贝斯特 bst",
+  "03275": "微亿智造 wyzz",
+  VOO: "标普500 etf 标普 bp500",
+  QQQ: "纳指100 纳斯达克 etf nz100",
+  SCHD: "美股红利 etf mghl",
+  JEPQ: "备兑 高息 etf",
+  SGOV: "短债 美债 现金管理",
+  GOOGL: "google 谷歌 alphabet gg guge",
+  META: "facebook fb 脸书 ls",
+  AAPL: "iphone 苹果 pg pingguo",
+  MSFT: "microsoft 微软 wr weiruan",
+  NVDA: "nvidia 英伟达 老黄 ywd ywda",
+  AMZN: "amazon 亚马逊 ymx",
+  TSLA: "tesla 特斯拉 马斯克 tsl",
+  TSM: "tsmc 台积电 tjd",
+  AVGO: "博通 bt broadcom",
+  AMD: "超威 苏妈",
+  ASML: "阿斯麦 光刻机 asm",
+  NFLX: "奈飞 网飞 nf",
+  "BRK.B": "伯克希尔 巴菲特 bkxe bft",
+  JPM: "摩根大通 小摩 mgdt",
+  LLY: "礼来 减肥药 ll",
+  COST: "开市客 好市多 ksk",
+  buffett: "巴菲特 股神 bft",
+  munger: "芒格 mg",
+  lilu: "李录 喜马拉雅 ll",
+  ackman: "阿克曼 akm",
+  dalio: "达利欧 桥水 dlo qs",
+  druckenmiller: "德鲁肯米勒 dlkml",
+  wood: "木头姐 方舟 ark mtj",
+  burry: "大空头 伯里 dkt",
+  track: "黄金 沪金 上海金 国际金 hj shj",
 };
 
 function buildHotPicks(snapshot) {
@@ -243,29 +279,48 @@ Page({
     this._snapshot = null;
     this._searchIndex = null;
     this._dataKey = "";
+    this._skipFirstShow = true;
+    const hist = listSearchHistory();
+    const bundledUpdated = peekBundledUpdatedAt();
+    const initPatch = {
+      chipsFromHistory: hist.length > 0,
+      quickChips: hist.length > 0 ? hist : DEFAULT_HOT_CHIPS,
+    };
+    if (bundledUpdated) {
+      initPatch.dataAsOf = asOfText(bundledUpdated, "aging");
+    }
     try {
       if (typeof wx !== "undefined" && typeof wx.getMenuButtonBoundingClientRect === "function") {
         const rect = wx.getMenuButtonBoundingClientRect();
         const win = wx.getWindowInfo ? wx.getWindowInfo() : (wx.getSystemInfoSync ? wx.getSystemInfoSync() : null);
         if (rect && rect.top > 0) {
           const winW = (win && win.windowWidth) || 375;
-          this.setData({
-            navTopPx: Math.round(rect.top),
-            navHeightPx: Math.max(30, Math.round(rect.height || 32)),
-            navRightPadPx: Math.max(94, Math.round(winW - rect.left + 12)),
-          });
+          initPatch.navTopPx = Math.round(rect.top);
+          initPatch.navHeightPx = Math.max(30, Math.round(rect.height || 32));
+          initPatch.navRightPadPx = Math.max(94, Math.round(winW - rect.left + 12));
         }
       }
     } catch (_) {}
-    this.syncQuickState();
-    this.refreshAnswers();
+    setDataIfChanged(this, initPatch);
+    if (typeof wx !== "undefined" && wx && typeof wx.canIUse === "function" && typeof setTimeout === "function") {
+      setTimeout(() => {
+        warmSnapshotCache();
+        this.refreshAnswers();
+      }, 36);
+    } else {
+      this.refreshAnswers();
+    }
   },
   onShow() {
+    if (this._skipFirstShow) {
+      this._skipFirstShow = false;
+      return;
+    }
     this.syncQuickState();
   },
   syncQuickState() {
     const hist = listSearchHistory();
-    this.setData({
+    setDataIfChanged(this, {
       chipsFromHistory: hist.length > 0,
       quickChips: hist.length > 0 ? hist : DEFAULT_HOT_CHIPS,
     });
@@ -307,6 +362,9 @@ Page({
     if (!query) {
       this.setData({ searchQuery: "", searchResults: [] });
       return [];
+    }
+    if (!this._snapshot) {
+      loadSnapshot((data) => { this._snapshot = data; });
     }
     if (!this._searchIndex && this._snapshot) {
       this._searchIndex = buildSearchIndex(this._snapshot);
@@ -354,6 +412,7 @@ Page({
       const top = matches[0];
       recordSearchHistory({ name: top.name, market: top.market, id: top.id });
       track("search_submit", { q: String(q), market: String(top.market), id: String(top.id), title: String(top.name || "") });
+      setDetailSeed({ market: top.market, id: top.id, title: top.name, code: top.code, heroFigure: top.figure });
       this.setData({ searchQuery: "", searchResults: [], searchFocused: false });
       wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(top.market)}&id=${encodeURIComponent(top.id)}` });
     } else if (String(q).trim().length >= 2) {
@@ -365,6 +424,7 @@ Page({
     if (market && id) {
       recordSearchHistory({ name: name || id, market, id });
       track("search_submit", { q: String(name || q || id), market: String(market), id: String(id), title: String(name || "") });
+      setDetailSeed({ market, id, title: name || id, code: market === "us" ? id : "" });
       this.setData({ searchFocused: false });
       wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}` });
       return;
@@ -382,11 +442,19 @@ Page({
     const { market, id, name } = event.currentTarget.dataset;
     if (!market || !id) return;
     const rawQ = String(this.data.searchQuery || name || id).trim();
+    const hit = (this.data.searchResults || []).find((r) => r.market === market && String(r.id) === String(id));
     recordSearchHistory({ name: name || id, market, id });
     if (rawQ) {
       track("search_submit", { q: rawQ, market: String(market), id: String(id), title: String(name || "") });
     }
     track("detail_open", { market: String(market), id: String(id), title: String(name || ""), from: "home_search" });
+    setDetailSeed({
+      market,
+      id,
+      title: (hit && hit.name) || name || id,
+      code: (hit && hit.code) || "",
+      heroFigure: (hit && hit.figure) || "",
+    });
     this.setData({ searchQuery: "", searchResults: [], searchFocused: false });
     wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}` });
   },

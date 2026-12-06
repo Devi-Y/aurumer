@@ -10,7 +10,7 @@
     <text wx:if="{{groupHelp}}" class="list-hero-help">{{groupHelp}}</text>
     <view class="list-hero-stats">
       <text class="list-stat">{{meta.label}}</text>
-      <text wx:if="{{items.length}}" class="list-stat">共 {{items.length}} 条</text>
+      <text wx:if="{{itemsTotal}}" class="list-stat">共 {{itemsTotal}} 条</text>
     </view>
   </view>
 
@@ -97,10 +97,12 @@
     <view
       wx:for="{{itemsShown}}"
       wx:key="id"
-    class="item-row {{!item.badge && !item.fact && !item.strategyLabel ? 'is-compact-row' : ''}}"
+      class="item-row {{!item.badge && !item.fact && !item.strategyLabel ? 'is-compact-row' : ''}}"
       data-id="{{item.id}}"
       bindtap="openItem"
       hover-class="tap-active"
+      hover-start-time="0"
+      hover-stay-time="60"
       aria-role="button"
       aria-label="{{item.shortName}}，{{item.badge}} {{item.metricLabel}} {{item.fact}}"
     >
@@ -134,13 +136,15 @@
       </view>
     </view>
     <view
-      wx:if="{{items.length > 5}}"
+      wx:if="{{itemsTotal > 5}}"
       class="list-more-btn"
       bindtap="toggleAllItems"
       hover-class="tap-active"
+      hover-start-time="0"
+      hover-stay-time="60"
       aria-role="button"
     >
-      <text>{{showAllItems ? '收起列表 ▴' : '展开全部 ' + items.length + ' 条 ▾'}}</text>
+      <text>{{showAllItems ? '收起列表 ▴' : '展开全部 ' + itemsTotal + ' 条 ▾'}}</text>
     </view>
   </view>
 

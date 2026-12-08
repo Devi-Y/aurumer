@@ -4,13 +4,16 @@
   "quotes": [
     {
       "symbol": "VOO",
-      "name": "Vanguard 标普500 ETF",
       "price": 662.89,
-      "previousClose": 669.37,
-      "changePercent": -0.97,
+      "previousClose": 679.48,
+      "changePercent": -2.44,
       "dividendYield": 1.12,
       "annualDividend": 7.428,
       "history": [
+        {
+          "date": "2026-09-11",
+          "close": 702.56
+        },
         {
           "date": "2026-09-14",
           "close": 699.3
@@ -246,25 +249,25 @@
         {
           "date": "2026-12-04",
           "close": 669.37
-        },
-        {
-          "date": "2026-12-07",
-          "close": 662.89
         }
       ],
       "currency": "USD",
       "asOf": "2026-12-07T21:00:00.000Z",
-      "source": "Yahoo Finance"
+      "source": "Yahoo Finance",
+      "name": "Vanguard 标普500 ETF"
     },
     {
       "symbol": "QQQ",
-      "name": "Invesco 纳斯达克100 ETF",
       "price": 644.16,
-      "previousClose": 654.41,
-      "changePercent": -1.57,
+      "previousClose": 672.16,
+      "changePercent": -4.17,
       "dividendYield": 0.48,
       "annualDividend": 3.091,
       "history": [
+        {
+          "date": "2026-09-11",
+          "close": 714.88
+        },
         {
           "date": "2026-09-14",
           "close": 709.18
@@ -500,25 +503,25 @@
         {
           "date": "2026-12-04",
           "close": 654.41
-        },
-        {
-          "date": "2026-12-07",
-          "close": 644.16
         }
       ],
       "currency": "USD",
       "asOf": "2026-12-07T21:00:00.000Z",
-      "source": "Yahoo Finance"
+      "source": "Yahoo Finance",
+      "name": "Invesco 纳斯达克100 ETF"
     },
     {
       "symbol": "SCHD",
-      "name": "Schwab 美股红利 ETF",
       "price": 35.47,
-      "previousClose": 35.71,
-      "changePercent": -0.67,
+      "previousClose": 35.59,
+      "changePercent": -0.34,
       "dividendYield": 2.97,
       "annualDividend": 1.055,
       "history": [
+        {
+          "date": "2026-09-11",
+          "close": 34.12
+        },
         {
           "date": "2026-09-14",
           "close": 34.34
@@ -754,25 +757,25 @@
         {
           "date": "2026-12-04",
           "close": 35.71
-        },
-        {
-          "date": "2026-12-07",
-          "close": 35.47
         }
       ],
       "currency": "USD",
       "asOf": "2026-12-07T21:00:00.000Z",
-      "source": "Yahoo Finance"
+      "source": "Yahoo Finance",
+      "name": "Schwab 美股红利 ETF"
     },
     {
       "symbol": "JEPQ",
-      "name": "JPMorgan 纳指备兑 ETF",
       "price": 53.02,
-      "previousClose": 53.73,
-      "changePercent": -1.32,
+      "previousClose": 54.89,
+      "changePercent": -3.41,
       "dividendYield": 12.07,
       "annualDividend": 6.397,
       "history": [
+        {
+          "date": "2026-09-11",
+          "close": 59.78
+        },
         {
           "date": "2026-09-14",
           "close": 59.35
@@ -1008,25 +1011,25 @@
         {
           "date": "2026-12-04",
           "close": 53.73
-        },
-        {
-          "date": "2026-12-07",
-          "close": 53.02
         }
       ],
       "currency": "USD",
       "asOf": "2026-12-07T21:00:01.000Z",
-      "source": "Yahoo Finance"
+      "source": "Yahoo Finance",
+      "name": "JPMorgan 纳指备兑 ETF"
     },
     {
       "symbol": "O",
-      "name": "Realty Income",
       "price": 59.83,
-      "previousClose": 60.25,
-      "changePercent": -0.7,
+      "previousClose": 59.6,
+      "changePercent": 0.39,
       "dividendYield": 5.44,
       "annualDividend": 3.254,
       "history": [
+        {
+          "date": "2026-09-11",
+          "close": 59.5
+        },
         {
           "date": "2026-09-14",
           "close": 59.27
@@ -1262,25 +1265,25 @@
         {
           "date": "2026-12-04",
           "close": 60.25
-        },
-        {
-          "date": "2026-12-07",
-          "close": 59.83
         }
       ],
       "currency": "USD",
       "asOf": "2026-12-07T21:00:02.000Z",
-      "source": "Yahoo Finance"
+      "source": "Yahoo Finance",
+      "name": "Realty Income"
     },
     {
       "symbol": "SGOV",
-      "name": "iShares 短债 ETF",
       "price": 100.47,
-      "previousClose": 100.47,
-      "changePercent": 0,
+      "previousClose": 100.44,
+      "changePercent": 0.03,
       "dividendYield": 3.32,
       "annualDividend": 3.335,
       "history": [
+        {
+          "date": "2026-09-11",
+          "close": 100.52
+        },
         {
           "date": "2026-09-14",
           "close": 100.53
@@ -1516,15 +1519,12 @@
         {
           "date": "2026-12-04",
           "close": 100.47
-        },
-        {
-          "date": "2026-12-07",
-          "close": 100.47
         }
       ],
       "currency": "USD",
       "asOf": "2026-12-07T21:00:16.000Z",
-      "source": "Yahoo Finance"
+      "source": "Yahoo Finance",
+      "name": "iShares 短债 ETF"
     }
   ],
   "errors": []

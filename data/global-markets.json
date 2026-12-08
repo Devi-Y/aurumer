@@ -1,60 +1,10 @@
 {
-  "updatedAt": "2026-12-07T23:53:26.786Z",
-  "overviewKeys": [
-    "sse",
-    "hsi",
-    "spx"
-  ],
+  "updatedAt": "2026-12-08T01:26:05.754Z",
   "insight": {
     "title": "今日市场解读",
-    "summary": "全球股市震荡分化，恒生指数偏强（+0.36%），高息与龙头抗跌"
+    "summary": "全球主要指数高位回调休整，宜重估值安全边际与分红现金流"
   },
-  "tabs": [
-    {
-      "key": "a",
-      "label": "A股",
-      "primary": "sse",
-      "subs": [
-        "szse",
-        "chinext"
-      ]
-    },
-    {
-      "key": "hk",
-      "label": "港股",
-      "primary": "hsi",
-      "subs": [
-        "hstech",
-        "hscei"
-      ]
-    },
-    {
-      "key": "us",
-      "label": "美股",
-      "primary": "spx",
-      "subs": [
-        "ixic",
-        "dji"
-      ]
-    },
-    {
-      "key": "gold",
-      "label": "黄金",
-      "primary": "sge_gold",
-      "subs": [
-        "comex_gold"
-      ]
-    },
-    {
-      "key": "fx",
-      "label": "外汇",
-      "primary": "usdcnh",
-      "subs": [
-        "hkdcny",
-        "eurusd"
-      ]
-    }
-  ],
+  "aShareTurnoverYi": 98,
   "indices": {
     "sse": {
       "key": "sse",
@@ -63,10 +13,10 @@
       "shortName": "A股",
       "code": "000001.SH",
       "digits": 2,
-      "price": 3600.62,
-      "change": -18.07,
-      "changePercent": -0.5,
-      "amountYi": 7332.2,
+      "price": 3600.1,
+      "change": -0.52,
+      "changePercent": -0.01,
+      "amountYi": 45.9,
       "asOf": "2026-12-04",
       "series": [
         3909.52,
@@ -308,7 +258,7 @@
         3653.22,
         3667.75,
         3664.02,
-        3600.62
+        3600.1
       ],
       "recentBars": [
         {
@@ -360,10 +310,10 @@
       "shortName": "深证成指",
       "code": "399001.SZ",
       "digits": 2,
-      "price": 10599.24,
-      "change": -101.82,
-      "changePercent": -0.95,
-      "amountYi": 8411,
+      "price": 10590.28,
+      "change": -8.96,
+      "changePercent": -0.08,
+      "amountYi": 52.3,
       "asOf": "2026-12-04",
       "series": [
         13277.36,
@@ -605,7 +555,7 @@
         11001.46,
         11062.43,
         11035.2,
-        10599.24
+        10590.28
       ],
       "recentBars": [
         {
@@ -657,13 +607,13 @@
       "shortName": "创业板指",
       "code": "399006.SZ",
       "digits": 2,
-      "price": 2301.07,
-      "change": -53.02,
-      "changePercent": -2.25,
-      "amountYi": 3820,
+      "price": 2298.33,
+      "change": -2.74,
+      "changePercent": -0.12,
+      "amountYi": null,
       "asOf": "2026-12-07",
       "series": [
-        2301.07
+        2298.33
       ],
       "recentBars": [
         {
@@ -680,9 +630,9 @@
       "code": "HSI.HK",
       "digits": 2,
       "price": 22351.86,
-      "change": 79.34,
-      "changePercent": 0.36,
-      "amountYi": 1973.1,
+      "change": 0,
+      "changePercent": 0,
+      "amountYi": 10,
       "asOf": "2026-12-04",
       "series": [
         25628.88,
@@ -977,12 +927,11 @@
       "code": "HSTECH",
       "digits": 2,
       "price": 3502.17,
-      "change": 33.03,
-      "changePercent": 0.95,
-      "amountYi": 696.4,
-      "asOf": "2026-12-04",
+      "change": 0,
+      "changePercent": 0,
+      "amountYi": null,
+      "asOf": "2026-12-08",
       "series": [
-        5.39,
         5.29,
         5.35,
         5.31,
@@ -1221,16 +1170,13 @@
         3.51,
         3.47,
         3.45,
+        3.38,
         3502.17
       ],
       "recentBars": [
         {
-          "date": "11-23",
-          "pct": 0
-        },
-        {
           "date": "11-24",
-          "pct": -1.45
+          "pct": 0
         },
         {
           "date": "11-25",
@@ -1263,6 +1209,10 @@
         {
           "date": "12-04",
           "pct": -2.03
+        },
+        {
+          "date": "12-08",
+          "pct": 1.48
         }
       ]
     },
@@ -1274,9 +1224,9 @@
       "code": "HSCEI",
       "digits": 2,
       "price": 7495.19,
-      "change": 36.07,
-      "changePercent": 0.48,
-      "amountYi": 712.9,
+      "change": 0,
+      "changePercent": 0,
+      "amountYi": null,
       "asOf": "2026-12-04",
       "series": [
         8917.7,
@@ -2462,12 +2412,11 @@
       "code": "USD/CNY",
       "digits": 4,
       "price": 6.6656,
-      "change": 0.0056,
-      "changePercent": 0.08,
+      "change": -0.0045,
+      "changePercent": -0.07,
       "amountYi": null,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "series": [
-        6.988,
         6.9834,
         6.9965,
         6.9835,
@@ -2706,13 +2655,10 @@
         6.6633,
         6.6606,
         6.66,
+        6.6701,
         6.6656
       ],
       "recentBars": [
-        {
-          "date": "11-24",
-          "pct": 0
-        },
         {
           "date": "11-25",
           "pct": 0
@@ -2747,7 +2693,11 @@
         },
         {
           "date": "12-07",
-          "pct": 0.08
+          "pct": 0.15
+        },
+        {
+          "date": "12-08",
+          "pct": -0.07
         }
       ]
     },
@@ -2758,13 +2708,12 @@
       "shortName": "港币兑人民币",
       "code": "HKD/CNY",
       "digits": 4,
-      "price": 0.8503,
-      "change": 0.0002,
-      "changePercent": 0.02,
+      "price": 0.8504,
+      "change": -0.0011,
+      "changePercent": -0.13,
       "amountYi": null,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "series": [
-        0.8976,
         0.8968,
         0.8986,
         0.8962,
@@ -3003,13 +2952,10 @@
         0.85,
         0.8501,
         0.8501,
-        0.8503
+        0.8515,
+        0.8504
       ],
       "recentBars": [
-        {
-          "date": "11-24",
-          "pct": 0
-        },
         {
           "date": "11-25",
           "pct": 0
@@ -3044,7 +2990,11 @@
         },
         {
           "date": "12-07",
-          "pct": 0.02
+          "pct": 0.16
+        },
+        {
+          "date": "12-08",
+          "pct": -0.13
         }
       ]
     },
@@ -3055,13 +3005,12 @@
       "shortName": "欧元兑美元",
       "code": "EUR/USD",
       "digits": 4,
-      "price": 1.0874,
-      "change": 0.0061,
-      "changePercent": 0.56,
+      "price": 1.0873,
+      "change": 0.0051,
+      "changePercent": 0.47,
       "amountYi": null,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "series": [
-        1.1715,
         1.1688,
         1.1677,
         1.1658,
@@ -3300,16 +3249,13 @@
         1.0858,
         1.0844,
         1.0813,
-        1.0874
+        1.0822,
+        1.0873
       ],
       "recentBars": [
         {
-          "date": "11-24",
-          "pct": 0
-        },
-        {
           "date": "11-25",
-          "pct": 0.5
+          "pct": 0
         },
         {
           "date": "11-26",
@@ -3341,7 +3287,11 @@
         },
         {
           "date": "12-07",
-          "pct": 0.56
+          "pct": 0.08
+        },
+        {
+          "date": "12-08",
+          "pct": 0.47
         }
       ]
     },
@@ -3352,10 +3302,10 @@
       "shortName": "上海金",
       "code": "Au99.99",
       "digits": 2,
-      "price": 807.83,
-      "change": 27.84,
-      "changePercent": 3.57,
-      "asOf": "2026-12-07",
+      "price": 780,
+      "change": 0.01,
+      "changePercent": 3.24,
+      "asOf": "2026-12-02",
       "series": [
         872.5,
         873,
@@ -3452,7 +3402,48 @@
         779.99,
         780
       ],
-      "recentBars": []
+      "recentBars": [
+        {
+          "date": "11-19",
+          "pct": 0
+        },
+        {
+          "date": "11-20",
+          "pct": -4.66
+        },
+        {
+          "date": "11-23",
+          "pct": 2.2
+        },
+        {
+          "date": "11-24",
+          "pct": -0.47
+        },
+        {
+          "date": "11-25",
+          "pct": -2.62
+        },
+        {
+          "date": "11-26",
+          "pct": 1.12
+        },
+        {
+          "date": "11-27",
+          "pct": 2.37
+        },
+        {
+          "date": "11-30",
+          "pct": 0.12
+        },
+        {
+          "date": "12-01",
+          "pct": -0.63
+        },
+        {
+          "date": "12-02",
+          "pct": 0
+        }
+      ]
     },
     "comex_gold": {
       "key": "comex_gold",
@@ -3650,8 +3641,761 @@
       "recentBars": []
     }
   },
+  "upcomingMacro": [
+    {
+      "date": "2026-12-09",
+      "title": "美联储 12 月议息决议（含点阵图）",
+      "impact": "美股指数 · 黄金"
+    },
+    {
+      "date": "2027-01-27",
+      "title": "美联储 2027年1月议息决议（暂定）",
+      "impact": "美股指数 · 黄金"
+    },
+    {
+      "date": "2027-03-17",
+      "title": "美联储 2027年3月议息决议（暂定）",
+      "impact": "美股指数 · 黄金"
+    }
+  ],
   "calendar": {
+    "upcomingDividends": [
+      {
+        "id": "up-a-600036.SH-2026-06-30",
+        "date": "2026-03-28",
+        "month": "2026-03",
+        "day": "28",
+        "weekday": "周六",
+        "market": "a",
+        "targetId": "600036",
+        "name": "招商银行",
+        "code": "600036.SH",
+        "detail": "董事会决议通过：10派10.43元(含税)",
+        "status": "董事会决议通过",
+        "isUpcoming": true
+      },
+      {
+        "id": "up-a-601939.SH-2026-06-30",
+        "date": "2026-12-14",
+        "month": "2026-12",
+        "day": "14",
+        "weekday": "周一",
+        "market": "a",
+        "targetId": "601939",
+        "name": "建设银行",
+        "code": "601939.SH",
+        "detail": "实施分配：10派2.01元(含税,扣税后1.809元)",
+        "status": "实施分配",
+        "isUpcoming": true
+      },
+      {
+        "id": "up-a-600377.SH-2026-06-30",
+        "date": "2026-12-07",
+        "month": "2026-12",
+        "day": "07",
+        "weekday": "周一",
+        "market": "a",
+        "targetId": "600377",
+        "name": "XD宁沪高",
+        "code": "600377.SH",
+        "detail": "实施分配：10派2.50元(含税,扣税后2.25元)",
+        "status": "实施分配",
+        "isUpcoming": true
+      },
+      {
+        "id": "up-a-000651.SZ-2026-09-30",
+        "date": "2026-10-27",
+        "month": "2026-10",
+        "day": "27",
+        "weekday": "周二",
+        "market": "a",
+        "targetId": "000651",
+        "name": "格力电器",
+        "code": "000651.SZ",
+        "detail": "股东大会决议通过：10派10.00元(含税)",
+        "status": "股东大会决议通过",
+        "isUpcoming": true
+      },
+      {
+        "id": "up-a-601328.SH-2026-06-30",
+        "date": "2026-12-11",
+        "month": "2026-12",
+        "day": "11",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "601328",
+        "name": "交通银行",
+        "code": "601328.SH",
+        "detail": "实施分配：10派1.68元(含税,扣税后1.512元)",
+        "status": "实施分配",
+        "isUpcoming": true
+      },
+      {
+        "id": "up-a-601166.SH-2026-06-30",
+        "date": "2026-04-30",
+        "month": "2026-04",
+        "day": "30",
+        "weekday": "周四",
+        "market": "a",
+        "targetId": "601166",
+        "name": "兴业银行",
+        "code": "601166.SH",
+        "detail": "预披露：2026年度中期现金分红金额占半年度归属于合并报表口径母公司普通股股东净利润的比例不高于三分之一",
+        "status": "预披露",
+        "isUpcoming": true
+      }
+    ],
     "dividends": [
+      {
+        "id": "div-a-601939.SH-2025-05-09",
+        "date": "2025-05-09",
+        "month": "2025-05",
+        "day": "09",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "601939",
+        "name": "建设银行",
+        "code": "601939.SH",
+        "detail": "分红派息：每股 0.206 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-000651.SZ-2025-05-15",
+        "date": "2025-05-15",
+        "month": "2025-05",
+        "day": "15",
+        "weekday": "周四",
+        "market": "a",
+        "targetId": "000651",
+        "name": "格力电器",
+        "code": "000651.SZ",
+        "detail": "分红派息：每股 1 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600941.SH-2025-06-06",
+        "date": "2025-06-06",
+        "month": "2025-06",
+        "day": "06",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "600941",
+        "name": "中国移动",
+        "code": "600941.SH",
+        "detail": "分红派息：每股 2.2916 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600019.SH-2025-06-11",
+        "date": "2025-06-11",
+        "month": "2025-06",
+        "day": "11",
+        "weekday": "周三",
+        "market": "a",
+        "targetId": "600019",
+        "name": "宝钢股份",
+        "code": "600019.SH",
+        "detail": "分红派息：每股 0.1 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-000333.SZ-2025-06-12",
+        "date": "2025-06-12",
+        "month": "2025-06",
+        "day": "12",
+        "weekday": "周四",
+        "market": "a",
+        "targetId": "000333",
+        "name": "美的集团",
+        "code": "000333.SZ",
+        "detail": "分红派息：每股 3.5 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600028.SH-2025-06-18",
+        "date": "2025-06-18",
+        "month": "2025-06",
+        "day": "18",
+        "weekday": "周三",
+        "market": "a",
+        "targetId": "600028",
+        "name": "中国石化",
+        "code": "600028.SH",
+        "detail": "分红派息：每股 0.14 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-601166.SH-2025-06-20",
+        "date": "2025-06-20",
+        "month": "2025-06",
+        "day": "20",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "601166",
+        "name": "兴业银行",
+        "code": "601166.SH",
+        "detail": "分红派息：每股 1.06 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-601857.SH-2025-06-25",
+        "date": "2025-06-25",
+        "month": "2025-06",
+        "day": "25",
+        "weekday": "周三",
+        "market": "a",
+        "targetId": "601857",
+        "name": "中国石油",
+        "code": "601857.SH",
+        "detail": "分红派息：每股 0.25 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600585.SH-2025-06-27",
+        "date": "2025-06-27",
+        "month": "2025-06",
+        "day": "27",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "600585",
+        "name": "海螺水泥",
+        "code": "600585.SH",
+        "detail": "分红派息：每股 0.71 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-601088.SH-2025-07-07",
+        "date": "2025-07-07",
+        "month": "2025-07",
+        "day": "07",
+        "weekday": "周一",
+        "market": "a",
+        "targetId": "601088",
+        "name": "中国神华",
+        "code": "601088.SH",
+        "detail": "分红派息：每股 2.26 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600011.SH-2025-07-10",
+        "date": "2025-07-10",
+        "month": "2025-07",
+        "day": "10",
+        "weekday": "周四",
+        "market": "a",
+        "targetId": "600011",
+        "name": "华能国际",
+        "code": "600011.SH",
+        "detail": "分红派息：每股 0.27 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600036.SH-2025-07-11",
+        "date": "2025-07-11",
+        "month": "2025-07",
+        "day": "11",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "600036",
+        "name": "招商银行",
+        "code": "600036.SH",
+        "detail": "分红派息：每股 2 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600938.SH-2025-07-11",
+        "date": "2025-07-11",
+        "month": "2025-07",
+        "day": "11",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "600938",
+        "name": "中国海油",
+        "code": "600938.SH",
+        "detail": "分红派息：每股 0.6051 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-601006.SH-2025-07-11",
+        "date": "2025-07-11",
+        "month": "2025-07",
+        "day": "11",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "601006",
+        "name": "大秦铁路",
+        "code": "601006.SH",
+        "detail": "分红派息：每股 0.14 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-601398.SH-2025-07-14",
+        "date": "2025-07-14",
+        "month": "2025-07",
+        "day": "14",
+        "weekday": "周一",
+        "market": "a",
+        "targetId": "601398",
+        "name": "工商银行",
+        "code": "601398.SH",
+        "detail": "分红派息：每股 0.1646 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600000.SH-2025-07-16",
+        "date": "2025-07-16",
+        "month": "2025-07",
+        "day": "16",
+        "weekday": "周三",
+        "market": "a",
+        "targetId": "600000",
+        "name": "浦发银行",
+        "code": "600000.SH",
+        "detail": "分红派息：每股 0.41 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-601288.SH-2025-07-17",
+        "date": "2025-07-17",
+        "month": "2025-07",
+        "day": "17",
+        "weekday": "周四",
+        "market": "a",
+        "targetId": "601288",
+        "name": "农业银行",
+        "code": "601288.SH",
+        "detail": "分红派息：每股 0.1255 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600900.SH-2025-07-18",
+        "date": "2025-07-18",
+        "month": "2025-07",
+        "day": "18",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "600900",
+        "name": "长江电力",
+        "code": "600900.SH",
+        "detail": "分红派息：每股 0.733 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600377.SH-2025-07-30",
+        "date": "2025-07-30",
+        "month": "2025-07",
+        "day": "30",
+        "weekday": "周三",
+        "market": "a",
+        "targetId": "600377",
+        "name": "XD宁沪高",
+        "code": "600377.SH",
+        "detail": "分红派息：每股 0.49 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-000651.SZ-2025-08-29",
+        "date": "2025-08-29",
+        "month": "2025-08",
+        "day": "29",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "000651",
+        "name": "格力电器",
+        "code": "000651.SZ",
+        "detail": "分红派息：每股 2 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600941.SH-2025-09-01",
+        "date": "2025-09-01",
+        "month": "2025-09",
+        "day": "01",
+        "weekday": "周一",
+        "market": "a",
+        "targetId": "600941",
+        "name": "中国移动",
+        "code": "600941.SH",
+        "detail": "分红派息：每股 2.5025 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600028.SH-2025-09-12",
+        "date": "2025-09-12",
+        "month": "2025-09",
+        "day": "12",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "600028",
+        "name": "中国石化",
+        "code": "600028.SH",
+        "detail": "分红派息：每股 0.088 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-601857.SH-2025-09-17",
+        "date": "2025-09-17",
+        "month": "2025-09",
+        "day": "17",
+        "weekday": "周三",
+        "market": "a",
+        "targetId": "601857",
+        "name": "中国石油",
+        "code": "601857.SH",
+        "detail": "分红派息：每股 0.22 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600019.SH-2025-09-24",
+        "date": "2025-09-24",
+        "month": "2025-09",
+        "day": "24",
+        "weekday": "周三",
+        "market": "a",
+        "targetId": "600019",
+        "name": "宝钢股份",
+        "code": "600019.SH",
+        "detail": "分红派息：每股 0.12 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600585.SH-2025-09-30",
+        "date": "2025-09-30",
+        "month": "2025-09",
+        "day": "30",
+        "weekday": "周二",
+        "market": "a",
+        "targetId": "600585",
+        "name": "海螺水泥",
+        "code": "600585.SH",
+        "detail": "分红派息：每股 0.24 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-600938.SH-2025-10-17",
+        "date": "2025-10-17",
+        "month": "2025-10",
+        "day": "17",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "600938",
+        "name": "中国海油",
+        "code": "600938.SH",
+        "detail": "分红派息：每股 0.6661 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-601006.SH-2025-10-24",
+        "date": "2025-10-24",
+        "month": "2025-10",
+        "day": "24",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "601006",
+        "name": "大秦铁路",
+        "code": "601006.SH",
+        "detail": "分红派息：每股 0.08 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-601088.SH-2025-11-10",
+        "date": "2025-11-10",
+        "month": "2025-11",
+        "day": "10",
+        "weekday": "周一",
+        "market": "a",
+        "targetId": "601088",
+        "name": "中国神华",
+        "code": "601088.SH",
+        "detail": "分红派息：每股 0.98 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-000333.SZ-2025-11-18",
+        "date": "2025-11-18",
+        "month": "2025-11",
+        "day": "18",
+        "weekday": "周二",
+        "market": "a",
+        "targetId": "000333",
+        "name": "美的集团",
+        "code": "000333.SZ",
+        "detail": "分红派息：每股 0.5 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-g-SCHD-2025-12-10",
+        "date": "2025-12-10",
+        "month": "2025-12",
+        "day": "10",
+        "weekday": "周三",
+        "market": "",
+        "targetId": "",
+        "name": "美股红利 ETF",
+        "code": "SCHD.US",
+        "detail": "分红派息：每股 0.278 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-a-601939.SH-2025-12-11",
+        "date": "2025-12-11",
+        "month": "2025-12",
+        "day": "11",
+        "weekday": "周四",
+        "market": "a",
+        "targetId": "601939",
+        "name": "建设银行",
+        "code": "601939.SH",
+        "detail": "分红派息：每股 0.1858 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-601398.SH-2025-12-15",
+        "date": "2025-12-15",
+        "month": "2025-12",
+        "day": "15",
+        "weekday": "周一",
+        "market": "a",
+        "targetId": "601398",
+        "name": "工商银行",
+        "code": "601398.SH",
+        "detail": "分红派息：每股 0.1414 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-601288.SH-2025-12-15",
+        "date": "2025-12-15",
+        "month": "2025-12",
+        "day": "15",
+        "weekday": "周一",
+        "market": "a",
+        "targetId": "601288",
+        "name": "农业银行",
+        "code": "601288.SH",
+        "detail": "分红派息：每股 0.1195 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-g-VOO-2025-12-22",
+        "date": "2025-12-22",
+        "month": "2025-12",
+        "day": "22",
+        "weekday": "周一",
+        "market": "",
+        "targetId": "",
+        "name": "标普500 ETF",
+        "code": "VOO.US",
+        "detail": "分红派息：每股 1.771 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-a-601328.SH-2025-12-25",
+        "date": "2025-12-25",
+        "month": "2025-12",
+        "day": "25",
+        "weekday": "周四",
+        "market": "a",
+        "targetId": "601328",
+        "name": "交通银行",
+        "code": "601328.SH",
+        "detail": "分红派息：每股 0.1563 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-g-JEPQ-2025-12-31",
+        "date": "2025-12-31",
+        "month": "2025-12",
+        "day": "31",
+        "weekday": "周三",
+        "market": "",
+        "targetId": "",
+        "name": "纳指高息 ETF",
+        "code": "JEPQ.US",
+        "detail": "分红派息：每股 0.576 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-a-600036.SH-2026-01-16",
+        "date": "2026-01-16",
+        "month": "2026-01",
+        "day": "16",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "600036",
+        "name": "招商银行",
+        "code": "600036.SH",
+        "detail": "分红派息：每股 1.013 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-000651.SZ-2026-01-23",
+        "date": "2026-01-23",
+        "month": "2026-01",
+        "day": "23",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "000651",
+        "name": "格力电器",
+        "code": "000651.SZ",
+        "detail": "分红派息：每股 1 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-g-JEPQ-2026-02-02",
+        "date": "2026-02-02",
+        "month": "2026-02",
+        "day": "02",
+        "weekday": "周一",
+        "market": "",
+        "targetId": "",
+        "name": "纳指高息 ETF",
+        "code": "JEPQ.US",
+        "detail": "分红派息：每股 0.466 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-a-601166.SH-2026-02-06",
+        "date": "2026-02-06",
+        "month": "2026-02",
+        "day": "06",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "601166",
+        "name": "兴业银行",
+        "code": "601166.SH",
+        "detail": "分红派息：每股 0.565 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-g-AAPL-2026-02-09",
+        "date": "2026-02-09",
+        "month": "2026-02",
+        "day": "09",
+        "weekday": "周一",
+        "market": "us",
+        "targetId": "AAPL",
+        "name": "苹果",
+        "code": "AAPL.US",
+        "detail": "分红派息：每股 0.26 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-a-600900.SH-2026-02-12",
+        "date": "2026-02-12",
+        "month": "2026-02",
+        "day": "12",
+        "weekday": "周四",
+        "market": "a",
+        "targetId": "600900",
+        "name": "长江电力",
+        "code": "600900.SH",
+        "detail": "分红派息：每股 0.21 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-g-MSFT-2026-02-19",
+        "date": "2026-02-19",
+        "month": "2026-02",
+        "day": "19",
+        "weekday": "周四",
+        "market": "us",
+        "targetId": "MSFT",
+        "name": "微软",
+        "code": "MSFT.US",
+        "detail": "分红派息：每股 0.91 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-JEPQ-2026-03-02",
+        "date": "2026-03-02",
+        "month": "2026-03",
+        "day": "02",
+        "weekday": "周一",
+        "market": "",
+        "targetId": "",
+        "name": "纳指高息 ETF",
+        "code": "JEPQ.US",
+        "detail": "分红派息：每股 0.509 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-NVDA-2026-03-11",
+        "date": "2026-03-11",
+        "month": "2026-03",
+        "day": "11",
+        "weekday": "周三",
+        "market": "us",
+        "targetId": "NVDA",
+        "name": "英伟达",
+        "code": "NVDA.US",
+        "detail": "分红派息：每股 0.01 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-0005.HK-2026-03-12",
+        "date": "2026-03-12",
+        "month": "2026-03",
+        "day": "12",
+        "weekday": "周四",
+        "market": "",
+        "targetId": "",
+        "name": "汇丰控股",
+        "code": "00005.HK",
+        "detail": "分红派息：每股 3.5229 港元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-SCHD-2026-03-25",
+        "date": "2026-03-25",
+        "month": "2026-03",
+        "day": "25",
+        "weekday": "周三",
+        "market": "",
+        "targetId": "",
+        "name": "美股红利 ETF",
+        "code": "SCHD.US",
+        "detail": "分红派息：每股 0.257 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-VOO-2026-03-27",
+        "date": "2026-03-27",
+        "month": "2026-03",
+        "day": "27",
+        "weekday": "周五",
+        "market": "",
+        "targetId": "",
+        "name": "标普500 ETF",
+        "code": "VOO.US",
+        "detail": "分红派息：每股 1.872 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-JEPQ-2026-04-01",
+        "date": "2026-04-01",
+        "month": "2026-04",
+        "day": "01",
+        "weekday": "周三",
+        "market": "",
+        "targetId": "",
+        "name": "纳指高息 ETF",
+        "code": "JEPQ.US",
+        "detail": "分红派息：每股 0.559 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-JEPQ-2026-05-01",
+        "date": "2026-05-01",
+        "month": "2026-05",
+        "day": "01",
+        "weekday": "周五",
+        "market": "",
+        "targetId": "",
+        "name": "纳指高息 ETF",
+        "code": "JEPQ.US",
+        "detail": "分红派息：每股 0.591 美元",
+        "status": "现金派息"
+      },
       {
         "id": "div-g-AAPL-2026-05-11",
         "date": "2026-05-11",
@@ -3792,7 +4536,7 @@
         "targetId": "",
         "name": "阿里巴巴-W",
         "code": "09988.HK",
-        "detail": "分红派息：每股 1.0283 港元",
+        "detail": "分红派息：每股 1.0282 港元",
         "status": "现金派息"
       },
       {
@@ -4011,7 +4755,7 @@
         "weekday": "周一",
         "market": "a",
         "targetId": "600377",
-        "name": "宁沪高速",
+        "name": "XD宁沪高",
         "code": "600377.SH",
         "detail": "分红派息：每股 0.49 元",
         "status": "除权派息"
@@ -4364,7 +5108,7 @@
         "targetId": "",
         "name": "汇丰控股",
         "code": "00005.HK",
-        "detail": "分红派息：每股 0.7835 港元",
+        "detail": "分红派息：每股 0.7834 港元",
         "status": "现金派息"
       },
       {
@@ -4427,13 +5171,273 @@
         "weekday": "周一",
         "market": "a",
         "targetId": "600377",
-        "name": "宁沪高速",
+        "name": "XD宁沪高",
         "code": "600377.SH",
         "detail": "分红派息：每股 0.25 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-601328.SH-2026-12-11",
+        "date": "2026-12-11",
+        "month": "2026-12",
+        "day": "11",
+        "weekday": "周五",
+        "market": "a",
+        "targetId": "601328",
+        "name": "交通银行",
+        "code": "601328.SH",
+        "detail": "分红派息：每股 0.168 元",
+        "status": "除权派息"
+      },
+      {
+        "id": "div-a-601939.SH-2026-12-14",
+        "date": "2026-12-14",
+        "month": "2026-12",
+        "day": "14",
+        "weekday": "周一",
+        "market": "a",
+        "targetId": "601939",
+        "name": "建设银行",
+        "code": "601939.SH",
+        "detail": "分红派息：每股 0.201 元",
         "status": "除权派息"
       }
     ],
     "ipos": [
+      {
+        "id": "ipo-hist-06951.HK-2026-07-09",
+        "date": "2026-07-09",
+        "month": "2026-07",
+        "day": "09",
+        "weekday": "周四",
+        "market": "hk",
+        "targetId": "hk-history-06951",
+        "name": "三环集团",
+        "code": "06951.HK",
+        "detail": "已挂牌上市 · 首日表现 +4.7%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-00537.HK-2026-07-09",
+        "date": "2026-07-09",
+        "month": "2026-07",
+        "day": "09",
+        "weekday": "周四",
+        "market": "hk",
+        "targetId": "hk-history-00537",
+        "name": "普源精电",
+        "code": "00537.HK",
+        "detail": "已挂牌上市 · 首日表现 -37.4%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-06745.HK-2026-07-10",
+        "date": "2026-07-10",
+        "month": "2026-07",
+        "day": "10",
+        "weekday": "周五",
+        "market": "hk",
+        "targetId": "hk-history-06745",
+        "name": "滨化股份",
+        "code": "06745.HK",
+        "detail": "已挂牌上市 · 首日表现 -18.7%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-02249.HK-2026-07-10",
+        "date": "2026-07-10",
+        "month": "2026-07",
+        "day": "10",
+        "weekday": "周五",
+        "market": "hk",
+        "targetId": "hk-history-02249",
+        "name": "晶合集成",
+        "code": "02249.HK",
+        "detail": "已挂牌上市 · 首日表现 0.0%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-03308.HK-2026-07-30",
+        "date": "2026-07-30",
+        "month": "2026-07",
+        "day": "30",
+        "weekday": "周四",
+        "market": "hk",
+        "targetId": "hk-history-03308",
+        "name": "中际旭创",
+        "code": "03308.HK",
+        "detail": "已挂牌上市 · 首日表现 -2.0%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-02261.HK-2026-08-07",
+        "date": "2026-08-07",
+        "month": "2026-08",
+        "day": "07",
+        "weekday": "周五",
+        "market": "hk",
+        "targetId": "hk-history-02261",
+        "name": "拿森科技",
+        "code": "02261.HK",
+        "detail": "已挂牌上市 · 首日表现 +64.1%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-03223.HK-2026-08-25",
+        "date": "2026-08-25",
+        "month": "2026-08",
+        "day": "25",
+        "weekday": "周二",
+        "market": "hk",
+        "targetId": "hk-history-03223",
+        "name": "君正股份",
+        "code": "03223.HK",
+        "detail": "已挂牌上市 · 首日表现 0.0%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-09615.HK-2026-09-01",
+        "date": "2026-09-01",
+        "month": "2026-09",
+        "day": "01",
+        "weekday": "周二",
+        "market": "hk",
+        "targetId": "hk-history-09615",
+        "name": "梅卡曼德机器人",
+        "code": "09615.HK",
+        "detail": "已挂牌上市 · 首日表现 -1.9%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-00625.HK-2026-09-01",
+        "date": "2026-09-01",
+        "month": "2026-09",
+        "day": "01",
+        "weekday": "周二",
+        "market": "hk",
+        "targetId": "hk-history-00625",
+        "name": "希音",
+        "code": "00625.HK",
+        "detail": "已挂牌上市 · 首日表现 -0.1%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-03228.HK-2026-09-29",
+        "date": "2026-09-29",
+        "month": "2026-09",
+        "day": "29",
+        "weekday": "周二",
+        "market": "hk",
+        "targetId": "hk-history-03228",
+        "name": "景旺电子",
+        "code": "03228.HK",
+        "detail": "已挂牌上市 · 首日表现 +10.3%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-06802.HK-2026-09-30",
+        "date": "2026-09-30",
+        "month": "2026-09",
+        "day": "30",
+        "weekday": "周三",
+        "market": "hk",
+        "targetId": "hk-history-06802",
+        "name": "欢创科技",
+        "code": "06802.HK",
+        "detail": "已挂牌上市 · 首日表现 +265.7%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-01256.HK-2026-10-09",
+        "date": "2026-10-09",
+        "month": "2026-10",
+        "day": "09",
+        "weekday": "周五",
+        "market": "hk",
+        "targetId": "hk-history-01256",
+        "name": "奕斯伟计算",
+        "code": "01256.HK",
+        "detail": "已挂牌上市 · 首日表现 -1.0%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-02636.HK-2026-10-15",
+        "date": "2026-10-15",
+        "month": "2026-10",
+        "day": "15",
+        "weekday": "周四",
+        "market": "hk",
+        "targetId": "hk-history-02636",
+        "name": "传音控股",
+        "code": "02636.HK",
+        "detail": "已挂牌上市 · 首日表现 -5.7%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-02384.HK-2026-10-28",
+        "date": "2026-10-28",
+        "month": "2026-10",
+        "day": "28",
+        "weekday": "周三",
+        "market": "hk",
+        "targetId": "hk-history-02384",
+        "name": "东山精密",
+        "code": "02384.HK",
+        "detail": "已挂牌上市 · 首日表现 -0.8%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-02065.HK-2026-11-12",
+        "date": "2026-11-12",
+        "month": "2026-11",
+        "day": "12",
+        "weekday": "周四",
+        "market": "hk",
+        "targetId": "hk-history-02065",
+        "name": "一微科技",
+        "code": "02065.HK",
+        "detail": "已挂牌上市 · 首日表现 +38.2%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-02681.HK-2026-11-12",
+        "date": "2026-11-12",
+        "month": "2026-11",
+        "day": "12",
+        "weekday": "周四",
+        "market": "hk",
+        "targetId": "hk-history-02681",
+        "name": "宏芯宇",
+        "code": "02681.HK",
+        "detail": "已挂牌上市 · 首日表现 -0.0%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-06935.HK-2026-11-13",
+        "date": "2026-11-13",
+        "month": "2026-11",
+        "day": "13",
+        "weekday": "周五",
+        "market": "hk",
+        "targetId": "hk-history-06935",
+        "name": "国星宇航",
+        "code": "06935.HK",
+        "detail": "已挂牌上市 · 首日表现 -3.5%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-09941.HK-2026-11-24",
+        "date": "2026-11-24",
+        "month": "2026-11",
+        "day": "24",
+        "weekday": "周二",
+        "market": "hk",
+        "targetId": "hk-history-09941",
+        "name": "先通医药",
+        "code": "09941.HK",
+        "detail": "已挂牌上市 · 首日表现 -23.1%",
+        "status": "已上市"
+      },
       {
         "id": "ipo-start-00977.HK-2026-11-30",
         "date": "2026-11-30",
@@ -4474,6 +5478,45 @@
         "status": "申购开启"
       },
       {
+        "id": "ipo-hist-03364.HK-2026-12-07",
+        "date": "2026-12-07",
+        "month": "2026-12",
+        "day": "07",
+        "weekday": "周一",
+        "market": "hk",
+        "targetId": "hk-history-03364",
+        "name": "袁记食品集团",
+        "code": "03364.HK",
+        "detail": "已挂牌上市 · 首日表现 -12.6%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-hist-03707.HK-2026-12-07",
+        "date": "2026-12-07",
+        "month": "2026-12",
+        "day": "07",
+        "weekday": "周一",
+        "market": "hk",
+        "targetId": "hk-history-03707",
+        "name": "镇江贝斯特新材料",
+        "code": "03707.HK",
+        "detail": "已挂牌上市 · 首日表现 -20.0%",
+        "status": "已上市"
+      },
+      {
+        "id": "ipo-start-07682.HK-2026-12-08",
+        "date": "2026-12-08",
+        "month": "2026-12",
+        "day": "08",
+        "weekday": "周二",
+        "market": "hk",
+        "targetId": "07682",
+        "name": "保济元和(TCM) 有限公司",
+        "code": "07682.HK",
+        "detail": "开启申购 · 发行价 1.55港元",
+        "status": "申购开启"
+      },
+      {
         "id": "ipo-list-00977.HK-2026-12-08",
         "date": "2026-12-08",
         "month": "2026-12",
@@ -4500,6 +5543,19 @@
         "status": "截止认购"
       },
       {
+        "id": "ipo-end-07682.HK-2026-12-11",
+        "date": "2026-12-11",
+        "month": "2026-12",
+        "day": "11",
+        "weekday": "周五",
+        "market": "hk",
+        "targetId": "07682",
+        "name": "保济元和(TCM) 有限公司",
+        "code": "07682.HK",
+        "detail": "申购截止 · 一手本金 HK$1,566",
+        "status": "截止认购"
+      },
+      {
         "id": "ipo-list-02437.HK-2026-12-15",
         "date": "2026-12-15",
         "month": "2026-12",
@@ -4511,138 +5567,19 @@
         "code": "02437.HK",
         "detail": "港交所挂牌上市 · 发行价 11.00港元",
         "status": "挂牌上市"
-      }
-    ],
-    "macros": [
-      {
-        "id": "macro-fomc-2026-01-28",
-        "date": "2026-01-28",
-        "month": "2026-01",
-        "day": "28",
-        "weekday": "周三",
-        "market": "us",
-        "targetId": "",
-        "name": "美联储 1 月议息决议",
-        "code": "FOMC",
-        "detail": "全球无风险利率定价锚 · 关注利率区间与鲍威尔发布会表态",
-        "status": "宏观日程"
       },
       {
-        "id": "macro-fomc-2026-03-18",
-        "date": "2026-03-18",
-        "month": "2026-03",
-        "day": "18",
-        "weekday": "周三",
-        "market": "us",
-        "targetId": "",
-        "name": "美联储 3 月议息决议（含点阵图）",
-        "code": "FOMC",
-        "detail": "全球无风险利率定价锚 · 关注利率区间与鲍威尔发布会表态",
-        "status": "宏观日程"
-      },
-      {
-        "id": "macro-fomc-2026-05-06",
-        "date": "2026-05-06",
-        "month": "2026-05",
-        "day": "06",
-        "weekday": "周三",
-        "market": "us",
-        "targetId": "",
-        "name": "美联储 5 月议息决议",
-        "code": "FOMC",
-        "detail": "全球无风险利率定价锚 · 关注利率区间与鲍威尔发布会表态",
-        "status": "宏观日程"
-      },
-      {
-        "id": "macro-fomc-2026-06-17",
-        "date": "2026-06-17",
-        "month": "2026-06",
-        "day": "17",
-        "weekday": "周三",
-        "market": "us",
-        "targetId": "",
-        "name": "美联储 6 月议息决议（含点阵图）",
-        "code": "FOMC",
-        "detail": "全球无风险利率定价锚 · 关注利率区间与鲍威尔发布会表态",
-        "status": "宏观日程"
-      },
-      {
-        "id": "macro-fomc-2026-07-29",
-        "date": "2026-07-29",
-        "month": "2026-07",
-        "day": "29",
-        "weekday": "周三",
-        "market": "us",
-        "targetId": "",
-        "name": "美联储 7 月议息决议",
-        "code": "FOMC",
-        "detail": "全球无风险利率定价锚 · 关注利率区间与鲍威尔发布会表态",
-        "status": "宏观日程"
-      },
-      {
-        "id": "macro-fomc-2026-09-16",
-        "date": "2026-09-16",
-        "month": "2026-09",
+        "id": "ipo-list-07682.HK-2026-12-16",
+        "date": "2026-12-16",
+        "month": "2026-12",
         "day": "16",
         "weekday": "周三",
-        "market": "us",
-        "targetId": "",
-        "name": "美联储 9 月议息决议（含点阵图）",
-        "code": "FOMC",
-        "detail": "全球无风险利率定价锚 · 关注利率区间与鲍威尔发布会表态",
-        "status": "宏观日程"
-      },
-      {
-        "id": "macro-fomc-2026-10-28",
-        "date": "2026-10-28",
-        "month": "2026-10",
-        "day": "28",
-        "weekday": "周三",
-        "market": "us",
-        "targetId": "",
-        "name": "美联储 10 月议息决议",
-        "code": "FOMC",
-        "detail": "全球无风险利率定价锚 · 关注利率区间与鲍威尔发布会表态",
-        "status": "宏观日程"
-      },
-      {
-        "id": "macro-fomc-2026-12-09",
-        "date": "2026-12-09",
-        "month": "2026-12",
-        "day": "09",
-        "weekday": "周三",
-        "market": "us",
-        "targetId": "",
-        "name": "美联储 12 月议息决议（含点阵图）",
-        "code": "FOMC",
-        "detail": "全球无风险利率定价锚 · 关注利率区间与鲍威尔发布会表态",
-        "status": "宏观日程"
-      },
-      {
-        "id": "macro-fomc-2027-01-27",
-        "date": "2027-01-27",
-        "month": "2027-01",
-        "day": "27",
-        "weekday": "周三",
-        "market": "us",
-        "targetId": "",
-        "name": "美联储 2027 年 1 月议息决议",
-        "code": "FOMC",
-        "detail": "全球无风险利率定价锚 · 关注利率区间与鲍威尔发布会表态",
-        "status": "宏观日程"
-      },
-      {
-        "id": "macro-fomc-2027-03-17",
-        "date": "2027-03-17",
-        "month": "2027-03",
-        "day": "17",
-        "weekday": "周三",
-        "market": "us",
-        "targetId": "",
-        "name": "美联储 2027 年 3 月议息决议（含点阵图）",
-        "code": "FOMC",
-        "detail": "全球无风险利率定价锚 · 关注利率区间与鲍威尔发布会表态",
-        "status": "宏观日程"
+        "market": "hk",
+        "targetId": "07682",
+        "name": "保济元和(TCM) 有限公司",
+        "code": "07682.HK",
+        "detail": "港交所挂牌上市 · 发行价 1.55港元",
+        "status": "挂牌上市"
       }
     ]
   }

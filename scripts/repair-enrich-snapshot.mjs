@@ -679,10 +679,11 @@ export async function repairAndEnrichSnapshotFile(filePath) {
       if (bars.length >= 1) {
         const rangeNums = String(l.offerPrice || "").match(/\d+(?:\.\d+)?/g);
         const parsedOffer = Number(l.offerPriceValue || l.priceHigh || (rangeNums && rangeNums[rangeNums.length - 1]));
-        const offerVal = Number.isFinite(parsedOffer) && parsedOffer > 0
-          ? parsedOffer
-          : (bars.length === 1 && prevClose > 0 ? prevClose : NaN);
+        // 只用公告发行价；上市第二天开盘前的「昨收」就是首日收盘价，拿来充发行价会算出假的 0%。
+        const offerVal = Number.isFinite(parsedOffer) && parsedOffer > 0 ? parsedOffer : NaN;
+        void prevClose;
         const day1Close = Number(bars[0]?.[2]);
+        if (String(bars[0]?.[0] || listDt || "") < todayBeijing) archivedFromLive.add(`${digits}.HK`);
         if (Number.isFinite(offerVal) && offerVal > 0 && Number.isFinite(day1Close) && day1Close > 0) {
           const firstDayChange = Number((((day1Close - offerVal) / offerVal) * 100).toFixed(2));
           const fiveDayChange = bars.length >= 5 && Number(bars[4]?.[2]) > 0

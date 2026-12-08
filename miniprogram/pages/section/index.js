@@ -17,8 +17,7 @@ const { buildStrategySignal } = require("../../utils/strategy-signals");
 const strategyEvidence = require("../../data/strategy-evidence");
 let bundledSnapshot = null;
 try { bundledSnapshot = require("../../data/live-snapshot"); } catch (_) { bundledSnapshot = null; }
-let bundledGlobalMarkets = null;
-try { bundledGlobalMarkets = require("../../data/global-markets"); } catch (_) { bundledGlobalMarkets = null; }
+const bundledGlobalMarkets = (bundledSnapshot && bundledSnapshot.globalMarkets) || null;
 const { goHome, openPage } = require("../../utils/nav");
 const { setDetailSeed } = require("../../utils/nav-seed");
 const { setDataIfChanged } = require("../../utils/set-data");

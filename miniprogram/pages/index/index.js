@@ -1,4 +1,4 @@
-const { loadSnapshot, snapshotVersionKey, peekBundledUpdatedAt, warmSnapshotCache } = require("../../data/store");
+const { loadSnapshot, snapshotVersionKey, peekBundledUpdatedAt, warmSnapshotCache, bundledSnapshot } = require("../../data/store");
 const { track, trackHomeVisit } = require("../../utils/analytics");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
 const { allItems, usPoolItems } = require("../../utils/answers");
@@ -190,6 +190,43 @@ function buildHotPicks(snapshot) {
   });
 }
 
+// 首页五个研究格子的实时小字：只用快照里已有的真实数字，缺数就保留默认文案，不编。
+function buildLiveSubs(snapshot) {
+  const subs = {};
+  if (!snapshot || typeof snapshot !== "object") return subs;
+  const todayCn = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  const listings = (snapshot.hk && snapshot.hk.listings) || [];
+  const openCount = listings.filter((l) => {
+    const d = String((l && (l.offerDeadline || l.offerEnd)) || "").slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= todayCn && !(l && l.withdrawn);
+  }).length;
+  const pendingCount = listings.filter((l) => {
+    const d = String((l && (l.offerDeadline || l.offerEnd)) || "").slice(0, 10);
+    const ld = String((l && l.listingDate) || "").slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(ld) && ld >= todayCn && (!d || d < todayCn) && !(l && l.withdrawn);
+  }).length;
+  if (openCount) subs.hk = `招股中 ${openCount} 只`;
+  else if (pendingCount) subs.hk = `待上市 ${pendingCount} 只`;
+  const spx = snapshot.globalMarkets && snapshot.globalMarkets.indices && snapshot.globalMarkets.indices.spx;
+  const spxPct = spx ? Number(spx.changePercent) : NaN;
+  if (Number.isFinite(spxPct)) subs.us = `标普 ${spxPct >= 0 ? "+" : ""}${spxPct.toFixed(2)}%`;
+  const yields = ((snapshot.aShare && snapshot.aShare.quotes) || [])
+    .map((q) => Number(q && q.currentDividendYield))
+    .filter((v) => Number.isFinite(v) && v > 0 && v < 20);
+  if (yields.length >= 5) subs.a = `平均息率 ${(yields.reduce((s, v) => s + v, 0) / yields.length).toFixed(1)}%`;
+  const dom = snapshot.gold && snapshot.gold.quotes && snapshot.gold.quotes.domestic;
+  const domPrice = dom ? Number(dom.price) : NaN;
+  if (Number.isFinite(domPrice) && domPrice > 0) subs.gold = `沪金 ¥${Math.round(domPrice)}/克`;
+  const invCount = Array.isArray(snapshot.investors) ? snapshot.investors.length : 0;
+  if (invCount >= 6) subs.guru = `${invCount}家大佬持仓`;
+  return subs;
+}
+
+function entriesWithLiveSubs(snapshot) {
+  const subs = buildLiveSubs(snapshot);
+  return GRID_ENTRIES.map((entry) => (subs[entry.id] ? { ...entry, sub: subs[entry.id] } : entry));
+}
+
 function buildSearchIndex(snapshot) {
   const rows = [];
   const seen = new Set();
@@ -253,7 +290,7 @@ const ICONS = meUiIcons();
 
 Page({
   data: {
-    entries: GRID_ENTRIES,
+    entries: entriesWithLiveSubs(bundledSnapshot),
     navTopPx: 48,
     navHeightPx: 32,
     navRightPadPx: 98,
@@ -337,11 +374,12 @@ Page({
         this._snapshot = data;
         const patch = {};
         if (nextAsOf !== this.data.dataAsOf) patch.dataAsOf = nextAsOf;
+        patch.entries = entriesWithLiveSubs(data);
         if (force || !this._dataKey || dataKey !== this._dataKey) {
           this._dataKey = dataKey;
           this._searchIndex = null;
         }
-        if (Object.keys(patch).length) this.setData(patch);
+        if (Object.keys(patch).length) setDataIfChanged(this, patch);
       },
       done,
       { force },

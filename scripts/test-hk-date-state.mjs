@@ -74,7 +74,8 @@ test("historical IPO page labels pending and ended dates without implying a curr
   assert.equal(ended.score, undefined);
   assert.equal(view.applyTiles.length, 0);
   const liveView = context.testApi.buildHkModule(snapshot);
-  assert.ok(liveView.freshApplyList.length >= 3, "active HK offerings with verified HKEX dates are surfaced");
+  const verifiedLiveCount = (snapshot.hk?.listings || []).filter((l) => l && !l.withdrawn && l.offerDeadline && l.listingDate).length;
+  assert.ok(liveView.freshApplyList.length >= Math.max(1, verifiedLiveCount), "active HK offerings with verified HKEX dates are surfaced");
   const dates = snapshot.hk.history.filter((row) => row.listingDate && row.historicalReview?.firstDayChange != null).map((row) => row.listingDate).sort();
   assert.equal(liveView.firstDayChart.lastDate, dates.at(-1));
   assert.equal(context.testApi.buildOverview(snapshot, "hk").targetId, "");

@@ -7,11 +7,17 @@
  */
 function postOpsAlert(payload) {
   const url = String(process.env.WANGCHAO_OPS_ALERT_WEBHOOK || "").trim();
-  const body = JSON.stringify({
-    source: "望岳",
-    at: new Date().toISOString(),
-    ...payload,
-  });
+  const isWecom = /qyapi\.weixin\.qq\.com/.test(url);
+  const body = isWecom
+    ? JSON.stringify({
+        msgtype: "text",
+        text: { content: `【望岳告警】${payload.key || ""}\n${payload.error || ""}${payload.updatedAt ? `\n数据时间：${payload.updatedAt}` : ""}` },
+      })
+    : JSON.stringify({
+        source: "望岳",
+        at: new Date().toISOString(),
+        ...payload,
+      });
   console.error("[告警]", body);
   if (!url) return Promise.resolve({ sent: false, reason: "webhook_unset" });
 

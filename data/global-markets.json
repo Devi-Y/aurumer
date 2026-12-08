@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-08T01:26:05.754Z",
+  "updatedAt": "2026-12-08T23:53:29.214Z",
   "insight": {
     "title": "今日市场解读",
-    "summary": "全球主要指数高位回调休整，宜重估值安全边际与分红现金流"
+    "summary": "全球三大市场同步回暖，A股领涨（+1.08%）"
   },
-  "aShareTurnoverYi": 98,
+  "aShareTurnoverYi": 15577,
   "indices": {
     "sse": {
       "key": "sse",
@@ -13,13 +13,12 @@
       "shortName": "A股",
       "code": "000001.SH",
       "digits": 2,
-      "price": 3600.1,
-      "change": -0.52,
-      "changePercent": -0.01,
-      "amountYi": 45.9,
-      "asOf": "2026-12-04",
+      "price": 3639.59,
+      "change": 38.97,
+      "changePercent": 1.08,
+      "amountYi": 7431.4,
+      "asOf": "2026-12-07",
       "series": [
-        3909.52,
         3900.5,
         3873.32,
         3889.35,
@@ -258,16 +257,13 @@
         3653.22,
         3667.75,
         3664.02,
-        3600.1
+        3618.69,
+        3639.59
       ],
       "recentBars": [
         {
-          "date": "11-23",
-          "pct": 0
-        },
-        {
           "date": "11-24",
-          "pct": 0.27
+          "pct": 0
         },
         {
           "date": "11-25",
@@ -300,6 +296,10 @@
         {
           "date": "12-04",
           "pct": -1.24
+        },
+        {
+          "date": "12-07",
+          "pct": -0.5
         }
       ]
     },
@@ -310,13 +310,12 @@
       "shortName": "深证成指",
       "code": "399001.SZ",
       "digits": 2,
-      "price": 10590.28,
-      "change": -8.96,
-      "changePercent": -0.08,
-      "amountYi": 52.3,
-      "asOf": "2026-12-04",
+      "price": 10768.18,
+      "change": 168.94,
+      "changePercent": 1.59,
+      "amountYi": 8146,
+      "asOf": "2026-12-07",
       "series": [
-        13277.36,
         13316.42,
         13147.39,
         13258.33,
@@ -555,16 +554,13 @@
         11001.46,
         11062.43,
         11035.2,
-        10590.28
+        10701.06,
+        10768.18
       ],
       "recentBars": [
         {
-          "date": "11-23",
-          "pct": 0
-        },
-        {
           "date": "11-24",
-          "pct": -0.29
+          "pct": 0
         },
         {
           "date": "11-25",
@@ -597,6 +593,10 @@
         {
           "date": "12-04",
           "pct": -3.03
+        },
+        {
+          "date": "12-07",
+          "pct": -0.95
         }
       ]
     },
@@ -607,17 +607,17 @@
       "shortName": "创业板指",
       "code": "399006.SZ",
       "digits": 2,
-      "price": 2298.33,
-      "change": -2.74,
-      "changePercent": -0.12,
-      "amountYi": null,
-      "asOf": "2026-12-07",
+      "price": 2335.84,
+      "change": 34.77,
+      "changePercent": 1.51,
+      "amountYi": 3613.2,
+      "asOf": "2026-12-08",
       "series": [
-        2298.33
+        2335.84
       ],
       "recentBars": [
         {
-          "date": "12-07",
+          "date": "12-08",
           "pct": 0
         }
       ]
@@ -629,13 +629,12 @@
       "shortName": "港股",
       "code": "HSI.HK",
       "digits": 2,
-      "price": 22351.86,
-      "change": 0,
-      "changePercent": 0,
-      "amountYi": 10,
-      "asOf": "2026-12-04",
+      "price": 22552.78,
+      "change": 200.92,
+      "changePercent": 0.9,
+      "amountYi": 1778.7,
+      "asOf": "2026-12-07",
       "series": [
-        25628.88,
         25235.41,
         25468.78,
         25498.13,
@@ -874,16 +873,13 @@
         22800.89,
         22663.35,
         22536.62,
-        22351.86
+        22272.52,
+        22552.78
       ],
       "recentBars": [
         {
-          "date": "11-23",
-          "pct": 0
-        },
-        {
           "date": "11-24",
-          "pct": -0.73
+          "pct": 0
         },
         {
           "date": "11-25",
@@ -916,6 +912,10 @@
         {
           "date": "12-04",
           "pct": -1.17
+        },
+        {
+          "date": "12-07",
+          "pct": 0.36
         }
       ]
     },
@@ -926,11 +926,11 @@
       "shortName": "恒生科技",
       "code": "HSTECH",
       "digits": 2,
-      "price": 3502.17,
-      "change": 0,
-      "changePercent": 0,
-      "amountYi": null,
-      "asOf": "2026-12-08",
+      "price": 3548.75,
+      "change": 46.58,
+      "changePercent": 1.33,
+      "amountYi": 625.1,
+      "asOf": "2026-12-07",
       "series": [
         5.29,
         5.35,
@@ -1171,7 +1171,7 @@
         3.47,
         3.45,
         3.38,
-        3502.17
+        3548.75
       ],
       "recentBars": [
         {
@@ -1211,7 +1211,7 @@
           "pct": -2.03
         },
         {
-          "date": "12-08",
+          "date": "12-07",
           "pct": 1.48
         }
       ]
@@ -1223,13 +1223,12 @@
       "shortName": "国企指数",
       "code": "HSCEI",
       "digits": 2,
-      "price": 7495.19,
-      "change": 0,
-      "changePercent": 0,
-      "amountYi": null,
-      "asOf": "2026-12-04",
+      "price": 7552.32,
+      "change": 57.13,
+      "changePercent": 0.76,
+      "amountYi": 664,
+      "asOf": "2026-12-07",
       "series": [
-        8917.7,
         8757.93,
         8843.57,
         8841.51,
@@ -1468,16 +1467,13 @@
         7676.59,
         7605.91,
         7532.38,
-        7495.19
+        7459.12,
+        7552.32
       ],
       "recentBars": [
         {
-          "date": "11-23",
-          "pct": 0
-        },
-        {
           "date": "11-24",
-          "pct": -1
+          "pct": 0
         },
         {
           "date": "11-25",
@@ -1510,6 +1506,10 @@
         {
           "date": "12-04",
           "pct": -0.97
+        },
+        {
+          "date": "12-07",
+          "pct": 0.48
         }
       ]
     },
@@ -1520,13 +1520,12 @@
       "shortName": "美股",
       "code": "SPX.US",
       "digits": 2,
-      "price": 7222.54,
-      "change": -74.53,
-      "changePercent": -1.02,
-      "amountYi": 2309334522.1,
-      "asOf": "2026-12-07",
+      "price": 7257.08,
+      "change": 34.54,
+      "changePercent": 0.48,
+      "amountYi": 2213427814.8,
+      "asOf": "2026-12-08",
       "series": [
-        6909.79,
         6932.05,
         6929.94,
         6905.74,
@@ -1765,16 +1764,13 @@
         7401.26,
         7405.98,
         7297.07,
-        7222.54
+        7222.54,
+        7257.08
       ],
       "recentBars": [
         {
-          "date": "11-23",
-          "pct": 0
-        },
-        {
           "date": "11-24",
-          "pct": -0.5
+          "pct": 0
         },
         {
           "date": "11-25",
@@ -1807,6 +1803,10 @@
         {
           "date": "12-07",
           "pct": -1.02
+        },
+        {
+          "date": "12-08",
+          "pct": 0.48
         }
       ]
     },
@@ -1817,13 +1817,12 @@
       "shortName": "纳斯达克",
       "code": "IXIC.US",
       "digits": 2,
-      "price": 23826.04,
-      "change": -360.74,
-      "changePercent": -1.49,
-      "amountYi": 19587411265.5,
-      "asOf": "2026-12-07",
+      "price": 24026.1,
+      "change": 200.06,
+      "changePercent": 0.84,
+      "amountYi": 18718240055,
+      "asOf": "2026-12-08",
       "series": [
-        23561.84,
         23613.31,
         23593.1,
         23474.35,
@@ -2062,16 +2061,13 @@
         24689.01,
         24773.02,
         24186.78,
-        23826.04
+        23826.04,
+        24026.1
       ],
       "recentBars": [
         {
-          "date": "11-23",
-          "pct": 0
-        },
-        {
           "date": "11-24",
-          "pct": -1.48
+          "pct": 0
         },
         {
           "date": "11-25",
@@ -2104,6 +2100,10 @@
         {
           "date": "12-07",
           "pct": -1.49
+        },
+        {
+          "date": "12-08",
+          "pct": 0.84
         }
       ]
     },
@@ -2114,13 +2114,12 @@
       "shortName": "道琼斯",
       "code": "DJI.US",
       "digits": 2,
-      "price": 50420.61,
-      "change": -340.18,
-      "changePercent": -0.67,
-      "amountYi": 3099658750,
-      "asOf": "2026-12-07",
+      "price": 50738.8,
+      "change": 318.19,
+      "changePercent": 0.63,
+      "amountYi": 2727564375.9,
+      "asOf": "2026-12-08",
       "series": [
-        48442.41,
         48731.16,
         48710.97,
         48461.93,
@@ -2359,16 +2358,13 @@
         51257.32,
         51156.87,
         50760.79,
-        50420.61
+        50420.61,
+        50738.8
       ],
       "recentBars": [
         {
-          "date": "11-23",
-          "pct": 0
-        },
-        {
           "date": "11-24",
-          "pct": 0.85
+          "pct": 0
         },
         {
           "date": "11-25",
@@ -2401,6 +2397,10 @@
         {
           "date": "12-07",
           "pct": -0.67
+        },
+        {
+          "date": "12-08",
+          "pct": 0.63
         }
       ]
     },
@@ -2411,9 +2411,9 @@
       "shortName": "美元兑人民币",
       "code": "USD/CNY",
       "digits": 4,
-      "price": 6.6656,
-      "change": -0.0045,
-      "changePercent": -0.07,
+      "price": 6.6628,
+      "change": -0.0073,
+      "changePercent": -0.11,
       "amountYi": null,
       "asOf": "2026-12-08",
       "series": [
@@ -2656,7 +2656,7 @@
         6.6606,
         6.66,
         6.6701,
-        6.6656
+        6.6628
       ],
       "recentBars": [
         {
@@ -2697,7 +2697,7 @@
         },
         {
           "date": "12-08",
-          "pct": -0.07
+          "pct": -0.11
         }
       ]
     },
@@ -2708,9 +2708,9 @@
       "shortName": "港币兑人民币",
       "code": "HKD/CNY",
       "digits": 4,
-      "price": 0.8504,
-      "change": -0.0011,
-      "changePercent": -0.13,
+      "price": 0.8521,
+      "change": 0.0006,
+      "changePercent": 0.07,
       "amountYi": null,
       "asOf": "2026-12-08",
       "series": [
@@ -2953,7 +2953,7 @@
         0.8501,
         0.8501,
         0.8515,
-        0.8504
+        0.8521
       ],
       "recentBars": [
         {
@@ -2994,7 +2994,7 @@
         },
         {
           "date": "12-08",
-          "pct": -0.13
+          "pct": 0.07
         }
       ]
     },
@@ -3005,9 +3005,9 @@
       "shortName": "欧元兑美元",
       "code": "EUR/USD",
       "digits": 4,
-      "price": 1.0873,
-      "change": 0.0051,
-      "changePercent": 0.47,
+      "price": 1.087,
+      "change": 0.0048,
+      "changePercent": 0.44,
       "amountYi": null,
       "asOf": "2026-12-08",
       "series": [
@@ -3250,7 +3250,7 @@
         1.0844,
         1.0813,
         1.0822,
-        1.0873
+        1.087
       ],
       "recentBars": [
         {
@@ -3291,7 +3291,7 @@
         },
         {
           "date": "12-08",
-          "pct": 0.47
+          "pct": 0.44
         }
       ]
     },
@@ -3302,10 +3302,10 @@
       "shortName": "上海金",
       "code": "Au99.99",
       "digits": 2,
-      "price": 780,
-      "change": 0.01,
-      "changePercent": 3.24,
-      "asOf": "2026-12-02",
+      "price": 812.66,
+      "change": 32.67,
+      "changePercent": 4.19,
+      "asOf": "2026-12-08",
       "series": [
         872.5,
         873,
@@ -3402,48 +3402,7 @@
         779.99,
         780
       ],
-      "recentBars": [
-        {
-          "date": "11-19",
-          "pct": 0
-        },
-        {
-          "date": "11-20",
-          "pct": -4.66
-        },
-        {
-          "date": "11-23",
-          "pct": 2.2
-        },
-        {
-          "date": "11-24",
-          "pct": -0.47
-        },
-        {
-          "date": "11-25",
-          "pct": -2.62
-        },
-        {
-          "date": "11-26",
-          "pct": 1.12
-        },
-        {
-          "date": "11-27",
-          "pct": 2.37
-        },
-        {
-          "date": "11-30",
-          "pct": 0.12
-        },
-        {
-          "date": "12-01",
-          "pct": -0.63
-        },
-        {
-          "date": "12-02",
-          "pct": 0
-        }
-      ]
+      "recentBars": []
     },
     "comex_gold": {
       "key": "comex_gold",
@@ -3452,12 +3411,11 @@
       "shortName": "国际金",
       "code": "GC.CMX",
       "digits": 1,
-      "price": 3799.7,
-      "change": 16.4,
-      "changePercent": 0.43,
-      "asOf": "2026-12-07",
+      "price": 3778.5,
+      "change": -6.3,
+      "changePercent": -0.17,
+      "asOf": "2026-12-08",
       "series": [
-        4407.3,
         4402,
         4552.3,
         4376.3,
@@ -3636,7 +3594,8 @@
         3679.5,
         3770.9,
         3783.3,
-        3799.7
+        3784.8,
+        3778.5
       ],
       "recentBars": []
     }
@@ -3689,20 +3648,6 @@
         "isUpcoming": true
       },
       {
-        "id": "up-a-600377.SH-2026-06-30",
-        "date": "2026-12-07",
-        "month": "2026-12",
-        "day": "07",
-        "weekday": "周一",
-        "market": "a",
-        "targetId": "600377",
-        "name": "XD宁沪高",
-        "code": "600377.SH",
-        "detail": "实施分配：10派2.50元(含税,扣税后2.25元)",
-        "status": "实施分配",
-        "isUpcoming": true
-      },
-      {
         "id": "up-a-000651.SZ-2026-09-30",
         "date": "2026-10-27",
         "month": "2026-10",
@@ -3747,6 +3692,32 @@
     ],
     "dividends": [
       {
+        "id": "div-g-JEPQ-2025-05-01",
+        "date": "2025-05-01",
+        "month": "2025-05",
+        "day": "01",
+        "weekday": "周四",
+        "market": "",
+        "targetId": "",
+        "name": "纳指高息 ETF",
+        "code": "JEPQ.US",
+        "detail": "分红派息：每股 0.598 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-0005.HK-2025-05-08",
+        "date": "2025-05-08",
+        "month": "2025-05",
+        "day": "08",
+        "weekday": "周四",
+        "market": "",
+        "targetId": "",
+        "name": "汇丰控股",
+        "code": "00005.HK",
+        "detail": "分红派息：每股 0.784 港元",
+        "status": "现金派息"
+      },
+      {
         "id": "div-a-601939.SH-2025-05-09",
         "date": "2025-05-09",
         "month": "2025-05",
@@ -3758,6 +3729,19 @@
         "code": "601939.SH",
         "detail": "分红派息：每股 0.206 元",
         "status": "除权派息"
+      },
+      {
+        "id": "div-g-AAPL-2025-05-12",
+        "date": "2025-05-12",
+        "month": "2025-05",
+        "day": "12",
+        "weekday": "周一",
+        "market": "us",
+        "targetId": "AAPL",
+        "name": "苹果",
+        "code": "AAPL.US",
+        "detail": "分红派息：每股 0.26 美元",
+        "status": "现金派息"
       },
       {
         "id": "div-a-000651.SZ-2025-05-15",
@@ -3773,6 +3757,45 @@
         "status": "除权派息"
       },
       {
+        "id": "div-g-MSFT-2025-05-15",
+        "date": "2025-05-15",
+        "month": "2025-05",
+        "day": "15",
+        "weekday": "周四",
+        "market": "us",
+        "targetId": "MSFT",
+        "name": "微软",
+        "code": "MSFT.US",
+        "detail": "分红派息：每股 0.83 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-0700.HK-2025-05-16",
+        "date": "2025-05-16",
+        "month": "2025-05",
+        "day": "16",
+        "weekday": "周五",
+        "market": "",
+        "targetId": "",
+        "name": "腾讯控股",
+        "code": "00700.HK",
+        "detail": "分红派息：每股 4.5 港元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-JEPQ-2025-06-02",
+        "date": "2025-06-02",
+        "month": "2025-06",
+        "day": "02",
+        "weekday": "周一",
+        "market": "",
+        "targetId": "",
+        "name": "纳指高息 ETF",
+        "code": "JEPQ.US",
+        "detail": "分红派息：每股 0.621 美元",
+        "status": "现金派息"
+      },
+      {
         "id": "div-a-600941.SH-2025-06-06",
         "date": "2025-06-06",
         "month": "2025-06",
@@ -3784,6 +3807,19 @@
         "code": "600941.SH",
         "detail": "分红派息：每股 2.2916 元",
         "status": "除权派息"
+      },
+      {
+        "id": "div-g-0941.HK-2025-06-06",
+        "date": "2025-06-06",
+        "month": "2025-06",
+        "day": "06",
+        "weekday": "周五",
+        "market": "",
+        "targetId": "",
+        "name": "中国移动(港)",
+        "code": "00941.HK",
+        "detail": "分红派息：每股 2.49 港元",
+        "status": "现金派息"
       },
       {
         "id": "div-a-600019.SH-2025-06-11",
@@ -3799,6 +3835,32 @@
         "status": "除权派息"
       },
       {
+        "id": "div-g-9988.HK-2025-06-11",
+        "date": "2025-06-11",
+        "month": "2025-06",
+        "day": "11",
+        "weekday": "周三",
+        "market": "",
+        "targetId": "",
+        "name": "阿里巴巴-W",
+        "code": "09988.HK",
+        "detail": "分红派息：每股 1.9578 港元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-NVDA-2025-06-11",
+        "date": "2025-06-11",
+        "month": "2025-06",
+        "day": "11",
+        "weekday": "周三",
+        "market": "us",
+        "targetId": "NVDA",
+        "name": "英伟达",
+        "code": "NVDA.US",
+        "detail": "分红派息：每股 0.01 美元",
+        "status": "现金派息"
+      },
+      {
         "id": "div-a-000333.SZ-2025-06-12",
         "date": "2025-06-12",
         "month": "2025-06",
@@ -3810,6 +3872,19 @@
         "code": "000333.SZ",
         "detail": "分红派息：每股 3.5 元",
         "status": "除权派息"
+      },
+      {
+        "id": "div-g-0883.HK-2025-06-12",
+        "date": "2025-06-12",
+        "month": "2025-06",
+        "day": "12",
+        "weekday": "周四",
+        "market": "",
+        "targetId": "",
+        "name": "中国海洋石油(港)",
+        "code": "00883.HK",
+        "detail": "分红派息：每股 0.66 港元",
+        "status": "现金派息"
       },
       {
         "id": "div-a-600028.SH-2025-06-18",
@@ -3851,6 +3926,19 @@
         "status": "除权派息"
       },
       {
+        "id": "div-g-SCHD-2025-06-25",
+        "date": "2025-06-25",
+        "month": "2025-06",
+        "day": "25",
+        "weekday": "周三",
+        "market": "",
+        "targetId": "",
+        "name": "美股红利 ETF",
+        "code": "SCHD.US",
+        "detail": "分红派息：每股 0.26 美元",
+        "status": "现金派息"
+      },
+      {
         "id": "div-a-600585.SH-2025-06-27",
         "date": "2025-06-27",
         "month": "2025-06",
@@ -3862,6 +3950,32 @@
         "code": "600585.SH",
         "detail": "分红派息：每股 0.71 元",
         "status": "除权派息"
+      },
+      {
+        "id": "div-g-VOO-2025-06-30",
+        "date": "2025-06-30",
+        "month": "2025-06",
+        "day": "30",
+        "weekday": "周一",
+        "market": "",
+        "targetId": "",
+        "name": "标普500 ETF",
+        "code": "VOO.US",
+        "detail": "分红派息：每股 1.745 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-JEPQ-2025-07-01",
+        "date": "2025-07-01",
+        "month": "2025-07",
+        "day": "01",
+        "weekday": "周二",
+        "market": "",
+        "targetId": "",
+        "name": "纳指高息 ETF",
+        "code": "JEPQ.US",
+        "detail": "分红派息：每股 0.494 美元",
+        "status": "现金派息"
       },
       {
         "id": "div-a-601088.SH-2025-07-07",
@@ -3988,10 +4102,62 @@
         "weekday": "周三",
         "market": "a",
         "targetId": "600377",
-        "name": "XD宁沪高",
+        "name": "宁沪高速",
         "code": "600377.SH",
         "detail": "分红派息：每股 0.49 元",
         "status": "除权派息"
+      },
+      {
+        "id": "div-g-JEPQ-2025-08-01",
+        "date": "2025-08-01",
+        "month": "2025-08",
+        "day": "01",
+        "weekday": "周五",
+        "market": "",
+        "targetId": "",
+        "name": "纳指高息 ETF",
+        "code": "JEPQ.US",
+        "detail": "分红派息：每股 0.444 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-AAPL-2025-08-11",
+        "date": "2025-08-11",
+        "month": "2025-08",
+        "day": "11",
+        "weekday": "周一",
+        "market": "us",
+        "targetId": "AAPL",
+        "name": "苹果",
+        "code": "AAPL.US",
+        "detail": "分红派息：每股 0.26 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-0005.HK-2025-08-14",
+        "date": "2025-08-14",
+        "month": "2025-08",
+        "day": "14",
+        "weekday": "周四",
+        "market": "",
+        "targetId": "",
+        "name": "汇丰控股",
+        "code": "00005.HK",
+        "detail": "分红派息：每股 0.7777 港元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-MSFT-2025-08-21",
+        "date": "2025-08-21",
+        "month": "2025-08",
+        "day": "21",
+        "weekday": "周四",
+        "market": "us",
+        "targetId": "MSFT",
+        "name": "微软",
+        "code": "MSFT.US",
+        "detail": "分红派息：每股 0.83 美元",
+        "status": "现金派息"
       },
       {
         "id": "div-a-000651.SZ-2025-08-29",
@@ -4018,6 +4184,58 @@
         "code": "600941.SH",
         "detail": "分红派息：每股 2.5025 元",
         "status": "除权派息"
+      },
+      {
+        "id": "div-g-0941.HK-2025-09-01",
+        "date": "2025-09-01",
+        "month": "2025-09",
+        "day": "01",
+        "weekday": "周一",
+        "market": "",
+        "targetId": "",
+        "name": "中国移动(港)",
+        "code": "00941.HK",
+        "detail": "分红派息：每股 2.75 港元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-JEPQ-2025-09-02",
+        "date": "2025-09-02",
+        "month": "2025-09",
+        "day": "02",
+        "weekday": "周二",
+        "market": "",
+        "targetId": "",
+        "name": "纳指高息 ETF",
+        "code": "JEPQ.US",
+        "detail": "分红派息：每股 0.442 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-0883.HK-2025-09-11",
+        "date": "2025-09-11",
+        "month": "2025-09",
+        "day": "11",
+        "weekday": "周四",
+        "market": "",
+        "targetId": "",
+        "name": "中国海洋石油(港)",
+        "code": "00883.HK",
+        "detail": "分红派息：每股 0.73 港元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-NVDA-2025-09-11",
+        "date": "2025-09-11",
+        "month": "2025-09",
+        "day": "11",
+        "weekday": "周四",
+        "market": "us",
+        "targetId": "NVDA",
+        "name": "英伟达",
+        "code": "NVDA.US",
+        "detail": "分红派息：每股 0.01 美元",
+        "status": "现金派息"
       },
       {
         "id": "div-a-600028.SH-2025-09-12",
@@ -4059,6 +4277,32 @@
         "status": "除权派息"
       },
       {
+        "id": "div-g-SCHD-2025-09-24",
+        "date": "2025-09-24",
+        "month": "2025-09",
+        "day": "24",
+        "weekday": "周三",
+        "market": "",
+        "targetId": "",
+        "name": "美股红利 ETF",
+        "code": "SCHD.US",
+        "detail": "分红派息：每股 0.26 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-VOO-2025-09-29",
+        "date": "2025-09-29",
+        "month": "2025-09",
+        "day": "29",
+        "weekday": "周一",
+        "market": "",
+        "targetId": "",
+        "name": "标普500 ETF",
+        "code": "VOO.US",
+        "detail": "分红派息：每股 1.74 美元",
+        "status": "现金派息"
+      },
+      {
         "id": "div-a-600585.SH-2025-09-30",
         "date": "2025-09-30",
         "month": "2025-09",
@@ -4070,6 +4314,19 @@
         "code": "600585.SH",
         "detail": "分红派息：每股 0.24 元",
         "status": "除权派息"
+      },
+      {
+        "id": "div-g-JEPQ-2025-10-01",
+        "date": "2025-10-01",
+        "month": "2025-10",
+        "day": "01",
+        "weekday": "周三",
+        "market": "",
+        "targetId": "",
+        "name": "纳指高息 ETF",
+        "code": "JEPQ.US",
+        "detail": "分红派息：每股 0.446 美元",
+        "status": "现金派息"
       },
       {
         "id": "div-a-600938.SH-2025-10-17",
@@ -4098,6 +4355,32 @@
         "status": "除权派息"
       },
       {
+        "id": "div-g-JEPQ-2025-11-03",
+        "date": "2025-11-03",
+        "month": "2025-11",
+        "day": "03",
+        "weekday": "周一",
+        "market": "",
+        "targetId": "",
+        "name": "纳指高息 ETF",
+        "code": "JEPQ.US",
+        "detail": "分红派息：每股 0.476 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-0005.HK-2025-11-06",
+        "date": "2025-11-06",
+        "month": "2025-11",
+        "day": "06",
+        "weekday": "周四",
+        "market": "",
+        "targetId": "",
+        "name": "汇丰控股",
+        "code": "00005.HK",
+        "detail": "分红派息：每股 0.7777 港元",
+        "status": "现金派息"
+      },
+      {
         "id": "div-a-601088.SH-2025-11-10",
         "date": "2025-11-10",
         "month": "2025-11",
@@ -4111,6 +4394,19 @@
         "status": "除权派息"
       },
       {
+        "id": "div-g-AAPL-2025-11-10",
+        "date": "2025-11-10",
+        "month": "2025-11",
+        "day": "10",
+        "weekday": "周一",
+        "market": "us",
+        "targetId": "AAPL",
+        "name": "苹果",
+        "code": "AAPL.US",
+        "detail": "分红派息：每股 0.26 美元",
+        "status": "现金派息"
+      },
+      {
         "id": "div-a-000333.SZ-2025-11-18",
         "date": "2025-11-18",
         "month": "2025-11",
@@ -4122,6 +4418,45 @@
         "code": "000333.SZ",
         "detail": "分红派息：每股 0.5 元",
         "status": "除权派息"
+      },
+      {
+        "id": "div-g-MSFT-2025-11-20",
+        "date": "2025-11-20",
+        "month": "2025-11",
+        "day": "20",
+        "weekday": "周四",
+        "market": "us",
+        "targetId": "MSFT",
+        "name": "微软",
+        "code": "MSFT.US",
+        "detail": "分红派息：每股 0.91 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-JEPQ-2025-12-01",
+        "date": "2025-12-01",
+        "month": "2025-12",
+        "day": "01",
+        "weekday": "周一",
+        "market": "",
+        "targetId": "",
+        "name": "纳指高息 ETF",
+        "code": "JEPQ.US",
+        "detail": "分红派息：每股 0.553 美元",
+        "status": "现金派息"
+      },
+      {
+        "id": "div-g-NVDA-2025-12-04",
+        "date": "2025-12-04",
+        "month": "2025-12",
+        "day": "04",
+        "weekday": "周四",
+        "market": "us",
+        "targetId": "NVDA",
+        "name": "英伟达",
+        "code": "NVDA.US",
+        "detail": "分红派息：每股 0.01 美元",
+        "status": "现金派息"
       },
       {
         "id": "div-g-SCHD-2025-12-10",
@@ -4536,7 +4871,7 @@
         "targetId": "",
         "name": "阿里巴巴-W",
         "code": "09988.HK",
-        "detail": "分红派息：每股 1.0282 港元",
+        "detail": "分红派息：每股 1.0278 港元",
         "status": "现金派息"
       },
       {
@@ -4755,7 +5090,7 @@
         "weekday": "周一",
         "market": "a",
         "targetId": "600377",
-        "name": "XD宁沪高",
+        "name": "宁沪高速",
         "code": "600377.SH",
         "detail": "分红派息：每股 0.49 元",
         "status": "除权派息"
@@ -5108,7 +5443,7 @@
         "targetId": "",
         "name": "汇丰控股",
         "code": "00005.HK",
-        "detail": "分红派息：每股 0.7834 港元",
+        "detail": "分红派息：每股 0.7831 港元",
         "status": "现金派息"
       },
       {
@@ -5171,7 +5506,7 @@
         "weekday": "周一",
         "market": "a",
         "targetId": "600377",
-        "name": "XD宁沪高",
+        "name": "宁沪高速",
         "code": "600377.SH",
         "detail": "分红派息：每股 0.25 元",
         "status": "除权派息"
@@ -5215,19 +5550,6 @@
         "name": "三环集团",
         "code": "06951.HK",
         "detail": "已挂牌上市 · 首日表现 +4.7%",
-        "status": "已上市"
-      },
-      {
-        "id": "ipo-hist-00537.HK-2026-07-09",
-        "date": "2026-07-09",
-        "month": "2026-07",
-        "day": "09",
-        "weekday": "周四",
-        "market": "hk",
-        "targetId": "hk-history-00537",
-        "name": "普源精电",
-        "code": "00537.HK",
-        "detail": "已挂牌上市 · 首日表现 -37.4%",
         "status": "已上市"
       },
       {
@@ -5439,32 +5761,6 @@
         "status": "已上市"
       },
       {
-        "id": "ipo-start-00977.HK-2026-11-30",
-        "date": "2026-11-30",
-        "month": "2026-11",
-        "day": "30",
-        "weekday": "周一",
-        "market": "hk",
-        "targetId": "00977",
-        "name": "合肥酷芯微电子股份有限公司",
-        "code": "00977.HK",
-        "detail": "开启申购 · 发行价 131.20港元",
-        "status": "申购开启"
-      },
-      {
-        "id": "ipo-end-00977.HK-2026-12-03",
-        "date": "2026-12-03",
-        "month": "2026-12",
-        "day": "03",
-        "weekday": "周四",
-        "market": "hk",
-        "targetId": "00977",
-        "name": "合肥酷芯微电子股份有限公司",
-        "code": "00977.HK",
-        "detail": "申购截止 · 一手本金 HK$6,626",
-        "status": "截止认购"
-      },
-      {
         "id": "ipo-start-02437.HK-2026-12-07",
         "date": "2026-12-07",
         "month": "2026-12",
@@ -5517,17 +5813,17 @@
         "status": "申购开启"
       },
       {
-        "id": "ipo-list-00977.HK-2026-12-08",
+        "id": "ipo-hist-00977.HK-2026-12-08",
         "date": "2026-12-08",
         "month": "2026-12",
         "day": "08",
         "weekday": "周二",
         "market": "hk",
-        "targetId": "00977",
-        "name": "合肥酷芯微电子股份有限公司",
+        "targetId": "hk-history-00977",
+        "name": "合肥酷芯微电子",
         "code": "00977.HK",
-        "detail": "港交所挂牌上市 · 发行价 131.20港元",
-        "status": "挂牌上市"
+        "detail": "已挂牌上市 · 首日表现 +115.7%",
+        "status": "已上市"
       },
       {
         "id": "ipo-end-02437.HK-2026-12-10",

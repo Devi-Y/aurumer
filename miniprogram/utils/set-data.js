@@ -19,12 +19,22 @@ function sameValue(a, b) {
 }
 
 function setDataIfChanged(page, patch, callback) {
-  const data = (page && page.data) || {};
+  if (!page || typeof page.setData !== "function") return false;
+  const data = page.data || {};
+  if (!page._sentViewData) {
+    page._sentViewData = {};
+  }
+  const sent = page._sentViewData;
   const next = {};
   let changed = false;
   for (const key of Object.keys(patch || {})) {
-    if (!sameValue(data[key], patch[key])) {
-      next[key] = patch[key];
+    const val = patch[key];
+    const alreadySynced = Object.prototype.hasOwnProperty.call(sent, key)
+      && sameValue(sent[key], val)
+      && sameValue(data[key], val);
+    if (!alreadySynced) {
+      next[key] = val;
+      sent[key] = val;
       changed = true;
     }
   }

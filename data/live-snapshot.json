@@ -1,5 +1,5 @@
 {
-  "status": "partial",
+  "status": "live",
   "updatedAt": "2026-12-14T03:26:28.056Z",
   "durationMs": 12815,
   "sources": [
@@ -90,8 +90,8 @@
       "id": "tencent-a-fund",
       "name": "腾讯证券 515180 红利ETF行情",
       "url": "https://qt.gtimg.cn/q=sh515180",
-      "ok": false,
-      "error": "515180 quote/history unavailable"
+      "ok": true,
+      "error": null
     },
     {
       "id": "gold-yahoo",
@@ -6699,7 +6699,11 @@
         "cons": [
           "不代表当前申购机会"
         ],
-        "publicAnswer": null,
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
         "publishedEstimate": null
       },
       {
@@ -6746,7 +6750,11 @@
         "cons": [
           "不代表当前申购机会"
         ],
-        "publicAnswer": null,
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
         "publishedEstimate": null
       },
       {
@@ -6793,7 +6801,11 @@
         "cons": [
           "不代表当前申购机会"
         ],
-        "publicAnswer": null,
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
         "publishedEstimate": null
       },
       {
@@ -6840,7 +6852,11 @@
         "cons": [
           "不代表当前申购机会"
         ],
-        "publicAnswer": null,
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
         "publishedEstimate": null
       },
       {
@@ -6888,7 +6904,11 @@
         "cons": [
           "不代表当前申购机会"
         ],
-        "publicAnswer": null,
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
         "publishedEstimate": null
       },
       {
@@ -6935,7 +6955,11 @@
         "cons": [
           "不代表当前申购机会"
         ],
-        "publicAnswer": null,
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
         "publishedEstimate": null
       },
       {
@@ -6982,7 +7006,11 @@
         "cons": [
           "不代表当前申购机会"
         ],
-        "publicAnswer": null,
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
         "publishedEstimate": null
       },
       {
@@ -7029,7 +7057,11 @@
         "cons": [
           "不代表当前申购机会"
         ],
-        "publicAnswer": null,
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
         "publishedEstimate": null
       },
       {
@@ -7077,7 +7109,11 @@
         "cons": [
           "不代表当前申购机会"
         ],
-        "publicAnswer": null,
+        "publicAnswer": {
+          "verdict": "已结束",
+          "action": "历史样本已结束，只保留结果回顾。",
+          "score": null
+        },
         "publishedEstimate": null
       },
       {
@@ -10424,9 +10460,9 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 22.94,
+        "pe": 22.93,
         "pb": 3.28,
-        "marketCap": 748972000000,
+        "marketCap": 748727000000,
         "turnoverRate": 0.17
       },
       {
@@ -11461,8 +11497,8 @@
         "historySource": "腾讯证券前复权日线",
         "pe": 17.82,
         "pb": 1.63,
-        "marketCap": 2280179000000,
-        "turnoverRate": 0.44
+        "marketCap": 2280396000000,
+        "turnoverRate": 0.45
       },
       {
         "code": "601398.SH",
@@ -12494,9 +12530,9 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 8.13,
+        "pe": 8.14,
         "pb": 0.78,
-        "marketCap": 3125683000000,
+        "marketCap": 3129247000000,
         "turnoverRate": 0.1
       },
       {
@@ -13529,9 +13565,9 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 7.04,
+        "pe": 7.03,
         "pb": 0.91,
-        "marketCap": 1076131000000,
+        "marketCap": 1075122000000,
         "turnoverRate": 0.2
       },
       {
@@ -14564,10 +14600,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 8.52,
+        "pe": 8.54,
         "pb": 0.84,
-        "marketCap": 3031948000000,
-        "turnoverRate": 1.39
+        "marketCap": 3039796000000,
+        "turnoverRate": 1.4
       },
       {
         "code": "600377.SH",
@@ -15599,9 +15635,9 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 15.37,
+        "pe": 15.36,
         "pb": 1.65,
-        "marketCap": 70881000000,
+        "marketCap": 70831000000,
         "turnoverRate": 0.26
       },
       {
@@ -16634,9 +16670,9 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 20.05,
+        "pe": 20.06,
         "pb": 2.46,
-        "marketCap": 1092010000000,
+        "marketCap": 1092884000000,
         "turnoverRate": 0.12
       },
       {
@@ -17669,10 +17705,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 9.96,
+        "pe": 9.95,
         "pb": 1.64,
-        "marketCap": 1386449000000,
-        "turnoverRate": 1.39
+        "marketCap": 1385973000000,
+        "turnoverRate": 1.4
       },
       {
         "code": "000651.SZ",
@@ -18706,7 +18742,7 @@
         "historySource": "腾讯证券前复权日线",
         "pe": 8.97,
         "pb": 1.48,
-        "marketCap": 222712000000,
+        "marketCap": 222600000000,
         "turnoverRate": 0.49
       },
       {
@@ -19739,10 +19775,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 21.45,
+        "pe": 21.46,
         "pb": 0.51,
-        "marketCap": 96359000000,
-        "turnoverRate": 0.3
+        "marketCap": 96412000000,
+        "turnoverRate": 0.31
       },
       {
         "code": "000333.SZ",
@@ -20776,8 +20812,8 @@
         "historySource": "腾讯证券前复权日线",
         "pe": 14.82,
         "pb": 3.4,
-        "marketCap": 703244000000,
-        "turnoverRate": 0.22
+        "marketCap": 703170000000,
+        "turnoverRate": 0.23
       },
       {
         "code": "600011.SH",
@@ -21812,7 +21848,7 @@
         "pe": 16.06,
         "pb": 1.8,
         "marketCap": 118678000000,
-        "turnoverRate": 0.35
+        "turnoverRate": 0.36
       },
       {
         "code": "601288.SH",
@@ -22844,9 +22880,9 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 8.41,
+        "pe": 8.42,
         "pb": 0.89,
-        "marketCap": 2579375000000,
+        "marketCap": 2582875000000,
         "turnoverRate": 0.06
       },
       {
@@ -23879,10 +23915,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 7.48,
+        "pe": 7.49,
         "pb": 0.64,
-        "marketCap": 747558000000,
-        "turnoverRate": 0.43
+        "marketCap": 748441000000,
+        "turnoverRate": 0.44
       },
       {
         "code": "601166.SH",
@@ -24914,9 +24950,9 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 5.45,
+        "pe": 5.44,
         "pb": 0.48,
-        "marketCap": 409078000000,
+        "marketCap": 408655000000,
         "turnoverRate": 0.33
       },
       {
@@ -26987,7 +27023,7 @@
         "pe": 17.1,
         "pb": 0.57,
         "marketCap": 94056000000,
-        "turnoverRate": 0.46
+        "turnoverRate": 0.47
       },
       {
         "code": "600028.SH",
@@ -28019,9 +28055,9 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 16.74,
-        "pb": 0.81,
-        "marketCap": 683244000000,
+        "pe": 16.77,
+        "pb": 0.82,
+        "marketCap": 684451000000,
         "turnoverRate": 0.16
       },
       {
@@ -30089,9 +30125,9 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 14.7,
+        "pe": 14.68,
         "pb": 0.65,
-        "marketCap": 134178000000,
+        "marketCap": 133960000000,
         "turnoverRate": 0.24
       }
     ],
@@ -37309,10 +37345,10 @@
         "fundManager": "易方达基金",
         "inceptionDate": "2019-11-26",
         "expenseRatio": "管理费 0.15% · 托管费 0.05%",
-        "currentPrice": 1.388,
+        "currentPrice": 1.387,
         "previousClose": 1.369,
-        "changePercent": 1.39,
-        "asOf": "2026-12-14T03:26:15.000Z",
+        "changePercent": 1.31,
+        "asOf": "2026-12-14",
         "source": "腾讯证券公开行情",
         "priceSource": "腾讯证券公开行情",
         "priceAsOf": "2026-12-14T03:26:15.000Z",
@@ -42316,12 +42352,12 @@
     }
   ],
   "globalMarkets": {
-    "updatedAt": "2026-12-14T03:26:29.043Z",
+    "updatedAt": "2026-12-14T03:34:08.363Z",
     "insight": {
       "title": "今日市场解读",
-      "summary": "全球三大市场同步回暖，港股领涨（+0.31%）"
+      "summary": "全球三大市场同步回暖，港股领涨（+0.58%）"
     },
-    "aShareTurnoverYi": 9769,
+    "aShareTurnoverYi": 9913,
     "upcomingMacro": [
       {
         "date": "2027-01-27",
@@ -42347,10 +42383,10 @@
         "shortName": "A股",
         "code": "000001.SH",
         "digits": 2,
-        "price": 3632.92,
-        "change": 3.82,
-        "changePercent": 0.11,
-        "amountYi": 4595.5,
+        "price": 3630.1,
+        "change": 1,
+        "changePercent": 0.03,
+        "amountYi": 4663.5,
         "asOf": "2026-12-14",
         "series": [
           4163.1,
@@ -42472,7 +42508,7 @@
           3635.07,
           3652.71,
           3629.1,
-          3632.92
+          3630.1
         ],
         "recentBars": [
           {
@@ -42513,7 +42549,7 @@
           },
           {
             "date": "12-14",
-            "pct": 0.28
+            "pct": 0.27
           }
         ]
       },
@@ -42524,10 +42560,10 @@
         "shortName": "深证成指",
         "code": "399001.SZ",
         "digits": 2,
-        "price": 10776.14,
-        "change": 91.78,
-        "changePercent": 0.86,
-        "amountYi": 5173.4,
+        "price": 10761.06,
+        "change": 76.7,
+        "changePercent": 0.72,
+        "amountYi": 5249.3,
         "asOf": "2026-12-14",
         "series": [
           16372.5,
@@ -42649,7 +42685,7 @@
           10667.45,
           10795.1,
           10684.36,
-          10776.14
+          10761.06
         ],
         "recentBars": [
           {
@@ -42690,7 +42726,7 @@
           },
           {
             "date": "12-14",
-            "pct": 1.1
+            "pct": 1.08
           }
         ]
       },
@@ -42701,13 +42737,13 @@
         "shortName": "创业板指",
         "code": "399006.SZ",
         "digits": 2,
-        "price": 2328.74,
-        "change": 11.78,
-        "changePercent": 0.51,
-        "amountYi": 2231.7,
+        "price": 2324.44,
+        "change": 7.48,
+        "changePercent": 0.32,
+        "amountYi": 2262.9,
         "asOf": "2026-12-14",
         "series": [
-          2328.74
+          2324.44
         ],
         "recentBars": [
           {
@@ -42723,10 +42759,10 @@
         "shortName": "港股",
         "code": "HSI.HK",
         "digits": 2,
-        "price": 22296.7,
-        "change": 69.29,
-        "changePercent": 0.31,
-        "amountYi": 822.6,
+        "price": 22356.94,
+        "change": 129.53,
+        "changePercent": 0.58,
+        "amountYi": 856.1,
         "asOf": "2026-12-14",
         "series": [
           23076.91,
@@ -42848,7 +42884,7 @@
           22443.29,
           22424.43,
           22227.41,
-          22296.7
+          22356.94
         ],
         "recentBars": [
           {
@@ -42889,7 +42925,7 @@
           },
           {
             "date": "12-14",
-            "pct": 0.31
+            "pct": 0.56
           }
         ]
       },
@@ -42900,10 +42936,10 @@
         "shortName": "恒生科技",
         "code": "HSTECH",
         "digits": 2,
-        "price": 3623.77,
-        "change": 63.52,
-        "changePercent": 1.78,
-        "amountYi": 279.6,
+        "price": 3640.36,
+        "change": 80.11,
+        "changePercent": 2.25,
+        "amountYi": 287.7,
         "asOf": "2026-12-14",
         "series": [
           4.33,
@@ -43025,7 +43061,7 @@
           3.45,
           3.48,
           3.48,
-          3623.77
+          3640.36
         ],
         "recentBars": [
           {
@@ -43066,7 +43102,7 @@
           },
           {
             "date": "12-14",
-            "pct": 2.01
+            "pct": 2.3
           }
         ]
       },
@@ -43077,10 +43113,10 @@
         "shortName": "国企指数",
         "code": "HSCEI",
         "digits": 2,
-        "price": 7570.84,
-        "change": 37.42,
-        "changePercent": 0.5,
-        "amountYi": 307.5,
+        "price": 7593.81,
+        "change": 60.39,
+        "changePercent": 0.8,
+        "amountYi": 318,
         "asOf": "2026-12-14",
         "series": [
           7608.38,
@@ -43202,7 +43238,7 @@
           7518.95,
           7541.41,
           7533.42,
-          7570.84
+          7593.81
         ],
         "recentBars": [
           {
@@ -43243,7 +43279,7 @@
           },
           {
             "date": "12-14",
-            "pct": 0.5
+            "pct": 0.78
           }
         ]
       },
@@ -43785,8 +43821,8 @@
         "shortName": "美元兑人民币",
         "code": "USD/CNY",
         "digits": 4,
-        "price": 6.6824,
-        "change": 0.0043,
+        "price": 6.6819,
+        "change": 0.0038,
         "changePercent": 0.06,
         "amountYi": null,
         "asOf": "2026-12-14",
@@ -43910,7 +43946,7 @@
           6.6743,
           6.6739,
           6.6781,
-          6.6824
+          6.6819
         ],
         "recentBars": [
           {
@@ -44139,9 +44175,9 @@
         "shortName": "欧元兑美元",
         "code": "EUR/USD",
         "digits": 4,
-        "price": 1.0782,
-        "change": 0.002,
-        "changePercent": 0.19,
+        "price": 1.0783,
+        "change": 0.0021,
+        "changePercent": 0.2,
         "amountYi": null,
         "asOf": "2026-12-14",
         "series": [
@@ -44264,7 +44300,7 @@
           1.0866,
           1.0892,
           1.0762,
-          1.0782
+          1.0783
         ],
         "recentBars": [
           {
@@ -44305,7 +44341,7 @@
           },
           {
             "date": "12-14",
-            "pct": 0.19
+            "pct": 0.2
           }
         ]
       },
@@ -45783,5 +45819,5 @@
       ]
     }
   },
-  "revisionAt": "2026-12-14T03:26:29.045Z"
+  "revisionAt": "2026-12-14T03:34:08.364Z"
 }

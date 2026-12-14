@@ -131,7 +131,7 @@
         </button>
         <view class="wx-main">
           <text class="wx-title">{{quickLogging ? '正在连接微信…' : '微信身份认证登录'}}</text>
-          <text class="wx-sub">一键带出微信头像、微信昵称与绑定手机号</text>
+          <text class="wx-sub">一键带出微信头像、昵称与手机号</text>
         </view>
         <view class="wx-cta-pill">{{quickLogging ? '连接中' : '认证登录 ›'}}</view>
       </view>

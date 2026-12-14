@@ -407,7 +407,7 @@
 
       <!-- 对标 Robinhood × 富途 × 息记：首屏只留参考区间 + 四格核心指标 + 1张代表主图，告别跨标签重复长页 -->
       <view wx:if="{{activeModule == 'overview' && (view.market == 'us' || view.market == 'a' || view.market == 'hk' || view.market == 'guru' || view.market == 'gold')}}" class="module-content">
-        <view wx:if="{{view.overview.orderPlan}}" class="section-card ref-plan-card">
+        <view wx:if="{{view.overview.orderPlan}}" class="section-card ref-plan-card {{view.market == 'hk' ? 'is-hk-plan' : ''}}">
           <view class="ref-plan-head">
             <text class="block-title">{{view.overview.orderPlan.title}}</text>
             <text class="verdict-stamp tone-{{view.overview.orderPlan.verdictTone}}">{{view.overview.orderPlan.verdictBadge}}</text>

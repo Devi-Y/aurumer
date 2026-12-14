@@ -3462,3 +3462,40 @@
   font-size: 22rpx;
   line-height: 1.4;
 }
+
+.ref-plan-card.is-hk-plan .ref-plan-rows {
+  flex-direction: column !important;
+  gap: 10rpx !important;
+}
+
+.ref-plan-card.is-hk-plan .ref-plan-row {
+  flex: none !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  padding: 12rpx 14rpx !important;
+  gap: 14rpx !important;
+}
+
+.ref-plan-card.is-hk-plan .ref-plan-k {
+  flex-shrink: 0 !important;
+  padding-top: 2rpx;
+}
+
+.ref-plan-card.is-hk-plan .ref-plan-right {
+  flex: 1 !important;
+  min-width: 0 !important;
+  align-items: flex-end !important;
+  text-align: right !important;
+}
+
+.ref-plan-card.is-hk-plan .ref-plan-v,
+.ref-plan-card.is-hk-plan .ref-plan-note {
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.38 !important;
+}

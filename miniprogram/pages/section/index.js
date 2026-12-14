@@ -731,7 +731,7 @@ function hkFirstDayChart(snapshot) {
     upText: `${up}只涨`,
     flatDownText: `${changes.length - up}只平/跌`,
     rangeText: `最高 ${signedPct(maxVal, 1)} · 最低 ${signedPct(minVal, 1)}`,
-    ...zeroAxisBars(changes),
+    ...zeroAxisBars(changes.slice(-36)),
   };
 }
 

@@ -974,6 +974,13 @@ button.wpp-phone-btn:not([size='mini']) {
   box-shadow: 0 8rpx 24rpx rgba(16, 35, 62, 0.14);
 }
 
+.wx-quick-row.is-bottom-card .wx-sub {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.35;
+}
+
 .wx-profile-panel.is-bottom-panel {
   background: #10233e;
   border: 1rpx solid rgba(246, 220, 170, 0.28);

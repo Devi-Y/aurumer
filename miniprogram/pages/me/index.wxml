@@ -1,78 +1,9 @@
 <view class="page-shell me-shell">
-  <!-- 1:1 对标问岳「我的」：暗色融顶深海远山流金头图 + 真实微信头像/昵称登录 + 皇冠麦穗徽章 -->
+  <!-- 1:1 对标问岳「我的」：暗色融顶深海远山流金头图 + 皇冠麦穗徽章（微信账号认证卡按要求移至最底部） -->
   <view class="me-hero">
     <image class="me-hero-bg" src="{{heroMountainsSrc}}" mode="scaleToFill" aria-hidden="true"></image>
 
     <view class="me-hero-inner">
-      <view wx:if="{{!quickLogged}}" class="wx-quick-row" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="onQuickWxLogin" role="button" aria-role="button">
-        <button class="wx-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" catchtap="noop" aria-label="点击授权微信头像">
-          <image wx:if="{{avatarUrl}}" class="wx-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
-          <view wx:else class="wx-avatar-ring">岳</view>
-        </button>
-        <view class="wx-main">
-          <text class="wx-title">{{quickLogging ? '正在连接微信…' : '微信身份认证登录'}}</text>
-          <text class="wx-sub">一键带出微信头像、微信昵称与绑定手机号</text>
-        </view>
-        <view class="wx-cta-pill">{{quickLogging ? '连接中' : '认证登录 ›'}}</view>
-      </view>
-
-      <view wx:else class="wx-quick-row logged">
-        <button class="wx-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" aria-label="点击更换微信头像">
-          <image wx:if="{{avatarUrl}}" class="wx-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
-          <view wx:else class="wx-avatar-ring">{{nickInitial}}</view>
-        </button>
-        <view class="wx-main" bindtap="toggleProfileEdit" role="button" aria-role="button">
-          <view class="wx-name-line">
-            <text class="wx-title">{{wxNick || '点击带出微信昵称'}}</text>
-            <text class="wx-role-badge {{joinedGroup ? 'vip' : ''}}">{{joinedGroup ? '年度会员' : '已认证'}}</text>
-          </view>
-          <text class="wx-sub">{{wxContact ? ('账号：' + wxContact + (uidCode ? ' · ' + uidCode : '')) : ((uidCode ? uidCode + ' · ' : '') + '点击此处带出微信名与联系号')}}</text>
-        </view>
-        <view class="wx-edit-pill" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="toggleProfileEdit" role="button" aria-role="button">{{profileEditing ? '收起' : (wxNick && wxContact ? '已完善' : '完善资料')}}</view>
-      </view>
-
-      <!-- 微信原生头像 + 微信昵称一键弹出带出 + 绑定手机号一键授权 / 微信号填写 -->
-      <view wx:if="{{quickLogged && profileEditing}}" class="wx-profile-panel">
-        <view class="wpp-field">
-          <text class="wpp-lbl">微信昵称</text>
-          <input
-            class="wpp-in"
-            type="nickname"
-            focus="{{nickFocus}}"
-            value="{{wxNick}}"
-            placeholder="点击此处，键盘上方一键填入微信名"
-            placeholder-class="wpp-ph"
-            bindinput="onNickInput"
-            bindfocus="onInputFocus"
-            bindchange="onNickChange"
-            bindblur="onNickBlur"
-            bindnicknamereview="onNickChange"
-          />
-        </view>
-        <view class="wpp-field">
-          <text class="wpp-lbl">微信号/手机</text>
-          <input
-            class="wpp-in"
-            type="text"
-            maxlength="32"
-            focus="{{contactFocus}}"
-            value="{{wxContact}}"
-            placeholder="填写微信号，或点右侧带出"
-            placeholder-class="wpp-ph"
-            bindfocus="onInputFocus"
-            bindblur="onContactBlur"
-            bindinput="onContactInput"
-            bindconfirm="saveQuickProfile"
-          />
-          <button class="wpp-phone-btn" open-type="getPhoneNumber" bindgetphonenumber="onGetPhoneNumber">微信带出</button>
-        </view>
-        <text class="wpp-tip">点头像可换微信头像；点击第一行自动带出微信名；微信号支持一键带出绑定手机或手动输入</text>
-        <view class="wpp-actions">
-          <view class="wpp-save" hover-class="tap-active" bindtap="saveQuickProfile" role="button" aria-role="button">确认并同步云端</view>
-          <text class="wpp-logout" bindtap="logoutProfile" role="button" aria-role="button">退出登录</text>
-        </view>
-      </view>
-
       <view class="vh-emblem">
         <image class="vh-crown" src="{{vipIcons.crownEmblem}}" mode="aspectFit" aria-hidden="true"></image>
         <view class="vh-laurel-row">
@@ -189,6 +120,77 @@
 
     <view class="me-legal-row">
       <text class="me-legal-link" bindtap="openLegal" role="button" aria-role="button">《服务协议与隐私说明》</text>
+    </view>
+
+    <!-- 微信身份认证与个人资料卡置于页面最底部 -->
+    <view class="me-bottom-account-wrap">
+      <view wx:if="{{!quickLogged}}" class="wx-quick-row is-bottom-card" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="onQuickWxLogin" role="button" aria-role="button">
+        <button class="wx-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" catchtap="noop" aria-label="点击授权微信头像">
+          <image wx:if="{{avatarUrl}}" class="wx-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
+          <view wx:else class="wx-avatar-ring">岳</view>
+        </button>
+        <view class="wx-main">
+          <text class="wx-title">{{quickLogging ? '正在连接微信…' : '微信身份认证登录'}}</text>
+          <text class="wx-sub">一键带出微信头像、微信昵称与绑定手机号</text>
+        </view>
+        <view class="wx-cta-pill">{{quickLogging ? '连接中' : '认证登录 ›'}}</view>
+      </view>
+
+      <view wx:else class="wx-quick-row logged is-bottom-card">
+        <button class="wx-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" aria-label="点击更换微信头像">
+          <image wx:if="{{avatarUrl}}" class="wx-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
+          <view wx:else class="wx-avatar-ring">{{nickInitial}}</view>
+        </button>
+        <view class="wx-main" bindtap="toggleProfileEdit" role="button" aria-role="button">
+          <view class="wx-name-line">
+            <text class="wx-title">{{wxNick || '点击带出微信昵称'}}</text>
+            <text class="wx-role-badge {{joinedGroup ? 'vip' : ''}}">{{joinedGroup ? '年度会员' : '已认证'}}</text>
+          </view>
+          <text class="wx-sub">{{wxContact ? ('账号：' + wxContact + (uidCode ? ' · ' + uidCode : '')) : ((uidCode ? uidCode + ' · ' : '') + (wxNick ? '点此补充微信号或手机' : '点此带出微信名与账号'))}}</text>
+        </view>
+        <view class="wx-edit-pill" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="toggleProfileEdit" role="button" aria-role="button">{{profileEditing ? '收起' : (wxNick && wxContact ? '已完善' : '完善资料')}}</view>
+      </view>
+
+      <view wx:if="{{quickLogged && profileEditing}}" class="wx-profile-panel is-bottom-panel">
+        <view class="wpp-field">
+          <text class="wpp-lbl">微信昵称</text>
+          <input
+            class="wpp-in"
+            type="nickname"
+            focus="{{nickFocus}}"
+            value="{{wxNick}}"
+            placeholder="点击此处，键盘上方一键填入微信名"
+            placeholder-class="wpp-ph"
+            bindinput="onNickInput"
+            bindfocus="onInputFocus"
+            bindchange="onNickChange"
+            bindblur="onNickBlur"
+            bindnicknamereview="onNickChange"
+          />
+        </view>
+        <view class="wpp-field">
+          <text class="wpp-lbl">微信号/手机</text>
+          <input
+            class="wpp-in"
+            type="text"
+            maxlength="32"
+            focus="{{contactFocus}}"
+            value="{{wxContact}}"
+            placeholder="填写微信号，或点右侧带出"
+            placeholder-class="wpp-ph"
+            bindfocus="onInputFocus"
+            bindblur="onContactBlur"
+            bindinput="onContactInput"
+            bindconfirm="saveQuickProfile"
+          />
+          <button class="wpp-phone-btn" open-type="getPhoneNumber" bindgetphonenumber="onGetPhoneNumber">微信带出</button>
+        </view>
+        <text class="wpp-tip">点头像可换微信头像；点击第一行自动带出微信名；微信号支持一键带出绑定手机或手动输入</text>
+        <view class="wpp-actions">
+          <view class="wpp-save" hover-class="tap-active" bindtap="saveQuickProfile" role="button" aria-role="button">确认并同步云端</view>
+          <text class="wpp-logout" bindtap="logoutProfile" role="button" aria-role="button">退出登录</text>
+        </view>
+      </view>
     </view>
   </view>
 

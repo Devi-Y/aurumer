@@ -71,6 +71,10 @@
     </block>
 
     <block wx:elif="{{(checkoutReady || (checking && canPayConfig)) && (!order || !order.paid)}}">
+      <view class="cp-how-strip">
+        <text class="cp-how-title">三步轻松入群：</text>
+        <text class="cp-how-desc">①微信支付锁定当前席位价 → ②自动弹出群主二维码长按添加 → ③24小时内拉群（7天内可无理由全退）</text>
+      </view>
       <button class="wxpay-btn" bindtap="buy" loading="{{paying}}" disabled="{{paying}}">立即微信支付 ¥{{priceCny}} 加入会员群</button>
       <view class="cp-legal-row">
         <text class="join-disclosure">付款即弹群主二维码 · 满18周岁同意</text>

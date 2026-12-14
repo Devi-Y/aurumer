@@ -11,6 +11,7 @@ const { allItems, allAShareStockItems, findItem, money, INVESTOR_NAMES, formatRa
 const { scoreForItem } = require("../../utils/strategy-score");
 const { buildStrategySignal } = require("../../utils/strategy-signals");
 const { buildHkExitPlan, buildHkExitBands, HK_HOT_OVERSUBSCRIPTION } = require("../../utils/hk-exit-plan");
+const { buildHkDecisionProfile } = require("../../utils/hk-decision");
 const { isPositionChange, instrumentSuffix } = require("../../utils/guru-changes");
 const { hkLeverageEligible, goldPlanView, yieldImpliedPlan, cleanUsGrossMargin, US_BANK_SYMBOLS, isABankCode } = require("../../utils/market-lenses");
 const { goldTurningViews } = require("../../utils/daily-answers");
@@ -1402,6 +1403,10 @@ function buildHKView(base, item, snapshot) {
         entryFee: Number(raw.entryFee),
         lotSize: lotSize ? `${lotSize}股` : "1手",
       }
+    : null;
+  const hkFresh = (!snapshot || snapshot.actionsFresh !== false) && raw.actionsFresh !== false;
+  base.hkDecision = !ended && !raw.withdrawn
+    ? buildHkDecisionProfile(item, snapshot, { fresh: hkFresh })
     : null;
 }
 
@@ -3270,6 +3275,24 @@ function buildDetailReferencePlan(base, item, snapshot) {
         gPlan.domesticWatch ? { key: "dom", label: "上海金偏低关注区", value: fmt(gPlan.domesticWatch, "¥", "/克"), note: "" } : null,
       ].filter(Boolean),
     };
+  }
+
+  if (item.market === "hk") {
+    if (item.group === "ended" || raw.historical || raw.withdrawn || item.group === "cancelled") {
+      return null;
+    }
+    if (!fresh) {
+      return {
+        stale: true,
+        title: "港股打新五维决策参考",
+        verdictBadge: "数据待更新",
+        verdictTone: "settled",
+        summary: "当前招股数据待更新，请核对港交所最新公告。",
+        rows: [],
+      };
+    }
+    const dec = base.hkDecision || buildHkDecisionProfile(item, snapshot, { fresh });
+    return dec ? dec.detailPlan : null;
   }
 
   return null;

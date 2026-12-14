@@ -395,6 +395,10 @@ Page({
       profileEditing: next,
       nickFocus: next && !this.data.wxNick,
       contactFocus: next && Boolean(this.data.wxNick) && !this.data.wxContact,
+    }, () => {
+      if (next && typeof wx !== "undefined" && typeof wx.pageScrollTo === "function") {
+        try { wx.pageScrollTo({ scrollTop: 9999, duration: 160 }); } catch (_) {}
+      }
     });
   },
   onNickInput(e) {

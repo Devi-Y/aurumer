@@ -16,13 +16,13 @@ const requireCjs = createRequire(import.meta.url);
 const { SMART_MONEY_PROFILES } = requireCjs("../miniprogram/utils/smart-money.js");
 const { US_NO_GROSS_MARGIN, US_BANK_SYMBOLS, isABankCode } = requireCjs("../miniprogram/utils/market-lenses.js");
 const { getHistoricalDividendYield } = requireCjs("../miniprogram/utils/historical-dividend-yield.js");
-const HK_NOISE_RE = /^(禁售期|国际财务报告准则|国际会计准则理事会|补充协议|配发结果公告|历史财务资料|以公允价值计量.*)$/u;
+const HK_NOISE_RE = /^(禁售期|国际财务报告准则|国际会计准则理事会|补充协议|配发结果公告|历史财务资料|以公允价值计量.*|现金产生单位|首六个月.*|相关证券|发售股份.*|超额配股权)$/u;
 
 function inferHkIndustry(name = "", existing = "") {
   if (existing && String(existing).trim() && existing !== "待整理" && existing !== "港股历史样本" && existing !== "综合企业") return existing;
   const s = String(name);
-  if (/食品|餐饮|茶|饮|消费|乳|酒|服饰|服装|户外|零售/.test(s)) return "餐饮消费";
-  if (/药|生物|医疗|健康|器械|医药/.test(s)) return "医药生物";
+  if (/食品|餐饮|茶|饮|消费|乳|酒|服饰|服装|羽绒|纺织|坦博尔|户外|零售/.test(s)) return "餐饮消费";
+  if (/药|生物|医疗|健康|器械|医药|中药|草本|保济|TCM/i.test(s)) return "医药生物";
   if (/存储|晶存|半导体|芯片|微电子|集成电路/.test(s)) return "半导体";
   if (/智造|智能|机器人|科技|电子|光电|通信|算力/.test(s)) return "科技智造";
   if (/新材料|材料|化工|锂|能源|新能源/.test(s)) return "新材料";
@@ -411,6 +411,9 @@ export async function repairAndEnrichSnapshotFile(filePath) {
     if (Array.isArray(l.cornerstoneInvestors)) {
       l.cornerstoneInvestors = l.cornerstoneInvestors.filter((cs) => !HK_NOISE_RE.test(String(cs || "").trim()));
     }
+    if (l.cornerstoneAmount && !/(百万|千万|亿)/.test(String(l.cornerstoneAmount))) {
+      l.cornerstoneAmount = null;
+    }
     const lotNum = Number(String(l.boardLot || "").replace(/,/g, "").trim());
     const rangeNums = String(l.offerPrice || "").match(/\d+(?:\.\d+)?/g);
     const hiPrice = Number(l.priceHigh || (rangeNums && rangeNums[rangeNums.length - 1]));
@@ -710,7 +713,9 @@ export async function repairAndEnrichSnapshotFile(filePath) {
         const auto5d = await fetchHkPostListingReturn(rec.code, rec.offerPriceValue);
         if (auto5d != null) rec.fiveDayChange = auto5d;
       }
+      const prevRec = byCode.get(rec.code) || {};
       const fullRec = {
+        ...prevRec,
         id: `hk-history-${rec.stockCode}`,
         stockCode: rec.stockCode,
         code: rec.code,
@@ -718,32 +723,39 @@ export async function repairAndEnrichSnapshotFile(filePath) {
         industry: rec.industry,
         offerPrice: rec.offerPrice,
         offerPriceValue: rec.offerPriceValue,
-        boardLotShares: rec.boardLotShares,
-        boardLot: rec.boardLot,
-        entryFee: rec.entryFee,
+        boardLotShares: rec.boardLotShares ?? prevRec.boardLotShares ?? null,
+        boardLot: rec.boardLot || prevRec.boardLot || "",
+        entryFee: rec.entryFee ?? prevRec.entryFee ?? null,
         offerStart: null,
         offerDeadline: null,
         listingDate: rec.listingDate,
-        sponsor: rec.sponsor,
-        sponsorNames: rec.sponsorNames,
-        underwriterNames: [],
-        stabilizingManager: "见历史招股文件",
-        cornerstoneInvestors: [],
-        cornerstonePercent: null,
-        publicOversubscription: rec.publicOversubscription,
-        approxSubscriptionAmount: null,
-        oneLotRate: rec.oneLotRate,
-        oneLotPnl: rec.oneLotPnl,
-        isAH: rec.isAH,
+        sponsor: rec.sponsor || prevRec.sponsor || null,
+        sponsorNames: rec.sponsorNames?.length ? rec.sponsorNames : (prevRec.sponsorNames || []),
+        underwriterNames: prevRec.underwriterNames || [],
+        stabilizingManager: prevRec.stabilizingManager || "见历史招股文件",
+        cornerstoneInvestors: prevRec.cornerstoneInvestors || [],
+        cornerstonePercent: rec.cornerstonePercent ?? prevRec.cornerstonePercent ?? null,
+        hasCornerstone: typeof rec.hasCornerstone === "boolean"
+          ? rec.hasCornerstone
+          : (prevRec.hasCornerstone ?? Boolean((rec.cornerstonePercent ?? prevRec.cornerstonePercent ?? 0) > 0)),
+        publicOversubscription: rec.publicOversubscription ?? prevRec.publicOversubscription ?? null,
+        approxSubscriptionAmount: prevRec.approxSubscriptionAmount ?? null,
+        oneLotRate: rec.oneLotRate ?? prevRec.oneLotRate ?? null,
+        oneLotPnl: rec.oneLotPnl ?? prevRec.oneLotPnl ?? (
+          Number.isFinite(rec.entryFee) && Number.isFinite(rec.firstDayChange)
+            ? Math.round((Number(rec.entryFee) * Number(rec.firstDayChange)) / 100)
+            : null
+        ),
+        isAH: typeof rec.isAH === "boolean" ? rec.isAH : Boolean(prevRec.isAH),
         historical: true,
         listingStatus: "ended",
         reviewNote: null,
         historicalReview: {
           verdict: "已结束",
-          greyMarketChange: rec.greyMarketChange,
-          firstDayChange: rec.firstDayChange,
-          fiveDayChange: rec.fiveDayChange,
-          fiveDayHighChange: null,
+          greyMarketChange: rec.greyMarketChange ?? prevRec.historicalReview?.greyMarketChange ?? null,
+          firstDayChange: rec.firstDayChange ?? prevRec.historicalReview?.firstDayChange ?? null,
+          fiveDayChange: rec.fiveDayChange ?? prevRec.historicalReview?.fiveDayChange ?? null,
+          fiveDayHighChange: prevRec.historicalReview?.fiveDayHighChange ?? null,
         },
         one: "历史样本，仅供回顾。",
         pros: ["来自港股历史回顾样本"],
@@ -755,11 +767,19 @@ export async function repairAndEnrichSnapshotFile(filePath) {
         },
         publishedEstimate: null,
       };
-      byCode.set(rec.code, { ...(byCode.get(rec.code) || {}), ...fullRec });
+      byCode.set(rec.code, fullRec);
     }
-    snap.hk.history = [...byCode.values()].sort((a, b) =>
-      String(b.listingDate || "").localeCompare(String(a.listingDate || "")),
-    );
+    snap.hk.history = [...byCode.values()]
+      .filter((item) => item && item.listingDate && !String(item.listingDate).startsWith("1900"))
+      .map((item) => {
+        const fd = item?.historicalReview?.firstDayChange;
+        const fee = Number(item?.entryFee);
+        if (!Number.isFinite(item?.oneLotPnl) && Number.isFinite(fee) && fee > 0 && Number.isFinite(fd)) {
+          return { ...item, oneLotPnl: Math.round((fee * Number(fd)) / 100) };
+        }
+        return item;
+      })
+      .sort((a, b) => String(b.listingDate || "").localeCompare(String(a.listingDate || "")));
   }
   snap.revisionAt = new Date().toISOString();
 

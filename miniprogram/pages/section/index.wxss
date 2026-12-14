@@ -7292,3 +7292,188 @@
 .gold-ret-v.is-up { color: #d84a3a; }
 .gold-ret-v.is-down { color: #1d8a5b; }
 .gold-ret-v.is-flat { color: #64748b; }
+
+/* ---------- 0.6.8 全页面大白话操作导览条 × 港股打新五维回溯决策框 ---------- */
+.plain-guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  padding: 16rpx 20rpx !important;
+  margin-bottom: 16rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(180deg, #fdfbf6 0%, #ffffff 100%) !important;
+  border: 1rpx solid rgba(198, 141, 54, 0.24);
+}
+
+.pg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.pg-tag {
+  padding: 3rpx 14rpx;
+  border-radius: 999rpx;
+  background: #fbf1df;
+  color: #8a5618;
+  font-size: 21rpx;
+  font-weight: 800;
+}
+
+.pg-toggle {
+  color: #64748b;
+  font-size: 21rpx;
+  font-weight: 640;
+}
+
+.pg-how {
+  color: #1e293b;
+  font-size: 24rpx;
+  line-height: 1.48;
+  font-weight: 600;
+}
+
+.pg-what {
+  padding-top: 8rpx;
+  border-top: 1rpx dashed #e8e2d5;
+  color: #475569;
+  font-size: 23rpx;
+  line-height: 1.46;
+}
+
+.hk-decision-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  margin-top: 14rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 16rpx;
+  background: #f5f8fd;
+  border: 1rpx solid #dce6f5;
+}
+
+.hk-dec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.hk-dec-k {
+  flex-shrink: 0;
+  color: #64748b;
+  font-size: 23rpx;
+  font-weight: 660;
+}
+
+.hk-dec-v {
+  text-align: right;
+  color: #0f172a;
+  font-size: 24rpx;
+  font-weight: 760;
+  line-height: 1.35;
+}
+
+.hk-dec-v.tone-worth { color: #0b7a48; }
+.hk-dec-v.tone-caution { color: #1d5fd1; }
+.hk-dec-v.tone-avoid { color: #c2412d; }
+
+.hk-sb-plain-tip {
+  display: block;
+  padding: 8rpx 4rpx 12rpx;
+  color: #64748b;
+  font-size: 22rpx;
+  line-height: 1.4;
+}
+
+.hk-playbook-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  margin-bottom: 18rpx;
+  padding: 18rpx 18rpx 16rpx;
+  border-radius: 20rpx;
+  background: #f7f9fc;
+  border: 1rpx solid #e2e8f2;
+}
+
+.hk-pb-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.hk-pb-rule {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  padding: 12rpx 14rpx;
+  border-radius: 14rpx;
+  background: #ffffff;
+  border: 1rpx solid #edf1f7;
+}
+
+.hk-pb-rule-head {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+
+.hk-pb-tag {
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: #eef4ff;
+  color: #133a63;
+  font-size: 20rpx;
+  font-weight: 800;
+}
+
+.hk-pb-title {
+  color: #0f172a;
+  font-size: 24rpx;
+  font-weight: 780;
+}
+
+.hk-pb-desc {
+  color: #475569;
+  font-size: 22rpx;
+  line-height: 1.45;
+}
+
+.hk-pb-table {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14rpx;
+  background: #ffffff;
+  border: 1rpx solid #e5ebf3;
+  overflow: hidden;
+}
+
+.hk-pb-th,
+.hk-pb-tr {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 12rpx;
+  gap: 8rpx;
+}
+
+.hk-pb-th {
+  background: #f1f5fb;
+  color: #64748b;
+  font-size: 21rpx;
+  font-weight: 700;
+}
+
+.hk-pb-tr {
+  border-top: 1rpx solid #eef2f7;
+  font-size: 22rpx;
+}
+
+.hk-pb-c1 { flex: 1.25; min-width: 0; display: flex; flex-direction: column; }
+.hk-pb-c2 { flex: 0.9; text-align: center; font-weight: 720; color: #1e293b; }
+.hk-pb-c3 { flex: 1.15; text-align: right; font-weight: 760; color: #1e293b; }
+.hk-pb-c2.is-up, .hk-pb-c3.is-up { color: #0b7a48; }
+.hk-pb-c2.is-down, .hk-pb-c3.is-down { color: #c2412d; }
+.hk-pb-c2.is-flat, .hk-pb-c3.is-flat { color: #1d5fd1; }

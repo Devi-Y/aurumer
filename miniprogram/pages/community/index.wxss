@@ -735,3 +735,26 @@
   font-weight: 680;
 }
 
+.cp-how-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  margin-bottom: 14rpx;
+  padding: 12rpx 16rpx;
+  border-radius: 16rpx;
+  background: #f8fafc;
+  border: 1rpx solid #e2e8f0;
+}
+
+.cp-how-title {
+  color: #133a63;
+  font-size: 23rpx;
+  font-weight: 800;
+}
+
+.cp-how-desc {
+  color: #475569;
+  font-size: 22rpx;
+  line-height: 1.45;
+}
+

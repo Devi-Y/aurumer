@@ -412,6 +412,7 @@
             <text class="block-title">{{view.overview.orderPlan.title}}</text>
             <text class="verdict-stamp tone-{{view.overview.orderPlan.verdictTone}}">{{view.overview.orderPlan.verdictBadge}}</text>
           </view>
+          <text wx:if="{{view.overview.orderPlan.summary}}" class="ref-plan-summary">{{view.overview.orderPlan.summary}}</text>
           <view wx:if="{{view.overview.orderPlan.rows && view.overview.orderPlan.rows.length}}" class="ref-plan-rows">
             <view wx:for="{{view.overview.orderPlan.rows}}" wx:key="key" class="ref-plan-row">
               <text class="ref-plan-k">{{item.label}}</text>
@@ -615,6 +616,20 @@
 
       <view wx:if="{{activeModule == 'subscribe' && view.market == 'hk'}}" class="module-content">
         <text class="module-title">申购参考</text>
+        <view wx:if="{{view.hkDecision}}" class="section-card hk-sub-advice-card">
+          <view class="ref-plan-head">
+            <text class="block-title">中签成功率与杠杆申购建议</text>
+            <text class="verdict-stamp tone-{{view.hkDecision.leverageTone}}">{{view.hkDecision.leverageShort}}</text>
+          </view>
+          <view class="hk-adv-block">
+            <text class="hk-adv-k">预计中签成功率：{{view.hkDecision.allotmentRateText}}</text>
+            <text class="hk-adv-p">{{view.hkDecision.allotmentBoostTip}}</text>
+          </view>
+          <view class="hk-adv-block">
+            <text class="hk-adv-k">杠杆决策依据：{{view.hkDecision.leverageVerdict}}</text>
+            <text class="hk-adv-p">{{view.hkDecision.leverageReason}}</text>
+          </view>
+        </view>
         <view wx:if="{{hkIpoCalcView}}" class="section-card div-calc-card hk-calc-card">
           <view class="div-calc-head">
             <text class="block-title">打新本金与回本算账</text>
@@ -652,6 +667,21 @@
 
       <view wx:if="{{activeModule == 'sell' && view.market == 'hk'}}" class="module-content">
         <text class="module-title">历史结果对照</text>
+        <view wx:if="{{view.hkDecision}}" class="section-card hk-sub-advice-card">
+          <view class="ref-plan-head">
+            <text class="block-title">中签后合理参考价与卖出纪律</text>
+            <text class="verdict-stamp tone-{{view.hkDecision.applyTone}}">历史同档映射</text>
+          </view>
+          <view class="hk-adv-block">
+            <text class="hk-adv-k">合理卖出参考区间：{{view.hkDecision.exitPriceMain}}</text>
+            <text wx:if="{{view.hkDecision.exitDefenseText}}" class="hk-adv-p">{{view.hkDecision.exitDefenseText}}</text>
+          </view>
+          <view class="hk-adv-block">
+            <text class="hk-adv-k">暗盘与首日操作纪律</text>
+            <text class="hk-adv-p">{{view.hkDecision.exitTimingRule}}</text>
+            <text class="hk-adv-note">口径：{{view.hkDecision.exitPriceNote}}</text>
+          </view>
+        </view>
         <view wx:if="{{view.exitPlan && view.exitPlan.show}}" class="exit-plan">
           <view class="exit-plan-head">
             <text class="exit-plan-title">{{view.exitPlan.title}}</text>

@@ -24,6 +24,22 @@
     <text wx:if="{{freshness.tip}}" class="freshness-tip">{{freshness.tip}}</text>
   </view>
 
+  <view
+    wx:if="{{sectionPlainGuide}}"
+    class="page-card plain-guide-card"
+    bindtap="togglePlainGuide"
+    hover-class="tap-active"
+    role="button"
+    aria-role="button"
+  >
+    <view class="pg-top">
+      <text class="pg-tag">{{sectionPlainGuide.tag}}</text>
+      <text class="pg-toggle">{{plainGuideOpen ? '收起说明 ▴' : '看懂怎么操作 ▾'}}</text>
+    </view>
+    <text class="pg-how">{{sectionPlainGuide.howText}}</text>
+    <text wx:if="{{plainGuideOpen}}" class="pg-what">{{sectionPlainGuide.whatText}}</text>
+  </view>
+
   <!-- 港股打新按原型忠实复刻：只有「近期申购」「中签后」两个视图，不是
        其余四栏共用的「今日答案/分组浏览/策略摘要/数据出处」多 tab 框架。 -->
   <view wx:if="{{market === 'hk'}}" class="page-card hk-card">
@@ -126,8 +142,14 @@
               </view>
             </view>
           </view>
+          <view wx:if="{{item.decisionRows && item.decisionRows.length}}" class="hk-decision-box">
+            <view wx:for="{{item.decisionRows}}" wx:for-item="drow" wx:key="key" class="hk-dec-row">
+              <text class="hk-dec-k">{{drow.label}}</text>
+              <text class="hk-dec-v tone-{{drow.tone}}">{{drow.value}}</text>
+            </view>
+          </view>
           <view class="hk-cta-bar {{item.isPrimaryCta ? 'is-primary' : ''}}" aria-hidden="true">
-            <text class="hk-cta-text">查看打新分析</text>
+            <text class="hk-cta-text">查看五维打新分析</text>
           </view>
         </view>
         <view
@@ -265,9 +287,10 @@
         <text class="sort-pill {{hkHistorySort === 'drop' ? 'is-active' : ''}}" data-sort="drop" bindtap="sortHkHistory" aria-role="button">破发复盘</text>
       </view>
       <view wx:if="{{hkHistoryRows.length}}" class="hk-scoreboard">
+        <text class="hk-sb-plain-tip">注：前夜暗盘指上市前一日 16:15–18:30 券商提前撮合交易（历史暗盘胜率高于首日）</text>
         <view class="hk-sb-head">
           <text class="hk-sb-col-name">已上市新股</text>
-          <text class="hk-sb-col-num">前夜</text>
+          <text class="hk-sb-col-num">暗盘</text>
           <text class="hk-sb-col-num">首日</text>
           <text class="hk-sb-col-pnl">打中一手</text>
         </view>
@@ -310,6 +333,38 @@
     </block>
 
     <block wx:if="{{hkSubTab === 'sponsors'}}">
+      <view wx:if="{{hkPlaybook}}" class="hk-playbook-box">
+        <view class="guru-conc-head">
+          <text class="hk-sub-box-title">回溯 {{hkPlaybook.sampleCount}} 只新股 · 提胜率与中签四大铁律</text>
+        </view>
+        <view class="hk-pb-rules">
+          <view wx:for="{{hkPlaybook.rules}}" wx:key="key" class="hk-pb-rule">
+            <view class="hk-pb-rule-head">
+              <text class="hk-pb-tag">{{item.tag}}</text>
+              <text class="hk-pb-title">{{item.title}}</text>
+            </view>
+            <text class="hk-pb-desc">{{item.desc}}</text>
+          </view>
+        </view>
+        <view wx:if="{{hkPlaybook.tierTable.length}}" class="hk-pb-table">
+          <view class="hk-pb-th">
+            <text class="hk-pb-c1">抢购分档</text>
+            <text class="hk-pb-c2">1手/甲尾签率</text>
+            <text class="hk-pb-c2">首日胜率</text>
+            <text class="hk-pb-c3">杠杆建议</text>
+          </view>
+          <view wx:for="{{hkPlaybook.tierTable}}" wx:key="label" class="hk-pb-tr">
+            <view class="hk-pb-c1">
+              <text class="hk-crowd-name">{{item.label}}</text>
+              <text class="hk-crowd-sub">{{item.countText}} · 中位{{item.medText}}</text>
+            </view>
+            <text class="hk-pb-c2">{{item.oneLotText}} / {{item.aTailText}}</text>
+            <text class="hk-pb-c2 is-{{item.tone}}">{{item.winText}}</text>
+            <text class="hk-pb-c3 is-{{item.tone}}">{{item.leverageAdvice}}</text>
+          </view>
+        </view>
+      </view>
+
       <!-- 对标捷利交易宝新股通：抢购热度三档规律 + 行业与保荐人历史护盘胜率条 -->
       <view wx:if="{{hkCrowdBuckets.length}}" class="hk-crowd-box">
         <text class="hk-sub-box-title">抢购热度与胜率对比</text>

@@ -12,6 +12,7 @@ const { parseOfferPrice, yieldImpliedPlan, goldZoneForPrice, goldPlanView, MAGNI
 // 港股打新「中签后」每只股票自己的观察分位——已经是详情页在用的同一份
 // 真实数据计算，这里原样复用，不重新写一遍价格逻辑。
 const { buildHkExitPlan, buildHkExitBands, HK_HOT_OVERSUBSCRIPTION } = require("../../utils/hk-exit-plan");
+const { buildHkDecisionProfile, buildHkBacktestPlaybook } = require("../../utils/hk-decision");
 // 美股「七姐妹」每行的判断句复用详情页同一套 usSignal——不是另起一套话术。
 const { buildStrategySignal } = require("../../utils/strategy-signals");
 const strategyEvidence = require("../../data/strategy-evidence");
@@ -362,6 +363,7 @@ function buildHkModule(snapshot) {
     const feeDisplay = entryFee != null
       ? `${Number(entryFee).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} 港元`
       : "待披露";
+    const hkDecision = freshHk ? buildHkDecisionProfile(item, snapshot, { fresh: freshHk }) : null;
     return {
       id: item.id,
       name: shortCompanyName(item.name, item.code || "新股", 10),
@@ -382,10 +384,11 @@ function buildHkModule(snapshot) {
       pendingList,
       closed,
       isStaleClosed: Boolean(closed && !pendingList && deadlineOffset != null && deadlineOffset < -14),
+      decisionRows: hkDecision ? hkDecision.cardDecisionRows : [],
       stats: [
         { label: "发行价", value: offerDisplay },
         { label: "每手股数", value: lotFormatted },
-        { label: "入场费", value: feeDisplay },
+        { label: "一手本金(未中全退)", value: feeDisplay },
         hkCornerstoneStat(raw),
       ],
     };
@@ -659,7 +662,47 @@ function buildHkModule(snapshot) {
     sponsorRows,
     crowdBuckets,
     industryRows,
+    playbook: buildHkBacktestPlaybook(snapshot),
   };
+}
+
+function buildSectionPlainGuide(market) {
+  if (market === "hk") {
+    return {
+      tag: "一分钟看懂港股打新",
+      whatText: "这是什么：申购香港新上市股票（未中签本金全额退回），赚取上市前夜暗盘或首日差价。",
+      howText: "怎么操作：①看下方卡片「申购结论」定打不打 → ②看「杠杆与中签」选多户现金1手(0息)或融资 → ③截止最后半天超购破百倍再留单，中签按参考价分两批落袋。",
+    };
+  }
+  if (market === "us") {
+    return {
+      tag: "一分钟看懂美股指数",
+      whatText: "这是什么：上方宽基ETF（如 VOO 标普500 / QQQ 纳指100）等于一键买齐一篮子美国龙头免选股；下方是 30 只核心美股的价格高低位置。",
+      howText: "怎么操作：新手求稳优先定投上方宽基ETF；买单只个股先看右侧状态——标「偏便宜」可分批关注，标「偏高/偏贵」不追高。",
+    };
+  }
+  if (market === "a") {
+    return {
+      tag: "一分钟看懂A股收息",
+      whatText: "这是什么：精选每年真金白银派发高现金分红的国企与龙头，靠稳定股息守住家庭现金流（点上方 1万–50万 可算一年领多少钱）。",
+      howText: "怎么操作：优先挑「稳分红」里标「偏便宜」的公司分批攒股；须在「除息日」前买入才能领当次分红，持股满 1 年免缴 20% 红利税。",
+    };
+  }
+  if (market === "gold") {
+    return {
+      tag: "一分钟看懂黄金投资",
+      whatText: "这是什么：同屏对照「国内上海金（元/克）」与「国际金价（美元/盎司）」，折算价差为负代表国内金无溢价、买着不吃亏。",
+      howText: "怎么操作：普通人通过「银行积存金」或「黄金ETF」买（紧跟上海金价，别买高工费首饰金）；下方圆点落入左侧「便宜区」分批买，冲上右侧不追高。",
+    };
+  }
+  if (market === "guru") {
+    return {
+      tag: "一分钟看懂名人持仓",
+      whatText: "这是什么：汇总巴菲特、段永平等 15 家顶尖机构每季/每月法定公开交卷的真实重仓股（按法规披露滞后最多 45 天，非实时喊单）。",
+      howText: "怎么操作：切到「共同加减」看 2 家以上大师同时重仓或加仓的大方向，再回美股/A股页等「偏便宜」位置分批买，不在暴涨后盲目照抄单只。",
+    };
+  }
+  return null;
 }
 
 // 「近期申购」顶上一张零轴柱：最近上市的新股首日涨跌，从早到晚一根一根排，
@@ -3204,6 +3247,9 @@ Page({
     hkSponsorRows: [],
     hkCrowdBuckets: [],
     hkIndustryRows: [],
+    hkPlaybook: null,
+    sectionPlainGuide: null,
+    plainGuideOpen: false,
     sectionAnswerBar: "",
     // 美股专属：原型的「七姐妹/热门三只/SEC公告」视图，只有 market==='us' 时渲染。
     usSubTab: "seven",
@@ -3444,6 +3490,7 @@ Page({
         source,
         freshness: freshnessBanner(source, meta.kind),
         dataAsOf: marketReferenceAsOf(snapshot, market, meta.kind),
+        sectionPlainGuide: buildSectionPlainGuide(market),
       };
       if (market === "guru") patch.playbooks = this.data.playbooks;
       if (!isDedicated) {
@@ -3461,6 +3508,7 @@ Page({
           hkApplyShown: this.data.hkShowStaleApply ? hkModule.applyList : (hkModule.freshApplyList || hkModule.applyList),
           hkStaleApplyCount: hkModule.staleApplyCount || 0,
           hkFirstDayChart: hkModule.firstDayChart,
+          hkPlaybook: hkModule.playbook || null,
           hkHistoryRows: (hkModule.historyRowsAll || hkModule.historyRows || []).slice(0, 6),
         });
         if (this.data.hkSubTab === "exit") {
@@ -3612,12 +3660,15 @@ Page({
       });
     }, done, { force });
   },
+  togglePlainGuide() {
+    this.setData({ plainGuideOpen: !this.data.plainGuideOpen });
+  },
   switchHkSubTab(event) {
     const id = event.currentTarget.dataset.id;
     if (!id || id === this.data.hkSubTab) return;
     const patch = { hkSubTab: id };
     const mod = this._hkModule;
-    if (id === "exit" && mod && !this.data.hkHistoryRows.length) {
+    if (id === "exit" && mod && !this.data.hkStageCompare.length) {
       const hkSelection = resolveHkExitSelection(mod.exitList, this.data.hkExitSelectedId);
       const sortedHist = sortHkHistoryRows(mod.historyRowsAll || mod.historyRows || [], this.data.hkHistorySort);
       Object.assign(patch, {
@@ -3633,6 +3684,7 @@ Page({
       });
     } else if (id === "sponsors" && mod && !this.data.hkSponsorRows.length) {
       Object.assign(patch, {
+        hkPlaybook: mod.playbook || null,
         hkSponsorRows: mod.sponsorRows || [],
         hkCrowdBuckets: mod.crowdBuckets || [],
         hkIndustryRows: mod.industryRows || [],

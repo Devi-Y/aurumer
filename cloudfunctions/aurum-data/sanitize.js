@@ -451,7 +451,7 @@ function sanitizeSnapshot(snapshot, now = Date.now()) {
     },
     hk: {
       listings: (snapshot.hk && snapshot.hk.listings || []).map(sanitizeHKListing),
-      history: (snapshot.hk && snapshot.hk.history || []).slice(0, 50).map(sanitizeHKHistory),
+      history: (snapshot.hk && snapshot.hk.history || []).slice(0, 120).map(sanitizeHKHistory),
     },
     aShare: {
       ...(snapshot.aShare || {}),

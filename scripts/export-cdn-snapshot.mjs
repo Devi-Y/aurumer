@@ -38,11 +38,13 @@ console.log(`- 文件：dist/cdn/live-snapshot.json（${(Buffer.byteLength(body,
 console.log(`- ETag：${etag}`);
 console.log(`- 数据批次：${sanitized.updatedAt}`);
 
-try {
-  await access(path.dirname(wenyuePublicDir));
-  await mkdir(wenyuePublicDir, { recursive: true });
-  await writeFile(path.join(wenyuePublicDir, "live-snapshot.json"), body, "utf8");
-  console.log(`- 已同步至问岳静态目录：${path.join(wenyuePublicDir, "live-snapshot.json")}`);
-} catch {
-  // 独立环境不存在问岳目录时跳过
+if (process.env.AURUM_SYNC_WENYUE === "1") {
+  try {
+    await access(path.dirname(wenyuePublicDir));
+    await mkdir(wenyuePublicDir, { recursive: true });
+    await writeFile(path.join(wenyuePublicDir, "live-snapshot.json"), body, "utf8");
+    console.log(`- 已同步至问岳静态目录：${path.join(wenyuePublicDir, "live-snapshot.json")}`);
+  } catch {
+    // 独立环境不存在问岳目录时跳过
+  }
 }

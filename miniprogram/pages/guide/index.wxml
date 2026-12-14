@@ -66,6 +66,10 @@
 
   <!-- 港美股双渠道通栏直达：置于规则与官方核验下方 -->
   <view wx:if="{{choices.length}}" class="page-card offer-card is-dual-card">
+    <view class="guide-how-strip">
+      <text class="guide-how-badge">怎么操作</text>
+      <text class="guide-how-text">①点右侧「复制网址」 → ②打开手机自带浏览器粘贴访问 → ③先核对上方官方牌照再准备材料</text>
+    </view>
     <view wx:for="{{choices}}" wx:key="topic" class="dual-channel-row">
       <view class="dual-channel-main">
         <view class="channel-top">
@@ -88,6 +92,11 @@
 
   <!-- 单项渠道卡：置于公开政策与规则对照下方 -->
   <view wx:if="{{offer}}" class="page-card offer-card">
+    <view class="guide-how-strip">
+      <text class="guide-how-badge">怎么操作</text>
+      <text wx:if="{{offer.mode === 'image'}}" class="guide-how-text">①长按下方二维码 2 秒识别添加 → ②先核对上方佣金与红利税规则再按需咨询</text>
+      <text wx:else class="guide-how-text">①点下方按钮复制官方网址 → ②打开手机自带浏览器粘贴访问 → ③核对硬性门槛后再准备材料</text>
+    </view>
     <view class="channel-top">
       <text wx:if="{{offer.badge}}" class="channel-badge">{{offer.badge}}</text>
       <text class="offer-head">{{offer.head}}</text>

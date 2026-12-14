@@ -27,6 +27,12 @@ function roundHkd(price) {
   return Number(price.toFixed(1));
 }
 
+function fmtATailRate(rate, fallback = "65%") {
+  if (rate == null || !Number.isFinite(Number(rate))) return fallback;
+  const r = Number(rate);
+  if (r >= 100) return `稳中${Math.max(1, Math.round(r / 100))}手`;
+  return `${Math.round(r)}%`;
+}
 function fmtHkd(price) {
   const r = roundHkd(price);
   if (r == null) return "待定";
@@ -267,7 +273,7 @@ function buildHkDecisionProfile(item, snapshot, options = {}) {
     const groupALots = Math.round(publicLots / 2);
     if (publicLots <= 12000) {
       allotmentRateText = `公开仅 ${publicLots.toLocaleString("en-US")} 手(甲组约${groupALots.toLocaleString("en-US")}手)：预计1手中签约 2%–8%`;
-      allotmentShort = `预计1手 2%–8%（仅${publicLots.toLocaleString("en-US")}手）`;
+      allotmentShort = "预计1手 2%–8%";
     } else if (publicLots <= 35000) {
       allotmentRateText = `公开发售约 ${publicLots.toLocaleString("en-US")} 手：预计1手中签约 5%–18%`;
       allotmentShort = `预计1手 5%–18%`;
@@ -506,33 +512,33 @@ function buildHkBacktestPlaybook(snapshot) {
     ],
     tierTable: [
       {
-        label: "超热 (≥500倍)",
+        label: "超热 ≥500倍",
         countText: `${superHot.n}只`,
         oneLotText: superHot.avgOneLot != null ? `${superHot.avgOneLot.toFixed(1)}%` : "3.2%",
-        aTailText: superHot.avgATail != null ? `${Math.round(superHot.avgATail)}%` : "65%",
+        aTailText: fmtATailRate(superHot.avgATail, "65%"),
         winText: `${superHot.winPct ?? 89}%`,
         medText: fmtSignedPct(superHot.p50 ?? 44.7),
-        leverageAdvice: "可10倍融资+多户1手",
+        leverageAdvice: "10倍融资+多户",
         tone: "up",
       },
       {
-        label: "温和 (50–500倍)",
+        label: "温和 50–500倍",
         countText: `${warm.n}只`,
         oneLotText: warm.avgOneLot != null ? `${warm.avgOneLot.toFixed(1)}%` : "8.9%",
-        aTailText: warm.avgATail != null ? `${Math.round(warm.avgATail)}%` : "296%",
+        aTailText: fmtATailRate(warm.avgATail, "稳中3手"),
         winText: `${warm.winPct ?? 52}%`,
         medText: fmtSignedPct(warm.p50 ?? 0.6),
-        leverageAdvice: "仅现金1手·禁杠杆",
+        leverageAdvice: "仅现金1手(0息)",
         tone: "flat",
       },
       {
-        label: "冷清 (<15倍)",
+        label: "冷清 <15倍",
         countText: `${cold.n}只`,
         oneLotText: cold.avgOneLot != null ? `${cold.avgOneLot.toFixed(0)}%` : "80%",
         aTailText: "稳中多手",
         winText: `${cold.winPct ?? 22}%`,
         medText: fmtSignedPct(cold.p50 ?? -1.0),
-        leverageAdvice: "放弃不打·防满配破发",
+        leverageAdvice: "放弃·防破发",
         tone: "down",
       },
     ],

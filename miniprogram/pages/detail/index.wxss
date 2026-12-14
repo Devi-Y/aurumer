@@ -2747,7 +2747,7 @@
   width: 16rpx;
   height: 16rpx;
   border-radius: 4rpx;
-  background: #3b82f6;
+  background: #3b6e9c;
 }
 
 .dual-dot.is-b { background: #0f9f6e; }

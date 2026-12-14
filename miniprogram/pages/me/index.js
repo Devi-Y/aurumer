@@ -139,8 +139,9 @@ function formatPromoCountdown(endIso) {
   const days = Math.floor(diff / 86400000);
   const hours = Math.floor((diff % 86400000) / 3600000);
   const mins = Math.floor((diff % 3600000) / 60000);
-  if (days > 0) return `${days}天${String(hours).padStart(2, "0")}小时`;
-  return `${String(hours).padStart(2, "0")}小时${String(mins).padStart(2, "0")}分`;
+  if (days > 180) return "创始席位开放中";
+  if (days > 0) return `窗口剩 ${days}天${String(hours).padStart(2, "0")}小时`;
+  return `窗口剩 ${String(hours).padStart(2, "0")}小时${String(mins).padStart(2, "0")}分`;
 }
 
 const initLadder = buildLadderState(null);

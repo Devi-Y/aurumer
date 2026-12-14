@@ -367,25 +367,27 @@ function pentagonSvg(scores, { size = 196, color = "#133A63" } = {}) {
  * 9. 息记同款 12 个月派息热度柱状分布图 (monthDensitySvg)
  * 直观呈现全年各月除息密集度，当前选中月份高亮为品牌蓝。
  */
-function monthDensitySvg(counts12, { width = 340, height = 84, activeMonth = 0 } = {}) {
+function monthDensitySvg(counts12, { width = 360, height = 84, activeMonth = 0 } = {}) {
   const counts = Array.from({ length: 12 }, (_, i) => Math.max(0, Number(counts12 && counts12[i]) || 0));
   const maxC = Math.max(1, ...counts);
-  const padX = 8;
+  const padX = 0;
   const padTop = 8;
   const padBottom = 6;
   const plotW = width - padX * 2;
   const plotH = height - padTop - padBottom;
   const slotW = plotW / 12;
-  const barW = Math.min(18, slotW * 0.62);
+  const barW = Math.min(18, slotW * 0.58);
 
   const bars = counts.map((c, idx) => {
     const m = idx + 1;
     const isSel = m === Number(activeMonth);
-    const h = c > 0 ? Math.max(8, (c / maxC) * plotH) : 4;
     const x = padX + slotW * idx + (slotW - barW) / 2;
+    const track = `<rect x="${f1(x)}" y="${padTop}" width="${f1(barW)}" height="${f1(plotH)}" rx="3.5" fill="#f1f4f9"/>`;
+    if (c <= 0) return track;
+    const h = Math.max(10, (c / maxC) * plotH);
     const y = padTop + plotH - h;
-    const fill = isSel ? "#133A63" : (c >= 4 ? "#C89B5E" : (c > 0 ? "#3B6E9C" : "#e6ebf2"));
-    return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(barW)}" height="${f1(h)}" rx="3.5" fill="${fill}"/>`;
+    const fill = isSel ? "#133A63" : (c >= 4 ? "#C89B5E" : "#3B6E9C");
+    return track + `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(barW)}" height="${f1(h)}" rx="3.5" fill="${fill}"/>`;
   }).join("");
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`

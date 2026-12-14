@@ -8,12 +8,12 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 export const SLEEVE_ETFS = [
-  { symbol: "VOO", name: "Vanguard 标普500 ETF" },
-  { symbol: "QQQ", name: "Invesco 纳斯达克100 ETF" },
-  { symbol: "SCHD", name: "Schwab 美股红利 ETF" },
-  { symbol: "JEPQ", name: "JPMorgan 纳指备兑 ETF" },
-  { symbol: "O", name: "Realty Income" },
-  { symbol: "SGOV", name: "iShares 短债 ETF" },
+  { symbol: "VOO", name: "Vanguard 标普500 ETF", expenseRatio: 0.03 },
+  { symbol: "QQQ", name: "Invesco 纳斯达克100 ETF", expenseRatio: 0.20 },
+  { symbol: "SCHD", name: "Schwab 美股红利 ETF", expenseRatio: 0.06 },
+  { symbol: "JEPQ", name: "JPMorgan 纳指备兑 ETF", expenseRatio: 0.35 },
+  { symbol: "O", name: "Realty Income", expenseRatio: null },
+  { symbol: "SGOV", name: "iShares 短债 ETF", expenseRatio: 0.09 },
 ];
 
 async function fetchYahooQuote(symbol) {
@@ -36,8 +36,14 @@ async function fetchYahooQuote(symbol) {
     const date = new Date(ts * 1000).toISOString().slice(0, 10);
     bars.push({ date, close: Math.round(cl * 100) / 100 });
   }
-  const history = bars.slice(-60);
+  const allCloses = bars.map((b) => b.close).filter((v) => Number.isFinite(v) && v > 0);
+  const history = bars.slice(-120);
   const price = Number(meta.regularMarketPrice);
+  const hi52 = allCloses.length ? Math.max(...allCloses) : null;
+  const lo52 = allCloses.length ? Math.min(...allCloses) : null;
+  const first1y = allCloses.length >= 20 ? allCloses[0] : null;
+  const return1y = first1y && price > 0 ? Number((((price - first1y) / first1y) * 100).toFixed(1)) : null;
+  const drawdown52w = hi52 && price > 0 ? Number((((price - hi52) / hi52) * 100).toFixed(1)) : null;
   const prevBar = bars.length >= 2 ? bars[bars.length - 2].close : null;
   const previous = Number.isFinite(prevBar) && prevBar > 0
     ? prevBar
@@ -62,6 +68,10 @@ async function fetchYahooQuote(symbol) {
     changePercent: Number.isFinite(previous) && previous > 0 ? Number(((price / previous - 1) * 100).toFixed(2)) : null,
     dividendYield,
     annualDividend: annualDiv > 0 ? Number(annualDiv.toFixed(4)) : null,
+    return1y,
+    high52w: hi52,
+    low52w: lo52,
+    drawdown52w,
     history,
     currency: meta.currency || "USD",
     asOf,
@@ -75,7 +85,7 @@ export async function fetchSleeveQuotes() {
   for (const item of SLEEVE_ETFS) {
     try {
       const quote = await fetchYahooQuote(item.symbol);
-      quotes.push({ ...quote, name: item.name });
+      quotes.push({ ...quote, name: item.name, expenseRatio: item.expenseRatio ?? null });
     } catch (error) {
       errors.push(`${item.symbol}: ${error.message}`);
     }
@@ -100,6 +110,11 @@ export async function writeSleeveQuotes(payload, outputPath = path.join(root, "d
         price: q.price,
         changePercent: q.changePercent,
         dividendYield: q.dividendYield,
+        expenseRatio: q.expenseRatio ?? null,
+        return1y: q.return1y ?? null,
+        high52w: q.high52w ?? null,
+        low52w: q.low52w ?? null,
+        drawdown52w: q.drawdown52w ?? null,
         asOf: q.asOf,
         history: Array.isArray(q.history)
           ? q.history.map((h) => Number(h?.close ?? h)).filter((v) => Number.isFinite(v) && v > 0)

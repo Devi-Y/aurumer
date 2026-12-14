@@ -1646,32 +1646,37 @@ function buildUSView(base, item, snapshot) {
       })
     : null;
 
-  const clampRadar = (v) => Math.max(15, Math.min(96, Math.round(v)));
+  const clampRadar = (v) => Math.max(15, Math.min(95, Math.round(v)));
+  const peScore = hasNumber(fund.pe) && fund.pe > 0 ? clampRadar(96 - (Number(fund.pe) - 14) * 1.45) : 48;
+  const rgScore = hasNumber(fund.revenueGrowth) ? clampRadar(42 + Number(fund.revenueGrowth) * 0.85) : 50;
+  const pmScore = hasNumber(fund.profitMargin) ? clampRadar(32 + Number(fund.profitMargin) * 1.15) : 50;
+  const cfScore = fcfValue != null ? (fcfValue > 0 ? clampRadar(48 + Math.log10(Math.max(1, fcfValue / 1e8)) * 13) : 24) : (cashValue > 0 ? 70 : 50);
+  const posScore = pricePosition != null ? clampRadar((1 - pricePosition) * 100) : 50;
   const usRadarDims = [
     {
       label: "估值性价比",
-      score: hasNumber(fund.pe) && fund.pe > 0 ? clampRadar(102 - (Number(fund.pe) - 12) * 1.35) : 48,
-      valueText: hasNumber(fund.pe) && fund.pe > 0 ? `${Number(fund.pe).toFixed(1)}倍` : "—",
+      score: peScore,
+      valueText: hasNumber(fund.pe) && fund.pe > 0 ? `${peScore}分 · PE ${Number(fund.pe).toFixed(1)}倍` : `${peScore}分`,
     },
     {
       label: "营收成长",
-      score: hasNumber(fund.revenueGrowth) ? clampRadar(46 + Number(fund.revenueGrowth) * 1.55) : 50,
-      valueText: hasNumber(fund.revenueGrowth) ? formatPercent(fund.revenueGrowth) : "—",
+      score: rgScore,
+      valueText: hasNumber(fund.revenueGrowth) ? `${rgScore}分 · ${formatPercent(fund.revenueGrowth)}` : `${rgScore}分`,
     },
     {
       label: "盈利厚度",
-      score: hasNumber(fund.profitMargin) ? clampRadar(34 + Number(fund.profitMargin) * 1.75) : 50,
-      valueText: hasNumber(fund.profitMargin) ? formatPercent(fund.profitMargin) : "—",
+      score: pmScore,
+      valueText: hasNumber(fund.profitMargin) ? `${pmScore}分 · 净利${formatPercent(fund.profitMargin)}` : `${pmScore}分`,
     },
     {
       label: "现金家底",
-      score: fcfValue != null ? (fcfValue > 0 ? clampRadar(58 + Math.log10(Math.max(1, fcfValue / 1e8)) * 11) : 24) : (cashValue > 0 ? 72 : 50),
-      valueText: fcfValue != null ? `$${formatLarge(fcfValue)}` : (cashValue != null ? `$${formatLarge(cashValue)}` : "—"),
+      score: cfScore,
+      valueText: fcfValue != null ? `${cfScore}分 · $${formatLarge(fcfValue)}` : (cashValue != null ? `${cfScore}分 · $${formatLarge(cashValue)}` : `${cfScore}分`),
     },
     {
-      label: "价格低位",
-      score: pricePosition != null ? clampRadar((1 - pricePosition) * 100) : 50,
-      valueText: pricePosition != null ? `${Math.round(pricePosition * 100)}%分位` : "—",
+      label: "低位吸引力",
+      score: posScore,
+      valueText: pricePosition != null ? `${posScore}分 · 处${Math.round(pricePosition * 100)}%位` : `${posScore}分`,
     },
   ];
   const usPentagon = withChartMeta({
@@ -1740,6 +1745,10 @@ function buildUSView(base, item, snapshot) {
     ["行情截至", dayText(raw.asOf)],
     ["金额单位", fund.amountUnit === "USD" ? "美元（已规范化）" : null],
     ["近 60 日中位数", range ? money(range.median) : null],
+    ["52周价格区间", (hasNumber(raw.low52w) && hasNumber(raw.high52w)) ? `$${Number(raw.low52w).toFixed(2)} – $${Number(raw.high52w).toFixed(2)}` : null],
+    ["距52周高点", hasNumber(raw.drawdown52w) ? `${Number(raw.drawdown52w).toFixed(1)}%` : null],
+    ["股息率(TTM)", hasNumber(raw.dividendYield) && Number(raw.dividendYield) > 0 ? `${Number(raw.dividendYield).toFixed(2)}%` : null],
+    ["自由现金流收益率", (fcfValue != null && hasNumber(fund.marketCap) && Number(fund.marketCap) > 0) ? `${((fcfValue / Number(fund.marketCap)) * 100).toFixed(2)}%` : null],
     ["样本交易日", range ? `${range.count}个` : null],
     ["成交量比", hasNumber(raw.volumeRatio) ? `${Number(raw.volumeRatio).toFixed(2)}倍` : null],
     ["营收增长", hasNumber(fund.revenueGrowth) ? formatPercent(fund.revenueGrowth) : null],
@@ -2032,27 +2041,33 @@ function buildAShareView(base, item, snapshot) {
   if (raw.assetType !== "fund" && historical) {
     const clampR = (v) => Math.max(18, Math.min(98, Math.round(v)));
     const yPct = Number(historical.yieldPercent) || 0;
+    const yScore = clampR(yPct * 16.5);
+    const sScore = stabilityInfo.score != null ? clampR(stabilityInfo.score) : 56;
+    const bankScore = hasNumber(financials.netProfitGrowth) ? clampR(68 + Number(financials.netProfitGrowth) * 1.4) : 66;
+    const ccScore = hasNumber(cleanCc) ? clampR(Number(cleanCc) * 58) : (Number(cleanFcf) > 0 ? 76 : 48);
+    const roeScore = hasNumber(financials.roe) ? clampR(Number(financials.roe) * 5.4) : 52;
+    const rankScore = aYieldRankPct != null ? clampR(aYieldRankPct) : 50;
     const aDims = [
-      { label: "股息吸引", score: clampR(yPct * 16.5), valueText: yieldText },
-      { label: "分红稳定", score: stabilityInfo.score != null ? clampR(stabilityInfo.score) : 56, valueText: stabilityInfo.score != null ? `${stabilityInfo.score}分` : "待核" },
+      { label: "股息吸引", score: yScore, valueText: `${yScore}分 · ${yieldText}` },
+      { label: "分红稳定", score: sScore, valueText: stabilityInfo.score != null ? `${sScore}分` : `${sScore}分 · 待核` },
       isBank
         ? {
             label: "盈利稳健",
-            score: hasNumber(financials.netProfitGrowth) ? clampR(68 + Number(financials.netProfitGrowth) * 1.4) : 66,
-            valueText: hasNumber(financials.netProfit) ? formatLarge(financials.netProfit) : "—",
+            score: bankScore,
+            valueText: hasNumber(financials.netProfit) ? `${bankScore}分 · ${formatLarge(financials.netProfit)}` : `${bankScore}分`,
           }
         : {
             label: "现金覆盖",
-            score: hasNumber(cleanCc) ? clampR(Number(cleanCc) * 58) : (Number(cleanFcf) > 0 ? 76 : 48),
-            valueText: hasNumber(cleanCc) ? `${Number(cleanCc).toFixed(2)}倍` : (hasNumber(cleanFcf) ? formatLarge(cleanFcf) : "—"),
+            score: ccScore,
+            valueText: hasNumber(cleanCc) ? `${ccScore}分 · ${Number(cleanCc).toFixed(2)}倍` : (hasNumber(cleanFcf) ? `${ccScore}分 · ${formatLarge(cleanFcf)}` : `${ccScore}分`),
           },
-      { label: "股东回报", score: hasNumber(financials.roe) ? clampR(Number(financials.roe) * 5.4) : 52, valueText: hasNumber(financials.roe) ? formatPercent(financials.roe) : "—" },
-      { label: "高息分位", score: aYieldRankPct != null ? clampR(aYieldRankPct) : 50, valueText: aYieldRankPct != null ? `高于${aYieldRankPct}%日` : "—" },
+      { label: "股东回报", score: roeScore, valueText: hasNumber(financials.roe) ? `${roeScore}分 · ${formatPercent(financials.roe)}` : `${roeScore}分` },
+      { label: "高息分位", score: rankScore, valueText: aYieldRankPct != null ? `${rankScore}分 · 高于${aYieldRankPct}%日` : `${rankScore}分` },
     ];
     aPentagon = withChartMeta({
       kind: "pentagon",
       title: "五维收息质量雷达",
-      src: pentagonSvg(aDims.map((d) => d.score), { color: "#0f9f6e" }),
+      src: pentagonSvg(aDims.map((d) => d.score), { color: "#133A63" }),
       avgScoreText: `${Math.round(aDims.reduce((s, d) => s + d.score, 0) / 5)}分`,
       dims: aDims,
     });
@@ -4318,8 +4333,8 @@ Page({
     const dilutedPerShare = Math.max(0, entryPrice - dps * (yrs || 1));
     const dripDonutSrc = dripGainShares > 0
       ? donutSvg([
-          { value: count, color: "#1d5fd1" },
-          { value: dripGainShares, color: "#0f9f6e" },
+          { value: count, color: "#133A63" },
+          { value: dripGainShares, color: "#C89B5E" },
         ], { size: 112, strokeWidth: 20 })
       : "";
     return {

@@ -26,18 +26,23 @@
 
   <view
     wx:if="{{sectionPlainGuide}}"
-    class="page-card plain-guide-card"
+    class="page-card plain-guide-card {{plainGuideOpen ? 'is-open' : ''}}"
     bindtap="togglePlainGuide"
     hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
     role="button"
     aria-role="button"
   >
     <view class="pg-top">
-      <text class="pg-tag">{{sectionPlainGuide.tag}}</text>
-      <text class="pg-toggle">{{plainGuideOpen ? '收起说明 ▴' : '看懂怎么操作 ▾'}}</text>
+      <view class="pg-left-inline">
+        <text class="pg-tag">{{sectionPlainGuide.tag}}</text>
+        <text class="pg-inline-hint">{{sectionPlainGuide.shortHint}}</text>
+      </view>
+      <text class="pg-toggle">{{plainGuideOpen ? '收起 ▴' : '展开 ▾'}}</text>
     </view>
-    <text class="pg-how">{{sectionPlainGuide.howText}}</text>
-    <text wx:if="{{plainGuideOpen}}" class="pg-what">{{sectionPlainGuide.whatText}}</text>
+    <block wx:if="{{plainGuideOpen}}">
+      <text class="pg-what">{{sectionPlainGuide.whatText}}</text>
+      <text class="pg-how">{{sectionPlainGuide.howText}}</text>
+    </block>
   </view>
 
   <!-- 港股打新按原型忠实复刻：只有「近期申购」「中签后」两个视图，不是
@@ -105,6 +110,14 @@
         <view class="hk-fd-foot">
           <text wx:if="{{hkFirstDayChart.rangeText}}" class="hk-fd-range">{{hkFirstDayChart.rangeText}}</text>
           <view class="hk-fd-link" data-group="ended" bindtap="openGroup" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">新股首日明细 ›</view>
+        </view>
+      </view>
+
+      <view wx:if="{{hkMarketStrip.length}}" class="hk-mkt-strip">
+        <view wx:for="{{hkMarketStrip}}" wx:key="key" class="hk-mkt-cell">
+          <text class="hk-mkt-lbl">{{item.label}}</text>
+          <text class="hk-mkt-px">{{item.priceText}}</text>
+          <text class="hk-mkt-chg is-{{item.tone}}">{{item.deltaText}}</text>
         </view>
       </view>
 
@@ -316,7 +329,6 @@
           <text class="hk-sb-col-num is-{{item.firstDayTone}}">{{item.firstDayText}}</text>
           <view class="hk-sb-col-pnl hk-sb-pnl-cell is-{{item.pnlTone}}">
             <text>{{item.pnlText}}</text>
-            <view wx:if="{{item.pnlPct}}" class="hk-sb-pbar" aria-hidden="true"><view class="hk-sb-pbar-fill is-{{item.pnlTone}}" style="width: {{item.pnlPct}}%;"></view></view>
           </view>
         </view>
         <view
@@ -333,60 +345,29 @@
     </block>
 
     <block wx:if="{{hkSubTab === 'sponsors'}}">
-      <view wx:if="{{hkPlaybook}}" class="hk-playbook-box">
-        <view class="guru-conc-head">
-          <text class="hk-sub-box-title">回溯 {{hkPlaybook.sampleCount}} 只新股 · 提胜率与中签四大铁律</text>
-        </view>
-        <view class="hk-pb-rules">
-          <view wx:for="{{hkPlaybook.rules}}" wx:key="key" class="hk-pb-rule">
-            <view class="hk-pb-rule-head">
-              <text class="hk-pb-tag">{{item.tag}}</text>
-              <text class="hk-pb-title">{{item.title}}</text>
+      <view wx:if="{{hkSponsorRows.length}}" class="hk-sponsor-box hk-sponsor-top">
+        <text class="hk-sub-box-title">保荐机构首日胜率榜</text>
+        <view wx:for="{{hkSponsorRows}}" wx:key="name" class="hk-sp-row">
+          <view class="hk-sp-top">
+            <view class="hk-sp-left">
+              <text class="hk-sp-name">{{item.name}}</text>
+              <text class="code-pill">{{item.countText}}</text>
             </view>
-            <text class="hk-pb-desc">{{item.desc}}</text>
-          </view>
-        </view>
-        <view wx:if="{{hkPlaybook.tierTable.length}}" class="hk-pb-table">
-          <view class="hk-pb-th">
-            <text class="hk-pb-c1">抢购分档</text>
-            <text class="hk-pb-c2">1手/甲尾签率</text>
-            <text class="hk-pb-c2">首日胜率</text>
-            <text class="hk-pb-c3">杠杆建议</text>
-          </view>
-          <view wx:for="{{hkPlaybook.tierTable}}" wx:key="label" class="hk-pb-tr">
-            <view class="hk-pb-c1">
-              <text class="hk-crowd-name">{{item.label}}</text>
-              <text class="hk-crowd-sub">{{item.countText}} · 中位{{item.medText}}</text>
+            <view class="hk-sp-right">
+              <text class="hk-sp-win is-{{item.winTone}}">胜率 {{item.winText}}</text>
+              <text class="hk-sp-avg is-{{item.avgTone}}">均 {{item.avgFdText}}</text>
             </view>
-            <text class="hk-pb-c2">{{item.oneLotText}} / {{item.aTailText}}</text>
-            <text class="hk-pb-c2 is-{{item.tone}}">{{item.winText}}</text>
-            <text class="hk-pb-c3 is-{{item.tone}}">{{item.leverageAdvice}}</text>
+          </view>
+          <view class="hk-sp-bar-track">
+            <view class="hk-sp-bar-fill is-{{item.winTone}}" style="width: {{item.winPct}}%;"></view>
+          </view>
+          <view class="hk-sp-foot">
+            <text>{{item.recordText}}</text>
+            <text wx:if="{{item.bestNote}}">{{item.bestNote}}</text>
           </view>
         </view>
       </view>
-
-      <!-- 对标捷利交易宝新股通：抢购热度三档规律 + 行业与保荐人历史护盘胜率条 -->
-      <view wx:if="{{hkCrowdBuckets.length}}" class="hk-crowd-box">
-        <text class="hk-sub-box-title">抢购热度与胜率对比</text>
-        <view class="hk-crowd-head">
-          <text class="hk-crowd-c1">热度分档</text>
-          <text class="hk-crowd-c2">一手中签</text>
-          <text class="hk-crowd-c2">首日胜率</text>
-          <text class="hk-crowd-c2">首日均涨</text>
-        </view>
-        <view wx:for="{{hkCrowdBuckets}}" wx:key="key" class="hk-crowd-row">
-          <view class="hk-crowd-c1">
-            <text class="hk-crowd-name">{{item.label}}</text>
-            <text class="hk-crowd-sub">{{item.countText}}</text>
-          </view>
-          <text class="hk-crowd-c2">{{item.avgLotText}}</text>
-          <view class="hk-crowd-c2 ibkr-bar-cell">
-            <text class="ibkr-cell-num is-{{item.winTone}}">{{item.winText}}</text>
-            <view class="ibkr-mini-track"><view class="ibkr-mini-fill is-{{item.winTone}}" style="width: {{item.winPct}}%;"></view></view>
-          </view>
-          <text class="hk-crowd-c2 is-{{item.fdTone}}">{{item.avgFdText}}</text>
-        </view>
-      </view>
+      <text wx:else class="hk-empty-text">保荐人统计样本待补充</text>
 
       <view wx:if="{{hkIndustryRows.length}}" class="hk-crowd-box hk-ind-box">
         <text class="hk-sub-box-title">行业首日战绩对比</text>
@@ -410,29 +391,37 @@
         </view>
       </view>
 
-      <view wx:if="{{hkSponsorRows.length}}" class="hk-sponsor-box">
-        <text class="hk-sub-box-title">保荐机构首日胜率榜</text>
-        <view wx:for="{{hkSponsorRows}}" wx:key="name" class="hk-sp-row">
-          <view class="hk-sp-top">
-            <view class="hk-sp-left">
-              <text class="hk-sp-name">{{item.name}}</text>
-              <text class="code-pill">{{item.countText}}</text>
-            </view>
-            <view class="hk-sp-right">
-              <text class="hk-sp-win is-{{item.winTone}}">胜率 {{item.winText}}</text>
-              <text class="hk-sp-avg is-{{item.avgTone}}">均 {{item.avgFdText}}</text>
-            </view>
+      <view wx:if="{{hkPlaybook}}" class="hk-playbook-box">
+        <view class="guru-conc-head">
+          <text class="hk-sub-box-title">回溯 {{hkPlaybook.sampleCount}} 只新股 · 四大实战铁律</text>
+        </view>
+        <view wx:if="{{hkPlaybook.tierTable.length}}" class="hk-pb-table">
+          <view class="hk-pb-th">
+            <text class="hk-pb-c1">抢购分档</text>
+            <text class="hk-pb-c2">1手/甲尾</text>
+            <text class="hk-pb-c2">首日胜率</text>
+            <text class="hk-pb-c3">操作纪律</text>
           </view>
-          <view class="hk-sp-bar-track">
-            <view class="hk-sp-bar-fill is-{{item.winTone}}" style="width: {{item.winPct}}%;"></view>
+          <view wx:for="{{hkPlaybook.tierTable}}" wx:key="label" class="hk-pb-tr">
+            <view class="hk-pb-c1">
+              <text class="hk-crowd-name">{{item.label}}</text>
+              <text class="hk-crowd-sub">{{item.countText}} · 中位{{item.medText}}</text>
+            </view>
+            <text class="hk-pb-c2">{{item.oneLotText}} / {{item.aTailText}}</text>
+            <text class="hk-pb-c2 is-{{item.tone}}">{{item.winText}}</text>
+            <text class="hk-pb-c3 is-{{item.tone}}">{{item.leverageAdvice}}</text>
           </view>
-          <view class="hk-sp-foot">
-            <text>{{item.recordText}}</text>
-            <text wx:if="{{item.bestNote}}">{{item.bestNote}}</text>
+        </view>
+        <view class="hk-pb-rules">
+          <view wx:for="{{hkPlaybook.rules}}" wx:key="key" class="hk-pb-rule">
+            <view class="hk-pb-rule-head">
+              <text class="hk-pb-tag">{{item.tag}}</text>
+              <text class="hk-pb-title">{{item.title}}</text>
+            </view>
+            <text class="hk-pb-desc">{{item.desc}}</text>
           </view>
         </view>
       </view>
-      <text wx:else class="hk-empty-text">保荐人统计样本待补充</text>
     </block>
   </view>
 
@@ -469,6 +458,7 @@
           <text class="us-idx-big-price">{{usIndexBoard.priceText}}</text>
           <text class="us-idx-big-delta tone-{{usIndexBoard.tone}}">{{usIndexBoard.deltaText}}</text>
         </view>
+        <text wx:if="{{usIndexBoard.rangeSummary}}" class="us-idx-range-meta">{{usIndexBoard.rangeSummary}}</text>
       </view>
 
       <image wx:if="{{usIndexBoard.chartSrc}}" class="us-idx-area-img" src="{{usIndexBoard.chartSrc}}" mode="scaleToFill" aria-hidden="true"></image>
@@ -565,11 +555,12 @@
     <block wx:if="{{usSubTab === 'compare'}}">
       <!-- 对标 IBKR GlobalAnalyst × 东方财富美股：七巨头同台三维横评 + 全池官方公告快讯 -->
       <view class="sort-bar us-cmp-pills">
-        <text class="sort-pill {{usCompareDim === 'val' ? 'is-active' : ''}}" data-dim="val" bindtap="switchUsCompareDim" aria-role="button">估值与买点</text>
-        <text class="sort-pill {{usCompareDim === 'growth' ? 'is-active' : ''}}" data-dim="growth" bindtap="switchUsCompareDim" aria-role="button">增速与毛利</text>
-        <text class="sort-pill {{usCompareDim === 'cash' ? 'is-active' : ''}}" data-dim="cash" bindtap="switchUsCompareDim" aria-role="button">现金流家底</text>
+        <text class="sort-pill {{usCompareDim === 'val' ? 'is-active' : ''}}" data-dim="val" bindtap="switchUsCompareDim" aria-role="button">估值买点</text>
+        <text class="sort-pill {{usCompareDim === 'growth' ? 'is-active' : ''}}" data-dim="growth" bindtap="switchUsCompareDim" aria-role="button">增速毛利</text>
+        <text class="sort-pill {{usCompareDim === 'cash' ? 'is-active' : ''}}" data-dim="cash" bindtap="switchUsCompareDim" aria-role="button">现金家底</text>
+        <text class="sort-pill {{usCompareDim === 'dd52' ? 'is-active' : ''}}" data-dim="dd52" bindtap="switchUsCompareDim" aria-role="button">52周回撤</text>
         <text wx:if="{{usEtfList.length}}" class="sort-pill {{usCompareDim === 'etf' ? 'is-active' : ''}}" data-dim="etf" bindtap="switchUsCompareDim" aria-role="button">ETF基准</text>
-        <text class="sort-pill {{usCompareDim === 'filings' ? 'is-active' : ''}}" data-dim="filings" bindtap="switchUsCompareDim" aria-role="button">公告快讯</text>
+        <text class="sort-pill {{usCompareDim === 'filings' ? 'is-active' : ''}}" data-dim="filings" bindtap="switchUsCompareDim" aria-role="button">公司公告</text>
       </view>
 
       <block wx:if="{{usCompareDim === 'etf' && usEtfList.length}}">
@@ -684,6 +675,32 @@
               <view class="ibkr-mini-track"><view class="ibkr-mini-fill" style="width: {{item.gmBar}}%;"></view></view>
             </view>
             <text class="ibkr-c-end">{{item.pmRoeText}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{usCompareDim === 'dd52'}}" class="ibkr-table">
+          <view class="ibkr-th">
+            <text class="ibkr-c-name">公司</text>
+            <text class="ibkr-c-mid">52周最高</text>
+            <text class="ibkr-c-mid">距高点回撤</text>
+            <text class="ibkr-c-end">FCF收益率</text>
+          </view>
+          <view
+            wx:for="{{usSevenCompare.rows}}"
+            wx:key="id"
+            class="ibkr-tr"
+            data-id="{{item.id}}"
+            bindtap="openUsDetail"
+            hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+            aria-role="button"
+          >
+            <view class="ibkr-c-name">
+              <text class="ibkr-name">{{item.name}}</text>
+              <text class="ibkr-sub">{{item.code}} · {{item.priceText}}</text>
+            </view>
+            <text class="ibkr-c-mid">{{item.hi52Text}}</text>
+            <text class="ibkr-c-mid is-{{item.dd52Tone}}">{{item.dd52Text}}</text>
+            <text class="ibkr-c-end">{{item.fcfYieldText}}</text>
           </view>
         </view>
 
@@ -1022,12 +1039,32 @@
         </view>
       </view>
 
-      <view wx:if="{{aCalendarChartSrc}}" class="a-cal-density-box" aria-hidden="true">
+      <view wx:if="{{aCalendarMonths.length}}" class="a-cal-density-box">
         <view class="a-cal-density-head">
           <text class="a-cal-density-title">12个月除息热度分布</text>
           <text wx:if="{{aCalendarSummary}}" class="a-cal-density-tag">{{aCalendarSummary}}</text>
         </view>
-        <image class="a-cal-density-img" src="{{aCalendarChartSrc}}" mode="scaleToFill"></image>
+        <view class="a-cal-bar-strip">
+          <view
+            wx:for="{{aCalendarMonths}}"
+            wx:key="month"
+            class="a-cal-bar-col {{aCalendarMonth === item.month ? 'is-on' : ''}}"
+            data-month="{{item.month}}"
+            bindtap="selectACalendarMonth"
+            hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+            role="button"
+            aria-role="button"
+          >
+            <view class="a-cal-bar-slot">
+              <view
+                wx:if="{{item.barPct > 0}}"
+                class="a-cal-bar-fill tone-{{item.tone}} {{aCalendarMonth === item.month ? 'is-on' : ''}}"
+                style="height: {{item.barPct}}%;"
+              ></view>
+            </view>
+            <text class="a-cal-x-tick {{aCalendarMonth === item.month ? 'is-on' : ''}}">{{item.month}}月</text>
+          </view>
+        </view>
       </view>
       <view class="a-cal-grid" wx:if="{{aCalendarMonths.length}}">
         <view
@@ -1308,6 +1345,27 @@
           <text>{{goldThermometer.leftNote}}</text>
           <text class="is-now">{{goldThermometer.midNote}}</text>
           <text>{{goldThermometer.rightNote}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{goldCompareTiles.length}}" class="gold-compare-grid">
+      <view wx:for="{{goldCompareTiles}}" wx:key="key" class="gold-cmp-cell">
+        <text class="gold-cmp-lbl">{{item.label}}</text>
+        <text class="gold-cmp-val">{{item.value}}</text>
+        <text class="gold-cmp-sub">{{item.sub}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{goldMacroItems.length}}" class="gold-macro-box">
+      <text class="gold-macro-head">黄金四大宏观定价锚（FRED · CFTC）</text>
+      <view class="gold-macro-grid">
+        <view wx:for="{{goldMacroItems}}" wx:key="key" class="gold-macro-cell">
+          <view class="gold-macro-top">
+            <text class="gold-macro-lbl">{{item.label}}</text>
+            <text class="gold-macro-val">{{item.valueText}}</text>
+          </view>
+          <text class="gold-macro-note">{{item.note}}</text>
         </view>
       </view>
     </view>

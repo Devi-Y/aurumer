@@ -366,8 +366,8 @@ button.wpp-phone-btn:not([size='mini']) {
   justify-content: space-between;
   gap: 14rpx;
   border-radius: 24rpx;
-  background: #fff9ee;
-  border: 1.5rpx solid #efd7a3;
+  background: #faf7f0;
+  border: 1rpx solid rgba(200, 155, 94, 0.34);
 }
 
 .cd-left {
@@ -774,12 +774,12 @@ button.wpp-phone-btn:not([size='mini']) {
 /* 暖金描边「年度陪伴会员群 (推荐)」价格卡 */
 .vip-price-card {
   position: relative;
-  margin-top: 6rpx;
-  padding: 28rpx 26rpx 20rpx;
+  margin-top: 20rpx;
+  padding: 40rpx 26rpx 22rpx;
   border-radius: 26rpx;
-  background: linear-gradient(180deg, #fffdf8 0%, #fdf6e7 100%);
-  border: 2rpx solid #e6c78b;
-  box-shadow: 0 8rpx 24rpx rgba(188, 138, 56, 0.08);
+  background: linear-gradient(180deg, #ffffff 0%, #fcf9f2 100%);
+  border: 1.5rpx solid rgba(200, 155, 94, 0.42);
+  box-shadow: 0 10rpx 28rpx rgba(15, 36, 66, 0.05);
 }
 
 .vpc-badge {

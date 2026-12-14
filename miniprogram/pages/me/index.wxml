@@ -31,7 +31,7 @@
         <view class="cd-top">
           <text class="cd-label">当前 ¥{{priceCny}}/年</text>
           <text class="cd-sep">·</text>
-          <text class="cd-time-inline">窗口剩 {{countdownText}}</text>
+          <text class="cd-time-inline">{{countdownText}}</text>
         </view>
         <text class="cd-note">{{joinedCount !== null ? '已有 ' + joinedCount + ' 人付费加入 · ' : ''}}每下单1人立刻涨 ¥100（下位 ¥{{nextPriceCny}}）</text>
       </view>

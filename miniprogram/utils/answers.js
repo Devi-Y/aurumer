@@ -28,6 +28,21 @@ const A_SHARE_FIXED_ORDER = [
   "601088.SH", // 中国神华
   "000333.SZ", // 美的集团
 ];
+const A_CANONICAL_NAMES = {
+  "600900": "长江电力", "600941": "中国移动", "601398": "工商银行", "600036": "招商银行",
+  "601939": "建设银行", "600377": "宁沪高速", "601088": "中国神华", "600938": "中国海油",
+  "000651": "格力电器", "600585": "海螺水泥", "000333": "美的集团", "600011": "华能国际",
+  "601288": "农业银行", "601328": "交通银行", "601166": "兴业银行", "600000": "浦发银行",
+  "601006": "大秦铁路", "600028": "中国石化", "601857": "中国石油", "600019": "宝钢股份",
+  "515180": "易方达中证红利ETF",
+};
+
+function cleanAShareName(code, rawName) {
+  const digits = String(code || "").replace(/\D/g, "").slice(0, 6);
+  if (A_CANONICAL_NAMES[digits]) return A_CANONICAL_NAMES[digits];
+  return String(rawName || "").replace(/^(XD|XR|DR|N)\s*/i, "").trim() || rawName;
+}
+
 const A_SHARE_SAMPLE_COUNT = 10;
 
 const US_NAMES = {
@@ -743,7 +758,7 @@ function aShareDetailFallback(snapshot, id) {
     id: String(quote.code).replace(/\.(SH|SZ)$/i, ""),
     market: "a",
     group: "detail-only",
-    name: quote.name,
+    name: cleanAShareName(quote.code, quote.name),
     code: quote.code,
     badge,
     score,
@@ -852,7 +867,7 @@ function buildAShareStockPool(snapshot) {
       id: String(item.code).replace(/\.(SH|SZ)$/i, ""),
       market: "a",
       group,
-      name: item.name,
+      name: cleanAShareName(item.code, item.name),
       code: item.code,
       badge,
       score,

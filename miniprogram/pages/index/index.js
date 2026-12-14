@@ -71,16 +71,17 @@ const CORE_ENTRIES = [
   },
 ];
 
+const UNIFIED_ICON_BG = "linear-gradient(145deg, #f2f5fa 0%, #faf8f3 100%)";
 const ICON_BG_MAP = {
-  hk: "linear-gradient(145deg, #eaf2fc 0%, #f5f9ff 100%)",
-  us: "linear-gradient(145deg, #ebf3fe 0%, #f4f8ff 100%)",
-  a: "linear-gradient(145deg, #ebf6f1 0%, #f5fbf8 100%)",
-  gold: "linear-gradient(145deg, #fbf3e0 0%, #fefaf0 100%)",
-  guru: "linear-gradient(145deg, #eef1fa 0%, #f7f9fe 100%)",
-  "global-accounts": "linear-gradient(145deg, #eef4fa 0%, #f8fafc 100%)",
-  "a-open": "linear-gradient(145deg, #f0f5f9 0%, #f8fafc 100%)",
-  "global-access": "linear-gradient(145deg, #edf4f8 0%, #f7fafc 100%)",
-  "paid-group": "linear-gradient(145deg, #fbf0da 0%, #f6e4c1 100%)",
+  hk: UNIFIED_ICON_BG,
+  us: UNIFIED_ICON_BG,
+  a: UNIFIED_ICON_BG,
+  gold: UNIFIED_ICON_BG,
+  guru: UNIFIED_ICON_BG,
+  "global-accounts": UNIFIED_ICON_BG,
+  "a-open": UNIFIED_ICON_BG,
+  "global-access": UNIFIED_ICON_BG,
+  "paid-group": "linear-gradient(145deg, #fbf3e3 0%, #f5e6ca 100%)",
 };
 
 const GRID_ENTRIES = [

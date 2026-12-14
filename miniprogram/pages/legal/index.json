@@ -1,4 +1,5 @@
 {
   "navigationBarTitleText": "协议与隐私",
-  "backgroundTextStyle": "dark"
+  "backgroundTextStyle": "dark",
+  "initialRenderingCache": "static"
 }

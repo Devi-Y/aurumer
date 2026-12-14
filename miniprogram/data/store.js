@@ -279,15 +279,51 @@ function fetchLatest(force) {
     payload.clientRevisionAt = memorySnapshot.revisionAt || memorySnapshot.updatedAt;
   }
   const requestRemote = async () => {
-    // 方案 A 优先：国内直连文件只在「不比手上旧、且仍在新鲜窗口内」时直接采用；
-    // 直连文件停更时继续问云函数（云函数每 30 分钟从公开仓库回源），不让全站钉在旧数据上。
+    // 方案 A + 云函数对冲竞速：直连文件 180ms 内若极速命中且不比手上旧，直接 0 云调用返回；
+    // 若直连超过 180ms 仍未返回（弱网/抖动）或返回旧版，立即并发拉起 aurum-data 云函数，不再串行苦等 2.5s。
     let cdnFallback = null;
+    let cloudTask = null;
+    const startCloud = () => {
+      if (!canUseCloud) return Promise.resolve(null);
+      if (!cloudTask) {
+        cloudTask = Promise.resolve()
+          .then(() => wx.cloud.callFunction({ name: "aurum-data", data: payload }))
+          .then((res) => (res && res.result) || null);
+      }
+      return cloudTask;
+    };
+
     if (canUseCdn) {
-      const cdnResult = await cdnTransport.fetchSnapshotFromCdn(cdnUrl, {
+      let hedgeTimer = null;
+      const cdnPromise = cdnTransport.fetchSnapshotFromCdn(cdnUrl, {
         force: Boolean(force),
         clientUpdatedAt: payload.clientUpdatedAt || "",
         clientRevisionAt: payload.clientRevisionAt || "",
+      }).then((res) => ({ via: "cdn", res }));
+
+      const hedgedCloudPromise = new Promise((resolve) => {
+        if (!canUseCloud || typeof setTimeout !== "function") return;
+        hedgeTimer = setTimeout(() => {
+          hedgeTimer = null;
+          startCloud()
+            .then((res) => {
+              if (res && res.ok && (res.unchanged || (isUsableSnapshot(res.data) && isRemoteNewerOrEqual(res.data, memorySnapshot)))) {
+                resolve({ via: "cloud", res });
+              }
+            })
+            .catch(() => {});
+        }, 180);
       });
+
+      const raceWinner = await Promise.race([cdnPromise, hedgedCloudPromise]);
+      if (hedgeTimer && typeof clearTimeout === "function") {
+        clearTimeout(hedgeTimer);
+        hedgeTimer = null;
+      }
+      if (raceWinner && raceWinner.via === "cloud") {
+        return raceWinner.res;
+      }
+      const cdnResult = raceWinner ? raceWinner.res : null;
       if (cdnResult && cdnResult.ok) {
         if (cdnResult.unchanged && isUsableSnapshot(memorySnapshot) && isCdnCurrent(memorySnapshot)) return cdnResult;
         if (!cdnResult.unchanged && isUsableSnapshot(cdnResult.data)) {
@@ -301,11 +337,7 @@ function fetchLatest(force) {
       throw new Error("云端快照暂不可用");
     }
     try {
-      const response = await wx.cloud.callFunction({
-        name: "aurum-data",
-        data: payload,
-      });
-      const result = response && response.result;
+      const result = await startCloud();
       if ((!result || !result.ok) && cdnFallback) return cdnFallback;
       return result;
     } catch (error) {

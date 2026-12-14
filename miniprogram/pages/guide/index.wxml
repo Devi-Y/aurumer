@@ -53,7 +53,7 @@
           data-url="{{link.url}}"
           data-id="{{link.id}}"
           bindtap="copyLink"
-          hover-class="tap-active"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
           aria-role="button"
           aria-label="复制{{link.name}}的网址"
         >
@@ -83,7 +83,7 @@
         data-topic="{{item.topic}}"
         data-offer-id="{{item.offerId}}"
         bindtap="copyChoiceOffer"
-        hover-class="offer-action-active"
+        hover-class="offer-action-active" hover-start-time="0" hover-stay-time="60"
         aria-role="button"
         aria-label="{{item.actionLabel}}"
       >{{copiedChoiceId === item.offerId ? '✓ 已复制' : '复制网址'}}</view>
@@ -104,7 +104,7 @@
 
     <block wx:if="{{offer.mode === 'copy'}}">
       <text class="offer-way">{{offer.body}}</text>
-      <view class="offer-action {{copiedSuccess ? 'is-done' : ''}}" bindtap="copyOffer" hover-class="offer-action-active" aria-role="button" aria-label="{{offer.label}}">{{copiedSuccess ? '✓ 已复制，去手机浏览器粘贴查看' : offer.label}}</view>
+      <view class="offer-action {{copiedSuccess ? 'is-done' : ''}}" bindtap="copyOffer" hover-class="offer-action-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="{{offer.label}}">{{copiedSuccess ? '✓ 已复制，去手机浏览器粘贴查看' : offer.label}}</view>
       <text class="offer-disclosure">{{offer.disclosure}}</text>
     </block>
 
@@ -118,7 +118,7 @@
     <block wx:else>
       <text class="offer-note">{{offer.note}}</text>
       <block wx:if="{{offer.canCopy}}">
-        <view class="offer-action" bindtap="copyPendingContact" hover-class="offer-action-active" aria-role="button" aria-label="{{offer.label}}">{{offer.label}}</view>
+        <view class="offer-action" bindtap="copyPendingContact" hover-class="offer-action-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="{{offer.label}}">{{offer.label}}</view>
         <text class="offer-disclosure">{{offer.disclosure}}</text>
       </block>
     </block>
@@ -129,7 +129,7 @@
   </view>
 
   <view class="page-nav">
-    <view class="page-nav-button" bindtap="goBack" hover-class="tap-active" aria-role="button" aria-label="返回上一页">‹ 上一页</view>
-    <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" aria-role="button" aria-label="回到首页">回到首页</view>
+    <view class="page-nav-button" bindtap="goBack" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="返回上一页">‹ 上一页</view>
+    <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="回到首页">回到首页</view>
   </view>
 </view>

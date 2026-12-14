@@ -44,16 +44,16 @@
   },
   "preloadRule": {
     "pages/index/index": {
-      "network": "all",
-      "packages": ["member", "legal", "communityTerms", "workspace"]
+      "network": "wifi",
+      "packages": ["communityTerms", "legal"]
     },
     "pages/me/index": {
       "network": "all",
-      "packages": ["member", "legal", "communityTerms", "workspace"]
+      "packages": ["communityTerms", "legal"]
     },
     "pages/community/index": {
       "network": "all",
-      "packages": ["communityTerms", "legal", "member"]
+      "packages": ["communityTerms", "legal"]
     }
   },
   "lazyCodeLoading": "requiredComponents",

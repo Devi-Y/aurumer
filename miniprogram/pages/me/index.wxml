@@ -187,7 +187,7 @@
         </view>
         <text class="wpp-tip">点头像可换微信头像；点击第一行自动带出微信名；微信号支持一键带出绑定手机或手动输入</text>
         <view class="wpp-actions">
-          <view class="wpp-save" hover-class="tap-active" bindtap="saveQuickProfile" role="button" aria-role="button">确认并同步云端</view>
+          <view class="wpp-save" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="saveQuickProfile" role="button" aria-role="button">确认并同步云端</view>
           <text class="wpp-logout" bindtap="logoutProfile" role="button" aria-role="button">退出登录</text>
         </view>
       </view>

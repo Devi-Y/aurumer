@@ -472,8 +472,35 @@ function usRow(stock, group, badge) {
 
 // 美股池全部标的各一行：栏目页「全部」按离参考买入价远近排，要能看到并点开每一只，
 // 不只是七姐妹和各个榜单里挑出来的那些。
+const POOL_ITEMS_CACHE = typeof WeakMap === "function" ? new WeakMap() : null;
+const ALL_ITEMS_CACHE = typeof WeakMap === "function" ? new WeakMap() : null;
+
+function answersCacheStamp(s) {
+  if (!s || typeof s !== "object") return "";
+  return [
+    s.updatedAt || "",
+    s.revisionAt || "",
+    s.actionsFresh === false ? "0" : "1",
+    (s.gold && s.gold.answer && s.gold.answer.action) || "",
+    (s.us && s.us.stocks && s.us.stocks.length) || 0,
+    (s.aShare && s.aShare.quotes && s.aShare.quotes.length) || 0,
+    (s.hk && s.hk.listings && s.hk.listings.length) || 0,
+    (s.hk && s.hk.history && s.hk.history.length) || 0,
+    (s.investors && s.investors.length) || 0,
+  ].join("|");
+}
+
 function usPoolItems(snapshot) {
-  return usStocks(snapshot).map((stock) => usRow(stock, "pool", "美股池"));
+  const degraded = degradeStaleActions(snapshot);
+  if (POOL_ITEMS_CACHE && degraded && typeof degraded === "object") {
+    const stamp = answersCacheStamp(degraded);
+    const entry = POOL_ITEMS_CACHE.get(degraded);
+    if (entry && entry.stamp === stamp && entry.usPool) return entry.usPool.slice();
+    const built = usStocks(degraded).map((stock) => usRow(stock, "pool", "美股池"));
+    POOL_ITEMS_CACHE.set(degraded, { ...(entry || {}), stamp, usPool: built });
+    return built.slice();
+  }
+  return usStocks(degraded).map((stock) => usRow(stock, "pool", "美股池"));
 }
 
 function usItems(snapshot) {
@@ -842,7 +869,16 @@ function buildAShareStockPool(snapshot) {
 }
 
 function allAShareStockItems(snapshot) {
-  return buildAShareStockPool(degradeStaleActions(snapshot));
+  const degraded = degradeStaleActions(snapshot);
+  if (POOL_ITEMS_CACHE && degraded && typeof degraded === "object") {
+    const stamp = answersCacheStamp(degraded);
+    const entry = POOL_ITEMS_CACHE.get(degraded);
+    if (entry && entry.stamp === stamp && entry.aPool) return entry.aPool.slice();
+    const built = buildAShareStockPool(degraded);
+    POOL_ITEMS_CACHE.set(degraded, { ...(entry || {}), stamp, aPool: built });
+    return built.slice();
+  }
+  return buildAShareStockPool(degraded);
 }
 
 function aShareItems(snapshot) {
@@ -938,6 +974,23 @@ function aShareItems(snapshot) {
 
 function allItems(snapshot, market) {
   snapshot = degradeStaleActions(snapshot);
+  if (ALL_ITEMS_CACHE && snapshot && typeof snapshot === "object") {
+    const stamp = answersCacheStamp(snapshot);
+    let bucket = ALL_ITEMS_CACHE.get(snapshot);
+    if (!bucket || bucket.stamp !== stamp) {
+      bucket = { stamp, byMarket: Object.create(null) };
+      ALL_ITEMS_CACHE.set(snapshot, bucket);
+    }
+    if (bucket.byMarket[market]) return bucket.byMarket[market].slice();
+    let built = [];
+    if (market === "hk") built = hkItems(snapshot);
+    else if (market === "us") built = usItems(snapshot);
+    else if (market === "a") built = aShareItems(snapshot);
+    else if (market === "gold") built = goldItems(snapshot);
+    else if (market === "guru") built = [...smartMoneyItems(snapshot), ...guruOverlapItems(snapshot)];
+    bucket.byMarket[market] = built;
+    return built.slice();
+  }
   if (market === "hk") return hkItems(snapshot);
   if (market === "us") return usItems(snapshot);
   if (market === "a") return aShareItems(snapshot);

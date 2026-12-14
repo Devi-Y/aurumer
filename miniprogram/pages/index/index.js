@@ -383,10 +383,27 @@ Page({
           this._searchIndex = null;
         }
         if (Object.keys(patch).length) setDataIfChanged(this, patch);
+        this.scheduleIdlePrewarm(data);
       },
       done,
       { force },
     );
+  },
+  scheduleIdlePrewarm(snapshot) {
+    if (!snapshot || typeof setTimeout !== "function") return;
+    if (this._prewarmedKey === this._dataKey) return;
+    this._prewarmedKey = this._dataKey;
+    const markets = ["hk", "us", "a", "gold", "guru"];
+    setTimeout(() => {
+      if (!this._searchIndex && this._snapshot) {
+        this._searchIndex = buildSearchIndex(this._snapshot);
+      }
+    }, 90);
+    markets.forEach((mkt, idx) => {
+      setTimeout(() => {
+        try { allItems(snapshot, mkt); } catch (_) {}
+      }, 140 + idx * 35);
+    });
   },
   onSearchFocus() {
     this.setData({ searchFocused: true });

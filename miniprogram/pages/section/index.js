@@ -3203,6 +3203,18 @@ function getCachedSectionData(snapshot, market, versionKey) {
   return entry;
 }
 
+let siblingPrewarmKey = "";
+function scheduleSiblingSectionPrewarm(snapshot, currentMarket, versionKey) {
+  if (!snapshot || !versionKey || siblingPrewarmKey === versionKey) return;
+  siblingPrewarmKey = versionKey;
+  const siblings = ["hk", "us", "a", "gold", "guru"].filter((m) => m !== currentMarket);
+  siblings.forEach((mkt, idx) => {
+    setTimeout(() => {
+      try { getCachedSectionData(snapshot, mkt, versionKey); } catch (_) {}
+    }, 180 + idx * 75);
+  });
+}
+
 Page({
   data: {
     market: "hk",
@@ -3263,7 +3275,7 @@ Page({
     usSevenHeatmap: [],
     usAllFilter: "all",
     usAllSort: "default",
-    usAllList: [],
+    usAllTotal: 0,
     usAllShown: [],
     usShowAllPool: false,
     usEtfList: [],
@@ -3291,7 +3303,7 @@ Page({
     aHeatmap: [],
     aAllFilter: "all",
     aAllSort: "default",
-    aAllList: [],
+    aAllTotal: 0,
     aAllShown: [],
     aShowAllPool: false,
     aTriggerTiles: [],
@@ -3331,7 +3343,7 @@ Page({
     guruInstitutionId: "",
     guruInstitutionName: "",
     guruInstitutionOrg: "",
-    guruHoldingsRows: [],
+    guruHoldingsTotal: 0,
     guruHoldingsRowsShown: [],
     guruHoldingsExpanded: false,
     guruConcentration: null,
@@ -3550,7 +3562,8 @@ Page({
         if (this.data.usSubTab === "heatmap") patch.usHeatmap = buildUsHeatmap(usModule.allList, this.data.usHeatMode);
         if (this.data.usSubTab === "all") {
           const fullUs = this.applyUsView(usModule.allList, this.data.usAllFilter, this.data.usAllSort);
-          patch.usAllList = fullUs;
+          this._usAllList = fullUs;
+          patch.usAllTotal = fullUs.length;
           patch.usAllShown = this.data.usShowAllPool ? fullUs : fullUs.slice(0, 8);
           patch.usSectorDonut = usModule.sectorDonut || null;
         }
@@ -3586,8 +3599,9 @@ Page({
         if (this.data.aSubTab === "heatmap") patch.aHeatmap = buildAHeatmap(aModule.allList, this.data.aHeatMode);
         if (this.data.aSubTab === "all") {
           const fullA = withPrincipalWan(this.applyAView(aModule.allList, this.data.aAllFilter, this.data.aAllSort), wan);
+          this._aAllList = fullA;
           patch.aSectorDonut = aModule.sectorDonut || null;
-          patch.aAllList = fullA;
+          patch.aAllTotal = fullA.length;
           patch.aAllShown = this.data.aShowAllPool ? fullA : fullA.slice(0, 8);
           patch.aLifeSummary = buildLifeSummaryLine(aModule.allList, wan);
           patch.aCashHero = buildACashHero(aModule.allList, wan);
@@ -3619,6 +3633,7 @@ Page({
         const guruModule = cached.guruModule;
         this._guruModule = guruModule;
         const guruSelection = resolveGuruInstitution(guruModule, this.data.guruInstitutionId || guruModule.defaultId);
+        this._guruHoldingsRows = guruSelection.holdings.rows;
         Object.assign(patch, {
           sectionAnswerBar: guruModule.answerBar || "",
           sourceLinks: this.data.guruMoreOpen ? cached.sourceLinks : [],
@@ -3627,7 +3642,7 @@ Page({
           guruInstitutionId: guruSelection.id,
           guruInstitutionName: guruSelection.name,
           guruInstitutionOrg: guruSelection.org,
-          guruHoldingsRows: guruSelection.holdings.rows,
+          guruHoldingsTotal: guruSelection.holdings.rows.length,
           guruHoldingsRowsShown: holdingsRowsShown(guruSelection.holdings.rows, this.data.guruHoldingsExpanded),
           guruSoldPills: guruSelection.holdings.soldPills || [],
           guruPeriodBadge: guruSelection.holdings.periodBadge || "",
@@ -3657,6 +3672,7 @@ Page({
 
       setDataIfChanged(this, patch, () => {
         if (market === "gold") this.drawGoldChart();
+        scheduleSiblingSectionPrewarm(snapshot, market, versionKey);
       });
     }, done, { force });
   },
@@ -3757,7 +3773,8 @@ Page({
     }
     if (id === "all" && mod) {
       const fullUs = this.applyUsView(mod.allList, this.data.usAllFilter, this.data.usAllSort);
-      patch.usAllList = fullUs;
+      this._usAllList = fullUs;
+      patch.usAllTotal = fullUs.length;
       patch.usAllShown = this.data.usShowAllPool ? fullUs : fullUs.slice(0, 8);
       patch.usSectorDonut = mod.sectorDonut || null;
     }
@@ -3808,11 +3825,12 @@ Page({
   filterUsAll(event) {
     const filterId = String(event.currentTarget.dataset.filter || "all");
     if (filterId === this.data.usAllFilter) return;
-    const all = (this._usModule && this._usModule.allList) || this.data.usAllList;
+    const all = (this._usModule && this._usModule.allList) || this._usAllList || [];
     const fullUs = this.applyUsView(all, filterId, this.data.usAllSort);
+    this._usAllList = fullUs;
     this.setData({
       usAllFilter: filterId,
-      usAllList: fullUs,
+      usAllTotal: fullUs.length,
       usAllShown: this.data.usShowAllPool ? fullUs : fullUs.slice(0, 8),
     });
     track("section_tab", { market: "us", tab: `filter_${filterId}` });
@@ -3820,18 +3838,19 @@ Page({
   sortUsAll(event) {
     const sortId = String(event.currentTarget.dataset.sort || "default");
     if (sortId === this.data.usAllSort) return;
-    const all = (this._usModule && this._usModule.allList) || this.data.usAllList;
+    const all = (this._usModule && this._usModule.allList) || this._usAllList || [];
     const fullUs = this.applyUsView(all, this.data.usAllFilter, sortId);
+    this._usAllList = fullUs;
     this.setData({
       usAllSort: sortId,
-      usAllList: fullUs,
+      usAllTotal: fullUs.length,
       usAllShown: this.data.usShowAllPool ? fullUs : fullUs.slice(0, 8),
     });
     track("section_tab", { market: "us", tab: `sort_${sortId}` });
   },
   toggleUsAllPool() {
     const next = !this.data.usShowAllPool;
-    const fullUs = this.data.usAllList || [];
+    const fullUs = this._usAllList || [];
     this.setData({
       usShowAllPool: next,
       usAllShown: next ? fullUs : fullUs.slice(0, 8),
@@ -3890,8 +3909,9 @@ Page({
     }
     if (id === "all" && mod) {
       const fullA = withPrincipalWan(this.applyAView(mod.allList, this.data.aAllFilter, this.data.aAllSort), wan);
+      this._aAllList = fullA;
       patch.aSectorDonut = mod.sectorDonut || null;
-      patch.aAllList = fullA;
+      patch.aAllTotal = fullA.length;
       patch.aAllShown = this.data.aShowAllPool ? fullA : fullA.slice(0, 8);
       patch.aLifeSummary = buildLifeSummaryLine(mod.allList, wan);
       patch.aCashHero = buildACashHero(mod.allList, wan);
@@ -3927,9 +3947,10 @@ Page({
       if (this.data.aYieldList.length || this.data.aSubTab === "yield") {
         patch.aYieldList = withPrincipalWan(mod.yieldList, wan);
       }
-      if (this.data.aAllList.length || this.data.aSubTab === "all") {
+      if ((this._aAllList && this._aAllList.length) || this.data.aSubTab === "all") {
         const fullA = withPrincipalWan(this.applyAView(mod.allList, this.data.aAllFilter, this.data.aAllSort), wan);
-        patch.aAllList = fullA;
+        this._aAllList = fullA;
+        patch.aAllTotal = fullA.length;
         patch.aAllShown = this.data.aShowAllPool ? fullA : fullA.slice(0, 8);
       }
       if (this.data.aCalendarMonths.length || this.data.aSubTab === "calendar") {
@@ -3976,12 +3997,13 @@ Page({
   filterAAll(event) {
     const filterId = String(event.currentTarget.dataset.filter || "all");
     if (filterId === this.data.aAllFilter) return;
-    const all = (this._aModule && this._aModule.allList) || this.data.aAllList;
+    const all = (this._aModule && this._aModule.allList) || this._aAllList || [];
     const wan = this.data.aPrincipalWan || 1;
     const fullA = withPrincipalWan(this.applyAView(all, filterId, this.data.aAllSort), wan);
+    this._aAllList = fullA;
     this.setData({
       aAllFilter: filterId,
-      aAllList: fullA,
+      aAllTotal: fullA.length,
       aAllShown: this.data.aShowAllPool ? fullA : fullA.slice(0, 8),
     });
     track("section_tab", { market: "a", tab: `filter_${filterId}` });
@@ -3989,19 +4011,20 @@ Page({
   sortAAll(event) {
     const sortId = String(event.currentTarget.dataset.sort || "default");
     if (sortId === this.data.aAllSort) return;
-    const all = (this._aModule && this._aModule.allList) || this.data.aAllList;
+    const all = (this._aModule && this._aModule.allList) || this._aAllList || [];
     const wan = this.data.aPrincipalWan || 1;
     const fullA = withPrincipalWan(this.applyAView(all, this.data.aAllFilter, sortId), wan);
+    this._aAllList = fullA;
     this.setData({
       aAllSort: sortId,
-      aAllList: fullA,
+      aAllTotal: fullA.length,
       aAllShown: this.data.aShowAllPool ? fullA : fullA.slice(0, 8),
     });
     track("section_tab", { market: "a", tab: `sort_${sortId}` });
   },
   toggleAAllPool() {
     const next = !this.data.aShowAllPool;
-    const fullA = this.data.aAllList || [];
+    const fullA = this._aAllList || [];
     this.setData({
       aShowAllPool: next,
       aAllShown: next ? fullA : fullA.slice(0, 8),
@@ -4101,12 +4124,13 @@ Page({
   },
   applyGuruInstitution(id) {
     const selection = resolveGuruInstitution(this._guruModule, id);
+    this._guruHoldingsRows = selection.holdings.rows;
     const patch = {
       guruInstitutionIndex: selection.index,
       guruInstitutionId: selection.id,
       guruInstitutionName: selection.name,
       guruInstitutionOrg: selection.org,
-      guruHoldingsRows: selection.holdings.rows,
+      guruHoldingsTotal: selection.holdings.rows.length,
       guruHoldingsExpanded: false,
       guruHoldingsRowsShown: holdingsRowsShown(selection.holdings.rows, false),
       guruSoldPills: selection.holdings.soldPills || [],
@@ -4153,6 +4177,28 @@ Page({
   openGuruStock(event) {
     const { market, id } = event.currentTarget.dataset;
     if (!market || !id) return;
+    const guruPools = [
+      this._guruHoldingsRows,
+      this.data.guruHoldingsRowsShown,
+      this.data.guruOverlapRows,
+      this.data.guruTrendRows,
+    ];
+    for (const pool of guruPools) {
+      const hit = Array.isArray(pool) ? pool.find((r) => r && String(r.linkId || r.id) === String(id)) : null;
+      if (hit) {
+        setDetailSeed({
+          market,
+          id,
+          title: hit.name || "",
+          code: hit.ticker || hit.code || "",
+          heroFigure: hit.shareText || hit.valueText || "",
+          heroDelta: hit.changeLabel || "",
+          heroTone: "flat",
+          primaryJudgment: hit.changeLabel || "",
+        });
+        break;
+      }
+    }
     track("detail_open", { market: String(market), from: "section_guru_holding" });
     wx.navigateTo({
       url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}`,
@@ -4177,7 +4223,7 @@ Page({
     const expanded = !this.data.guruHoldingsExpanded;
     this.setData({
       guruHoldingsExpanded: expanded,
-      guruHoldingsRowsShown: holdingsRowsShown(this.data.guruHoldingsRows, expanded),
+      guruHoldingsRowsShown: holdingsRowsShown(this._guruHoldingsRows || [], expanded),
     });
   },
   openMetric(event) {
@@ -4217,12 +4263,18 @@ Page({
   openDetail(id, from = "section") {
     const mkt = this.data.market;
     const pools = [
+      this.data.hkApplyShown,
       this.data.hkApplyList,
       this.data.hkHistoryRows,
       this.data.usSevenList,
+      this.data.usHotList,
+      this.data.usEtfList,
       this.data.usAllShown,
+      this._usAllList,
       this.data.aStableList,
+      this.data.aYieldList,
       this.data.aAllShown,
+      this._aAllList,
       this.data.guruInstitutionList,
     ];
     for (const pool of pools) {
@@ -4233,10 +4285,10 @@ Page({
           id,
           title: hit.name || "",
           code: hit.code || "",
-          heroFigure: hit.priceText || hit.yieldMainText || "",
+          heroFigure: hit.priceText || hit.yieldMainText || hit.offerDisplay || "",
           heroDelta: hit.changeText || hit.firstDayText || "",
           heroTone: hit.changeTone || hit.firstDayTone || "flat",
-          primaryJudgment: hit.verdictBadge || hit.badgeText || "",
+          primaryJudgment: (hit.decision && hit.decision.applyBadge) || hit.verdictBadge || hit.badgeText || "",
         });
         break;
       }

@@ -69,8 +69,19 @@ function sanitizeHKHistory(item = {}) {
     strategyAssessment,
     modelEstimate,
     modelValidation,
+    offerStart,
+    offerDeadline,
+    underwriterNames,
+    cornerstoneInvestors,
+    approxSubscriptionAmount,
+    reviewNote,
+    groupAApplicants,
+    groupBApplicants,
+    placementMultiple,
+    snapshotUpdatedAt,
     ...rest
   } = item;
+  if (rest.stabilizingManager === "见历史招股文件") delete rest.stabilizingManager;
   return {
     ...rest,
     publicAnswer: sanitizePublicAnswer(item.publicAnswer),

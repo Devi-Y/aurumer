@@ -983,6 +983,7 @@
 
 /* 模仿捷利交易宝打新认购卡：每只新股独立成白底立体卡片，边界分明 */
 .hk-stock-row {
+  contain: layout style;
   padding: 24rpx 22rpx 20rpx;
   border: 1rpx solid #e8ecf3;
   border-radius: 20rpx;
@@ -1401,6 +1402,7 @@
 }
 
 .us-stock-row {
+  contain: layout style;
   display: flex;
   padding: 22rpx 0;
   gap: 18rpx;
@@ -3715,6 +3717,7 @@
 }
 
 .hk-sb-row {
+  contain: layout style;
   display: flex;
   padding: 18rpx 18rpx;
   align-items: center;

@@ -99,7 +99,7 @@
   </view>
 
   <view wx:if="{{join}}" class="page-card community-consult-card">
-    <view class="consult-row" bindtap="copyWechat" hover-class="tap-active" aria-role="button" aria-label="{{join.label}}">
+    <view class="consult-row" bindtap="copyWechat" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="{{join.label}}">
       <view class="consult-left">
         <text class="consult-title">付款前咨询群主</text>
         <text class="join-disclosure">{{join.disclosure}}</text>
@@ -116,8 +116,8 @@
   </view>
 
   <view class="page-nav">
-    <view class="page-nav-button" bindtap="goBack" hover-class="tap-active" aria-role="button" aria-label="返回上一页">‹ 上一页</view>
-    <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" aria-role="button" aria-label="回到首页">回到首页</view>
+    <view class="page-nav-button" bindtap="goBack" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="返回上一页">‹ 上一页</view>
+    <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="回到首页">回到首页</view>
   </view>
 
   <view wx:if="{{showQr && order.paid && !verificationPending}}" class="qr-overlay" bindtap="closePaidQr">

@@ -7,6 +7,8 @@
       "subscribeMessage.send"
     ]
   },
+  "timeout": 15,
+  "memorySize": 512,
   "triggers": [
     {
       "name": "member-order-reconcile",

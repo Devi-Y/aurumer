@@ -1,4 +1,5 @@
 {
   "navigationBarTitleText": "会员沟通",
-  "backgroundTextStyle": "dark"
+  "backgroundTextStyle": "dark",
+  "initialRenderingCache": "static"
 }

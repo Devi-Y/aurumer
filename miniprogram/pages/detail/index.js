@@ -3864,9 +3864,7 @@ function buildPeerCompare(snapshot, item) {
   if (!snapshot || !item) return [];
   if (item.market === "a" && item.raw?.assetType !== "fund") {
     const curInd = String(item.raw?.industry || "").split("/")[0].trim();
-    const fullQuotes = ((snapshot.aShare && snapshot.aShare.quotes) || [])
-      .map((q) => findItem(snapshot, "a", q.code))
-      .filter(Boolean);
+    const fullQuotes = allAShareStockItems(snapshot);
     const sourcePool = fullQuotes.length ? fullQuotes : allItems(snapshot, "a");
     const peers = sourcePool
       .filter((row) => row && row.id !== item.id && row.raw?.assetType !== "fund");
@@ -3954,6 +3952,40 @@ function slimViewForSetData(view, activeModule = "overview") {
     slim.visual = null;
   }
   return slim;
+}
+
+const DETAIL_VIEW_CACHE = new Map();
+const CAPPED_CHART_MODULES = new Set(["trend", "dividend", "evidence"]);
+
+function getCachedDetailView(item, snapshot, versionKey) {
+  const cacheKey = `${versionKey}|${item.market}|${item.id}`;
+  if (DETAIL_VIEW_CACHE.has(cacheKey)) {
+    return { ...DETAIL_VIEW_CACHE.get(cacheKey) };
+  }
+  if (DETAIL_VIEW_CACHE.size >= 36) {
+    const oldestKey = DETAIL_VIEW_CACHE.keys().next().value;
+    if (oldestKey) DETAIL_VIEW_CACHE.delete(oldestKey);
+  }
+  const built = buildDetailModules(detailView(item, snapshot), item.market);
+  built.exitPlan = null; // 历史参考保留同类样本图，不给即时卖出指令。
+  DETAIL_VIEW_CACHE.set(cacheKey, built);
+  return { ...built };
+}
+
+function schedulePeerDetailPrewarm(snapshot, peerNav, market, versionKey) {
+  if (!snapshot || !peerNav || !versionKey) return;
+  const ids = [peerNav.next && peerNav.next.id, peerNav.prev && peerNav.prev.id].filter(Boolean);
+  ids.forEach((peerId, idx) => {
+    const cacheKey = `${versionKey}|${market}|${peerId}`;
+    if (DETAIL_VIEW_CACHE.has(cacheKey)) return;
+    setTimeout(() => {
+      try {
+        if (DETAIL_VIEW_CACHE.has(cacheKey)) return;
+        const peerItem = findItem(snapshot, market, peerId);
+        if (peerItem) getCachedDetailView(peerItem, snapshot, versionKey);
+      } catch (_) {}
+    }, 130 + idx * 70);
+  });
 }
 
 Page({
@@ -4114,8 +4146,7 @@ Page({
           return;
         }
         dataAsOf = marketReferenceAsOf(snapshot, item.market, meta.kind, item);
-        const view = buildDetailModules(detailView(item, snapshot), item.market);
-        view.exitPlan = null; // 历史参考保留同类样本图，不给即时卖出指令。
+        const view = getCachedDetailView(item, snapshot, versionKey);
         this._detailItem = item;
         this._fullView = view;
         const firstModuleId = (view.modules && view.modules[0] && view.modules[0].id) || "summary";
@@ -4123,7 +4154,9 @@ Page({
           ? this.data.activeModule
           : firstModuleId;
         const fullCharts = chartsForModule(view, activeModule);
-        const capCharts = activeModule !== "overview";
+        const isCapped = CAPPED_CHART_MODULES.has(activeModule);
+        const peerNav = buildPeerNav(snapshot, item);
+        this._activeChartsAll = fullCharts;
         this.setData({
           market: item.market,
           id: this.data.id,
@@ -4132,20 +4165,23 @@ Page({
           loading: false,
           loadError: "",
           view: slimViewForSetData(view, activeModule),
-          peerNav: buildPeerNav(snapshot, item),
+          peerNav,
           starred: isQuickStarred(item.market, item.id),
           dividendCalcView: view.dividendCalc ? this.formatDividendCalc(view.dividendCalc, this.data.dividendShares, this.data.dividendYears, this.data.dividendCostMode) : null,
           hkIpoCalcView: view.hkIpoCalc ? this.formatHkIpoCalc(view.hkIpoCalc, this.data.hkCalcMode) : null,
           activeModule,
           moreChartsExpanded: false,
-          activeCharts: fullCharts,
-          activeChartsShown: capCharts ? fullCharts.slice(0, 1) : fullCharts,
-          moreChartsCount: capCharts ? Math.max(0, fullCharts.length - 1) : 0,
+          activeCharts: isCapped ? [] : fullCharts,
+          activeChartsShown: isCapped ? fullCharts.slice(0, 1) : [],
+          moreChartsCount: isCapped ? Math.max(0, fullCharts.length - 1) : 0,
           group: item.group || "",
           source,
           freshness,
           dataAsOf,
-        }, () => this.drawActiveLineCharts());
+        }, () => {
+          this.drawActiveLineCharts();
+          schedulePeerDetailPrewarm(snapshot, peerNav, item.market, versionKey);
+        });
         wx.setNavigationBarTitle({ title: view.title || "资料详情" });
         const detailKey = `${item.market}:${item.id}`;
         if (this._trackedDetailKey !== detailKey) {
@@ -4200,14 +4236,16 @@ Page({
     this._fullView.dividendCharts = nextDividendCharts;
     this._fullView.overviewCharts = nextOverviewCharts;
     if (this.data.activeModule === "dividend") {
+      this._activeChartsAll = nextDividendCharts;
       this.setData({
-        activeCharts: nextDividendCharts,
+        activeCharts: [],
         activeChartsShown: this.data.moreChartsExpanded ? nextDividendCharts : nextDividendCharts.slice(0, 1),
       });
     } else if (this.data.activeModule === "overview") {
+      this._activeChartsAll = nextOverviewCharts;
       this.setData({
         activeCharts: nextOverviewCharts,
-        activeChartsShown: nextOverviewCharts,
+        activeChartsShown: [],
       });
     }
   },
@@ -4463,7 +4501,7 @@ Page({
   },
   toggleMoreCharts() {
     const next = !this.data.moreChartsExpanded;
-    const all = this.data.activeCharts || [];
+    const all = this._activeChartsAll || this.data.activeCharts || [];
     this.setData({
       moreChartsExpanded: next,
       activeChartsShown: next ? all : all.slice(0, 1),
@@ -4480,13 +4518,14 @@ Page({
     if (!(view.modules || []).some((item) => item.id === moduleId)) return;
     track("detail_module_switch", { market: this.data.market, module: moduleId });
     const fullCharts = chartsForModule(view, moduleId);
-    const capCharts = moduleId !== "overview";
+    const isCapped = CAPPED_CHART_MODULES.has(moduleId);
+    this._activeChartsAll = fullCharts;
     const patch = {
       activeModule: moduleId,
       moreChartsExpanded: false,
-      activeCharts: fullCharts,
-      activeChartsShown: capCharts ? fullCharts.slice(0, 1) : fullCharts,
-      moreChartsCount: capCharts ? Math.max(0, fullCharts.length - 1) : 0,
+      activeCharts: isCapped ? [] : fullCharts,
+      activeChartsShown: isCapped ? fullCharts.slice(0, 1) : [],
+      moreChartsCount: isCapped ? Math.max(0, fullCharts.length - 1) : 0,
       detailsExpanded: moduleId === "research" ? this.data.detailsExpanded : false,
       moreEvidenceExpanded: moduleId === "evidence" ? this.data.moreEvidenceExpanded : false,
     };
@@ -4498,7 +4537,10 @@ Page({
   // 方法名留着没改（调用点还叫 drawActiveLineCharts）。折线已经是 SVG 图片，
   // 这里只剩 radar/scatter 两种 canvas 图表，共用同一套节点探测与重试逻辑。
   drawActiveLineCharts() {
-    (this.data.activeCharts || []).forEach((item) => {
+    const visibleCharts = CAPPED_CHART_MODULES.has(this.data.activeModule)
+      ? (this.data.activeChartsShown || [])
+      : (this.data.activeCharts || []);
+    visibleCharts.forEach((item) => {
       if (!item) return;
       if (item.kind === "radar" && Array.isArray(item.axes)) {
         this.drawRadarChart(item.canvasId, item.axes);

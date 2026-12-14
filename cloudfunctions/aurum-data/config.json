@@ -1,12 +1,12 @@
 {
   "permissions": {},
   "timeout": 20,
-  "memorySize": 256,
+  "memorySize": 512,
   "triggers": [
     {
       "name": "data-snapshot-warm",
       "type": "timer",
-      "config": "0 */30 * * * * *"
+      "config": "0 */15 * * * * *"
     }
   ]
 }

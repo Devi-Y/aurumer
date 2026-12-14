@@ -130,8 +130,9 @@ function matchComparableCohort(raw, history) {
       && (Array.isArray(h.sponsorNames) && h.sponsorNames.length === 2)
       && (h.hasCornerstone || (numOrNull(h.cornerstonePercent) || 0) > 0),
     );
-    if (dualPrime.length >= 8) {
-      return { label: "非A+H·双保荐·有基石同档", stats: summarizeCohort(dualPrime) };
+    const st = summarizeCohort(dualPrime);
+    if (dualPrime.length >= 15 && (st.winPct == null || st.winPct >= 62)) {
+      return { label: "非A+H·双保荐·有基石同档", stats: st };
     }
   }
 
@@ -141,7 +142,7 @@ function matchComparableCohort(raw, history) {
       || (numOrNull(h.offerPriceValue) != null && numOrNull(h.offerPriceValue) < 3)
       || (Array.isArray(h.sponsorNames) && h.sponsorNames.length === 1 && !h.hasCornerstone),
     );
-    if (smallCap.length >= 8) {
+    if (smallCap.length >= 12) {
       return { label: "细价及小市值独保同档", stats: summarizeCohort(smallCap) };
     }
   }
@@ -150,7 +151,7 @@ function matchComparableCohort(raw, history) {
     const singleNonAh = valid.filter((h) =>
       !h.isAH && Array.isArray(h.sponsorNames) && h.sponsorNames.length === 1,
     );
-    if (singleNonAh.length >= 8) {
+    if (singleNonAh.length >= 15) {
       return { label: "非A+H·独家保荐同档", stats: summarizeCohort(singleNonAh) };
     }
   }
@@ -161,7 +162,7 @@ function matchComparableCohort(raw, history) {
       && (h.hasCornerstone || (numOrNull(h.cornerstonePercent) || 0) > 0)
       && (!Array.isArray(h.sponsorNames) || h.sponsorNames.length <= 2),
     );
-    if (nonAhCs.length >= 10) {
+    if (nonAhCs.length >= 15) {
       return { label: "非A+H·有基石精简保荐同档", stats: summarizeCohort(nonAhCs) };
     }
   }
@@ -214,8 +215,13 @@ function buildHkDecisionProfile(item, snapshot, options = {}) {
     applyVerdict = "日期待核 · 暂缓";
     applyTone = "settled";
   } else if (/值得/.test(rawVerdict) || (score != null && score >= 68)) {
-    applyVerdict = "值得申购";
-    applyTone = "worth";
+    if (cStats.winPct != null && cStats.winPct < 55) {
+      applyVerdict = "谨慎参与";
+      applyTone = "caution";
+    } else {
+      applyVerdict = "值得申购";
+      applyTone = "worth";
+    }
   } else if (/不建议|放弃|暂不/.test(rawVerdict) || (score != null && score < 52)) {
     applyVerdict = "不建议申购";
     applyTone = "avoid";

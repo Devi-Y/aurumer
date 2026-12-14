@@ -82,6 +82,28 @@ function prepareSnapshot(snapshot) {
   if (next && !next.globalMarkets && bundledSnapshot?.globalMarkets) {
     next.globalMarkets = bundledSnapshot.globalMarkets;
   }
+  if (
+    next
+    && next.hk
+    && Array.isArray(bundledSnapshot?.hk?.history)
+    && bundledSnapshot.hk.history.length > (Array.isArray(next.hk.history) ? next.hk.history.length : 0)
+  ) {
+    const mergedByCode = new Map();
+    for (const item of next.hk.history || []) {
+      const key = String(item?.code || item?.stockCode || item?.id || "").toUpperCase();
+      if (key) mergedByCode.set(key, item);
+    }
+    for (const item of bundledSnapshot.hk.history) {
+      const key = String(item?.code || item?.stockCode || item?.id || "").toUpperCase();
+      if (key && !mergedByCode.has(key)) mergedByCode.set(key, item);
+    }
+    next.hk = {
+      ...next.hk,
+      history: [...mergedByCode.values()].sort((a, b) =>
+        String(b?.listingDate || "").localeCompare(String(a?.listingDate || "")),
+      ),
+    };
+  }
   preparedRef = snapshot;
   preparedMinute = minute;
   preparedValue = next;

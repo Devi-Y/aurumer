@@ -1,11 +1,8 @@
-const { loadSnapshot } = require("../../data/store");
 const community = require("../../services/community");
 const COMMUNITY = require("../../config/community");
 const OFFERS = require("../../config/offers");
-const { allItems, allAShareStockItems, usPoolItems } = require("../../utils/answers");
-const { getHistoricalDividendYield } = require("../../utils/historical-dividend-yield");
-const { listQuickStars, toggleQuickStar, mergeQuickStars } = require("../../utils/quick-stars");
-const { listFootprints, clearFootprints, readQuickProfile, writeQuickProfile } = require("../../utils/footprints");
+const { mergeQuickStars } = require("../../utils/quick-stars");
+const { readQuickProfile, writeQuickProfile } = require("../../utils/footprints");
 const { displayBeijing } = require("../../utils/community-admin");
 const { openPage, goHome } = require("../../utils/nav");
 const { track } = require("../../utils/analytics");
@@ -23,14 +20,6 @@ const HERO_MOUNTAINS_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
   + '<path d="M0 322L210 214l140 68 185-92 215 98v112H0z" fill="#10233E" fill-opacity="0.9"/>'
   + '</svg>',
 );
-
-const MARKET_LABEL = {
-  hk: "港股",
-  us: "美股",
-  a: "A股",
-  gold: "黄金",
-  guru: "名人",
-};
 
 const VIP_PERKS = [
   {
@@ -138,69 +127,20 @@ function saveCachedJoinedCount(joinedCount) {
 }
 
 function formatPromoCountdown(endIso) {
-  const endMs = Date.parse(endIso || COMMUNITY.promotionEndsAt || "2026-12-31T23:59:59+08:00");
-  if (!Number.isFinite(endMs)) return "";
-  const diff = endMs - Date.now();
-  if (diff <= 0) return "";
+  const now = Date.now();
+  let endMs = Date.parse(endIso || COMMUNITY.promotionEndsAt || "2027-12-31T23:59:59+08:00");
+  // 若预设自然年节点已过，自动按北京自然年末顺延窗口，避免跨年静默断档（服务端 SALE_END 为长期有效）。
+  if (!Number.isFinite(endMs) || endMs <= now) {
+    const bjtYear = new Date(now + 8 * 3600000).getUTCFullYear();
+    endMs = Date.parse(`${bjtYear}-12-31T23:59:59+08:00`);
+  }
+  const diff = endMs - now;
+  if (!Number.isFinite(diff) || diff <= 0) return "";
   const days = Math.floor(diff / 86400000);
   const hours = Math.floor((diff % 86400000) / 3600000);
   const mins = Math.floor((diff % 3600000) / 60000);
   if (days > 0) return `${days}天${String(hours).padStart(2, "0")}小时`;
   return `${String(hours).padStart(2, "0")}小时${String(mins).padStart(2, "0")}分`;
-}
-
-function enrichFavorites(stars, snapshot) {
-  if (!Array.isArray(stars) || !stars.length) return [];
-  const usMap = new Map();
-  const aMap = new Map();
-  const hkMap = new Map();
-  if (snapshot) {
-    for (const it of usPoolItems(snapshot)) {
-      usMap.set(String(it.id).toUpperCase(), it.raw || {});
-    }
-    for (const it of allAShareStockItems(snapshot)) {
-      if (it && it.id) aMap.set(String(it.id).replace(/\.(SH|SZ)$/i, ""), it.raw || {});
-    }
-    for (const it of allItems(snapshot, "a")) {
-      if (it && it.id) aMap.set(String(it.id).replace(/\.(SH|SZ)$/i, ""), it.raw || {});
-    }
-    for (const it of allItems(snapshot, "hk")) {
-      hkMap.set(String(it.id).replace(/\.HK$/i, ""), it);
-    }
-  }
-  return stars.map((st) => {
-    const cleanId = String(st.id || "").replace(/\.(SH|SZ|HK)$/i, "");
-    let meta = st.code || "";
-    let tone = "flat";
-    if (st.market === "us") {
-      const raw = usMap.get(cleanId.toUpperCase());
-      if (raw && Number.isFinite(Number(raw.price))) {
-        const chg = Number(raw.changePercent) || 0;
-        meta = `$${Number(raw.price).toFixed(2)} · ${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%`;
-        tone = chg > 0 ? "up" : (chg < 0 ? "down" : "flat");
-      }
-    } else if (st.market === "a") {
-      const raw = aMap.get(cleanId);
-      if (raw && Number.isFinite(Number(raw.currentPrice))) {
-        const hy = getHistoricalDividendYield(raw);
-        const dy = hy ? hy.yieldPercent : Number(raw.currentDividendYield);
-        const dyOk = Number.isFinite(dy) && dy > 0;
-        meta = `¥${Number(raw.currentPrice).toFixed(2)}${dyOk ? ` · 息${dy.toFixed(2)}%` : ""}`;
-        tone = dyOk && dy >= 4 ? "up" : "flat";
-      }
-    } else if (st.market === "hk") {
-      const item = hkMap.get(cleanId);
-      if (item && item.badge) meta = item.badge;
-    } else if (st.market === "gold" && snapshot?.gold?.quotes?.domestic?.price) {
-      meta = `沪金 ¥${Number(snapshot.gold.quotes.domestic.price).toFixed(0)}/克`;
-    }
-    return {
-      ...st,
-      marketLabel: MARKET_LABEL[st.market] || "标的",
-      meta,
-      tone,
-    };
-  });
 }
 
 const initLadder = buildLadderState(null);
@@ -240,24 +180,14 @@ Page({
     showQr: false,
     consultWechat: "",
     copiedWechat: false,
-    favTotal: 0,
-    favItems: [],
-    favCompareMarket: "",
-    favShowAll: false,
-    footprintItems: [],
   },
   onLoad() {
-    this._snapshot = null;
     const offer = OFFERS.find((x) => x && x.id === "paid-group");
     const cachedCount = peekCachedJoinedCount();
     this.setData({
       consultWechat: (offer && offer.copy) || "",
       ...buildLadderState(cachedCount),
       countdownText: formatPromoCountdown(),
-    });
-    loadSnapshot((snap) => {
-      this._snapshot = snap;
-      this.syncLocalLists();
     });
   },
   onShow() {
@@ -279,7 +209,6 @@ Page({
       Object.assign(patch, buildLadderState(cachedCount));
     }
     this.setData(patch);
-    this.syncLocalLists();
     if (typeof wx !== "undefined" && wx.cloud) {
       this.refreshGroupState(false);
       if (qp.connected) this.pullCloudProfile();
@@ -306,19 +235,6 @@ Page({
       this._cdTimer = null;
     }
   },
-  syncLocalLists() {
-    const stars = listQuickStars();
-    const footprints = listFootprints();
-    const usCnt = stars.filter((s) => s.market === "us").length;
-    const aCnt = stars.filter((s) => s.market === "a").length;
-    const favCompareMarket = usCnt >= 2 ? "us" : (aCnt >= 2 ? "a" : "");
-    this.setData({
-      favTotal: stars.length,
-      favItems: enrichFavorites(stars, this._snapshot),
-      favCompareMarket,
-      footprintItems: footprints,
-    });
-  },
   pullCloudProfile() {
     if (!community.getProfile) return;
     community.getProfile().then((remote) => {
@@ -341,7 +257,6 @@ Page({
         uidCode: saved.uidCode,
         nickInitial: saved.nick ? saved.nick.slice(0, 1) : "微",
       });
-      this.syncLocalLists();
     }).catch(() => {});
   },
   pushCloudProfile(connected = true) {
@@ -660,40 +575,6 @@ Page({
   },
   openCommunityDetail() {
     openPage("/pages/community/index");
-  },
-  toggleFavShowAll() {
-    this.setData({ favShowAll: !this.data.favShowAll });
-  },
-  compareFavs() {
-    const mkt = this.data.favCompareMarket || "us";
-    wx.navigateTo({ url: `/pages/section/index?market=${encodeURIComponent(mkt)}` });
-  },
-  openFavItem(e) {
-    const { market, id } = e.currentTarget.dataset || {};
-    if (!market || !id) return;
-    wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}` });
-  },
-  removeFavItem(e) {
-    const { market, id, name } = e.currentTarget.dataset || {};
-    if (!market || !id) return;
-    toggleQuickStar({ market, id, name: name || id });
-    this.syncLocalLists();
-    if (this.data.quickLogged) this.pushCloudProfile(true);
-    if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-      wx.showToast({ title: "已移除收藏", icon: "none" });
-    }
-  },
-  openFootprint(e) {
-    const { market, id } = e.currentTarget.dataset || {};
-    if (!market || !id) return;
-    wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}` });
-  },
-  clearAllFootprints() {
-    clearFootprints();
-    this.setData({ footprintItems: [] });
-    if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-      wx.showToast({ title: "已清空足迹", icon: "none" });
-    }
   },
   openPerkEntry(e) {
     const url = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.url;

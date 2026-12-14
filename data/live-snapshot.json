@@ -1,7 +1,7 @@
 {
-  "status": "live",
-  "updatedAt": "2026-12-11T23:53:28.216Z",
-  "durationMs": 28844,
+  "status": "partial",
+  "updatedAt": "2026-12-14T03:26:28.056Z",
+  "durationMs": 12815,
   "sources": [
     {
       "id": "yahoo",
@@ -52,8 +52,8 @@
       "name": "Trustnet 香港基金月度 Factsheet",
       "url": "https://www2.trustnet.com/Factsheets/FundFactsheetPDF.aspx",
       "advisory": true,
-      "ok": false,
-      "error": "No Trustnet fund data returned (jpm-china-growth: 403 Forbidden; fidelity-china-special: 403 Forbidden)"
+      "ok": true,
+      "error": null
     },
     {
       "id": "value-partners-hk-fund",
@@ -90,8 +90,8 @@
       "id": "tencent-a-fund",
       "name": "腾讯证券 515180 红利ETF行情",
       "url": "https://qt.gtimg.cn/q=sh515180",
-      "ok": true,
-      "error": null
+      "ok": false,
+      "error": "515180 quote/history unavailable"
     },
     {
       "id": "gold-yahoo",
@@ -214,8 +214,8 @@
         "price": 439.91,
         "changePercent": -0.38,
         "weeklyChange": -2.24,
-        "volumeRatio": 0.95,
-        "heatScore": 40,
+        "volumeRatio": 0.99,
+        "heatScore": 42,
         "currency": "USD",
         "exchange": "NasdaqGS",
         "marketState": "CLOSED",
@@ -298,8 +298,8 @@
         "price": 338.65,
         "changePercent": -0.81,
         "weeklyChange": -2.09,
-        "volumeRatio": 0.98,
-        "heatScore": 43,
+        "volumeRatio": 0.99,
+        "heatScore": 44,
         "currency": "USD",
         "exchange": "NasdaqGS",
         "marketState": "CLOSED",
@@ -369,7 +369,7 @@
         "technicalPlan": {
           "atr": 7.24,
           "buy": 334.67,
-          "stop": 332.38,
+          "stop": 332.35,
           "tp": [
             353.14,
             361.83
@@ -382,8 +382,8 @@
         "price": 268.85,
         "changePercent": -1.15,
         "weeklyChange": -5.8,
-        "volumeRatio": 1.15,
-        "heatScore": 59,
+        "volumeRatio": 1.21,
+        "heatScore": 61,
         "currency": "USD",
         "exchange": "NasdaqGS",
         "marketState": "CLOSED",
@@ -550,7 +550,7 @@
         "price": 687.34,
         "changePercent": 5.85,
         "weeklyChange": 9.85,
-        "volumeRatio": 1.51,
+        "volumeRatio": 1.52,
         "heatScore": 100,
         "currency": "USD",
         "exchange": "NasdaqGS",
@@ -623,8 +623,8 @@
           "buy": 630.99,
           "stop": 600.79,
           "tp": [
-            739.86,
-            771.37
+            739.87,
+            771.39
           ]
         },
         "currentPrice": 687.34
@@ -789,7 +789,7 @@
         "technicalPlan": {
           "atr": 38.56,
           "buy": 399.07,
-          "stop": 371.87,
+          "stop": 371.84,
           "tp": [
             497.39,
             543.66
@@ -802,7 +802,7 @@
         "price": 350.8,
         "changePercent": 8.72,
         "weeklyChange": 10.6,
-        "volumeRatio": 1.84,
+        "volumeRatio": 1.89,
         "heatScore": 100,
         "currency": "USD",
         "exchange": "NasdaqGS",
@@ -1138,7 +1138,7 @@
         "price": 330.97,
         "changePercent": 2.07,
         "weeklyChange": -7.66,
-        "volumeRatio": 0.74,
+        "volumeRatio": 0.76,
         "heatScore": 54,
         "currency": "USD",
         "exchange": "NYSE",
@@ -1390,7 +1390,7 @@
         "price": 60.16,
         "changePercent": -6.48,
         "weeklyChange": -6.58,
-        "volumeRatio": 0.85,
+        "volumeRatio": 0.86,
         "heatScore": 82,
         "currency": "USD",
         "exchange": "NasdaqGS",
@@ -1711,12 +1711,12 @@
           429.4
         ],
         "technicalPlan": {
-          "atr": 8.33,
-          "buy": 424.82,
-          "stop": 416.71,
+          "atr": 8.38,
+          "buy": 424.79,
+          "stop": 416.67,
           "tp": [
-            446.06,
-            456.06
+            446.16,
+            456.21
           ]
         },
         "currentPrice": 429.4
@@ -1797,7 +1797,7 @@
         "technicalPlan": {
           "atr": 13,
           "buy": 654.18,
-          "stop": 646.15,
+          "stop": 646.16,
           "tp": [
             687.34,
             702.95
@@ -1810,8 +1810,8 @@
         "price": 61.89,
         "changePercent": 3.17,
         "weeklyChange": 6.74,
-        "volumeRatio": 1.63,
-        "heatScore": 89,
+        "volumeRatio": 1.64,
+        "heatScore": 90,
         "currency": "USD",
         "exchange": "NasdaqGS",
         "marketState": "CLOSED",
@@ -1894,8 +1894,8 @@
         "price": 97.18,
         "changePercent": 0.43,
         "weeklyChange": -0.35,
-        "volumeRatio": 0.97,
-        "heatScore": 37,
+        "volumeRatio": 0.98,
+        "heatScore": 38,
         "currency": "USD",
         "exchange": "NYSE",
         "marketState": "CLOSED",
@@ -1963,12 +1963,12 @@
           97.18
         ],
         "technicalPlan": {
-          "atr": 6.81,
-          "buy": 93.44,
+          "atr": 6.82,
+          "buy": 93.43,
           "stop": 86.82,
           "tp": [
-            110.8,
-            118.96
+            110.81,
+            118.99
           ]
         },
         "currentPrice": 97.18
@@ -1978,8 +1978,8 @@
         "price": 164.55,
         "changePercent": -2.87,
         "weeklyChange": -8.7,
-        "volumeRatio": 1.16,
-        "heatScore": 75,
+        "volumeRatio": 1.17,
+        "heatScore": 76,
         "currency": "USD",
         "exchange": "NYSE",
         "marketState": "CLOSED",
@@ -2146,7 +2146,7 @@
         "price": 161.28,
         "changePercent": 10.31,
         "weeklyChange": 13.84,
-        "volumeRatio": 11.39,
+        "volumeRatio": 11.44,
         "heatScore": 100,
         "currency": "USD",
         "exchange": "NasdaqGS",
@@ -2215,12 +2215,12 @@
           161.28
         ],
         "technicalPlan": {
-          "atr": 8.99,
-          "buy": 134.99,
-          "stop": 124.65,
+          "atr": 9.02,
+          "buy": 135,
+          "stop": 124.63,
           "tp": [
-            179.26,
-            190.06
+            179.32,
+            190.14
           ]
         },
         "currentPrice": 161.28
@@ -2301,10 +2301,10 @@
         "technicalPlan": {
           "atr": 2.28,
           "buy": 59.12,
-          "stop": 57.99,
+          "stop": 57.97,
           "tp": [
             64.93,
-            67.66
+            67.67
           ]
         },
         "currentPrice": 60.37
@@ -2314,8 +2314,8 @@
         "price": 302.9,
         "changePercent": -0.09,
         "weeklyChange": -4.7,
-        "volumeRatio": 1.1,
-        "heatScore": 48,
+        "volumeRatio": 1.12,
+        "heatScore": 49,
         "currency": "USD",
         "exchange": "NYSE",
         "marketState": "CLOSED",
@@ -2637,7 +2637,7 @@
         "technicalPlan": {
           "atr": 18.35,
           "buy": 1038.79,
-          "stop": 1033.33,
+          "stop": 1033.34,
           "tp": [
             1085.59,
             1107.61
@@ -2660,7 +2660,7 @@
         "shortTermInvestments": 51951000,
         "liquidAssets": 62556000,
         "netIncome": 120067000,
-        "marketCap": 3057840000000,
+        "marketCap": 3060000000000,
         "pe": 25.5,
         "targetPrice": 225,
         "targetUpside": 76.4,
@@ -2695,7 +2695,7 @@
         "shortTermInvestments": 55908000,
         "liquidAssets": 76843000,
         "netIncome": 133749000,
-        "marketCap": 3266485935643,
+        "marketCap": 3269085103736,
         "pe": 24.4,
         "targetPrice": 630,
         "targetUpside": 43.2,
@@ -2730,8 +2730,8 @@
         "shortTermInvestments": 20417000,
         "liquidAssets": 56722000,
         "netIncome": 132175000,
-        "marketCap": 4918416997900,
-        "pe": 37.2,
+        "marketCap": 4941523167280,
+        "pe": 37.4,
         "targetPrice": 360,
         "targetUpside": 6.3,
         "revenueHistory": [
@@ -2765,8 +2765,8 @@
         "shortTermInvestments": 96135000,
         "liquidAssets": 126843000,
         "netIncome": 132170000,
-        "marketCap": 3304196910000,
-        "pe": 25,
+        "marketCap": 3325758127200,
+        "pe": 25.2,
         "targetPrice": 387,
         "targetUpside": 43.9,
         "revenueHistory": [
@@ -2800,8 +2800,8 @@
         "shortTermInvestments": 36219000,
         "liquidAssets": 123029000,
         "netIncome": 77670000,
-        "marketCap": 2727289743539,
-        "pe": 35.1,
+        "marketCap": 2739508589825,
+        "pe": 35.3,
         "targetPrice": 330,
         "targetUpside": 30.8,
         "revenueHistory": [
@@ -2818,8 +2818,8 @@
         ],
         "growthScore": 67,
         "profitScore": 65,
-        "valueScore": 72,
-        "finalScore": 68,
+        "valueScore": 71,
+        "finalScore": 67,
         "qualityEligible": true
       },
       {
@@ -2835,8 +2835,8 @@
         "shortTermInvestments": 45719000,
         "liquidAssets": 81592000,
         "netIncome": 60458000,
-        "marketCap": 1757875984863,
-        "pe": 29.1,
+        "marketCap": 1768855041045,
+        "pe": 29.3,
         "targetPrice": 850,
         "targetUpside": 23.7,
         "revenueHistory": [
@@ -2870,8 +2870,8 @@
         "shortTermInvestments": 27546000,
         "liquidAssets": 44059000,
         "netIncome": 3794000,
-        "marketCap": 1379828743790,
-        "pe": 363.7,
+        "marketCap": 1395481665256,
+        "pe": 367.8,
         "targetPrice": 432.5,
         "targetUpside": 23.9,
         "revenueHistory": [
@@ -2905,8 +2905,8 @@
         "shortTermInvestments": 5013000,
         "liquidAssets": 10552000,
         "netIncome": 4335000,
-        "marketCap": 696315880784,
-        "pe": 160.6,
+        "marketCap": 692009455260,
+        "pe": 159.6,
         "targetPrice": 650,
         "targetUpside": 54.7,
         "revenueHistory": [
@@ -2940,8 +2940,8 @@
         "shortTermInvestments": null,
         "liquidAssets": 16178000,
         "netIncome": 23126000,
-        "marketCap": 1674135861805,
-        "pe": 72.4,
+        "marketCap": 1676260127095,
+        "pe": 72.5,
         "targetPrice": 500,
         "targetUpside": 42.5,
         "revenueHistory": [
@@ -2975,8 +2975,8 @@
         "shortTermInvestments": 5753247,
         "liquidAssets": 7177043,
         "netIncome": 1625033,
-        "marketCap": 433275835775,
-        "pe": 266.6,
+        "marketCap": 433685450345,
+        "pe": 266.9,
         "targetPrice": 245,
         "targetUpside": 36.2,
         "revenueHistory": [
@@ -3010,7 +3010,7 @@
         "shortTermInvestments": null,
         "liquidAssets": 7521474,
         "netIncome": 2230453,
-        "marketCap": 14226126580,
+        "marketCap": 14344787506,
         "pe": 6.4,
         "targetPrice": 43.5,
         "targetUpside": 101.6,
@@ -3045,8 +3045,8 @@
         "shortTermInvestments": 850000,
         "liquidAssets": 3601000,
         "netIncome": 904000,
-        "marketCap": 167104557050,
-        "pe": 184.9,
+        "marketCap": 167031775671,
+        "pe": 184.8,
         "targetPrice": 255,
         "targetUpside": 62.5,
         "revenueHistory": [
@@ -3080,8 +3080,8 @@
         "shortTermInvestments": null,
         "liquidAssets": 88090800,
         "netIncome": 53949600,
-        "marketCap": 1715851417390,
-        "pe": 31.8,
+        "marketCap": 1712583919301,
+        "pe": 31.7,
         "targetPrice": 560,
         "targetUpside": 69.2,
         "revenueHistory": [
@@ -3098,7 +3098,7 @@
         ],
         "growthScore": 100,
         "profitScore": 100,
-        "valueScore": 89,
+        "valueScore": 90,
         "finalScore": 97,
         "qualityEligible": true
       },
@@ -3115,8 +3115,8 @@
         "shortTermInvestments": 476700,
         "liquidAssets": 15645900,
         "netIncome": 11285800,
-        "marketCap": 506219123741,
-        "pe": 44.9,
+        "marketCap": 503451824906,
+        "pe": 44.6,
         "targetPrice": 2225,
         "targetUpside": 69.4,
         "revenueHistory": [
@@ -3150,8 +3150,8 @@
         "shortTermInvestments": 309765,
         "liquidAssets": 11929535,
         "netIncome": 1260327,
-        "marketCap": 25822376158,
-        "pe": 20.5,
+        "marketCap": 26314386017,
+        "pe": 20.9,
         "targetPrice": 174,
         "targetUpside": 78.4,
         "revenueHistory": [
@@ -3185,7 +3185,7 @@
         "shortTermInvestments": null,
         "liquidAssets": 2303343,
         "netIncome": -3848152,
-        "marketCap": 25413076703,
+        "marketCap": 26013411542,
         "pe": null,
         "targetPrice": 209,
         "targetUpside": 247.4,
@@ -3220,7 +3220,7 @@
         "shortTermInvestments": 99591,
         "liquidAssets": 5329716,
         "netIncome": -162502,
-        "marketCap": 238428505133,
+        "marketCap": 238892273568,
         "pe": null,
         "targetPrice": 257.5,
         "targetUpside": 11.3,
@@ -3255,8 +3255,8 @@
         "shortTermInvestments": 2558000,
         "liquidAssets": 6284000,
         "netIncome": 1748000,
-        "marketCap": 78420900000,
-        "pe": 44.9,
+        "marketCap": 78919140000,
+        "pe": 45.1,
         "targetPrice": 158.5,
         "targetUpside": 109.8,
         "revenueHistory": [
@@ -3290,8 +3290,8 @@
         "shortTermInvestments": 1145000,
         "liquidAssets": 14711000,
         "netIncome": 23504000,
-        "marketCap": 773915907385,
-        "pe": 32.9,
+        "marketCap": 775630591885,
+        "pe": 33,
         "targetPrice": 464,
         "targetUpside": 8.1,
         "revenueHistory": [
@@ -3308,7 +3308,7 @@
         ],
         "growthScore": 71,
         "profitScore": 100,
-        "valueScore": 67,
+        "valueScore": 66,
         "finalScore": 81,
         "qualityEligible": false
       },
@@ -3325,8 +3325,8 @@
         "shortTermInvestments": 332000,
         "liquidAssets": 13580000,
         "netIncome": 14968000,
-        "marketCap": 576021646577,
-        "pe": 38.5,
+        "marketCap": 579515062794,
+        "pe": 38.7,
         "targetPrice": 731,
         "targetUpside": 10.5,
         "revenueHistory": [
@@ -3360,8 +3360,8 @@
         "shortTermInvestments": 28678,
         "liquidAssets": 9062359,
         "netIncome": 10981201,
-        "marketCap": 254119978507,
-        "pe": 23.1,
+        "marketCap": 255654101865,
+        "pe": 23.3,
         "targetPrice": 85,
         "targetUpside": 37.3,
         "revenueHistory": [
@@ -3395,8 +3395,8 @@
         "shortTermInvestments": 605000,
         "liquidAssets": 31894000,
         "netIncome": 17087000,
-        "marketCap": 293816427120,
-        "pe": 17.2,
+        "marketCap": 299773187040,
+        "pe": 17.5,
         "targetPrice": 225,
         "targetUpside": 131.5,
         "revenueHistory": [
@@ -3430,7 +3430,7 @@
         "shortTermInvestments": 2238000,
         "liquidAssets": 9565000,
         "netIncome": 7457000,
-        "marketCap": 131017620000,
+        "marketCap": 131276320000,
         "pe": 17.6,
         "targetPrice": 250,
         "targetUpside": 51.9,
@@ -3465,7 +3465,7 @@
         "shortTermInvestments": 1201523,
         "liquidAssets": 4029686,
         "netIncome": -1331616,
-        "marketCap": 94295045000,
+        "marketCap": 95212260000,
         "pe": null,
         "targetPrice": 440,
         "targetUpside": 66,
@@ -3500,8 +3500,8 @@
         "shortTermInvestments": 4233000,
         "liquidAssets": 5778000,
         "netIncome": 1231000,
-        "marketCap": 207708978999,
-        "pe": 168.7,
+        "marketCap": 209510109817,
+        "pe": 170.2,
         "targetPrice": 180,
         "targetUpside": 11.6,
         "revenueHistory": [
@@ -3535,7 +3535,7 @@
         "shortTermInvestments": 528000,
         "liquidAssets": 8264000,
         "netIncome": 10053000,
-        "marketCap": 123287763569,
+        "marketCap": 123943212849,
         "pe": 12.3,
         "targetPrice": 100,
         "targetUpside": 65.6,
@@ -3570,8 +3570,8 @@
         "shortTermInvestments": null,
         "liquidAssets": 679764000,
         "netIncome": 57048000,
-        "marketCap": 804423954419,
-        "pe": 14.1,
+        "marketCap": 809721895389,
+        "pe": 14.2,
         "targetPrice": 370,
         "targetUpside": 22.2,
         "revenueHistory": [
@@ -3641,8 +3641,8 @@
         "shortTermInvestments": 109100,
         "liquidAssets": 7377100,
         "netIncome": 20640000,
-        "marketCap": 1292809451401,
-        "pe": 62.6,
+        "marketCap": 1299488741122,
+        "pe": 63,
         "targetPrice": 1600,
         "targetUpside": 16.4,
         "revenueHistory": [
@@ -3676,8 +3676,8 @@
         "shortTermInvestments": 1094000,
         "liquidAssets": 21301000,
         "netIncome": 9226000,
-        "marketCap": 465181553041,
-        "pe": 50.4,
+        "marketCap": 466002605250,
+        "pe": 50.5,
         "targetPrice": 1150,
         "targetUpside": 9.6,
         "revenueHistory": [
@@ -3694,8 +3694,8 @@
         ],
         "growthScore": 64,
         "profitScore": 58,
-        "valueScore": 44,
-        "finalScore": 56,
+        "valueScore": 43,
+        "finalScore": 55,
         "qualityEligible": true
       }
     ],
@@ -3726,6 +3726,16 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000181/cost-20261210.htm"
       },
       {
+        "symbol": "MSFT",
+        "form": "8-K",
+        "filingDate": "2026-12-09",
+        "items": "5.07",
+        "labels": [
+          "股东投票结果"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm"
+      },
+      {
         "symbol": "NVDA",
         "form": "10-Q",
         "filingDate": "2026-12-09",
@@ -3746,16 +3756,6 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm"
       },
       {
-        "symbol": "MSFT",
-        "form": "8-K",
-        "filingDate": "2026-12-09",
-        "items": "5.07",
-        "labels": [
-          "股东投票结果"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm"
-      },
-      {
         "symbol": "AVGO",
         "form": "8-K",
         "filingDate": "2026-12-09",
@@ -3767,16 +3767,6 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-20261209.htm"
       },
       {
-        "symbol": "AMD",
-        "form": "8-K",
-        "filingDate": "2026-12-08",
-        "items": "5.02",
-        "labels": [
-          "董事或高管变动"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000223/amd-20261202.htm"
-      },
-      {
         "symbol": "META",
         "form": "8-K",
         "filingDate": "2026-12-08",
@@ -3785,6 +3775,16 @@
           "董事或高管变动"
         ],
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm"
+      },
+      {
+        "symbol": "AMD",
+        "form": "8-K",
+        "filingDate": "2026-12-08",
+        "items": "5.02",
+        "labels": [
+          "董事或高管变动"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000223/amd-20261202.htm"
       },
       {
         "symbol": "TSLA",
@@ -3868,6 +3868,16 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/crm-20261031.htm"
       },
       {
+        "symbol": "CRM",
+        "form": "8-K",
+        "filingDate": "2026-12-02",
+        "items": "2.02,9.01",
+        "labels": [
+          "业绩公告"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-20261202.htm"
+      },
+      {
         "symbol": "SNOW",
         "form": "8-K",
         "filingDate": "2026-12-02",
@@ -3887,16 +3897,6 @@
           "业绩公告"
         ],
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1640147/000164014726000046/snow-20261202.htm"
-      },
-      {
-        "symbol": "CRM",
-        "form": "8-K",
-        "filingDate": "2026-12-02",
-        "items": "2.02,9.01",
-        "labels": [
-          "业绩公告"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-20261202.htm"
       },
       {
         "symbol": "SHOP",
@@ -3990,27 +3990,6 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000155/arm-20261123.htm"
       },
       {
-        "symbol": "V",
-        "form": "8-K",
-        "filingDate": "2026-11-23",
-        "items": "5.02",
-        "labels": [
-          "董事或高管变动"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000143/v-20261118.htm"
-      },
-      {
-        "symbol": "MSTR",
-        "form": "8-K",
-        "filingDate": "2026-11-23",
-        "items": "7.01,8.01",
-        "labels": [
-          "自愿披露（Reg FD）",
-          "其他重大事项"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526470961/mstr-20261123.htm"
-      },
-      {
         "symbol": "CRWD",
         "form": "10-Q",
         "filingDate": "2026-11-23",
@@ -4040,6 +4019,27 @@
           "业绩公告"
         ],
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000035/crwd-20261123.htm"
+      },
+      {
+        "symbol": "V",
+        "form": "8-K",
+        "filingDate": "2026-11-23",
+        "items": "5.02",
+        "labels": [
+          "董事或高管变动"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000143/v-20261118.htm"
+      },
+      {
+        "symbol": "MSTR",
+        "form": "8-K",
+        "filingDate": "2026-11-23",
+        "items": "7.01,8.01",
+        "labels": [
+          "自愿披露（Reg FD）",
+          "其他重大事项"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526470961/mstr-20261123.htm"
       },
       {
         "symbol": "AMD",
@@ -4080,41 +4080,22 @@
           "董事或高管变动"
         ],
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000001961726000407/jpm-20261117.htm"
-      },
-      {
-        "symbol": "META",
-        "form": "8-K",
-        "filingDate": "2026-11-12",
-        "items": "8.01,9.01",
-        "labels": [
-          "其他重大事项"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526458525/d177728d8k.htm"
       }
     ],
     "filingCoverage": {
-      "GOOGL": {
+      "MSFT": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
         "truncated": false
       },
-      "NVDA": {
+      "GOOGL": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
-        "error": null,
-        "matchedCount": 5,
-        "returnedCount": 3,
-        "truncated": true
-      },
-      "MSFT": {
-        "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
@@ -4122,62 +4103,89 @@
       },
       "AAPL": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
         "truncated": false
+      },
+      "NVDA": {
+        "status": "complete",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
+        "error": null,
+        "matchedCount": 4,
+        "returnedCount": 3,
+        "truncated": true
       },
       "AMZN": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
-        "truncated": false
-      },
-      "PLTR": {
-        "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
-        "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
-        "truncated": false
-      },
-      "AVGO": {
-        "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
-        "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
-        "truncated": false
-      },
-      "TSLA": {
-        "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
-        "error": null,
-        "matchedCount": 2,
-        "returnedCount": 2,
-        "truncated": false
-      },
-      "AMD": {
-        "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
-        "error": null,
-        "matchedCount": 2,
-        "returnedCount": 2,
         "truncated": false
       },
       "META": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
+        "error": null,
+        "matchedCount": 2,
+        "returnedCount": 2,
+        "truncated": false
+      },
+      "TSLA": {
+        "status": "complete",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
+        "error": null,
+        "matchedCount": 2,
+        "returnedCount": 2,
+        "truncated": false
+      },
+      "AVGO": {
+        "status": "complete",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
+        "error": null,
+        "matchedCount": 1,
+        "returnedCount": 1,
+        "truncated": false
+      },
+      "AMD": {
+        "status": "complete",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
+        "error": null,
+        "matchedCount": 2,
+        "returnedCount": 2,
+        "truncated": false
+      },
+      "PLTR": {
+        "status": "complete",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
+        "error": null,
+        "matchedCount": 0,
+        "returnedCount": 0,
+        "truncated": false
+      },
+      "ARM": {
+        "status": "complete",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
+        "error": null,
+        "matchedCount": 1,
+        "returnedCount": 1,
+        "truncated": false
+      },
+      "TSM": {
+        "status": "complete",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 3,
         "returnedCount": 3,
@@ -4185,80 +4193,35 @@
       },
       "COIN": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
         "truncated": false
       },
-      "ARM": {
+      "SMCI": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
+        "matchedCount": 0,
+        "returnedCount": 0,
         "truncated": false
       },
       "ASML": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
         "truncated": false
-      },
-      "TSM": {
-        "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
-        "error": null,
-        "matchedCount": 5,
-        "returnedCount": 3,
-        "truncated": true
-      },
-      "SMCI": {
-        "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
-        "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
-        "truncated": false
-      },
-      "MA": {
-        "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
-        "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
-        "truncated": false
-      },
-      "V": {
-        "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
-        "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
-        "truncated": false
-      },
-      "MSTR": {
-        "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
-        "error": null,
-        "matchedCount": 4,
-        "returnedCount": 3,
-        "truncated": true
       },
       "NOW": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -4266,17 +4229,44 @@
       },
       "CRWD": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 3,
         "returnedCount": 3,
         "truncated": false
       },
+      "V": {
+        "status": "complete",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
+        "error": null,
+        "matchedCount": 1,
+        "returnedCount": 1,
+        "truncated": false
+      },
+      "MA": {
+        "status": "complete",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
+        "error": null,
+        "matchedCount": 0,
+        "returnedCount": 0,
+        "truncated": false
+      },
+      "MSTR": {
+        "status": "complete",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
+        "error": null,
+        "matchedCount": 4,
+        "returnedCount": 3,
+        "truncated": true
+      },
       "SHOP": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
@@ -4284,17 +4274,26 @@
       },
       "NFLX": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
         "truncated": false
       },
+      "CRM": {
+        "status": "complete",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
+        "error": null,
+        "matchedCount": 2,
+        "returnedCount": 2,
+        "truncated": false
+      },
       "ORCL": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
@@ -4302,53 +4301,44 @@
       },
       "SNOW": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 3,
         "returnedCount": 3,
         "truncated": false
       },
-      "CRM": {
+      "BRK.B": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
-        "matchedCount": 2,
-        "returnedCount": 2,
+        "matchedCount": 1,
+        "returnedCount": 1,
+        "truncated": false
+      },
+      "COST": {
+        "status": "complete",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
+        "error": null,
+        "matchedCount": 1,
+        "returnedCount": 1,
         "truncated": false
       },
       "UBER": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
         "truncated": false
       },
-      "COST": {
-        "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
-        "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
-        "truncated": false
-      },
       "LLY": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
-        "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
-        "truncated": false
-      },
-      "BRK.B": {
-        "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
@@ -4356,8 +4346,8 @@
       },
       "JPM": {
         "status": "complete",
-        "since": "2026-11-11",
-        "fetchedAt": "2026-12-11T23:52:59.453Z",
+        "since": "2026-11-14",
+        "fetchedAt": "2026-12-14T03:26:15.284Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
@@ -4370,12 +4360,12 @@
         "facts": [],
         "reason": "未完整核实股权结构调整、派股比例与生效条件",
         "filingDate": "2026-12-08",
-        "fetchedAt": "2026-12-11T23:53:28.092Z",
+        "fetchedAt": "2026-12-14T03:26:21.403Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm",
-        "checkedAt": "2026-12-11T23:53:28.092Z",
+        "checkedAt": "2026-12-14T03:26:21.403Z",
         "reused": false
       },
       "AVGO": {
@@ -4383,12 +4373,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-09",
-        "fetchedAt": "2026-12-11T23:53:28.092Z",
+        "fetchedAt": "2026-12-14T03:26:21.403Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-20261209.htm",
-        "checkedAt": "2026-12-11T23:53:28.092Z",
+        "checkedAt": "2026-12-14T03:26:21.403Z",
         "reused": false
       },
       "NOW": {
@@ -4397,7 +4387,7 @@
         "scope": "recent-event-filings",
         "sourceUrl": null,
         "filingDate": null,
-        "fetchedAt": "2026-12-11T23:53:28.092Z",
+        "fetchedAt": "2026-12-14T03:26:21.403Z",
         "facts": [],
         "priceCausation": "not_established",
         "reason": "本轮未收录事件公告，不能据此判断公司没有事件"
@@ -4407,12 +4397,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-09",
-        "fetchedAt": "2026-12-11T23:53:28.092Z",
+        "fetchedAt": "2026-12-14T03:26:21.403Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm",
-        "checkedAt": "2026-12-11T23:53:28.092Z",
+        "checkedAt": "2026-12-14T03:26:21.403Z",
         "reused": false
       },
       "MSFT": {
@@ -4420,12 +4410,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-09",
-        "fetchedAt": "2026-12-11T23:53:28.092Z",
+        "fetchedAt": "2026-12-14T03:26:21.403Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm",
-        "checkedAt": "2026-12-11T23:53:28.092Z",
+        "checkedAt": "2026-12-14T03:26:21.403Z",
         "reused": false
       },
       "AAPL": {
@@ -4434,7 +4424,7 @@
         "scope": "recent-event-filings",
         "sourceUrl": null,
         "filingDate": null,
-        "fetchedAt": "2026-12-11T23:53:28.092Z",
+        "fetchedAt": "2026-12-14T03:26:21.403Z",
         "facts": [],
         "priceCausation": "not_established",
         "reason": "本轮未收录事件公告，不能据此判断公司没有事件"
@@ -4444,12 +4434,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-11-24",
-        "fetchedAt": "2026-12-11T23:53:28.092Z",
+        "fetchedAt": "2026-12-14T03:26:21.403Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000119312526475973/d91615d8k.htm",
-        "checkedAt": "2026-12-11T23:53:28.092Z",
+        "checkedAt": "2026-12-14T03:26:21.403Z",
         "reused": false
       },
       "AMZN": {
@@ -4457,12 +4447,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-04",
-        "fetchedAt": "2026-12-11T23:53:28.092Z",
+        "fetchedAt": "2026-12-14T03:26:21.403Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000110465926134848/tm2631152d1_8k.htm",
-        "checkedAt": "2026-12-11T23:53:28.092Z",
+        "checkedAt": "2026-12-14T03:26:21.403Z",
         "reused": false
       },
       "TSLA": {
@@ -4470,12 +4460,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-07",
-        "fetchedAt": "2026-12-11T23:53:28.092Z",
+        "fetchedAt": "2026-12-14T03:26:21.403Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077532/tsla-20261207.htm",
-        "checkedAt": "2026-12-11T23:53:28.092Z",
+        "checkedAt": "2026-12-14T03:26:21.403Z",
         "reused": false
       }
     },
@@ -4966,27 +4956,44 @@
         "publicOfferShares": 464000,
         "extractedFrom": "HKEX 新上市公告",
         "withdrawn": false,
-        "sponsorNames": [],
-        "sponsor": null,
-        "underwriterNames": [],
-        "cornerstoneInvestors": [],
+        "sponsorNames": [
+          "招商证券（香港）有限公司",
+          "国泰君安融资有限公司"
+        ],
+        "sponsor": "招商证券（香港）有限公司、国泰君安融资有限公司",
+        "underwriterNames": [
+          "招商证券（香港）有限公司",
+          "国泰君安证券（香港）有限公司",
+          "东方证券（香港）有限公司",
+          "浦银国际融资有限公司",
+          "华富建业证券有限公司",
+          "中银国际亚洲有限公司",
+          "民银证券有限公司",
+          "农银国际证券有限公司"
+        ],
+        "cornerstoneInvestors": [
+          "CDH Global Frontier Ventures Limited",
+          "前海国际基金管理有限公司",
+          "高腾国际资产管理有限公司",
+          "SinoFortune Fund SPC"
+        ],
         "cornerstoneAmount": "381.75百万港元",
-        "cornerstonePercent": null,
-        "prospectusExtracted": false,
+        "cornerstonePercent": 35.77,
+        "prospectusExtracted": true,
         "prospectusExtraction": {
-          "ok": false,
-          "matchedFields": 0,
+          "ok": true,
+          "matchedFields": 3,
           "totalFields": 3,
-          "reason": "招股章程正文已取回，但保荐人、承销商与基石均未匹配到",
+          "reason": null,
           "engine": "pdftotext"
         },
         "hasHuatai": false,
         "hasLivermore": false,
-        "industry": "综合企业",
+        "industry": "半导体",
         "publicAnswer": {
-          "verdict": "谨慎打",
-          "action": "先观察，价格答案暂不发布。",
-          "score": 65
+          "verdict": "值得打",
+          "action": "可关注申购，但卖点与涨幅答案暂不发布。",
+          "score": 76
         },
         "historicalReview": null,
         "publishedEstimate": null
@@ -5057,27 +5064,42 @@
         "publicOfferShares": 14500000,
         "extractedFrom": "HKEX 新上市公告",
         "withdrawn": false,
-        "sponsorNames": [],
-        "sponsor": null,
-        "underwriterNames": [],
-        "cornerstoneInvestors": [],
+        "sponsorNames": [
+          "华富建业企业融资有限公司"
+        ],
+        "sponsor": "华富建业企业融资有限公司",
+        "underwriterNames": [
+          "华富建业证券有限公司",
+          "平安证券（香港）有限公司",
+          "南华证券投资有限公司",
+          "大华继显（香港）有限公司",
+          "裕承资产管理有限公司",
+          "建银国际金融有限公司",
+          "民银证券有限公司",
+          "新质证券有限公司",
+          "盈立证券有限公司"
+        ],
+        "cornerstoneInvestors": [
+          "New Heritage Healthcare",
+          "现金产生单位"
+        ],
         "cornerstoneAmount": "1.29港元",
         "cornerstonePercent": null,
-        "prospectusExtracted": false,
+        "prospectusExtracted": true,
         "prospectusExtraction": {
-          "ok": false,
-          "matchedFields": 0,
+          "ok": true,
+          "matchedFields": 3,
           "totalFields": 3,
-          "reason": "招股章程正文已取回，但保荐人、承销商与基石均未匹配到",
+          "reason": null,
           "engine": "pdftotext"
         },
         "hasHuatai": false,
         "hasLivermore": false,
         "industry": "综合企业",
         "publicAnswer": {
-          "verdict": "谨慎打",
-          "action": "先观察，价格答案暂不发布。",
-          "score": 65
+          "verdict": "值得打",
+          "action": "可关注申购，但卖点与涨幅答案暂不发布。",
+          "score": 73
         },
         "historicalReview": null,
         "publishedEstimate": null
@@ -5148,27 +5170,48 @@
         "publicOfferShares": 5577000,
         "extractedFrom": "HKEX 新上市公告",
         "withdrawn": false,
-        "sponsorNames": [],
-        "sponsor": null,
-        "underwriterNames": [],
-        "cornerstoneInvestors": [],
+        "sponsorNames": [
+          "中国国际金融香港证券有限公司"
+        ],
+        "sponsor": "中国国际金融香港证券有限公司",
+        "underwriterNames": [
+          "中国国际金融香港证券有限公司",
+          "农银国际证券有限公司",
+          "中国银河国际证券（香港）有限公司",
+          "富途证券国际（香港）有限公司",
+          "中泰国际证券有限公司",
+          "百惠证券有限公司",
+          "中银国际亚洲有限公司",
+          "老虎证券（香港）环球有限公司",
+          "盈立证券有限公司",
+          "银时证券有限公司"
+        ],
+        "cornerstoneInvestors": [
+          "Qingzhou GT",
+          "青州国有投资集团",
+          "Nova Kerry",
+          "ACCF Capital",
+          "泰康人寿",
+          "首六个月期间",
+          "相关证券"
+        ],
         "cornerstoneAmount": "218.74百万港元",
         "cornerstonePercent": null,
-        "prospectusExtracted": false,
+        "prospectusExtracted": true,
         "prospectusExtraction": {
-          "ok": false,
-          "matchedFields": 0,
+          "ok": true,
+          "matchedFields": 3,
           "totalFields": 3,
-          "reason": "招股章程正文已取回，但保荐人、承销商与基石均未匹配到",
+          "reason": null,
           "engine": "pdftotext"
         },
         "hasHuatai": false,
         "hasLivermore": false,
         "industry": "综合企业",
         "publicAnswer": {
-          "verdict": "谨慎打",
-          "action": "先观察，价格答案暂不发布。",
-          "score": 65
+          "verdict": "值得打",
+          "action": "可关注申购，但卖点与涨幅答案暂不发布。",
+          "score": 73
         },
         "historicalReview": null,
         "publishedEstimate": null
@@ -6646,7 +6689,7 @@
           "verdict": "已结束",
           "greyMarketChange": -16.54,
           "firstDayChange": -23.08,
-          "fiveDayChange": -38.27,
+          "fiveDayChange": null,
           "fiveDayHighChange": null
         },
         "one": "历史样本，仅供回顾。",
@@ -9354,27 +9397,27 @@
       {
         "code": "600900.SH",
         "name": "长江电力",
-        "currentPrice": 30.64,
-        "currentDividendYield": 3.26,
-        "sustainableDividendYield": 3,
+        "currentPrice": 30.6,
+        "currentDividendYield": 3.27,
+        "sustainableDividendYield": 3.01,
         "currentAdvice": null,
         "score": 96,
         "summary": "水电现金流稳定，分红连续性最好，适合长期收息核心仓。",
         "industry": "公用事业 / 水电",
-        "annualDividendPer100k": 3003,
+        "annualDividendPer100k": 3007,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "A",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 30.3,
-        "changePercent": 1.12,
-        "asOf": "2026-12-11T08:15:00.000Z",
+        "previousClose": 30.64,
+        "changePercent": -0.13,
+        "asOf": "2026-12-14T03:26:12.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:15:00.000Z",
+        "priceAsOf": "2026-12-14T03:26:12.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -10381,35 +10424,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 22.96,
+        "pe": 22.94,
         "pb": 3.28,
-        "marketCap": 749706000000,
-        "turnoverRate": 0.64
+        "marketCap": 748972000000,
+        "turnoverRate": 0.17
       },
       {
         "code": "600941.SH",
         "name": "中国移动",
-        "currentPrice": 105.35,
-        "currentDividendYield": 4.46,
-        "sustainableDividendYield": 4.11,
+        "currentPrice": 105.04,
+        "currentDividendYield": 4.48,
+        "sustainableDividendYield": 4.12,
         "currentAdvice": null,
         "score": 93,
         "summary": "现金流强、分红稳，适合作为 A 股收息的压舱石。",
         "industry": "通信运营 / 现金牛",
-        "annualDividendPer100k": 4108,
+        "annualDividendPer100k": 4120,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "A",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 104.71,
-        "changePercent": 0.61,
-        "asOf": "2026-12-11T08:14:58.000Z",
+        "previousClose": 105.35,
+        "changePercent": -0.29,
+        "asOf": "2026-12-14T03:26:12.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:58.000Z",
+        "priceAsOf": "2026-12-14T03:26:12.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -11416,35 +11459,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 17.87,
-        "pb": 1.64,
-        "marketCap": 2286908000000,
-        "turnoverRate": 1.36
+        "pe": 17.82,
+        "pb": 1.63,
+        "marketCap": 2280179000000,
+        "turnoverRate": 0.44
       },
       {
         "code": "601398.SH",
         "name": "工商银行",
-        "currentPrice": 8.93,
-        "currentDividendYield": 3.47,
-        "sustainableDividendYield": 3.2,
+        "currentPrice": 8.76,
+        "currentDividendYield": 3.54,
+        "sustainableDividendYield": 3.26,
         "currentAdvice": null,
         "score": 88,
         "summary": "大行分红稳定，股息率不低，适合稳健收息。",
         "industry": "银行 / 国有大行",
-        "annualDividendPer100k": 3197,
+        "annualDividendPer100k": 3259,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "A",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 8.92,
-        "changePercent": 0.11,
-        "asOf": "2026-12-11T08:14:53.000Z",
+        "previousClose": 8.93,
+        "changePercent": -1.9,
+        "asOf": "2026-12-14T03:26:12.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:53.000Z",
+        "priceAsOf": "2026-12-14T03:26:12.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -12451,35 +12494,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 8.28,
-        "pb": 0.79,
-        "marketCap": 3182708000000,
-        "turnoverRate": 0.14
+        "pe": 8.13,
+        "pb": 0.78,
+        "marketCap": 3125683000000,
+        "turnoverRate": 0.1
       },
       {
         "code": "600036.SH",
         "name": "招商银行",
-        "currentPrice": 42.51,
-        "currentDividendYield": 4.74,
-        "sustainableDividendYield": 4.36,
+        "currentPrice": 42.65,
+        "currentDividendYield": 4.73,
+        "sustainableDividendYield": 4.35,
         "currentAdvice": null,
         "score": 91,
         "summary": "零售银行龙头，分红与资产质量兼顾，适合长期跟踪。",
         "industry": "银行 / 零售银行",
-        "annualDividendPer100k": 4363,
+        "annualDividendPer100k": 4349,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "A",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 42.47,
-        "changePercent": 0.09,
-        "asOf": "2026-12-11T08:14:42.000Z",
+        "previousClose": 42.51,
+        "changePercent": 0.33,
+        "asOf": "2026-12-14T03:26:11.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:42.000Z",
+        "priceAsOf": "2026-12-14T03:26:11.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -13486,35 +13529,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 7.01,
+        "pe": 7.04,
         "pb": 0.91,
-        "marketCap": 1072096000000,
-        "turnoverRate": 0.51
+        "marketCap": 1076131000000,
+        "turnoverRate": 0.2
       },
       {
         "code": "601939.SH",
-        "name": "建设银行",
-        "currentPrice": 12.04,
-        "currentDividendYield": 3.23,
-        "sustainableDividendYield": 2.97,
+        "name": "XD建设银",
+        "currentPrice": 11.59,
+        "currentDividendYield": 3.35,
+        "sustainableDividendYield": 3.09,
         "currentAdvice": null,
         "score": 84,
         "summary": "分红稳，波动低，适合收息组合搭配。",
         "industry": "银行 / 国有大行",
-        "annualDividendPer100k": 2970,
+        "annualDividendPer100k": 3085,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 11.98,
-        "changePercent": 0.5,
-        "asOf": "2026-12-11T08:14:46.000Z",
+        "previousClose": 11.84,
+        "changePercent": -2.11,
+        "asOf": "2026-12-14T03:26:12.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:46.000Z",
+        "priceAsOf": "2026-12-14T03:26:12.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -14521,35 +14564,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 8.85,
-        "pb": 0.86,
-        "marketCap": 3149669000000,
-        "turnoverRate": 2.29
+        "pe": 8.52,
+        "pb": 0.84,
+        "marketCap": 3031948000000,
+        "turnoverRate": 1.39
       },
       {
         "code": "600377.SH",
         "name": "宁沪高速",
-        "currentPrice": 14,
-        "currentDividendYield": 3.5,
-        "sustainableDividendYield": 3.22,
+        "currentPrice": 14.07,
+        "currentDividendYield": 3.48,
+        "sustainableDividendYield": 3.2,
         "currentAdvice": null,
         "score": 86,
         "summary": "高速公路现金流稳定，适合做稳健收息底仓。",
         "industry": "交通运输 / 高速公路",
-        "annualDividendPer100k": 3220,
+        "annualDividendPer100k": 3204,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "A",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 14.04,
-        "changePercent": -0.28,
-        "asOf": "2026-12-11T08:14:48.000Z",
+        "previousClose": 14,
+        "changePercent": 0.5,
+        "asOf": "2026-12-14T03:26:11.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:48.000Z",
+        "priceAsOf": "2026-12-14T03:26:11.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -15556,35 +15599,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 15.3,
-        "pb": 1.64,
-        "marketCap": 70528000000,
-        "turnoverRate": 0.49
+        "pe": 15.37,
+        "pb": 1.65,
+        "marketCap": 70881000000,
+        "turnoverRate": 0.26
       },
       {
         "code": "601088.SH",
         "name": "中国神华",
-        "currentPrice": 50.44,
-        "currentDividendYield": 3.98,
-        "sustainableDividendYield": 3.67,
+        "currentPrice": 49.95,
+        "currentDividendYield": 4.02,
+        "sustainableDividendYield": 3.7,
         "currentAdvice": null,
         "score": 78,
         "summary": "股息高，但周期属性更强，价格和周期位置很重要。",
         "industry": "能源 / 煤炭",
-        "annualDividendPer100k": 3666,
+        "annualDividendPer100k": 3702,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 49.42,
-        "changePercent": 2.06,
-        "asOf": "2026-12-11T08:14:53.000Z",
+        "previousClose": 50.44,
+        "changePercent": -0.97,
+        "asOf": "2026-12-14T03:26:11.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:53.000Z",
+        "priceAsOf": "2026-12-14T03:26:11.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -16591,35 +16634,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 20.25,
-        "pb": 2.48,
-        "marketCap": 1102943000000,
-        "turnoverRate": 0.33
+        "pe": 20.05,
+        "pb": 2.46,
+        "marketCap": 1092010000000,
+        "turnoverRate": 0.12
       },
       {
         "code": "600938.SH",
         "name": "中国海油",
-        "currentPrice": 28.82,
-        "currentDividendYield": 3.97,
-        "sustainableDividendYield": 3.65,
+        "currentPrice": 29.16,
+        "currentDividendYield": 3.93,
+        "sustainableDividendYield": 3.61,
         "currentAdvice": null,
         "score": 79,
         "summary": "高分红但受油价周期影响，适合等更舒服的价格。",
         "industry": "能源 / 油气",
-        "annualDividendPer100k": 3655,
+        "annualDividendPer100k": 3612,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 29.92,
-        "changePercent": -3.68,
-        "asOf": "2026-12-11T08:14:59.000Z",
+        "previousClose": 28.82,
+        "changePercent": 1.18,
+        "asOf": "2026-12-14T03:26:11.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:59.000Z",
+        "priceAsOf": "2026-12-14T03:26:11.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -17626,35 +17669,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 9.84,
-        "pb": 1.62,
-        "marketCap": 1369813000000,
-        "turnoverRate": 3.07
+        "pe": 9.96,
+        "pb": 1.64,
+        "marketCap": 1386449000000,
+        "turnoverRate": 1.39
       },
       {
         "code": "000651.SZ",
         "name": "格力电器",
-        "currentPrice": 39.75,
-        "currentDividendYield": 7.55,
+        "currentPrice": 39.78,
+        "currentDividendYield": 7.54,
         "sustainableDividendYield": 6.94,
         "currentAdvice": null,
         "score": 78,
         "summary": "白电龙头，分红不差，但地产和消费周期会影响弹性。",
         "industry": "家电 / 白电",
-        "annualDividendPer100k": 6943,
+        "annualDividendPer100k": 6938,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 39.16,
-        "changePercent": 1.51,
-        "asOf": "2026-12-11T08:15:00.000Z",
+        "previousClose": 39.75,
+        "changePercent": 0.08,
+        "asOf": "2026-12-14T03:26:12.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:15:00.000Z",
+        "priceAsOf": "2026-12-14T03:26:12.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -18663,33 +18706,33 @@
         "historySource": "腾讯证券前复权日线",
         "pe": 8.97,
         "pb": 1.48,
-        "marketCap": 222656000000,
-        "turnoverRate": 1.28
+        "marketCap": 222712000000,
+        "turnoverRate": 0.49
       },
       {
         "code": "600585.SH",
         "name": "海螺水泥",
-        "currentPrice": 18.11,
-        "currentDividendYield": 4.69,
-        "sustainableDividendYield": 4.32,
+        "currentPrice": 18.26,
+        "currentDividendYield": 4.65,
+        "sustainableDividendYield": 4.28,
         "currentAdvice": null,
         "score": 80,
         "summary": "老牌分红资产，适合稳健收息与估值折价时布局。",
         "industry": "建材 / 制造",
-        "annualDividendPer100k": 4318,
+        "annualDividendPer100k": 4283,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 18.13,
-        "changePercent": -0.11,
-        "asOf": "2026-12-11T08:14:41.000Z",
+        "previousClose": 18.11,
+        "changePercent": 0.83,
+        "asOf": "2026-12-14T03:26:13.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:41.000Z",
+        "priceAsOf": "2026-12-14T03:26:13.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -19696,35 +19739,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 21.27,
-        "pb": 0.5,
-        "marketCap": 95568000000,
-        "turnoverRate": 0.92
+        "pe": 21.45,
+        "pb": 0.51,
+        "marketCap": 96359000000,
+        "turnoverRate": 0.3
       },
       {
         "code": "000333.SZ",
         "name": "美的集团",
-        "currentPrice": 93.31,
-        "currentDividendYield": 4.61,
-        "sustainableDividendYield": 4.24,
+        "currentPrice": 94.01,
+        "currentDividendYield": 4.57,
+        "sustainableDividendYield": 4.21,
         "currentAdvice": null,
         "score": 81,
         "summary": "家电龙头和制造能力都强，收息与成长兼顾。",
         "industry": "家电 / 智能制造",
-        "annualDividendPer100k": 4240,
+        "annualDividendPer100k": 4208,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 92.78,
-        "changePercent": 0.57,
-        "asOf": "2026-12-11T08:14:24.000Z",
+        "previousClose": 93.31,
+        "changePercent": 0.75,
+        "asOf": "2026-12-14T03:26:12.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:24.000Z",
+        "priceAsOf": "2026-12-14T03:26:12.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -20731,35 +20774,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 14.71,
-        "pb": 3.38,
-        "marketCap": 698157000000,
-        "turnoverRate": 0.44
+        "pe": 14.82,
+        "pb": 3.4,
+        "marketCap": 703244000000,
+        "turnoverRate": 0.22
       },
       {
         "code": "600011.SH",
         "name": "华能国际",
-        "currentPrice": 7.56,
-        "currentDividendYield": 5.29,
+        "currentPrice": 7.55,
+        "currentDividendYield": 5.3,
         "sustainableDividendYield": 4.87,
         "currentAdvice": null,
         "score": 72,
         "summary": "电力资产有现金流，但受煤价和电价周期影响较明显。",
         "industry": "电力 / 火电",
-        "annualDividendPer100k": 4868,
+        "annualDividendPer100k": 4874,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 7.54,
-        "changePercent": 0.27,
-        "asOf": "2026-12-11T08:14:36.000Z",
+        "previousClose": 7.56,
+        "changePercent": -0.13,
+        "asOf": "2026-12-14T03:26:10.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:36.000Z",
+        "priceAsOf": "2026-12-14T03:26:10.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -21769,32 +21812,32 @@
         "pe": 16.06,
         "pb": 1.8,
         "marketCap": 118678000000,
-        "turnoverRate": 0.63
+        "turnoverRate": 0.35
       },
       {
         "code": "601288.SH",
         "name": "农业银行",
-        "currentPrice": 7.47,
-        "currentDividendYield": 3.34,
-        "sustainableDividendYield": 3.07,
+        "currentPrice": 7.37,
+        "currentDividendYield": 3.39,
+        "sustainableDividendYield": 3.11,
         "currentAdvice": null,
         "score": 84,
         "summary": "国有大行，分红连续性较好，适合稳健收息观察。",
         "industry": "银行 / 国有大行",
-        "annualDividendPer100k": 3073,
+        "annualDividendPer100k": 3115,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 7.46,
-        "changePercent": 0.13,
-        "asOf": "2026-12-11T08:14:55.000Z",
+        "previousClose": 7.47,
+        "changePercent": -1.34,
+        "asOf": "2026-12-14T03:26:13.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:55.000Z",
+        "priceAsOf": "2026-12-14T03:26:13.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -22801,35 +22844,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 8.52,
-        "pb": 0.9,
-        "marketCap": 2614373000000,
-        "turnoverRate": 0.13
+        "pe": 8.41,
+        "pb": 0.89,
+        "marketCap": 2579375000000,
+        "turnoverRate": 0.06
       },
       {
         "code": "601328.SH",
-        "name": "XD交通银",
-        "currentPrice": 8.64,
-        "currentDividendYield": 3.76,
-        "sustainableDividendYield": 3.46,
+        "name": "交通银行",
+        "currentPrice": 8.47,
+        "currentDividendYield": 3.83,
+        "sustainableDividendYield": 3.53,
         "currentAdvice": null,
         "score": 82,
         "summary": "国有大行收息样本，股息与估值需结合最新年报观察。",
         "industry": "银行 / 国有大行",
-        "annualDividendPer100k": 3457,
+        "annualDividendPer100k": 3527,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 8.57,
-        "changePercent": 0.82,
-        "asOf": "2026-12-11T08:14:44.000Z",
+        "previousClose": 8.64,
+        "changePercent": -1.97,
+        "asOf": "2026-12-14T03:26:11.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:44.000Z",
+        "priceAsOf": "2026-12-14T03:26:11.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -23836,22 +23879,22 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 7.64,
-        "pb": 0.65,
-        "marketCap": 763463000000,
-        "turnoverRate": 0.69
+        "pe": 7.48,
+        "pb": 0.64,
+        "marketCap": 747558000000,
+        "turnoverRate": 0.43
       },
       {
         "code": "601166.SH",
         "name": "兴业银行",
-        "currentPrice": 19.44,
-        "currentDividendYield": 5.48,
-        "sustainableDividendYield": 5.04,
+        "currentPrice": 19.33,
+        "currentDividendYield": 5.51,
+        "sustainableDividendYield": 5.07,
         "currentAdvice": null,
         "score": 80,
         "summary": "股份行收息观察标的，关注股息可持续性与资产质量。",
         "industry": "银行 / 股份行",
-        "annualDividendPer100k": 5045,
+        "annualDividendPer100k": 5074,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -23859,12 +23902,12 @@
         "buy_zone_low": null,
         "buy_zone_high": null,
         "previousClose": 19.44,
-        "changePercent": 0,
-        "asOf": "2026-12-11T08:14:42.000Z",
+        "changePercent": -0.57,
+        "asOf": "2026-12-14T03:26:11.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:42.000Z",
+        "priceAsOf": "2026-12-14T03:26:11.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -24871,35 +24914,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 5.48,
+        "pe": 5.45,
         "pb": 0.48,
-        "marketCap": 411406000000,
-        "turnoverRate": 0.82
+        "marketCap": 409078000000,
+        "turnoverRate": 0.33
       },
       {
         "code": "600000.SH",
         "name": "浦发银行",
-        "currentPrice": 10.38,
-        "currentDividendYield": 4.05,
-        "sustainableDividendYield": 3.72,
+        "currentPrice": 10.19,
+        "currentDividendYield": 4.12,
+        "sustainableDividendYield": 3.79,
         "currentAdvice": null,
         "score": 76,
         "summary": "股份行收息样本，需重点核对最新分红与资产质量。",
         "industry": "银行 / 股份行",
-        "annualDividendPer100k": 3723,
+        "annualDividendPer100k": 3792,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 10.27,
-        "changePercent": 1.07,
-        "asOf": "2026-12-11T08:14:56.000Z",
+        "previousClose": 10.38,
+        "changePercent": -1.83,
+        "asOf": "2026-12-14T03:26:12.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:56.000Z",
+        "priceAsOf": "2026-12-14T03:26:12.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -25906,35 +25949,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 6.68,
-        "pb": 0.46,
-        "marketCap": 345715000000,
-        "turnoverRate": 0.2
+        "pe": 6.56,
+        "pb": 0.45,
+        "marketCap": 339386000000,
+        "turnoverRate": 0.12
       },
       {
         "code": "601006.SH",
         "name": "大秦铁路",
-        "currentPrice": 4.73,
-        "currentDividendYield": 4.69,
-        "sustainableDividendYield": 4.31,
+        "currentPrice": 4.76,
+        "currentDividendYield": 4.66,
+        "sustainableDividendYield": 4.28,
         "currentAdvice": null,
         "score": 83,
         "summary": "铁路运力资产，现金流与分红可观察，适合收息对照。",
         "industry": "交通运输 / 铁路",
-        "annualDividendPer100k": 4312,
+        "annualDividendPer100k": 4285,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 4.7,
-        "changePercent": 0.64,
-        "asOf": "2026-12-11T08:14:48.000Z",
+        "previousClose": 4.73,
+        "changePercent": 0.63,
+        "asOf": "2026-12-14T03:26:11.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:48.000Z",
+        "priceAsOf": "2026-12-14T03:26:11.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -26941,22 +26984,22 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 16.99,
+        "pe": 17.1,
         "pb": 0.57,
-        "marketCap": 93463000000,
-        "turnoverRate": 1.07
+        "marketCap": 94056000000,
+        "turnoverRate": 0.46
       },
       {
         "code": "600028.SH",
         "name": "中国石化",
-        "currentPrice": 5.6,
-        "currentDividendYield": 3.57,
-        "sustainableDividendYield": 3.29,
+        "currentPrice": 5.66,
+        "currentDividendYield": 3.53,
+        "sustainableDividendYield": 3.25,
         "currentAdvice": null,
         "score": 81,
         "summary": "能源央企收息观察样本，分红受油价与炼化价差影响。",
         "industry": "能源 / 炼化",
-        "annualDividendPer100k": 3286,
+        "annualDividendPer100k": 3251,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -26964,12 +27007,12 @@
         "buy_zone_low": null,
         "buy_zone_high": null,
         "previousClose": 5.6,
-        "changePercent": 0,
-        "asOf": "2026-12-11T08:14:44.000Z",
+        "changePercent": 1.07,
+        "asOf": "2026-12-14T03:26:11.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:44.000Z",
+        "priceAsOf": "2026-12-14T03:26:11.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -27976,35 +28019,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 16.56,
+        "pe": 16.74,
         "pb": 0.81,
-        "marketCap": 676001000000,
-        "turnoverRate": 0.29
+        "marketCap": 683244000000,
+        "turnoverRate": 0.16
       },
       {
         "code": "601857.SH",
         "name": "中国石油",
-        "currentPrice": 12.06,
-        "currentDividendYield": 3.9,
-        "sustainableDividendYield": 3.59,
+        "currentPrice": 11.88,
+        "currentDividendYield": 3.96,
+        "sustainableDividendYield": 3.64,
         "currentAdvice": null,
         "score": 82,
         "summary": "油气央企收息样本，现金流与油价周期高度相关。",
         "industry": "能源 / 油气",
-        "annualDividendPer100k": 3585,
+        "annualDividendPer100k": 3640,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 12.18,
-        "changePercent": -0.99,
-        "asOf": "2026-12-11T08:14:50.000Z",
+        "previousClose": 12.06,
+        "changePercent": -1.49,
+        "asOf": "2026-12-14T03:26:11.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:50.000Z",
+        "priceAsOf": "2026-12-14T03:26:11.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -29011,35 +29054,35 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 11.91,
-        "pb": 1.35,
-        "marketCap": 2207233000000,
-        "turnoverRate": 0.12
+        "pe": 11.74,
+        "pb": 1.33,
+        "marketCap": 2174289000000,
+        "turnoverRate": 0.06
       },
       {
         "code": "600019.SH",
         "name": "宝钢股份",
-        "currentPrice": 6.08,
-        "currentDividendYield": 4.93,
-        "sustainableDividendYield": 4.54,
+        "currentPrice": 6.15,
+        "currentDividendYield": 4.88,
+        "sustainableDividendYield": 4.49,
         "currentAdvice": null,
         "score": 74,
         "summary": "钢铁龙头收息观察样本，分红与钢价周期绑定。",
         "industry": "钢铁 / 制造",
-        "annualDividendPer100k": 4539,
+        "annualDividendPer100k": 4488,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 6.07,
-        "changePercent": 0.16,
-        "asOf": "2026-12-11T08:14:50.000Z",
+        "previousClose": 6.08,
+        "changePercent": 1.15,
+        "asOf": "2026-12-14T03:26:11.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-11T08:14:50.000Z",
+        "priceAsOf": "2026-12-14T03:26:11.000Z",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
@@ -30046,23 +30089,17 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 14.51,
-        "pb": 0.64,
-        "marketCap": 132435000000,
-        "turnoverRate": 0.42
+        "pe": 14.7,
+        "pb": 0.65,
+        "marketCap": 134178000000,
+        "turnoverRate": 0.24
       }
     ],
     "fundamentals": [
       {
         "symbol": "600900",
-        "period": "2025年报",
-        "dividendYield": 3.8,
-        "sustainableDividendYield": 3.6,
-        "dividendScore": 96,
-        "industry": "公用事业 / 水电",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "600900.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": 60562925570.41,
         "capitalExpenditure": 18488466859.29,
@@ -30431,18 +30468,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 70.9,
         "payoutYear": "2025",
+        "dividendYield": 3.8,
+        "sustainableDividendYield": 3.6,
+        "dividendScore": 96,
+        "industry": "公用事业 / 水电",
         "upcomingDividends": []
       },
       {
         "symbol": "600941",
-        "period": "2025年报",
-        "dividendYield": 5.2,
-        "sustainableDividendYield": 4.9,
-        "dividendScore": 93,
-        "industry": "通信运营 / 现金牛",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "600941.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": 232919000000,
         "capitalExpenditure": 156951000000,
@@ -30598,18 +30633,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 74.1,
         "payoutYear": "2025",
+        "dividendYield": 5.2,
+        "sustainableDividendYield": 4.9,
+        "dividendScore": 93,
+        "industry": "通信运营 / 现金牛",
         "upcomingDividends": []
       },
       {
         "symbol": "601398",
-        "period": "2025年报",
-        "dividendYield": 5.6,
-        "sustainableDividendYield": 5.1,
-        "dividendScore": 88,
-        "industry": "银行 / 国有大行",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "601398.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": null,
         "capitalExpenditure": 38239000000,
@@ -30946,18 +30979,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 31,
         "payoutYear": "2025",
+        "dividendYield": 5.6,
+        "sustainableDividendYield": 5.1,
+        "dividendScore": 88,
+        "industry": "银行 / 国有大行",
         "upcomingDividends": []
       },
       {
         "symbol": "600036",
-        "period": "2025年报",
-        "dividendYield": 4.4,
-        "sustainableDividendYield": 4.1,
-        "dividendScore": 91,
-        "industry": "银行 / 零售银行",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "600036.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": null,
         "capitalExpenditure": 28141000000,
@@ -31332,6 +31363,10 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 35.4,
         "payoutYear": "2025",
+        "dividendYield": 4.4,
+        "sustainableDividendYield": 4.1,
+        "dividendScore": 91,
+        "industry": "银行 / 零售银行",
         "upcomingDividends": [
           {
             "reportBasis": "2026-06-30",
@@ -31345,14 +31380,8 @@
       },
       {
         "symbol": "601939",
-        "period": "2025年报",
-        "dividendYield": 5.3,
-        "sustainableDividendYield": 4.9,
-        "dividendScore": 84,
-        "industry": "银行 / 国有大行",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "601939.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": null,
         "capitalExpenditure": 23564000000,
@@ -31683,6 +31712,10 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 29.9,
         "payoutYear": "2025",
+        "dividendYield": 5.3,
+        "sustainableDividendYield": 4.9,
+        "dividendScore": 84,
+        "industry": "银行 / 国有大行",
         "upcomingDividends": [
           {
             "reportBasis": "2026-06-30",
@@ -31696,14 +31729,8 @@
       },
       {
         "symbol": "600377",
-        "period": "2025年报",
-        "dividendYield": 5.7,
-        "sustainableDividendYield": 5.3,
-        "dividendScore": 86,
-        "industry": "交通运输 / 高速公路",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "600377.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": 6761638748.35,
         "capitalExpenditure": 7626330153.97,
@@ -32104,18 +32131,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 53.7,
         "payoutYear": "2025",
+        "dividendYield": 5.7,
+        "sustainableDividendYield": 5.3,
+        "dividendScore": 86,
+        "industry": "交通运输 / 高速公路",
         "upcomingDividends": []
       },
       {
         "symbol": "601088",
-        "period": "2025年报",
-        "dividendYield": 7.7,
-        "sustainableDividendYield": 6,
-        "dividendScore": 78,
-        "industry": "能源 / 煤炭",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "601088.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": 75059000000,
         "capitalExpenditure": 48398000000,
@@ -32432,18 +32457,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 75.6,
         "payoutYear": "2025",
+        "dividendYield": 7.7,
+        "sustainableDividendYield": 6,
+        "dividendScore": 78,
+        "industry": "能源 / 煤炭",
         "upcomingDividends": []
       },
       {
         "symbol": "600938",
-        "period": "2025年报",
-        "dividendYield": 5.9,
-        "sustainableDividendYield": 4.8,
-        "dividendScore": 79,
-        "industry": "能源 / 油气",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "600938.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": 209042000000,
         "capitalExpenditure": 111555000000,
@@ -32592,18 +32615,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 44.5,
         "payoutYear": "2025",
+        "dividendYield": 5.9,
+        "sustainableDividendYield": 4.8,
+        "dividendScore": 79,
+        "industry": "能源 / 油气",
         "upcomingDividends": []
       },
       {
         "symbol": "000651",
-        "period": "2025年报",
-        "dividendYield": 5.8,
-        "sustainableDividendYield": 4.8,
-        "dividendScore": 78,
-        "industry": "家电 / 白电",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "000651.SZ",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": 46383114754.02,
         "capitalExpenditure": 1717311068.1,
@@ -33078,6 +33099,10 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 57.7,
         "payoutYear": "2025",
+        "dividendYield": 5.8,
+        "sustainableDividendYield": 4.8,
+        "dividendScore": 78,
+        "industry": "家电 / 白电",
         "upcomingDividends": [
           {
             "reportBasis": "2026-09-30",
@@ -33091,14 +33116,8 @@
       },
       {
         "symbol": "600585",
-        "period": "2025年报",
-        "dividendYield": 4.5,
-        "sustainableDividendYield": 4,
-        "dividendScore": 80,
-        "industry": "建材 / 制造",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "600585.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": 16643907685,
         "capitalExpenditure": 9636323135,
@@ -33467,18 +33486,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 55.2,
         "payoutYear": "2025",
+        "dividendYield": 4.5,
+        "sustainableDividendYield": 4,
+        "dividendScore": 80,
+        "industry": "建材 / 制造",
         "upcomingDividends": []
       },
       {
         "symbol": "000333",
-        "period": "2025年报",
-        "dividendYield": 3.4,
-        "sustainableDividendYield": 3.2,
-        "dividendScore": 81,
-        "industry": "家电 / 智能制造",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "000333.SZ",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": 53345930000,
         "capitalExpenditure": 11141889000,
@@ -33717,18 +33734,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 74.1,
         "payoutYear": "2025",
+        "dividendYield": 3.4,
+        "sustainableDividendYield": 3.2,
+        "dividendScore": 81,
+        "industry": "家电 / 智能制造",
         "upcomingDividends": []
       },
       {
         "symbol": "600011",
-        "period": "2025年报",
-        "dividendYield": 5.4,
-        "sustainableDividendYield": 4.7,
-        "dividendScore": 72,
-        "industry": "电力 / 火电",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "600011.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": 67212899994,
         "capitalExpenditure": 58326323386,
@@ -34083,18 +34098,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 54.1,
         "payoutYear": "2025",
+        "dividendYield": 5.4,
+        "sustainableDividendYield": 4.7,
+        "dividendScore": 72,
+        "industry": "电力 / 火电",
         "upcomingDividends": []
       },
       {
         "symbol": "601288",
-        "period": "2025年报",
-        "dividendYield": 5.1,
-        "sustainableDividendYield": 4.7,
-        "dividendScore": 84,
-        "industry": "银行 / 国有大行",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "601288.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": null,
         "capitalExpenditure": 27348000000,
@@ -34379,18 +34392,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 32,
         "payoutYear": "2025",
+        "dividendYield": 5.1,
+        "sustainableDividendYield": 4.7,
+        "dividendScore": 84,
+        "industry": "银行 / 国有大行",
         "upcomingDividends": []
       },
       {
         "symbol": "601328",
-        "period": "2025年报",
-        "dividendYield": 5,
-        "sustainableDividendYield": 4.6,
-        "dividendScore": 82,
-        "industry": "银行 / 国有大行",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "601328.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": null,
         "capitalExpenditure": 43197000000,
@@ -34735,18 +34746,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 30.1,
         "payoutYear": "2025",
+        "dividendYield": 5,
+        "sustainableDividendYield": 4.6,
+        "dividendScore": 82,
+        "industry": "银行 / 国有大行",
         "upcomingDividends": []
       },
       {
         "symbol": "601166",
-        "period": "2025年报",
-        "dividendYield": 5,
-        "sustainableDividendYield": 4.5,
-        "dividendScore": 80,
-        "industry": "银行 / 股份行",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "601166.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": null,
         "capitalExpenditure": 13455000000,
@@ -35069,6 +35078,10 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 30.8,
         "payoutYear": "2025",
+        "dividendYield": 5,
+        "sustainableDividendYield": 4.5,
+        "dividendScore": 80,
+        "industry": "银行 / 股份行",
         "upcomingDividends": [
           {
             "reportBasis": "2026-06-30",
@@ -35082,14 +35095,8 @@
       },
       {
         "symbol": "600000",
-        "period": "2025年报",
-        "dividendYield": 4.2,
-        "sustainableDividendYield": 3.8,
-        "dividendScore": 76,
-        "industry": "银行 / 股份行",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "600000.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": null,
         "capitalExpenditure": 20899000000,
@@ -35483,18 +35490,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 27.6,
         "payoutYear": "2025",
+        "dividendYield": 4.2,
+        "sustainableDividendYield": 3.8,
+        "dividendScore": 76,
+        "industry": "银行 / 股份行",
         "upcomingDividends": []
       },
       {
         "symbol": "601006",
-        "period": "2025年报",
-        "dividendYield": 5.6,
-        "sustainableDividendYield": 5,
-        "dividendScore": 83,
-        "industry": "交通运输 / 铁路",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "601006.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": 4986743179,
         "capitalExpenditure": 27181359442,
@@ -35831,18 +35836,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 73.9,
         "payoutYear": "2025",
+        "dividendYield": 5.6,
+        "sustainableDividendYield": 5,
+        "dividendScore": 83,
+        "industry": "交通运输 / 铁路",
         "upcomingDividends": []
       },
       {
         "symbol": "600028",
-        "period": "2025年报",
-        "dividendYield": 6,
-        "sustainableDividendYield": 5.2,
-        "dividendScore": 81,
-        "industry": "能源 / 炼化",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "600028.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": 162496000000,
         "capitalExpenditure": 133625000000,
@@ -36398,18 +36401,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 76.3,
         "payoutYear": "2025",
+        "dividendYield": 6,
+        "sustainableDividendYield": 5.2,
+        "dividendScore": 81,
+        "industry": "能源 / 炼化",
         "upcomingDividends": []
       },
       {
         "symbol": "601857",
-        "period": "2025年报",
-        "dividendYield": 5.2,
-        "sustainableDividendYield": 4.6,
-        "dividendScore": 82,
-        "industry": "能源 / 油气",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "601857.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": 412510000000,
         "capitalExpenditure": 292789000000,
@@ -36845,18 +36846,16 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 54.7,
         "payoutYear": "2025",
+        "dividendYield": 5.2,
+        "sustainableDividendYield": 4.6,
+        "dividendScore": 82,
+        "industry": "能源 / 油气",
         "upcomingDividends": []
       },
       {
         "symbol": "600019",
-        "period": "2025年报",
-        "dividendYield": 4.5,
-        "sustainableDividendYield": 3.8,
-        "dividendScore": 74,
-        "industry": "钢铁 / 制造",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
         "code": "600019.SH",
+        "period": "2025年报",
         "reportDate": "2025-12-31",
         "operatingCashFlow": 33597182967.75,
         "capitalExpenditure": 18507325935.15,
@@ -37292,6 +37291,10 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 62.5,
         "payoutYear": "2025",
+        "dividendYield": 4.5,
+        "sustainableDividendYield": 3.8,
+        "dividendScore": 74,
+        "industry": "钢铁 / 制造",
         "upcomingDividends": []
       }
     ],
@@ -37306,13 +37309,13 @@
         "fundManager": "易方达基金",
         "inceptionDate": "2019-11-26",
         "expenseRatio": "管理费 0.15% · 托管费 0.05%",
-        "currentPrice": 1.369,
-        "previousClose": 1.371,
-        "changePercent": -0.15,
-        "asOf": "2026-12-11T08:14:56.000Z",
+        "currentPrice": 1.388,
+        "previousClose": 1.369,
+        "changePercent": 1.39,
+        "asOf": "2026-12-14T03:26:15.000Z",
         "source": "腾讯证券公开行情",
         "priceSource": "腾讯证券公开行情",
-        "priceAsOf": "2026-12-11T08:14:56.000Z",
+        "priceAsOf": "2026-12-14T03:26:15.000Z",
         "distributionNote": "基金分红不固定；以基金公告为准",
         "researchView": {
           "state": "complete",
@@ -37681,33 +37684,33 @@
             "close": 1.369
           }
         ],
-        "retrievedAt": "2026-12-11T23:53:23.345Z",
+        "retrievedAt": "2026-12-14T03:26:17.339Z",
         "dataStatus": "live",
-        "historyStatus": "live",
-        "historyFallbackReason": null,
+        "historyStatus": "fallback",
+        "historyFallbackReason": "本轮历史行情未取回，沿用上一份历史序列",
         "fallbackAt": "2026-10-29T02:27:38.336Z"
       }
     ],
-    "asOf": "2026-12-11T08:15:00.000Z",
+    "asOf": "2026-12-14T03:26:13.000Z",
     "source": "腾讯证券公开行情"
   },
   "gold": {
     "status": "live",
-    "updatedAt": "2026-12-11T23:53:19.473Z",
+    "updatedAt": "2026-12-14T03:26:17.471Z",
     "quotes": {
       "international": {
         "symbol": "GC=F",
         "name": "COMEX 黄金",
-        "price": 3753.4,
+        "price": 3733.4,
         "currency": "USD/oz",
-        "changePercent": 0.2,
-        "asOf": "2026-12-11T21:59:55.000Z",
+        "changePercent": -0.28,
+        "asOf": "2026-12-14T03:16:12.000Z",
         "returns": {
-          "day20": -3.4,
-          "day60": -14.7,
-          "day180": -14.2
+          "day20": -3.9,
+          "day60": -15.6,
+          "day180": -16.9
         },
-        "percentile180": 7
+        "percentile180": 6
       },
       "domestic": {
         "symbol": "Au99.99",
@@ -37727,8 +37730,8 @@
       "usdCny": {
         "symbol": "USD/CNY",
         "price": 6.68,
-        "changePercent": 0.1,
-        "asOf": "2026-12-11T22:21:25.000Z"
+        "changePercent": 0.06,
+        "asOf": "2026-12-14T03:26:09.000Z"
       }
     },
     "indicators": [
@@ -37776,7 +37779,7 @@
       {
         "id": "domesticPremium",
         "label": "上海金折算溢价",
-        "value": -2,
+        "value": -1.47,
         "unit": "%",
         "asOf": "2026-12-11",
         "note": "比较 Au99.99 与国际金价人民币折算值。"
@@ -37823,42 +37826,38 @@
         "status": "research",
         "internationalWatch": {
           "low": 3583,
-          "high": 3693,
+          "high": 3692,
           "currency": "USD/oz"
         },
         "internationalUpper": {
-          "low": 4000,
-          "high": 4148,
+          "low": 3978,
+          "high": 4124,
           "currency": "USD/oz"
         },
         "internationalRisk": {
-          "low": 3496,
-          "high": 3496,
+          "low": 3497,
+          "high": 3497,
           "currency": "USD/oz"
         },
         "domesticWatch": {
-          "low": 754.1,
-          "high": 777.3,
+          "low": 758.2,
+          "high": 781.3,
           "currency": "CNY/g"
         },
         "domesticUpper": {
-          "low": 841.9,
-          "high": 873,
+          "low": 841.8,
+          "high": 872.7,
           "currency": "CNY/g"
         },
         "domesticRisk": {
-          "low": 735.8,
-          "high": 735.8,
+          "low": 740,
+          "high": 740,
           "currency": "CNY/g"
         }
       }
     },
     "history": {
       "international": [
-        {
-          "date": "2026-03-27",
-          "close": 4492.5
-        },
         {
           "date": "2026-03-30",
           "close": 4526
@@ -38573,7 +38572,11 @@
         },
         {
           "date": "2026-12-11",
-          "close": 3753.4
+          "close": 3743.7
+        },
+        {
+          "date": "2026-12-14",
+          "close": 3733.4
         }
       ],
       "domestic": [
@@ -38951,7 +38954,35 @@
         },
         {
           "date": "2026-12-02",
-          "close": 780
+          "close": 773.8
+        },
+        {
+          "date": "2026-12-03",
+          "close": 786
+        },
+        {
+          "date": "2026-12-04",
+          "close": 782.49
+        },
+        {
+          "date": "2026-12-07",
+          "close": 807.83
+        },
+        {
+          "date": "2026-12-08",
+          "close": 812.66
+        },
+        {
+          "date": "2026-12-09",
+          "close": 807.4
+        },
+        {
+          "date": "2026-12-10",
+          "close": 811.01
+        },
+        {
+          "date": "2026-12-11",
+          "close": 789.99
         }
       ]
     },
@@ -38961,11 +38992,12 @@
         "currency": "CNY/g",
         "priceType": "daily-close",
         "sourceUrl": "https://www.sge.com.cn/sjzx/quotation_daily_new",
-        "firstDate": "2026-09-01",
+        "firstDate": "2026-07-20",
         "lastDate": "2026-12-11",
-        "sessions": 68,
-        "requestedStart": "2026-09-01",
-        "requestedEnd": "2026-12-12",
+        "sessions": 101,
+        "fetchedAt": "2026-12-14T03:26:15.711Z",
+        "requestedStart": "2026-07-20",
+        "requestedEnd": "2026-12-14",
         "completeQueries": true,
         "interpolated": false,
         "requests": [
@@ -39001,6 +39033,12 @@
           },
           {
             "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-12-01&end_date=2026-12-12&inst_ids=Au99.99&p=1",
+            "rowCount": 9,
+            "page": 1,
+            "pageCount": 1
+          },
+          {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-12-01&end_date=2026-12-14&inst_ids=Au99.99&p=1",
             "rowCount": 9,
             "page": 1,
             "pageCount": 1
@@ -41755,6 +41793,158 @@
       ]
     },
     {
+      "id": "jpm-china-growth",
+      "name": "摩根中国增长与收益",
+      "reportDate": "2026-10-30",
+      "filingDate": "2026-10-30",
+      "previousReportDate": null,
+      "portfolioValue": null,
+      "holdings": [
+        {
+          "ticker": "Tencent Holdings Ltd",
+          "issuer": "Tencent Holdings Ltd",
+          "weight": 14.6,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Alibaba",
+          "issuer": "Alibaba",
+          "weight": 7.5,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Pinduoduo Inc",
+          "issuer": "Pinduoduo Inc",
+          "weight": 4.4,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Netease",
+          "issuer": "Netease",
+          "weight": 3.6,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Ping An Insurance",
+          "issuer": "Ping An Insurance",
+          "weight": 3.6,
+          "changeLabel": null
+        },
+        {
+          "ticker": "China Merchants Bank Co Ltd",
+          "issuer": "China Merchants Bank Co Ltd",
+          "weight": 3.4,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Taiwan Semiconductor Manufacturing Co Ltd",
+          "issuer": "Taiwan Semiconductor Manufacturing Co Ltd",
+          "weight": 3.3,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Zhongji Innolight Co Ltd",
+          "issuer": "Zhongji Innolight Co Ltd",
+          "weight": 2.6,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Beone Medicines",
+          "issuer": "Beone Medicines",
+          "weight": 2.4,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Kweichow Moutai",
+          "issuer": "Kweichow Moutai",
+          "weight": 2.1,
+          "changeLabel": null
+        }
+      ],
+      "sold": [],
+      "trackingScore": 95,
+      "trackingSummary": "定期披露持仓完整，可用于跟踪方向变化，但更新频率低于 13F。",
+      "source": "伦敦证交所 RNS 月度十大持仓公告",
+      "sourceUrl": "https://www.investegate.co.uk/announcement/rns/jpmorgan-china-growth-income--jcgi/top-10-holdings/9880133",
+      "isLive": false
+    },
+    {
+      "id": "fidelity-china-special",
+      "name": "富达中国特殊情况基金",
+      "reportDate": "2026-10-31",
+      "filingDate": "2026-10-31",
+      "previousReportDate": null,
+      "portfolioValue": null,
+      "holdings": [
+        {
+          "ticker": "Tencent Hldgs LTD",
+          "issuer": "Tencent Hldgs LTD",
+          "weight": 12.4,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Alibaba Group Holding LTD",
+          "issuer": "Alibaba Group Holding LTD",
+          "weight": 8,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Douyin CO LTD",
+          "issuer": "Douyin CO LTD",
+          "weight": 7.3,
+          "changeLabel": null
+        },
+        {
+          "ticker": "PDD Holdings INC",
+          "issuer": "PDD Holdings INC",
+          "weight": 3.8,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Ping AN INS Group CO China LTD",
+          "issuer": "Ping AN INS Group CO China LTD",
+          "weight": 3.2,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Venturous Holdings Limited",
+          "issuer": "Venturous Holdings Limited",
+          "weight": 2.5,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Netease INC",
+          "issuer": "Netease INC",
+          "weight": 2.4,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Contemporary Amperex Technology CO LTD",
+          "issuer": "Contemporary Amperex Technology CO LTD",
+          "weight": 2.3,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Full Truck Alliance CO LTD",
+          "issuer": "Full Truck Alliance CO LTD",
+          "weight": 2.1,
+          "changeLabel": null
+        },
+        {
+          "ticker": "China RES LD LTD",
+          "issuer": "China RES LD LTD",
+          "weight": 2.1,
+          "changeLabel": null
+        }
+      ],
+      "sold": [],
+      "trackingScore": 95,
+      "trackingSummary": "定期披露持仓完整，可用于跟踪方向变化，但更新频率低于 13F。",
+      "source": "Fidelity 官方月度 Factsheet",
+      "sourceUrl": "https://www.fidelityinternational.com/FILPS/Documents/en/current/ret.en.gb.GB00B62Z3C74.pdf",
+      "isLive": false
+    },
+    {
       "id": "value-partners-classic",
       "name": "惠理价值基金",
       "reportDate": "2026-10-31",
@@ -42123,167 +42313,15 @@
           "portfolioValue": 24914000000
         }
       ]
-    },
-    {
-      "id": "fidelity-china-special",
-      "name": "富达中国特殊情况基金",
-      "reportDate": "2026-10-31",
-      "filingDate": "2026-10-31",
-      "previousReportDate": null,
-      "portfolioValue": null,
-      "holdings": [
-        {
-          "ticker": "Tencent Hldgs LTD",
-          "issuer": "Tencent Hldgs LTD",
-          "weight": 12.4,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Alibaba Group Holding LTD",
-          "issuer": "Alibaba Group Holding LTD",
-          "weight": 8,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Douyin CO LTD",
-          "issuer": "Douyin CO LTD",
-          "weight": 7.3,
-          "changeLabel": null
-        },
-        {
-          "ticker": "PDD Holdings INC",
-          "issuer": "PDD Holdings INC",
-          "weight": 3.8,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Ping AN INS Group CO China LTD",
-          "issuer": "Ping AN INS Group CO China LTD",
-          "weight": 3.2,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Venturous Holdings Limited",
-          "issuer": "Venturous Holdings Limited",
-          "weight": 2.5,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Netease INC",
-          "issuer": "Netease INC",
-          "weight": 2.4,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Contemporary Amperex Technology CO LTD",
-          "issuer": "Contemporary Amperex Technology CO LTD",
-          "weight": 2.3,
-          "changeLabel": null
-        },
-        {
-          "ticker": "China RES LD LTD",
-          "issuer": "China RES LD LTD",
-          "weight": 2.1,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Full Truck Alliance CO LTD",
-          "issuer": "Full Truck Alliance CO LTD",
-          "weight": 2.1,
-          "changeLabel": null
-        }
-      ],
-      "sold": [],
-      "trackingScore": 95,
-      "trackingSummary": "定期披露持仓完整，可用于跟踪方向变化，但更新频率低于 13F。",
-      "source": "Trustnet 基金月度 Factsheet",
-      "sourceUrl": "https://www.trustnet.com/factsheets/T/iom4/fidelity-china-special-situations/",
-      "isLive": false
-    },
-    {
-      "id": "jpm-china-growth",
-      "name": "摩根中国增长与收益",
-      "reportDate": "2026-09-30",
-      "filingDate": "2026-09-30",
-      "previousReportDate": null,
-      "portfolioValue": null,
-      "holdings": [
-        {
-          "ticker": "Tencent",
-          "issuer": "Tencent",
-          "weight": 14,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Alibaba",
-          "issuer": "Alibaba",
-          "weight": 7,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Pinduoduo",
-          "issuer": "Pinduoduo",
-          "weight": 3.7,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Tsmc",
-          "issuer": "Tsmc",
-          "weight": 3.5,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Netease",
-          "issuer": "Netease",
-          "weight": 3.4,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Ping An Insurance",
-          "issuer": "Ping An Insurance",
-          "weight": 3.2,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Catl",
-          "issuer": "Catl",
-          "weight": 2.8,
-          "changeLabel": null
-        },
-        {
-          "ticker": "China Merchants Bank",
-          "issuer": "China Merchants Bank",
-          "weight": 2.8,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Zhongji Innolight",
-          "issuer": "Zhongji Innolight",
-          "weight": 2.8,
-          "changeLabel": null
-        },
-        {
-          "ticker": "Beigene",
-          "issuer": "Beigene",
-          "weight": 2.1,
-          "changeLabel": null
-        }
-      ],
-      "sold": [],
-      "trackingScore": 95,
-      "trackingSummary": "定期披露持仓完整，可用于跟踪方向变化，但更新频率低于 13F。",
-      "source": "Trustnet 基金月度 Factsheet",
-      "sourceUrl": "https://www.trustnet.com/factsheets/t/je89/jp-morgan-chinese-it-plc",
-      "isLive": false
     }
   ],
   "globalMarkets": {
-    "updatedAt": "2026-12-11T23:53:30.245Z",
+    "updatedAt": "2026-12-14T03:26:29.043Z",
     "insight": {
       "title": "今日市场解读",
-      "summary": "全球股市震荡分化，标普500偏强（+0.28%），高息与龙头抗跌"
+      "summary": "全球三大市场同步回暖，港股领涨（+0.31%）"
     },
-    "aShareTurnoverYi": 17142,
+    "aShareTurnoverYi": 9769,
     "upcomingMacro": [
       {
         "date": "2027-01-27",
@@ -42309,14 +42347,12 @@
         "shortName": "A股",
         "code": "000001.SH",
         "digits": 2,
-        "price": 3629.1,
-        "change": -23.61,
-        "changePercent": -0.65,
-        "amountYi": 8518.8,
-        "asOf": "2026-12-10",
+        "price": 3632.92,
+        "change": 3.82,
+        "changePercent": 0.11,
+        "amountYi": 4595.5,
+        "asOf": "2026-12-14",
         "series": [
-          4108.08,
-          4090.48,
           4163.1,
           4106.25,
           4110.81,
@@ -42434,20 +42470,14 @@
           3600.62,
           3639.59,
           3635.07,
-          3629.1
+          3652.71,
+          3629.1,
+          3632.92
         ],
         "recentBars": [
           {
-            "date": "11-27",
-            "pct": 0
-          },
-          {
-            "date": "11-30",
-            "pct": 1.89
-          },
-          {
             "date": "12-01",
-            "pct": -0.58
+            "pct": 0
           },
           {
             "date": "12-02",
@@ -42476,6 +42506,14 @@
           {
             "date": "12-10",
             "pct": 0.49
+          },
+          {
+            "date": "12-11",
+            "pct": -0.65
+          },
+          {
+            "date": "12-14",
+            "pct": 0.28
           }
         ]
       },
@@ -42486,14 +42524,12 @@
         "shortName": "深证成指",
         "code": "399001.SZ",
         "digits": 2,
-        "price": 10684.36,
-        "change": -110.74,
-        "changePercent": -1.03,
-        "amountYi": 8623.3,
-        "asOf": "2026-12-10",
+        "price": 10776.14,
+        "change": 91.78,
+        "changePercent": 0.86,
+        "amountYi": 5173.4,
+        "asOf": "2026-12-14",
         "series": [
-          15880.95,
-          16030.7,
           16372.5,
           15854.2,
           16051.32,
@@ -42611,20 +42647,14 @@
           10599.24,
           10768.18,
           10667.45,
-          10684.36
+          10795.1,
+          10684.36,
+          10776.14
         ],
         "recentBars": [
           {
-            "date": "11-27",
-            "pct": 0
-          },
-          {
-            "date": "11-30",
-            "pct": 3.14
-          },
-          {
             "date": "12-01",
-            "pct": -1.37
+            "pct": 0
           },
           {
             "date": "12-02",
@@ -42653,6 +42683,14 @@
           {
             "date": "12-10",
             "pct": 1.2
+          },
+          {
+            "date": "12-11",
+            "pct": -1.03
+          },
+          {
+            "date": "12-14",
+            "pct": 1.1
           }
         ]
       },
@@ -42663,17 +42701,17 @@
         "shortName": "创业板指",
         "code": "399006.SZ",
         "digits": 2,
-        "price": 2316.96,
-        "change": -22.35,
-        "changePercent": -0.96,
-        "amountYi": 3880.3,
-        "asOf": "2026-12-11",
+        "price": 2328.74,
+        "change": 11.78,
+        "changePercent": 0.51,
+        "amountYi": 2231.7,
+        "asOf": "2026-12-14",
         "series": [
-          2316.96
+          2328.74
         ],
         "recentBars": [
           {
-            "date": "12-11",
+            "date": "12-14",
             "pct": 0
           }
         ]
@@ -42685,14 +42723,12 @@
         "shortName": "港股",
         "code": "HSI.HK",
         "digits": 2,
-        "price": 22227.41,
-        "change": -197.02,
-        "changePercent": -0.88,
-        "amountYi": 2143,
-        "asOf": "2026-12-10",
+        "price": 22296.7,
+        "change": 69.29,
+        "changePercent": 0.31,
+        "amountYi": 822.6,
+        "asOf": "2026-12-14",
         "series": [
-          23336.28,
-          23412.18,
           23076.91,
           22671.86,
           23026.68,
@@ -42810,20 +42846,14 @@
           22351.86,
           22552.78,
           22443.29,
-          22227.41
+          22424.43,
+          22227.41,
+          22296.7
         ],
         "recentBars": [
           {
-            "date": "11-27",
-            "pct": 0
-          },
-          {
-            "date": "11-30",
-            "pct": 0.92
-          },
-          {
             "date": "12-01",
-            "pct": -0.44
+            "pct": 0
           },
           {
             "date": "12-02",
@@ -42852,6 +42882,14 @@
           {
             "date": "12-10",
             "pct": -0.08
+          },
+          {
+            "date": "12-11",
+            "pct": -0.88
+          },
+          {
+            "date": "12-14",
+            "pct": 0.31
           }
         ]
       },
@@ -42862,14 +42900,12 @@
         "shortName": "恒生科技",
         "code": "HSTECH",
         "digits": 2,
-        "price": 3560.25,
-        "change": 11.15,
-        "changePercent": 0.31,
-        "amountYi": 739.5,
-        "asOf": "2026-12-10",
+        "price": 3623.77,
+        "change": 63.52,
+        "changePercent": 1.78,
+        "amountYi": 279.6,
+        "asOf": "2026-12-14",
         "series": [
-          4.31,
-          4.4,
           4.33,
           4.18,
           4.31,
@@ -42987,20 +43023,14 @@
           3.43,
           3.48,
           3.45,
-          3560.25
+          3.48,
+          3.48,
+          3623.77
         ],
         "recentBars": [
           {
-            "date": "11-27",
-            "pct": 0
-          },
-          {
-            "date": "11-30",
-            "pct": 0.84
-          },
-          {
             "date": "12-01",
-            "pct": -2.23
+            "pct": 0
           },
           {
             "date": "12-02",
@@ -43029,6 +43059,14 @@
           {
             "date": "12-10",
             "pct": 0.87
+          },
+          {
+            "date": "12-11",
+            "pct": 0
+          },
+          {
+            "date": "12-14",
+            "pct": 2.01
           }
         ]
       },
@@ -43039,14 +43077,12 @@
         "shortName": "国企指数",
         "code": "HSCEI",
         "digits": 2,
-        "price": 7533.42,
-        "change": -7.99,
-        "changePercent": -0.11,
-        "amountYi": 822.1,
-        "asOf": "2026-12-10",
+        "price": 7570.84,
+        "change": 37.42,
+        "changePercent": 0.5,
+        "amountYi": 307.5,
+        "asOf": "2026-12-14",
         "series": [
-          7759.36,
-          7764.97,
           7608.38,
           7460.84,
           7605.34,
@@ -43164,20 +43200,14 @@
           7495.19,
           7552.32,
           7518.95,
-          7533.42
+          7541.41,
+          7533.42,
+          7570.84
         ],
         "recentBars": [
           {
-            "date": "11-27",
-            "pct": 0
-          },
-          {
-            "date": "11-30",
-            "pct": 0.84
-          },
-          {
             "date": "12-01",
-            "pct": -0.42
+            "pct": 0
           },
           {
             "date": "12-02",
@@ -43206,6 +43236,14 @@
           {
             "date": "12-10",
             "pct": 0.3
+          },
+          {
+            "date": "12-11",
+            "pct": -0.11
+          },
+          {
+            "date": "12-14",
+            "pct": 0.5
           }
         ]
       },
@@ -43747,13 +43785,12 @@
         "shortName": "美元兑人民币",
         "code": "USD/CNY",
         "digits": 4,
-        "price": 6.6803,
-        "change": 0.0064,
-        "changePercent": 0.1,
+        "price": 6.6824,
+        "change": 0.0043,
+        "changePercent": 0.06,
         "amountYi": null,
-        "asOf": "2026-12-11",
+        "asOf": "2026-12-14",
         "series": [
-          6.798,
           6.7936,
           6.7936,
           6.7942,
@@ -43872,13 +43909,10 @@
           6.6661,
           6.6743,
           6.6739,
-          6.6803
+          6.6781,
+          6.6824
         ],
         "recentBars": [
-          {
-            "date": "11-30",
-            "pct": 0
-          },
           {
             "date": "12-01",
             "pct": 0
@@ -43913,7 +43947,11 @@
           },
           {
             "date": "12-11",
-            "pct": 0.1
+            "pct": 0.06
+          },
+          {
+            "date": "12-14",
+            "pct": 0.06
           }
         ]
       },
@@ -43924,13 +43962,12 @@
         "shortName": "港币兑人民币",
         "code": "HKD/CNY",
         "digits": 4,
-        "price": 0.8527,
-        "change": 0.0001,
-        "changePercent": 0.01,
+        "price": 0.8528,
+        "change": 0.0003,
+        "changePercent": 0.04,
         "amountYi": null,
-        "asOf": "2026-12-11",
+        "asOf": "2026-12-14",
         "series": [
-          0.8669,
           0.8665,
           0.8662,
           0.8662,
@@ -44049,16 +44086,13 @@
           0.8508,
           0.8522,
           0.8526,
-          0.8527
+          0.8525,
+          0.8528
         ],
         "recentBars": [
           {
-            "date": "11-30",
-            "pct": 0
-          },
-          {
             "date": "12-01",
-            "pct": -0.06
+            "pct": 0
           },
           {
             "date": "12-02",
@@ -44090,7 +44124,11 @@
           },
           {
             "date": "12-11",
-            "pct": 0.01
+            "pct": -0.01
+          },
+          {
+            "date": "12-14",
+            "pct": 0.04
           }
         ]
       },
@@ -44101,13 +44139,12 @@
         "shortName": "欧元兑美元",
         "code": "EUR/USD",
         "digits": 4,
-        "price": 1.0791,
-        "change": -0.0101,
-        "changePercent": -0.93,
+        "price": 1.0782,
+        "change": 0.002,
+        "changePercent": 0.19,
         "amountYi": null,
-        "asOf": "2026-12-11",
+        "asOf": "2026-12-14",
         "series": [
-          1.1386,
           1.1422,
           1.1413,
           1.1378,
@@ -44226,16 +44263,13 @@
           1.0871,
           1.0866,
           1.0892,
-          1.0791
+          1.0762,
+          1.0782
         ],
         "recentBars": [
           {
-            "date": "11-30",
-            "pct": 0
-          },
-          {
             "date": "12-01",
-            "pct": -0.46
+            "pct": 0
           },
           {
             "date": "12-02",
@@ -44267,7 +44301,11 @@
           },
           {
             "date": "12-11",
-            "pct": -0.93
+            "pct": -1.19
+          },
+          {
+            "date": "12-14",
+            "pct": 0.19
           }
         ]
       },
@@ -44279,8 +44317,8 @@
         "code": "Au99.99",
         "digits": 2,
         "price": 789.99,
-        "change": 10,
-        "changePercent": 1.28,
+        "change": -21.02,
+        "changePercent": -2.59,
         "asOf": "2026-12-11",
         "series": [
           872.5,
@@ -44376,7 +44414,14 @@
           784,
           784.93,
           779.99,
-          780
+          773.8,
+          786,
+          782.49,
+          807.83,
+          812.66,
+          807.4,
+          811.01,
+          789.99
         ],
         "recentBars": []
       },
@@ -44387,12 +44432,11 @@
         "shortName": "国际金",
         "code": "GC.CMX",
         "digits": 1,
-        "price": 3753.4,
-        "change": 7.6,
-        "changePercent": 0.2,
-        "asOf": "2026-12-11",
+        "price": 3733.4,
+        "change": -10.3,
+        "changePercent": -0.28,
+        "asOf": "2026-12-14",
         "series": [
-          4008.8,
           4047.6,
           4096.3,
           4038.9,
@@ -44511,7 +44555,8 @@
           3797.1,
           3801.8,
           3745.8,
-          3753.4
+          3743.7,
+          3733.4
         ],
         "recentBars": []
       }
@@ -44540,7 +44585,7 @@
           "weekday": "周一",
           "market": "a",
           "targetId": "601939",
-          "name": "建设银行",
+          "name": "XD建设银",
           "code": "601939.SH",
           "detail": "实施分配：10派2.01元(含税,扣税后1.809元)",
           "status": "实施分配",
@@ -44664,7 +44709,7 @@
           "targetId": "",
           "name": "阿里巴巴-W",
           "code": "09988.HK",
-          "detail": "分红派息：每股 1.0277 港元",
+          "detail": "分红派息：每股 1.0278 港元",
           "status": "现金派息"
         },
         {
@@ -44844,7 +44889,7 @@
           "weekday": "周五",
           "market": "a",
           "targetId": "601328",
-          "name": "XD交通银",
+          "name": "交通银行",
           "code": "601328.SH",
           "detail": "分红派息：每股 0.1684 元",
           "status": "除权派息"
@@ -44870,7 +44915,7 @@
           "weekday": "周一",
           "market": "a",
           "targetId": "601939",
-          "name": "建设银行",
+          "name": "XD建设银",
           "code": "601939.SH",
           "detail": "分红派息：每股 0.2029 元",
           "status": "除权派息"
@@ -45236,7 +45281,7 @@
           "targetId": "",
           "name": "汇丰控股",
           "code": "00005.HK",
-          "detail": "分红派息：每股 0.7782 港元",
+          "detail": "分红派息：每股 0.7776 港元",
           "status": "现金派息"
         },
         {
@@ -45338,7 +45383,7 @@
           "weekday": "周五",
           "market": "a",
           "targetId": "601328",
-          "name": "XD交通银",
+          "name": "交通银行",
           "code": "601328.SH",
           "detail": "分红派息：每股 0.168 元",
           "status": "除权派息"
@@ -45351,7 +45396,7 @@
           "weekday": "周一",
           "market": "a",
           "targetId": "601939",
-          "name": "建设银行",
+          "name": "XD建设银",
           "code": "601939.SH",
           "detail": "分红派息：每股 0.201 元",
           "status": "除权派息"
@@ -45738,5 +45783,5 @@
       ]
     }
   },
-  "revisionAt": "2026-12-11T23:53:30.247Z"
+  "revisionAt": "2026-12-14T03:26:29.045Z"
 }

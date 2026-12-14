@@ -19,16 +19,17 @@ const { getHistoricalDividendYield } = requireCjs("../miniprogram/utils/historic
 const HK_NOISE_RE = /^(禁售期|国际财务报告准则|国际会计准则理事会|补充协议|配发结果公告|历史财务资料|以公允价值计量.*)$/u;
 
 function inferHkIndustry(name = "", existing = "") {
-  if (existing && String(existing).trim() && existing !== "待整理") return existing;
+  if (existing && String(existing).trim() && existing !== "待整理" && existing !== "港股历史样本" && existing !== "综合企业") return existing;
   const s = String(name);
-  if (/食品|餐饮|茶|饮|消费|乳|酒/.test(s)) return "餐饮消费";
+  if (/食品|餐饮|茶|饮|消费|乳|酒|服饰|服装|户外|零售/.test(s)) return "餐饮消费";
   if (/药|生物|医疗|健康|器械|医药/.test(s)) return "医药生物";
-  if (/智造|智能|机器人|半导体|芯片|微电子|电子/.test(s)) return "科技智造";
+  if (/存储|晶存|半导体|芯片|微电子|集成电路/.test(s)) return "半导体";
+  if (/智造|智能|机器人|科技|电子|光电|通信|算力/.test(s)) return "科技智造";
   if (/新材料|材料|化工|锂|能源|新能源/.test(s)) return "新材料";
   if (/文旅|旅游|文化|传媒|娱乐|酒店/.test(s)) return "文旅消费";
   if (/资讯|软件|信息|网络|云|数据/.test(s)) return "软件信息";
   if (/金融|证券|银行|保险|控股/.test(s)) return "商业服务";
-  return "综合企业";
+  return existing && String(existing).trim() ? existing : "综合企业";
 }
 
 async function fetchTencentAShareValuation(codes) {
@@ -391,6 +392,7 @@ export async function repairAndEnrichSnapshotFile(filePath) {
         points: mergedDom.length,
         firstDate,
         lastDate: lastDom.date,
+        fetchedAt: snap.gold.historyMeta.domestic?.fetchedAt || new Date().toISOString(),
         requestedStart: firstDate < String(snap.gold.historyMeta.domestic?.requestedStart || firstDate) ? firstDate : String(snap.gold.historyMeta.domestic?.requestedStart || firstDate),
         requestedEnd: lastDom.date > String(snap.gold.historyMeta.domestic?.requestedEnd || lastDom.date) ? lastDom.date : String(snap.gold.historyMeta.domestic?.requestedEnd || lastDom.date),
       };
@@ -401,46 +403,8 @@ export async function repairAndEnrichSnapshotFile(filePath) {
     }
   }
 
-  const HK_VERIFIED_LIVE_PATCHES = {
-    "00977.HK": {
-      sponsor: "华泰金融控股（香港）有限公司",
-      sponsorNames: ["华泰金融控股（香港）有限公司"],
-      hasHuatai: true,
-      prospectusExtracted: true,
-      prospectusExtraction: { ok: true, matchedFields: 1, totalFields: 3, reason: null, engine: "pdftotext" },
-      publicAnswer: {
-        verdict: "谨慎打",
-        action: "独家保荐人为华泰国际且未设基石锁仓，建议控制仓位观察认购热度。",
-        score: 58,
-      },
-    },
-    "03364.HK": {
-      hasHuatai: true,
-      cornerstonePercent: 14.6,
-    },
-    "03707.HK": {
-      offerStart: "2026-11-27",
-      offerDeadline: "2026-12-02",
-      listingDate: "2026-12-07",
-      dateValidation: { status: "verified", reason: null },
-      publicAnswer: {
-        verdict: "谨慎打",
-        action: "可结合认购热度观察，不盲目高倍融资。",
-        score: 64,
-      },
-    },
-    "03275.HK": {
-      offerStart: "2026-11-23",
-      offerDeadline: "2026-12-01",
-      listingDate: "2026-12-04",
-      dateValidation: { status: "verified", reason: null },
-      publicAnswer: {
-        verdict: "谨慎打",
-        action: "可结合认购热度观察，注意无基石锁仓波动。",
-        score: 66,
-      },
-    },
-  };
+  // 已挂牌归档的新股由自动归档链路接管，不再在此保留已上市标的硬编码补丁。
+  const HK_VERIFIED_LIVE_PATCHES = {};
 
   for (const l of snap.hk?.listings || []) {
     l.industry = inferHkIndustry(l.name, l.industry);

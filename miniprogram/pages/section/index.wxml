@@ -177,6 +177,46 @@
       </view>
       <view class="hk-empty" wx:else><text>暂无可展示的招股资料，请以最新公告为准。</text></view>
 
+      <!-- 对标捷利交易宝「即将上市/通过聆讯」：港交所官方已过聆讯待招股储备池 + 主板在审排队全景 -->
+      <view wx:if="{{hkPipeline && hkPipelineShown.length}}" class="hk-pipe-card">
+        <view class="hk-pipe-head">
+          <view class="hk-pipe-title-wrap">
+            <text class="hk-recent-title">已过聆讯 · 即将招股</text>
+            <text class="hk-pipe-sub">港交所披露易实时名单 · 点按复制招股书</text>
+          </view>
+          <text class="hk-pipe-badge">{{hkPipeline.summaryBadge}}</text>
+        </view>
+        <view
+          wx:for="{{hkPipelineShown}}"
+          wx:key="id"
+          class="hk-pipe-row"
+          data-url="{{item.phipPdfUrl}}"
+          data-name="{{item.name}}"
+          bindtap="copyHkPhipLink"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          aria-role="button"
+          aria-label="{{item.name}}，{{item.industry}}，{{item.phipShort}}，点按复制港交所聆讯后资料集链接"
+        >
+          <view class="hk-pipe-main">
+            <view class="hk-pipe-name-line">
+              <text class="hk-recent-name">{{item.name}}</text>
+              <text class="hk-pipe-ind">{{item.industry}}</text>
+            </view>
+            <text class="hk-pipe-meta">{{item.phipShort}} · {{item.statusPill}}</text>
+          </view>
+          <text class="hk-pipe-action">招股书 ›</text>
+        </view>
+        <view
+          wx:if="{{hkPipeline.hearingPassedCount > 5}}"
+          class="hk-sb-more hk-pipe-more"
+          bindtap="toggleHkPipelineAll"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          aria-role="button"
+        >
+          <text>{{hkShowAllPipeline ? '收起过聆讯名单 ▴' : '展开全部 ' + hkPipeline.hearingPassedCount + ' 家已过聆讯储备 ▾'}}</text>
+        </view>
+      </view>
+
       <!-- 市场新股近期首日表现速览（1:1 复刻预览图 Screen 3 底部「市场新股 / 映恩生物 +37.5%」） -->
       <view wx:if="{{hkHistoryRows.length}}" class="hk-recent-card">
         <view class="hk-recent-head" data-group="ended" bindtap="openGroup" aria-role="button">
@@ -247,7 +287,7 @@
       <!-- 对标富途牛牛 × 涨乐全球通：前夜暗盘 · 首日 · 首周三阶段胜率与均涨对比图 -->
       <view wx:if="{{hkStageCompare.length}}" class="hk-stage-cmp-box">
         <view class="guru-conc-head">
-          <text class="guru-conc-title">三阶段胜率与均涨对照</text>
+          <text class="guru-conc-title">暗盘 · 首日 · 首周全周期对照</text>
           <text class="guru-conc-sum">历史样本客观统计</text>
         </view>
         <view class="hk-stage-cmp-rows">
@@ -558,7 +598,7 @@
         <text class="sort-pill {{usCompareDim === 'val' ? 'is-active' : ''}}" data-dim="val" bindtap="switchUsCompareDim" aria-role="button">估值买点</text>
         <text class="sort-pill {{usCompareDim === 'growth' ? 'is-active' : ''}}" data-dim="growth" bindtap="switchUsCompareDim" aria-role="button">增速毛利</text>
         <text class="sort-pill {{usCompareDim === 'cash' ? 'is-active' : ''}}" data-dim="cash" bindtap="switchUsCompareDim" aria-role="button">现金家底</text>
-        <text class="sort-pill {{usCompareDim === 'dd52' ? 'is-active' : ''}}" data-dim="dd52" bindtap="switchUsCompareDim" aria-role="button">52周回撤</text>
+        <text class="sort-pill {{usCompareDim === 'dd52' ? 'is-active' : ''}}" data-dim="dd52" bindtap="switchUsCompareDim" aria-role="button">年线回撤</text>
         <text wx:if="{{usEtfList.length}}" class="sort-pill {{usCompareDim === 'etf' ? 'is-active' : ''}}" data-dim="etf" bindtap="switchUsCompareDim" aria-role="button">ETF基准</text>
         <text class="sort-pill {{usCompareDim === 'filings' ? 'is-active' : ''}}" data-dim="filings" bindtap="switchUsCompareDim" aria-role="button">公司公告</text>
       </view>
@@ -640,7 +680,10 @@
               <text class="ibkr-name">{{item.name}}</text>
               <text class="ibkr-sub">{{item.code}} · {{item.priceText}}</text>
             </view>
-            <text class="ibkr-c-mid is-{{item.peTone}}">{{item.peText}}</text>
+            <view class="ibkr-c-mid ibkr-bar-cell">
+              <text class="ibkr-cell-num is-{{item.peTone}}">{{item.peText}}</text>
+              <text wx:if="{{item.pegText}}" class="ibkr-cell-sub">{{item.pegText}}</text>
+            </view>
             <view class="ibkr-c-mid ibkr-bar-cell">
               <text class="ibkr-cell-num">{{item.posText}}</text>
               <view wx:if="{{item.posBar}}" class="ibkr-mini-track"><view class="ibkr-mini-fill" style="width: {{item.posBar}}%;"></view></view>
@@ -681,9 +724,9 @@
         <view wx:if="{{usCompareDim === 'dd52'}}" class="ibkr-table">
           <view class="ibkr-th">
             <text class="ibkr-c-name">公司</text>
-            <text class="ibkr-c-mid">52周最高</text>
-            <text class="ibkr-c-mid">距高点回撤</text>
-            <text class="ibkr-c-end">FCF收益率</text>
+            <text class="ibkr-c-mid">距52周高</text>
+            <text class="ibkr-c-mid">距200日线</text>
+            <text class="ibkr-c-end">近1年涨跌</text>
           </view>
           <view
             wx:for="{{usSevenCompare.rows}}"
@@ -698,9 +741,9 @@
               <text class="ibkr-name">{{item.name}}</text>
               <text class="ibkr-sub">{{item.code}} · {{item.priceText}}</text>
             </view>
-            <text class="ibkr-c-mid">{{item.hi52Text}}</text>
             <text class="ibkr-c-mid is-{{item.dd52Tone}}">{{item.dd52Text}}</text>
-            <text class="ibkr-c-end">{{item.fcfYieldText}}</text>
+            <text class="ibkr-c-mid is-{{item.ma200Tone}}">{{item.ma200ShortText}}</text>
+            <text class="ibkr-c-end is-{{item.ret1yTone}}">{{item.ret1yText}}</text>
           </view>
         </view>
 
@@ -801,7 +844,8 @@
       </view>
       <view class="sort-bar">
         <text class="sort-pill {{usAllSort === 'default' ? 'is-active' : ''}}" data-sort="default" bindtap="sortUsAll" aria-role="button">按性价比</text>
-        <text class="sort-pill {{usAllSort === 'perf60' ? 'is-active' : ''}}" data-sort="perf60" bindtap="sortUsAll" aria-role="button">近3月涨幅</text>
+        <text class="sort-pill {{usAllSort === 'ma200' ? 'is-active' : ''}}" data-sort="ma200" bindtap="sortUsAll" aria-role="button">破年线低位</text>
+        <text class="sort-pill {{usAllSort === 'ret1y' ? 'is-active' : ''}}" data-sort="ret1y" bindtap="sortUsAll" aria-role="button">近1年涨幅</text>
         <text class="sort-pill {{usAllSort === 'pe' ? 'is-active' : ''}}" data-sort="pe" bindtap="sortUsAll" aria-role="button">市盈率低</text>
       </view>
       <view class="us-stock-list" wx:if="{{usAllShown.length}}">
@@ -989,6 +1033,10 @@
           <text class="a-cash-v">{{aCashHero.avgYieldText}}</text>
           <text class="a-cash-k">平均息率</text>
         </view>
+      </view>
+      <view wx:if="{{aSubTab !== 'calendar' && aCashHero && aCashHero.bondSpreadText}}" class="a-bond-spread-bar">
+        <text class="a-bond-spread-tag">股债利差</text>
+        <text class="a-bond-spread-txt">{{aCashHero.bondSpreadText}}</text>
       </view>
     </view>
     <view wx:if="{{(aSubTab === 'stable' || aSubTab === 'all') && aSectorDonut}}" class="a-sector-strip" aria-hidden="true">
@@ -1358,7 +1406,7 @@
     </view>
 
     <view wx:if="{{goldMacroItems.length}}" class="gold-macro-box">
-      <text class="gold-macro-head">黄金四大宏观定价锚（FRED · CFTC）</text>
+      <text class="gold-macro-head">黄金六维宏观与跨金属定价锚（FRED · CFTC · 金银比）</text>
       <view class="gold-macro-grid">
         <view wx:for="{{goldMacroItems}}" wx:key="key" class="gold-macro-cell">
           <view class="gold-macro-top">
@@ -1651,6 +1699,11 @@
               </view>
             </view>
           </view>
+          <view wx:if="{{guruSectorMix.length}}" class="guru-sector-strip">
+            <text class="guru-sector-lbl">偏好赛道</text>
+            <text wx:for="{{guruSectorMix}}" wx:key="label" class="guru-sector-pill">{{item.label}} {{item.pctText}}</text>
+          </view>
+          <text wx:if="{{guruFilingNote}}" class="guru-filing-note">{{guruFilingNote}}</text>
         </view>
 
         <!-- 视觉焦点 2：重仓股占比条（仅高亮真实新进/加仓/减仓动作） -->
@@ -1677,6 +1730,7 @@
               <text wx:if="{{item.moveBadge}}" class="guru-hold-move tone-{{item.moveTone}}">{{item.moveBadge}}</text>
               <text class="guru-hold-weight">{{item.weightText}}</text>
             </view>
+            <text wx:if="{{item.liveMetaText}}" class="guru-live-meta">{{item.liveMetaText}} · 点看估值 ›</text>
             <view class="guru-hold-track">
               <view class="guru-hold-fill" style="width: {{item.weightBar}}%;"></view>
             </view>

@@ -1357,6 +1357,10 @@ function buildHKView(base, item, snapshot) {
     ["公开发售额", publicValue != null ? `${formatLarge(publicValue)}港元` : null],
     ["公开认购", hasNumber(raw.publicOversubscription) ? `${Number(raw.publicOversubscription).toFixed(2)}倍` : null],
     ["一手中签率", hasNumber(raw.oneLotRate) ? `${Number(raw.oneLotRate).toFixed(2)}%` : null],
+    ended && hasNumber(review.greyMarketChange) ? ["前夜暗盘表现", formatPercent(review.greyMarketChange)] : null,
+    ended && hasNumber(review.firstDayChange) ? ["上市首日表现", formatPercent(review.firstDayChange)] : null,
+    ended && hasNumber(review.fiveDayChange) ? ["首周5日收盘", formatPercent(review.fiveDayChange)] : null,
+    ended && hasNumber(review.fiveDayHighChange) ? ["首周最高冲高", formatPercent(review.fiveDayHighChange)] : null,
     ["A+H", raw.isAH === true ? "是" : (raw.isAH === false ? "否" : null)],
     ["资料来源", sourceName(raw.source) || "港交所公开文件"],
   ]);
@@ -1367,7 +1371,10 @@ function buildHKView(base, item, snapshot) {
   // 不是同一批数字的第三种排列。
   base.analysis = ended
     ? [
-        { title: "结果", body: `暗盘 ${formatPercent(review.greyMarketChange)} · 首日 ${formatPercent(review.firstDayChange)} · 五日 ${formatPercent(review.fiveDayChange)}` },
+        {
+          title: "结果",
+          body: `暗盘 ${formatPercent(review.greyMarketChange)} · 首日 ${formatPercent(review.firstDayChange)} · 五日 ${formatPercent(review.fiveDayChange)}${hasNumber(review.fiveDayHighChange) ? ` · 首周最高冲高 ${formatPercent(review.fiveDayHighChange)}` : ""}`,
+        },
       ]
     : (deadlinePassed ? [] : [
         // 已截止就没有「要不要融资打」这个问题了，整行不出。
@@ -1747,6 +1754,9 @@ function buildUSView(base, item, snapshot) {
     ["近 60 日中位数", range ? money(range.median) : null],
     ["52周价格区间", (hasNumber(raw.low52w) && hasNumber(raw.high52w)) ? `$${Number(raw.low52w).toFixed(2)} – $${Number(raw.high52w).toFixed(2)}` : null],
     ["距52周高点", hasNumber(raw.drawdown52w) ? `${Number(raw.drawdown52w).toFixed(1)}%` : null],
+    ["200日年线", hasNumber(raw.ma200) ? `$${Number(raw.ma200).toFixed(2)}${hasNumber(raw.ma200GapPct) ? `（${Number(raw.ma200GapPct) >= 0 ? "高于年线 +" : "低于年线 "}${Number(raw.ma200GapPct).toFixed(1)}%）` : ""}` : null],
+    ["近1年涨跌", hasNumber(raw.return1y) ? formatPercent(raw.return1y) : null],
+    ["PEG成长估值", (hasNumber(fund.pe) && Number(fund.pe) > 0 && hasNumber(fund.revenueGrowth) && Number(fund.revenueGrowth) >= 5) ? `${(Number(fund.pe) / Number(fund.revenueGrowth)).toFixed(2)}（市盈率÷营收增速）` : null],
     ["股息率(TTM)", hasNumber(raw.dividendYield) && Number(raw.dividendYield) > 0 ? `${Number(raw.dividendYield).toFixed(2)}%` : null],
     ["自由现金流收益率", (fcfValue != null && hasNumber(fund.marketCap) && Number(fund.marketCap) > 0) ? `${((fcfValue / Number(fund.marketCap)) * 100).toFixed(2)}%` : null],
     ["样本交易日", range ? `${range.count}个` : null],
@@ -2214,6 +2224,32 @@ function buildAShareView(base, item, snapshot) {
     ].filter(Boolean), "成长质量"),
   ].filter(Boolean);
 
+  const cnBond10y = hasNumber(snapshot?.aShare?.bondYield10y?.yield10y)
+    ? Number(snapshot.aShare.bondYield10y.yield10y)
+    : null;
+  const bondSpreadPct = (historical && hasNumber(historical.yieldPercent) && cnBond10y != null)
+    ? Number(historical.yieldPercent) - cnBond10y
+    : null;
+  const divHistArr = Array.isArray(financials.dividendHistory) ? financials.dividendHistory : [];
+  const divByYr = new Map();
+  let hasMultiDivYr = false;
+  for (const yrObj of divHistArr) {
+    const yNum = Number(yrObj && yrObj.year);
+    const dists = Array.isArray(yrObj && yrObj.distributions) ? yrObj.distributions : [];
+    const paidDists = dists.filter((d) => hasNumber(d && d.perTenSharesRmb) && Number(d.perTenSharesRmb) > 0);
+    if (yNum >= 2024 && paidDists.length >= 2) hasMultiDivYr = true;
+    const sumDps = paidDists.reduce((acc, d) => acc + Number(d.perTenSharesRmb) / 10, 0);
+    if (Number.isFinite(yNum) && sumDps > 0) divByYr.set(yNum, sumDps);
+  }
+  const latestPaidYr = [2026, 2025, 2024].find((y) => divByYr.has(y)) || null;
+  let consecPaidYears = 0;
+  if (latestPaidYr) {
+    for (let y = latestPaidYr; divByYr.has(y); y -= 1) consecPaidYears += 1;
+  }
+  const dpsCagr5y = (latestPaidYr && divByYr.has(latestPaidYr) && divByYr.has(latestPaidYr - 5) && divByYr.get(latestPaidYr - 5) > 0)
+    ? (((divByYr.get(latestPaidYr) / divByYr.get(latestPaidYr - 5)) ** (1 / 5)) - 1) * 100
+    : null;
+
   base.facts = compactFacts([
     ["公司全称", item.name],
     ["股票代码", raw.code || item.code],
@@ -2224,6 +2260,9 @@ function buildAShareView(base, item, snapshot) {
     ["昨收", hasNumber(raw.previousClose) ? money(raw.previousClose, "¥") : null],
     ["报价日涨跌", hasNumber(raw.changePercent) ? formatPercent(raw.changePercent) : null],
     ["税前历史股息率", historical ? yieldText : null],
+    bondSpreadPct != null ? ["较10年国债利差", `${bondSpreadPct >= 0 ? "+" : ""}${bondSpreadPct.toFixed(2)}%（国债基准 ${cnBond10y.toFixed(2)}%）`] : null,
+    consecPaidYears >= 2 ? ["连续现金分红", `连续 ${consecPaidYears} 年${hasMultiDivYr ? "（含一年多次派息）" : ""}`] : null,
+    dpsCagr5y != null && Number.isFinite(dpsCagr5y) ? ["5年分红复合增速", formatPercent(dpsCagr5y)] : null,
     ["分红所属年度", historical ? `${historical.year}年` : null],
     ["每股分红（税前）", dividendText],
     ["股息率计算报价", historical ? money(historical.price, "¥") : null],

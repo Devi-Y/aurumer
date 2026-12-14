@@ -104,6 +104,21 @@ function prepareSnapshot(snapshot) {
       ),
     };
   }
+  if (next && next.hk && !next.hk.pipeline && bundledSnapshot?.hk?.pipeline) {
+    next.hk = { ...next.hk, pipeline: bundledSnapshot.hk.pipeline };
+  }
+  if (next && next.aShare && !next.aShare.bondYield10y && bundledSnapshot?.aShare?.bondYield10y) {
+    next.aShare = { ...next.aShare, bondYield10y: bundledSnapshot.aShare.bondYield10y };
+  }
+  if (next && next.gold && next.gold.quotes && !next.gold.quotes.silver && bundledSnapshot?.gold?.quotes?.silver) {
+    next.gold = {
+      ...next.gold,
+      quotes: { ...next.gold.quotes, silver: bundledSnapshot.gold.quotes.silver },
+      indicators: Array.isArray(next.gold.indicators) && next.gold.indicators.some((x) => x && x.id === "goldSilverRatio")
+        ? next.gold.indicators
+        : (bundledSnapshot.gold.indicators || next.gold.indicators),
+    };
+  }
   preparedRef = snapshot;
   preparedMinute = minute;
   preparedValue = next;

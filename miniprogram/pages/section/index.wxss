@@ -4352,9 +4352,10 @@
 
 .ibkr-c-mid.is-worth,
 .ibkr-c-end.is-worth { color: #133a63; font-weight: 800; }
-.ibkr-c-mid.is-up { color: #c2412d; }
+.ibkr-c-mid.is-up,
+.ibkr-c-end.is-up { color: #c2412d; font-weight: 780; }
 .ibkr-c-mid.is-down,
-.ibkr-c-end.is-down { color: #158a5b; }
+.ibkr-c-end.is-down { color: #158a5b; font-weight: 750; }
 
 .ibkr-bar-cell {
   display: flex;
@@ -4379,7 +4380,7 @@
 .ibkr-mini-fill {
   height: 100%;
   border-radius: 999rpx;
-  background: #1d5fd1;
+  background: #133a63;
 }
 
 .ibkr-foot-note {
@@ -4934,12 +4935,12 @@
 
 /* ---------- 0.4.8 派息12月柱图 × 胜率微缩条 × 聪明钱拔河条 ---------- */
 
-.ibkr-cell-num.is-up,
-.ibkr-cell-num.is-worth { color: #0b7a48; }
-.ibkr-cell-num.is-down { color: #b45309; }
+.ibkr-cell-num.is-up { color: #c2412d; }
+.ibkr-cell-num.is-worth { color: #133a63; font-weight: 800; }
+.ibkr-cell-num.is-down { color: #158a5b; }
 
-.ibkr-mini-fill.is-up { background: linear-gradient(90deg, #f97316 0%, #dc2626 100%); }
-.ibkr-mini-fill.is-worth { background: linear-gradient(90deg, #34d399 0%, #0b7a48 100%); }
+.ibkr-mini-fill.is-up { background: #c2412d; }
+.ibkr-mini-fill.is-worth { background: #133a63; }
 .ibkr-mini-fill.is-down { background: #94a3b8; }
 
 .hk-ind-box .hk-crowd-c1 {
@@ -7277,17 +7278,21 @@
 }
 
 .gold-ret-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10rpx;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8rpx;
   margin-top: 6rpx;
 }
 
 .gold-ret-pill {
   display: flex;
-  padding: 10rpx 14rpx;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  padding: 10rpx 6rpx;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 2rpx;
   border-radius: 14rpx;
   background: #f7f9fc;
   border: 1rpx solid #edf1f6;
@@ -7653,3 +7658,167 @@
 .gold-macro-lbl { color: #475569; font-size: 21rpx; font-weight: 680; }
 .gold-macro-val { color: #0f243e; font-size: 24rpx; font-weight: 820; font-variant-numeric: tabular-nums; }
 .gold-macro-note { color: #7c6e56; font-size: 19rpx; line-height: 1.35; }
+
+/* 0.7.1 对标增强：港交所已过聆讯储备卡 · A股股债利差条 · 美股PEG副标 · 名人持仓实时估值穿透 */
+.hk-pipe-card {
+  margin-top: 18rpx;
+  padding: 22rpx 24rpx 14rpx;
+  border-radius: 26rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(19, 58, 99, 0.08);
+  box-shadow: 0 8rpx 24rpx rgba(15, 36, 62, 0.04);
+}
+.hk-pipe-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding-bottom: 12rpx;
+  border-bottom: 1rpx solid rgba(19, 58, 99, 0.07);
+}
+.hk-pipe-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  min-width: 0;
+}
+.hk-pipe-sub {
+  color: #7a8ba3;
+  font-size: 19rpx;
+  white-space: nowrap;
+}
+.hk-pipe-badge {
+  flex-shrink: 0;
+  padding: 5rpx 14rpx;
+  border-radius: 999rpx;
+  background: #faf3e6;
+  border: 1rpx solid rgba(200, 155, 94, 0.35);
+  color: #8c6228;
+  font-size: 20rpx;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.hk-pipe-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 15rpx 0;
+  border-bottom: 1rpx solid #f1f3f6;
+}
+.hk-pipe-row:last-child {
+  border-bottom: none;
+}
+.hk-pipe-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  min-width: 0;
+  flex: 1;
+}
+.hk-pipe-name-line {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-width: 0;
+}
+.hk-pipe-ind {
+  flex-shrink: 0;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  background: #f0f4f9;
+  color: #133a63;
+  font-size: 19rpx;
+  font-weight: 680;
+}
+.hk-pipe-meta {
+  color: #7a8ba3;
+  font-size: 21rpx;
+  font-variant-numeric: tabular-nums;
+}
+.hk-pipe-action {
+  flex-shrink: 0;
+  color: #133a63;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+.hk-pipe-more {
+  margin-top: 8rpx;
+}
+
+.ibkr-cell-sub {
+  display: block;
+  margin-top: 2rpx;
+  color: #8c6228;
+  font-size: 19rpx;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.a-bond-spread-bar {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 12rpx;
+  padding: 9rpx 14rpx;
+  border-radius: 12rpx;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1rpx solid rgba(200, 155, 94, 0.28);
+}
+.a-bond-spread-tag {
+  flex-shrink: 0;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  background: #133a63;
+  color: #f6f4ef;
+  font-size: 19rpx;
+  font-weight: 700;
+}
+.a-bond-spread-txt {
+  color: #634822;
+  font-size: 20rpx;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guru-sector-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 14rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx dashed rgba(19, 58, 99, 0.12);
+}
+.guru-sector-lbl {
+  color: #64748b;
+  font-size: 20rpx;
+  font-weight: 700;
+}
+.guru-sector-pill {
+  padding: 3rpx 12rpx;
+  border-radius: 999rpx;
+  background: #f0f4f9;
+  color: #133a63;
+  font-size: 20rpx;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.guru-filing-note {
+  display: block;
+  margin-top: 10rpx;
+  color: #8c6228;
+  font-size: 20rpx;
+  line-height: 1.4;
+}
+.guru-live-meta {
+  display: block;
+  margin-top: 4rpx;
+  color: #3b6e9c;
+  font-size: 21rpx;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}

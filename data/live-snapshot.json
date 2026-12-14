@@ -127,7 +127,7 @@
     "stocks": [
       {
         "symbol": "NVDA",
-        "price": 127.53,
+        "price": 128.27,
         "changePercent": 1.56,
         "weeklyChange": -8.13,
         "volumeRatio": 0.74,
@@ -196,7 +196,7 @@
           129.86,
           132.82,
           125.57,
-          127.53
+          128.27
         ],
         "technicalPlan": {
           "atr": 11.43,
@@ -207,16 +207,19 @@
             164.12
           ]
         },
-        "currentPrice": 127.53,
+        "currentPrice": 128.27,
         "previousClose": 125.57,
         "high52w": 242.98,
         "low52w": 123.88,
-        "drawdown52w": -47.5,
-        "dividendYield": 0.6
+        "drawdown52w": -47.2,
+        "dividendYield": 0.59,
+        "return1y": -27.2,
+        "ma200": 199.99,
+        "ma200GapPct": -35.9
       },
       {
         "symbol": "MSFT",
-        "price": 439.91,
+        "price": 440.31,
         "changePercent": -0.38,
         "weeklyChange": -2.24,
         "volumeRatio": 0.99,
@@ -285,7 +288,7 @@
           476.88,
           457.89,
           441.6,
-          439.91
+          440.31
         ],
         "technicalPlan": {
           "atr": 16.42,
@@ -296,16 +299,19 @@
             492.46
           ]
         },
-        "currentPrice": 439.91,
+        "currentPrice": 440.31,
         "previousClose": 441.6,
         "high52w": 558.09,
         "low52w": 347.87,
-        "drawdown52w": -21.2,
-        "dividendYield": 0.86
+        "drawdown52w": -21.1,
+        "dividendYield": 0.86,
+        "return1y": -7.3,
+        "ma200": 448.87,
+        "ma200GapPct": -1.9
       },
       {
         "symbol": "AAPL",
-        "price": 338.65,
+        "price": 339.74,
         "changePercent": -0.81,
         "weeklyChange": -2.09,
         "volumeRatio": 0.99,
@@ -374,7 +380,7 @@
           354.05,
           352.27,
           341.43,
-          338.65
+          339.74
         ],
         "technicalPlan": {
           "atr": 7.24,
@@ -385,16 +391,19 @@
             361.83
           ]
         },
-        "currentPrice": 338.65,
+        "currentPrice": 339.74,
         "previousClose": 341.43,
         "high52w": 360.83,
         "low52w": 242.57,
-        "drawdown52w": -6.1,
-        "dividendYield": 0.32
+        "drawdown52w": -5.8,
+        "dividendYield": 0.31,
+        "return1y": 23.9,
+        "ma200": 309.34,
+        "ma200GapPct": 9.8
       },
       {
         "symbol": "GOOGL",
-        "price": 268.85,
+        "price": 273.1,
         "changePercent": -1.15,
         "weeklyChange": -5.8,
         "volumeRatio": 1.21,
@@ -463,7 +472,7 @@
           284.55,
           282.54,
           271.98,
-          268.85
+          273.1
         ],
         "technicalPlan": {
           "atr": 11.1,
@@ -474,16 +483,19 @@
             304.36
           ]
         },
-        "currentPrice": 268.85,
+        "currentPrice": 273.1,
         "previousClose": 271.98,
         "high52w": 407.79,
         "low52w": 262.07,
-        "drawdown52w": -34.1,
-        "dividendYield": 0.32
+        "drawdown52w": -33,
+        "dividendYield": 0.32,
+        "return1y": -11.4,
+        "ma200": 334.84,
+        "ma200GapPct": -18.4
       },
       {
         "symbol": "AMZN",
-        "price": 252.39,
+        "price": 255.04,
         "changePercent": 1,
         "weeklyChange": -0.84,
         "volumeRatio": 0.85,
@@ -552,7 +564,7 @@
           259.43,
           257.55,
           249.89,
-          252.39
+          255.04
         ],
         "technicalPlan": {
           "atr": 9.34,
@@ -563,16 +575,19 @@
             282.29
           ]
         },
-        "currentPrice": 252.39,
+        "currentPrice": 255.04,
         "previousClose": 249.89,
         "high52w": 287.2,
         "low52w": 196,
-        "drawdown52w": -12.1,
-        "dividendYield": 0
+        "drawdown52w": -11.2,
+        "dividendYield": 0,
+        "return1y": 14.6,
+        "ma200": 248.86,
+        "ma200GapPct": 2.5
       },
       {
         "symbol": "META",
-        "price": 687.34,
+        "price": 688.13,
         "changePercent": 5.85,
         "weeklyChange": 9.85,
         "volumeRatio": 1.52,
@@ -641,7 +656,7 @@
           660.62,
           651.17,
           649.34,
-          687.34
+          688.13
         ],
         "technicalPlan": {
           "atr": 26.26,
@@ -652,12 +667,15 @@
             771.39
           ]
         },
-        "currentPrice": 687.34,
+        "currentPrice": 688.13,
         "previousClose": 649.34,
-        "high52w": 779.82,
-        "low52w": 519.38,
-        "drawdown52w": -11.9,
-        "dividendYield": 0.31
+        "high52w": 779.2,
+        "low52w": 518.96,
+        "drawdown52w": -11.7,
+        "dividendYield": 0.31,
+        "return1y": 6.3,
+        "ma200": 627.63,
+        "ma200GapPct": 9.6
       },
       {
         "symbol": "TSLA",
@@ -746,7 +764,10 @@
         "high52w": 498.83,
         "low52w": 297.38,
         "drawdown52w": -30,
-        "dividendYield": 0
+        "dividendYield": 0,
+        "return1y": -26.5,
+        "ma200": 379.65,
+        "ma200GapPct": -8
       },
       {
         "symbol": "AMD",
@@ -835,7 +856,10 @@
         "high52w": 658.52,
         "low52w": 188.22,
         "drawdown52w": -36.2,
-        "dividendYield": 0
+        "dividendYield": 0,
+        "return1y": 102.5,
+        "ma200": 446.98,
+        "ma200GapPct": -6
       },
       {
         "symbol": "AVGO",
@@ -924,11 +948,14 @@
         "high52w": 493.32,
         "low52w": 278,
         "drawdown52w": -28.9,
-        "dividendYield": 0.76
+        "dividendYield": 0.73,
+        "return1y": 3.2,
+        "ma200": 367.28,
+        "ma200GapPct": -4.5
       },
       {
         "symbol": "PLTR",
-        "price": 179.83,
+        "price": 181.05,
         "changePercent": -0.57,
         "weeklyChange": 1.07,
         "volumeRatio": 0.94,
@@ -997,7 +1024,7 @@
           184.42,
           188.41,
           180.87,
-          179.83
+          181.05
         ],
         "technicalPlan": {
           "atr": 9.14,
@@ -1008,12 +1035,15 @@
             209.09
           ]
         },
-        "currentPrice": 179.83,
+        "currentPrice": 181.05,
         "previousClose": 180.87,
         "high52w": 212.94,
         "low52w": 106.37,
-        "drawdown52w": -15.5,
-        "dividendYield": 0
+        "drawdown52w": -15,
+        "dividendYield": 0,
+        "return1y": -1.2,
+        "ma200": 157.07,
+        "ma200GapPct": 15.3
       },
       {
         "symbol": "SMCI",
@@ -1102,7 +1132,10 @@
         "high52w": 51.4,
         "low52w": 19.48,
         "drawdown52w": -58,
-        "dividendYield": 0
+        "dividendYield": 0,
+        "return1y": -31.2,
+        "ma200": 31.75,
+        "ma200GapPct": -32
       },
       {
         "symbol": "ARM",
@@ -1191,11 +1224,14 @@
         "high52w": 452.7,
         "low52w": 100.02,
         "drawdown52w": -65.3,
-        "dividendYield": 0
+        "dividendYield": 0,
+        "return1y": 26.2,
+        "ma200": 237.42,
+        "ma200GapPct": -33.9
       },
       {
         "symbol": "TSM",
-        "price": 330.97,
+        "price": 333.47,
         "changePercent": 2.07,
         "weeklyChange": -7.66,
         "volumeRatio": 0.76,
@@ -1264,7 +1300,7 @@
           337.64,
           341.43,
           324.26,
-          330.97
+          333.47
         ],
         "technicalPlan": {
           "atr": 20.56,
@@ -1275,16 +1311,19 @@
             396.78
           ]
         },
-        "currentPrice": 330.97,
+        "currentPrice": 333.47,
         "previousClose": 324.26,
         "high52w": 486.41,
         "low52w": 271.05,
-        "drawdown52w": -32,
-        "dividendYield": 1.07
+        "drawdown52w": -31.4,
+        "dividendYield": 1.06,
+        "return1y": 15.9,
+        "ma200": 402.26,
+        "ma200GapPct": -17.1
       },
       {
         "symbol": "ASML",
-        "price": 1313.11,
+        "price": 1318.41,
         "changePercent": 5.3,
         "weeklyChange": -0.77,
         "volumeRatio": 0.95,
@@ -1353,7 +1392,7 @@
           1329.57,
           1309.24,
           1247.01,
-          1313.11
+          1318.41
         ],
         "technicalPlan": {
           "atr": 64.49,
@@ -1364,16 +1403,19 @@
             1519.49
           ]
         },
-        "currentPrice": 1313.11,
+        "currentPrice": 1318.41,
         "previousClose": 1247.01,
         "high52w": 1995.56,
         "low52w": 1004.87,
-        "drawdown52w": -34.2,
-        "dividendYield": 0.6
+        "drawdown52w": -33.9,
+        "dividendYield": 0.6,
+        "return1y": 21.2,
+        "ma200": 1592.03,
+        "ma200GapPct": -17.2
       },
       {
         "symbol": "COIN",
-        "price": 97.53,
+        "price": 97.99,
         "changePercent": -3.04,
         "weeklyChange": 6.8,
         "volumeRatio": 0.58,
@@ -1442,7 +1484,7 @@
           98.67,
           107.39,
           100.59,
-          97.53
+          97.99
         ],
         "technicalPlan": {
           "atr": 7.87,
@@ -1453,16 +1495,19 @@
             122.71
           ]
         },
-        "currentPrice": 97.53,
+        "currentPrice": 97.99,
         "previousClose": 100.59,
-        "high52w": 278.2,
+        "high52w": 268.58,
         "low52w": 90.32,
-        "drawdown52w": -64.9,
-        "dividendYield": 0
+        "drawdown52w": -63.5,
+        "dividendYield": 0,
+        "return1y": -60.9,
+        "ma200": 167.69,
+        "ma200GapPct": -41.6
       },
       {
         "symbol": "MSTR",
-        "price": 60.16,
+        "price": 61.23,
         "changePercent": -6.48,
         "weeklyChange": -6.58,
         "volumeRatio": 0.86,
@@ -1531,7 +1576,7 @@
           64.4,
           70.1,
           64.33,
-          60.16
+          61.23
         ],
         "technicalPlan": {
           "atr": 7.56,
@@ -1542,12 +1587,15 @@
             84.37
           ]
         },
-        "currentPrice": 60.16,
+        "currentPrice": 61.23,
         "previousClose": 64.33,
         "high52w": 197,
         "low52w": 60.13,
-        "drawdown52w": -69.5,
-        "dividendYield": 0
+        "drawdown52w": -68.9,
+        "dividendYield": 0,
+        "return1y": -62.2,
+        "ma200": 127.47,
+        "ma200GapPct": -52
       },
       {
         "symbol": "CRWD",
@@ -1636,7 +1684,10 @@
         "high52w": 286.99,
         "low52w": 85.68,
         "drawdown52w": -19.4,
-        "dividendYield": 0
+        "dividendYield": 0,
+        "return1y": 89.9,
+        "ma200": 186.51,
+        "ma200GapPct": 24.1
       },
       {
         "symbol": "NOW",
@@ -1722,14 +1773,17 @@
         },
         "currentPrice": 75.55,
         "previousClose": 79.95,
-        "high52w": 174.93,
+        "high52w": 161.93,
         "low52w": 75.48,
-        "drawdown52w": -56.8,
-        "dividendYield": 0
+        "drawdown52w": -53.3,
+        "dividendYield": 0,
+        "return1y": -50.6,
+        "ma200": 111.88,
+        "ma200GapPct": -32.5
       },
       {
         "symbol": "V",
-        "price": 429.4,
+        "price": 430.98,
         "changePercent": -0.26,
         "weeklyChange": -0.36,
         "volumeRatio": 0.93,
@@ -1798,7 +1852,7 @@
           437.47,
           439.72,
           430.51,
-          429.4
+          430.98
         ],
         "technicalPlan": {
           "atr": 8.38,
@@ -1809,16 +1863,19 @@
             456.21
           ]
         },
-        "currentPrice": 429.4,
+        "currentPrice": 430.98,
         "previousClose": 430.51,
         "high52w": 441.49,
         "low52w": 292.19,
-        "drawdown52w": -2.7,
-        "dividendYield": 0.65
+        "drawdown52w": -2.4,
+        "dividendYield": 0.65,
+        "return1y": 24.2,
+        "ma200": 357.33,
+        "ma200GapPct": 20.6
       },
       {
         "symbol": "MA",
-        "price": 661.33,
+        "price": 662.37,
         "changePercent": -0.3,
         "weeklyChange": -1.01,
         "volumeRatio": 1.21,
@@ -1887,7 +1944,7 @@
           677.43,
           676.7,
           663.34,
-          661.33
+          662.37
         ],
         "technicalPlan": {
           "atr": 13,
@@ -1898,12 +1955,15 @@
             702.95
           ]
         },
-        "currentPrice": 661.33,
+        "currentPrice": 662.37,
         "previousClose": 663.34,
         "high52w": 682.16,
         "low52w": 463.03,
-        "drawdown52w": -3.1,
-        "dividendYield": 0.55
+        "drawdown52w": -2.9,
+        "dividendYield": 0.55,
+        "return1y": 16.4,
+        "ma200": 554.9,
+        "ma200GapPct": 19.4
       },
       {
         "symbol": "NFLX",
@@ -1992,7 +2052,10 @@
         "high52w": 108.95,
         "low52w": 56.56,
         "drawdown52w": -43.2,
-        "dividendYield": 0
+        "dividendYield": 0,
+        "return1y": -34,
+        "ma200": 78.4,
+        "ma200GapPct": -21.1
       },
       {
         "symbol": "ORCL",
@@ -2081,11 +2144,14 @@
         "high52w": 248.45,
         "low52w": 92.27,
         "drawdown52w": -60.9,
-        "dividendYield": 2.06
+        "dividendYield": 1.94,
+        "return1y": -47.4,
+        "ma200": 149.48,
+        "ma200GapPct": -35
       },
       {
         "symbol": "CRM",
-        "price": 164.55,
+        "price": 167.54,
         "changePercent": -2.87,
         "weeklyChange": -8.7,
         "volumeRatio": 1.17,
@@ -2154,7 +2220,7 @@
           183.38,
           174.77,
           169.42,
-          164.55
+          167.54
         ],
         "technicalPlan": {
           "atr": 9.3,
@@ -2165,12 +2231,15 @@
             194.32
           ]
         },
-        "currentPrice": 164.55,
+        "currentPrice": 167.54,
         "previousClose": 169.42,
         "high52w": 267.79,
         "low52w": 146.06,
-        "drawdown52w": -38.6,
-        "dividendYield": 1.07
+        "drawdown52w": -37.4,
+        "dividendYield": 1.05,
+        "return1y": -34.2,
+        "ma200": 197.39,
+        "ma200GapPct": -15.1
       },
       {
         "symbol": "SNOW",
@@ -2259,7 +2328,10 @@
         "high52w": 384.56,
         "low52w": 118.3,
         "drawdown52w": -31.1,
-        "dividendYield": 0
+        "dividendYield": 0,
+        "return1y": 23.1,
+        "ma200": 253.87,
+        "ma200GapPct": 4.4
       },
       {
         "symbol": "SHOP",
@@ -2348,11 +2420,14 @@
         "high52w": 180.88,
         "low52w": 94,
         "drawdown52w": -10.8,
-        "dividendYield": 0
+        "dividendYield": 0,
+        "return1y": 0.9,
+        "ma200": 132.48,
+        "ma200GapPct": 21.7
       },
       {
         "symbol": "UBER",
-        "price": 60.37,
+        "price": 61.45,
         "changePercent": -0.3,
         "weeklyChange": -6.49,
         "volumeRatio": 1.7,
@@ -2421,7 +2496,7 @@
           62.38,
           61.57,
           60.55,
-          60.37
+          61.45
         ],
         "technicalPlan": {
           "atr": 2.28,
@@ -2432,16 +2507,19 @@
             67.67
           ]
         },
-        "currentPrice": 60.37,
+        "currentPrice": 61.45,
         "previousClose": 60.55,
         "high52w": 88.24,
         "low52w": 59.79,
-        "drawdown52w": -31.6,
-        "dividendYield": 0
+        "drawdown52w": -30.4,
+        "dividendYield": 0,
+        "return1y": -24.9,
+        "ma200": 71.75,
+        "ma200GapPct": -14.4
       },
       {
         "symbol": "JPM",
-        "price": 302.9,
+        "price": 302.59,
         "changePercent": -0.09,
         "weeklyChange": -4.7,
         "volumeRatio": 1.12,
@@ -2510,7 +2588,7 @@
           311.53,
           312.69,
           303.18,
-          302.9
+          302.59
         ],
         "technicalPlan": {
           "atr": 7.89,
@@ -2521,16 +2599,19 @@
             328.16
           ]
         },
-        "currentPrice": 302.9,
+        "currentPrice": 302.59,
         "previousClose": 303.18,
         "high52w": 364.67,
         "low52w": 275.05,
-        "drawdown52w": -16.9,
-        "dividendYield": 2.08
+        "drawdown52w": -17,
+        "dividendYield": 2.08,
+        "return1y": -5.4,
+        "ma200": 325.76,
+        "ma200GapPct": -7.1
       },
       {
         "symbol": "BRK.B",
-        "price": 560.72,
+        "price": 562.67,
         "changePercent": -0.5,
         "weeklyChange": -3.65,
         "volumeRatio": 1.04,
@@ -2599,7 +2680,7 @@
           577.37,
           571.49,
           563.55,
-          560.72
+          562.67
         ],
         "technicalPlan": {
           "atr": 8.51,
@@ -2610,16 +2691,19 @@
             587.95
           ]
         },
-        "currentPrice": 560.72,
+        "currentPrice": 562.67,
         "previousClose": 563.55,
         "high52w": 596.92,
         "low52w": 464.01,
-        "drawdown52w": -6.1,
-        "dividendYield": 0
+        "drawdown52w": -5.7,
+        "dividendYield": 0,
+        "return1y": 11.1,
+        "ma200": 508.12,
+        "ma200GapPct": 10.7
       },
       {
         "symbol": "LLY",
-        "price": 1374.86,
+        "price": 1365.48,
         "changePercent": 0.36,
         "weeklyChange": -3.46,
         "volumeRatio": 0.98,
@@ -2688,7 +2772,7 @@
           1424.1,
           1407.69,
           1369.98,
-          1374.86
+          1365.48
         ],
         "technicalPlan": {
           "atr": 38.06,
@@ -2699,16 +2783,19 @@
             1496.66
           ]
         },
-        "currentPrice": 1374.86,
+        "currentPrice": 1365.48,
         "previousClose": 1369.98,
         "high52w": 1475.25,
         "low52w": 846.86,
-        "drawdown52w": -6.8,
-        "dividendYield": 0.52
+        "drawdown52w": -7.4,
+        "dividendYield": 0.53,
+        "return1y": 28.6,
+        "ma200": 1144.95,
+        "ma200GapPct": 19.3
       },
       {
         "symbol": "COST",
-        "price": 1048.88,
+        "price": 1036.25,
         "changePercent": -1.64,
         "weeklyChange": -5.08,
         "volumeRatio": 0.97,
@@ -2777,7 +2864,7 @@
           1085.86,
           1081.25,
           1066.32,
-          1048.88
+          1036.25
         ],
         "technicalPlan": {
           "atr": 18.35,
@@ -2788,12 +2875,15 @@
             1107.61
           ]
         },
-        "currentPrice": 1048.88,
+        "currentPrice": 1036.25,
         "previousClose": 1066.32,
         "high52w": 1118.45,
         "low52w": 816.18,
-        "drawdown52w": -6.2,
-        "dividendYield": 0.54
+        "drawdown52w": -7.3,
+        "dividendYield": 0.55,
+        "return1y": 20.4,
+        "ma200": 985.56,
+        "ma200GapPct": 5.1
       }
     ],
     "fundamentals": [
@@ -4623,17 +4713,16 @@
       {
         "symbol": "VOO",
         "name": "Vanguard 标普500 ETF",
-        "price": 648.43,
-        "changePercent": 0.26,
-        "dividendYield": 1.15,
+        "price": 653.23,
+        "changePercent": 0.74,
+        "dividendYield": 1.14,
         "expenseRatio": 0.03,
-        "return1y": 3.4,
+        "return1y": 4.4,
         "high52w": 716.2,
         "low52w": 580.93,
-        "drawdown52w": -9.5,
-        "asOf": "2026-12-11T21:00:00.000Z",
+        "drawdown52w": -8.8,
+        "asOf": "2026-12-14T14:53:25.000Z",
         "history": [
-          675.69,
           675.71,
           670.26,
           681.01,
@@ -4752,23 +4841,23 @@
           665.88,
           666.08,
           646.73,
-          648.43
+          648.43,
+          653.23
         ]
       },
       {
         "symbol": "QQQ",
         "name": "Invesco 纳斯达克100 ETF",
-        "price": 640.57,
-        "changePercent": 1.26,
+        "price": 648.81,
+        "changePercent": 1.29,
         "dividendYield": 0.48,
         "expenseRatio": 0.2,
-        "return1y": 4.4,
+        "return1y": 6.3,
         "high52w": 759.66,
         "low52w": 558.28,
-        "drawdown52w": -15.7,
-        "asOf": "2026-12-11T21:00:00.000Z",
+        "drawdown52w": -14.6,
+        "asOf": "2026-12-14T14:53:27.000Z",
         "history": [
-          710.62,
           716.38,
           706.52,
           724.08,
@@ -4887,23 +4976,23 @@
           649.73,
           653.69,
           632.6,
-          640.57
+          640.57,
+          648.81
         ]
       },
       {
         "symbol": "SCHD",
         "name": "Schwab 美股红利 ETF",
-        "price": 34.02,
-        "changePercent": -0.96,
-        "dividendYield": 3.11,
+        "price": 33.92,
+        "changePercent": -0.31,
+        "dividendYield": 3.12,
         "expenseRatio": 0.06,
-        "return1y": 22.9,
+        "return1y": 22.2,
         "high52w": 36.21,
         "low52w": 27.43,
-        "drawdown52w": -6,
-        "asOf": "2026-12-11T21:00:00.000Z",
+        "drawdown52w": -6.3,
+        "asOf": "2026-12-14T14:53:26.000Z",
         "history": [
-          31.72,
           31.96,
           32.09,
           31.93,
@@ -5022,23 +5111,23 @@
           35.57,
           35.18,
           34.35,
-          34.02
+          34.02,
+          33.92
         ]
       },
       {
         "symbol": "JEPQ",
         "name": "JPMorgan 纳指备兑 ETF",
-        "price": 52.86,
-        "changePercent": 1.24,
-        "dividendYield": 13.31,
+        "price": 53.46,
+        "changePercent": 1.14,
+        "dividendYield": 13.16,
         "expenseRatio": 0.35,
-        "return1y": -9.1,
+        "return1y": -7.8,
         "high52w": 61.46,
         "low52w": 50.84,
-        "drawdown52w": -14,
-        "asOf": "2026-12-11T21:00:01.000Z",
+        "drawdown52w": -13,
+        "asOf": "2026-12-14T14:53:23.000Z",
         "history": [
-          59.69,
           60.13,
           59.42,
           60.7,
@@ -5157,23 +5246,23 @@
           53.39,
           53.7,
           52.21,
-          52.86
+          52.86,
+          53.46
         ]
       },
       {
         "symbol": "O",
         "name": "Realty Income",
-        "price": 58.79,
-        "changePercent": 0.34,
-        "dividendYield": 5.53,
+        "price": 59.2,
+        "changePercent": 0.7,
+        "dividendYield": 5.5,
         "expenseRatio": null,
         "return1y": 1.9,
         "high52w": 67.56,
         "low52w": 53.35,
-        "drawdown52w": -13,
-        "asOf": "2026-12-11T21:00:03.000Z",
+        "drawdown52w": -12.4,
+        "asOf": "2026-12-14T14:53:27.000Z",
         "history": [
-          61.99,
           62.04,
           63.12,
           63.04,
@@ -5292,23 +5381,23 @@
           59.26,
           59.3,
           58.59,
-          58.79
+          58.79,
+          59.2
         ]
       },
       {
         "symbol": "SGOV",
         "name": "iShares 短债 ETF",
-        "price": 100.55,
-        "changePercent": 0.05,
+        "price": 100.56,
+        "changePercent": 0,
         "dividendYield": 3.64,
         "expenseRatio": 0.09,
         "return1y": 0,
         "high52w": 100.73,
         "low52w": 100.28,
         "drawdown52w": -0.2,
-        "asOf": "2026-12-11T21:00:17.000Z",
+        "asOf": "2026-12-14T14:53:26.000Z",
         "history": [
-          100.62,
           100.63,
           100.65,
           100.67,
@@ -5427,7 +5516,8 @@
           100.49,
           100.49,
           100.5,
-          100.55
+          100.55,
+          100.56
         ]
       }
     ]
@@ -15159,7 +15249,174 @@
         },
         "publishedEstimate": null
       }
-    ]
+    ],
+    "pipeline": {
+      "updatedAt": "2026-12-14",
+      "totalActiveApplicants": 307,
+      "hearingPassedCount": 16,
+      "items": [
+        {
+          "id": "108616",
+          "name": "深圳曦华科技",
+          "fullName": "深圳曦华科技股份有限公司",
+          "industry": "半导体",
+          "phipDate": "2026-12-14",
+          "applyDate": "2026-06-05",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108616/documents/sehk26121401687_c.pdf"
+        },
+        {
+          "id": "108449",
+          "name": "珠海精实测控技术",
+          "fullName": "珠海精实测控技术股份有限公司",
+          "industry": "科技智造",
+          "phipDate": "2026-12-14",
+          "applyDate": "2026-04-16",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108449/documents/sehk26121401511_c.pdf"
+        },
+        {
+          "id": "108381",
+          "name": "瑶芯微电子科技",
+          "fullName": "瑶芯微（上海）电子科技股份有限公司",
+          "industry": "科技智造",
+          "phipDate": "2026-12-07",
+          "applyDate": "2026-03-31",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108381/documents/sehk26120701667_c.pdf"
+        },
+        {
+          "id": "108376",
+          "name": "合肥优艾智合机器人",
+          "fullName": "合肥优艾智合机器人股份有限公司",
+          "industry": "科技智造",
+          "phipDate": "2026-11-29",
+          "applyDate": "2026-03-31",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108376/documents/sehk26112900027_c.pdf"
+        },
+        {
+          "id": "108811",
+          "name": "昆仑新能源材料技术",
+          "fullName": "昆仑新能源材料技术（宜昌）股份有限公司",
+          "industry": "新材料",
+          "phipDate": "2026-11-22",
+          "applyDate": "2026-08-21",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108811/documents/sehk26112200037_c.pdf"
+        },
+        {
+          "id": "108706",
+          "name": "哈萨克斯坦国铁",
+          "fullName": "Joint Stock Company National Company Kazakhstan Temir Zholy",
+          "industry": "交通基建",
+          "phipDate": "2026-11-11",
+          "applyDate": "2026-06-30",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108706/documents/sehk26111101191_c.pdf"
+        },
+        {
+          "id": "108622",
+          "name": "赣州和美药业-B",
+          "fullName": "赣州和美药业股份有限公司 - B",
+          "industry": "医药生物",
+          "phipDate": "2026-10-20",
+          "applyDate": "2026-06-08",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108622/documents/sehk26102001467_c.pdf"
+        },
+        {
+          "id": "108473",
+          "name": "深圳创智芯联科技",
+          "fullName": "深圳创智芯联科技股份有限公司",
+          "industry": "科技智造",
+          "phipDate": "2026-10-19",
+          "applyDate": "2026-04-28",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108473/documents/sehk26101900081_c.pdf"
+        },
+        {
+          "id": "108373",
+          "name": "江苏瘦西湖文化旅游",
+          "fullName": "江苏瘦西湖文化旅游股份有限公司",
+          "industry": "文旅消费",
+          "phipDate": "2026-10-07",
+          "applyDate": "2026-03-30",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108373/documents/sehk26100700089.pdf"
+        },
+        {
+          "id": "108340",
+          "name": "广州天赐高新材料",
+          "fullName": "广州天赐高新材料股份有限公司",
+          "industry": "新材料",
+          "phipDate": "2026-10-05",
+          "applyDate": "2026-03-27",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108340/documents/sehk26100500007_c.pdf"
+        },
+        {
+          "id": "108258",
+          "name": "安徽希磁科技",
+          "fullName": "安徽希磁科技股份有限公司",
+          "industry": "科技智造",
+          "phipDate": "2026-09-28",
+          "applyDate": "2026-02-27",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108258/documents/sehk26092802069_c.pdf"
+        },
+        {
+          "id": "108794",
+          "name": "湖南军信环保",
+          "fullName": "湖南军信环保股份有限公司",
+          "industry": "公用环保",
+          "phipDate": "2026-09-13",
+          "applyDate": "2026-08-13",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108794/documents/sehk26091300039_c.pdf"
+        },
+        {
+          "id": "108575",
+          "name": "浙江涛涛车业",
+          "fullName": "浙江涛涛车业股份有限公司",
+          "industry": "科技智造",
+          "phipDate": "2026-09-07",
+          "applyDate": "2026-06-16",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108575/documents/sehk26090701489_c.pdf"
+        },
+        {
+          "id": "108727",
+          "name": "深圳四方精创资讯",
+          "fullName": "深圳四方精创资讯股份有限公司",
+          "industry": "软件信息",
+          "phipDate": "2026-09-06",
+          "applyDate": "2026-07-05",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108727/documents/sehk26090600083_c.pdf"
+        },
+        {
+          "id": "108390",
+          "name": "永康控股",
+          "fullName": "永康控股有限公司",
+          "industry": "商业服务",
+          "phipDate": "2026-06-26",
+          "applyDate": "2026-04-01",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108390/documents/sehk26062603257_c.pdf"
+        },
+        {
+          "id": "108262",
+          "name": "上海哥瑞利软件",
+          "fullName": "上海哥瑞利软件股份有限公司",
+          "industry": "软件信息",
+          "phipDate": "2026-06-23",
+          "applyDate": "2026-03-02",
+          "hasOc": true,
+          "phipPdfUrl": "https://www1.hkexnews.hk/app/sehk/2026/108262/documents/sehk26062301713_c.pdf"
+        }
+      ]
+    }
   },
   "aShare": {
     "quotes": [
@@ -16196,7 +16453,7 @@
         "pe": 22.93,
         "pb": 3.28,
         "marketCap": 748727000000,
-        "turnoverRate": 0.17,
+        "turnoverRate": 0.32,
         "high52w": 27.58,
         "low52w": 0.59
       },
@@ -17232,8 +17489,8 @@
         "historySource": "腾讯证券前复权日线",
         "pe": 17.82,
         "pb": 1.63,
-        "marketCap": 2280396000000,
-        "turnoverRate": 0.45,
+        "marketCap": 2279310000000,
+        "turnoverRate": 0.84,
         "high52w": 94.82,
         "low52w": 0.64
       },
@@ -18270,7 +18527,7 @@
         "pe": 8.14,
         "pb": 0.78,
         "marketCap": 3129247000000,
-        "turnoverRate": 0.1,
+        "turnoverRate": 0.16,
         "high52w": 8.04,
         "low52w": 1.06
       },
@@ -19304,10 +19561,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 7.03,
+        "pe": 7.07,
         "pb": 0.91,
-        "marketCap": 1075122000000,
-        "turnoverRate": 0.2,
+        "marketCap": 1080670000000,
+        "turnoverRate": 0.38,
         "high52w": 38.26,
         "low52w": 0.8
       },
@@ -20341,10 +20598,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 8.54,
+        "pe": 8.51,
         "pb": 0.84,
-        "marketCap": 3039796000000,
-        "turnoverRate": 1.4,
+        "marketCap": 3029332000000,
+        "turnoverRate": 2.28,
         "exDivToday": true,
         "high52w": 10.66,
         "low52w": 1.27
@@ -21379,10 +21636,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 15.36,
-        "pb": 1.65,
-        "marketCap": 70831000000,
-        "turnoverRate": 0.26,
+        "pe": 15.27,
+        "pb": 1.64,
+        "marketCap": 70377000000,
+        "turnoverRate": 0.43,
         "high52w": 12.6,
         "low52w": 1.25
       },
@@ -22416,10 +22673,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 20.06,
-        "pb": 2.46,
-        "marketCap": 1092884000000,
-        "turnoverRate": 0.12,
+        "pe": 19.92,
+        "pb": 2.44,
+        "marketCap": 1085012000000,
+        "turnoverRate": 0.18,
         "high52w": 45.4,
         "low52w": 0.87
       },
@@ -23453,10 +23710,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 9.95,
+        "pe": 9.99,
         "pb": 1.64,
-        "marketCap": 1385973000000,
-        "turnoverRate": 1.4,
+        "marketCap": 1390726000000,
+        "turnoverRate": 2.05,
         "high52w": 25.94,
         "low52w": 1.39
       },
@@ -24490,10 +24747,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 8.97,
+        "pe": 8.96,
         "pb": 1.48,
-        "marketCap": 222600000000,
-        "turnoverRate": 0.49,
+        "marketCap": 222376000000,
+        "turnoverRate": 0.76,
         "high52w": 35.78,
         "low52w": 0.68
       },
@@ -25527,10 +25784,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 21.46,
+        "pe": 21.45,
         "pb": 0.51,
-        "marketCap": 96412000000,
-        "turnoverRate": 0.31,
+        "marketCap": 96359000000,
+        "turnoverRate": 0.5,
         "high52w": 16.3,
         "low52w": 0.64
       },
@@ -26564,10 +26821,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 14.82,
+        "pe": 14.79,
         "pb": 3.4,
-        "marketCap": 703170000000,
-        "turnoverRate": 0.23,
+        "marketCap": 701898000000,
+        "turnoverRate": 0.33,
         "high52w": 83.98,
         "low52w": 0.83
       },
@@ -27601,10 +27858,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 16.06,
-        "pb": 1.8,
-        "marketCap": 118678000000,
-        "turnoverRate": 0.36,
+        "pe": 16.14,
+        "pb": 1.81,
+        "marketCap": 119306000000,
+        "turnoverRate": 0.65,
         "high52w": 6.8,
         "low52w": 1.11
       },
@@ -28638,10 +28895,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 8.42,
+        "pe": 8.43,
         "pb": 0.89,
-        "marketCap": 2582875000000,
-        "turnoverRate": 0.06,
+        "marketCap": 2586375000000,
+        "turnoverRate": 0.09,
         "high52w": 6.72,
         "low52w": 0.78
       },
@@ -29675,10 +29932,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 7.49,
+        "pe": 7.53,
         "pb": 0.64,
-        "marketCap": 748441000000,
-        "turnoverRate": 0.44,
+        "marketCap": 751976000000,
+        "turnoverRate": 0.69,
         "high52w": 7.78,
         "low52w": 0.92
       },
@@ -30712,10 +30969,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 5.44,
+        "pe": 5.46,
         "pb": 0.48,
-        "marketCap": 408655000000,
-        "turnoverRate": 0.33,
+        "marketCap": 410136000000,
+        "turnoverRate": 0.54,
         "high52w": 17.5,
         "low52w": 1.17
       },
@@ -31749,10 +32006,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 6.56,
+        "pe": 6.55,
         "pb": 0.45,
-        "marketCap": 339386000000,
-        "turnoverRate": 0.12,
+        "marketCap": 339053000000,
+        "turnoverRate": 0.2,
         "high52w": 9.34,
         "low52w": 1.17
       },
@@ -32786,10 +33043,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 17.1,
-        "pb": 0.57,
-        "marketCap": 94056000000,
-        "turnoverRate": 0.47,
+        "pe": 17.17,
+        "pb": 0.58,
+        "marketCap": 94451000000,
+        "turnoverRate": 0.87,
         "high52w": 4.26,
         "low52w": 1.13
       },
@@ -33823,10 +34080,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 16.77,
+        "pe": 16.95,
         "pb": 0.82,
-        "marketCap": 684451000000,
-        "turnoverRate": 0.16,
+        "marketCap": 691694000000,
+        "turnoverRate": 0.31,
         "high52w": 5.04,
         "low52w": 1.21
       },
@@ -34860,10 +35117,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 11.74,
+        "pe": 11.76,
         "pb": 1.33,
-        "marketCap": 2174289000000,
-        "turnoverRate": 0.06,
+        "marketCap": 2177950000000,
+        "turnoverRate": 0.1,
         "high52w": 10.85,
         "low52w": 1.06
       },
@@ -35897,10 +36154,10 @@
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 14.68,
+        "pe": 14.66,
         "pb": 0.65,
-        "marketCap": 133960000000,
-        "turnoverRate": 0.24,
+        "marketCap": 133742000000,
+        "turnoverRate": 0.42,
         "high52w": 5.47,
         "low52w": 1.14
       }
@@ -43119,9 +43376,9 @@
         "fundManager": "易方达基金",
         "inceptionDate": "2019-11-26",
         "expenseRatio": "管理费 0.15% · 托管费 0.05%",
-        "currentPrice": 1.387,
+        "currentPrice": 1.389,
         "previousClose": 1.369,
-        "changePercent": 1.31,
+        "changePercent": 1.46,
         "asOf": "2026-12-14",
         "source": "腾讯证券公开行情",
         "priceSource": "腾讯证券公开行情",
@@ -43134,200 +43391,804 @@
         },
         "history": [
           {
-            "date": "2026-07-31",
-            "close": 1.371
-          },
-          {
-            "date": "2026-08-03",
-            "close": 1.363
-          },
-          {
-            "date": "2026-08-04",
-            "close": 1.342
-          },
-          {
-            "date": "2026-08-05",
-            "close": 1.338
-          },
-          {
-            "date": "2026-08-06",
-            "close": 1.356
-          },
-          {
-            "date": "2026-08-07",
-            "close": 1.353
-          },
-          {
-            "date": "2026-08-10",
-            "close": 1.368
-          },
-          {
-            "date": "2026-08-11",
-            "close": 1.36
-          },
-          {
-            "date": "2026-08-12",
-            "close": 1.363
-          },
-          {
-            "date": "2026-08-13",
-            "close": 1.344
-          },
-          {
-            "date": "2026-08-14",
-            "close": 1.347
-          },
-          {
-            "date": "2026-08-17",
-            "close": 1.35
-          },
-          {
-            "date": "2026-08-18",
-            "close": 1.359
-          },
-          {
-            "date": "2026-08-19",
-            "close": 1.366
-          },
-          {
-            "date": "2026-08-20",
-            "close": 1.373
-          },
-          {
-            "date": "2026-08-21",
-            "close": 1.372
-          },
-          {
-            "date": "2026-08-24",
-            "close": 1.392
-          },
-          {
-            "date": "2026-08-25",
-            "close": 1.384
-          },
-          {
-            "date": "2026-08-26",
-            "close": 1.394
-          },
-          {
-            "date": "2026-08-27",
-            "close": 1.398
-          },
-          {
-            "date": "2026-08-28",
-            "close": 1.401
-          },
-          {
-            "date": "2026-08-31",
-            "close": 1.407
-          },
-          {
-            "date": "2026-09-01",
-            "close": 1.408
-          },
-          {
-            "date": "2026-09-02",
-            "close": 1.387
-          },
-          {
-            "date": "2026-09-03",
-            "close": 1.389
-          },
-          {
-            "date": "2026-09-04",
-            "close": 1.392
-          },
-          {
-            "date": "2026-09-07",
-            "close": 1.375
-          },
-          {
-            "date": "2026-09-08",
-            "close": 1.393
-          },
-          {
-            "date": "2026-09-09",
-            "close": 1.41
-          },
-          {
-            "date": "2026-09-10",
-            "close": 1.399
-          },
-          {
-            "date": "2026-09-11",
-            "close": 1.374
-          },
-          {
-            "date": "2026-09-14",
-            "close": 1.371
-          },
-          {
-            "date": "2026-09-15",
+            "date": "2025-12-15",
             "close": 1.361
           },
           {
-            "date": "2026-09-16",
-            "close": 1.355
+            "date": "2025-12-16",
+            "close": 1.347
           },
           {
-            "date": "2026-09-17",
-            "close": 1.35
-          },
-          {
-            "date": "2026-09-18",
-            "close": 1.348
-          },
-          {
-            "date": "2026-09-21",
-            "close": 1.362
-          },
-          {
-            "date": "2026-09-22",
-            "close": 1.362
-          },
-          {
-            "date": "2026-09-23",
+            "date": "2025-12-17",
             "close": 1.351
           },
           {
-            "date": "2026-09-24",
-            "close": 1.348
+            "date": "2025-12-18",
+            "close": 1.361
           },
           {
-            "date": "2026-09-28",
-            "close": 1.338
+            "date": "2025-12-19",
+            "close": 1.363
           },
           {
-            "date": "2026-09-29",
-            "close": 1.336
+            "date": "2025-12-22",
+            "close": 1.358
           },
           {
-            "date": "2026-09-30",
+            "date": "2025-12-23",
             "close": 1.356
           },
           {
-            "date": "2026-10-08",
+            "date": "2025-12-24",
+            "close": 1.362
+          },
+          {
+            "date": "2025-12-25",
+            "close": 1.366
+          },
+          {
+            "date": "2025-12-26",
             "close": 1.372
           },
           {
-            "date": "2026-10-09",
+            "date": "2025-12-29",
+            "close": 1.368
+          },
+          {
+            "date": "2025-12-30",
+            "close": 1.369
+          },
+          {
+            "date": "2025-12-31",
+            "close": 1.372
+          },
+          {
+            "date": "2026-01-05",
+            "close": 1.374
+          },
+          {
+            "date": "2026-01-06",
+            "close": 1.391
+          },
+          {
+            "date": "2026-01-07",
+            "close": 1.391
+          },
+          {
+            "date": "2026-01-08",
+            "close": 1.387
+          },
+          {
+            "date": "2026-01-09",
+            "close": 1.392
+          },
+          {
+            "date": "2026-01-12",
+            "close": 1.395
+          },
+          {
+            "date": "2026-01-13",
+            "close": 1.392
+          },
+          {
+            "date": "2026-01-14",
             "close": 1.382
           },
           {
-            "date": "2026-10-12",
-            "close": 1.385
+            "date": "2026-01-15",
+            "close": 1.377
           },
           {
-            "date": "2026-10-13",
+            "date": "2026-01-16",
+            "close": 1.367
+          },
+          {
+            "date": "2026-01-19",
+            "close": 1.378
+          },
+          {
+            "date": "2026-01-20",
+            "close": 1.4
+          },
+          {
+            "date": "2026-01-21",
             "close": 1.39
           },
           {
-            "date": "2026-10-14",
+            "date": "2026-01-22",
+            "close": 1.397
+          },
+          {
+            "date": "2026-01-23",
+            "close": 1.397
+          },
+          {
+            "date": "2026-01-26",
+            "close": 1.407
+          },
+          {
+            "date": "2026-01-27",
+            "close": 1.398
+          },
+          {
+            "date": "2026-01-28",
+            "close": 1.417
+          },
+          {
+            "date": "2026-01-29",
+            "close": 1.435
+          },
+          {
+            "date": "2026-01-30",
+            "close": 1.419
+          },
+          {
+            "date": "2026-02-02",
+            "close": 1.379
+          },
+          {
+            "date": "2026-02-03",
+            "close": 1.388
+          },
+          {
+            "date": "2026-02-04",
+            "close": 1.424
+          },
+          {
+            "date": "2026-02-05",
+            "close": 1.419
+          },
+          {
+            "date": "2026-02-06",
+            "close": 1.414
+          },
+          {
+            "date": "2026-02-09",
+            "close": 1.422
+          },
+          {
+            "date": "2026-02-10",
+            "close": 1.43
+          },
+          {
+            "date": "2026-02-11",
+            "close": 1.439
+          },
+          {
+            "date": "2026-02-12",
+            "close": 1.436
+          },
+          {
+            "date": "2026-02-13",
+            "close": 1.416
+          },
+          {
+            "date": "2026-02-24",
+            "close": 1.434
+          },
+          {
+            "date": "2026-02-25",
+            "close": 1.443
+          },
+          {
+            "date": "2026-02-26",
+            "close": 1.439
+          },
+          {
+            "date": "2026-02-27",
+            "close": 1.454
+          },
+          {
+            "date": "2026-03-02",
+            "close": 1.472
+          },
+          {
+            "date": "2026-03-03",
+            "close": 1.485
+          },
+          {
+            "date": "2026-03-04",
+            "close": 1.461
+          },
+          {
+            "date": "2026-03-05",
+            "close": 1.46
+          },
+          {
+            "date": "2026-03-06",
+            "close": 1.461
+          },
+          {
+            "date": "2026-03-09",
+            "close": 1.464
+          },
+          {
+            "date": "2026-03-10",
+            "close": 1.453
+          },
+          {
+            "date": "2026-03-11",
+            "close": 1.472
+          },
+          {
+            "date": "2026-03-12",
+            "close": 1.491
+          },
+          {
+            "date": "2026-03-13",
+            "close": 1.485
+          },
+          {
+            "date": "2026-03-16",
+            "close": 1.474
+          },
+          {
+            "date": "2026-03-17",
+            "close": 1.465
+          },
+          {
+            "date": "2026-03-18",
+            "close": 1.456
+          },
+          {
+            "date": "2026-03-19",
+            "close": 1.446
+          },
+          {
+            "date": "2026-03-20",
+            "close": 1.439
+          },
+          {
+            "date": "2026-03-23",
+            "close": 1.406
+          },
+          {
+            "date": "2026-03-24",
+            "close": 1.425
+          },
+          {
+            "date": "2026-03-25",
+            "close": 1.429
+          },
+          {
+            "date": "2026-03-26",
+            "close": 1.429
+          },
+          {
+            "date": "2026-03-27",
+            "close": 1.431
+          },
+          {
+            "date": "2026-03-30",
+            "close": 1.446
+          },
+          {
+            "date": "2026-03-31",
+            "close": 1.432
+          },
+          {
+            "date": "2026-04-01",
+            "close": 1.431
+          },
+          {
+            "date": "2026-04-02",
+            "close": 1.432
+          },
+          {
+            "date": "2026-04-03",
+            "close": 1.411
+          },
+          {
+            "date": "2026-04-07",
+            "close": 1.416
+          },
+          {
+            "date": "2026-04-08",
+            "close": 1.427
+          },
+          {
+            "date": "2026-04-09",
+            "close": 1.418
+          },
+          {
+            "date": "2026-04-10",
+            "close": 1.419
+          },
+          {
+            "date": "2026-04-13",
+            "close": 1.42
+          },
+          {
+            "date": "2026-04-14",
+            "close": 1.421
+          },
+          {
+            "date": "2026-04-15",
+            "close": 1.428
+          },
+          {
+            "date": "2026-04-16",
+            "close": 1.432
+          },
+          {
+            "date": "2026-04-17",
+            "close": 1.421
+          },
+          {
+            "date": "2026-04-20",
+            "close": 1.423
+          },
+          {
+            "date": "2026-04-21",
+            "close": 1.436
+          },
+          {
+            "date": "2026-04-22",
+            "close": 1.435
+          },
+          {
+            "date": "2026-04-23",
+            "close": 1.443
+          },
+          {
+            "date": "2026-04-24",
+            "close": 1.442
+          },
+          {
+            "date": "2026-04-27",
+            "close": 1.441
+          },
+          {
+            "date": "2026-04-28",
+            "close": 1.453
+          },
+          {
+            "date": "2026-04-29",
+            "close": 1.467
+          },
+          {
+            "date": "2026-04-30",
+            "close": 1.465
+          },
+          {
+            "date": "2026-05-06",
+            "close": 1.469
+          },
+          {
+            "date": "2026-05-07",
+            "close": 1.446
+          },
+          {
+            "date": "2026-05-08",
+            "close": 1.44
+          },
+          {
+            "date": "2026-05-11",
+            "close": 1.446
+          },
+          {
+            "date": "2026-05-12",
+            "close": 1.444
+          },
+          {
+            "date": "2026-05-13",
+            "close": 1.438
+          },
+          {
+            "date": "2026-05-14",
+            "close": 1.426
+          },
+          {
+            "date": "2026-05-15",
+            "close": 1.422
+          },
+          {
+            "date": "2026-05-18",
+            "close": 1.416
+          },
+          {
+            "date": "2026-05-19",
+            "close": 1.418
+          },
+          {
+            "date": "2026-05-20",
+            "close": 1.414
+          },
+          {
+            "date": "2026-05-21",
+            "close": 1.394
+          },
+          {
+            "date": "2026-05-22",
+            "close": 1.391
+          },
+          {
+            "date": "2026-05-25",
+            "close": 1.396
+          },
+          {
+            "date": "2026-05-26",
+            "close": 1.399
+          },
+          {
+            "date": "2026-05-27",
+            "close": 1.387
+          },
+          {
+            "date": "2026-05-28",
+            "close": 1.384
+          },
+          {
+            "date": "2026-05-29",
+            "close": 1.402
+          },
+          {
+            "date": "2026-06-01",
+            "close": 1.439
+          },
+          {
+            "date": "2026-06-02",
+            "close": 1.435
+          },
+          {
+            "date": "2026-06-03",
+            "close": 1.434
+          },
+          {
+            "date": "2026-06-04",
+            "close": 1.428
+          },
+          {
+            "date": "2026-06-05",
+            "close": 1.428
+          },
+          {
+            "date": "2026-06-08",
+            "close": 1.417
+          },
+          {
+            "date": "2026-06-09",
+            "close": 1.414
+          },
+          {
+            "date": "2026-06-10",
+            "close": 1.406
+          },
+          {
+            "date": "2026-06-11",
+            "close": 1.402
+          },
+          {
+            "date": "2026-06-12",
+            "close": 1.422
+          },
+          {
+            "date": "2026-06-15",
+            "close": 1.41
+          },
+          {
+            "date": "2026-06-16",
+            "close": 1.386
+          },
+          {
+            "date": "2026-06-17",
+            "close": 1.371
+          },
+          {
+            "date": "2026-06-18",
+            "close": 1.346
+          },
+          {
+            "date": "2026-06-22",
+            "close": 1.361
+          },
+          {
+            "date": "2026-06-23",
+            "close": 1.351
+          },
+          {
+            "date": "2026-06-24",
+            "close": 1.334
+          },
+          {
+            "date": "2026-06-25",
+            "close": 1.318
+          },
+          {
+            "date": "2026-06-26",
+            "close": 1.295
+          },
+          {
+            "date": "2026-06-29",
+            "close": 1.299
+          },
+          {
+            "date": "2026-06-30",
+            "close": 1.277
+          },
+          {
+            "date": "2026-07-01",
+            "close": 1.3
+          },
+          {
+            "date": "2026-07-02",
+            "close": 1.311
+          },
+          {
+            "date": "2026-07-03",
+            "close": 1.325
+          },
+          {
+            "date": "2026-07-06",
+            "close": 1.353
+          },
+          {
+            "date": "2026-07-07",
+            "close": 1.331
+          },
+          {
+            "date": "2026-07-08",
+            "close": 1.34
+          },
+          {
+            "date": "2026-07-09",
+            "close": 1.323
+          },
+          {
+            "date": "2026-07-10",
+            "close": 1.323
+          },
+          {
+            "date": "2026-07-13",
+            "close": 1.327
+          },
+          {
+            "date": "2026-07-14",
+            "close": 1.352
+          },
+          {
+            "date": "2026-07-15",
+            "close": 1.374
+          },
+          {
+            "date": "2026-07-16",
+            "close": 1.36
+          },
+          {
+            "date": "2026-07-17",
+            "close": 1.352
+          },
+          {
+            "date": "2026-07-20",
+            "close": 1.394
+          },
+          {
+            "date": "2026-07-21",
+            "close": 1.381
+          },
+          {
+            "date": "2026-07-22",
+            "close": 1.396
+          },
+          {
+            "date": "2026-07-23",
+            "close": 1.409
+          },
+          {
+            "date": "2026-07-24",
+            "close": 1.387
+          },
+          {
+            "date": "2026-07-27",
+            "close": 1.391
+          },
+          {
+            "date": "2026-07-28",
+            "close": 1.392
+          },
+          {
+            "date": "2026-07-29",
+            "close": 1.414
+          },
+          {
+            "date": "2026-07-30",
+            "close": 1.43
+          },
+          {
+            "date": "2026-07-31",
+            "close": 1.432
+          },
+          {
+            "date": "2026-08-03",
+            "close": 1.424
+          },
+          {
+            "date": "2026-08-04",
             "close": 1.403
           },
           {
+            "date": "2026-08-05",
+            "close": 1.399
+          },
+          {
+            "date": "2026-08-06",
+            "close": 1.417
+          },
+          {
+            "date": "2026-08-07",
+            "close": 1.414
+          },
+          {
+            "date": "2026-08-10",
+            "close": 1.429
+          },
+          {
+            "date": "2026-08-11",
+            "close": 1.421
+          },
+          {
+            "date": "2026-08-12",
+            "close": 1.424
+          },
+          {
+            "date": "2026-08-13",
+            "close": 1.405
+          },
+          {
+            "date": "2026-08-14",
+            "close": 1.408
+          },
+          {
+            "date": "2026-08-17",
+            "close": 1.411
+          },
+          {
+            "date": "2026-08-18",
+            "close": 1.42
+          },
+          {
+            "date": "2026-08-19",
+            "close": 1.427
+          },
+          {
+            "date": "2026-08-20",
+            "close": 1.434
+          },
+          {
+            "date": "2026-08-21",
+            "close": 1.433
+          },
+          {
+            "date": "2026-08-24",
+            "close": 1.453
+          },
+          {
+            "date": "2026-08-25",
+            "close": 1.445
+          },
+          {
+            "date": "2026-08-26",
+            "close": 1.455
+          },
+          {
+            "date": "2026-08-27",
+            "close": 1.459
+          },
+          {
+            "date": "2026-08-28",
+            "close": 1.462
+          },
+          {
+            "date": "2026-08-31",
+            "close": 1.468
+          },
+          {
+            "date": "2026-09-01",
+            "close": 1.469
+          },
+          {
+            "date": "2026-09-02",
+            "close": 1.448
+          },
+          {
+            "date": "2026-09-03",
+            "close": 1.45
+          },
+          {
+            "date": "2026-09-04",
+            "close": 1.453
+          },
+          {
+            "date": "2026-09-07",
+            "close": 1.436
+          },
+          {
+            "date": "2026-09-08",
+            "close": 1.454
+          },
+          {
+            "date": "2026-09-09",
+            "close": 1.471
+          },
+          {
+            "date": "2026-09-10",
+            "close": 1.46
+          },
+          {
+            "date": "2026-09-11",
+            "close": 1.435
+          },
+          {
+            "date": "2026-09-14",
+            "close": 1.432
+          },
+          {
+            "date": "2026-09-15",
+            "close": 1.422
+          },
+          {
+            "date": "2026-09-16",
+            "close": 1.416
+          },
+          {
+            "date": "2026-09-17",
+            "close": 1.411
+          },
+          {
+            "date": "2026-09-18",
+            "close": 1.409
+          },
+          {
+            "date": "2026-09-21",
+            "close": 1.423
+          },
+          {
+            "date": "2026-09-22",
+            "close": 1.423
+          },
+          {
+            "date": "2026-09-23",
+            "close": 1.412
+          },
+          {
+            "date": "2026-09-24",
+            "close": 1.409
+          },
+          {
+            "date": "2026-09-28",
+            "close": 1.399
+          },
+          {
+            "date": "2026-09-29",
+            "close": 1.397
+          },
+          {
+            "date": "2026-09-30",
+            "close": 1.417
+          },
+          {
+            "date": "2026-10-08",
+            "close": 1.433
+          },
+          {
+            "date": "2026-10-09",
+            "close": 1.443
+          },
+          {
+            "date": "2026-10-12",
+            "close": 1.446
+          },
+          {
+            "date": "2026-10-13",
+            "close": 1.451
+          },
+          {
+            "date": "2026-10-14",
+            "close": 1.464
+          },
+          {
             "date": "2026-10-15",
-            "close": 1.367
+            "close": 1.428
           },
           {
             "date": "2026-10-16",
@@ -43492,17 +44353,31 @@
           {
             "date": "2026-12-11",
             "close": 1.369
+          },
+          {
+            "date": "2026-12-14",
+            "close": 1.389
           }
         ],
         "retrievedAt": "2026-12-14T03:26:17.339Z",
         "dataStatus": "live",
         "historyStatus": "fallback",
         "historyFallbackReason": "本轮历史行情未取回，沿用上一份历史序列",
-        "fallbackAt": "2026-10-29T02:27:38.336Z"
+        "fallbackAt": "2026-10-29T02:27:38.336Z",
+        "annualDividend": 0.061,
+        "dividendYield": 4.39,
+        "return1y": 2.1
       }
     ],
     "asOf": "2026-12-14T03:26:13.000Z",
-    "source": "腾讯证券公开行情"
+    "source": "腾讯证券公开行情",
+    "bondYield10y": {
+      "yield10y": 1.51,
+      "yield2y": 1.1,
+      "yield30y": 1.95,
+      "asOf": "2026-12-14",
+      "source": "中债国债收益率曲线"
+    }
   },
   "gold": {
     "status": "live",
@@ -43542,6 +44417,17 @@
         "price": 6.68,
         "changePercent": 0.06,
         "asOf": "2026-12-14T03:26:09.000Z"
+      },
+      "silver": {
+        "symbol": "SI=F",
+        "name": "COMEX 白银",
+        "price": 42.81,
+        "previousClose": 43.29,
+        "change": -0.48,
+        "changePercent": -1.11,
+        "currency": "USD/oz",
+        "asOf": "2026-12-14T14:43:26.000Z",
+        "source": "Yahoo Finance"
       }
     },
     "indicators": [
@@ -43593,6 +44479,13 @@
         "unit": "%",
         "asOf": "2026-12-11",
         "note": "比较 Au99.99 与国际金价人民币折算值。"
+      },
+      {
+        "id": "goldSilverRatio",
+        "label": "金银比",
+        "value": 87.2,
+        "unit": "倍",
+        "asOf": "2026-12-14"
       }
     ],
     "answer": {
@@ -48127,12 +49020,12 @@
     }
   ],
   "globalMarkets": {
-    "updatedAt": "2026-12-14T03:34:08.363Z",
+    "updatedAt": "2026-12-14T14:53:30.076Z",
     "insight": {
       "title": "今日市场解读",
-      "summary": "全球三大市场同步回暖，港股领涨（+0.58%）"
+      "summary": "全球三大市场同步回暖，美股领涨（+0.72%）"
     },
-    "aShareTurnoverYi": 9913,
+    "aShareTurnoverYi": 14895,
     "upcomingMacro": [
       {
         "date": "2027-01-27",
@@ -48158,10 +49051,10 @@
         "shortName": "A股",
         "code": "000001.SH",
         "digits": 2,
-        "price": 3630.1,
-        "change": 1,
-        "changePercent": 0.03,
-        "amountYi": 4663.5,
+        "price": 3632.59,
+        "change": 3.49,
+        "changePercent": 0.1,
+        "amountYi": 7144.3,
         "asOf": "2026-12-14",
         "series": [
           4163.1,
@@ -48283,7 +49176,7 @@
           3635.07,
           3652.71,
           3629.1,
-          3630.1
+          3632.59
         ],
         "recentBars": [
           {
@@ -48324,7 +49217,7 @@
           },
           {
             "date": "12-14",
-            "pct": 0.27
+            "pct": 0.1
           }
         ]
       },
@@ -48335,10 +49228,10 @@
         "shortName": "深证成指",
         "code": "399001.SZ",
         "digits": 2,
-        "price": 10761.06,
-        "change": 76.7,
-        "changePercent": 0.72,
-        "amountYi": 5249.3,
+        "price": 10748.88,
+        "change": 64.52,
+        "changePercent": 0.6,
+        "amountYi": 7751.1,
         "asOf": "2026-12-14",
         "series": [
           16372.5,
@@ -48460,7 +49353,7 @@
           10667.45,
           10795.1,
           10684.36,
-          10761.06
+          10748.88
         ],
         "recentBars": [
           {
@@ -48501,7 +49394,7 @@
           },
           {
             "date": "12-14",
-            "pct": 1.08
+            "pct": 0.6
           }
         ]
       },
@@ -48512,13 +49405,13 @@
         "shortName": "创业板指",
         "code": "399006.SZ",
         "digits": 2,
-        "price": 2324.44,
-        "change": 7.48,
-        "changePercent": 0.32,
-        "amountYi": 2262.9,
+        "price": 2322.64,
+        "change": 5.68,
+        "changePercent": 0.25,
+        "amountYi": 3330.9,
         "asOf": "2026-12-14",
         "series": [
-          2324.44
+          2322.64
         ],
         "recentBars": [
           {
@@ -48534,10 +49427,10 @@
         "shortName": "港股",
         "code": "HSI.HK",
         "digits": 2,
-        "price": 22356.94,
-        "change": 129.53,
-        "changePercent": 0.58,
-        "amountYi": 856.1,
+        "price": 22332.37,
+        "change": 104.96,
+        "changePercent": 0.47,
+        "amountYi": 1722.4,
         "asOf": "2026-12-14",
         "series": [
           23076.91,
@@ -48659,7 +49552,7 @@
           22443.29,
           22424.43,
           22227.41,
-          22356.94
+          22332.37
         ],
         "recentBars": [
           {
@@ -48700,7 +49593,7 @@
           },
           {
             "date": "12-14",
-            "pct": 0.56
+            "pct": 0.47
           }
         ]
       },
@@ -48711,10 +49604,10 @@
         "shortName": "恒生科技",
         "code": "HSTECH",
         "digits": 2,
-        "price": 3640.36,
-        "change": 80.11,
-        "changePercent": 2.25,
-        "amountYi": 287.7,
+        "price": 3632.82,
+        "change": 72.57,
+        "changePercent": 2.04,
+        "amountYi": 560.7,
         "asOf": "2026-12-14",
         "series": [
           4.33,
@@ -48836,7 +49729,7 @@
           3.45,
           3.48,
           3.48,
-          3640.36
+          3632.82
         ],
         "recentBars": [
           {
@@ -48888,10 +49781,10 @@
         "shortName": "国企指数",
         "code": "HSCEI",
         "digits": 2,
-        "price": 7593.81,
-        "change": 60.39,
-        "changePercent": 0.8,
-        "amountYi": 318,
+        "price": 7587.75,
+        "change": 54.33,
+        "changePercent": 0.72,
+        "amountYi": 648.5,
         "asOf": "2026-12-14",
         "series": [
           7608.38,
@@ -49013,7 +49906,7 @@
           7518.95,
           7541.41,
           7533.42,
-          7593.81
+          7587.75
         ],
         "recentBars": [
           {
@@ -49054,7 +49947,7 @@
           },
           {
             "date": "12-14",
-            "pct": 0.78
+            "pct": 0.72
           }
         ]
       },
@@ -49065,13 +49958,12 @@
         "shortName": "美股",
         "code": "SPX.US",
         "digits": 2,
-        "price": 7066.17,
-        "change": 19.6,
-        "changePercent": 0.28,
-        "amountYi": 2571021069.7,
-        "asOf": "2026-12-11",
+        "price": 7117.12,
+        "change": 50.95,
+        "changePercent": 0.72,
+        "amountYi": 246010936.4,
+        "asOf": "2026-12-14",
         "series": [
-          7358.22,
           7357.49,
           7354.02,
           7440.43,
@@ -49190,16 +50082,13 @@
           7257.08,
           7258.07,
           7046.57,
-          7066.17
+          7066.17,
+          7117.12
         ],
         "recentBars": [
           {
-            "date": "11-30",
-            "pct": 0
-          },
-          {
             "date": "12-01",
-            "pct": 0.81
+            "pct": 0
           },
           {
             "date": "12-02",
@@ -49232,6 +50121,10 @@
           {
             "date": "12-11",
             "pct": 0.28
+          },
+          {
+            "date": "12-14",
+            "pct": 0.74
           }
         ]
       },
@@ -49242,13 +50135,12 @@
         "shortName": "纳斯达克",
         "code": "IXIC.US",
         "digits": 2,
-        "price": 23587.96,
-        "change": 253.62,
-        "changePercent": 1.09,
-        "amountYi": 22957548327.7,
-        "asOf": "2026-12-11",
+        "price": 23871.84,
+        "change": 283.88,
+        "changePercent": 1.2,
+        "amountYi": 3682575570.9,
+        "asOf": "2026-12-14",
         "series": [
-          25476.64,
           25358.6,
           25297.62,
           25820.14,
@@ -49367,16 +50259,13 @@
           24026.11,
           24063.38,
           23334.34,
-          23587.96
+          23587.96,
+          23871.84
         ],
         "recentBars": [
           {
-            "date": "11-30",
-            "pct": 0
-          },
-          {
             "date": "12-01",
-            "pct": 1.31
+            "pct": 0
           },
           {
             "date": "12-02",
@@ -49409,6 +50298,10 @@
           {
             "date": "12-11",
             "pct": 1.09
+          },
+          {
+            "date": "12-14",
+            "pct": 1.21
           }
         ]
       },
@@ -49419,13 +50312,12 @@
         "shortName": "道琼斯",
         "code": "DJI.US",
         "digits": 2,
-        "price": 48993.88,
-        "change": -154.71,
-        "changePercent": -0.31,
-        "amountYi": 2983533522.7,
-        "asOf": "2026-12-11",
+        "price": 49056.68,
+        "change": 62.8,
+        "changePercent": 0.13,
+        "amountYi": 369967493.5,
+        "asOf": "2026-12-14",
         "series": [
-          51848.9,
           51920.62,
           51876.11,
           52182.74,
@@ -49544,16 +50436,13 @@
           50738.8,
           50735.17,
           49148.59,
-          48993.88
+          48993.88,
+          49056.68
         ],
         "recentBars": [
           {
-            "date": "11-30",
-            "pct": 0
-          },
-          {
             "date": "12-01",
-            "pct": 0.22
+            "pct": 0
           },
           {
             "date": "12-02",
@@ -49586,6 +50475,10 @@
           {
             "date": "12-11",
             "pct": -0.31
+          },
+          {
+            "date": "12-14",
+            "pct": 0.13
           }
         ]
       },
@@ -49596,9 +50489,9 @@
         "shortName": "美元兑人民币",
         "code": "USD/CNY",
         "digits": 4,
-        "price": 6.6819,
-        "change": 0.0038,
-        "changePercent": 0.06,
+        "price": 6.6815,
+        "change": 0.0034,
+        "changePercent": 0.05,
         "amountYi": null,
         "asOf": "2026-12-14",
         "series": [
@@ -49721,7 +50614,7 @@
           6.6743,
           6.6739,
           6.6781,
-          6.6819
+          6.6815
         ],
         "recentBars": [
           {
@@ -49762,7 +50655,7 @@
           },
           {
             "date": "12-14",
-            "pct": 0.06
+            "pct": 0.05
           }
         ]
       },
@@ -49950,9 +50843,9 @@
         "shortName": "欧元兑美元",
         "code": "EUR/USD",
         "digits": 4,
-        "price": 1.0783,
-        "change": 0.0021,
-        "changePercent": 0.2,
+        "price": 1.0748,
+        "change": -0.0014,
+        "changePercent": -0.13,
         "amountYi": null,
         "asOf": "2026-12-14",
         "series": [
@@ -50075,7 +50968,7 @@
           1.0866,
           1.0892,
           1.0762,
-          1.0783
+          1.0748
         ],
         "recentBars": [
           {
@@ -50116,7 +51009,7 @@
           },
           {
             "date": "12-14",
-            "pct": 0.2
+            "pct": -0.13
           }
         ]
       },
@@ -50396,7 +51289,7 @@
           "weekday": "周一",
           "market": "a",
           "targetId": "601939",
-          "name": "XD建设银",
+          "name": "建设银行",
           "code": "601939.SH",
           "detail": "实施分配：10派2.01元(含税,扣税后1.809元)",
           "status": "实施分配",
@@ -50520,7 +51413,7 @@
           "targetId": "",
           "name": "阿里巴巴-W",
           "code": "09988.HK",
-          "detail": "分红派息：每股 1.0278 港元",
+          "detail": "分红派息：每股 1.0281 港元",
           "status": "现金派息"
         },
         {
@@ -50726,7 +51619,7 @@
           "weekday": "周一",
           "market": "a",
           "targetId": "601939",
-          "name": "XD建设银",
+          "name": "建设银行",
           "code": "601939.SH",
           "detail": "分红派息：每股 0.2029 元",
           "status": "除权派息"
@@ -51092,7 +51985,7 @@
           "targetId": "",
           "name": "汇丰控股",
           "code": "00005.HK",
-          "detail": "分红派息：每股 0.7776 港元",
+          "detail": "分红派息：每股 0.775 港元",
           "status": "现金派息"
         },
         {
@@ -51207,7 +52100,7 @@
           "weekday": "周一",
           "market": "a",
           "targetId": "601939",
-          "name": "XD建设银",
+          "name": "建设银行",
           "code": "601939.SH",
           "detail": "分红派息：每股 0.201 元",
           "status": "除权派息"
@@ -51594,5 +52487,5 @@
       ]
     }
   },
-  "revisionAt": "2026-12-14T12:15:58.711Z"
+  "revisionAt": "2026-12-14T14:53:30.077Z"
 }

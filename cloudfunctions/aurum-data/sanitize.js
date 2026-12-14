@@ -97,6 +97,30 @@ function sanitizeHKHistory(item = {}) {
   };
 }
 
+function sanitizeHKPipeline(pipeline) {
+  if (!pipeline || typeof pipeline !== "object" || !Array.isArray(pipeline.items)) return null;
+  const items = pipeline.items
+    .filter((it) => it && it.name && it.phipDate)
+    .slice(0, 25)
+    .map((it) => ({
+      id: String(it.id || ""),
+      name: String(it.name || ""),
+      fullName: String(it.fullName || it.name || ""),
+      industry: String(it.industry || "综合企业"),
+      phipDate: String(it.phipDate || ""),
+      applyDate: it.applyDate ? String(it.applyDate) : null,
+      hasOc: Boolean(it.hasOc),
+      phipPdfUrl: /^https:\/\/www1\.hkexnews\.hk\//.test(String(it.phipPdfUrl || "")) ? String(it.phipPdfUrl) : "",
+    }));
+  if (!items.length) return null;
+  return {
+    updatedAt: String(pipeline.updatedAt || ""),
+    totalActiveApplicants: hasNumber(pipeline.totalActiveApplicants) ? Number(pipeline.totalActiveApplicants) : items.length,
+    hearingPassedCount: hasNumber(pipeline.hearingPassedCount) ? Number(pipeline.hearingPassedCount) : items.length,
+    items,
+  };
+}
+
 // 美股参考价：2026-09-29 负责人看过审核与资质风险后决定放回（原来 0.2.16 起整块剥掉）。
 // 引擎的 technicalPlan 本身仍不透传，只挑出买入/离场/卖出三档和日均波动，
 // 改名 pricePlan；快照过期时 action-freshness 会把 pricePlan 整块剥掉。
@@ -463,6 +487,7 @@ function sanitizeSnapshot(snapshot, now = Date.now()) {
     hk: {
       listings: (snapshot.hk && snapshot.hk.listings || []).map(sanitizeHKListing),
       history: (snapshot.hk && snapshot.hk.history || []).slice(0, 120).map(sanitizeHKHistory),
+      ...(sanitizeHKPipeline(snapshot.hk && snapshot.hk.pipeline) ? { pipeline: sanitizeHKPipeline(snapshot.hk.pipeline) } : {}),
     },
     aShare: {
       ...(snapshot.aShare || {}),

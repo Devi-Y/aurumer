@@ -96,6 +96,11 @@ try {
       price: q.price,
       changePercent: q.changePercent,
       dividendYield: q.dividendYield,
+      ...(q.expenseRatio != null ? { expenseRatio: q.expenseRatio } : {}),
+      ...(q.return1y != null ? { return1y: q.return1y } : {}),
+      ...(q.high52w != null ? { high52w: q.high52w } : {}),
+      ...(q.low52w != null ? { low52w: q.low52w } : {}),
+      ...(q.drawdown52w != null ? { drawdown52w: q.drawdown52w } : {}),
       asOf: q.asOf,
       history: Array.isArray(q.history)
         ? q.history.map((h) => Number(h?.close ?? h)).filter((v) => Number.isFinite(v) && v > 0)

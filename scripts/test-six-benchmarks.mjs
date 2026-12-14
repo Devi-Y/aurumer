@@ -17,11 +17,15 @@ function loadPageExports(relPath, names) {
 
 test("A-share Xiji benchmark: full 20-stock pool, 12-month calendar, cost-yield switcher, 1yr yield percentile & DRIP", () => {
   const { api: secApi } = loadPageExports("miniprogram/pages/section/index.js", [
-    "buildAModule", "buildLifeSummaryLine", "formatCalendarRows",
+    "buildAModule", "buildACashHero", "buildLifeSummaryLine", "formatCalendarRows",
   ]);
   const aMod = secApi.buildAModule(snapshot);
   assert.equal(aMod.allList.length, 20, "all-20 tab genuinely covers all 20 A-share dividend stocks");
   assert.match(aMod.answerBar, /^20 只收息股/, "answerBar reflects all 20 A-share stocks");
+  assert.ok(aMod.bondYield10y && aMod.bondYield10y.yield10y > 0, "A-share section exposes China 10Y Treasury benchmark");
+  const cashHero10 = secApi.buildACashHero(aMod.stableList, 10, aMod.bondYield10y);
+  assert.match(cashHero10.bondSpreadText, /较10年国债.*息差.*\+.*年多领 ¥/, "A-share cash hero computes live equity-bond yield spread");
+  assert.ok(aMod.stableList.some((r) => /^连派\d+年$/.test(r.stableTag)), "A-share rows compute unbroken consecutive dividend years");
   assert.ok(aMod.sectorDonut && aMod.sectorDonut.src.startsWith("data:image/svg+xml;base64,"), "A-share section exposes sector allocation donut SVG");
   assert.ok(aMod.sectorDonut.legend.every((s) => s.avgYieldText.startsWith("均息 ")), "A-share sector donut shows per-sector average dividend yield");
   const cal = aMod.calendar;
@@ -66,7 +70,8 @@ test("HK IPO Futu/Zhangle/TradeGo benchmark: cornerstone de-noising, sponsor win
   assert.ok(hkMod.sponsorRows.length >= 3, "aggregates sponsor track records from 45 IPOs");
   assert.ok(hkMod.crowdBuckets.length >= 2, "aggregates oversubscription crowd buckets");
   assert.ok(hkMod.industryRows.length >= 3, "aggregates industry first-day win-rate leaderboard");
-  assert.equal(hkMod.stageCompare.length, 3, "exposes grey/firstDay/fiveDay 3-stage win-rate & avg-return chart");
+  assert.equal(hkMod.stageCompare.length, 4, "exposes grey/firstDay/fiveDay/fiveDayHigh 4-stage win-rate & avg-return chart");
+  assert.ok(hkMod.pipeline && hkMod.pipeline.items.length >= 10 && hkMod.pipeline.totalActiveApplicants >= 100, "exposes official HKEX PHIP hearing-passed pipeline & active Main-Board queue");
   assert.ok(Array.isArray(hkMod.freshApplyList) && hkMod.freshApplyList.length <= hkMod.applyList.length, "separates fresh live IPOs from stale unarchived rows");
   assert.ok(hkMod.applyList.every((r) => !/股份有限$/.test(r.name)), "strips -B/-W legal tails cleanly");
   const topPnl = secApi.sortHkHistoryRows(hkMod.historyRowsAll, "pnl");
@@ -89,6 +94,8 @@ test("US Mag7 & Smart-Money Futu/Eastmoney/IBKR benchmark: FCF vs CapEx matrix, 
   assert.ok(usMod.sevenCompare && usMod.sevenCompare.rows.length === 7);
   assert.ok(usMod.sevenCompare.rows.some((r) => r.fcfText && r.fcfText !== "—" && r.capexText !== "—"), "computes CapEx & Free Cash Flow across Mag7");
   assert.ok(usMod.sevenCompare.benchPills.length >= 3);
+  assert.ok(usMod.sevenCompare.rows.every((r) => r.ma200ShortText !== "—" && r.ret1yText !== "—"), "computes 200-day moving average gap & 1Y return across Mag7");
+  assert.ok(usMod.sevenCompare.rows.some((r) => r.pegText.startsWith("PEG ")), "computes growth-adjusted PEG ratio on eligible Mag7 leaders");
   assert.equal(usMod.etfList.length, 6, "activates all 6 US sleeve benchmark ETFs with live Yahoo quotes");
   assert.ok(usMod.etfList.every((e) => e.sparkSrc && e.yieldText), "every US benchmark ETF carries 60d sparkline and TTM yield");
   assert.ok(usMod.sectorDonut && usMod.sectorDonut.src.startsWith("data:image/svg+xml;base64,"), "exposes 30-stock US sector donut SVG");
@@ -97,9 +104,16 @@ test("US Mag7 & Smart-Money Futu/Eastmoney/IBKR benchmark: FCF vs CapEx matrix, 
 
   const goldMod = secApi.buildGoldModule(snapshot);
   assert.ok(goldMod.perCurrency.usd.ladder && goldMod.perCurrency.usd.ladder.tiles.length === 3, "gold exposes 3-level historical observation ladder");
+  assert.equal(goldMod.returnPills.length, 4, "gold exposes 5d/20d/60d/6m 4-window return strip");
+  assert.ok(goldMod.macroItems.some((m) => m.key === "goldSilverRatio"), "gold macro panel includes live COMEX Gold/Silver Ratio");
 
   const guruMod = secApi.buildGuruModule(snapshot);
   assert.ok(guruMod.actionDonut && guruMod.actionDonut.src.startsWith("data:image/svg+xml;base64,"), "guru exposes quarterly action breakdown donut SVG");
+  const topGuru = guruMod.holdingsByInstitution[guruMod.defaultId];
+  assert.ok(topGuru && topGuru.rows.some((r) => r.liveMetaText.includes("现价 $")), "guru holdings link directly to live US pool price & valuation");
+  assert.ok(topGuru.sectorMix.length >= 2, "guru computes top sector preference pills");
+  const burryEntry = guruMod.institutionList.find((x) => /伯里|Burry|Scion/i.test(`${x.id} ${x.name} ${x.org}`));
+  assert.ok(burryEntry && /Scion.*2025Q3/.test(guruMod.holdingsByInstitution[burryEntry.id].filingNote), "transparently notes Scion final public 13F status");
   assert.ok(guruMod.holdingsByInstitution.druckenmiller.soldPills.length >= 1, "surfaces disclosed sold/exited positions on guru holding cards");
   assert.ok(guruMod.overlapRows.some((r) => r.linkMarket === "us" && r.linkId), "guru overlap rows link to in-pool US stocks");
   assert.ok(guruMod.overlapRows.every((r) => !/德鲁肯米$/.test(r.holdersText)), "does not chop Druckenmiller surname");

@@ -7,18 +7,17 @@ const { degradeStaleActions, snapshotAgeMs, isActionFresh, weekdayAgeMs, compare
 const { alertOpsOnce } = require("./ops-alert");
 
 /** 部署后可用 health 核对：必须与 Git 该文件一致。 */
-const SOURCE_REVISION = "2026-12-15-wangyue-074";
+const SOURCE_REVISION = "2026-12-15-wangyue-074-cdn";
 const SOURCE_URL = "https://devi-y.github.io/aurumer/data/live-snapshot.json";
-// 三条官方通道都读取同一 main 分支的公开文件。有效来源胜出后取消其他请求；
-// 单独校验结构、日期和版本水位，较旧的来源不能覆盖已验证的新批次。
-// 2026-11-27 实测：腾讯云函数直连 GitHub 三条通道全部超时，补两条 jsDelivr 镜像
-// （每日自动更新推送后会主动刷新镜像缓存），较旧的镜像同样会被版本水位拒收。
+// 三条官方通道与两条支持 purge 实时刷新的官方 jsDelivr 边缘节点读取同一 main 分支公开文件。
+// 有效来源胜出后立即取消其他请求；单独校验结构、日期和版本水位，较旧来源不能覆盖已验证新批次。
+// 撤除不受官方 purge 控制的第三方反向代理 testingcf，避免下午收盘刚推送时抢先返回上午旧缓存。
 const SOURCE_URLS = [
   SOURCE_URL,
   "https://raw.githubusercontent.com/Devi-Y/aurumer/main/data/live-snapshot.json",
   "https://api.github.com/repos/Devi-Y/aurumer/contents/data/live-snapshot.json?ref=main",
   "https://fastly.jsdelivr.net/gh/Devi-Y/aurumer@main/data/live-snapshot.json",
-  "https://testingcf.jsdelivr.net/gh/Devi-Y/aurumer@main/data/live-snapshot.json",
+  "https://gcore.jsdelivr.net/gh/Devi-Y/aurumer@main/data/live-snapshot.json",
 ];
 /** 10 分钟内视为新鲜；超过则后台回源，前台仍先读缓存。 */
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -30,8 +29,8 @@ const SERVE_STALE_WALL_MAX_MS = 96 * 60 * 60 * 1000;
  * 前台读路径必须在该预算内结束；回源放后台。
  */
 const PLATFORM_SAFE_MS = 2500;
-// 留出数据库缓存与事实版本写入时间，避免 warm 把 20 秒函数预算全部耗在回源上。
-const WARM_REQUEST_TIMEOUT_MS = 8000;
+// 留出数据库缓存与事实版本写入时间，同时给 2MB 完整一年期快照充足跨网下载窗口。
+const WARM_REQUEST_TIMEOUT_MS = 10500;
 const PERSISTENCE_BUDGET_MS = 5000;
 const MAX_RESPONSE_BYTES = 3 * 1024 * 1024;
 

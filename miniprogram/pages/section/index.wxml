@@ -4,17 +4,12 @@
   <view class="section-hero">
     <view class="hero-top">
       <text class="hero-title" aria-label="{{meta.title}}：{{meta.one}}">{{meta.title}}</text>
-      <text class="hero-meta">{{dataAsOf || '读取历史资料'}}</text>
+      <view class="hero-meta-right">
+        <text class="hero-meta">{{dataAsOf || '读取历史资料'}}</text>
+        <text wx:if="{{sectionPlainGuide}}" class="hero-tip-pill" bindtap="openPlainGuideSheet" role="button" aria-role="button">看图说明</text>
+      </view>
     </view>
-    <!-- 原来这里还有一块「今日答案 N 条」徽章，跟正下方 tab 上的
-         「今日答案 N」离得很近、说的是同一件事，删掉这块，数字交给 tab。 -->
   </view>
-
-  <!-- 「四口径 · 同一块金子」这块换算面板原来钉在这里，占掉近半屏，而它印的
-       4440 和 951.5 在上面的结论行、下面的「现在什么价」卡里各已经出现过一次
-       ——同一屏三遍。这一栏只答四问：什么价、能不能买、要不要卖、拐点如何。
-       换算面板整块留在黄金详情页（pages/detail 有同一份 goldParity），
-       从这里点「查看」一步就到，不是删内容，是挪到该在的那一层。 -->
 
   <view wx:if="{{freshness.show}}" class="page-card freshness-banner tone-{{freshness.tone}}">
     <view class="freshness-head">
@@ -22,27 +17,6 @@
       <view wx:if="{{freshness.showRetry}}" class="freshness-action" bindtap="retryFreshness" aria-role="button">重试</view>
     </view>
     <text wx:if="{{freshness.tip}}" class="freshness-tip">{{freshness.tip}}</text>
-  </view>
-
-  <view
-    wx:if="{{sectionPlainGuide}}"
-    class="page-card plain-guide-card {{plainGuideOpen ? 'is-open' : ''}}"
-    bindtap="togglePlainGuide"
-    hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-    role="button"
-    aria-role="button"
-  >
-    <view class="pg-top">
-      <view class="pg-left-inline">
-        <text class="pg-tag">{{sectionPlainGuide.tag}}</text>
-        <text class="pg-inline-hint">{{sectionPlainGuide.shortHint}}</text>
-      </view>
-      <text class="pg-toggle">{{plainGuideOpen ? '收起 ▴' : '展开 ▾'}}</text>
-    </view>
-    <block wx:if="{{plainGuideOpen}}">
-      <text class="pg-what">{{sectionPlainGuide.whatText}}</text>
-      <text class="pg-how">{{sectionPlainGuide.howText}}</text>
-    </block>
   </view>
 
   <!-- 港股打新按原型忠实复刻：只有「近期申购」「中签后」两个视图，不是
@@ -136,33 +110,41 @@
           <view class="hk-row-between">
             <view class="hk-row-name-wrap">
               <text class="hk-stock-name">{{item.name}}</text>
-              <text class="hk-stock-subline">{{item.code}}{{item.tagPills && item.tagPills.length ? ' · ' + item.tagPills[0] : ''}}{{item.tagPills && item.tagPills[1] ? ' · ' + item.tagPills[1] : ''}}</text>
+              <text class="hk-stock-subline">{{item.code}}{{item.tagPills && item.tagPills.length ? ' · ' + item.tagPills[0] : ''}} · {{item.applyWindowText || item.deadlineLabel}}</text>
             </view>
             <text class="hk-badge tone-{{item.tone}}">{{item.countdownPill && item.countdownPill !== item.statusLabel ? item.statusLabel + ' · ' + item.countdownPill : item.statusLabel}}</text>
           </view>
 
-          <view class="hk-window-block">
-            <text class="hk-window-label">申购时间</text>
-            <text class="hk-window-val">{{item.applyWindowText || item.deadlineLabel}}</text>
+          <view wx:if="{{item.stageSteps && item.stageSteps.length}}" class="hk-stage-track" aria-hidden="true">
+            <view wx:for="{{item.stageSteps}}" wx:for-item="st" wx:key="label" class="hk-stage-node is-{{st.state}}">
+              <view class="hk-stage-dot"></view>
+              <text class="hk-stage-lbl">{{st.label}}</text>
+            </view>
           </view>
 
-          <view class="hk-kv-list">
-            <view wx:for="{{item.stats}}" wx:for-item="stat" wx:key="label" class="hk-kv-row">
-              <text class="hk-kv-label">{{stat.label}}</text>
-              <view class="hk-kv-val-wrap">
-                <view wx:if="{{stat.pct > 0}}" class="hk-kv-bar" aria-hidden="true"><view class="hk-kv-bar-fill" style="width: {{stat.pct}}%;"></view></view>
-                <text class="hk-kv-value">{{stat.value}}</text>
+          <view class="hk-stat-grid2">
+            <view wx:for="{{item.stats}}" wx:for-item="stat" wx:key="label" class="hk-stat-tile">
+              <text class="hk-stat-tile-k">{{stat.label}}</text>
+              <text class="hk-stat-tile-v">{{stat.value}}</text>
+              <view wx:if="{{stat.pct > 0}}" class="hk-kv-bar hk-tile-bar" aria-hidden="true"><view class="hk-kv-bar-fill" style="width: {{stat.pct}}%;"></view></view>
+            </view>
+          </view>
+
+          <view wx:if="{{item.shortChips && item.shortChips.length}}" class="hk-visual-dec">
+            <view wx:if="{{item.decisionScore}}" class="hk-score-meter" aria-hidden="true">
+              <text class="hk-score-k">五维评分</text>
+              <view class="hk-score-track"><view class="hk-score-fill tone-{{item.tone}}" style="width: {{item.decisionScore}}%;"></view></view>
+              <text class="hk-score-v">{{item.decisionScore}}分</text>
+            </view>
+            <view class="hk-chip-strip">
+              <view wx:for="{{item.shortChips}}" wx:for-item="chip" wx:key="key" class="hk-dec-chip tone-{{chip.tone}}">
+                <text class="hk-dec-chip-k">{{chip.label}}</text>
+                <text class="hk-dec-chip-v">{{chip.value}}</text>
               </view>
             </view>
           </view>
-          <view wx:if="{{item.decisionRows && item.decisionRows.length}}" class="hk-decision-box">
-            <view wx:for="{{item.decisionRows}}" wx:for-item="drow" wx:key="key" class="hk-dec-row">
-              <text class="hk-dec-k">{{drow.label}}</text>
-              <text class="hk-dec-v tone-{{drow.tone}}">{{drow.value}}</text>
-            </view>
-          </view>
           <view class="hk-cta-bar {{item.isPrimaryCta ? 'is-primary' : ''}}" aria-hidden="true">
-            <text class="hk-cta-text">查看五维打新分析</text>
+            <text class="hk-cta-text">查看五维图表与算账</text>
           </view>
         </view>
         <view
@@ -433,26 +415,29 @@
 
       <view wx:if="{{hkPlaybook}}" class="hk-playbook-box">
         <view class="guru-conc-head">
-          <text class="hk-sub-box-title">回溯 {{hkPlaybook.sampleCount}} 只新股 · 四大实战铁律</text>
+          <text class="hk-sub-box-title">回溯 {{hkPlaybook.sampleCount}} 只新股 · 热度分档胜率</text>
         </view>
         <view wx:if="{{hkPlaybook.tierTable.length}}" class="hk-pb-table">
           <view class="hk-pb-th">
             <text class="hk-pb-c1">抢购分档</text>
             <text class="hk-pb-c2">1手/甲尾</text>
             <text class="hk-pb-c2">首日胜率</text>
-            <text class="hk-pb-c3">操作纪律</text>
+            <text class="hk-pb-c3">策略</text>
           </view>
           <view wx:for="{{hkPlaybook.tierTable}}" wx:key="label" class="hk-pb-tr">
             <view class="hk-pb-c1">
               <text class="hk-crowd-name">{{item.label}}</text>
-              <text class="hk-crowd-sub">{{item.countText}} · 中位{{item.medText}}</text>
+              <text class="hk-crowd-sub">{{item.countText}}</text>
             </view>
             <text class="hk-pb-c2">{{item.oneLotText}} / {{item.aTailText}}</text>
             <text class="hk-pb-c2 is-{{item.tone}}">{{item.winText}}</text>
             <text class="hk-pb-c3 is-{{item.tone}}">{{item.leverageAdvice}}</text>
           </view>
         </view>
-        <view class="hk-pb-rules">
+        <view class="hk-sb-more hk-rules-toggle" bindtap="toggleHkRules" role="button" aria-role="button">
+          <text>{{hkRulesOpen ? '收起实战纪律 ▴' : '展开4条打新纪律 ▾'}}</text>
+        </view>
+        <view wx:if="{{hkRulesOpen}}" class="hk-pb-rules">
           <view wx:for="{{hkPlaybook.rules}}" wx:key="key" class="hk-pb-rule">
             <view class="hk-pb-rule-head">
               <text class="hk-pb-tag">{{item.tag}}</text>
@@ -498,10 +483,21 @@
           <text class="us-idx-big-price">{{usIndexBoard.priceText}}</text>
           <text class="us-idx-big-delta tone-{{usIndexBoard.tone}}">{{usIndexBoard.deltaText}}</text>
         </view>
-        <text wx:if="{{usIndexBoard.rangeSummary}}" class="us-idx-range-meta">{{usIndexBoard.rangeSummary}}</text>
+        <view class="us-kmode-bar">
+          <view wx:if="{{usIndexBoard.hasKline}}" class="kmode-pills">
+            <text class="kmode-pill {{usIndexBoard.chartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" bindtap="selectUsIndexChartMode" role="button" aria-role="button">日K</text>
+            <text class="kmode-pill {{usIndexBoard.chartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="selectUsIndexChartMode" role="button" aria-role="button">周K</text>
+            <text class="kmode-pill {{usIndexBoard.chartMode === 'line' ? 'is-active' : ''}}" data-mode="line" bindtap="selectUsIndexChartMode" role="button" aria-role="button">走势</text>
+          </view>
+          <view wx:if="{{usIndexBoard.maLegend}}" class="kma-legend" aria-hidden="true">
+            <text wx:if="{{usIndexBoard.maLegend.ma5Text}}" class="kma-item is-ma5">{{usIndexBoard.maLegend.ma5Text}}</text>
+            <text wx:if="{{usIndexBoard.maLegend.ma20Text}}" class="kma-item is-ma20">{{usIndexBoard.maLegend.ma20Text}}</text>
+          </view>
+          <text wx:elif="{{usIndexBoard.rangeSummary}}" class="us-idx-range-meta">{{usIndexBoard.rangeSummary}}</text>
+        </view>
       </view>
 
-      <image wx:if="{{usIndexBoard.chartSrc}}" class="us-idx-area-img" src="{{usIndexBoard.chartSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+      <image wx:if="{{usIndexBoard.chartSrc}}" class="us-idx-area-img {{usIndexBoard.chartMode !== 'line' ? 'is-kline' : ''}}" src="{{usIndexBoard.chartSrc}}" mode="scaleToFill" aria-hidden="true"></image>
 
       <view class="us-idx-sub-grid">
         <view
@@ -865,7 +861,10 @@
               <text class="plain-sub-meta">{{item.code}}</text>
               <text class="plain-dot">·</text>
               <text class="plain-verdict tone-{{item.verdictTone}}">{{item.shortVerdict}}</text>
-              <text wx:if="{{item.rangeCompact}}" class="plain-sub-meta">· {{item.rangeCompact}}</text>
+              <view wx:if="{{item.hasVisualTrack}}" class="mini-pos-track" aria-hidden="true">
+                <view class="mini-pos-fill" style="width: {{item.buyDotPct}}%;"></view>
+                <view class="mini-pos-dot tone-{{item.verdictTone}}" style="left: {{item.buyDotPct}}%;"></view>
+              </view>
             </view>
           </view>
           <image wx:if="{{item.hasSpark}}" class="us-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
@@ -906,7 +905,10 @@
               <text class="plain-sub-meta">{{item.code}}</text>
               <text class="plain-dot">·</text>
               <text class="plain-verdict tone-{{item.verdictTone}}">{{item.shortVerdict}}</text>
-              <text wx:if="{{item.rangeCompact}}" class="plain-sub-meta">· {{item.rangeCompact}}</text>
+              <view wx:if="{{item.hasVisualTrack}}" class="mini-pos-track" aria-hidden="true">
+                <view class="mini-pos-fill" style="width: {{item.buyDotPct}}%;"></view>
+                <view class="mini-pos-dot tone-{{item.verdictTone}}" style="left: {{item.buyDotPct}}%;"></view>
+              </view>
             </view>
           </view>
           <image wx:if="{{item.hasSpark}}" class="us-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
@@ -922,7 +924,7 @@
     </block>
 
     <block wx:if="{{usSubTab === 'hot'}}">
-      <text class="reading-hint">成交波动热度 · 热度不代表涨跌方向或投资价值</text>
+      <text class="reading-hint">热度不代表涨跌方向或投资价值</text>
       <view class="us-stock-list" wx:if="{{usHotList.length}}">
         <view
           wx:for="{{usHotList}}"
@@ -1034,9 +1036,19 @@
           <text class="a-cash-k">平均息率</text>
         </view>
       </view>
-      <view wx:if="{{aSubTab !== 'calendar' && aCashHero && aCashHero.bondSpreadText}}" class="a-bond-spread-bar">
-        <text class="a-bond-spread-tag">股债利差</text>
-        <text class="a-bond-spread-txt">{{aCashHero.bondSpreadText}}</text>
+      <view wx:if="{{aSubTab !== 'calendar' && aCashHero && aCashHero.bondVisual}}" class="a-bond-visual-box" aria-hidden="true">
+        <view class="a-bv-head">
+          <text class="a-bond-spread-tag">股债对比</text>
+          <text class="a-bv-badge">较国债多领 {{aCashHero.bondVisual.extraBadge}}</text>
+        </view>
+        <view class="a-bv-row">
+          <text class="a-bv-lbl">{{aCashHero.bondVisual.equityLabel}}</text>
+          <view class="a-bv-track"><view class="a-bv-fill is-eq" style="width: {{aCashHero.bondVisual.equityPct}}%;"></view></view>
+        </view>
+        <view class="a-bv-row">
+          <text class="a-bv-lbl is-sub">{{aCashHero.bondVisual.bondLabel}}</text>
+          <view class="a-bv-track"><view class="a-bv-fill is-bd" style="width: {{aCashHero.bondVisual.bondPct}}%;"></view></view>
+        </view>
       </view>
     </view>
     <view wx:if="{{(aSubTab === 'stable' || aSubTab === 'all') && aSectorDonut}}" class="a-sector-strip" aria-hidden="true">
@@ -1222,7 +1234,10 @@
                 <text class="plain-sub-meta">{{item.codeShort || item.code}}</text>
                 <text class="plain-dot">·</text>
                 <text class="plain-verdict tone-{{item.verdictTone}}">{{item.shortZone}}</text>
-                <text wx:if="{{item.rangeCompact}}" class="plain-sub-meta">· {{item.rangeCompact}}</text>
+                <view wx:if="{{item.hasPricePos}}" class="mini-pos-track" aria-hidden="true">
+                  <view class="mini-pos-fill" style="width: {{item.pricePos}}%;"></view>
+                  <view class="mini-pos-dot tone-{{item.verdictTone}}" style="left: {{item.pricePos}}%;"></view>
+                </view>
               </view>
             </view>
             <image wx:if="{{item.hasSpark}}" class="a-mini-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
@@ -1265,7 +1280,10 @@
                 <text class="plain-sub-meta">{{item.codeShort || item.code}}</text>
                 <text class="plain-dot">·</text>
                 <text class="plain-sub-meta">{{item.stableTag}}</text>
-                <text wx:if="{{item.rangeCompact}}" class="plain-sub-meta">· {{item.rangeCompact}}</text>
+                <view wx:if="{{item.hasPricePos}}" class="mini-pos-track" aria-hidden="true">
+                  <view class="mini-pos-fill" style="width: {{item.pricePos}}%;"></view>
+                  <view class="mini-pos-dot tone-{{item.verdictTone}}" style="left: {{item.pricePos}}%;"></view>
+                </view>
               </view>
             </view>
             <image wx:if="{{item.hasSpark}}" class="a-mini-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
@@ -1299,7 +1317,10 @@
                 <text class="plain-sub-meta">{{item.codeShort || item.code}}</text>
                 <text class="plain-dot">·</text>
                 <text class="plain-verdict tone-{{item.verdictTone}}">{{item.shortZone}}</text>
-                <text wx:if="{{item.rangeCompact}}" class="plain-sub-meta">· {{item.rangeCompact}}</text>
+                <view wx:if="{{item.hasPricePos}}" class="mini-pos-track" aria-hidden="true">
+                  <view class="mini-pos-fill" style="width: {{item.pricePos}}%;"></view>
+                  <view class="mini-pos-dot tone-{{item.verdictTone}}" style="left: {{item.pricePos}}%;"></view>
+                </view>
               </view>
             </view>
             <image wx:if="{{item.hasSpark}}" class="a-mini-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
@@ -1337,7 +1358,6 @@
         </view>
       </view>
     </view>
-    <text wx:if="{{goldSpreadBadge}}" class="gold-spread-note">{{goldSpreadBadge}}</text>
     <view wx:if="{{goldReturnPills.length}}" class="gold-ret-strip" aria-hidden="true">
       <view wx:for="{{goldReturnPills}}" wx:key="label" class="gold-ret-pill">
         <text class="gold-ret-k">{{item.label}}</text>
@@ -1345,14 +1365,30 @@
       </view>
     </view>
 
-    <!-- 视觉核心 1：收盘价格走势曲线 -->
+    <!-- 视觉核心 1：真实日K/周K蜡烛图 + MA5/MA20均线 + 收盘走势切换 -->
     <view class="gold-panel">
       <view class="gold-row-sub">
         <view class="gold-chart-title-wrap">
-          <text class="gold-headline">{{goldCurrency === 'cny' ? '上海金' : '国际金'}}走势</text>
-          <text wx:if="{{goldChart}}" class="gold-change is-{{goldChart.changeTone}}">{{goldChart.changeText}}</text>
+          <text class="gold-headline">{{goldCurrency === 'cny' ? '上海金' : '国际金'}}{{goldChartMode === 'dayK' ? '日K' : (goldChartMode === 'weekK' ? '周K' : '走势')}}</text>
+          <text wx:if="{{goldChartMode === 'line' && goldChart}}" class="gold-change is-{{goldChart.changeTone}}">{{goldChart.changeText}}</text>
         </view>
-        <view class="gold-periods" wx:if="{{goldPeriods.length}}">
+        <view class="kmode-pills" wx:if="{{goldHasKline}}">
+          <text class="kmode-pill {{goldChartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" bindtap="switchGoldChartMode" role="button" aria-role="button">日K</text>
+          <text class="kmode-pill {{goldChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="switchGoldChartMode" role="button" aria-role="button">周K</text>
+          <text class="kmode-pill {{goldChartMode === 'line' ? 'is-active' : ''}}" data-mode="line" bindtap="switchGoldChartMode" role="button" aria-role="button">走势</text>
+        </view>
+      </view>
+
+      <block wx:if="{{goldHasKline && goldChartMode !== 'line' && goldKlineSrc}}">
+        <view wx:if="{{goldKlineLegend}}" class="kma-legend is-gold-kma" aria-hidden="true">
+          <text wx:if="{{goldKlineLegend.ma5Text}}" class="kma-item is-ma5">{{goldKlineLegend.ma5Text}}</text>
+          <text wx:if="{{goldKlineLegend.ma20Text}}" class="kma-item is-ma20">{{goldKlineLegend.ma20Text}}</text>
+          <text wx:if="{{goldKlineLegend.hiLoText}}" class="kma-hilo">{{goldKlineLegend.hiLoText}}</text>
+        </view>
+        <image class="gold-kline-img" src="{{goldKlineSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+      </block>
+      <block wx:else>
+        <view wx:if="{{goldPeriods.length}}" class="gold-periods is-inline-periods">
           <text
             wx:for="{{goldPeriods}}"
             wx:key="id"
@@ -1364,16 +1400,15 @@
             aria-selected="{{goldPeriod === item.id}}"
           >{{item.label}}</text>
         </view>
-      </view>
-
-      <view wx:if="{{goldChart}}" class="gold-chart">
-        <canvas type="2d" id="{{goldChart.canvasId}}" class="gold-chart-canvas"></canvas>
-        <view class="gold-chart-minmax">
-          <text>{{goldChart.lowLabel}}</text>
-          <text>{{goldChart.highLabel}}</text>
+        <view wx:if="{{goldChart}}" class="gold-chart">
+          <canvas type="2d" id="{{goldChart.canvasId}}" class="gold-chart-canvas"></canvas>
+          <view class="gold-chart-minmax">
+            <text>{{goldChart.lowLabel}}</text>
+            <text>{{goldChart.highLabel}}</text>
+          </view>
         </view>
-      </view>
-      <text wx:else class="gold-chart-empty">{{goldChartNote}}</text>
+        <text wx:else class="gold-chart-empty">{{goldChartNote}}</text>
+      </block>
     </view>
 
     <!-- 视觉核心 2：现代线性三段位置标尺（零汽车码表盘、零套娃框） -->
@@ -1406,12 +1441,15 @@
     </view>
 
     <view wx:if="{{goldMacroItems.length}}" class="gold-macro-box">
-      <text class="gold-macro-head">黄金六维宏观与跨金属定价锚（FRED · CFTC · 金银比）</text>
+      <text class="gold-macro-head">六维宏观与跨金属定价锚</text>
       <view class="gold-macro-grid">
         <view wx:for="{{goldMacroItems}}" wx:key="key" class="gold-macro-cell">
           <view class="gold-macro-top">
             <text class="gold-macro-lbl">{{item.label}}</text>
             <text class="gold-macro-val">{{item.valueText}}</text>
+          </view>
+          <view wx:if="{{item.barPct}}" class="gold-macro-track" aria-hidden="true">
+            <view class="gold-macro-fill" style="width: {{item.barPct}}%;"></view>
           </view>
           <text class="gold-macro-note">{{item.note}}</text>
         </view>
@@ -1699,9 +1737,16 @@
               </view>
             </view>
           </view>
-          <view wx:if="{{guruSectorMix.length}}" class="guru-sector-strip">
-            <text class="guru-sector-lbl">偏好赛道</text>
-            <text wx:for="{{guruSectorMix}}" wx:key="label" class="guru-sector-pill">{{item.label}} {{item.pctText}}</text>
+          <view wx:if="{{guruSectorMix.length}}" class="guru-sector-box" aria-hidden="true">
+            <view class="guru-sector-stacked">
+              <view wx:for="{{guruSectorMix}}" wx:key="label" class="guru-sector-seg" style="width: {{item.widthPct}}%; background: {{item.color}};"></view>
+            </view>
+            <view class="guru-sector-strip is-clean">
+              <view wx:for="{{guruSectorMix}}" wx:key="label" class="guru-sec-key">
+                <view class="guru-conc-dot" style="background: {{item.color}};"></view>
+                <text class="guru-sec-txt">{{item.label}} {{item.pctText}}</text>
+              </view>
+            </view>
           </view>
           <text wx:if="{{guruFilingNote}}" class="guru-filing-note">{{guruFilingNote}}</text>
         </view>

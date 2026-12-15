@@ -105,6 +105,7 @@ try {
       history: Array.isArray(q.history)
         ? q.history.map((h) => Number(h?.close ?? h)).filter((v) => Number.isFinite(v) && v > 0)
         : [],
+      ...(Array.isArray(q.klines) && q.klines.length ? { klines: q.klines } : {}),
     }));
     slimSnapshot.us = { ...slimSnapshot.us, sleeveQuotes: slimSleeves };
     console.log(`底仓 ETF 行情已并入小程序：${sleeve.quotes.map((item) => `${item.symbol} $${Number(item.price).toFixed(2)}`).join(" · ")}`);

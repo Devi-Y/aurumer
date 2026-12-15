@@ -592,6 +592,239 @@ function flowBarsSvg(bars, { width = 280, height = 96 } = {}) {
   return toDataUri(svg);
 }
 
+/**
+ * 11. 富途 / TradingView 同款高清矢量 K 线蜡烛图 + MA5/MA20 双均线 + 量能副图 (klineSvg)
+ * 支持真实日K (daily) 与自动右锚聚合周K (aggregateWeeklyKlines)：
+ * - 阳线（收盘>=开盘）：中国红空心微底蜡烛 (#D9483B)，清晰轻盈不糊成红块；
+ * - 阴线（收盘<开盘）：松石翠绿实心蜡烛 (#198F5E)；
+ * - 均线在裁剪窗口前基于完整序列预计算，左侧起点零断档（MA5 香槟金 #C89B5E · MA20 深海蓝 #133A63）；
+ * - 带有量能数据时底部 20% 同步渲染红绿量能柱，无量能时主图自动占满全高。
+ */
+function normalizeKlineBars(rawBars) {
+  const out = [];
+  for (const b of Array.isArray(rawBars) ? rawBars : []) {
+    if (!b) continue;
+    const o = Number(Array.isArray(b) ? b[0] : b.open);
+    const h = Number(Array.isArray(b) ? b[1] : b.high);
+    const l = Number(Array.isArray(b) ? b[2] : b.low);
+    const c = Number(Array.isArray(b) ? b[3] : b.close);
+    const v = Number(Array.isArray(b) ? b[4] : b.volume) || 0;
+    if (!Number.isFinite(c) || c <= 0) continue;
+    const open = Number.isFinite(o) && o > 0 ? o : c;
+    const high = Math.max(open, c, Number.isFinite(h) && h > 0 ? h : c);
+    const low = Math.min(open, c, Number.isFinite(l) && l > 0 ? l : c);
+    out.push([open, high, low, c, Math.max(0, v)]);
+  }
+  return out;
+}
+
+function aggregateWeeklyKlines(rawDailyBars, daysPerWeek = 5) {
+  const daily = normalizeKlineBars(rawDailyBars);
+  if (daily.length < 4) return [];
+  const step = Math.max(3, Number(daysPerWeek) || 5);
+  const weeks = [];
+  for (let end = daily.length; end > 0; end -= step) {
+    const start = Math.max(0, end - step);
+    const chunk = daily.slice(start, end);
+    if (!chunk.length) continue;
+    const o = chunk[0][0];
+    const c = chunk[chunk.length - 1][3];
+    let h = -Infinity;
+    let l = Infinity;
+    let vSum = 0;
+    for (const bar of chunk) {
+      if (bar[1] > h) h = bar[1];
+      if (bar[2] < l) l = bar[2];
+      vSum += bar[4] || 0;
+    }
+    weeks.push([o, h, l, c, Math.round(vSum / chunk.length)]);
+  }
+  weeks.reverse();
+  const maxV = Math.max(0, ...weeks.map((w) => w[4]));
+  if (maxV > 0) {
+    for (const w of weeks) {
+      w[4] = w[4] > 0 ? Math.max(4, Math.round((w[4] / maxV) * 100)) : 0;
+    }
+  }
+  return weeks;
+}
+
+function computeKlineMeta(rawBars, maxBars = 40) {
+  const all = normalizeKlineBars(rawBars);
+  if (all.length < 3) return null;
+  const maAt = (idx, win) => {
+    if (idx + 1 < win) return null;
+    let sum = 0;
+    for (let j = idx - win + 1; j <= idx; j += 1) sum += all[j][3];
+    return sum / win;
+  };
+  const lastIdx = all.length - 1;
+  const slice = all.slice(-maxBars);
+  let high = -Infinity;
+  let low = Infinity;
+  for (const b of slice) {
+    if (b[1] > high) high = b[1];
+    if (b[2] < low) low = b[2];
+  }
+  return {
+    count: slice.length,
+    ma5: maAt(lastIdx, 5),
+    ma20: maAt(lastIdx, Math.min(20, all.length)),
+    high,
+    low,
+    lastClose: all[lastIdx][3],
+  };
+}
+
+function klineSvg(rawBars, {
+  width = 640,
+  height = 208,
+  maxBars = 40,
+  buyPrice = null,
+  sellPrice = null,
+} = {}) {
+  const all = normalizeKlineBars(rawBars);
+  if (all.length < 3) return "";
+
+  const fullMa5 = all.map((_, idx) => {
+    const w = Math.min(5, idx + 1);
+    let s = 0;
+    for (let j = idx - w + 1; j <= idx; j += 1) s += all[j][3];
+    return s / w;
+  });
+  const fullMa20 = all.map((_, idx) => {
+    const w = Math.min(20, idx + 1);
+    let s = 0;
+    for (let j = idx - w + 1; j <= idx; j += 1) s += all[j][3];
+    return s / w;
+  });
+
+  const startIdx = Math.max(0, all.length - maxBars);
+  const bars = all.slice(startIdx);
+  const ma5 = fullMa5.slice(startIdx);
+  const ma20 = fullMa20.slice(startIdx);
+
+  const buy = Number.isFinite(Number(buyPrice)) && Number(buyPrice) > 0 ? Number(buyPrice) : null;
+  const sell = Number.isFinite(Number(sellPrice)) && Number(sellPrice) > 0 ? Number(sellPrice) : null;
+
+  let lo = Infinity;
+  let hi = -Infinity;
+  let hiIdx = 0;
+  let loIdx = 0;
+  bars.forEach((b, i) => {
+    if (b[1] > hi) { hi = b[1]; hiIdx = i; }
+    if (b[2] < lo) { lo = b[2]; loIdx = i; }
+    if (ma5[i] > hi) hi = ma5[i];
+    if (ma5[i] < lo) lo = ma5[i];
+    if (ma20[i] > hi) hi = ma20[i];
+    if (ma20[i] < lo) lo = ma20[i];
+  });
+  if (buy !== null) {
+    lo = Math.min(lo, buy);
+    hi = Math.max(hi, buy);
+  }
+  if (sell !== null) {
+    lo = Math.min(lo, sell);
+    hi = Math.max(hi, sell);
+  }
+  const span = Math.max(hi - lo, 1e-6);
+
+  const hasRealVol = bars.some((b) => b[4] > 0);
+  const effectiveVols = hasRealVol
+    ? bars.map((b) => b[4])
+    : bars.map((b) => Math.max(0.0002, (b[1] - b[2]) / Math.max(b[0], 1e-6)));
+  const hasVol = effectiveVols.some((v) => v > 0);
+  const padX = 10;
+  const padTop = 12;
+  const priceBottom = hasVol ? Math.round(height * 0.75) : (height - 10);
+  const priceH = Math.max(60, priceBottom - padTop);
+  const volTop = priceBottom + 8;
+  const volBottom = height - 6;
+  const volH = Math.max(18, volBottom - volTop);
+  const plotW = width - padX * 2;
+  const slotW = plotW / bars.length;
+  const bodyW = Math.max(3.2, Math.min(18, slotW * 0.64));
+  const yAt = (v) => padTop + (1 - (v - lo) / span) * priceH;
+
+  const grid = [0.25, 0.5, 0.75].map((r) => {
+    const gy = f1(padTop + priceH * r);
+    return `<line x1="${padX}" y1="${gy}" x2="${width - padX}" y2="${gy}" stroke="#EAEFF5" stroke-width="1"/>`;
+  }).join("");
+
+  let refLines = "";
+  if (buy !== null && sell !== null && sell > buy) {
+    const yS = yAt(sell);
+    const yB = yAt(buy);
+    refLines += `<rect x="${padX}" y="${f1(yS)}" width="${plotW}" height="${f1(Math.max(2, yB - yS))}" fill="#C89B5E" fill-opacity="0.06" rx="2"/>`;
+  }
+  if (buy !== null) {
+    const yB = f1(yAt(buy));
+    refLines += `<line x1="${padX}" y1="${yB}" x2="${width - padX}" y2="${yB}" stroke="#198F5E" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.72"/>`;
+  }
+  if (sell !== null) {
+    const yS = f1(yAt(sell));
+    refLines += `<line x1="${padX}" y1="${yS}" x2="${width - padX}" y2="${yS}" stroke="#B88644" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.75"/>`;
+  }
+
+  const maxVol = hasVol ? Math.max(1e-6, ...effectiveVols) : 1;
+  let candles = "";
+  let volRects = "";
+  bars.forEach((b, i) => {
+    const [o, h, l, c] = b;
+    const v = effectiveVols[i];
+    const isUp = c >= o;
+    const cx = padX + slotW * (i + 0.5);
+    const xLeft = cx - bodyW / 2;
+    const yH = yAt(h);
+    const yL = yAt(l);
+    const yO = yAt(o);
+    const yC = yAt(c);
+    const topY = Math.min(yO, yC);
+    const rawBodyH = Math.abs(yC - yO);
+    const bodyH = Math.max(1.8, rawBodyH);
+    const color = isUp ? "#D9483B" : "#198F5E";
+    candles += `<line x1="${f1(cx)}" y1="${f1(yH)}" x2="${f1(cx)}" y2="${f1(yL)}" stroke="${color}" stroke-width="1.4" stroke-linecap="round"/>`;
+    if (isUp && bodyH >= 3.2) {
+      candles += `<rect x="${f1(xLeft)}" y="${f1(topY)}" width="${f1(bodyW)}" height="${f1(bodyH)}" rx="1" fill="#FFF7F5" stroke="${color}" stroke-width="1.5"/>`;
+    } else {
+      candles += `<rect x="${f1(xLeft)}" y="${f1(topY)}" width="${f1(bodyW)}" height="${f1(bodyH)}" rx="1" fill="${color}"/>`;
+    }
+    if (hasVol && v > 0) {
+      const vh = Math.max(2.5, (v / maxVol) * volH);
+      const vy = volBottom - vh;
+      volRects += `<rect x="${f1(xLeft)}" y="${f1(vy)}" width="${f1(bodyW)}" height="${f1(vh)}" rx="1" fill="${color}" fill-opacity="${isUp ? "0.68" : "0.74"}"/>`;
+    }
+  });
+
+  const buildMaPath = (arr) => {
+    let d = "";
+    arr.forEach((val, i) => {
+      const cx = f1(padX + slotW * (i + 0.5));
+      const cy = f1(yAt(val));
+      d += i === 0 ? `M${cx},${cy}` : `L${cx},${cy}`;
+    });
+    return d;
+  };
+  const ma20Path = `<path d="${buildMaPath(ma20)}" fill="none" stroke="#133A63" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.88"/>`;
+  const ma5Path = `<path d="${buildMaPath(ma5)}" fill="none" stroke="#C89B5E" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+  const hiX = f1(padX + slotW * (hiIdx + 0.5));
+  const hiY = f1(yAt(bars[hiIdx][1]));
+  const loX = f1(padX + slotW * (loIdx + 0.5));
+  const loY = f1(yAt(bars[loIdx][2]));
+  const pins = `<circle cx="${hiX}" cy="${hiY}" r="3.2" fill="#FFFFFF" stroke="#D9483B" stroke-width="1.8"/>`
+    + `<circle cx="${loX}" cy="${loY}" r="3.2" fill="#FFFFFF" stroke="#133A63" stroke-width="1.8"/>`;
+
+  const volSep = hasVol
+    ? `<line x1="${padX}" y1="${priceBottom + 4}" x2="${width - padX}" y2="${priceBottom + 4}" stroke="#E5EAF1" stroke-width="1"/>`
+    : "";
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
+    + grid + refLines + volSep + volRects + candles + ma20Path + ma5Path + pins
+    + "</svg>";
+  return toDataUri(svg);
+}
+
 function compoundIllusSvg() {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 92" width="220" height="92">`
     + `<defs><linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F78B5"/><stop offset="1" stop-color="#83ADD8"/></linearGradient></defs>`
@@ -685,6 +918,10 @@ module.exports = {
   hkHeroSkylineSvg,
   marketAreaSvg,
   flowBarsSvg,
+  normalizeKlineBars,
+  aggregateWeeklyKlines,
+  computeKlineMeta,
+  klineSvg,
   compoundIllusSvg,
   uiMiniIconSvg,
   meUiIcons,

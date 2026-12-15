@@ -27,7 +27,18 @@ const { getDividendStability } = require("../../utils/dividend-stability");
 // 的同口径字段就摆在快照里，把它算成「池内第 6/30」是零新增数据的一次密度提升。
 const { poolRankVisual } = require("../../utils/pool-rank");
 const { sparklineSvg, sampleSeries } = require("../../utils/sparkline");
-const { PALETTE, donutSvg, gaugeSvg, groupedBarsSvg, zoneSparklineSvg, pentagonSvg, dualLineSvg } = require("../../utils/svg-charts");
+const {
+  PALETTE,
+  donutSvg,
+  gaugeSvg,
+  groupedBarsSvg,
+  zoneSparklineSvg,
+  pentagonSvg,
+  dualLineSvg,
+  aggregateWeeklyKlines,
+  computeKlineMeta,
+  klineSvg,
+} = require("../../utils/svg-charts");
 
 function buildDualLineCompareVisual(selfSeries, benchSeries, { title, selfName, benchName }) {
   const cleanA = (Array.isArray(selfSeries) ? selfSeries : []).map(Number).filter((v) => Number.isFinite(v) && v > 0);
@@ -1304,8 +1315,8 @@ function buildHKView(base, item, snapshot) {
     const csPct = effectiveCsPct;
     const restPct = Math.max(0, 100 - csPct);
     const segs = [
-      { label: "基石机构锁仓", value: csPct, pctText: `${csPct.toFixed(1)}%`, color: "#1d5fd1" },
-      { label: "公开及配售流通", value: restPct, pctText: `${restPct.toFixed(1)}%`, color: "#cbd5e1" },
+      { label: "基石机构锁仓", value: csPct, pctText: `${csPct.toFixed(1)}%`, color: "#133A63" },
+      { label: "公开及配售流通", value: restPct, pctText: `${restPct.toFixed(1)}%`, color: "#E2DCD0" },
     ];
     hkStructureDonut = withChartMeta({
       kind: "donut",
@@ -3514,22 +3525,34 @@ function detailView(item, snapshot) {
   const sparkChart = (base.trendCharts || []).find((c) => c && c.kind === "line" && c.src);
   let heroSpark = sparkChart ? sparkChart.src : "";
   let heroSparkLegend = [];
+  let kBuyRef = null;
+  let kSellRef = null;
+  let kPrefix = "$";
+  let kDigits = 2;
   const freshSnap = !snapshot || snapshot.actionsFresh !== false;
   if (item.market === "us" && Array.isArray(raw.history) && raw.history.length >= 10) {
     const uCloses = raw.history.map((e) => Number(e && e.close != null ? e.close : e)).filter((v) => Number.isFinite(v) && v > 0);
     const uPlan = freshSnap && raw.actionsFresh !== false ? raw.pricePlan : null;
     const buyLv = uPlan && hasNumber(uPlan.buy) && !(base.orderPlan && base.orderPlan.rows?.[0]?.value === "暂不设低接位") ? Number(uPlan.buy) : null;
     const sellLv = uPlan && Array.isArray(uPlan.sell) && hasNumber(uPlan.sell[0]) ? Number(uPlan.sell[0]) : null;
+    kBuyRef = buyLv;
+    kSellRef = sellLv;
+    kPrefix = "$";
+    kDigits = raw.price >= 100 ? 1 : 2;
     if (uCloses.length >= 10) {
       heroSpark = zoneSparklineSvg(sampleSeries(uCloses, 60), { buyPrice: buyLv, sellPrice: sellLv });
-      if (buyLv) heroSparkLegend.push({ tone: "buy", text: `低位参考 ${money(buyLv)}` });
-      if (sellLv) heroSparkLegend.push({ tone: "sell", text: `高位参考 ${money(sellLv)}` });
+      if (buyLv) heroSparkLegend.push({ tone: "buy", text: `低位 ${money(buyLv)}` });
+      if (sellLv) heroSparkLegend.push({ tone: "sell", text: `高位 ${money(sellLv)}` });
     }
-  } else if (item.market === "a" && raw.assetType !== "fund" && Array.isArray(raw.history) && raw.history.length >= 10) {
+  } else if (item.market === "a" && Array.isArray(raw.history) && raw.history.length >= 10) {
     const aCloses = raw.history.map((e) => Number(e && e.close != null ? e.close : e)).filter((v) => Number.isFinite(v) && v > 0);
-    const aPlan = freshSnap ? yieldImpliedPlan(raw) : null;
+    const aPlan = (freshSnap && raw.assetType !== "fund") ? yieldImpliedPlan(raw) : null;
+    kBuyRef = aPlan ? aPlan.addPrice : null;
+    kSellRef = aPlan ? aPlan.trimPrice : null;
+    kPrefix = "¥";
+    kDigits = raw.assetType === "fund" ? 3 : 2;
     if (aCloses.length >= 10) {
-      heroSpark = zoneSparklineSvg(sampleSeries(aCloses, 60), { buyPrice: aPlan ? aPlan.addPrice : null, sellPrice: aPlan ? aPlan.trimPrice : null });
+      heroSpark = zoneSparklineSvg(sampleSeries(aCloses, 60), { buyPrice: kBuyRef, sellPrice: kSellRef });
       if (aPlan) {
         heroSparkLegend = [
           { tone: "buy", text: `高息低位 ${money(aPlan.addPrice, "¥")}` },
@@ -3542,10 +3565,50 @@ function detailView(item, snapshot) {
     const gPlan = freshSnap ? goldPlanView(raw.answer && raw.answer.pricePlan) : null;
     const gBuy = gPlan?.internationalWatch ? Number(gPlan.internationalWatch.high ?? gPlan.internationalWatch.low) : null;
     const gSell = gPlan?.internationalUpper ? Number(gPlan.internationalUpper.low ?? gPlan.internationalUpper.high) : null;
+    kBuyRef = gBuy;
+    kSellRef = gSell;
+    kPrefix = "$";
+    kDigits = 0;
     if (intlRows.length >= 10) {
       heroSpark = zoneSparklineSvg(sampleSeries(intlRows, 60), { buyPrice: gBuy, sellPrice: gSell });
-      if (gBuy) heroSparkLegend.push({ tone: "buy", text: `偏低关注 $${gBuy.toFixed(0)}` });
-      if (gSell) heroSparkLegend.push({ tone: "sell", text: `上沿观察 $${gSell.toFixed(0)}` });
+      if (gBuy) heroSparkLegend.push({ tone: "buy", text: `偏低 $${gBuy.toFixed(0)}` });
+      if (gSell) heroSparkLegend.push({ tone: "sell", text: `上沿 $${gSell.toFixed(0)}` });
+    }
+  }
+  const rawHeroKlines = item.market === "gold"
+    ? ((raw.klines && raw.klines.international) || (snapshot && snapshot.gold && snapshot.gold.klines && snapshot.gold.klines.international) || [])
+    : ((item.market === "us" || item.market === "a") && Array.isArray(raw.klines) ? raw.klines : []);
+  if (Array.isArray(rawHeroKlines) && rawHeroKlines.length >= 8) {
+    const fmtK = (v) => `${kPrefix}${Number(v).toFixed(kDigits)}`;
+    const dSrc = klineSvg(rawHeroKlines, { width: 640, height: 204, maxBars: 42, buyPrice: kBuyRef, sellPrice: kSellRef });
+    const dMeta = computeKlineMeta(rawHeroKlines, 42);
+    const wkBars = aggregateWeeklyKlines(rawHeroKlines);
+    const wSrc = wkBars.length >= 4
+      ? klineSvg(wkBars, { width: 640, height: 204, maxBars: 16, buyPrice: kBuyRef, sellPrice: kSellRef })
+      : dSrc;
+    const wMeta = computeKlineMeta(wkBars.length >= 4 ? wkBars : rawHeroKlines, 16);
+    base.hasHeroKline = Boolean(dSrc);
+    base.heroKlineDailySrc = dSrc;
+    base.heroKlineWeeklySrc = wSrc;
+    base.heroKlineDailyLegend = dMeta ? {
+      ma5Text: dMeta.ma5 != null ? `MA5 ${fmtK(dMeta.ma5)}` : "",
+      ma20Text: dMeta.ma20 != null ? `MA20 ${fmtK(dMeta.ma20)}` : "",
+      hiLoText: `高 ${fmtK(dMeta.high)} / 低 ${fmtK(dMeta.low)}`,
+    } : null;
+    base.heroKlineWeeklyLegend = wMeta ? {
+      ma5Text: wMeta.ma5 != null ? `5周线 ${fmtK(wMeta.ma5)}` : "",
+      ma20Text: wMeta.ma20 != null ? `20周线 ${fmtK(wMeta.ma20)}` : "",
+      hiLoText: `高 ${fmtK(wMeta.high)} / 低 ${fmtK(wMeta.low)}`,
+    } : null;
+    if (dSrc && Array.isArray(base.trendCharts)) {
+      base.trendCharts.unshift(withChartMeta({
+        kind: "line",
+        title: "近期日K蜡烛与双均线量能图",
+        src: dSrc,
+        lowLabel: dMeta ? `区间低 ${fmtK(dMeta.low)}` : "",
+        latestLabel: dMeta && dMeta.ma20 != null ? `MA20 ${fmtK(dMeta.ma20)}` : "",
+        highLabel: dMeta ? `区间高 ${fmtK(dMeta.high)}` : "",
+      }));
     }
   }
   base.heroSpark = heroSpark;
@@ -4087,12 +4150,18 @@ Page({
     dividendCalcView: null,
     hkCalcMode: "cash1",
     hkIpoCalcView: null,
+    heroChartMode: "dayK",
     posterBusy: false,
     starred: false,
     peerCompare: [],
   },
   togglePricePlan() { this.setData({ pricePlanOpen: !this.data.pricePlanOpen }); },
   toggleOverviewMore() { this.setData({ overviewMoreOpen: !this.data.overviewMoreOpen }); },
+  switchHeroChartMode(event) {
+    const mode = String(event.currentTarget.dataset.mode || "dayK");
+    if (!mode || mode === this.data.heroChartMode) return;
+    this.setData({ heroChartMode: mode });
+  },
   onLoad(options) {
     this._detailItem = null;
     this._latestSnapshot = null;

@@ -29,26 +29,26 @@ function buildGuideVisual(topic) {
   if (topic === "info") {
     return {
       mode: "identity",
-      kicker: "主流海外身份核心门槛速览",
-      sub: "配好合适的海外身份 · 先厘清硬性条件与续签底线",
+      kicker: "海外身份核心门槛图谱",
+      sub: "配好合适的海外身份 · 7年续签与税务底线",
       cards: [
-        { key: "ttps", badge: "香港高才通", main: "≥250万港元", desc: "或百强学士 · 审批快" },
-        { key: "qmas", badge: "香港优才", main: "综合计分制", desc: "12项评核 · 免先获聘" },
-        { key: "sgep", badge: "新加坡 EP", main: "学历薪资制", desc: "重本地实质雇佣运营" },
+        { key: "ttps", badge: "香港高才A", main: "≥250万港元", barPct: 88, desc: "首签3年 · 审批快" },
+        { key: "qmas", badge: "香港优才", main: "12项满足6项", barPct: 68, desc: "免先获聘 · 两址两单" },
+        { key: "cies", badge: "投资入境", main: "3,000万港元", barPct: 100, desc: "纯资产达标 · 满7年" },
       ],
-      footTag: "核心原则：先核算税务居民判定与 7 年续签维护成本",
+      footTag: "续签核心：两址（住址/办公）+ 两单（税单/强积金）",
     };
   }
   return {
     mode: "market",
-    kicker: "港 · 美 · A 核心交易机制速览",
-    sub: "投好香港美国的股票 · 先核验持牌资质再看交收规则",
+    kicker: "港 · 美 · A 核心机制图谱",
+    sub: "投好香港美国的股票 · 牌照与赔付底线",
     cards: [
-      { key: "m1", badge: "交收效率", main: "港美 T+0 买卖", desc: "当日可回转交易 · A股为 T+1" },
-      { key: "m2", badge: "涨跌弹性", main: "港美无涨跌幅", desc: "考验仓位纪律 · A股主板 ±10%" },
-      { key: "m3", badge: "起买门槛", main: "美股 1 股起买", desc: "港股按 1 手 · A股按 100 股" },
+      { key: "m1", badge: "交收效率", main: "港美 T+0", barPct: 100, desc: "A股为 T+1" },
+      { key: "m2", badge: "赔付保障", main: "$50万/HK$50万", barPct: 86, desc: "SIPC / 香港ICC" },
+      { key: "m3", badge: "起买门槛", main: "美股 1 股起", barPct: 40, desc: "港1手 · A股100股" },
     ],
-    footTag: "牌照核验：香港证监会 SFC 公众纪录册 · 美国 FINRA BrokerCheck",
+    footTag: "牌照核验：香港 SFC 公众纪录册 · 美国 FINRA",
   };
 }
 

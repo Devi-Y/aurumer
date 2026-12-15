@@ -196,8 +196,48 @@
       </view>
       <text wx:else class="hero-asof">{{dataAsOf || '读取历史资料'}}</text>
 
-      <!-- Robinhood 同款首屏价格走势曲线（叠加高低参考虚线） -->
-      <image wx:if="{{view.heroSpark}}" class="hero-spark-img" src="{{view.heroSpark}}" mode="scaleToFill" aria-hidden="true"></image>
+      <!-- 富途 × TradingView 同款首屏交互式 日K / 周K / 走势主图（叠加 MA5/MA20 双均线、量能柱与高低参考虚线） -->
+      <view wx:if="{{view.hasHeroKline}}" class="hero-kline-box">
+        <view class="hero-kline-bar">
+          <view class="det-kmode-pills">
+            <text class="det-kmode-pill {{heroChartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" bindtap="switchHeroChartMode" role="button" aria-role="button">日K</text>
+            <text class="det-kmode-pill {{heroChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="switchHeroChartMode" role="button" aria-role="button">周K</text>
+            <text class="det-kmode-pill {{heroChartMode === 'line' ? 'is-active' : ''}}" data-mode="line" bindtap="switchHeroChartMode" role="button" aria-role="button">走势</text>
+          </view>
+          <view wx:if="{{heroChartMode !== 'line'}}" class="det-kma-legend" aria-hidden="true">
+            <block wx:if="{{heroChartMode === 'weekK' && view.heroKlineWeeklyLegend}}">
+              <text wx:if="{{view.heroKlineWeeklyLegend.ma5Text}}" class="det-kma is-ma5">{{view.heroKlineWeeklyLegend.ma5Text}}</text>
+              <text wx:if="{{view.heroKlineWeeklyLegend.ma20Text}}" class="det-kma is-ma20">{{view.heroKlineWeeklyLegend.ma20Text}}</text>
+            </block>
+            <block wx:elif="{{view.heroKlineDailyLegend}}">
+              <text wx:if="{{view.heroKlineDailyLegend.ma5Text}}" class="det-kma is-ma5">{{view.heroKlineDailyLegend.ma5Text}}</text>
+              <text wx:if="{{view.heroKlineDailyLegend.ma20Text}}" class="det-kma is-ma20">{{view.heroKlineDailyLegend.ma20Text}}</text>
+            </block>
+          </view>
+        </view>
+        <image
+          wx:if="{{heroChartMode === 'dayK' && view.heroKlineDailySrc}}"
+          class="hero-kline-img"
+          src="{{view.heroKlineDailySrc}}"
+          mode="scaleToFill"
+          aria-hidden="true"
+        ></image>
+        <image
+          wx:elif="{{heroChartMode === 'weekK' && view.heroKlineWeeklySrc}}"
+          class="hero-kline-img"
+          src="{{view.heroKlineWeeklySrc}}"
+          mode="scaleToFill"
+          aria-hidden="true"
+        ></image>
+        <image
+          wx:elif="{{view.heroSpark}}"
+          class="hero-spark-img"
+          src="{{view.heroSpark}}"
+          mode="scaleToFill"
+          aria-hidden="true"
+        ></image>
+      </view>
+      <image wx:elif="{{view.heroSpark}}" class="hero-spark-img" src="{{view.heroSpark}}" mode="scaleToFill" aria-hidden="true"></image>
       <view wx:if="{{view.heroSparkLegend && view.heroSparkLegend.length}}" class="hero-spark-legend" aria-hidden="true">
         <view wx:for="{{view.heroSparkLegend}}" wx:key="text" class="hero-spark-key">
           <view class="hero-spark-dash is-{{item.tone}}"></view>
@@ -414,7 +454,7 @@
             <text class="block-title">{{view.overview.orderPlan.title}}</text>
             <text class="verdict-stamp tone-{{view.overview.orderPlan.verdictTone}}">{{view.overview.orderPlan.verdictBadge}}</text>
           </view>
-          <text wx:if="{{view.overview.orderPlan.summary}}" class="ref-plan-summary">{{view.overview.orderPlan.summary}}</text>
+          <text wx:if="{{view.overview.orderPlan.summary && !(view.overview.orderPlan.rows && view.overview.orderPlan.rows.length)}}" class="ref-plan-summary">{{view.overview.orderPlan.summary}}</text>
           <view wx:if="{{view.overview.orderPlan.rows && view.overview.orderPlan.rows.length}}" class="ref-plan-rows">
             <view wx:for="{{view.overview.orderPlan.rows}}" wx:key="key" class="ref-plan-row">
               <text class="ref-plan-k">{{item.label}}</text>
@@ -620,16 +660,18 @@
         <text class="module-title">申购参考</text>
         <view wx:if="{{view.hkDecision}}" class="section-card hk-sub-advice-card">
           <view class="ref-plan-head">
-            <text class="block-title">中签成功率与杠杆申购建议</text>
+            <text class="block-title">中签率与杠杆建议</text>
             <text class="verdict-stamp tone-{{view.hkDecision.leverageTone}}">{{view.hkDecision.leverageShort}}</text>
           </view>
-          <view class="hk-adv-block">
-            <text class="hk-adv-k">预计中签成功率：{{view.hkDecision.allotmentRateText}}</text>
-            <text class="hk-adv-p">{{view.hkDecision.allotmentBoostTip}}</text>
-          </view>
-          <view class="hk-adv-block">
-            <text class="hk-adv-k">杠杆决策依据：{{view.hkDecision.leverageVerdict}}</text>
-            <text class="hk-adv-p">{{view.hkDecision.leverageReason}}</text>
+          <view class="hk-visual-kv-grid">
+            <view class="hk-vkv-cell">
+              <text class="hk-vkv-k">预计一手中签</text>
+              <text class="hk-vkv-v">{{view.hkDecision.allotmentRateText}}</text>
+            </view>
+            <view class="hk-vkv-cell">
+              <text class="hk-vkv-k">申购方式</text>
+              <text class="hk-vkv-v">{{view.hkDecision.leverageVerdict}}</text>
+            </view>
           </view>
         </view>
         <view wx:if="{{hkIpoCalcView}}" class="section-card div-calc-card hk-calc-card">
@@ -671,17 +713,18 @@
         <text class="module-title">历史结果对照</text>
         <view wx:if="{{view.hkDecision}}" class="section-card hk-sub-advice-card">
           <view class="ref-plan-head">
-            <text class="block-title">中签后合理参考价与卖出纪律</text>
-            <text class="verdict-stamp tone-{{view.hkDecision.applyTone}}">历史同档映射</text>
+            <text class="block-title">中签参考卖点</text>
+            <text class="verdict-stamp tone-{{view.hkDecision.applyTone}}">同档映射</text>
           </view>
-          <view class="hk-adv-block">
-            <text class="hk-adv-k">合理卖出参考区间：{{view.hkDecision.exitPriceMain}}</text>
-            <text wx:if="{{view.hkDecision.exitDefenseText}}" class="hk-adv-p">{{view.hkDecision.exitDefenseText}}</text>
-          </view>
-          <view class="hk-adv-block">
-            <text class="hk-adv-k">暗盘与首日操作纪律</text>
-            <text class="hk-adv-p">{{view.hkDecision.exitTimingRule}}</text>
-            <text class="hk-adv-note">口径：{{view.hkDecision.exitPriceNote}}</text>
+          <view class="hk-visual-kv-grid">
+            <view class="hk-vkv-cell">
+              <text class="hk-vkv-k">合理止盈区间</text>
+              <text class="hk-vkv-v">{{view.hkDecision.exitPriceMain}}</text>
+            </view>
+            <view wx:if="{{view.hkDecision.exitDefenseText}}" class="hk-vkv-cell">
+              <text class="hk-vkv-k">破发防守线</text>
+              <text class="hk-vkv-v">{{view.hkDecision.exitDefenseText}}</text>
+            </view>
           </view>
         </view>
         <view wx:if="{{view.exitPlan && view.exitPlan.show}}" class="exit-plan">

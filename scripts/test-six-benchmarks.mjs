@@ -25,6 +25,7 @@ test("A-share Xiji benchmark: full 20-stock pool, 12-month calendar, cost-yield 
   assert.ok(aMod.bondYield10y && aMod.bondYield10y.yield10y > 0, "A-share section exposes China 10Y Treasury benchmark");
   const cashHero10 = secApi.buildACashHero(aMod.stableList, 10, aMod.bondYield10y);
   assert.match(cashHero10.bondSpreadText, /较10年国债.*息差.*\+.*年多领 ¥/, "A-share cash hero computes live equity-bond yield spread");
+  assert.ok(cashHero10.bondVisual && cashHero10.bondVisual.equityPct === 100 && cashHero10.bondVisual.bondPct < 70, "A-share cash hero exposes dual horizontal yield comparison bar");
   assert.ok(aMod.stableList.some((r) => /^连派\d+年$/.test(r.stableTag)), "A-share rows compute unbroken consecutive dividend years");
   assert.ok(aMod.sectorDonut && aMod.sectorDonut.src.startsWith("data:image/svg+xml;base64,"), "A-share section exposes sector allocation donut SVG");
   assert.ok(aMod.sectorDonut.legend.every((s) => s.avgYieldText.startsWith("均息 ")), "A-share sector donut shows per-sector average dividend yield");
@@ -104,8 +105,9 @@ test("US Mag7 & Smart-Money Futu/Eastmoney/IBKR benchmark: FCF vs CapEx matrix, 
 
   const goldMod = secApi.buildGoldModule(snapshot);
   assert.ok(goldMod.perCurrency.usd.ladder && goldMod.perCurrency.usd.ladder.tiles.length === 3, "gold exposes 3-level historical observation ladder");
+  assert.ok(goldMod.perCurrency.cny.hasKline && goldMod.perCurrency.usd.hasKline, "gold exposes real OHLC daily & weekly K-lines on both SGE Au99.99 and COMEX");
   assert.equal(goldMod.returnPills.length, 4, "gold exposes 5d/20d/60d/6m 4-window return strip");
-  assert.ok(goldMod.macroItems.some((m) => m.key === "goldSilverRatio"), "gold macro panel includes live COMEX Gold/Silver Ratio");
+  assert.ok(goldMod.macroItems.some((m) => m.key === "goldSilverRatio" && m.barPct > 0), "gold macro panel includes live COMEX Gold/Silver Ratio with visual meter");
 
   const guruMod = secApi.buildGuruModule(snapshot);
   assert.ok(guruMod.actionDonut && guruMod.actionDonut.src.startsWith("data:image/svg+xml;base64,"), "guru exposes quarterly action breakdown donut SVG");
@@ -120,6 +122,8 @@ test("US Mag7 & Smart-Money Futu/Eastmoney/IBKR benchmark: FCF vs CapEx matrix, 
 
   const { api: detApi } = loadPageExports("miniprogram/pages/detail/index.js", ["detailView"]);
   const nvda = detApi.detailView(findItem(snapshot, "us", "NVDA"), snapshot);
+  assert.ok(nvda.hasHeroKline && nvda.heroKlineDailySrc.startsWith("data:image/svg+xml;base64,") && nvda.heroKlineWeeklySrc.startsWith("data:image/svg+xml;base64,"), "detail hero exposes interactive daily & weekly OHLC candlestick K-lines");
+  assert.ok(usMod.buildIndexBoard("spx", "3m", "dayK").hasKline && usMod.buildIndexBoard("VOO", "3m", "weekK").maLegend, "US index & ETF board supports daily and weekly K-line modes with MA5/MA20");
   assert.ok(nvda.dynamicsCharts.some((c) => c.kind === "dualbars" && c.title.includes("近4财年营收与净利润对比")));
   assert.ok(nvda.evidenceCharts.some((c) => c.kind === "compare" && c.title.includes("七巨头中位")));
   assert.ok(nvda.trendCharts.some((c) => c.kind === "gauge" && c.title.includes("价格分位表盘")));

@@ -1779,10 +1779,10 @@
 .div-calc-year {
   padding: 2rpx 12rpx;
   border-radius: 999rpx;
-  background: #eaf2ff;
-  color: #1d5fd1;
+  background: rgba(19, 58, 99, 0.08);
+  color: #133a63;
   font-size: 24rpx;
-  font-weight: 640;
+  font-weight: 680;
 }
 
 .div-calc-pills {
@@ -1804,9 +1804,9 @@
 }
 
 .div-calc-pill.is-active {
-  border-color: #1d5fd1;
-  background: #1d5fd1;
-  color: #ffffff;
+  border-color: #133a63;
+  background: #133a63;
+  color: #f6f4ef;
   font-weight: 700;
 }
 
@@ -2399,7 +2399,7 @@
 }
 
 .div-calc-v.is-blue {
-  color: #1d5fd1;
+  color: #133a63;
 }
 
 .drip-box {
@@ -3499,3 +3499,69 @@
   text-overflow: clip !important;
   line-height: 1.38 !important;
 }
+
+/* 0.7.2 首屏交互式日K/周K蜡烛主图 + 图形化减字 */
+.hero-kline-box {
+  margin-top: 12rpx;
+}
+.hero-kline-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  margin-bottom: 8rpx;
+}
+.det-kmode-pills {
+  display: inline-flex;
+  align-items: center;
+  padding: 3rpx;
+  border-radius: 12rpx;
+  background: #eff2f7;
+}
+.det-kmode-pill {
+  padding: 5rpx 16rpx;
+  border-radius: 9rpx;
+  color: #5b6b82;
+  font-size: 21rpx;
+  font-weight: 720;
+}
+.det-kmode-pill.is-active {
+  background: #133a63;
+  color: #f6f4ef;
+}
+.det-kma-legend {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  font-size: 20rpx;
+  font-weight: 740;
+  font-variant-numeric: tabular-nums;
+}
+.det-kma.is-ma5 { color: #b58038; }
+.det-kma.is-ma20 { color: #133a63; }
+
+.hero-kline-img {
+  display: block;
+  width: 100%;
+  height: 214rpx;
+}
+
+.hk-visual-kv-grid {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 12rpx;
+  padding: 0 20rpx 16rpx;
+}
+.hk-vkv-cell {
+  flex: 1;
+  min-width: 0;
+  padding: 14rpx 16rpx;
+  border-radius: 16rpx;
+  background: #faf8f3;
+  border: 1rpx solid rgba(200, 155, 94, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+.hk-vkv-k { color: #7a8ba3; font-size: 21rpx; font-weight: 650; }
+.hk-vkv-v { color: #133a63; font-size: 26rpx; font-weight: 820; font-variant-numeric: tabular-nums; line-height: 1.3; }

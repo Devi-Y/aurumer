@@ -37,6 +37,25 @@ let storageChecked = false;
 const INVESTOR_MINIMUM = 6;
 const INVESTOR_EXPECTED = 9;
 
+function alignBackfilledKlines(klines, livePrice) {
+  if (!Array.isArray(klines) || !klines.length) return undefined;
+  const p = Number(livePrice);
+  if (!(Number.isFinite(p) && p > 0)) return klines;
+  const last = klines[klines.length - 1];
+  if (!Array.isArray(last) || last.length < 4) return klines;
+  const prevC = Number(last[3]);
+  if (!Number.isFinite(prevC) || Math.abs(prevC - p) < 0.005) return klines;
+  const copy = klines.slice();
+  copy[copy.length - 1] = [
+    last[0],
+    Math.max(Number(last[1]) || p, p),
+    Math.min(Number(last[2]) || p, p),
+    p,
+    last[4] != null ? last[4] : 50,
+  ];
+  return copy;
+}
+
 function prepareSnapshot(snapshot) {
   if (!snapshot || typeof snapshot !== "object") return snapshot;
   const minute = Math.floor(Date.now() / 60000);
@@ -54,19 +73,23 @@ function prepareSnapshot(snapshot) {
       ...next.us,
       stocks: next.us.stocks.map((s) => {
         if (!s || typeof s !== "object") return s;
+        const b = bundledMap.get(s.symbol);
+        let patched = s;
         const rawP = Number(s.price);
         if (Number.isFinite(rawP) && rawP > 0 && Number(rawP.toFixed(1)) === rawP) {
-          const b = bundledMap.get(s.symbol);
           const bPrice = b && Number.isFinite(Number(b.price)) ? Number(b.price) : NaN;
           if (
             Number.isFinite(bPrice)
             && String(b.asOf || "").slice(0, 10) === String(s.asOf || "").slice(0, 10)
             && Math.abs(bPrice - rawP) <= 0.06
           ) {
-            return { ...s, price: bPrice };
+            patched = { ...patched, price: bPrice };
           }
         }
-        return s;
+        if ((!Array.isArray(patched.klines) || !patched.klines.length) && b && Array.isArray(b.klines) && b.klines.length) {
+          patched = { ...patched, klines: alignBackfilledKlines(b.klines, patched.price) };
+        }
+        return patched;
       }),
     };
   }
@@ -78,9 +101,52 @@ function prepareSnapshot(snapshot) {
     && bundledSnapshot.us.sleeveQuotes.length
   ) {
     next.us = { ...next.us, sleeveQuotes: bundledSnapshot.us.sleeveQuotes };
+  } else if (
+    next
+    && next.us
+    && Array.isArray(next.us.sleeveQuotes)
+    && next.us.sleeveQuotes.some((q) => q && (!Array.isArray(q.klines) || !q.klines.length))
+    && Array.isArray(bundledSnapshot?.us?.sleeveQuotes)
+  ) {
+    const bSleeveMap = new Map(bundledSnapshot.us.sleeveQuotes.filter((q) => q && q.symbol).map((q) => [q.symbol, q]));
+    next.us = {
+      ...next.us,
+      sleeveQuotes: next.us.sleeveQuotes.map((q) => {
+        if (!q || (Array.isArray(q.klines) && q.klines.length)) return q;
+        const b = bSleeveMap.get(q.symbol);
+        return b && Array.isArray(b.klines) && b.klines.length
+          ? { ...q, klines: alignBackfilledKlines(b.klines, q.price) }
+          : q;
+      }),
+    };
   }
   if (next && !next.globalMarkets && bundledSnapshot?.globalMarkets) {
     next.globalMarkets = bundledSnapshot.globalMarkets;
+  } else if (
+    next
+    && next.globalMarkets
+    && next.globalMarkets.indices
+    && typeof next.globalMarkets.indices === "object"
+    && bundledSnapshot?.globalMarkets?.indices
+    && typeof bundledSnapshot.globalMarkets.indices === "object"
+  ) {
+    const srcIdx = next.globalMarkets.indices;
+    const bIdx = bundledSnapshot.globalMarkets.indices;
+    const needsFill = Object.keys(srcIdx).some((k) => {
+      const it = srcIdx[k];
+      return it && (!Array.isArray(it.klines) || !it.klines.length) && bIdx[k] && Array.isArray(bIdx[k].klines) && bIdx[k].klines.length;
+    });
+    if (needsFill) {
+      const patchedIndices = { ...srcIdx };
+      for (const k of Object.keys(srcIdx)) {
+        const it = srcIdx[k];
+        const b = bIdx[k];
+        if (it && (!Array.isArray(it.klines) || !it.klines.length) && b && Array.isArray(b.klines) && b.klines.length) {
+          patchedIndices[k] = { ...it, klines: alignBackfilledKlines(b.klines, it.price) };
+        }
+      }
+      next.globalMarkets = { ...next.globalMarkets, indices: patchedIndices };
+    }
   }
   if (
     next
@@ -110,6 +176,40 @@ function prepareSnapshot(snapshot) {
   if (next && next.aShare && !next.aShare.bondYield10y && bundledSnapshot?.aShare?.bondYield10y) {
     next.aShare = { ...next.aShare, bondYield10y: bundledSnapshot.aShare.bondYield10y };
   }
+  if (
+    next
+    && next.aShare
+    && Array.isArray(next.aShare.quotes)
+    && next.aShare.quotes.some((q) => q && (!Array.isArray(q.klines) || !q.klines.length))
+    && Array.isArray(bundledSnapshot?.aShare?.quotes)
+  ) {
+    const bAMap = new Map(bundledSnapshot.aShare.quotes.filter((q) => q && q.code).map((q) => [q.code, q]));
+    next.aShare = {
+      ...next.aShare,
+      quotes: next.aShare.quotes.map((q) => {
+        if (!q || (Array.isArray(q.klines) && q.klines.length)) return q;
+        const b = bAMap.get(q.code);
+        return b && Array.isArray(b.klines) && b.klines.length
+          ? { ...q, klines: alignBackfilledKlines(b.klines, q.currentPrice) }
+          : q;
+      }),
+    };
+  }
+  if (
+    next
+    && next.aShare
+    && next.aShare.etfBenchmark
+    && (!Array.isArray(next.aShare.etfBenchmark.klines) || !next.aShare.etfBenchmark.klines.length)
+    && Array.isArray(bundledSnapshot?.aShare?.etfBenchmark?.klines)
+  ) {
+    next.aShare = {
+      ...next.aShare,
+      etfBenchmark: {
+        ...next.aShare.etfBenchmark,
+        klines: alignBackfilledKlines(bundledSnapshot.aShare.etfBenchmark.klines, next.aShare.etfBenchmark.currentPrice),
+      },
+    };
+  }
   if (next && next.gold && next.gold.quotes && !next.gold.quotes.silver && bundledSnapshot?.gold?.quotes?.silver) {
     next.gold = {
       ...next.gold,
@@ -118,6 +218,9 @@ function prepareSnapshot(snapshot) {
         ? next.gold.indicators
         : (bundledSnapshot.gold.indicators || next.gold.indicators),
     };
+  }
+  if (next && next.gold && !next.gold.klines && bundledSnapshot?.gold?.klines) {
+    next.gold = { ...next.gold, klines: bundledSnapshot.gold.klines };
   }
   preparedRef = snapshot;
   preparedMinute = minute;

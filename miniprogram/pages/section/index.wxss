@@ -7495,25 +7495,26 @@
 .hk-pb-tr {
   display: flex;
   align-items: center;
-  padding: 10rpx 12rpx;
-  gap: 8rpx;
+  padding: 10rpx 14rpx;
+  gap: 14rpx;
 }
 
 .hk-pb-th {
   background: #f1f5fb;
   color: #64748b;
-  font-size: 21rpx;
+  font-size: 20rpx;
   font-weight: 700;
 }
 
 .hk-pb-tr {
   border-top: 1rpx solid #eef2f7;
-  font-size: 22rpx;
+  font-size: 21rpx;
 }
 
-.hk-pb-c1 { flex: 1.25; min-width: 0; display: flex; flex-direction: column; }
-.hk-pb-c2 { flex: 0.92; text-align: center; font-weight: 720; color: #1e293b; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.hk-pb-c3 { flex: 1.08; text-align: right; font-weight: 760; color: #1e293b; white-space: nowrap; }
+.hk-pb-c1 { flex: 1.02; min-width: 0; display: flex; flex-direction: column; }
+.hk-pb-c1 .hk-crowd-name { font-size: 21rpx; white-space: nowrap; }
+.hk-pb-c2 { flex: 1.08; text-align: center; font-size: 21rpx; font-weight: 720; color: #1e293b; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hk-pb-c3 { flex: 0.94; text-align: right; font-size: 21rpx; font-weight: 760; color: #1e293b; white-space: nowrap; }
 .hk-pb-c2.is-up, .hk-pb-c3.is-up { color: #c2412d; }
 .hk-pb-c2.is-down, .hk-pb-c3.is-down { color: #158a5b; }
 .hk-pb-c2.is-flat, .hk-pb-c3.is-flat { color: #475569; }
@@ -7822,3 +7823,303 @@
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
+
+/* 0.7.2 全面减字增图：走势/日K/周K切换 · 迷你位置滑轨 · 股债双横柱图 · 港股4步图形轴 · 赛道分段条 */
+.hero-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+.hero-tip-pill {
+  padding: 3rpx 12rpx;
+  border-radius: 999rpx;
+  background: rgba(19, 58, 99, 0.08);
+  color: #133a63;
+  font-size: 20rpx;
+  font-weight: 700;
+}
+
+.us-kmode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  margin-top: 8rpx;
+}
+.kmode-pills {
+  display: inline-flex;
+  align-items: center;
+  padding: 3rpx;
+  border-radius: 12rpx;
+  background: #eff2f7;
+}
+.kmode-pill {
+  padding: 5rpx 15rpx;
+  border-radius: 9rpx;
+  color: #5b6b82;
+  font-size: 20rpx;
+  font-weight: 720;
+}
+.kmode-pill.is-active {
+  background: #133a63;
+  color: #f6f4ef;
+}
+.kma-legend {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  font-size: 19rpx;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+.kma-legend.is-gold-kma {
+  margin: 4rpx 0 6rpx;
+  justify-content: space-between;
+}
+.kma-item.is-ma5 { color: #b58038; }
+.kma-item.is-ma20 { color: #133a63; }
+.kma-hilo { color: #7a8ba3; font-size: 18rpx; }
+
+.us-idx-area-img.is-kline {
+  height: 210rpx;
+}
+.gold-kline-img {
+  display: block;
+  width: 100%;
+  height: 216rpx;
+  margin-top: 4rpx;
+}
+.gold-periods.is-inline-periods {
+  margin-bottom: 8rpx;
+}
+
+.mini-pos-track {
+  position: relative;
+  width: 68rpx;
+  height: 8rpx;
+  margin-left: 8rpx;
+  border-radius: 999rpx;
+  background: #e6ebf2;
+  flex-shrink: 0;
+}
+.mini-pos-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: rgba(19, 58, 99, 0.25);
+}
+.mini-pos-dot {
+  position: absolute;
+  top: 50%;
+  width: 12rpx;
+  height: 12rpx;
+  margin-top: -6rpx;
+  margin-left: -6rpx;
+  border-radius: 50%;
+  background: #133a63;
+  border: 2rpx solid #ffffff;
+  box-shadow: 0 1rpx 4rpx rgba(15, 36, 62, 0.22);
+}
+.mini-pos-dot.tone-worth { background: #198f5e; }
+.mini-pos-dot.tone-avoid { background: #c89b5e; }
+
+.us-stock-row.is-clean-row .us-event-line,
+.us-event-line.is-compact {
+  margin-top: 6rpx;
+  padding-top: 6rpx;
+  font-size: 20rpx;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hk-stage-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14rpx 0 12rpx;
+  padding: 10rpx 16rpx;
+  border-radius: 14rpx;
+  background: #f8f9fc;
+}
+.hk-stage-node {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+}
+.hk-stage-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+.hk-stage-node.is-done .hk-stage-dot { background: #133a63; }
+.hk-stage-node.is-now .hk-stage-dot {
+  width: 14rpx;
+  height: 14rpx;
+  background: #c89b5e;
+  box-shadow: 0 0 0 5rpx rgba(200, 155, 94, 0.24);
+}
+.hk-stage-lbl {
+  font-size: 20rpx;
+  color: #7a8ba3;
+  font-weight: 650;
+}
+.hk-stage-node.is-done .hk-stage-lbl { color: #133a63; }
+.hk-stage-node.is-now .hk-stage-lbl { color: #8c6228; font-weight: 800; }
+
+.hk-stat-grid2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 8rpx;
+}
+.hk-stat-tile {
+  box-sizing: border-box;
+  width: calc(50% - 6rpx);
+  padding: 10rpx 14rpx;
+  border-radius: 14rpx;
+  background: #fafbfc;
+  border: 1rpx solid #eef1f6;
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+}
+.hk-stat-tile-k { color: #7a8ba3; font-size: 19rpx; }
+.hk-stat-tile-v { color: #0f243e; font-size: 24rpx; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hk-tile-bar { width: 100%; margin-top: 4rpx; }
+
+.hk-visual-dec {
+  margin-top: 12rpx;
+  padding: 12rpx 14rpx;
+  border-radius: 16rpx;
+  background: #faf8f3;
+  border: 1rpx solid rgba(200, 155, 94, 0.24);
+}
+.hk-score-meter {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 10rpx;
+}
+.hk-score-k { color: #634822; font-size: 20rpx; font-weight: 720; flex-shrink: 0; }
+.hk-score-track { flex: 1; height: 10rpx; border-radius: 999rpx; background: #eadfcd; overflow: hidden; }
+.hk-score-fill { height: 100%; border-radius: 999rpx; background: #133a63; }
+.hk-score-fill.tone-worth { background: #198f5e; }
+.hk-score-fill.tone-caution { background: #c89b5e; }
+.hk-score-v { color: #133a63; font-size: 22rpx; font-weight: 820; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+.hk-chip-strip {
+  display: flex;
+  gap: 8rpx;
+}
+.hk-dec-chip {
+  flex: 1;
+  min-width: 0;
+  padding: 7rpx 8rpx;
+  border-radius: 10rpx;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rpx;
+}
+.hk-dec-chip-k { color: #7a8ba3; font-size: 18rpx; }
+.hk-dec-chip-v {
+  color: #0f243e;
+  font-size: 20rpx;
+  font-weight: 780;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.hk-dec-chip.tone-worth .hk-dec-chip-v { color: #198f5e; }
+.hk-dec-chip.tone-avoid .hk-dec-chip-v { color: #cf3f33; }
+.hk-rules-toggle { margin-top: 10rpx; }
+
+.a-bond-visual-box {
+  margin-top: 12rpx;
+  padding: 10rpx 14rpx;
+  border-radius: 14rpx;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1rpx solid rgba(200, 155, 94, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+.a-bv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.a-bv-badge {
+  color: #8c6228;
+  font-size: 21rpx;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.a-bv-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+.a-bv-lbl {
+  width: 158rpx;
+  flex-shrink: 0;
+  color: #133a63;
+  font-size: 19rpx;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.a-bv-lbl.is-sub { color: #7a8ba3; font-weight: 640; }
+.a-bv-track {
+  flex: 1;
+  height: 10rpx;
+  border-radius: 999rpx;
+  background: #ede6d8;
+  overflow: hidden;
+}
+.a-bv-fill { height: 100%; border-radius: 999rpx; }
+.a-bv-fill.is-eq { background: linear-gradient(90deg, #133a63 0%, #c89b5e 100%); }
+.a-bv-fill.is-bd { background: #94a3b8; }
+
+.gold-macro-track {
+  width: 100%;
+  height: 7rpx;
+  margin: 3rpx 0 2rpx;
+  border-radius: 999rpx;
+  background: #ede6d8;
+  overflow: hidden;
+}
+.gold-macro-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #133a63 0%, #c89b5e 100%);
+}
+
+.guru-sector-box {
+  margin-top: 14rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx dashed rgba(19, 58, 99, 0.12);
+}
+.guru-sector-stacked {
+  display: flex;
+  width: 100%;
+  height: 12rpx;
+  border-radius: 999rpx;
+  overflow: hidden;
+  gap: 3rpx;
+}
+.guru-sector-seg { height: 100%; border-radius: 4rpx; }
+.guru-sector-strip.is-clean {
+  margin-top: 8rpx;
+  padding-top: 0;
+  border-top: none;
+  gap: 16rpx;
+}
+.guru-sec-key { display: flex; align-items: center; gap: 6rpx; }
+.guru-sec-txt { color: #334155; font-size: 20rpx; font-weight: 700; font-variant-numeric: tabular-nums; }

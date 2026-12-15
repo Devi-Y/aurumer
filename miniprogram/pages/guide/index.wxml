@@ -15,7 +15,7 @@
         <view class="gv-tax-track">
           <view class="gv-tax-fill is-{{item.tone}}" style="width: {{item.widthPct}}%;"></view>
         </view>
-        <text class="gv-tax-note">{{item.note}}</text>
+        <text wx:if="{{item.note}}" class="gv-tax-note">{{item.note}}</text>
       </view>
     </view>
 
@@ -36,12 +36,15 @@
   </view>
 
   <view wx:if="{{sections.length}}" class="section-list">
-    <view wx:for="{{sections}}" wx:key="key" class="page-card sec">
-      <text class="sec-title">{{item.title}}</text>
-      <view wx:if="{{item.rows.length}}" class="sec-matrix">
-        <view wx:for="{{item.rows}}" wx:for-item="row" wx:key="key" class="sec-matrix-row">
-          <text class="sec-matrix-k">{{row.label}}</text>
-          <text class="sec-matrix-v">{{row.value}}</text>
+    <view wx:for="{{sections}}" wx:key="key" class="page-card sec is-route-card">
+      <view class="sec-head-line">
+        <text class="sec-step-badge">{{item.numText}}</text>
+        <text class="sec-title">{{item.title}}</text>
+      </view>
+      <view wx:if="{{item.rows.length}}" class="sec-chip-grid">
+        <view wx:for="{{item.rows}}" wx:for-item="row" wx:key="key" class="sec-chip-cell">
+          <text class="sec-chip-k">{{row.label}}</text>
+          <text class="sec-chip-v">{{row.value}}</text>
         </view>
       </view>
       <view wx:if="{{item.points.length}}" class="sec-points">
@@ -61,23 +64,27 @@
           aria-label="复制{{link.name}}的网址"
         >
           <text class="link-name">{{link.name}}</text>
-          <text class="link-action">复制官方网址 ›</text>
+          <text class="link-action">复制官网 ›</text>
         </view>
       </view>
     </view>
   </view>
 
-  <!-- 港美股双渠道通栏直达：置于规则与官方核验下方 -->
+  <!-- 港美股双渠道通栏直达：点行看详情，点按钮直接复制网址 -->
   <view wx:if="{{choices.length}}" class="page-card offer-card is-dual-card">
-    <view class="guide-how-strip">
-      <text class="guide-how-badge">操作</text>
-      <text class="guide-how-text">复制网址 → 手机浏览器打开核验</text>
-    </view>
-    <view wx:for="{{choices}}" wx:key="topic" class="dual-channel-row">
+    <view
+      wx:for="{{choices}}"
+      wx:key="topic"
+      class="dual-channel-row"
+      data-topic="{{item.topic}}"
+      bindtap="openChoice"
+      hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+      aria-role="button"
+    >
       <view class="dual-channel-main">
         <view class="channel-top">
           <text class="channel-badge">{{item.title}}</text>
-          <text class="offer-head is-compact-head">{{item.broker}}</text>
+          <text class="offer-head is-compact-head">{{item.broker}} ›</text>
         </view>
         <text wx:if="{{item.disclosure}}" class="offer-disclosure">{{item.disclosure}}</text>
       </view>
@@ -85,7 +92,7 @@
         class="offer-pill-btn {{copiedChoiceId === item.offerId ? 'is-done' : ''}}"
         data-topic="{{item.topic}}"
         data-offer-id="{{item.offerId}}"
-        bindtap="copyChoiceOffer"
+        catchtap="copyChoiceOffer"
         hover-class="offer-action-active" hover-start-time="0" hover-stay-time="60"
         aria-role="button"
         aria-label="{{item.actionLabel}}"
@@ -95,11 +102,6 @@
 
   <!-- 单项渠道卡：置于公开政策与规则对照下方 -->
   <view wx:if="{{offer}}" class="page-card offer-card">
-    <view class="guide-how-strip">
-      <text class="guide-how-badge">操作</text>
-      <text wx:if="{{offer.mode === 'image'}}" class="guide-how-text">长按下方二维码识别咨询</text>
-      <text wx:else class="guide-how-text">复制网址 → 手机浏览器打开核验</text>
-    </view>
     <view class="channel-top">
       <text wx:if="{{offer.badge}}" class="channel-badge">{{offer.badge}}</text>
       <text class="offer-head">{{offer.head}}</text>

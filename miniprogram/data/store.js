@@ -105,18 +105,38 @@ function prepareSnapshot(snapshot) {
     next
     && next.us
     && Array.isArray(next.us.sleeveQuotes)
-    && next.us.sleeveQuotes.some((q) => q && (!Array.isArray(q.klines) || !q.klines.length))
+    && next.us.sleeveQuotes.some((q) => q && (
+      !Array.isArray(q.klines)
+      || !q.klines.length
+      || !Array.isArray(q.weekKlines)
+      || !q.weekKlines.length
+      || !Array.isArray(q.history)
+      || q.history.length < 200
+    ))
     && Array.isArray(bundledSnapshot?.us?.sleeveQuotes)
   ) {
     const bSleeveMap = new Map(bundledSnapshot.us.sleeveQuotes.filter((q) => q && q.symbol).map((q) => [q.symbol, q]));
     next.us = {
       ...next.us,
       sleeveQuotes: next.us.sleeveQuotes.map((q) => {
-        if (!q || (Array.isArray(q.klines) && q.klines.length)) return q;
+        if (!q) return q;
         const b = bSleeveMap.get(q.symbol);
-        return b && Array.isArray(b.klines) && b.klines.length
-          ? { ...q, klines: alignBackfilledKlines(b.klines, q.price) }
-          : q;
+        if (!b) return q;
+        let patched = q;
+        if ((!Array.isArray(patched.klines) || !patched.klines.length) && Array.isArray(b.klines) && b.klines.length) {
+          patched = { ...patched, klines: alignBackfilledKlines(b.klines, patched.price) };
+        }
+        if ((!Array.isArray(patched.weekKlines) || !patched.weekKlines.length) && Array.isArray(b.weekKlines) && b.weekKlines.length) {
+          patched = { ...patched, weekKlines: alignBackfilledKlines(b.weekKlines, patched.price) };
+        }
+        if ((!Array.isArray(patched.history) || patched.history.length < 200) && Array.isArray(b.history) && b.history.length >= 200) {
+          const hist = b.history.slice();
+          if (Number.isFinite(Number(patched.price)) && Number(patched.price) > 0) {
+            hist[hist.length - 1] = Number(patched.price);
+          }
+          patched = { ...patched, history: hist, ...(patched.return1y == null && b.return1y != null ? { return1y: b.return1y } : {}) };
+        }
+        return patched;
       }),
     };
   }
@@ -134,16 +154,34 @@ function prepareSnapshot(snapshot) {
     const bIdx = bundledSnapshot.globalMarkets.indices;
     const needsFill = Object.keys(srcIdx).some((k) => {
       const it = srcIdx[k];
-      return it && (!Array.isArray(it.klines) || !it.klines.length) && bIdx[k] && Array.isArray(bIdx[k].klines) && bIdx[k].klines.length;
+      const b = bIdx[k];
+      if (!it || !b) return false;
+      const missK = (!Array.isArray(it.klines) || !it.klines.length) && Array.isArray(b.klines) && b.klines.length;
+      const missW = (!Array.isArray(it.weekKlines) || !it.weekKlines.length) && Array.isArray(b.weekKlines) && b.weekKlines.length;
+      const missS = (!Array.isArray(it.series) || it.series.length < 200) && Array.isArray(b.series) && b.series.length >= 200;
+      return missK || missW || missS;
     });
     if (needsFill) {
       const patchedIndices = { ...srcIdx };
       for (const k of Object.keys(srcIdx)) {
         const it = srcIdx[k];
         const b = bIdx[k];
-        if (it && (!Array.isArray(it.klines) || !it.klines.length) && b && Array.isArray(b.klines) && b.klines.length) {
-          patchedIndices[k] = { ...it, klines: alignBackfilledKlines(b.klines, it.price) };
+        if (!it || !b) continue;
+        let patched = it;
+        if ((!Array.isArray(patched.klines) || !patched.klines.length) && Array.isArray(b.klines) && b.klines.length) {
+          patched = { ...patched, klines: alignBackfilledKlines(b.klines, patched.price) };
         }
+        if ((!Array.isArray(patched.weekKlines) || !patched.weekKlines.length) && Array.isArray(b.weekKlines) && b.weekKlines.length) {
+          patched = { ...patched, weekKlines: alignBackfilledKlines(b.weekKlines, patched.price) };
+        }
+        if ((!Array.isArray(patched.series) || patched.series.length < 200) && Array.isArray(b.series) && b.series.length >= 200) {
+          const ser = b.series.slice();
+          if (Number.isFinite(Number(patched.price)) && Number(patched.price) > 0) {
+            ser[ser.length - 1] = Number(patched.price);
+          }
+          patched = { ...patched, series: ser, ...(patched.return1y == null && b.return1y != null ? { return1y: b.return1y } : {}) };
+        }
+        patchedIndices[k] = patched;
       }
       next.globalMarkets = { ...next.globalMarkets, indices: patchedIndices };
     }

@@ -1495,12 +1495,12 @@ function buildUsModule(snapshot) {
   let _sectorDonut = null;
 
   const ETF_ROLE_META = {
-    VOO: { zhName: "标普500ETF", role: "美股宽基底仓" },
-    QQQ: { zhName: "纳指100ETF", role: "科技成长宽基" },
-    SCHD: { zhName: "嘉信红利ETF", role: "高股息成长" },
-    JEPQ: { zhName: "纳指备兑ETF", role: "月度派息高息" },
-    O: { zhName: "Realty房产", role: "月度派息收租" },
-    SGOV: { zhName: "短债现金ETF", role: "美元短债管理" },
+    VOO: { zhName: "标普500", role: "美股大盘底仓" },
+    QQQ: { zhName: "纳指100", role: "科技龙头宽基" },
+    SCHD: { zhName: "美股红利", role: "美股红利现金流" },
+    JEPQ: { zhName: "纳指高息", role: "月度派息ETF" },
+    O: { zhName: "月月收租股", role: "商业地产月息" },
+    SGOV: { zhName: "美元短债", role: "美元活钱管理" },
   };
   const gm = (snapshot && snapshot.globalMarkets) || bundledGlobalMarkets || {};
   const gmIndices = gm.indices || {};
@@ -1516,6 +1516,8 @@ function buildUsModule(snapshot) {
   ];
   const closesByKey = new Map();
   const klinesByKey = new Map();
+  const weekKlinesByKey = new Map();
+  const return1yByKey = new Map();
   const indexEntries = indexSpecs.map((sp) => {
     const rawIdx = gmIndices[sp.key] || {};
     const price = Number(rawIdx.price);
@@ -1523,6 +1525,8 @@ function buildUsModule(snapshot) {
     const pct = Number(rawIdx.changePercent) || 0;
     const arrow = pct > 0 ? "▲" : (pct < 0 ? "▼" : "•");
     const sign = pct > 0 ? "+" : "";
+    const asOfMd = rawIdx.asOf ? String(rawIdx.asOf).slice(5, 10) : "";
+    const closePrefix = asOfMd ? `美股 ${asOfMd} 收盘` : "美股最新收盘";
     const rawSeries = Array.isArray(rawIdx.series) ? rawIdx.series : (Array.isArray(rawIdx.history) ? rawIdx.history : []);
     const closes = rawSeries
       .map((h) => Number(h && h.close != null ? h.close : h))
@@ -1531,12 +1535,21 @@ function buildUsModule(snapshot) {
     if (Array.isArray(rawIdx.klines) && rawIdx.klines.length >= 8) {
       klinesByKey.set(sp.key, rawIdx.klines);
     }
+    if (Array.isArray(rawIdx.weekKlines) && rawIdx.weekKlines.length >= 6) {
+      weekKlinesByKey.set(sp.key, rawIdx.weekKlines);
+    }
+    const idxRet1y = finiteOrNull(rawIdx.return1y);
+    if (idxRet1y != null) {
+      return1yByKey.set(sp.key, idxRet1y);
+    }
     return {
       key: sp.key,
       name: sp.name,
+      asOfMd,
       priceText: formatIdxNum(price),
       deltaText: `${arrow} ${sign}${chg.toFixed(2)}  ${sign}${pct.toFixed(2)}%`,
       shortDeltaText: `${arrow} ${sign}${pct.toFixed(2)}%`,
+      closeDeltaLine: `${closePrefix} ${arrow} ${sign}${pct.toFixed(2)}%`,
       tone: pct > 0 ? "up" : (pct < 0 ? "down" : "flat"),
     };
   });
@@ -1545,7 +1558,7 @@ function buildUsModule(snapshot) {
     : (Array.isArray(gm.calendar && gm.calendar.macros) ? gm.calendar.macros : []);
   const nextMacro = macroList.length ? macroList[0] : null;
   const macroLine = nextMacro && nextMacro.date
-    ? `FOMC议息窗口 · ${nextMacro.date}`
+    ? `美联储下次议息日 · ${nextMacro.date}`
     : "";
   const rawSleeves = Array.isArray(snapshot && snapshot.us && snapshot.us.sleeveQuotes) && snapshot.us.sleeveQuotes.length
     ? snapshot.us.sleeveQuotes
@@ -1566,11 +1579,17 @@ function buildUsModule(snapshot) {
       if (Array.isArray(q.klines) && q.klines.length >= 8) {
         klinesByKey.set(sym, q.klines);
       }
+      if (Array.isArray(q.weekKlines) && q.weekKlines.length >= 6) {
+        weekKlinesByKey.set(sym, q.weekKlines);
+      }
+      if (ret1y != null) {
+        return1yByKey.set(sym, ret1y);
+      }
       const chgText = signedPct(chg, 2);
       const arrow = chg == null ? "•" : (chg > 0 ? "▲" : (chg < 0 ? "▼" : "•"));
-      const dyTag = dy != null && dy > 0 ? ` · 息 ${dy.toFixed(2)}%` : "";
-      const erTag = er != null && er >= 0 ? `费率${er.toFixed(2)}%` : meta.role;
-      const ret1yTag = ret1y != null ? `年${signedPct(ret1y, 1)}` : "";
+      const dyTag = dy != null && dy > 0 ? ` · 年息 ${dy.toFixed(2)}%` : "";
+      const erTag = er != null && er >= 0 ? `年费${er.toFixed(2)}%` : meta.role;
+      const ret1yTag = ret1y != null ? `近1年${signedPct(ret1y, 1)}` : "";
       const hi52 = finiteOrNull(q.high52w) ?? (closes.length ? Math.max(...closes) : null);
       const lo52 = finiteOrNull(q.low52w) ?? (closes.length ? Math.min(...closes) : null);
       const pxNum = Number(q.price);
@@ -1579,10 +1598,11 @@ function buildUsModule(snapshot) {
         ? Math.max(4, Math.min(96, Math.round(((pxNum - lo52) / (hi52 - lo52)) * 100)))
         : 50;
       const pos52Tone = pos52Pct <= 30 ? "worth" : (pos52Pct >= 78 ? "avoid" : "caution");
+      const asOfMd = q.asOf ? String(q.asOf).slice(5, 10) : "";
       return {
         symbol: sym,
         zhName: meta.zhName,
-        role: er != null ? `${meta.role} · 费率${er.toFixed(2)}%` : meta.role,
+        role: er != null ? `${meta.role} · 年费${er.toFixed(2)}%` : meta.role,
         feeAndReturn: [erTag, ret1yTag].filter(Boolean).join(" · "),
         hasPos52,
         pos52Pct,
@@ -1591,11 +1611,14 @@ function buildUsModule(snapshot) {
         changeText: chgText,
         changeTone: chg == null ? "flat" : (chg >= 0 ? "up" : "down"),
         yieldText: dy != null && dy > 0 ? `息${dy.toFixed(1)}%` : (ret1yTag || ""),
-        deltaLine: `今日 ${arrow} ${chgText}${dyTag}`,
+        deltaLine: `${asOfMd ? `美股 ${asOfMd} 收盘` : "美股最新收盘"} ${arrow} ${chgText}${dyTag}`,
         sparkSrc: closes.length >= 10 ? cleanSparkSvg(closes.slice(-60), { width: 148, height: 42 }) : "",
-        asOfText: q.asOf ? String(q.asOf).slice(5, 10) : "",
+        asOfText: asOfMd,
       };
     });
+  const coreEtfSymbols = new Set(["VOO", "QQQ", "SCHD"]);
+  const coreEtfList = etfList.filter((e) => coreEtfSymbols.has(e.symbol));
+  const resolvedCoreEtfs = coreEtfList.length >= 3 ? coreEtfList.slice(0, 3) : etfList.slice(0, 3);
   const buildIndexBoard = (activeKey = "spx", rangeKey = "3m", chartMode = "dayK") => {
     const upperKey = String(activeKey || "").toUpperCase();
     const etfMatch = etfList.find((e) => e.symbol === upperKey);
@@ -1603,64 +1626,93 @@ function buildUsModule(snapshot) {
     const active = etfMatch
       ? {
         key: etfMatch.symbol,
-        name: `${etfMatch.zhName} (${etfMatch.symbol})`,
+        name: `${etfMatch.zhName} ETF (${etfMatch.symbol})`,
         priceText: etfMatch.priceText,
         deltaText: etfMatch.deltaLine,
         tone: etfMatch.changeTone,
         closes: closesByKey.get(etfMatch.symbol) || [],
         klines: klinesByKey.get(etfMatch.symbol) || [],
+        weekKlines: weekKlinesByKey.get(etfMatch.symbol) || [],
+        return1y: return1yByKey.get(etfMatch.symbol),
       }
       : (idxMatch
-        ? { ...idxMatch, closes: closesByKey.get(idxMatch.key) || [], klines: klinesByKey.get(idxMatch.key) || [] }
-        : (indexEntries[0] ? { ...indexEntries[0], closes: closesByKey.get(indexEntries[0].key) || [], klines: klinesByKey.get(indexEntries[0].key) || [] } : null));
+        ? {
+          ...idxMatch,
+          closes: closesByKey.get(idxMatch.key) || [],
+          klines: klinesByKey.get(idxMatch.key) || [],
+          weekKlines: weekKlinesByKey.get(idxMatch.key) || [],
+          return1y: return1yByKey.get(idxMatch.key),
+        }
+        : (indexEntries[0]
+          ? {
+            ...indexEntries[0],
+            closes: closesByKey.get(indexEntries[0].key) || [],
+            klines: klinesByKey.get(indexEntries[0].key) || [],
+            weekKlines: weekKlinesByKey.get(indexEntries[0].key) || [],
+            return1y: return1yByKey.get(indexEntries[0].key),
+          }
+          : null));
     if (!active) return null;
-    const lenMap = { "1m": 22, "3m": 63, "1y": 250 };
-    const rangeNameMap = { "1m": "近1月", "3m": "近3月", "1y": "近1年" };
-    const take = lenMap[rangeKey] || 63;
+    const rawK = active.klines || [];
+    const rawWk = active.weekKlines || [];
+    const hasKline = rawK.length >= 8;
+    let normalizedMode = chartMode || "dayK";
+    if (normalizedMode === "line") {
+      normalizedMode = rangeKey === "1y" ? "line1y" : "line3m";
+    }
+    const effectiveMode = (!hasKline && (normalizedMode === "dayK" || normalizedMode === "weekK"))
+      ? (rangeKey === "1y" ? "line1y" : "line3m")
+      : normalizedMode;
+    const effectiveRangeKey = effectiveMode === "line1y" ? "1y" : "3m";
+    const take = effectiveRangeKey === "1y" ? 252 : 63;
     const slice = (active.closes || []).slice(-take);
     const fmtBound = (v) => (etfMatch ? `$${Number(v).toFixed(1)}` : Math.round(Number(v)).toLocaleString("en-US"));
     let rangeSummary = "";
     let rangeTone = "flat";
     if (slice.length >= 2 && slice[0] > 0) {
-      const rPct = ((slice[slice.length - 1] - slice[0]) / slice[0]) * 100;
+      const computedPct = ((slice[slice.length - 1] - slice[0]) / slice[0]) * 100;
+      const rPct = (effectiveRangeKey === "1y" && active.return1y != null && slice.length >= 180)
+        ? Number(active.return1y)
+        : computedPct;
       const rLo = Math.min(...slice);
       const rHi = Math.max(...slice);
       rangeTone = rPct > 0.05 ? "up" : (rPct < -0.05 ? "down" : "flat");
-      rangeSummary = `${rangeNameMap[rangeKey] || "区间"} ${signedPct(rPct, 2)} · ${fmtBound(rLo)}–${fmtBound(rHi)}`;
+      const rangeLabel = effectiveRangeKey === "1y"
+        ? (slice.length >= 200 ? "近1年" : `近${slice.length}日`)
+        : "近3月";
+      rangeSummary = `${rangeLabel} ${signedPct(rPct, 2)} · ${fmtBound(rLo)}–${fmtBound(rHi)}`;
     }
-    const rawK = active.klines || [];
-    const hasKline = rawK.length >= 8;
-    const effectiveMode = hasKline ? (chartMode || "dayK") : "line";
     let chartSrc = "";
     let maLegend = null;
     if (effectiveMode === "dayK") {
-      const kCount = rangeKey === "1m" ? 24 : (rangeKey === "1y" ? 65 : 42);
+      const kCount = 45;
       chartSrc = klineSvg(rawK, { width: 640, height: 196, maxBars: kCount });
       const meta = computeKlineMeta(rawK, kCount);
       if (meta) {
         maLegend = {
-          ma5Text: meta.ma5 != null ? `MA5 ${fmtBound(meta.ma5)}` : "",
-          ma20Text: meta.ma20 != null ? `MA20 ${fmtBound(meta.ma20)}` : "",
+          ma5Text: meta.ma5 != null ? `5日均线 ${fmtBound(meta.ma5)}` : "",
+          ma20Text: meta.ma20 != null ? `20日均线 ${fmtBound(meta.ma20)}` : "",
           hiLoText: `高 ${fmtBound(meta.high)} / 低 ${fmtBound(meta.low)}`,
         };
       }
     } else if (effectiveMode === "weekK") {
-      const wk = aggregateWeeklyKlines(rawK);
+      const wk = rawWk.length >= 12 ? rawWk : aggregateWeeklyKlines(rawK);
+      const wkBars = Math.min(26, Math.max(18, wk.length));
       chartSrc = wk.length >= 4
-        ? klineSvg(wk, { width: 640, height: 196, maxBars: 18 })
-        : klineSvg(rawK, { width: 640, height: 196, maxBars: 42 });
-      const meta = computeKlineMeta(wk.length >= 4 ? wk : rawK, 18);
+        ? klineSvg(wk, { width: 640, height: 196, maxBars: wkBars })
+        : klineSvg(rawK, { width: 640, height: 196, maxBars: 45 });
+      const meta = computeKlineMeta(wk.length >= 4 ? wk : rawK, wkBars);
       if (meta) {
         maLegend = {
-          ma5Text: meta.ma5 != null ? `5周线 ${fmtBound(meta.ma5)}` : "",
-          ma20Text: meta.ma20 != null ? `20周线 ${fmtBound(meta.ma20)}` : "",
+          ma5Text: meta.ma5 != null ? `5周均线 ${fmtBound(meta.ma5)}` : "",
+          ma20Text: meta.ma20 != null ? `${wk.length >= 20 ? "20周均线" : `${wk.length}周均线`} ${fmtBound(meta.ma20)}` : "",
           hiLoText: `高 ${fmtBound(meta.high)} / 低 ${fmtBound(meta.low)}`,
         };
       }
     }
     if (!chartSrc) {
       chartSrc = slice.length >= 4
-        ? marketAreaSvg(slice, { width: 640, height: 176, tone: "navy" })
+        ? marketAreaSvg(slice, { width: 640, height: 182, tone: "navy" })
         : "";
     }
     const subCards = etfMatch
@@ -1668,14 +1720,15 @@ function buildUsModule(snapshot) {
       : indexEntries.filter((e) => e.key !== active.key);
     return {
       activeKey: active.key,
-      rangeKey,
+      rangeKey: effectiveRangeKey,
       chartMode: effectiveMode,
+      isKlineMode: effectiveMode === "dayK" || effectiveMode === "weekK",
       hasKline,
       maLegend,
       tabs: indexEntries.map((e) => ({ key: e.key, name: e.name })),
       activeName: etfMatch ? active.name : "",
       priceText: active.priceText,
-      deltaText: etfMatch ? active.deltaText : `今日 ${active.shortDeltaText || active.deltaText}`,
+      deltaText: etfMatch ? active.deltaText : (active.closeDeltaLine || active.shortDeltaText || active.deltaText),
       rangeSummary,
       rangeTone,
       tone: active.tone,
@@ -1794,6 +1847,7 @@ function buildUsModule(snapshot) {
     sevenMix,
     hotHint,
     etfList,
+    coreEtfList: resolvedCoreEtfs,
     buildIndexBoard,
     get sectorDonut() { return computeSectorDonut(); },
     get allList() { return computeAllList(); },
@@ -1891,6 +1945,49 @@ function computeADividendDepth(raw) {
   return { consec, isMulti, cagr5y };
 }
 
+function computeA1yPosAndAction(raw, plan, yPct, fresh) {
+  const price = finiteOrNull(raw && raw.currentPrice);
+  const rawHist = Array.isArray(raw && raw.history) ? raw.history : [];
+  const closes = rawHist
+    .map((h) => finiteOrNull(h && typeof h === "object" ? h.close : h))
+    .filter((v) => v != null && v > 0);
+  if (price != null && price > 0) closes.push(price);
+  let pos1y = null;
+  if (price != null && price > 0 && closes.length >= 10) {
+    let lo = Math.min(...closes);
+    let hi = Math.max(...closes);
+    const hi52 = finiteOrNull(raw && raw.high52w);
+    const lo52 = finiteOrNull(raw && raw.low52w);
+    // 防范旧快照把腾讯 A 股协议的跌停价/量比误填进 high52w/low52w
+    if (hi52 != null && hi52 >= hi && hi52 <= hi * 1.35) hi = hi52;
+    if (lo52 != null && lo52 <= lo && lo52 >= lo * 0.65) lo = lo52;
+    if (hi > lo) {
+      pos1y = Math.max(5, Math.min(95, Math.round(((price - lo) / (hi - lo)) * 100)));
+    }
+  }
+  if (pos1y == null && plan && plan.trimPrice > plan.addPrice && price != null) {
+    pos1y = Math.max(5, Math.min(95, Math.round(((price - plan.addPrice) / (plan.trimPrice - plan.addPrice)) * 100)));
+  }
+  if (!fresh) {
+    return { pos1y, actionTag: "待更新", actionTone: "settled" };
+  }
+  // 动作标签与近一年高低位刻度严格同向：低位绿色「适合攒股」，中高位蓝色「持有收息」，接近一年最高位琥珀色「偏贵等跌」
+  if (
+    (plan && plan.zone === "add")
+    || (pos1y != null && pos1y <= 35 && (yPct == null || yPct >= 3.2))
+    || (yPct != null && yPct >= 4.5 && pos1y != null && pos1y <= 68)
+  ) {
+    return { pos1y, actionTag: "适合攒股", actionTone: "worth" };
+  }
+  if (
+    (pos1y != null && pos1y >= 88 && (yPct == null || yPct < 5.0))
+    || (pos1y != null && pos1y >= 80 && (yPct == null || yPct < 4.2))
+  ) {
+    return { pos1y, actionTag: "偏贵等跌", actionTone: "avoid" };
+  }
+  return { pos1y, actionTag: "持有收息", actionTone: "caution" };
+}
+
 function aRankedList(items, lens, fresh = true) {
   return items
     .filter((item) => item.lensRank && item.lensRank[lens])
@@ -1912,21 +2009,16 @@ function aRankedList(items, lens, fresh = true) {
       const yieldParts = [];
       if (historicalYield) yieldParts.push(`${historicalYield.year}年分红 · ${historicalYield.priceAsOf.slice(0, 10)}股价`);
       if (stability != null) yieldParts.push(`稳定度 ${stability}分`);
-      // 现价落在「参考买—参考卖」之间的位置；越过两端就钉在端点，颜色标出越界方向。
-      let pricePos = null;
-      let priceZone = "";
-      if (plan && plan.trimPrice > plan.addPrice) {
-        const pos = ((plan.price - plan.addPrice) / (plan.trimPrice - plan.addPrice)) * 100;
-        pricePos = Math.max(0, Math.min(100, Math.round(pos)));
-        priceZone = plan.zone;
-      }
       const curPrice = finiteOrNull(raw.currentPrice);
       const pbVal = finiteOrNull(raw.pb);
       const yPct = historicalYield ? historicalYield.yieldPercent : null;
-      const annualPer10kText = yPct != null ? `投1万年息 ¥${Math.round(yPct * 100)}` : "";
-      const cashShortText = yPct != null ? `年领 ¥${Math.round(yPct * 100)}` : "";
+      const { pos1y, actionTag, actionTone } = computeA1yPosAndAction(raw, plan, yPct, fresh);
+      const pricePos = pos1y;
+      const priceZone = plan ? plan.zone : "";
+      const annualPer10kText = yPct != null ? `投10万年领 ¥${Math.round(yPct * 1000).toLocaleString("en-US")}` : "";
+      const cashShortText = yPct != null ? `10万年领 ¥${Math.round(yPct * 1000).toLocaleString("en-US")}` : "";
       const yieldHeroText = yPct != null ? `${yPct.toFixed(2)}%` : "—";
-      const shortZone = !fresh ? "待更新" : (verdictTone === "worth" ? "偏便宜" : (verdictTone === "avoid" ? "偏高" : "适中"));
+      const shortZone = actionTag;
       const buyShort = plan ? `¥${plan.addPrice.toFixed(1)}` : "";
       const sellShort = plan ? `¥${plan.trimPrice.toFixed(1)}` : "";
       const rangeCompact = plan ? `¥${plan.addPrice.toFixed(1)}–${plan.trimPrice.toFixed(1)}` : "";
@@ -1954,6 +2046,8 @@ function aRankedList(items, lens, fresh = true) {
         cashShortText,
         yieldHeroText,
         shortZone,
+        actionTag,
+        actionTone,
         buyShort,
         sellShort,
         dataChips,
@@ -2044,14 +2138,15 @@ function buildACashHero(list, wan = 1, bondYield10y = null) {
   };
 }
 
-function withPrincipalWan(list, wan = 1) {
+function withPrincipalWan(list, wan = 10) {
+  const safeWan = Number(wan) > 0 ? Number(wan) : 10;
   return (Array.isArray(list) ? list : []).map((row) => {
     const y = row.historicalYield != null ? row.historicalYield : row.sortYield;
-    const annual = y != null && Number.isFinite(y) && y > 0 ? Math.round(y * 100 * wan) : null;
+    const annual = y != null && Number.isFinite(y) && y > 0 ? Math.round(y * 100 * safeWan) : null;
     return {
       ...row,
-      annualPer10kText: y != null ? formatPrincipalIncome(y, wan) : row.annualPer10kText,
-      cashShortText: annual != null ? `年领 ¥${annual.toLocaleString("en-US")}` : (row.cashShortText || ""),
+      annualPer10kText: y != null ? formatPrincipalIncome(y, safeWan) : row.annualPer10kText,
+      cashShortText: annual != null ? `${safeWan}万年领 ¥${annual.toLocaleString("en-US")}` : (row.cashShortText || ""),
     };
   });
 }
@@ -2354,14 +2449,13 @@ function aAllModule(items, fresh) {
       if (historicalYield) factParts.push(`股息率 ${historicalYield.yieldPercent.toFixed(2)}%`);
       if (stability != null) factParts.push(`稳定度 ${stability}分`);
       const yPct = historicalYield ? historicalYield.yieldPercent : null;
-      const annualPer10kText = yPct != null ? `投1万年息 ¥${Math.round(yPct * 100)}` : "";
-      const cashShortText = yPct != null ? `年领 ¥${Math.round(yPct * 100)}` : "";
+      const { pos1y, actionTag, actionTone } = computeA1yPosAndAction(raw, plan, yPct, fresh);
+      const annualPer10kText = yPct != null ? `投10万年领 ¥${Math.round(yPct * 1000).toLocaleString("en-US")}` : "";
+      const cashShortText = yPct != null ? `10万年领 ¥${Math.round(yPct * 1000).toLocaleString("en-US")}` : "";
       const yieldHeroText = yPct != null ? `${yPct.toFixed(2)}%` : "—";
-      const shortZone = !fresh ? "待更新" : (verdictTone === "worth" ? "偏便宜" : (verdictTone === "avoid" ? "偏高" : "适中"));
-      const hasPricePos = Boolean(plan && plan.trimPrice > plan.addPrice && price != null);
-      const pricePos = hasPricePos
-        ? Math.max(0, Math.min(100, Math.round(((price - plan.addPrice) / (plan.trimPrice - plan.addPrice)) * 100)))
-        : 50;
+      const shortZone = actionTag;
+      const hasPricePos = pos1y != null;
+      const pricePos = pos1y != null ? pos1y : 50;
       const buyShort = plan ? `¥${plan.addPrice.toFixed(1)}` : "";
       const sellShort = plan ? `¥${plan.trimPrice.toFixed(1)}` : "";
       const rangeCompact = plan ? `¥${plan.addPrice.toFixed(1)}–${plan.trimPrice.toFixed(1)}` : "";
@@ -2396,6 +2490,8 @@ function aAllModule(items, fresh) {
         cashShortText,
         yieldHeroText,
         shortZone,
+        actionTag,
+        actionTone,
         hasPricePos,
         pricePos,
         buyShort,
@@ -2463,21 +2559,21 @@ function aFundView(item) {
     const wMeta = computeKlineMeta(wkBars.length >= 4 ? wkBars : rawKlines, 16);
     hasKline = Boolean(dayKSrc);
     dayKLegend = dMeta ? {
-      ma5Text: dMeta.ma5 != null ? `MA5 ${fmtF(dMeta.ma5)}` : "",
-      ma20Text: dMeta.ma20 != null ? `MA20 ${fmtF(dMeta.ma20)}` : "",
+      ma5Text: dMeta.ma5 != null ? `5日均线 ${fmtF(dMeta.ma5)}` : "",
+      ma20Text: dMeta.ma20 != null ? `20日均线 ${fmtF(dMeta.ma20)}` : "",
       hiLoText: `高 ${fmtF(dMeta.high)} / 低 ${fmtF(dMeta.low)}`,
     } : null;
     weekKLegend = wMeta ? {
-      ma5Text: wMeta.ma5 != null ? `5周线 ${fmtF(wMeta.ma5)}` : "",
-      ma20Text: wMeta.ma20 != null ? `20周线 ${fmtF(wMeta.ma20)}` : "",
+      ma5Text: wMeta.ma5 != null ? `5周均线 ${fmtF(wMeta.ma5)}` : "",
+      ma20Text: wMeta.ma20 != null ? `20周均线 ${fmtF(wMeta.ma20)}` : "",
       hiLoText: `高 ${fmtF(wMeta.high)} / 低 ${fmtF(wMeta.low)}`,
     } : null;
   }
   return {
     id: item.id,
     name: item.name,
-    code: item.code,
-    badgeText: divYield != null && divYield > 0 ? `红利ETF · 息${divYield.toFixed(2)}%` : (item.badge || "红利ETF"),
+    code: String(item.code || "").replace(/\.(SH|SZ)$/i, ""),
+    badgeText: divYield != null && divYield > 0 ? `年息 ${divYield.toFixed(2)}%` : (item.badge || "红利ETF"),
     priceText: price != null ? `¥${price.toFixed(3)}` : "—",
     asOfText: referenceDateText([raw.priceAsOf || raw.asOf]),
     changeText: change != null ? `报价日 ${signedPct(change, 2)}` : "",
@@ -2810,7 +2906,6 @@ function buildGoldModule(snapshot) {
     }
     const lowRange = goldRangeText(watch, digits);
     const highRange = goldRangeText(upper, digits);
-    const midRange = wHi != null && uLo != null ? `${wHi.toFixed(digits)}–${uLo.toFixed(digits)}` : "观望区间";
     return {
       verdictTitle,
       verdictTone,
@@ -2819,6 +2914,77 @@ function buildGoldModule(snapshot) {
       leftNote: wHi != null ? `便宜 ≤${prefix}${wHi.toFixed(digits)}` : "便宜区",
       midNote: `现价 ${prefix}${p.toFixed(digits)}`,
       rightNote: uLo != null ? `偏贵 ≥${prefix}${uLo.toFixed(digits)}` : "偏贵区",
+      lowRange,
+      highRange,
+    };
+  };
+
+  const buildGoldActionCard = (curPrice, watch, upper, risk, pctRank, prefix, unitShort, digits) => {
+    const p = finiteOrNull(curPrice);
+    const steps = [
+      { key: "buy", label: "分批买入" },
+      { key: "hold", label: "持有观察" },
+      { key: "sell", label: "分批止盈" },
+    ];
+    if (!freshGold || p == null || !watch || !upper) {
+      return {
+        activeKey: "hold",
+        activeTone: "settled",
+        steps,
+        headline: "当前建议：持有观察 · 报价待刷新",
+        emptyRule: "待最新收盘区间同步后再分批布局，不盲目追单",
+        holderRule: "已有仓位继续持有，等待最新支撑与止盈位更新",
+      };
+    }
+    const wLo = finiteOrNull(watch.low ?? watch.high);
+    const wHi = finiteOrNull(watch.high ?? watch.low);
+    const uLo = finiteOrNull(upper.low ?? upper.high);
+    const rLo = finiteOrNull(risk?.low ?? risk?.high);
+    const lowRange = goldRangeText(watch, digits);
+    const highRange = goldRangeText(upper, digits);
+    const pText = `${prefix}${p.toFixed(digits)}`;
+    const rText = rLo != null ? `${prefix}${rLo.toFixed(digits)}${unitShort}` : "下方支撑位";
+    const uText = uLo != null ? `${prefix}${uLo.toFixed(digits)}${unitShort}` : "上方偏贵区";
+    const wHiText = wHi != null ? `${prefix}${wHi.toFixed(digits)}${unitShort}` : "低吸区";
+
+    let activeKey = "hold";
+    let activeTone = "caution";
+    let headline = "当前建议：持有观察 · 暂不追高一把买";
+    let emptyRule = `等跌进 ${prefix}${lowRange}${unitShort} 再分批买（现价 ${pText}，别追高）`;
+    let holderRule = `守住 ${rText} 继续拿；涨到 ${uText} 以上再分批卖`;
+
+    if (uLo != null && p >= uLo) {
+      activeKey = "sell";
+      activeTone = "avoid";
+      headline = "当前建议：分批止盈 · 已进偏贵区勿追买";
+      emptyRule = `现价偏高先别买，耐心等回落至 ${wHiText} 附近再看`;
+      holderRule = `已进 ${prefix}${highRange}${unitShort} 止盈区，可分批卖 1/3 锁利`;
+    } else if (rLo != null && p <= rLo) {
+      activeKey = "hold";
+      activeTone = "avoid";
+      headline = "当前建议：先看企稳 · 已触及下方警戒位";
+      emptyRule = `短线跌破 ${rText} 先别急接飞刀，等止跌企稳再分批`;
+      holderRule = `触及警戒线 ${rText}，重仓者控仓位、轻仓者观望`;
+    } else if ((wHi != null && p <= wHi) || (wLo != null && p <= wLo)) {
+      activeKey = "buy";
+      activeTone = "worth";
+      headline = "当前建议：分批买入 · 已进入低吸观察区";
+      emptyRule = `已在 ${prefix}${lowRange}${unitShort} 低吸区，分 2–3 批买（选积存金/ETF）`;
+      holderRule = `低位区无需恐慌卖出，守住 ${rText} 安心持有`;
+    } else if (wHi != null && p > wHi) {
+      const gapPct = ((p - wHi) / p) * 100;
+      if (gapPct <= 2.0 || (pctRank != null && pctRank <= 25)) {
+        headline = `当前建议：持有观察 · 距低吸区仅差 ${gapPct.toFixed(1)}%`;
+      }
+    }
+
+    return {
+      activeKey,
+      activeTone,
+      steps,
+      headline,
+      emptyRule,
+      holderRule,
     };
   };
 
@@ -2836,13 +3002,13 @@ function buildGoldModule(snapshot) {
       klineDailySrc: dSrc,
       klineWeeklySrc: wSrc,
       klineDailyLegend: dMeta ? {
-        ma5Text: dMeta.ma5 != null ? `MA5 ${fmt(dMeta.ma5)}` : "",
-        ma20Text: dMeta.ma20 != null ? `MA20 ${fmt(dMeta.ma20)}` : "",
+        ma5Text: dMeta.ma5 != null ? `5日均线 ${fmt(dMeta.ma5)}` : "",
+        ma20Text: dMeta.ma20 != null ? `20日均线 ${fmt(dMeta.ma20)}` : "",
         hiLoText: `高 ${fmt(dMeta.high)} / 低 ${fmt(dMeta.low)}`,
       } : null,
       klineWeeklyLegend: wMeta ? {
-        ma5Text: wMeta.ma5 != null ? `5周线 ${fmt(wMeta.ma5)}` : "",
-        ma20Text: wMeta.ma20 != null ? `20周线 ${fmt(wMeta.ma20)}` : "",
+        ma5Text: wMeta.ma5 != null ? `5周均线 ${fmt(wMeta.ma5)}` : "",
+        ma20Text: wMeta.ma20 != null ? `20周均线 ${fmt(wMeta.ma20)}` : "",
         hiLoText: `高 ${fmt(wMeta.high)} / 低 ${fmt(wMeta.low)}`,
       } : null,
     };
@@ -2853,6 +3019,7 @@ function buildGoldModule(snapshot) {
       currencyLabel: "上海金 · 元/克",
       zoneLabel: cnyZone.label,
       zoneTone: goldTone(cnyZone.tone),
+      actionCard: buildGoldActionCard(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, domPct90, "¥", "/克", 0),
       thermometer: buildGoldThermo(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, domPct90, "¥", "/克", 0, "近3月"),
       ladder: goldLadder(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, 1),
       ...goldPeriodCharts(historicalGoldSeries(snapshot, "domestic"), 2),
@@ -2863,6 +3030,7 @@ function buildGoldModule(snapshot) {
       currencyLabel: "国际金 · 美元/盎司",
       zoneLabel: intlZone.label,
       zoneTone: goldTone(intlZone.tone),
+      actionCard: buildGoldActionCard(international.price, plan.internationalWatch, plan.internationalUpper, plan.internationalRisk, intlPct180, "$", "/盎司", 0),
       thermometer: buildGoldThermo(international.price, plan.internationalWatch, plan.internationalUpper, plan.internationalRisk, intlPct180, "$", "/盎司", 0, "近半年"),
       ladder: goldLadder(international.price, plan.internationalWatch, plan.internationalUpper, plan.internationalRisk, 0),
       ...goldPeriodCharts(historicalGoldSeries(snapshot, "international"), 0),
@@ -2906,21 +3074,28 @@ function buildGoldModule(snapshot) {
     const diffPct = (diff / convertedGram) * 100;
     spreadBadge = `上海金较国际折算 ${diff >= 0 ? "+" : "-"}¥${Math.abs(diff).toFixed(1)}/克（${signedPct(diffPct, 2)}）`;
   }
-  const intlRows = historicalGoldSeries(snapshot, "international").rows || [];
-  const intlCloses = intlRows.map((r) => finiteOrNull(r.close)).filter((v) => v != null && v > 0);
-  const returnPills = [];
-  if (intlCloses.length >= 6) {
-    const lastC = intlCloses[intlCloses.length - 1];
-    for (const [days, label] of [[5, "近5日"], [20, "近20日"], [60, "近60日"], [intlCloses.length, "近半年"]]) {
-      if (intlCloses.length >= days && days >= 5) {
-        const baseC = intlCloses[intlCloses.length - days];
-        if (baseC > 0) {
-          const pct = ((lastC - baseC) / baseC) * 100;
-          returnPills.push({ label, valueText: signedPct(pct, 1), tone: pct > 0.05 ? "up" : (pct < -0.05 ? "down" : "flat") });
+  const intlRows = intlSeriesAll.rows || [];
+  const domRows = domSeriesAll.rows || [];
+  const buildReturnPillsForSeries = (rows, tailLabel) => {
+    const closes = (rows || []).map((r) => finiteOrNull(r.close)).filter((v) => v != null && v > 0);
+    const pills = [];
+    if (closes.length >= 6) {
+      const lastC = closes[closes.length - 1];
+      for (const [days, label] of [[5, "近5日"], [20, "近20日"], [60, "近60日"], [closes.length, tailLabel]]) {
+        if (closes.length >= days && days >= 5) {
+          const baseC = closes[closes.length - days];
+          if (baseC > 0) {
+            const pct = ((lastC - baseC) / baseC) * 100;
+            pills.push({ label, valueText: signedPct(pct, 1), tone: pct > 0.05 ? "up" : (pct < -0.05 ? "down" : "flat") });
+          }
         }
       }
     }
-  }
+    return pills;
+  };
+  const cnyReturnPills = buildReturnPillsForSeries(domRows, "近3月");
+  const usdReturnPills = buildReturnPillsForSeries(intlRows, "近半年");
+  const returnPills = cnyReturnPills.length ? cnyReturnPills : usdReturnPills;
 
   const goldGauge = intlPct180 != null ? {
     src: gaugeSvg(intlPct180, { width: 220, height: 120, mode: "price" }),
@@ -3007,7 +3182,70 @@ function buildGoldModule(snapshot) {
     });
   }
 
-  return { answerBar, quotes, perCurrency, parityLine: "", compareTiles, macroItems, spreadBadge, returnPills, goldGauge };
+  const buildForceBarsForCurrency = (posPct, periodWord, isCny) => {
+    const bars = [];
+    if (posPct != null) {
+      const posBull = posPct <= 35;
+      const posBear = posPct >= 78;
+      bars.push({
+        key: "pos",
+        label: "价格高低",
+        detail: posBull ? `${periodWord}第 ${posPct}% 偏低位` : (posBear ? `${periodWord}第 ${posPct}% 偏高位` : `${periodWord}第 ${posPct}% 中间位`),
+        tag: posBull ? "偏利好" : (posBear ? "偏施压" : "中性"),
+        tone: posBull ? "worth" : (posBear ? "avoid" : "caution"),
+        barPct: Math.max(12, Math.min(95, posPct)),
+      });
+    }
+    if (indReal && hasNumber(indReal.value)) {
+      const rv = Number(indReal.value);
+      const rateBear = rv >= 2.0;
+      const rateBull = rv <= 1.35;
+      bars.push({
+        key: "rate",
+        label: "利息成本",
+        detail: rateBear ? `美债实息 ${rv.toFixed(2)}% 偏高` : (rateBull ? `美债实息 ${rv.toFixed(2)}% 偏低` : `美债实息 ${rv.toFixed(2)}% 温和`),
+        tag: rateBull ? "偏利好" : (rateBear ? "偏施压" : "中性"),
+        tone: rateBull ? "worth" : (rateBear ? "avoid" : "caution"),
+        barPct: Math.max(16, Math.min(94, Math.round(((rv + 0.3) / 3.6) * 100))),
+      });
+    }
+    if (isCny && convertedGram != null && domPriceNum != null && convertedGram > 0) {
+      const diff = domPriceNum - convertedGram;
+      const premBull = diff <= 1.5;
+      const premBear = diff >= 10;
+      bars.push({
+        key: "spread",
+        label: "国内折溢价",
+        detail: diff <= 0
+          ? `国内较国际便宜 ¥${Math.abs(diff).toFixed(1)}/克`
+          : `国内较国际高 ¥${diff.toFixed(1)}/克`,
+        tag: premBull ? "买着划算" : (premBear ? "溢价偏高" : "价差正常"),
+        tone: premBull ? "worth" : (premBear ? "avoid" : "caution"),
+        barPct: Math.max(16, Math.min(92, Math.round(50 + ((diff / convertedGram) * 100) * 12))),
+      });
+    } else if (indDxy && hasNumber(indDxy.value)) {
+      const dv = Number(indDxy.value);
+      const chg20 = finiteOrNull(indDxy.change20) || 0;
+      const usdBull = chg20 <= -0.8;
+      const usdBear = chg20 >= 1.0;
+      bars.push({
+        key: "usd",
+        label: "美元强弱",
+        detail: `美元指数 ${dv.toFixed(1)}（20日${signedPct(chg20, 1)}）`,
+        tag: usdBull ? "偏利好" : (usdBear ? "偏施压" : "中性"),
+        tone: usdBull ? "worth" : (usdBear ? "avoid" : "caution"),
+        barPct: Math.max(16, Math.min(92, Math.round(((dv - 95) / 40) * 100))),
+      });
+    }
+    return bars;
+  };
+  perCurrency.cny.forceBars = buildForceBarsForCurrency(domPct90, "近3月", true);
+  perCurrency.usd.forceBars = buildForceBarsForCurrency(intlPct180, "近半年", false);
+  perCurrency.cny.returnPills = cnyReturnPills;
+  perCurrency.usd.returnPills = usdReturnPills;
+  const forceBars = perCurrency.cny.forceBars;
+
+  return { answerBar, quotes, perCurrency, parityLine: "", compareTiles, macroItems, forceBars, spreadBadge, returnPills, goldGauge };
 }
 
 // 币种/周期切换只在这两个预计算好的结构里挑数据，不重新访问快照或重算——
@@ -3016,7 +3254,7 @@ function resolveGoldView(goldModule, currency, periodId) {
   if (!goldModule) {
     return {
       badgeText: "", zoneTone: "caution", currencyLabel: "", periods: [], period: periodId,
-      chart: null, chartNote: "", ladder: null, thermometer: null,
+      chart: null, chartNote: "", ladder: null, thermometer: null, actionCard: null,
     };
   }
   const cur = goldModule.perCurrency[currency] || goldModule.perCurrency.cny || goldModule.perCurrency.usd;
@@ -3038,6 +3276,9 @@ function resolveGoldView(goldModule, currency, periodId) {
     chartNote: chart ? "" : cur.chartNote,
     ladder: cur.ladder,
     thermometer: cur.thermometer || null,
+    actionCard: cur.actionCard || null,
+    forceBars: cur.forceBars || goldModule.forceBars || [],
+    returnPills: cur.returnPills || goldModule.returnPills || [],
   };
 }
 
@@ -3840,6 +4081,7 @@ Page({
     usAllShown: [],
     usShowAllPool: false,
     usEtfList: [],
+    usCoreEtfList: [],
     usSectorDonut: null,
     usTriggerTiles: [],
     usSevenList: [],
@@ -3852,7 +4094,7 @@ Page({
     usFilingsCount: 0,
     // A股收息专属：原型的「分红稳定性/分红收益性」两个前五榜单，只有 market==='a' 时渲染。
     aSubTab: "stable",
-    aPrincipalWan: 1,
+    aPrincipalWan: 10,
     aLifeSummary: "",
     aCashHero: null,
     aCalendarMonths: [],
@@ -3891,6 +4133,9 @@ Page({
     goldParityLine: "",
     goldCompareTiles: [],
     goldMacroItems: [],
+    goldForceBars: [],
+    goldActionCard: null,
+    goldMacroOpen: false,
     goldSpreadBadge: "",
     goldReturnPills: [],
     goldGauge: null,
@@ -4126,6 +4371,7 @@ Page({
           usSevenList: usModule.sevenList,
           usSevenSummaryBar: usModule.sevenSummaryBar || null,
           usEtfList: usModule.etfList || [],
+          usCoreEtfList: usModule.coreEtfList || (usModule.etfList || []).slice(0, 3),
           usIndexBoard: usModule.buildIndexBoard ? usModule.buildIndexBoard(this.data.usIndexKey, this.data.usIndexRange, this.data.usIndexChartMode) : null,
         });
         if (this.data.usSubTab === "compare") {
@@ -4200,8 +4446,10 @@ Page({
           goldQuotes: goldModule.quotes,
           goldCompareTiles: goldModule.compareTiles || [],
           goldMacroItems: goldModule.macroItems || [],
+          goldForceBars: goldView.forceBars || goldModule.forceBars || [],
+          goldActionCard: goldView.actionCard || null,
           goldSpreadBadge: goldModule.spreadBadge || "",
-          goldReturnPills: goldModule.returnPills || [],
+          goldReturnPills: goldView.returnPills || goldModule.returnPills || [],
           goldPeriod: goldView.period,
           goldZoneTone: goldView.zoneTone,
           goldCurrencyLabel: goldView.currencyLabel,
@@ -4499,18 +4747,22 @@ Page({
   },
   selectUsIndexRange(event) {
     const range = String(event.currentTarget.dataset.range || "3m");
-    if (range === this.data.usIndexRange || !this._usModule || !this._usModule.buildIndexBoard) return;
+    const mappedMode = range === "1y" ? "line1y" : "line3m";
+    if (!this._usModule || !this._usModule.buildIndexBoard) return;
     this.setData({
       usIndexRange: range,
-      usIndexBoard: this._usModule.buildIndexBoard(this.data.usIndexKey, range, this.data.usIndexChartMode),
+      usIndexChartMode: mappedMode,
+      usIndexBoard: this._usModule.buildIndexBoard(this.data.usIndexKey, range, mappedMode),
     });
   },
   selectUsIndexChartMode(event) {
     const mode = String(event.currentTarget.dataset.mode || "dayK");
     if (mode === this.data.usIndexChartMode || !this._usModule || !this._usModule.buildIndexBoard) return;
+    const nextRange = mode === "line1y" ? "1y" : (mode === "line3m" ? "3m" : this.data.usIndexRange);
     this.setData({
+      usIndexRange: nextRange,
       usIndexChartMode: mode,
-      usIndexBoard: this._usModule.buildIndexBoard(this.data.usIndexKey, this.data.usIndexRange, mode),
+      usIndexBoard: this._usModule.buildIndexBoard(this.data.usIndexKey, nextRange, mode),
     });
   },
   switchASubTab(event) {
@@ -4699,10 +4951,16 @@ Page({
       goldChartNote: view.chartNote,
       goldLadder: view.ladder,
       goldThermometer: view.thermometer,
+      goldActionCard: view.actionCard || null,
+      goldForceBars: view.forceBars || [],
+      goldReturnPills: view.returnPills || [],
     }, () => {
       if (gMode === "line") this.drawGoldChart();
     });
     track("section_tab", { market: "gold", tab: `currency_${currency}` });
+  },
+  toggleGoldMacro() {
+    this.setData({ goldMacroOpen: !this.data.goldMacroOpen });
   },
   switchGoldChartMode(event) {
     const mode = String(event.currentTarget.dataset.mode || "dayK");

@@ -29,6 +29,7 @@ test("A-share Xiji benchmark: full 20-stock pool, 12-month calendar, cost-yield 
   assert.ok(aMod.stableList.some((r) => /^连派\d+年$/.test(r.stableTag)), "A-share rows compute unbroken consecutive dividend years");
   assert.ok(aMod.sectorDonut && aMod.sectorDonut.src.startsWith("data:image/svg+xml;base64,"), "A-share section exposes sector allocation donut SVG");
   assert.ok(aMod.sectorDonut.legend.every((s) => s.avgYieldText.startsWith("均息 ")), "A-share sector donut shows per-sector average dividend yield");
+  assert.ok(aMod.fund && aMod.fund.hasKline && aMod.fund.dayKSrc.startsWith("data:image/svg+xml;base64,") && aMod.fund.weekKSrc.startsWith("data:image/svg+xml;base64,"), "515180.SH dividend ETF benchmark exposes interactive daily & weekly K-lines");
   const cal = aMod.calendar;
   assert.equal(cal.months.length, 12);
   assert.ok(cal.months.filter((m) => m.count > 0).length >= 6, "calendar covers multiple payout months");
@@ -72,6 +73,8 @@ test("HK IPO Futu/Zhangle/TradeGo benchmark: cornerstone de-noising, sponsor win
   assert.ok(hkMod.crowdBuckets.length >= 2, "aggregates oversubscription crowd buckets");
   assert.ok(hkMod.industryRows.length >= 3, "aggregates industry first-day win-rate leaderboard");
   assert.equal(hkMod.stageCompare.length, 4, "exposes grey/firstDay/fiveDay/fiveDayHigh 4-stage win-rate & avg-return chart");
+  assert.ok(hkMod.returnDist && hkMod.returnDist.segments.length >= 2, "exposes first-day return distribution stacked graphic");
+  assert.ok(hkMod.historyRowsAll.some((r) => r.sparkSrc && r.sparkSrc.startsWith("data:image/svg+xml;base64,")), "listed HK IPOs carry real post-listing sparklines");
   assert.ok(hkMod.pipeline && hkMod.pipeline.items.length >= 10 && hkMod.pipeline.totalActiveApplicants >= 100, "exposes official HKEX PHIP hearing-passed pipeline & active Main-Board queue");
   assert.ok(Array.isArray(hkMod.freshApplyList) && hkMod.freshApplyList.length <= hkMod.applyList.length, "separates fresh live IPOs from stale unarchived rows");
   assert.ok(hkMod.applyList.every((r) => !/股份有限$/.test(r.name)), "strips -B/-W legal tails cleanly");
@@ -87,6 +90,11 @@ test("HK IPO Futu/Zhangle/TradeGo benchmark: cornerstone de-noising, sponsor win
   const marginCalc = detPage.formatHkIpoCalc(hkView.hkIpoCalc, "margin10");
   assert.match(marginCalc.principalText, /^HK\$/);
   assert.match(marginCalc.breakevenText, /\+/);
+  const listedHk = snapshot.hk.history.find((h) => Array.isArray(h.klines) && h.klines.length >= 15);
+  assert.ok(listedHk, "snapshot enriches listed HK IPOs with post-listing OHLC klines");
+  const listedHkView = detApi.detailView(findItem(snapshot, "hk", listedHk.id || listedHk.code), snapshot);
+  assert.ok(listedHkView.hasHeroKline && listedHkView.hasHeroWeekKline && listedHkView.heroFigure.startsWith("HK$"), "listed HK stock detail hero renders interactive daily/weekly K-lines & live HK$ quote");
+  assert.ok(listedHkView.heroSparkLegend.some((x) => x.text.includes("发行价")), "listed HK stock detail K-line plots IPO offer price reference line");
 });
 
 test("US Mag7 & Smart-Money Futu/Eastmoney/IBKR benchmark: FCF vs CapEx matrix, 4yr F10 pillar charts, search & bidirectional guru links", () => {
@@ -96,6 +104,7 @@ test("US Mag7 & Smart-Money Futu/Eastmoney/IBKR benchmark: FCF vs CapEx matrix, 
   assert.ok(usMod.sevenCompare.rows.some((r) => r.fcfText && r.fcfText !== "—" && r.capexText !== "—"), "computes CapEx & Free Cash Flow across Mag7");
   assert.ok(usMod.sevenCompare.benchPills.length >= 3);
   assert.ok(usMod.sevenCompare.rows.every((r) => r.ma200ShortText !== "—" && r.ret1yText !== "—"), "computes 200-day moving average gap & 1Y return across Mag7");
+  assert.ok(usMod.sevenCompare.dd52ChartSrc && usMod.sevenCompare.dd52ChartSrc.startsWith("data:image/svg+xml;base64,"), "exposes diverging 200-day MA gap column chart SVG across Mag7");
   assert.ok(usMod.sevenCompare.rows.some((r) => r.pegText.startsWith("PEG ")), "computes growth-adjusted PEG ratio on eligible Mag7 leaders");
   assert.equal(usMod.etfList.length, 6, "activates all 6 US sleeve benchmark ETFs with live Yahoo quotes");
   assert.ok(usMod.etfList.every((e) => e.sparkSrc && e.yieldText), "every US benchmark ETF carries 60d sparkline and TTM yield");
@@ -112,7 +121,7 @@ test("US Mag7 & Smart-Money Futu/Eastmoney/IBKR benchmark: FCF vs CapEx matrix, 
   const guruMod = secApi.buildGuruModule(snapshot);
   assert.ok(guruMod.actionDonut && guruMod.actionDonut.src.startsWith("data:image/svg+xml;base64,"), "guru exposes quarterly action breakdown donut SVG");
   const topGuru = guruMod.holdingsByInstitution[guruMod.defaultId];
-  assert.ok(topGuru && topGuru.rows.some((r) => r.liveMetaText.includes("现价 $")), "guru holdings link directly to live US pool price & valuation");
+  assert.ok(topGuru && topGuru.rows.some((r) => r.liveMetaText.includes("现价 $") && r.sparkSrc && r.livePriceChip), "guru holdings link directly to live US pool price, valuation chip & mini sparkline");
   assert.ok(topGuru.sectorMix.length >= 2, "guru computes top sector preference pills");
   const burryEntry = guruMod.institutionList.find((x) => /伯里|Burry|Scion/i.test(`${x.id} ${x.name} ${x.org}`));
   assert.ok(burryEntry && /Scion.*2025Q3/.test(guruMod.holdingsByInstitution[burryEntry.id].filingNote), "transparently notes Scion final public 13F status");

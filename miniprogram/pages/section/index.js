@@ -54,6 +54,7 @@ const {
   aggregateWeeklyKlines,
   computeKlineMeta,
   klineSvg,
+  divergingColumnsSvg,
 } = require("../../utils/svg-charts");
 
 const SHORT_TAG_MAP = {
@@ -536,6 +537,12 @@ function buildHkModule(snapshot) {
     if (oneLot != null) {
       crowdBits.push(`签${oneLot >= 10 ? oneLot.toFixed(0) : oneLot.toFixed(1)}%`);
     }
+    const hkCloses = Array.isArray(raw.klines) && raw.klines.length >= 3
+      ? raw.klines.map((b) => Number(b && b[3])).filter((v) => Number.isFinite(v) && v > 0)
+      : [];
+    const sparkSrc = hkCloses.length >= 3
+      ? cleanSparkSvg(hkCloses.slice(-40), { width: 104, height: 32 })
+      : "";
     return {
       id: item.id,
       name: shortCompanyName(item.name, item.code || "新股", 7),
@@ -547,6 +554,7 @@ function buildHkModule(snapshot) {
       greyNum: grey,
       firstDayNum: firstDay,
       pnlNum: pnl,
+      sparkSrc,
       greyText: grey != null ? signedPct(grey, 1) : "—",
       greyTone: grey == null ? "flat" : (grey > 0 ? "up" : (grey < 0 ? "down" : "flat")),
       firstDayText: firstDay != null ? signedPct(firstDay, 1) : "—",
@@ -565,6 +573,26 @@ function buildHkModule(snapshot) {
       ? Math.min(100, Math.max(8, Math.round((Math.abs(row.pnlNum) / refAbsPnl) * 100)))
       : 0;
   });
+  const fdSamples = historyRowsAll.map((r) => r.firstDayNum).filter((v) => v != null);
+  let returnDist = null;
+  if (fdSamples.length >= 6) {
+    const bigUp = fdSamples.filter((v) => v >= 20).length;
+    const mildUp = fdSamples.filter((v) => v > 0 && v < 20).length;
+    const flatN = fdSamples.filter((v) => v === 0).length;
+    const dropN = fdSamples.filter((v) => v < 0).length;
+    const tot = fdSamples.length;
+    const distItems = [
+      { key: "big", label: "大涨≥20%", count: bigUp, color: "#D9483B" },
+      { key: "mild", label: "微涨0–20%", count: mildUp, color: "#C89B5E" },
+      ...(flatN > 0 ? [{ key: "flat", label: "持平", count: flatN, color: "#94A3B8" }] : []),
+      { key: "drop", label: "破发<0%", count: dropN, color: "#198F5E" },
+    ].filter((d) => d.count > 0).map((d) => ({
+      ...d,
+      countText: `${d.count}只`,
+      widthPct: Math.max(6, Math.round((d.count / tot) * 100)),
+    }));
+    returnDist = { total: tot, segments: distItems };
+  }
   const historyRows = historyRowsAll.slice(0, 6);
   const statsSummary = buildHkHistoryStats(snapshot);
   const avgOneLot = oneLotValues.length
@@ -753,6 +781,7 @@ function buildHkModule(snapshot) {
     exitList,
     exitChart: hkExitTierChart(buildHkExitBands(snapshot)),
     stageCompare,
+    returnDist,
     historySummary,
     historyRows,
     historyRowsAll,
@@ -1317,6 +1346,7 @@ function buildUsSevenCompare(sevenRaw) {
   ].filter(Boolean);
 
   const maxFcf = Math.max(1, ...sevenRaw.map((r) => (r.fcfNum != null ? Math.abs(r.fcfNum) : 0)));
+  const maxAbsRet1y = Math.max(15, ...sevenRaw.map((r) => (r.ret1yNum != null ? Math.abs(r.ret1yNum) : 0)));
   const rows = sevenRaw.map((r) => {
     const order = r.order;
     let buyGapText = "待更新";
@@ -1365,10 +1395,12 @@ function buildUsSevenCompare(sevenRaw) {
       hi52Text: r.hi52Text,
       dd52Text: r.dd52Text,
       dd52Tone: r.dd52Tone,
+      dd52Bar: r.dd52Num != null && r.dd52Num < -0.5 ? Math.max(8, Math.min(100, Math.round((Math.abs(r.dd52Num) / 40) * 100))) : 0,
       ma200ShortText: r.ma200ShortText,
       ma200Tone: r.ma200Tone,
       ret1yText: r.ret1yText,
       ret1yTone: r.ret1yTone,
+      ret1yBar: r.ret1yNum != null ? Math.max(8, Math.min(100, Math.round((Math.abs(r.ret1yNum) / maxAbsRet1y) * 100))) : 0,
       pegText: r.pegText,
       fcfYieldText: r.fcfYieldText,
       guruText: r.guruCount > 0 ? `${r.guruCount}家大师` : "—",
@@ -1382,10 +1414,14 @@ function buildUsSevenCompare(sevenRaw) {
     })),
     { width: 620, height: 132, colorA: "#133A63", colorB: "#C89B5E", negColorB: "#229A68" }
   );
+  const dd52ChartSrc = divergingColumnsSvg(
+    sevenRaw.map((r) => (r && r.ma200GapNum != null ? Number(r.ma200GapNum) : 0)),
+    { width: 620, height: 126, posColor: "#C89B5E", negColor: "#198F5E" }
+  );
   const MAG7_TICK_ZH = { NVDA: "英伟达", MSFT: "微软", AAPL: "苹果", GOOGL: "谷歌", AMZN: "亚马逊", META: "Meta", TSLA: "特斯拉" };
   const chartTickNames = rows.map((r) => MAG7_TICK_ZH[String(r.code || "").toUpperCase()] || String(r.name || "").replace(/-[A-Z]$/i, "").slice(0, 3));
 
-  return { benchPills, rows, compareChartSrc, chartTickNames };
+  return { benchPills, rows, compareChartSrc, dd52ChartSrc, chartTickNames };
 }
 
 function buildUsModule(snapshot) {
@@ -1535,12 +1571,23 @@ function buildUsModule(snapshot) {
       const dyTag = dy != null && dy > 0 ? ` · 息 ${dy.toFixed(2)}%` : "";
       const erTag = er != null && er >= 0 ? `费率${er.toFixed(2)}%` : meta.role;
       const ret1yTag = ret1y != null ? `年${signedPct(ret1y, 1)}` : "";
+      const hi52 = finiteOrNull(q.high52w) ?? (closes.length ? Math.max(...closes) : null);
+      const lo52 = finiteOrNull(q.low52w) ?? (closes.length ? Math.min(...closes) : null);
+      const pxNum = Number(q.price);
+      const hasPos52 = Boolean(hi52 != null && lo52 != null && hi52 > lo52 && pxNum > 0);
+      const pos52Pct = hasPos52
+        ? Math.max(4, Math.min(96, Math.round(((pxNum - lo52) / (hi52 - lo52)) * 100)))
+        : 50;
+      const pos52Tone = pos52Pct <= 30 ? "worth" : (pos52Pct >= 78 ? "avoid" : "caution");
       return {
         symbol: sym,
         zhName: meta.zhName,
         role: er != null ? `${meta.role} · 费率${er.toFixed(2)}%` : meta.role,
         feeAndReturn: [erTag, ret1yTag].filter(Boolean).join(" · "),
-        priceText: `$${Number(q.price).toFixed(2)}`,
+        hasPos52,
+        pos52Pct,
+        pos52Tone,
+        priceText: `$${pxNum.toFixed(2)}`,
         changeText: chgText,
         changeTone: chg == null ? "flat" : (chg >= 0 ? "up" : "down"),
         yieldText: dy != null && dy > 0 ? `息${dy.toFixed(1)}%` : (ret1yTag || ""),
@@ -2399,17 +2446,48 @@ function aFundView(item) {
     { label: "跟踪", value: String(raw.trackingIndex || "—").replace(/指数$/, "") },
     { label: "年费率", value: fees.length ? `${feeTotal.toFixed(2)}%` : "—" },
   ];
+  const rawKlines = Array.isArray(raw.klines) ? raw.klines : [];
+  let hasKline = false;
+  let dayKSrc = "";
+  let weekKSrc = "";
+  let dayKLegend = null;
+  let weekKLegend = null;
+  if (rawKlines.length >= 8) {
+    const fmtF = (v) => `¥${Number(v).toFixed(3)}`;
+    dayKSrc = klineSvg(rawKlines, { width: 640, height: 196, maxBars: 40 });
+    const dMeta = computeKlineMeta(rawKlines, 40);
+    const wkBars = aggregateWeeklyKlines(rawKlines);
+    weekKSrc = wkBars.length >= 4
+      ? klineSvg(wkBars, { width: 640, height: 196, maxBars: 16 })
+      : dayKSrc;
+    const wMeta = computeKlineMeta(wkBars.length >= 4 ? wkBars : rawKlines, 16);
+    hasKline = Boolean(dayKSrc);
+    dayKLegend = dMeta ? {
+      ma5Text: dMeta.ma5 != null ? `MA5 ${fmtF(dMeta.ma5)}` : "",
+      ma20Text: dMeta.ma20 != null ? `MA20 ${fmtF(dMeta.ma20)}` : "",
+      hiLoText: `高 ${fmtF(dMeta.high)} / 低 ${fmtF(dMeta.low)}`,
+    } : null;
+    weekKLegend = wMeta ? {
+      ma5Text: wMeta.ma5 != null ? `5周线 ${fmtF(wMeta.ma5)}` : "",
+      ma20Text: wMeta.ma20 != null ? `20周线 ${fmtF(wMeta.ma20)}` : "",
+      hiLoText: `高 ${fmtF(wMeta.high)} / 低 ${fmtF(wMeta.low)}`,
+    } : null;
+  }
   return {
     id: item.id,
     name: item.name,
     code: item.code,
     badgeText: divYield != null && divYield > 0 ? `红利ETF · 息${divYield.toFixed(2)}%` : (item.badge || "红利ETF"),
-    // 大字旁边两个百分比，一个是今天、一个是近 N 日，不写明就分不清哪个是哪个。
     priceText: price != null ? `¥${price.toFixed(3)}` : "—",
     asOfText: referenceDateText([raw.priceAsOf || raw.asOf]),
     changeText: change != null ? `报价日 ${signedPct(change, 2)}` : "",
     changeTone: toneOf(change || 0),
     stats,
+    hasKline,
+    dayKSrc,
+    weekKSrc,
+    dayKLegend,
+    weekKLegend,
     ...historySpark(item, A_FUND_SPARK_SIZE),
   };
 }
@@ -3131,11 +3209,17 @@ function buildGuruModule(snapshot) {
     const px = finiteOrNull(st.price);
     const pe = finiteOrNull(fd.pe);
     const dd = finiteOrNull(st.drawdown52w);
+    const uCloses = Array.isArray(st.history)
+      ? st.history.map((e) => Number(e && e.close != null ? e.close : e)).filter((v) => Number.isFinite(v) && v > 0)
+      : [];
+    const sparkSrc = uCloses.length >= 8 ? cleanSparkSvg(uCloses.slice(-45), { width: 96, height: 28 }) : "";
+    const priceChip = px != null ? `$${px.toFixed(px >= 100 ? 0 : 1)}` : "";
+    const valChip = pe != null && pe > 0 && pe < 250 ? `PE ${pe.toFixed(0)}倍` : (dd != null && dd <= -5 ? `距高${dd.toFixed(0)}%` : "");
     const bits = [];
     if (px != null) bits.push(`现价 $${px.toFixed(px >= 100 ? 0 : 1)}`);
     if (pe != null && pe > 0 && pe < 250) bits.push(`PE ${pe.toFixed(0)}倍`);
     if (dd != null && dd <= -5) bits.push(`距高点${dd.toFixed(0)}%`);
-    if (bits.length) usLiveMap.set(sym, { text: bits.join(" · "), sector: shortTagFor("us", sym, sym) });
+    if (bits.length) usLiveMap.set(sym, { text: bits.join(" · "), priceChip, valChip, sparkSrc, sector: shortTagFor("us", sym, sym) });
   }
   const aLiveMap = new Map();
   for (const qt of (snapshot && snapshot.aShare && snapshot.aShare.quotes) || []) {
@@ -3144,11 +3228,17 @@ function buildGuruModule(snapshot) {
     const px = finiteOrNull(qt.currentPrice);
     const hy = getHistoricalDividendYield(qt);
     const pb = finiteOrNull(qt.pb);
+    const aCloses = Array.isArray(qt.history)
+      ? qt.history.map((e) => Number(e && e.close != null ? e.close : e)).filter((v) => Number.isFinite(v) && v > 0)
+      : [];
+    const sparkSrc = aCloses.length >= 8 ? cleanSparkSvg(aCloses.slice(-45), { width: 96, height: 28 }) : "";
+    const priceChip = px != null ? `¥${px.toFixed(2)}` : "";
+    const valChip = hy && hy.yieldPercent > 0 ? `息 ${hy.yieldPercent.toFixed(1)}%` : (pb != null && pb > 0 ? `PB ${pb.toFixed(2)}倍` : "");
     const bits = [];
     if (px != null) bits.push(`现价 ¥${px.toFixed(2)}`);
     if (hy && hy.yieldPercent > 0) bits.push(`息 ${hy.yieldPercent.toFixed(1)}%`);
     else if (pb != null && pb > 0) bits.push(`PB ${pb.toFixed(2)}倍`);
-    if (bits.length) aLiveMap.set(cleanId, { text: bits.join(" · "), sector: shortTagFor("a", cleanId, qt.code, qt.industry) });
+    if (bits.length) aLiveMap.set(cleanId, { text: bits.join(" · "), priceChip, valChip, sparkSrc, sector: shortTagFor("a", cleanId, qt.code, qt.industry) });
   }
   const inferGuruHoldingSector = (nameStr, tickerStr) => {
     const p = `${nameStr} ${tickerStr}`;
@@ -3224,6 +3314,9 @@ function buildGuruModule(snapshot) {
         moveBadge,
         moveTone,
         liveMetaText: liveHit ? liveHit.text : "",
+        livePriceChip: liveHit ? liveHit.priceChip : "",
+        liveValChip: liveHit ? liveHit.valChip : "",
+        sparkSrc: liveHit ? liveHit.sparkSrc : "",
         sectorName,
       };
     });
@@ -3778,6 +3871,8 @@ Page({
     aStableList: [],
     aYieldList: [],
     aFund: null,
+    aFundChartMode: "dayK",
+    hkReturnDist: null,
     // 黄金追踪专属：默认先看国内上海金（元/克），国际金在右侧一键切换。
     goldCurrency: "cny",
     goldPeriod: "month",
@@ -4007,6 +4102,7 @@ Page({
           const sortedHist = sortHkHistoryRows(hkModule.historyRowsAll || hkModule.historyRows || [], this.data.hkHistorySort);
           Object.assign(patch, {
             hkStageCompare: hkModule.stageCompare || [],
+            hkReturnDist: hkModule.returnDist || null,
             hkExitOptions: hkModule.exitList.map((item) => ({ id: item.id, text: item.text })),
             hkExitIndex: hkSelection.index,
             hkExitSelectedId: hkSelection.id,
@@ -4195,6 +4291,7 @@ Page({
       const sortedHist = sortHkHistoryRows(mod.historyRowsAll || mod.historyRows || [], this.data.hkHistorySort);
       Object.assign(patch, {
         hkStageCompare: mod.stageCompare || [],
+        hkReturnDist: mod.returnDist || null,
         hkExitOptions: mod.exitList.map((item) => ({ id: item.id, text: item.text })),
         hkExitIndex: hkSelection.index,
         hkExitSelectedId: hkSelection.id,
@@ -4507,6 +4604,14 @@ Page({
       aHeatmap: buildAHeatmap((this._aModule && this._aModule.allList) || [], mode),
     });
     track("section_tab", { market: "a", tab: `heat_${mode}` });
+  },
+  switchAFundChartMode(event) {
+    const mode = String(event.currentTarget.dataset.mode || "dayK");
+    if (!mode || mode === this.data.aFundChartMode) return;
+    this.setData({ aFundChartMode: mode });
+  },
+  jumpToAFundKline() {
+    this.switchASubTab({ currentTarget: { dataset: { id: "all" } } });
   },
   // 借鉴集思录高密度横向对比：多维筛选 + 一键排序 A 股收息池。
   applyASort(list, sortId) {

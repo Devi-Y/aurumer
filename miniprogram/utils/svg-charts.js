@@ -825,6 +825,45 @@ function klineSvg(rawBars, {
   return toDataUri(svg);
 }
 
+/**
+ * 零轴上下双向对比柱图（如七巨头距200日年线偏离度：上方偏离年线为金/深海蓝，下方跌破年线为翡翠绿低接观察色）。
+ */
+function divergingColumnsSvg(values, {
+  width = 620,
+  height = 126,
+  posColor = "#C89B5E",
+  negColor = "#198F5E",
+} = {}) {
+  const nums = (Array.isArray(values) ? values : []).map((v) => (Number.isFinite(Number(v)) ? Number(v) : 0));
+  if (!nums.length) return "";
+  const maxAbs = Math.max(8, ...nums.map((v) => Math.abs(v)));
+  const padX = 16;
+  const padY = 12;
+  const midY = Math.round(height / 2);
+  const halfH = Math.max(20, midY - padY);
+  const slotW = (width - padX * 2) / nums.length;
+  const barW = Math.max(14, Math.min(34, slotW * 0.44));
+  let rects = "";
+  nums.forEach((v, idx) => {
+    const cx = padX + slotW * (idx + 0.5);
+    const x = cx - barW / 2;
+    const h = Math.max(3, (Math.min(maxAbs, Math.abs(v)) / maxAbs) * halfH);
+    const isNeg = v < 0;
+    const y = isNeg ? midY : (midY - h);
+    const fill = isNeg ? negColor : posColor;
+    rects += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(barW)}" height="${f1(h)}" rx="4" fill="${fill}" fill-opacity="${Math.abs(v) < 0.4 ? "0.35" : "0.9"}"/>`;
+  });
+  const topGuide = f1(padY + halfH * 0.35);
+  const botGuide = f1(midY + halfH * 0.65);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
+    + `<line x1="${padX}" y1="${topGuide}" x2="${width - padX}" y2="${topGuide}" stroke="#EEF2F7" stroke-width="1"/>`
+    + `<line x1="${padX}" y1="${botGuide}" x2="${width - padX}" y2="${botGuide}" stroke="#EEF2F7" stroke-width="1"/>`
+    + `<line x1="${padX}" y1="${midY}" x2="${width - padX}" y2="${midY}" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4 3"/>`
+    + rects
+    + "</svg>";
+  return toDataUri(svg);
+}
+
 function compoundIllusSvg() {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 92" width="220" height="92">`
     + `<defs><linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F78B5"/><stop offset="1" stop-color="#83ADD8"/></linearGradient></defs>`
@@ -922,6 +961,7 @@ module.exports = {
   aggregateWeeklyKlines,
   computeKlineMeta,
   klineSvg,
+  divergingColumnsSvg,
   compoundIllusSvg,
   uiMiniIconSvg,
   meUiIcons,

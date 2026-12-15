@@ -152,23 +152,47 @@ function prepareSnapshot(snapshot) {
     next
     && next.hk
     && Array.isArray(bundledSnapshot?.hk?.history)
-    && bundledSnapshot.hk.history.length > (Array.isArray(next.hk.history) ? next.hk.history.length : 0)
+    && bundledSnapshot.hk.history.length > 0
   ) {
-    const mergedByCode = new Map();
-    for (const item of next.hk.history || []) {
-      const key = String(item?.code || item?.stockCode || item?.id || "").toUpperCase();
-      if (key) mergedByCode.set(key, item);
+    const bHkMap = new Map(
+      bundledSnapshot.hk.history
+        .filter((x) => x && (x.code || x.stockCode || x.id))
+        .map((x) => [String(x.code || x.stockCode || x.id).toUpperCase(), x]),
+    );
+    const needMergeLen = bundledSnapshot.hk.history.length > (Array.isArray(next.hk.history) ? next.hk.history.length : 0);
+    const needKlineFill = Array.isArray(next.hk.history) && next.hk.history.some((item) => {
+      if (!item || (Array.isArray(item.klines) && item.klines.length)) return false;
+      const b = bHkMap.get(String(item.code || item.stockCode || item.id || "").toUpperCase());
+      return Boolean(b && Array.isArray(b.klines) && b.klines.length);
+    });
+    if (needMergeLen || needKlineFill) {
+      const mergedByCode = new Map();
+      for (const item of next.hk.history || []) {
+        const key = String(item?.code || item?.stockCode || item?.id || "").toUpperCase();
+        if (!key) continue;
+        const b = bHkMap.get(key);
+        const patched = (!Array.isArray(item.klines) || !item.klines.length) && b && Array.isArray(b.klines) && b.klines.length
+          ? {
+              ...item,
+              klines: alignBackfilledKlines(b.klines, item.currentPrice || b.currentPrice),
+              ...(item.currentPrice == null && b.currentPrice != null ? { currentPrice: b.currentPrice } : {}),
+              ...(item.changePercent == null && b.changePercent != null ? { changePercent: b.changePercent } : {}),
+              ...(item.quoteAsOf == null && b.quoteAsOf != null ? { quoteAsOf: b.quoteAsOf } : {}),
+            }
+          : item;
+        mergedByCode.set(key, patched);
+      }
+      for (const item of bundledSnapshot.hk.history) {
+        const key = String(item?.code || item?.stockCode || item?.id || "").toUpperCase();
+        if (key && !mergedByCode.has(key)) mergedByCode.set(key, item);
+      }
+      next.hk = {
+        ...next.hk,
+        history: [...mergedByCode.values()].sort((a, b) =>
+          String(b?.listingDate || "").localeCompare(String(a?.listingDate || "")),
+        ),
+      };
     }
-    for (const item of bundledSnapshot.hk.history) {
-      const key = String(item?.code || item?.stockCode || item?.id || "").toUpperCase();
-      if (key && !mergedByCode.has(key)) mergedByCode.set(key, item);
-    }
-    next.hk = {
-      ...next.hk,
-      history: [...mergedByCode.values()].sort((a, b) =>
-        String(b?.listingDate || "").localeCompare(String(a?.listingDate || "")),
-      ),
-    };
   }
   if (next && next.hk && !next.hk.pipeline && bundledSnapshot?.hk?.pipeline) {
     next.hk = { ...next.hk, pipeline: bundledSnapshot.hk.pipeline };
@@ -198,16 +222,20 @@ function prepareSnapshot(snapshot) {
   if (
     next
     && next.aShare
-    && next.aShare.etfBenchmark
-    && (!Array.isArray(next.aShare.etfBenchmark.klines) || !next.aShare.etfBenchmark.klines.length)
-    && Array.isArray(bundledSnapshot?.aShare?.etfBenchmark?.klines)
+    && Array.isArray(next.aShare.funds)
+    && next.aShare.funds.some((f) => f && (!Array.isArray(f.klines) || !f.klines.length))
+    && Array.isArray(bundledSnapshot?.aShare?.funds)
   ) {
+    const bFMap = new Map(bundledSnapshot.aShare.funds.filter((f) => f && f.code).map((f) => [f.code, f]));
     next.aShare = {
       ...next.aShare,
-      etfBenchmark: {
-        ...next.aShare.etfBenchmark,
-        klines: alignBackfilledKlines(bundledSnapshot.aShare.etfBenchmark.klines, next.aShare.etfBenchmark.currentPrice),
-      },
+      funds: next.aShare.funds.map((f) => {
+        if (!f || (Array.isArray(f.klines) && f.klines.length)) return f;
+        const b = bFMap.get(f.code);
+        return b && Array.isArray(b.klines) && b.klines.length
+          ? { ...f, klines: alignBackfilledKlines(b.klines, f.currentPrice) }
+          : f;
+      }),
     };
   }
   if (next && next.gold && next.gold.quotes && !next.gold.quotes.silver && bundledSnapshot?.gold?.quotes?.silver) {

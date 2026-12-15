@@ -297,11 +297,14 @@ Page({
 
         const rawHist = Array.isArray(item.raw?.history)
           ? item.raw.history.map((e) => Number(e?.close ?? e)).filter((v) => Number.isFinite(v) && v > 0)
-          : [];
-        const sparkSrc = (this.data.showAllItems || index < 5) && (market === "us" || market === "a") && rawHist.length >= 10
+          : (Array.isArray(item.raw?.klines)
+            ? item.raw.klines.map((b) => Number(b && b[3])).filter((v) => Number.isFinite(v) && v > 0)
+            : []);
+        const minSparkPts = market === "hk" ? 3 : 10;
+        const sparkSrc = (this.data.showAllItems || index < 5) && (market === "us" || market === "a" || market === "hk") && rawHist.length >= minSparkPts
           ? cleanSparkSvg(sampleSeries(rawHist, 24), { width: 136, height: 38 })
           : "";
-        const _lazyHist = !sparkSrc && (market === "us" || market === "a") && rawHist.length >= 10 ? rawHist : null;
+        const _lazyHist = !sparkSrc && (market === "us" || market === "a" || market === "hk") && rawHist.length >= minSparkPts ? rawHist : null;
 
         return {
           id: item.id,

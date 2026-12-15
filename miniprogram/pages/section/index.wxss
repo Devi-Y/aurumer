@@ -8123,3 +8123,118 @@
 }
 .guru-sec-key { display: flex; align-items: center; gap: 6rpx; }
 .guru-sec-txt { color: #334155; font-size: 20rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* 0.7.3 深度图形化：港股首日盈亏分布条与一手柱 · 美股年线偏离双向柱 · 红利ETF日K周K · 大佬重仓迷你走势 · 月历合一 */
+.hk-recent-spark {
+  width: 96rpx;
+  height: 30rpx;
+  flex-shrink: 0;
+}
+.hk-dist-box {
+  margin-top: 16rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 18rpx;
+  background: #fafbfc;
+  border: 1rpx solid #ebeef4;
+}
+.hk-dist-stacked {
+  margin-top: 10rpx;
+  height: 14rpx;
+}
+.hk-dist-legend {
+  margin-top: 10rpx;
+  flex-wrap: wrap;
+  gap: 12rpx 16rpx;
+}
+.hk-pnl-track {
+  width: 72rpx;
+  height: 6rpx;
+  margin-top: 4rpx;
+  margin-left: auto;
+  border-radius: 999rpx;
+  background: #edf0f5;
+  overflow: hidden;
+}
+.hk-pnl-fill { height: 100%; border-radius: 999rpx; background: #94a3b8; }
+.hk-pnl-fill.is-up { background: #d9483b; }
+.hk-pnl-fill.is-down { background: #198f5e; }
+
+.us-cmp-dot.is-neg { background: #198f5e; }
+.ibkr-mini-fill.is-worth { background: #198f5e; }
+.ibkr-mini-fill.is-up { background: #c89b5e; }
+.ibkr-mini-fill.is-down { background: #198f5e; }
+
+.a-bv-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+.a-etf-k-pill {
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: #133a63;
+  color: #f6f4ef;
+  font-size: 19rpx;
+  font-weight: 720;
+}
+.a-fund-kbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  margin-top: 8rpx;
+}
+.a-fund-figure.is-inline {
+  margin-top: 0;
+}
+.a-fund-kline-img {
+  display: block;
+  width: 100%;
+  height: 196rpx;
+  margin-top: 4rpx;
+}
+.a-cal-bar-num {
+  min-height: 22rpx;
+  color: #64748b;
+  font-size: 18rpx;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.a-cal-bar-num.is-on {
+  color: #133a63;
+  font-weight: 840;
+}
+
+.guru-mini-spark {
+  width: 88rpx;
+  height: 26rpx;
+  flex-shrink: 0;
+  margin-left: auto;
+  margin-right: 6rpx;
+}
+.guru-live-chips {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 6rpx;
+}
+.guru-live-chip {
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 19rpx;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+.guru-live-chip.is-accent {
+  background: rgba(200, 155, 94, 0.16);
+  color: #7c5620;
+}
+.guru-live-go {
+  margin-left: auto;
+  color: #3b6e9c;
+  font-size: 19rpx;
+  font-weight: 700;
+}

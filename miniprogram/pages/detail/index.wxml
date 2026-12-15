@@ -200,12 +200,12 @@
       <view wx:if="{{view.hasHeroKline}}" class="hero-kline-box">
         <view class="hero-kline-bar">
           <view class="det-kmode-pills">
-            <text class="det-kmode-pill {{heroChartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" bindtap="switchHeroChartMode" role="button" aria-role="button">日K</text>
-            <text class="det-kmode-pill {{heroChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="switchHeroChartMode" role="button" aria-role="button">周K</text>
+            <text class="det-kmode-pill {{(heroChartMode === 'dayK' || (heroChartMode === 'weekK' && view.hasHeroWeekKline === false)) ? 'is-active' : ''}}" data-mode="dayK" bindtap="switchHeroChartMode" role="button" aria-role="button">日K</text>
+            <text wx:if="{{view.hasHeroWeekKline !== false}}" class="det-kmode-pill {{heroChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="switchHeroChartMode" role="button" aria-role="button">周K</text>
             <text class="det-kmode-pill {{heroChartMode === 'line' ? 'is-active' : ''}}" data-mode="line" bindtap="switchHeroChartMode" role="button" aria-role="button">走势</text>
           </view>
           <view wx:if="{{heroChartMode !== 'line'}}" class="det-kma-legend" aria-hidden="true">
-            <block wx:if="{{heroChartMode === 'weekK' && view.heroKlineWeeklyLegend}}">
+            <block wx:if="{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false && view.heroKlineWeeklyLegend}}">
               <text wx:if="{{view.heroKlineWeeklyLegend.ma5Text}}" class="det-kma is-ma5">{{view.heroKlineWeeklyLegend.ma5Text}}</text>
               <text wx:if="{{view.heroKlineWeeklyLegend.ma20Text}}" class="det-kma is-ma20">{{view.heroKlineWeeklyLegend.ma20Text}}</text>
             </block>
@@ -216,14 +216,14 @@
           </view>
         </view>
         <image
-          wx:if="{{heroChartMode === 'dayK' && view.heroKlineDailySrc}}"
+          wx:if="{{(heroChartMode === 'dayK' || (heroChartMode === 'weekK' && view.hasHeroWeekKline === false)) && view.heroKlineDailySrc}}"
           class="hero-kline-img"
           src="{{view.heroKlineDailySrc}}"
           mode="scaleToFill"
           aria-hidden="true"
         ></image>
         <image
-          wx:elif="{{heroChartMode === 'weekK' && view.heroKlineWeeklySrc}}"
+          wx:elif="{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false && view.heroKlineWeeklySrc}}"
           class="hero-kline-img"
           src="{{view.heroKlineWeeklySrc}}"
           mode="scaleToFill"
@@ -265,7 +265,19 @@
         </view>
       </view>
 
-      <view wx:if="{{!view.heroFigure && view.highlights.length}}" class="highlight-panel">
+      <view wx:if="{{view.heroSectorMix && view.heroSectorMix.length}}" class="det-guru-sec-box" aria-hidden="true">
+        <view class="det-guru-sec-bar">
+          <view wx:for="{{view.heroSectorMix}}" wx:key="label" class="det-guru-sec-seg" style="width: {{item.widthPct}}%; background: {{item.color}};"></view>
+        </view>
+        <view class="det-guru-sec-legend">
+          <view wx:for="{{view.heroSectorMix}}" wx:key="label" class="det-guru-sec-key">
+            <view class="det-guru-sec-dot" style="background: {{item.color}};"></view>
+            <text class="det-guru-sec-txt">{{item.label}} {{item.pctText}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{(!view.heroFigure || (view.market == 'hk' && view.hasHeroKline)) && view.highlights.length}}" class="highlight-panel">
         <view wx:for="{{view.highlights}}" wx:key="label" class="highlight-cell">
           <text class="highlight-label">{{item.label}}</text>
           <text class="highlight-value">{{item.value}}</text>

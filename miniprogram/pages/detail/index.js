@@ -3471,7 +3471,9 @@ function detailView(item, snapshot) {
   base.fullName = item.name || base.title;
   if (item.market !== "guru") base.rank = "";
   base.primaryJudgment = plainLabel(base.primaryJudgment);
-  base.highlights = simpleHighlights(base.highlights);
+  base.highlights = (item.market === "hk" && base.stageInfo && base.stageInfo.ended && Array.isArray(item.raw?.klines) && item.raw.klines.length >= 3)
+    ? (base.highlights || []).slice(0, 4)
+    : simpleHighlights(base.highlights);
 
   // 对标 Robinhood × Apple 股市：提取最核心的超大号主指标 + 涨跌/状态胶囊 + 双列整洁关键数据。
   const raw = (item && item.raw) || {};
@@ -3498,11 +3500,28 @@ function detailView(item, snapshot) {
       heroTone = ch > 0.01 ? "up" : (ch < -0.01 ? "down" : "flat");
     }
   } else if (item.market === "hk") {
-    const cleanOffer = String(raw.offerPrice || "").match(/\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?/);
-    if (cleanOffer) heroFigure = `HK$${cleanOffer[0].replace(/\s+/g, "")}`;
-    else if (base.highlights[0]) heroFigure = String(base.highlights[0].value || "");
-    heroDelta = base.primaryJudgment || "";
-    heroTone = item.group === "worth" ? "brand" : "flat";
+    const hasPostListingQuote = hasNumber(raw.currentPrice) && Array.isArray(raw.klines) && raw.klines.length >= 3;
+    if (hasPostListingQuote) {
+      const curPx = Number(raw.currentPrice);
+      heroFigure = `HK$${curPx.toFixed(2)}`;
+      if (hasNumber(raw.offerPriceValue) && Number(raw.offerPriceValue) > 0) {
+        const cumPct = ((curPx - Number(raw.offerPriceValue)) / Number(raw.offerPriceValue)) * 100;
+        heroDelta = `较发行 ${cumPct >= 0 ? "+" : ""}${cumPct.toFixed(1)}%`;
+        heroTone = cumPct > 0.05 ? "up" : (cumPct < -0.05 ? "down" : "flat");
+      } else if (hasNumber(raw.changePercent)) {
+        const ch = Number(raw.changePercent);
+        heroDelta = formatPercent(ch);
+        heroTone = ch > 0.01 ? "up" : (ch < -0.01 ? "down" : "flat");
+      } else {
+        heroDelta = base.primaryJudgment || "";
+      }
+    } else {
+      const cleanOffer = String(raw.offerPrice || "").match(/\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?/);
+      if (cleanOffer) heroFigure = `HK$${cleanOffer[0].replace(/\s+/g, "")}`;
+      else if (base.highlights[0]) heroFigure = String(base.highlights[0].value || "");
+      heroDelta = base.primaryJudgment || "";
+      heroTone = item.group === "worth" ? "brand" : "flat";
+    }
   } else if (item.market === "gold") {
     const intlP = raw.quotes && raw.quotes.international && raw.quotes.international.price;
     const domClose = domesticGoldClose(raw);
@@ -3574,20 +3593,33 @@ function detailView(item, snapshot) {
       if (gBuy) heroSparkLegend.push({ tone: "buy", text: `偏低 $${gBuy.toFixed(0)}` });
       if (gSell) heroSparkLegend.push({ tone: "sell", text: `上沿 $${gSell.toFixed(0)}` });
     }
+  } else if (item.market === "hk" && Array.isArray(raw.klines) && raw.klines.length >= 3) {
+    const hkCloses = raw.klines.map((b) => Number(b && b[3])).filter((v) => Number.isFinite(v) && v > 0);
+    const offerRef = hasNumber(raw.offerPriceValue) && Number(raw.offerPriceValue) > 0 ? Number(raw.offerPriceValue) : null;
+    kBuyRef = offerRef;
+    kPrefix = "HK$";
+    kDigits = 2;
+    if (hkCloses.length >= 3) {
+      heroSpark = zoneSparklineSvg(sampleSeries(hkCloses, 60), { buyPrice: offerRef });
+      if (offerRef) heroSparkLegend.push({ tone: "buy", text: `发行价 HK$${offerRef.toFixed(2)}` });
+    }
   }
   const rawHeroKlines = item.market === "gold"
     ? ((raw.klines && raw.klines.international) || (snapshot && snapshot.gold && snapshot.gold.klines && snapshot.gold.klines.international) || [])
-    : ((item.market === "us" || item.market === "a") && Array.isArray(raw.klines) ? raw.klines : []);
-  if (Array.isArray(rawHeroKlines) && rawHeroKlines.length >= 8) {
+    : ((item.market === "us" || item.market === "a" || item.market === "hk") && Array.isArray(raw.klines) ? raw.klines : []);
+  const minHeroKlines = item.market === "hk" ? 3 : 8;
+  if (Array.isArray(rawHeroKlines) && rawHeroKlines.length >= minHeroKlines) {
     const fmtK = (v) => `${kPrefix}${Number(v).toFixed(kDigits)}`;
     const dSrc = klineSvg(rawHeroKlines, { width: 640, height: 204, maxBars: 42, buyPrice: kBuyRef, sellPrice: kSellRef });
     const dMeta = computeKlineMeta(rawHeroKlines, 42);
     const wkBars = aggregateWeeklyKlines(rawHeroKlines);
-    const wSrc = wkBars.length >= 4
+    const hasWeekK = wkBars.length >= 3;
+    const wSrc = hasWeekK
       ? klineSvg(wkBars, { width: 640, height: 204, maxBars: 16, buyPrice: kBuyRef, sellPrice: kSellRef })
       : dSrc;
-    const wMeta = computeKlineMeta(wkBars.length >= 4 ? wkBars : rawHeroKlines, 16);
+    const wMeta = computeKlineMeta(hasWeekK ? wkBars : rawHeroKlines, 16);
     base.hasHeroKline = Boolean(dSrc);
+    base.hasHeroWeekKline = hasWeekK;
     base.heroKlineDailySrc = dSrc;
     base.heroKlineWeeklySrc = wSrc;
     base.heroKlineDailyLegend = dMeta ? {
@@ -3600,15 +3632,19 @@ function detailView(item, snapshot) {
       ma20Text: wMeta.ma20 != null ? `20周线 ${fmtK(wMeta.ma20)}` : "",
       hiLoText: `高 ${fmtK(wMeta.high)} / 低 ${fmtK(wMeta.low)}`,
     } : null;
-    if (dSrc && Array.isArray(base.trendCharts)) {
-      base.trendCharts.unshift(withChartMeta({
-        kind: "line",
-        title: "近期日K蜡烛与双均线量能图",
-        src: dSrc,
-        lowLabel: dMeta ? `区间低 ${fmtK(dMeta.low)}` : "",
-        latestLabel: dMeta && dMeta.ma20 != null ? `MA20 ${fmtK(dMeta.ma20)}` : "",
-        highLabel: dMeta ? `区间高 ${fmtK(dMeta.high)}` : "",
-      }));
+    const kCard = dSrc ? withChartMeta({
+      kind: "line",
+      title: item.market === "hk" ? "上市后日K蜡烛与发行价对照图" : "近期日K蜡烛与双均线量能图",
+      src: dSrc,
+      lowLabel: dMeta ? `区间低 ${fmtK(dMeta.low)}` : "",
+      latestLabel: kBuyRef && item.market === "hk" ? `发行价 ${fmtK(kBuyRef)}` : (dMeta && dMeta.ma20 != null ? `MA20 ${fmtK(dMeta.ma20)}` : ""),
+      highLabel: dMeta ? `区间高 ${fmtK(dMeta.high)}` : "",
+    }) : null;
+    if (kCard && Array.isArray(base.trendCharts)) {
+      base.trendCharts.unshift(kCard);
+    }
+    if (kCard && item.market === "hk" && Array.isArray(base.sellCharts)) {
+      base.sellCharts.unshift(kCard);
     }
   }
   base.heroSpark = heroSpark;
@@ -3760,10 +3796,25 @@ function buildHeroVisualMeta(base, item, snapshot) {
     if (hasNumber(raw.cornerstonePercent)) heroTags.push(`大机构锁仓 ${Number(raw.cornerstonePercent).toFixed(0)}%`);
     if (stage.offerDeadline && !stage.ended) heroTags.push(`截止 ${String(stage.offerDeadline).slice(5, 10)}`);
     const stepIdx = stage.ended ? 3 : (item.group === "settled" ? 2 : (stage.deadlinePassed ? 1 : 0));
-    heroStages = ["招股", "截止", "配发", "上市"].map((label, idx) => ({
-      label,
-      state: idx < stepIdx ? "done" : (idx === stepIdx ? "now" : "todo"),
-    }));
+    if (!base.hasHeroKline) {
+      heroStages = ["招股", "截止", "配发", "上市"].map((label, idx) => ({
+        label,
+        state: idx < stepIdx ? "done" : (idx === stepIdx ? "now" : "todo"),
+      }));
+    } else if (Array.isArray(raw.klines) && raw.klines.length >= 5 && hasNumber(raw.currentPrice)) {
+      const hkLo = Math.min(...raw.klines.map((b) => Number(b[2])).filter((v) => v > 0));
+      const hkHi = Math.max(...raw.klines.map((b) => Number(b[1])).filter((v) => v > 0));
+      const curP = Number(raw.currentPrice);
+      if (hkHi > hkLo) {
+        const pos = Math.max(0, Math.min(100, Math.round(((curP - hkLo) / (hkHi - hkLo)) * 100)));
+        heroRange = {
+          lowLabel: `低 HK$${hkLo.toFixed(2)}`,
+          midLabel: `上市${raw.klines.length}日${posWord(pos)}（${pos}%）`,
+          highLabel: `高 HK$${hkHi.toFixed(2)}`,
+          percent: pos,
+        };
+      }
+    }
     const hkFresh = !snapshot || snapshot.actionsFresh !== false;
     heroVerdict = stage.ended
       ? "已上市复盘"
@@ -3813,9 +3864,39 @@ function buildHeroVisualMeta(base, item, snapshot) {
       heroTags.push(`期至 ${repStr}${isOld ? "·旧期" : ""}`);
     }
     heroVerdict = "公开重仓披露";
+    const gHolds = Array.isArray(raw.holdings) ? raw.holdings.slice(0, 10) : [];
+    const secAgg = new Map();
+    const inferSec = (str) => {
+      if (/腾讯|阿里|美团|拼多多|网易|谷歌|META|微软|亚马逊|百度|京东|APPLE|AAPL|MSFT|GOOG|AMZN/i.test(str)) return "科技互联网";
+      if (/台积电|英伟达|博通|半导体|阿斯麦|NVDA|TSM|AVGO|ASML|AMD/i.test(str)) return "芯片算力";
+      if (/茅台|五粮液|可口可乐|消费|服饰|安踏|美的|格力|KO|COST|WMT/i.test(str)) return "消费品牌";
+      if (/银行|保险|平安|招行|运通|美银|摩根|签证|万事达|AXP|BAC|JPM|V|MA|MCO|CB/i.test(str)) return "金融服务";
+      if (/医药|生物|恒瑞|礼来|联合健康|LLY|UNH|ABBV/i.test(str)) return "医药健康";
+      if (/石油|海油|神华|紫金|能源|雪佛龙|西方石油|电力|长江|CVX|OXY/i.test(str)) return "能源资源";
+      return "核心龙头";
+    };
+    for (const h of gHolds) {
+      const w = Number(h && h.weight);
+      if (Number.isFinite(w) && w > 0) {
+        const sName = inferSec(`${h.name || ""} ${h.issuer || ""} ${h.ticker || ""}`);
+        secAgg.set(sName, (secAgg.get(sName) || 0) + w);
+      }
+    }
+    const topSecs = [...secAgg.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const secSum = Math.max(1, topSecs.reduce((s, x) => s + x[1], 0));
+    const secPalette = ["#133A63", "#C89B5E", "#3B6E9C"];
+    const heroSectorMix = topSecs.length >= 2
+      ? topSecs.map(([label, w], idx) => ({
+          label,
+          pctText: `${w.toFixed(0)}%`,
+          widthPct: Math.max(10, Math.round((w / secSum) * 100)),
+          color: secPalette[idx % secPalette.length],
+        }))
+      : [];
+    return { displayCode, heroTags: heroTags.slice(0, 3), heroRange, heroStages, heroVerdict, heroSectorMix };
   }
 
-  return { displayCode, heroTags: heroTags.slice(0, 3), heroRange, heroStages, heroVerdict };
+  return { displayCode, heroTags: heroTags.slice(0, 3), heroRange, heroStages, heroVerdict, heroSectorMix: [] };
 }
 
 function detailModules(market) {

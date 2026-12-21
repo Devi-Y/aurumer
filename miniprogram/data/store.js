@@ -1,4 +1,14 @@
-const bundledSnapshot = require("./live-snapshot");
+let _bundledSnapshot = null;
+let _homeBoot = null;
+try { _homeBoot = require("./home-boot"); } catch (error) { _homeBoot = null; }
+
+function getBundledSnapshot() {
+  if (!_bundledSnapshot) {
+    _bundledSnapshot = require("./live-snapshot");
+  }
+  return _bundledSnapshot;
+}
+
 const { degradeStaleActions, compareSnapshotVersions, weekdayAgeMs } = require("../utils/action-freshness");
 let runtimeConfig = {};
 let cdnTransport = null;
@@ -63,6 +73,13 @@ function prepareSnapshot(snapshot) {
     return preparedValue;
   }
   const next = degradeStaleActions(snapshot);
+  const bundledSnapshot = getBundledSnapshot();
+  if (snapshot === bundledSnapshot) {
+    preparedRef = snapshot;
+    preparedMinute = minute;
+    preparedValue = next;
+    return next;
+  }
   if (next && next.us && Array.isArray(next.us.stocks)) {
     const bundledMap = new Map(
       ((bundledSnapshot && bundledSnapshot.us && bundledSnapshot.us.stocks) || [])
@@ -112,6 +129,9 @@ function prepareSnapshot(snapshot) {
       || !q.weekKlines.length
       || !Array.isArray(q.history)
       || q.history.length < 200
+      || q.expenseRatio == null
+      || q.high52w == null
+      || q.low52w == null
     ))
     && Array.isArray(bundledSnapshot?.us?.sleeveQuotes)
   ) {
@@ -123,6 +143,16 @@ function prepareSnapshot(snapshot) {
         const b = bSleeveMap.get(q.symbol);
         if (!b) return q;
         let patched = q;
+        if (patched.expenseRatio == null && b.expenseRatio != null) {
+          patched = { ...patched, expenseRatio: b.expenseRatio };
+        }
+        if ((patched.high52w == null || patched.low52w == null) && b.high52w != null && b.low52w != null) {
+          const px = Number(patched.price);
+          const hi = Number.isFinite(px) && px > 0 ? Math.max(Number(b.high52w), px) : Number(b.high52w);
+          const lo = Number.isFinite(px) && px > 0 ? Math.min(Number(b.low52w), px) : Number(b.low52w);
+          const dd = Number.isFinite(px) && px > 0 && hi > 0 ? Number((((px - hi) / hi) * 100).toFixed(1)) : b.drawdown52w;
+          patched = { ...patched, high52w: hi, low52w: lo, ...(patched.drawdown52w == null && dd != null ? { drawdown52w: dd } : {}) };
+        }
         if ((!Array.isArray(patched.klines) || !patched.klines.length) && Array.isArray(b.klines) && b.klines.length) {
           patched = { ...patched, klines: alignBackfilledKlines(b.klines, patched.price) };
         }
@@ -297,7 +327,8 @@ function prepareSnapshot(snapshot) {
 function hydrateFromStorage() {
   if (storageChecked) return;
   storageChecked = true;
-  memorySnapshot = prepareSnapshot(bundledSnapshot);
+  const bundled = getBundledSnapshot();
+  memorySnapshot = prepareSnapshot(bundled);
   if (typeof wx === "undefined" || !wx || typeof wx.getStorageSync !== "function") return;
   try {
     // 先读百字节级元信息，若本地缓存不比随包快照更新，直接跳过数百 KB 大 JSON 同步反序列化。
@@ -584,10 +615,13 @@ function loadSnapshot(onUpdate, onComplete, options = {}) {
   let initialSnapshot = prepareSnapshot(memorySnapshot);
   let initialSource = memorySource;
   let initialWarning = memoryWarning;
-  if (!isUsableSnapshot(initialSnapshot) && isUsableSnapshot(bundledSnapshot)) {
-    initialSnapshot = prepareSnapshot(bundledSnapshot);
-    initialSource = "离线备用数据";
-    initialWarning = "";
+  if (!isUsableSnapshot(initialSnapshot)) {
+    const bundled = getBundledSnapshot();
+    if (isUsableSnapshot(bundled)) {
+      initialSnapshot = prepareSnapshot(bundled);
+      initialSource = "离线备用数据";
+      initialWarning = "";
+    }
   }
   memorySnapshot = initialSnapshot;
   let deliveredKey = "";
@@ -630,15 +664,18 @@ function loadSnapshot(onUpdate, onComplete, options = {}) {
 }
 
 function peekBundledUpdatedAt() {
-  return (bundledSnapshot && bundledSnapshot.updatedAt) || "";
+  if (_bundledSnapshot && _bundledSnapshot.updatedAt) return _bundledSnapshot.updatedAt;
+  if (_homeBoot && _homeBoot.updatedAt) return _homeBoot.updatedAt;
+  const bundled = getBundledSnapshot();
+  return (bundled && bundled.updatedAt) || "";
 }
 
 function warmSnapshotCache() {
   hydrateFromStorage();
 }
 
-module.exports = {
-  bundledSnapshot,
+const storeExports = {
+  getBundledSnapshot,
   peekBundledUpdatedAt,
   warmSnapshotCache,
   isUsableSnapshot,
@@ -649,3 +686,8 @@ module.exports = {
   freshnessKind,
   prepareSnapshot,
 };
+Object.defineProperty(storeExports, "bundledSnapshot", {
+  enumerable: true,
+  get: getBundledSnapshot,
+});
+module.exports = storeExports;

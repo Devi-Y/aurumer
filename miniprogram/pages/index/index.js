@@ -1,7 +1,10 @@
-const { loadSnapshot, snapshotVersionKey, peekBundledUpdatedAt, warmSnapshotCache, bundledSnapshot } = require("../../data/store");
+const { loadSnapshot, snapshotVersionKey, peekBundledUpdatedAt, warmSnapshotCache } = require("../../data/store");
+let homeBoot = null;
+try { homeBoot = require("../../data/home-boot"); } catch (_) { homeBoot = null; }
 const { track, trackHomeVisit } = require("../../utils/analytics");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
-const { allItems, usPoolItems } = require("../../utils/answers");
+const { allItems, usPoolItems, usSleeveItems } = require("../../utils/answers");
+const { prewarmSectionMarket } = require("../../utils/section-prewarm");
 const OFFERS = require("../../config/offers");
 const SERVICE_LINKS = require("../../config/services");
 const { asOfText } = require("../../utils/dates");
@@ -130,9 +133,10 @@ const SEARCH_ALIASES = {
   "03275": "微亿智造 wyzz",
   VOO: "标普500 etf 标普 bp500",
   QQQ: "纳指100 纳斯达克 etf nz100",
-  SCHD: "美股红利 etf mghl",
-  JEPQ: "备兑 高息 etf",
-  SGOV: "短债 美债 现金管理",
+  SCHD: "美股红利 高股息 etf mghl",
+  JEPQ: "纳指高息 备兑 高息 月息 etf jepq",
+  O: "月月收租 房产信托 收租 reits",
+  SGOV: "短债 美债 现金管理 美元短债",
   GOOGL: "google 谷歌 alphabet gg guge",
   META: "facebook fb 脸书 ls",
   AAPL: "iphone 苹果 pg pingguo",
@@ -231,6 +235,20 @@ function entriesWithLiveSubs(snapshot) {
   return GRID_ENTRIES.map((entry) => (subs[entry.id] ? { ...entry, sub: subs[entry.id] } : entry));
 }
 
+function entriesFromHomeBoot(boot) {
+  if (!boot || typeof boot !== "object") return GRID_ENTRIES;
+  const subs = { ...(boot.subs || {}) };
+  if (Array.isArray(boot.hkDates)) {
+    const todayCn = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+    const openCount = boot.hkDates.filter((pair) => Array.isArray(pair) && /^\d{4}-\d{2}-\d{2}$/.test(pair[0]) && pair[0] >= todayCn).length;
+    const pendingCount = boot.hkDates.filter((pair) => Array.isArray(pair) && /^\d{4}-\d{2}-\d{2}$/.test(pair[1]) && pair[1] >= todayCn && (!pair[0] || pair[0] < todayCn)).length;
+    if (openCount) subs.hk = `招股中 ${openCount} 只`;
+    else if (pendingCount) subs.hk = `待上市 ${pendingCount} 只`;
+    else delete subs.hk;
+  }
+  return GRID_ENTRIES.map((entry) => (subs[entry.id] ? { ...entry, sub: subs[entry.id] } : entry));
+}
+
 function buildSearchIndex(snapshot) {
   const rows = [];
   const seen = new Set();
@@ -279,6 +297,7 @@ function buildSearchIndex(snapshot) {
     });
   };
   for (const item of usPoolItems(snapshot)) pushItem("us", item);
+  for (const item of usSleeveItems(snapshot)) pushItem("us", item);
   for (const market of ["a", "hk", "guru", "gold"]) {
     for (const item of allItems(snapshot, market)) pushItem(market, item);
   }
@@ -294,7 +313,7 @@ const ICONS = meUiIcons();
 
 Page({
   data: {
-    entries: entriesWithLiveSubs(bundledSnapshot),
+    entries: entriesFromHomeBoot(homeBoot),
     navTopPx: 48,
     navHeightPx: 32,
     navRightPadPx: 98,
@@ -402,8 +421,11 @@ Page({
     }, 90);
     markets.forEach((mkt, idx) => {
       setTimeout(() => {
-        try { allItems(snapshot, mkt); } catch (_) {}
-      }, 140 + idx * 35);
+        try {
+          const warmed = prewarmSectionMarket(snapshot, mkt, this._dataKey);
+          if (!warmed) allItems(snapshot, mkt);
+        } catch (_) {}
+      }, 150 + idx * 55);
     });
   },
   onSearchFocus() {

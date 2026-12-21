@@ -4,10 +4,10 @@ const { setDataIfChanged } = require("../../utils/set-data");
 const PRODUCT = require("../../config/product");
 const { track } = require("../../utils/analytics");
 const { RESEARCH_DISCLAIMER, RISK_LABEL } = require("../../utils/disclaimer");
-const { loadSnapshot, snapshotVersionKey } = require("../../data/store");
+const { loadSnapshot, snapshotVersionKey, getBundledSnapshot } = require("../../data/store");
 const { plainLabel, simpleHighlights } = require("../../utils/plain-reading");
 const { freshnessBanner } = require("../../utils/freshness-ui");
-const { allItems, allAShareStockItems, findItem, money, INVESTOR_NAMES, formatRange, shortCompanyName, shortOrgList, normalizeHkAction, usHeatDriver, tickerZhLabel, tickerShortZh, usPoolItems } = require("../../utils/answers");
+const { allItems, allAShareStockItems, findItem, money, INVESTOR_NAMES, formatRange, shortCompanyName, shortOrgList, normalizeHkAction, usHeatDriver, tickerZhLabel, tickerShortZh, usPoolItems, usSleeveItems } = require("../../utils/answers");
 const { scoreForItem } = require("../../utils/strategy-score");
 const { buildStrategySignal } = require("../../utils/strategy-signals");
 const { buildHkExitPlan, buildHkExitBands, HK_HOT_OVERSUBSCRIPTION } = require("../../utils/hk-exit-plan");
@@ -16,8 +16,13 @@ const { isPositionChange, instrumentSuffix } = require("../../utils/guru-changes
 const { hkLeverageEligible, goldPlanView, yieldImpliedPlan, cleanUsGrossMargin, US_BANK_SYMBOLS, isABankCode } = require("../../utils/market-lenses");
 const { goldTurningViews } = require("../../utils/daily-answers");
 const strategyEvidence = require("../../data/strategy-evidence");
-let bundledSnapshot = null;
-try { bundledSnapshot = require("../../data/live-snapshot"); } catch (_) { bundledSnapshot = null; }
+function getBundled() {
+  try {
+    return typeof getBundledSnapshot === "function" ? getBundledSnapshot() : require("../../data/live-snapshot");
+  } catch (_) {
+    return null;
+  }
+}
 const { captureFact, captureDecisionEvidence } = require("../../utils/fact-snapshot");
 const { marketSources, dedupeSources, sourceName } = require("../../utils/sources");
 const { filingsFor, formatFiling, formatFilingLine, filingCoverageNote } = require("../../utils/us-filings");
@@ -1428,8 +1433,123 @@ function buildHKView(base, item, snapshot) {
     : null;
 }
 
+function buildUSEtfView(base, item, snapshot) {
+  const raw = item.raw || {};
+  const meta = raw.etfMeta || {};
+  const symUpper = String(raw.symbol || item.code || item.id || "").toUpperCase();
+  const history = (Array.isArray(raw.history) ? raw.history : [])
+    .map((v) => (v && typeof v === "object" ? Number(v.close) : Number(v)))
+    .filter((v) => Number.isFinite(v) && v > 0);
+  const range = historyStats(history);
+  const quote = hasNumber(raw.price) && Number(raw.price) > 0 ? Number(raw.price) : null;
+  const quoteDate = dayText(raw.asOf);
+  const hi52 = hasNumber(raw.high52w) ? Number(raw.high52w) : (range ? range.high : null);
+  const lo52 = hasNumber(raw.low52w) ? Number(raw.low52w) : (range ? range.low : null);
+  const pos52 = (quote != null && hi52 != null && lo52 != null && hi52 > lo52)
+    ? Math.max(0, Math.min(100, Math.round(((quote - lo52) / (hi52 - lo52)) * 100)))
+    : null;
+  const erText = hasNumber(raw.expenseRatio) ? `${Number(raw.expenseRatio).toFixed(2)}%` : "以招募书为准";
+  const dyText = hasNumber(raw.dividendYield) && Number(raw.dividendYield) > 0 ? `${Number(raw.dividendYield).toFixed(2)}%` : "随成分派发";
+  const ret1yText = hasNumber(raw.return1y) ? formatPercent(raw.return1y) : (range ? formatPercent(((history[history.length - 1] - history[0]) / history[0]) * 100) : "暂缺");
+
+  base.isUsEtf = true;
+  base.title = raw.shortName || meta.shortName || item.name || symUpper;
+  base.code = symUpper;
+  base.badge = meta.shortTag || "美股ETF";
+  base.score = "";
+  base.answer = meta.note || "一篮子美股分散配置工具，免去挑单只个股的踩雷风险。";
+
+  base.metrics = compactFacts([
+    ["历史报价", money(quote)],
+    ["报价日涨跌", formatPercent(raw.changePercent)],
+    ["年管理费", erText],
+    ["年股息率", dyText],
+    ["近1年涨跌", ret1yText],
+    ["派息节奏", meta.freq || "按季派息"],
+    ["52周最低", lo52 != null ? money(lo52) : null],
+    ["52周最高", hi52 != null ? money(hi52) : null],
+  ], 12);
+
+  base.highlights = [
+    { label: "年管理费", value: erText },
+    { label: "年化股息", value: dyText },
+    { label: "近1年", value: ret1yText },
+    { label: "派息节奏", value: meta.freq || "按季派息" },
+  ];
+
+  const chart = range ? priceVisual(history, `近 ${range.count} 个交易日收盘走势`, money, "", "区间涨跌") : null;
+  const posGauge = (pos52 != null && lo52 != null && hi52 != null)
+    ? withChartMeta({
+        kind: "gauge",
+        title: "近1年高低位置表盘",
+        src: gaugeSvg(pos52, { mode: "price" }),
+        badgeMain: `${pos52}% 分位`,
+        lowLabel: `低 ${money(lo52)}`,
+        midLabel: range ? `中位 ${money(range.median)}` : "",
+        highLabel: `高 ${money(hi52)}`,
+      })
+    : null;
+  const etfInfoTiles = metricTilesVisual([
+    ["年管理费", erText],
+    ["股息率", dyText],
+    ["近1年涨跌", ret1yText],
+    ["派息频率", meta.freq || "按季派息"],
+  ], "核心配置要素");
+
+  const bUsSnap = getBundled();
+  const rawSleeves = Array.isArray(snapshot?.us?.sleeveQuotes) && snapshot.us.sleeveQuotes.length
+    ? snapshot.us.sleeveQuotes
+    : (Array.isArray(bUsSnap?.us?.sleeveQuotes) ? bUsSnap.us.sleeveQuotes : []);
+  const vooObj = rawSleeves.find((s) => String(s?.symbol || "").toUpperCase() === "VOO");
+  const vooCloses = Array.isArray(vooObj?.history) ? vooObj.history.map((h) => Number(h?.close ?? h)).filter((v) => v > 0) : [];
+  const vsVooVisual = symUpper !== "VOO" && history.length >= 20 && vooCloses.length >= 20
+    ? buildDualLineCompareVisual(history, vooCloses, {
+        title: `近${Math.min(history.length, vooCloses.length)}日走势对比标普500`,
+        selfName: symUpper,
+        benchName: "标普500(VOO)",
+      })
+    : null;
+
+  setCharts(base, chart, posGauge, etfInfoTiles, vsVooVisual);
+  base.overviewCharts = [vsVooVisual || posGauge || etfInfoTiles].filter(Boolean).slice(0, 1);
+  base.trendCharts = [vsVooVisual, chart, posGauge].filter(Boolean);
+  base.dynamicsCharts = [];
+  base.evidenceCharts = [etfInfoTiles, posGauge].filter(Boolean);
+
+  base.facts = compactFacts([
+    ["代码", symUpper],
+    ["中文简称", meta.zhName || item.name],
+    ["跟踪标的", meta.tracking || raw.name],
+    ["管理机构", meta.issuer || "美国公开挂牌机构"],
+    ["年管理费率", erText],
+    ["近1年股息率", dyText],
+    ["派息频率", meta.freq || "按季派息"],
+    ["52周价格区间", (lo52 != null && hi52 != null) ? `${money(lo52)} – ${money(hi52)}` : null],
+    ["距52周高点", hasNumber(raw.drawdown52w) ? `${Number(raw.drawdown52w).toFixed(1)}%` : null],
+    ["近1年回报", ret1yText],
+    ["收录样本日", history.length ? `${history.length}个交易日` : null],
+    ["行情截至", quoteDate],
+  ]);
+  base.holdings = investorHoldings(snapshot, symUpper);
+  base.dynamics = null;
+  base.analysis = [
+    { title: "定位与优势", body: meta.note || "一篮子分散持仓，降低单只个股财报暴雷风险。" },
+    { title: "怎么买更稳", body: "宽基与红利工具适合按月或趁回调分批定投，不在连涨新高时一次性满仓；非美居民领美股现金分红通常由券商代扣 10%–30% 预提税。" },
+  ];
+  base.actions = [];
+  base.riskItems = [
+    { title: "市场与汇率波动", body: "场内 ETF 随美股大盘涨跌波动，不承诺保本或固定分红；以人民币换汇投资还需考虑美元兑人民币汇率波动。" },
+  ];
+  base.risk = base.riskItems.map((entry) => `${entry.title}：${entry.body}`).join(" ");
+  base.sourceNote = quoteDate ? `公开美股行情与基金资料 · 截至 ${quoteDate}` : "公开美股行情与基金资料";
+}
+
 function buildUSView(base, item, snapshot) {
   const raw = item.raw || {};
+  if (raw.assetType === "etf") {
+    buildUSEtfView(base, item, snapshot);
+    return;
+  }
   const fund = raw.fund || {};
   const history = (Array.isArray(raw.history) ? raw.history : []).filter((value) => hasNumber(value) && Number(value) > 0);
   const range = historyStats(history);
@@ -1720,9 +1840,10 @@ function buildUSView(base, item, snapshot) {
     usDualFinVisual || revenueVisual,
     netIncomeVisual,
   );
+  const bUsSnap = getBundled();
   const rawSleeves = Array.isArray(snapshot?.us?.sleeveQuotes) && snapshot.us.sleeveQuotes.length
     ? snapshot.us.sleeveQuotes
-    : (Array.isArray(bundledSnapshot?.us?.sleeveQuotes) ? bundledSnapshot.us.sleeveQuotes : []);
+    : (Array.isArray(bUsSnap?.us?.sleeveQuotes) ? bUsSnap.us.sleeveQuotes : []);
   const vooObj = rawSleeves.find((s) => String(s?.symbol || "").toUpperCase() === "VOO");
   const vooCloses = Array.isArray(vooObj?.history) ? vooObj.history.map((h) => Number(h?.close ?? h)).filter((v) => v > 0) : [];
   const usVsVooVisual = symUpper !== "VOO" && history.length >= 15 && vooCloses.length >= 15
@@ -3215,6 +3336,46 @@ function buildDetailReferencePlan(base, item, snapshot) {
   const itemFresh = raw.actionsFresh !== false;
   const fresh = snapFresh && itemFresh;
 
+  if (item.market === "us" && raw.assetType === "etf") {
+    const closes = (Array.isArray(raw.history) ? raw.history : [])
+      .map((v) => (v && typeof v === "object" ? Number(v.close) : Number(v)))
+      .filter((v) => Number.isFinite(v) && v > 0);
+    const price = Number(raw.price);
+    const lo52 = hasNumber(raw.low52w) ? Number(raw.low52w) : (closes.length ? Math.min(...closes) : NaN);
+    const hi52 = hasNumber(raw.high52w) ? Number(raw.high52w) : (closes.length ? Math.max(...closes) : NaN);
+    if (!fresh || !(price > 0) || !(hi52 > lo52)) {
+      return {
+        stale: true,
+        title: "近1年定投位置参考",
+        verdictBadge: "数据待更新",
+        verdictTone: "settled",
+        summary: "当前行情待更新，暂不展示定投高低参考。",
+        rows: [],
+      };
+    }
+    const pos = Math.round(((price - lo52) / (hi52 - lo52)) * 100);
+    let verdictBadge = "位置适中 · 按计划定投";
+    let verdictTone = "caution";
+    if (pos <= 30) {
+      verdictBadge = "近1年偏低 · 宜分批加码";
+      verdictTone = "worth";
+    } else if (pos >= 80) {
+      verdictBadge = "近1年偏高 · 小额定投勿追";
+      verdictTone = "caution";
+    }
+    return {
+      stale: false,
+      title: "近1年定投位置参考",
+      verdictBadge,
+      verdictTone,
+      summary: (raw.etfMeta && raw.etfMeta.note) || "宽基与红利ETF适合分批定投，平滑单次买点高低。",
+      rows: [
+        { key: "low", label: "52周低点参考", value: money(lo52), note: `距低 +${(((price - lo52) / lo52) * 100).toFixed(1)}%` },
+        { key: "high", label: "52周高点参考", value: money(hi52), note: price >= hi52 ? "近新高" : `距高 −${(((hi52 - price) / hi52) * 100).toFixed(1)}%` },
+      ],
+    };
+  }
+
   if (item.market === "us") {
     const sig = buildStrategySignal(item);
     const plan = fresh ? raw.pricePlan : null;
@@ -3464,7 +3625,7 @@ function detailView(item, snapshot) {
   // 标题用简称；全称放在公司资料里。黄金条目的 name 是列表里的问句
   // （「现在怎么做」），buildGoldView 已经给了标题，这里不再盖回去。
   if (item.market !== "gold") {
-    base.title = item.raw?.assetType === "fund"
+    base.title = (item.raw?.assetType === "fund" || item.raw?.assetType === "etf")
       ? (item.raw.shortName || item.name || base.title)
       : shortCompanyName(item.name || base.title, base.title, 10);
   }
@@ -3612,24 +3773,27 @@ function detailView(item, snapshot) {
     const fmtK = (v) => `${kPrefix}${Number(v).toFixed(kDigits)}`;
     const dSrc = klineSvg(rawHeroKlines, { width: 640, height: 204, maxBars: 42, buyPrice: kBuyRef, sellPrice: kSellRef });
     const dMeta = computeKlineMeta(rawHeroKlines, 42);
-    const wkBars = aggregateWeeklyKlines(rawHeroKlines);
+    const wkBars = (Array.isArray(raw.weekKlines) && raw.weekKlines.length >= 6)
+      ? raw.weekKlines
+      : aggregateWeeklyKlines(rawHeroKlines);
     const hasWeekK = wkBars.length >= 3;
+    const wkMax = (Array.isArray(raw.weekKlines) && raw.weekKlines.length >= 6) ? 24 : 16;
     const wSrc = hasWeekK
-      ? klineSvg(wkBars, { width: 640, height: 204, maxBars: 16, buyPrice: kBuyRef, sellPrice: kSellRef })
+      ? klineSvg(wkBars, { width: 640, height: 204, maxBars: wkMax, buyPrice: kBuyRef, sellPrice: kSellRef })
       : dSrc;
-    const wMeta = computeKlineMeta(hasWeekK ? wkBars : rawHeroKlines, 16);
+    const wMeta = computeKlineMeta(hasWeekK ? wkBars : rawHeroKlines, wkMax);
     base.hasHeroKline = Boolean(dSrc);
     base.hasHeroWeekKline = hasWeekK;
     base.heroKlineDailySrc = dSrc;
     base.heroKlineWeeklySrc = wSrc;
     base.heroKlineDailyLegend = dMeta ? {
-      ma5Text: dMeta.ma5 != null ? `MA5 ${fmtK(dMeta.ma5)}` : "",
-      ma20Text: dMeta.ma20 != null ? `MA20 ${fmtK(dMeta.ma20)}` : "",
+      ma5Text: dMeta.ma5 != null ? `5日均线 ${fmtK(dMeta.ma5)}` : "",
+      ma20Text: dMeta.ma20 != null ? `20日均线 ${fmtK(dMeta.ma20)}` : "",
       hiLoText: `高 ${fmtK(dMeta.high)} / 低 ${fmtK(dMeta.low)}`,
     } : null;
     base.heroKlineWeeklyLegend = wMeta ? {
-      ma5Text: wMeta.ma5 != null ? `5周线 ${fmtK(wMeta.ma5)}` : "",
-      ma20Text: wMeta.ma20 != null ? `20周线 ${fmtK(wMeta.ma20)}` : "",
+      ma5Text: wMeta.ma5 != null ? `5周均线 ${fmtK(wMeta.ma5)}` : "",
+      ma20Text: wMeta.ma20 != null ? `20周均线 ${fmtK(wMeta.ma20)}` : "",
       hiLoText: `高 ${fmtK(wMeta.high)} / 低 ${fmtK(wMeta.low)}`,
     } : null;
     const kCard = dSrc ? withChartMeta({
@@ -3723,12 +3887,20 @@ function buildHeroVisualMeta(base, item, snapshot) {
 
   if (item.market === "us") {
     displayCode = String(base.code || item.code || item.id || "").toUpperCase();
-    const fund = raw.fund || {};
-    const heroGm = cleanUsGrossMargin(displayCode, fund.grossMargin);
-    if (tag) heroTags.push(tag);
-    heroTags.push("1股起买");
-    if (hasNumber(fund.pe) && Number(fund.pe) > 0) heroTags.push(`市盈 ${Number(fund.pe).toFixed(0)}倍`);
-    if (heroGm != null) heroTags.push(`毛利 ${Number(heroGm).toFixed(0)}%`);
+    if (raw.assetType === "etf") {
+      const meta = raw.etfMeta || {};
+      if (meta.shortTag) heroTags.push(meta.shortTag);
+      if (hasNumber(raw.expenseRatio)) heroTags.push(`年费 ${Number(raw.expenseRatio).toFixed(2)}%`);
+      if (hasNumber(raw.dividendYield) && Number(raw.dividendYield) > 0) heroTags.push(`年息 ${Number(raw.dividendYield).toFixed(2)}%`);
+      else heroTags.push("1股起买");
+    } else {
+      const fund = raw.fund || {};
+      const heroGm = cleanUsGrossMargin(displayCode, fund.grossMargin);
+      if (tag) heroTags.push(tag);
+      heroTags.push("1股起买");
+      if (hasNumber(fund.pe) && Number(fund.pe) > 0) heroTags.push(`市盈 ${Number(fund.pe).toFixed(0)}倍`);
+      if (heroGm != null) heroTags.push(`毛利 ${Number(heroGm).toFixed(0)}%`);
+    }
     const closes = (Array.isArray(raw.history) ? raw.history : [])
       .map((entry) => Number(entry && entry.close != null ? entry.close : entry))
       .filter((v) => Number.isFinite(v) && v > 0);
@@ -3948,9 +4120,16 @@ function buildDetailModules(view, market) {
   // holdingsCharts/evidenceCharts，不再靠标题正则去猜该进哪个 tab。下面的
   // 正则分类逻辑现在没有市场会走到，留作未注册新市场时的兜底，不删。
   if (market === "us" || market === "a" || market === "hk" || market === "guru" || market === "gold") {
+    const mods = view && view.isUsEtf
+      ? [
+          { id: "overview", label: "怎么看" },
+          { id: "trend", label: "价格" },
+          { id: "evidence", label: "依据" },
+        ]
+      : detailModules(market);
     return {
       ...view,
-      modules: detailModules(market),
+      modules: mods,
       overviewCharts: view.overviewCharts || [],
       trendCharts: view.trendCharts || [],
       dynamicsCharts: view.dynamicsCharts || [],
@@ -4011,6 +4190,10 @@ function getPeerPoolForMarket(snapshot, item) {
     if (PEER_POOL_CACHE) PEER_POOL_CACHE.set(snapshot, byKey);
   }
   if (item.market === "us") {
+    if (item.raw?.assetType === "etf") {
+      if (!byKey.usSleeves) byKey.usSleeves = usSleeveItems(snapshot);
+      return byKey.usSleeves;
+    }
     if (!byKey.usItems) byKey.usItems = allItems(snapshot, "us");
     const seven = byKey.usItems.filter((row) => row.group === "seven");
     if (seven.some((row) => row.id === item.id)) return seven;
@@ -4123,7 +4306,7 @@ function buildShareCardText(view, dataAsOf) {
   return lines.filter(Boolean).join("\n");
 }
 
-function slimViewForSetData(view, activeModule = "overview") {
+function slimViewForSetData(view, activeModule = "overview", heroChartMode = "dayK") {
   if (!view || typeof view !== "object") return {};
   const {
     charts,
@@ -4138,6 +4321,7 @@ function slimViewForSetData(view, activeModule = "overview") {
     priceCharts,
     financeCharts,
     researchCharts,
+    usPriceChart,
     ...slim
   } = view;
   const needsEvidence = ["evidence", "finance", "research", "source", "risk", "summary"].includes(activeModule);
@@ -4148,6 +4332,16 @@ function slimViewForSetData(view, activeModule = "overview") {
     slim.riskItems = [];
     slim.sourceLinks = [];
     slim.visual = null;
+  }
+  if (activeModule !== "dynamics") {
+    slim.dynamics = null;
+  }
+  if (slim.hasHeroKline) {
+    const showWeek = heroChartMode === "weekK" && slim.hasHeroWeekKline !== false;
+    const showLine = heroChartMode === "line";
+    if (!showWeek) slim.heroKlineWeeklySrc = "";
+    if (!showLine) slim.heroSpark = "";
+    if (showWeek || showLine) slim.heroKlineDailySrc = "";
   }
   return slim;
 }
@@ -4241,7 +4435,18 @@ Page({
   switchHeroChartMode(event) {
     const mode = String(event.currentTarget.dataset.mode || "dayK");
     if (!mode || mode === this.data.heroChartMode) return;
-    this.setData({ heroChartMode: mode });
+    const patch = { heroChartMode: mode };
+    const full = this._fullView;
+    if (full && full.hasHeroKline) {
+      if (mode === "weekK" && full.hasHeroWeekKline !== false && full.heroKlineWeeklySrc && !this.data.view.heroKlineWeeklySrc) {
+        patch["view.heroKlineWeeklySrc"] = full.heroKlineWeeklySrc;
+      } else if (mode === "line" && full.heroSpark && !this.data.view.heroSpark) {
+        patch["view.heroSpark"] = full.heroSpark;
+      } else if ((mode === "dayK" || (mode === "weekK" && full.hasHeroWeekKline === false)) && full.heroKlineDailySrc && !this.data.view.heroKlineDailySrc) {
+        patch["view.heroKlineDailySrc"] = full.heroKlineDailySrc;
+      }
+    }
+    this.setData(patch);
   },
   onLoad(options) {
     this._detailItem = null;
@@ -4277,6 +4482,10 @@ Page({
         },
       });
       if (seed.title) wx.setNavigationBarTitle({ title: seed.title });
+      if (typeof wx !== "undefined" && wx && typeof wx.canIUse === "function" && typeof setTimeout === "function") {
+        setTimeout(() => this.refresh(), 16);
+        return;
+      }
     }
     this.refresh();
   },
@@ -4368,7 +4577,7 @@ Page({
           ready: true,
           loading: false,
           loadError: "",
-          view: slimViewForSetData(view, activeModule),
+          view: slimViewForSetData(view, activeModule, this.data.heroChartMode),
           peerNav,
           starred: isQuickStarred(item.market, item.id),
           dividendCalcView: view.dividendCalc ? this.formatDividendCalc(view.dividendCalc, this.data.dividendShares, this.data.dividendYears, this.data.dividendCostMode) : null,
@@ -4403,7 +4612,13 @@ Page({
           name: view.title || item.name,
           code: view.code || item.code || "",
         });
-        if (PRODUCT.memberToolsEnabled) this.refreshMemberLink();
+        if (PRODUCT.memberToolsEnabled) {
+          if (typeof wx !== "undefined" && wx && typeof wx.canIUse === "function" && typeof setTimeout === "function") {
+            setTimeout(() => this.refreshMemberLink(), 240);
+          } else {
+            this.refreshMemberLink();
+          }
+        }
       } catch (error) {
         console.error("[望岳] detail render failed", error);
         this.setData({
@@ -4734,7 +4949,9 @@ Page({
       moreEvidenceExpanded: moduleId === "evidence" ? this.data.moreEvidenceExpanded : false,
     };
     if (this._fullView && ["evidence", "finance", "research", "source", "risk", "summary"].includes(moduleId) && (!this.data.view.facts || !this.data.view.facts.length)) {
-      patch.view = slimViewForSetData(this._fullView, moduleId);
+      patch.view = slimViewForSetData(this._fullView, moduleId, this.data.heroChartMode);
+    } else if (this._fullView && moduleId === "dynamics" && !this.data.view.dynamics) {
+      patch["view.dynamics"] = this._fullView.dynamics;
     }
     this.setData(patch, () => this.drawActiveLineCharts());
   },

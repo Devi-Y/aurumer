@@ -1,6 +1,6 @@
 const { getDividendStability } = require("./dividend-stability");
 const { getHistoricalDividendYield } = require("./historical-dividend-yield");
-const { degradeStaleActions } = require("./action-freshness");
+const { degradeStaleActions, isActionFresh } = require("./action-freshness");
 const { guardHKDates } = require("./hk-date-state");
 const { guruOverlapItems } = require("./guru-overlap");
 const { SMART_MONEY_PROFILES, annualRank } = require("./smart-money");
@@ -1077,6 +1077,109 @@ function groupDefinitions(snapshot, market) {
   }));
 }
 
+const US_SLEEVE_META = {
+  VOO: {
+    zhName: "标普500 ETF",
+    shortName: "标普500 ETF",
+    shortTag: "美股大盘底仓",
+    defaultEr: 0.03,
+    tracking: "标普500指数（500家全美龙头）",
+    issuer: "Vanguard 先锋领航",
+    freq: "按季派息",
+    note: "一键买齐苹果、微软、英伟达等500家美国大盘龙头，年管理费低至0.03%，适合普通家庭长期免选股定投。",
+  },
+  QQQ: {
+    zhName: "纳指100 ETF",
+    shortName: "纳指100 ETF",
+    shortTag: "科技龙头宽基",
+    defaultEr: 0.20,
+    tracking: "纳斯达克100指数（百强科技非金融）",
+    issuer: "Invesco 景顺",
+    freq: "按季派息",
+    note: "集中持有纳斯达克前100家科技与创新龙头，弹性与波动均高于标普500，适合拉长周期分批定投。",
+  },
+  SCHD: {
+    zhName: "美股红利 ETF",
+    shortName: "美股红利 ETF",
+    shortTag: "高息现金流",
+    defaultEr: 0.06,
+    tracking: "道琼斯美国红利100指数",
+    issuer: "Charles Schwab 嘉信",
+    freq: "按季派息",
+    note: "严选连续10年以上稳定派息且盈利健康的100家美国成熟企业，兼顾季度美元股息与稳健慢牛。",
+  },
+  JEPQ: {
+    zhName: "纳指备兑高息 ETF",
+    shortName: "纳指高息 ETF",
+    shortTag: "月度派息ETF",
+    defaultEr: 0.35,
+    tracking: "纳指100组合 + 备兑期权策略",
+    issuer: "J.P. Morgan 摩根大通",
+    freq: "按月派息",
+    note: "持有纳指科技龙头并卖出看涨期权换取月度高现金派息；大牛市涨幅受限，适合侧重月度美元现金流。",
+  },
+  O: {
+    zhName: "月月收租股 Realty Income",
+    shortName: "月月收租股 O",
+    shortTag: "商业地产月息",
+    defaultEr: null,
+    tracking: "美国零售与商业净租赁房产信托(REIT)",
+    issuer: "Realty Income Corp",
+    freq: "按月派息",
+    note: "按月派发股息的美国商业地产信托龙头，租户以便利店、药房与超市为主，股价对美联储利率较敏感。",
+  },
+  SGOV: {
+    zhName: "美元超短债 ETF",
+    shortName: "美元短债 ETF",
+    shortTag: "美元活钱管理",
+    defaultEr: 0.09,
+    tracking: "0–3个月美国短期国库券",
+    issuer: "iShares 安硕(贝莱德)",
+    freq: "按月派息",
+    note: "底层为3个月内到期的美国短期国债，净值波动极小、按月派息，适合闲置美元备用金停泊。",
+  },
+};
+
+function usSleeveItems(snapshot) {
+  snapshot = degradeStaleActions(snapshot);
+  const rawSleeves = Array.isArray(snapshot?.us?.sleeveQuotes) ? snapshot.us.sleeveQuotes : [];
+  const snapFresh = !snapshot || snapshot.actionsFresh !== false;
+  return rawSleeves
+    .filter((q) => q && q.symbol && Number.isFinite(Number(q.price)) && Number(q.price) > 0)
+    .map((q) => {
+      const sym = String(q.symbol).trim().toUpperCase();
+      const meta = US_SLEEVE_META[sym] || {
+        zhName: q.name || sym,
+        shortName: q.name || sym,
+        shortTag: "美股基准ETF",
+        tracking: q.name || sym,
+        issuer: "美国公开挂牌基金",
+        freq: "以基金公告为准",
+        note: "一篮子美股资产分散配置工具，建议核对费率与跟踪标的。",
+      };
+      const itemFresh = snapFresh && Boolean(q.asOf && isActionFresh(q.asOf));
+      return {
+        id: sym,
+        market: "us",
+        group: "etf",
+        lenses: ["etf"],
+        code: sym,
+        name: meta.zhName,
+        badge: meta.shortTag,
+        one: meta.note,
+        raw: {
+          ...q,
+          symbol: sym,
+          expenseRatio: q.expenseRatio != null ? q.expenseRatio : (meta.defaultEr ?? null),
+          assetType: "etf",
+          shortName: meta.shortName,
+          etfMeta: meta,
+          actionsFresh: itemFresh,
+        },
+      };
+    });
+}
+
 function findItem(snapshot, market, id) {
   snapshot = degradeStaleActions(snapshot);
   const needle = String(id || "").trim().toUpperCase();
@@ -1104,8 +1207,12 @@ function findItem(snapshot, market, id) {
   if (found) return found;
   // A 股列表刻意只展示 10 个深度收息样本，但 20 个实时标的都必须能打开详情。
   if (market === "a") return aShareDetailFallback(snapshot, id);
-  // 美股同理：栏目页「全部」列出了池里每一只，没进任何榜单的也得能打开详情。
-  if (market === "us") return usPoolItems(snapshot).find((item) => normalize(item.id) === want) || null;
+  // 美股同理：栏目页「全部」列出了池里每一只，宽基/红利 ETF 也必须能直接搜到并打开详情。
+  if (market === "us") {
+    return usPoolItems(snapshot).find((item) => normalize(item.id) === want)
+      || usSleeveItems(snapshot).find((item) => normalize(item.id) === want)
+      || null;
+  }
   return null;
 }
 
@@ -1124,6 +1231,7 @@ module.exports = {
   allAShareStockItems,
   findItem,
   usPoolItems,
+  usSleeveItems,
   groupDefinitions,
   matchesGroup,
   money,

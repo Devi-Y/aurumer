@@ -8248,6 +8248,37 @@
   font-size: 21rpx;
   font-weight: 740;
 }
+.us-idx-etf-pill.is-link {
+  background: #133a63;
+  color: #fffdf9;
+  padding: 6rpx 16rpx;
+}
+.a-name-line {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-width: 0;
+}
+.a-pay-month {
+  flex: none;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  background: rgba(200, 155, 94, 0.14);
+  color: #7c5620;
+  font-size: 19rpx;
+  font-weight: 720;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.gold-channel-tip {
+  display: block;
+  padding-top: 10rpx;
+  border-top: 1rpx dashed rgba(200, 155, 94, 0.25);
+  color: #6b5329;
+  font-size: 21rpx;
+  font-weight: 660;
+  line-height: 1.38;
+}
 .us-idx-range-meta.tone-up { color: #d84a3a; font-weight: 760; }
 .us-idx-range-meta.tone-down { color: #1d8a5b; font-weight: 760; }
 .us-etf-quick-wrap {

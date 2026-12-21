@@ -13,7 +13,7 @@ const bundledSnapshot = require(path.join(miniDir, "data", "live-snapshot.js"));
 const { sanitizeSnapshot } = require(path.join(rootDir, "cloudfunctions", "aurum-data", "sanitize.js"));
 const { getHistoricalDividendYield } = require(path.join(miniDir, "utils", "historical-dividend-yield.js"));
 const { yieldImpliedPlan, US_NO_GROSS_MARGIN, US_BANK_SYMBOLS, A_BANK_CODES, isABankCode, cleanUsGrossMargin } = require(path.join(miniDir, "utils", "market-lenses.js"));
-const { allItems, findItem, usPoolItems } = require(path.join(miniDir, "utils", "answers.js"));
+const { allItems, findItem, usPoolItems, usSleeveItems } = require(path.join(miniDir, "utils", "answers.js"));
 const { scoreForItem } = require(path.join(miniDir, "utils", "strategy-score.js"));
 const { buildStrategySignal } = require(path.join(miniDir, "utils", "strategy-signals.js"));
 const { domesticGoldClose, historicalGoldSeries } = require(path.join(miniDir, "utils", "gold-series.js"));
@@ -297,6 +297,7 @@ for (const market of ["hk", "us", "a", "gold", "guru"]) {
 const detailConfig = loadPageFactory("pages/detail/index.js");
 const sampleTargets = [
   ...usPoolItems(snapshot).map((it) => ["us", it.id]),
+  ...usSleeveItems(snapshot).map((it) => ["us", it.id]),
   ...(snapshot.aShare.quotes || []).map((q) => ["a", q.code.replace(/\.(SH|SZ)$/i, "")]),
   ["a", "515180"],
   ...(snapshot.hk.listings || []).slice(0, 5).map((l) => ["hk", String(l.code || l.rawCode).replace(/\.HK$/i, "")]),

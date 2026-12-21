@@ -153,7 +153,7 @@
 /* Apple 股市风格双列整洁关键指标格：无外框嵌套，细线分隔，一眼扫完全部硬数字 */
 .apple-stats-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: 24rpx;
   margin-top: 12rpx;
   padding: 2rpx 4rpx;
@@ -163,6 +163,8 @@
 
 .apple-stat-cell {
   display: flex;
+  min-width: 0;
+  overflow: hidden;
   padding: 12rpx 0;
   align-items: baseline;
   justify-content: space-between;

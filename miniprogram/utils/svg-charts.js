@@ -99,8 +99,8 @@ function gaugeSvg(percent, { width = 260, height = 142, mode = "price" } = {}) {
   };
 
   const colors = mode === "yield"
-    ? ["#d97706", "#1d5fd1", "#159960"]
-    : ["#159960", "#1d5fd1", "#d97706"];
+    ? ["#d97706", "#1E4E79", "#159960"]
+    : ["#159960", "#1E4E79", "#d97706"];
 
   // 半圆从 180°（左端）顺时针到 360°（右端），中间留两道白缝增强仪表刻度感。
   const bgTrack = arc(180, 360, "#eef2f7");
@@ -746,10 +746,8 @@ function klineSvg(rawBars, {
   const bodyW = Math.max(3.2, Math.min(18, slotW * 0.64));
   const yAt = (v) => padTop + (1 - (v - lo) / span) * priceH;
 
-  const grid = [0.25, 0.5, 0.75].map((r) => {
-    const gy = f1(padTop + priceH * r);
-    return `<line x1="${padX}" y1="${gy}" x2="${width - padX}" y2="${gy}" stroke="#EAEFF5" stroke-width="1"/>`;
-  }).join("");
+  const gridD = [0.25, 0.5, 0.75].map((r) => `M${padX} ${f1(padTop + priceH * r)}H${width - padX}`).join("");
+  const grid = `<path d="${gridD}" stroke="#EAEFF5" stroke-width="1" fill="none"/>`;
 
   let refLines = "";
   if (buy !== null && sell !== null && sell > buy) {
@@ -767,34 +765,52 @@ function klineSvg(rawBars, {
   }
 
   const maxVol = hasVol ? Math.max(1e-6, ...effectiveVols) : 1;
-  let candles = "";
-  let volRects = "";
+  const bw = f1(bodyW);
+  let upWicksD = "";
+  let downWicksD = "";
+  let upHollowD = "";
+  let upFlatD = "";
+  let downBodyD = "";
+  let upVolD = "";
+  let downVolD = "";
   bars.forEach((b, i) => {
     const [o, h, l, c] = b;
     const v = effectiveVols[i];
     const isUp = c >= o;
-    const cx = padX + slotW * (i + 0.5);
-    const xLeft = cx - bodyW / 2;
-    const yH = yAt(h);
-    const yL = yAt(l);
+    const cx = f1(padX + slotW * (i + 0.5));
+    const xL = f1(padX + slotW * (i + 0.5) - bodyW / 2);
+    const yH = f1(yAt(h));
+    const yL = f1(yAt(l));
     const yO = yAt(o);
     const yC = yAt(c);
-    const topY = Math.min(yO, yC);
-    const rawBodyH = Math.abs(yC - yO);
-    const bodyH = Math.max(1.8, rawBodyH);
-    const color = isUp ? "#D9483B" : "#198F5E";
-    candles += `<line x1="${f1(cx)}" y1="${f1(yH)}" x2="${f1(cx)}" y2="${f1(yL)}" stroke="${color}" stroke-width="1.4" stroke-linecap="round"/>`;
-    if (isUp && bodyH >= 3.2) {
-      candles += `<rect x="${f1(xLeft)}" y="${f1(topY)}" width="${f1(bodyW)}" height="${f1(bodyH)}" rx="1" fill="#FFF7F5" stroke="${color}" stroke-width="1.5"/>`;
+    const topY = f1(Math.min(yO, yC));
+    const bodyH = Math.max(1.8, Math.abs(yC - yO));
+    const bh = f1(bodyH);
+    const rectCmd = `M${xL} ${topY}h${bw}v${bh}h-${bw}Z`;
+    if (isUp) {
+      upWicksD += `M${cx} ${yH}V${yL}`;
+      if (bodyH >= 3.2) upHollowD += rectCmd;
+      else upFlatD += rectCmd;
     } else {
-      candles += `<rect x="${f1(xLeft)}" y="${f1(topY)}" width="${f1(bodyW)}" height="${f1(bodyH)}" rx="1" fill="${color}"/>`;
+      downWicksD += `M${cx} ${yH}V${yL}`;
+      downBodyD += rectCmd;
     }
     if (hasVol && v > 0) {
-      const vh = Math.max(2.5, (v / maxVol) * volH);
-      const vy = volBottom - vh;
-      volRects += `<rect x="${f1(xLeft)}" y="${f1(vy)}" width="${f1(bodyW)}" height="${f1(vh)}" rx="1" fill="${color}" fill-opacity="${isUp ? "0.68" : "0.74"}"/>`;
+      const vhNum = Math.max(2.5, (v / maxVol) * volH);
+      const vy = f1(volBottom - vhNum);
+      const vh = f1(vhNum);
+      const vCmd = `M${xL} ${vy}h${bw}v${vh}h-${bw}Z`;
+      if (isUp) upVolD += vCmd;
+      else downVolD += vCmd;
     }
   });
+  const volRects = (upVolD ? `<path d="${upVolD}" fill="#D9483B" fill-opacity="0.68"/>` : "")
+    + (downVolD ? `<path d="${downVolD}" fill="#198F5E" fill-opacity="0.74"/>` : "");
+  const candles = (upWicksD ? `<path d="${upWicksD}" stroke="#D9483B" stroke-width="1.4" stroke-linecap="round" fill="none"/>` : "")
+    + (downWicksD ? `<path d="${downWicksD}" stroke="#198F5E" stroke-width="1.4" stroke-linecap="round" fill="none"/>` : "")
+    + (upHollowD ? `<path d="${upHollowD}" fill="#FFF7F5" stroke="#D9483B" stroke-width="1.5" stroke-linejoin="round"/>` : "")
+    + (upFlatD ? `<path d="${upFlatD}" fill="#D9483B"/>` : "")
+    + (downBodyD ? `<path d="${downBodyD}" fill="#198F5E"/>` : "");
 
   const buildMaPath = (arr) => {
     let d = "";

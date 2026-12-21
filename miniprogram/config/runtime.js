@@ -8,5 +8,5 @@
 module.exports = {
   cloudEnv: "cloud1-d6gl8we7c8fa1d672",
   memberFunction: "aurum-member",
-  snapshotCdnUrl: "https://wenyue-sz.com/aurum/live-snapshot.json",
+  snapshotCdnUrl: "",
 };

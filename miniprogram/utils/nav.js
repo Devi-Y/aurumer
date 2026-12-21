@@ -13,9 +13,17 @@ function openTab(url) {
   const target = routeOf(url);
   if (TAB_PAGES.has(target)) {
     const stack = currentStack();
+    if (stack.length && `/${stack[stack.length - 1].route}` === target) {
+      return;
+    }
     const idx = stack.findIndex((page) => `/${page.route}` === target);
     if (idx >= 0 && idx < stack.length - 1) {
       wx.navigateBack({ delta: stack.length - 1 - idx });
+      return;
+    }
+    const homeIdx = stack.findIndex((page) => `/${page.route}` === "/pages/index/index");
+    if (target === "/pages/me/index" && homeIdx >= 0 && stack.length < MAX_PAGE_STACK - 1) {
+      wx.navigateTo({ url, fail: () => wx.redirectTo({ url }) });
       return;
     }
     if (stack.length <= 1) {

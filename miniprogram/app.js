@@ -13,8 +13,8 @@ App({
     wx.cloud.init({
       env: runtime.cloudEnv,
     });
-    // 启动后异步预热云端快照，与首页随包首帧渲染并行，不阻塞打开速度。
-    setTimeout(() => prefetchSnapshot(), 0);
+    // 首屏与首次点击让出主线程与网络通道，1.2 秒后静默校验云端增量版本（无更新仅返回 160B unchanged）。
+    setTimeout(() => prefetchSnapshot(), 1200);
   },
   onShow(options) {
     setLaunch(options);

@@ -27,6 +27,7 @@ test("A-share Xiji benchmark: full 20-stock pool, 12-month calendar, cost-yield 
   assert.match(cashHero10.bondSpreadText, /较10年国债.*息差.*\+.*年多领 ¥/, "A-share cash hero computes live equity-bond yield spread");
   assert.ok(cashHero10.bondVisual && cashHero10.bondVisual.equityPct === 100 && cashHero10.bondVisual.bondPct < 70, "A-share cash hero exposes dual horizontal yield comparison bar");
   assert.ok(aMod.stableList.some((r) => /^连派\d+年$/.test(r.stableTag)), "A-share rows compute unbroken consecutive dividend years");
+  assert.ok(aMod.stableList.some((r) => /^\d+(?:\/\d+)?月派$/.test(r.payoutMonthsTag || "")), "A-share rows expose regular ex-dividend payout month tag");
   assert.ok(aMod.sectorDonut && aMod.sectorDonut.src.startsWith("data:image/svg+xml;base64,"), "A-share section exposes sector allocation donut SVG");
   assert.ok(aMod.sectorDonut.legend.every((s) => s.avgYieldText.startsWith("均息 ")), "A-share sector donut shows per-sector average dividend yield");
   assert.ok(aMod.fund && aMod.fund.hasKline && aMod.fund.dayKSrc.startsWith("data:image/svg+xml;base64,") && aMod.fund.weekKSrc.startsWith("data:image/svg+xml;base64,"), "515180.SH dividend ETF benchmark exposes interactive daily & weekly K-lines");
@@ -117,6 +118,18 @@ test("US Mag7 & Smart-Money Futu/Eastmoney/IBKR benchmark: FCF vs CapEx matrix, 
   assert.ok(goldMod.perCurrency.cny.hasKline && goldMod.perCurrency.usd.hasKline, "gold exposes real OHLC daily & weekly K-lines on both SGE Au99.99 and COMEX");
   assert.equal(goldMod.returnPills.length, 4, "gold exposes 5d/20d/60d/6m 4-window return strip");
   assert.ok(goldMod.macroItems.some((m) => m.key === "goldSilverRatio" && m.barPct > 0), "gold macro panel includes live COMEX Gold/Silver Ratio with visual meter");
+  assert.match(goldMod.perCurrency.cny.actionCard.channelTip, /积存金.*黄金ETF/, "gold action card surfaces bank accumulation gold / ETF vs jewelry fee tip");
+
+  const { api: detEtfApi } = loadPageExports("miniprogram/pages/detail/index.js", ["detailView", "buildDetailModules", "buildPeerNav"]);
+  for (const sym of ["VOO", "QQQ", "SCHD"]) {
+    const etfItem = findItem(snapshot, "us", sym);
+    assert.ok(etfItem && etfItem.raw.assetType === "etf", `findItem resolves US benchmark ETF ${sym}`);
+    const etfView = detEtfApi.buildDetailModules(detEtfApi.detailView(etfItem, snapshot), "us");
+    assert.ok(etfView.hasHeroKline && etfView.hasHeroWeekKline, `${sym} ETF detail renders daily & weekly K-lines`);
+    assert.equal(etfView.modules.length, 3, `${sym} ETF detail uses clean 3-tab layout without empty SEC filings tab`);
+    const pNav = detEtfApi.buildPeerNav(snapshot, etfItem);
+    assert.ok(pNav && pNav.indexText.endsWith("/6"), `${sym} participates in 6-ETF swipe queue`);
+  }
 
   const guruMod = secApi.buildGuruModule(snapshot);
   assert.ok(guruMod.actionDonut && guruMod.actionDonut.src.startsWith("data:image/svg+xml;base64,"), "guru exposes quarterly action breakdown donut SVG");

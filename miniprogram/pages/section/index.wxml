@@ -488,7 +488,15 @@
             aria-role="button"
           >{{item.name}}</text>
         </view>
-        <text wx:if="{{usIndexBoard.activeName}}" class="us-idx-etf-pill">{{usIndexBoard.activeName}}</text>
+        <text
+          wx:if="{{usIndexBoard.activeEtfSymbol}}"
+          class="us-idx-etf-pill is-link"
+          data-id="{{usIndexBoard.activeEtfSymbol}}"
+          bindtap="openUsDetail"
+          role="button"
+          aria-role="button"
+        >{{usIndexBoard.activeEtfCta}}</text>
+        <text wx:elif="{{usIndexBoard.activeName}}" class="us-idx-etf-pill">{{usIndexBoard.activeName}}</text>
       </view>
 
       <view class="us-idx-hero-head">
@@ -609,8 +617,8 @@
             wx:for="{{usEtfList}}"
             wx:key="symbol"
             class="us-etf-row"
-            data-key="{{item.symbol}}"
-            bindtap="selectUsIndexKey"
+            data-id="{{item.symbol}}"
+            bindtap="openUsDetail"
             hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
             role="button"
             aria-role="button"
@@ -1260,7 +1268,10 @@
         >
           <view class="a-row-top">
             <view class="a-row-main">
-              <text class="a-stock-name">{{item.name}}</text>
+              <view class="a-name-line">
+                <text class="a-stock-name">{{item.name}}</text>
+                <text wx:if="{{item.payoutMonthsTag}}" class="a-pay-month">{{item.payoutMonthsTag}}</text>
+              </view>
               <view class="plain-sub-row">
                 <text class="plain-sub-meta">{{item.codeShort || item.code}}</text>
                 <text class="a-action-pill tone-{{item.actionTone || item.verdictTone}}">{{item.actionTag || item.shortZone}}</text>
@@ -1305,7 +1316,10 @@
           <view class="a-row-top">
             <text class="a-rank {{item.rank <= 3 ? 'is-top' : ''}}">{{item.rank}}</text>
             <view class="a-row-main">
-              <text class="a-stock-name">{{item.name}}</text>
+              <view class="a-name-line">
+                <text class="a-stock-name">{{item.name}}</text>
+                <text wx:if="{{item.payoutMonthsTag}}" class="a-pay-month">{{item.payoutMonthsTag}}</text>
+              </view>
               <view class="plain-sub-row">
                 <text class="plain-sub-meta">{{item.stableTag}}</text>
                 <text class="a-action-pill tone-{{item.actionTone || item.verdictTone}}">{{item.actionTag || item.shortZone}}</text>
@@ -1341,7 +1355,10 @@
           <view class="a-row-top">
             <text class="a-rank {{item.rank <= 3 ? 'is-top' : ''}}">{{item.rank}}</text>
             <view class="a-row-main">
-              <text class="a-stock-name">{{item.name}}</text>
+              <view class="a-name-line">
+                <text class="a-stock-name">{{item.name}}</text>
+                <text wx:if="{{item.payoutMonthsTag}}" class="a-pay-month">{{item.payoutMonthsTag}}</text>
+              </view>
               <view class="plain-sub-row">
                 <text class="plain-sub-meta">{{item.codeShort || item.code}}</text>
                 <text class="a-action-pill tone-{{item.actionTone || item.verdictTone}}">{{item.actionTag || item.shortZone}}</text>
@@ -1409,6 +1426,7 @@
           <text class="gold-rule-txt">{{goldActionCard.holderRule}}</text>
         </view>
       </view>
+      <text wx:if="{{goldActionCard.channelTip}}" class="gold-channel-tip">{{goldActionCard.channelTip}}</text>
     </view>
 
     <view wx:if="{{goldReturnPills.length}}" class="gold-ret-strip" aria-hidden="true">

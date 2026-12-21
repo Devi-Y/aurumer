@@ -16,6 +16,59 @@ export const SLEEVE_ETFS = [
   { symbol: "SGOV", name: "iShares 短债 ETF", expenseRatio: 0.09 },
 ];
 
+function toCompactKlines(bars, maxCount = 75, alignPrice = null, digits = 2) {
+  const valid = (Array.isArray(bars) ? bars : []).filter((b) => b && Number.isFinite(Number(b.close)) && Number(b.close) > 0);
+  if (valid.length < 5) return [];
+  const slice = valid.slice(-maxCount);
+  const factor = 10 ** digits;
+  const maxVol = Math.max(0, ...slice.map((b) => Number(b.volume) || 0));
+  const out = slice.map((b) => {
+    const c = Math.round(Number(b.close) * factor) / factor;
+    const o = Number.isFinite(Number(b.open)) && Number(b.open) > 0 ? Math.round(Number(b.open) * factor) / factor : c;
+    const h = Math.max(o, c, Number.isFinite(Number(b.high)) && Number(b.high) > 0 ? Math.round(Number(b.high) * factor) / factor : c);
+    const l = Math.min(o, c, Number.isFinite(Number(b.low)) && Number(b.low) > 0 ? Math.round(Number(b.low) * factor) / factor : c);
+    const vPct = maxVol > 0 && Number(b.volume) > 0 ? Math.max(2, Math.min(100, Math.round((Number(b.volume) / maxVol) * 100))) : 0;
+    return [o, h, l, c, vPct];
+  });
+  const px = Number(alignPrice);
+  if (Number.isFinite(px) && px > 0 && out.length) {
+    const last = out[out.length - 1];
+    if (Math.abs(px - last[3]) / Math.max(last[3], 1e-6) < 0.04) {
+      const aligned = Math.round(px * factor) / factor;
+      last[3] = aligned;
+      last[1] = Math.max(last[1], last[0], aligned);
+      last[2] = Math.min(last[2], last[0], aligned);
+    }
+  }
+  return out;
+}
+
+function toWeeklyCompactKlines(bars, maxWeeks = 28, alignPrice = null, digits = 2) {
+  const valid = (Array.isArray(bars) ? bars : []).filter((b) => b && Number.isFinite(Number(b.close)) && Number(b.close) > 0);
+  if (valid.length < 15) return [];
+  const weeks = [];
+  for (let end = valid.length; end > 0; end -= 5) {
+    const start = Math.max(0, end - 5);
+    const chunk = valid.slice(start, end);
+    if (!chunk.length) continue;
+    const o = Number(chunk[0].open) > 0 ? Number(chunk[0].open) : Number(chunk[0].close);
+    const c = Number(chunk[chunk.length - 1].close);
+    let h = Math.max(o, c);
+    let l = Math.min(o, c);
+    let vol = 0;
+    for (const d of chunk) {
+      const dh = Number(d.high) > 0 ? Number(d.high) : Number(d.close);
+      const dl = Number(d.low) > 0 ? Number(d.low) : Number(d.close);
+      if (dh > h) h = dh;
+      if (dl < l) l = dl;
+      vol += Number.isFinite(Number(d.volume)) && Number(d.volume) > 0 ? Number(d.volume) : 0;
+    }
+    weeks.push({ date: chunk[chunk.length - 1].date, open: o, high: h, low: l, close: c, volume: vol });
+  }
+  weeks.reverse();
+  return toCompactKlines(weeks, maxWeeks, alignPrice, digits);
+}
+
 async function fetchYahooQuote(symbol) {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1y&events=div`;
   const response = await fetch(url, {
@@ -27,18 +80,30 @@ async function fetchYahooQuote(symbol) {
   const res0 = payload?.chart?.result?.[0] || {};
   const meta = res0.meta || {};
   const timestamps = Array.isArray(res0.timestamp) ? res0.timestamp : [];
-  const rawCloses = res0.indicators?.quote?.[0]?.close || [];
+  const q0 = res0.indicators?.quote?.[0] || {};
+  const rawOpens = q0.open || [];
+  const rawHighs = q0.high || [];
+  const rawLows = q0.low || [];
+  const rawCloses = q0.close || [];
+  const rawVols = q0.volume || [];
   const bars = [];
   for (let i = 0; i < timestamps.length; i += 1) {
     const ts = Number(timestamps[i]);
     const cl = Number(rawCloses[i]);
     if (!Number.isFinite(ts) || !Number.isFinite(cl) || cl <= 0) continue;
     const date = new Date(ts * 1000).toISOString().slice(0, 10);
-    bars.push({ date, close: Math.round(cl * 100) / 100 });
+    const c = Math.round(cl * 100) / 100;
+    const o = Number.isFinite(Number(rawOpens[i])) && Number(rawOpens[i]) > 0 ? Math.round(Number(rawOpens[i]) * 100) / 100 : c;
+    const h = Math.max(o, c, Number.isFinite(Number(rawHighs[i])) && Number(rawHighs[i]) > 0 ? Math.round(Number(rawHighs[i]) * 100) / 100 : c);
+    const l = Math.min(o, c, Number.isFinite(Number(rawLows[i])) && Number(rawLows[i]) > 0 ? Math.round(Number(rawLows[i]) * 100) / 100 : c);
+    const volume = Number.isFinite(Number(rawVols[i])) && Number(rawVols[i]) > 0 ? Number(rawVols[i]) : 0;
+    bars.push({ date, open: o, high: h, low: l, close: c, volume });
   }
   const allCloses = bars.map((b) => b.close).filter((v) => Number.isFinite(v) && v > 0);
-  const history = bars.slice(-120);
+  const history = bars.slice(-252).map((b) => ({ date: b.date, close: b.close }));
   const price = Number(meta.regularMarketPrice);
+  const klines = toCompactKlines(bars, 75, price, 2);
+  const weekKlines = toWeeklyCompactKlines(bars, 28, price, 2);
   const hi52 = allCloses.length ? Math.max(...allCloses) : null;
   const lo52 = allCloses.length ? Math.min(...allCloses) : null;
   const first1y = allCloses.length >= 20 ? allCloses[0] : null;
@@ -73,6 +138,8 @@ async function fetchYahooQuote(symbol) {
     low52w: lo52,
     drawdown52w,
     history,
+    ...(klines.length >= 8 ? { klines } : {}),
+    ...(weekKlines.length >= 6 ? { weekKlines } : {}),
     currency: meta.currency || "USD",
     asOf,
     source: "Yahoo Finance",
@@ -119,6 +186,8 @@ export async function writeSleeveQuotes(payload, outputPath = path.join(root, "d
         history: Array.isArray(q.history)
           ? q.history.map((h) => Number(h?.close ?? h)).filter((v) => Number.isFinite(v) && v > 0)
           : [],
+        ...(Array.isArray(q.klines) && q.klines.length ? { klines: q.klines } : {}),
+        ...(Array.isArray(q.weekKlines) && q.weekKlines.length ? { weekKlines: q.weekKlines } : {}),
       }));
       snap.revisionAt = new Date().toISOString();
       await writeFile(snapPath, `${JSON.stringify(snap, null, 2)}\n`);

@@ -2,13 +2,29 @@
   "pages": [
     "pages/index/index",
     "pages/me/index",
-    "pages/section/index",
-    "pages/list/index",
-    "pages/detail/index",
-    "pages/guide/index",
-    "pages/community/index"
+    "pages/section/index"
   ],
   "subpackages": [
+    {
+      "root": "pages/detail",
+      "name": "detail",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/list",
+      "name": "list",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/guide",
+      "name": "guide",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/community",
+      "name": "community",
+      "pages": ["index"]
+    },
     {
       "root": "pages/community-terms",
       "name": "communityTerms",
@@ -44,12 +60,16 @@
   },
   "preloadRule": {
     "pages/index/index": {
-      "network": "wifi",
-      "packages": ["communityTerms", "legal"]
+      "network": "all",
+      "packages": ["detail", "guide", "community", "communityTerms", "legal"]
+    },
+    "pages/section/index": {
+      "network": "all",
+      "packages": ["detail", "list"]
     },
     "pages/me/index": {
       "network": "all",
-      "packages": ["communityTerms", "legal"]
+      "packages": ["community", "communityTerms", "legal"]
     },
     "pages/community/index": {
       "network": "all",

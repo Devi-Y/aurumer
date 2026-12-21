@@ -33,14 +33,14 @@ const VIP_PERKS = [
     id: "us",
     iconKey: "perkCompare",
     title: "美股指数 · 标普纳指宽基与七雄",
-    sub: "三大核心指数走势、6只宽基/高息ETF与巨头横评",
+    sub: "三大核心指数K线、宽基红利ETF与七大巨头比价",
     url: "/pages/section/index?market=us",
   },
   {
     id: "a",
     iconKey: "perkShield",
     title: "A股收息 · 稳分红试算与未来预案",
-    sub: "20只高息龙头本金年领试算、派息月历与热力图",
+    sub: "20只高息龙头本金年领试算、派息月历与高低位置",
     url: "/pages/section/index?market=a",
   },
   {
@@ -211,8 +211,12 @@ Page({
     }
     this.setData(patch);
     if (typeof wx !== "undefined" && wx.cloud) {
-      this.refreshGroupState(false);
-      if (qp.connected) this.pullCloudProfile();
+      const nowMs = Date.now();
+      if (!this._lastCloudSyncAt || nowMs - this._lastCloudSyncAt > 25000) {
+        this._lastCloudSyncAt = nowMs;
+        this.refreshGroupState(false);
+        if (qp.connected) this.pullCloudProfile();
+      }
     }
     this.startCountdownTimer();
   },

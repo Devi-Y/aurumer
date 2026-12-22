@@ -2,14 +2,98 @@ let _bundledSnapshot = null;
 let _homeBoot = null;
 try { _homeBoot = require("./home-boot"); } catch (error) { _homeBoot = null; }
 
+const { degradeStaleActions, compareSnapshotVersions, weekdayAgeMs, isActionFresh, describeStaleReason } = require("../utils/action-freshness");
+
+function createLazyBundledSnapshot() {
+  let meta;
+  try { meta = require("./shards/meta"); } catch (error) { return null; }
+  if (!meta || typeof meta !== "object" || !meta.updatedAt) return null;
+
+  const shardCache = {};
+  const loadShard = (name) => {
+    if (!Object.prototype.hasOwnProperty.call(shardCache, name)) {
+      if (name === "hk") shardCache[name] = require("./shards/hk");
+      else if (name === "us") shardCache[name] = require("./shards/us");
+      else if (name === "a") shardCache[name] = require("./shards/a");
+      else if (name === "gold") shardCache[name] = require("./shards/gold");
+      else if (name === "guru") shardCache[name] = require("./shards/guru");
+    }
+    return shardCache[name] || {};
+  };
+
+  let degradedMinute = -1;
+  let degradedShards = {};
+  const getPreparedField = (shardName, fieldName) => {
+    const now = Date.now();
+    const minute = Math.floor(now / 60000);
+    if (minute !== degradedMinute) {
+      degradedMinute = minute;
+      degradedShards = {};
+    }
+    const cacheKey = `${shardName}:${fieldName}`;
+    if (!Object.prototype.hasOwnProperty.call(degradedShards, cacheKey)) {
+      const rawShard = loadShard(shardName);
+      if (fieldName === "investors" || fieldName === "globalMarkets") {
+        degradedShards[cacheKey] = rawShard[fieldName];
+      } else {
+        const partial = degradeStaleActions({
+          status: meta.status,
+          updatedAt: meta.updatedAt,
+          revisionAt: meta.revisionAt,
+          actionsFresh: meta.actionsFresh,
+          ...(meta.actionDegradeReason ? { actionDegradeReason: meta.actionDegradeReason } : {}),
+          [fieldName]: rawShard[fieldName],
+        }, now);
+        degradedShards[cacheKey] = partial[fieldName];
+      }
+    }
+    return degradedShards[cacheKey];
+  };
+
+  const fresh = meta.actionsFresh !== false && isActionFresh(meta.updatedAt);
+  const base = {
+    status: meta.status,
+    sources: meta.sources || [],
+    updatedAt: meta.updatedAt,
+    ...(meta.revisionAt ? { revisionAt: meta.revisionAt } : {}),
+    actionsFresh: fresh,
+    actionFreshness: fresh ? "fresh" : "stale",
+    ...(fresh ? {} : { actionDegradeReason: meta.actionDegradeReason || describeStaleReason(meta.updatedAt) }),
+  };
+
+  Object.defineProperties(base, {
+    __isLazySharded: { value: true, enumerable: false },
+    __shardCounts: { value: meta.shardCounts || null, enumerable: false },
+    __loadedShardNames: { get: () => Object.keys(shardCache), enumerable: false },
+    hk: { enumerable: true, configurable: true, get: () => getPreparedField("hk", "hk") },
+    us: { enumerable: true, configurable: true, get: () => getPreparedField("us", "us") },
+    globalMarkets: { enumerable: true, configurable: true, get: () => getPreparedField("us", "globalMarkets") },
+    aShare: { enumerable: true, configurable: true, get: () => getPreparedField("a", "aShare") },
+    gold: { enumerable: true, configurable: true, get: () => getPreparedField("gold", "gold") },
+    investors: { enumerable: true, configurable: true, get: () => getPreparedField("guru", "investors") },
+  });
+  return base;
+}
+
+function isRealMiniRuntime() {
+  return typeof wx !== "undefined" && wx && typeof wx.canIUse === "function";
+}
+
 function getBundledSnapshot() {
   if (!_bundledSnapshot) {
-    _bundledSnapshot = require("./live-snapshot");
+    if (isRealMiniRuntime()) {
+      _bundledSnapshot = createLazyBundledSnapshot();
+    }
+    if (!_bundledSnapshot) {
+      try {
+        _bundledSnapshot = require("./live-snapshot");
+      } catch (error) {
+        _bundledSnapshot = createLazyBundledSnapshot() || {};
+      }
+    }
   }
   return _bundledSnapshot;
 }
-
-const { degradeStaleActions, compareSnapshotVersions, weekdayAgeMs } = require("../utils/action-freshness");
 let runtimeConfig = {};
 let cdnTransport = null;
 try { runtimeConfig = require("../config/runtime"); } catch (error) { runtimeConfig = {}; }
@@ -71,6 +155,15 @@ function prepareSnapshot(snapshot) {
   const minute = Math.floor(Date.now() / 60000);
   if (snapshot === preparedRef && minute === preparedMinute && preparedValue) {
     return preparedValue;
+  }
+  if (snapshot.__isLazySharded) {
+    const fresh = snapshot.actionsFresh !== false && isActionFresh(snapshot.updatedAt);
+    snapshot.actionsFresh = fresh;
+    snapshot.actionFreshness = fresh ? "fresh" : "stale";
+    preparedRef = snapshot;
+    preparedMinute = minute;
+    preparedValue = snapshot;
+    return snapshot;
   }
   const next = degradeStaleActions(snapshot);
   const bundledSnapshot = getBundledSnapshot();
@@ -383,6 +476,18 @@ function snapshotVersionKey(snapshot, kind = "") {
 }
 
 function isUsableSnapshot(snapshot) {
+  if (snapshot && snapshot.__isLazySharded && snapshot.__shardCounts) {
+    const sc = snapshot.__shardCounts;
+    return Boolean(
+      ["live", "partial"].includes(snapshot.status)
+        && !Number.isNaN(Date.parse(snapshot.updatedAt))
+        && Date.parse(snapshot.updatedAt) <= Date.now() + 5 * 60 * 1000
+        && Number(sc.us) >= 20
+        && Number(sc.aShare) >= 20
+        && Number(sc.investors) >= INVESTOR_MINIMUM
+        && Boolean(sc.gold),
+    );
+  }
   const investors = snapshot && Array.isArray(snapshot.investors) ? snapshot.investors : null;
   if (investors && investors.length >= INVESTOR_MINIMUM && investors.length < INVESTOR_EXPECTED) {
     console.warn(
@@ -483,7 +588,16 @@ function fetchLatest(force) {
   }
   if (refreshPromise) return refreshPromise;
   const cdnUrl = runtimeConfig && runtimeConfig.snapshotCdnUrl;
-  const canUseCdn = Boolean(cdnTransport && cdnTransport.isValidCdnUrl(cdnUrl));
+  const metaCloudFileId = runtimeConfig && runtimeConfig.metaCloudFileId;
+  const snapshotCloudFileId = runtimeConfig && runtimeConfig.snapshotCloudFileId;
+  const canUseHttpCdn = Boolean(cdnTransport && cdnTransport.isValidCdnUrl(cdnUrl));
+  const canUseCloudStorageCdn = Boolean(
+    cdnTransport
+      && typeof cdnTransport.isValidCloudFileId === "function"
+      && typeof cdnTransport.fetchSnapshotFromCloudStorage === "function"
+      && cdnTransport.isValidCloudFileId(snapshotCloudFileId),
+  );
+  const canUseCdn = canUseHttpCdn || canUseCloudStorageCdn;
   const canUseCloud = Boolean(typeof wx !== "undefined" && wx && wx.cloud && typeof wx.cloud.callFunction === "function");
   if (!canUseCdn && !canUseCloud) {
     return Promise.resolve(null);
@@ -494,8 +608,8 @@ function fetchLatest(force) {
     payload.clientRevisionAt = memorySnapshot.revisionAt || memorySnapshot.updatedAt;
   }
   const requestRemote = async () => {
-    // 方案 A + 云函数对冲竞速：直连文件 180ms 内若极速命中且不比手上旧，直接 0 云调用返回；
-    // 若直连超过 180ms 仍未返回（弱网/抖动）或返回旧版，立即并发拉起 aurum-data 云函数，不再串行苦等 2.5s。
+    // 方案 A（国内静态云存储 CDN / 自有备案 CDN）+ 512MB 热态云函数 180ms 对冲竞速：
+    // 国内静态 CDN 命中时 0 云函数冷启动极速返回；超过 180ms 或版本落后时并发拉起 aurum-data。
     let cdnFallback = null;
     let cloudTask = null;
     const startCloud = () => {
@@ -510,11 +624,19 @@ function fetchLatest(force) {
 
     if (canUseCdn) {
       let hedgeTimer = null;
-      const cdnPromise = cdnTransport.fetchSnapshotFromCdn(cdnUrl, {
+      const cdnFetchOpts = {
         force: Boolean(force),
         clientUpdatedAt: payload.clientUpdatedAt || "",
         clientRevisionAt: payload.clientRevisionAt || "",
-      }).then((res) => ({ via: "cdn", res }));
+      };
+      const cdnPromise = (canUseHttpCdn
+        ? cdnTransport.fetchSnapshotFromCdn(cdnUrl, cdnFetchOpts)
+        : cdnTransport.fetchSnapshotFromCloudStorage({
+            ...cdnFetchOpts,
+            metaCloudFileId: metaCloudFileId || "",
+            snapshotCloudFileId: snapshotCloudFileId || "",
+          })
+      ).then((res) => ({ via: "cdn", res }));
 
       const hedgedCloudPromise = new Promise((resolve) => {
         if (!canUseCloud || typeof setTimeout !== "function") return;
@@ -676,6 +798,7 @@ function warmSnapshotCache() {
 
 const storeExports = {
   getBundledSnapshot,
+  createLazyBundledSnapshot,
   peekBundledUpdatedAt,
   warmSnapshotCache,
   isUsableSnapshot,

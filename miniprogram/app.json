@@ -1,10 +1,14 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/me/index",
-    "pages/section/index"
+    "pages/me/index"
   ],
   "subpackages": [
+    {
+      "root": "pages/section",
+      "name": "section",
+      "pages": ["index"]
+    },
     {
       "root": "pages/detail",
       "name": "detail",
@@ -61,7 +65,7 @@
   "preloadRule": {
     "pages/index/index": {
       "network": "all",
-      "packages": ["detail", "guide", "community", "communityTerms", "legal"]
+      "packages": ["section", "detail", "guide", "community", "communityTerms", "legal"]
     },
     "pages/section/index": {
       "network": "all",

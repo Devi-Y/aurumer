@@ -36,6 +36,8 @@
       { "type": "glob", "value": "**/*.md" },
       { "type": "file", "value": "package.json" },
       { "type": "file", "value": "project.config.json" },
+      { "type": "file", "value": "miniprogram/data/live-snapshot.js" },
+      { "type": "glob", "value": "**/data/live-snapshot.js" },
       { "type": "glob", "value": "**/.DS_Store" }
     ],
     "include": []

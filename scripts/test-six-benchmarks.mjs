@@ -159,4 +159,23 @@ test("US Mag7 & Smart-Money Futu/Eastmoney/IBKR benchmark: FCF vs CapEx matrix, 
   assert.ok(searchIdx.every((r) => !String(r.id).startsWith("overlap-")), "excludes non-detail overlap rows from search");
   assert.ok(searchIdx.some((r) => r.id === "600036" && r.haystack.includes("招行")), "supports colloquial bank aliases");
   assert.ok(searchIdx.some((r) => r.market === "guru" && r.haystack.includes("腾讯")), "indexes guru top holdings for reverse search");
+
+  const storeApi = require("../miniprogram/data/store.js");
+  const lazySnap = storeApi.createLazyBundledSnapshot();
+  assert.ok(lazySnap && lazySnap.__isLazySharded, "creates lazy per-market sharded snapshot");
+  assert.deepEqual(lazySnap.__loadedShardNames, [], "zero market shards loaded before first section tap");
+  assert.equal(storeApi.isUsableSnapshot(lazySnap), true, "isUsableSnapshot checks meta shardCounts without loading market shards");
+  storeApi.prepareSnapshot(lazySnap);
+  assert.deepEqual(lazySnap.__loadedShardNames, [], "prepareSnapshot keeps all 5 market shards unparsed");
+  assert.ok(lazySnap.gold && lazySnap.gold.quotes && lazySnap.gold.quotes.domestic, "accessing gold loads gold shard transparently");
+  assert.deepEqual(lazySnap.__loadedShardNames, ["gold"], "tapping Gold section parses ONLY gold shard (21KB vs 599KB)");
+  assert.ok(Array.isArray(lazySnap.hk.listings) && lazySnap.hk.listings.length >= 1, "accessing hk loads hk shard transparently");
+  assert.deepEqual(lazySnap.__loadedShardNames, ["gold", "hk"], "other 3 shards (us, a, guru) remain completely unloaded");
+
+  const prebakedSearch = require("../miniprogram/data/search-index.js");
+  assert.equal(prebakedSearch.updatedAt, snapshot.updatedAt, "prebaked search-index.js matches snapshot updatedAt");
+  for (const sym of ["VOO", "QQQ", "SCHD", "JEPQ", "O", "SGOV", "NVDA"]) {
+    assert.ok(prebakedSearch.rows.some((r) => r.market === "us" && r.id === sym), `prebaked search-index includes ${sym}`);
+  }
+  assert.ok(prebakedSearch.rows.some((r) => r.id === "600036" && r.haystack.includes("招行")), "prebaked search-index supports aliases");
 });

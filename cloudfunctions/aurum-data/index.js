@@ -7,17 +7,16 @@ const { degradeStaleActions, snapshotAgeMs, isActionFresh, weekdayAgeMs, compare
 const { alertOpsOnce } = require("./ops-alert");
 
 /** 部署后可用 health 核对：必须与 Git 该文件一致。 */
-const SOURCE_REVISION = "2026-12-15-wangyue-074-cdn";
+const SOURCE_REVISION = "2026-12-22-wangyue-076-shards-cdn";
 const SOURCE_URL = "https://devi-y.github.io/aurumer/data/live-snapshot.json";
-// 三条官方通道与两条支持 purge 实时刷新的官方 jsDelivr 边缘节点读取同一 main 分支公开文件。
-// 有效来源胜出后立即取消其他请求；单独校验结构、日期和版本水位，较旧来源不能覆盖已验证新批次。
-// 撤除不受官方 purge 控制的第三方反向代理 testingcf，避免下午收盘刚推送时抢先返回上午旧缓存。
+// 五条官方回源通道：GitHub Pages 保底，其余四路直接拉取小程序专用瘦身包 live-snapshot-mini.json（体积直降 74%）。
+// 撤除会出现数小时缓存滞后的 gcore 边缘别名，改用实时刷新的官方 fastly / cdn.jsdelivr 与 GitHub API/Raw。
 const SOURCE_URLS = [
   SOURCE_URL,
-  "https://raw.githubusercontent.com/Devi-Y/aurumer/main/data/live-snapshot.json",
-  "https://api.github.com/repos/Devi-Y/aurumer/contents/data/live-snapshot.json?ref=main",
-  "https://fastly.jsdelivr.net/gh/Devi-Y/aurumer@main/data/live-snapshot.json",
-  "https://gcore.jsdelivr.net/gh/Devi-Y/aurumer@main/data/live-snapshot.json",
+  "https://raw.githubusercontent.com/Devi-Y/aurumer/main/data/live-snapshot-mini.json",
+  "https://api.github.com/repos/Devi-Y/aurumer/contents/data/live-snapshot-mini.json?ref=main",
+  "https://fastly.jsdelivr.net/gh/Devi-Y/aurumer@main/data/live-snapshot-mini.json",
+  "https://cdn.jsdelivr.net/gh/Devi-Y/aurumer@main/data/live-snapshot-mini.json",
 ];
 /** 10 分钟内视为新鲜；超过则后台回源，前台仍先读缓存。 */
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -42,18 +41,145 @@ let cachedResult = null;
 let cachedAt = 0;
 let pendingRefresh = null;
 let database = null;
+let cloudSdk = null;
+let cdnMetaFileId = "";
+let cdnSnapshotFileId = "";
+
+function getCloud() {
+  if (cloudSdk !== null) return cloudSdk;
+  try {
+    const cloud = require("wx-server-sdk");
+    cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+    cloudSdk = cloud;
+  } catch (error) {
+    cloudSdk = false;
+  }
+  return cloudSdk;
+}
 
 function getDatabase() {
   if (database !== null) return database;
   try {
-    const cloud = require("wx-server-sdk");
-    cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
-    database = cloud.database();
+    const cloud = getCloud();
+    database = cloud && typeof cloud.database === "function" ? cloud.database() : false;
   } catch (error) {
     console.warn("数据库缓存不可用，仅使用内存缓存", error && error.message);
     database = false;
   }
   return database;
+}
+
+function slimForMiniCloud(data) {
+  if (!data || typeof data !== "object") return data;
+  const next = { ...data };
+  if (next.aShare && Array.isArray(next.aShare.quotes)) {
+    next.aShare = {
+      ...next.aShare,
+      quotes: next.aShare.quotes.map((quote) => {
+        if (!quote || typeof quote !== "object") return quote;
+        const { quoteNote, actionPriceNote, sustainableDividendYield, annualDividendPer100k, ...rest } = quote;
+        if (Array.isArray(rest.history) && rest.history.length && typeof rest.history[0] === "object") {
+          const validRows = rest.history.filter((r) => r && Number.isFinite(Number(r.close)) && Number(r.close) > 0);
+          if (validRows.length) {
+            rest.historyRange = [String(validRows[0].date || ""), String(validRows[validRows.length - 1].date || "")];
+            rest.history = validRows.map((r) => Number(r.close));
+          }
+        }
+        return rest;
+      }),
+    };
+  }
+  if (next.aShare && Array.isArray(next.aShare.fundamentals)) {
+    next.aShare = {
+      ...next.aShare,
+      fundamentals: next.aShare.fundamentals.map((fund) => {
+        if (!fund || typeof fund !== "object" || !Array.isArray(fund.dividendHistory)) return fund;
+        const trimmedHistory = fund.dividendHistory
+          .filter((yr) => {
+            const yNum = Number(yr && yr.year);
+            return !Number.isFinite(yNum) || yNum >= 2014;
+          })
+          .map((yr) => ({
+            year: yr.year,
+            distributions: Array.isArray(yr.distributions)
+              ? yr.distributions.map((d) => {
+                  if (!d || typeof d !== "object") return d;
+                  const slimDist = {
+                    reportBasis: d.reportBasis,
+                    exDividendDate: d.exDividendDate,
+                    perTenSharesRmb: d.perTenSharesRmb,
+                    plan: d.plan,
+                  };
+                  if (d.status) slimDist.status = d.status;
+                  if (d.implementationStatus) slimDist.implementationStatus = d.implementationStatus;
+                  if (d.dividendType) slimDist.dividendType = d.dividendType;
+                  if (d.noticeDate) slimDist.noticeDate = d.noticeDate;
+                  return slimDist;
+                })
+              : [],
+          }));
+        return { ...fund, dividendHistory: trimmedHistory };
+      }),
+    };
+  }
+  if (next.globalMarkets && typeof next.globalMarkets === "object") {
+    let gm = next.globalMarkets;
+    if (gm.calendar && typeof gm.calendar === "object") {
+      gm = {
+        ...gm,
+        calendar: {
+          upcomingDividends: Array.isArray(gm.calendar.upcomingDividends) ? gm.calendar.upcomingDividends.slice(0, 10) : [],
+          macros: Array.isArray(gm.calendar.macros) ? gm.calendar.macros.slice(0, 6) : [],
+        },
+      };
+    }
+    if (gm.indices && typeof gm.indices === "object") {
+      const keepChartKeys = new Set(["spx", "ixic", "dji"]);
+      const slimIndices = {};
+      for (const [k, idx] of Object.entries(gm.indices)) {
+        if (!idx || typeof idx !== "object" || keepChartKeys.has(k)) {
+          slimIndices[k] = idx;
+        } else {
+          const { series, klines, weekKlines, recentBars, ...scalarIdx } = idx;
+          slimIndices[k] = scalarIdx;
+        }
+      }
+      gm = { ...gm, indices: slimIndices };
+    }
+    next.globalMarkets = gm;
+  }
+  return next;
+}
+
+async function syncStaticCloudStorageCdn(data) {
+  const cloud = getCloud();
+  if (!cloud || typeof cloud.uploadFile !== "function" || !data || !data.updatedAt) return null;
+  try {
+    const metaPayload = {
+      ok: true,
+      status: data.status || "live",
+      updatedAt: data.updatedAt,
+      revisionAt: data.revisionAt || data.updatedAt,
+      actionsFresh: data.actionsFresh !== false,
+      revision: SOURCE_REVISION,
+    };
+    const [metaRes, snapRes] = await Promise.all([
+      cloud.uploadFile({
+        cloudPath: "aurum-cdn/meta.json",
+        fileContent: Buffer.from(JSON.stringify(metaPayload), "utf8"),
+      }),
+      cloud.uploadFile({
+        cloudPath: "aurum-cdn/live-snapshot-mini.json",
+        fileContent: Buffer.from(JSON.stringify(data), "utf8"),
+      }),
+    ]);
+    if (metaRes && metaRes.fileID) cdnMetaFileId = String(metaRes.fileID);
+    if (snapRes && snapRes.fileID) cdnSnapshotFileId = String(snapRes.fileID);
+    return { metaFileId: cdnMetaFileId, snapshotFileId: cdnSnapshotFileId };
+  } catch (error) {
+    console.warn("云存储静态 CDN 同步跳过", error && error.message);
+    return null;
+  }
 }
 
 function ageMs(storedAt) {
@@ -251,14 +377,25 @@ async function readLatestSnapshot(timeoutMs) {
 
 async function persistWarmSideEffects(payload) {
   const db = getDatabase();
-  if (!db) return null;
+  const dataObj = payload && (payload.data || payload);
   const persist = (async () => {
+    const cdnPromise = syncStaticCloudStorageCdn(dataObj);
+    if (!db) {
+      const cdn = await cdnPromise;
+      return [null, null, cdn];
+    }
     const cache = await writePersistedSnapshot(payload);
-    if (cache?.newer) return [cache, null];
-    const facts = await writeFactVersions(db, payload.data || payload).catch((error) => {
-      console.warn("事实版本写入失败", error.message); return null;
-    });
-    return [cache, facts];
+    if (cache?.newer) {
+      const cdn = await cdnPromise;
+      return [cache, null, cdn];
+    }
+    const [facts, cdn] = await Promise.all([
+      writeFactVersions(db, dataObj).catch((error) => {
+        console.warn("事实版本写入失败", error.message); return null;
+      }),
+      cdnPromise,
+    ]);
+    return [cache, facts, cdn];
   })();
   let timer;
   const budget = new Promise((resolve) => { timer = setTimeout(() => resolve(null), PERSISTENCE_BUDGET_MS); });
@@ -276,7 +413,7 @@ async function refreshSnapshot(timeoutMs = WARM_REQUEST_TIMEOUT_MS) {
   }
   const result = await readLatestSnapshot(timeoutMs);
   const raw = result.data;
-  const data = result.sanitized || sanitizeSnapshot(raw);
+  const data = slimForMiniCloud(result.sanitized || sanitizeSnapshot(raw));
   const fetchedAt = new Date().toISOString();
   cachedResult = {
     ok: true,
@@ -292,6 +429,7 @@ async function refreshSnapshot(timeoutMs = WARM_REQUEST_TIMEOUT_MS) {
   const sideEffects = await persistWarmSideEffects(cachedResult);
   if (sideEffects?.[0]?.newer) cachedResult = sideEffects[0].newer;
   if (sideEffects && sideEffects[1]) cachedResult.factStats = sideEffects[1];
+  if (sideEffects && sideEffects[2]) cachedResult.cdnFiles = sideEffects[2];
   return cachedResult;
 }
 
@@ -387,6 +525,8 @@ exports.main = async (event = {}) => {
       cache: cachedResult ? "memory" : (persisted ? "database" : "empty"),
       platformSafeMs: PLATFORM_SAFE_MS,
       transactionalCache: Boolean(getDatabase() && typeof getDatabase().runTransaction === "function"),
+      cdnMetaFileId: cdnMetaFileId || null,
+      cdnSnapshotFileId: cdnSnapshotFileId || null,
     };
   }
 
@@ -406,6 +546,7 @@ exports.main = async (event = {}) => {
         warmed: true,
         updatedAt: result.updatedAt,
         revisionAt: result.revisionAt || result.updatedAt,
+        ...(result.cdnFiles ? { cdnFiles: result.cdnFiles } : {}),
       }, "refreshed");
     } catch (error) {
       console.error("aurum-data warm failed", error && error.message);

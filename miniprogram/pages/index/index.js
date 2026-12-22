@@ -364,9 +364,8 @@ Page({
     setDataIfChanged(this, initPatch);
     if (typeof wx !== "undefined" && wx && typeof wx.canIUse === "function" && typeof setTimeout === "function") {
       setTimeout(() => {
-        warmSnapshotCache();
         this.refreshAnswers();
-      }, 36);
+      }, 180);
     } else {
       this.refreshAnswers();
     }
@@ -397,39 +396,50 @@ Page({
         this._snapshot = data;
         const patch = {};
         if (nextAsOf !== this.data.dataAsOf) patch.dataAsOf = nextAsOf;
-        patch.entries = entriesWithLiveSubs(data);
+        // 若当前是随包懒分片快照且 homeBoot 已精确给出五市场副标题，避免在首页强行触发五市场分片解析；
+        // 仅当云端返回了比 homeBoot 更新的完整快照（或缺少 homeBoot）时才重算九宫格副标题。
+        const sameAsBoot = Boolean(data.__isLazySharded && homeBoot && homeBoot.updatedAt === data.updatedAt);
+        if (!sameAsBoot) {
+          patch.entries = entriesWithLiveSubs(data);
+        }
         if (force || !this._dataKey || dataKey !== this._dataKey) {
           this._dataKey = dataKey;
           this._searchIndex = null;
         }
         if (Object.keys(patch).length) setDataIfChanged(this, patch);
-        this.scheduleIdlePrewarm(data);
       },
       done,
       { force },
     );
   },
-  scheduleIdlePrewarm(snapshot) {
-    if (!snapshot || typeof setTimeout !== "function") return;
-    if (this._prewarmedKey === this._dataKey) return;
-    this._prewarmedKey = this._dataKey;
-    const markets = ["hk", "us", "a", "gold", "guru"];
-    setTimeout(() => {
-      if (!this._searchIndex && this._snapshot) {
-        this._searchIndex = buildSearchIndex(this._snapshot);
+  ensureSearchIndex() {
+    if (this._searchIndex) return this._searchIndex;
+    if (this._snapshot && !this._snapshot.__isLazySharded) {
+      this._searchIndex = buildSearchIndex(this._snapshot);
+      return this._searchIndex;
+    }
+    try {
+      const prebaked = require("../../data/search-index");
+      if (prebaked && Array.isArray(prebaked.rows) && prebaked.rows.length > 0) {
+        if (!this._snapshot || !prebaked.updatedAt || prebaked.updatedAt === this._snapshot.updatedAt) {
+          this._searchIndex = prebaked.rows;
+          return this._searchIndex;
+        }
       }
-    }, 90);
-    markets.forEach((mkt, idx) => {
-      setTimeout(() => {
-        try {
-          const warmed = prewarmSectionMarket(snapshot, mkt, this._dataKey);
-          if (!warmed) allItems(snapshot, mkt);
-        } catch (_) {}
-      }, 150 + idx * 55);
-    });
+    } catch (_) {}
+    if (!this._snapshot) {
+      loadSnapshot((data) => { this._snapshot = data; });
+    }
+    if (this._snapshot) {
+      this._searchIndex = buildSearchIndex(this._snapshot);
+    }
+    return this._searchIndex || [];
   },
   onSearchFocus() {
     this.setData({ searchFocused: true });
+    if (!this._searchIndex && typeof setTimeout === "function") {
+      setTimeout(() => this.ensureSearchIndex(), 16);
+    }
   },
   dismissSearchPanel() {
     this.setData({ searchFocused: false });
@@ -444,14 +454,9 @@ Page({
       this.setData({ searchQuery: "", searchResults: [] });
       return [];
     }
-    if (!this._snapshot) {
-      loadSnapshot((data) => { this._snapshot = data; });
-    }
-    if (!this._searchIndex && this._snapshot) {
-      this._searchIndex = buildSearchIndex(this._snapshot);
-    }
+    const indexRows = this.ensureSearchIndex();
     const q = query.toLowerCase();
-    const matches = (this._searchIndex || [])
+    const matches = indexRows
       .filter((row) => row.haystack.includes(q))
       .sort((a, b) => Number(b.primaryHay.includes(q)) - Number(a.primaryHay.includes(q)))
       .slice(0, 8)

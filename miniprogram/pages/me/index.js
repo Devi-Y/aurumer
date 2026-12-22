@@ -346,6 +346,10 @@ Page({
         nickFocus: needNick,
         contactFocus: !needNick && needContact,
         nickInitial: saved.nick ? saved.nick.slice(0, 1) : "微",
+      }, () => {
+        if ((needNick || needContact) && typeof wx !== "undefined" && typeof wx.pageScrollTo === "function") {
+          try { wx.pageScrollTo({ scrollTop: 9999, duration: 160 }); } catch (_) {}
+        }
       });
       track("wx_quick_login", { page: "me" });
       if (!this.data.freeMode) {

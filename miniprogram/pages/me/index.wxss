@@ -966,6 +966,7 @@ button.wpp-phone-btn:not([size='mini']) {
 .me-bottom-account-wrap {
   margin-top: 18rpx;
   margin-bottom: 12rpx;
+  padding-bottom: 56rpx;
 }
 
 .wx-quick-row.is-bottom-card {

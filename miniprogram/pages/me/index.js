@@ -341,6 +341,7 @@ Page({
       this.setData({
         quickLogging: false,
         quickLogged: true,
+        uidCode: saved.uidCode || this.data.uidCode,
         profileEditing: needNick || needContact,
         nickFocus: needNick,
         contactFocus: !needNick && needContact,
@@ -589,18 +590,7 @@ Page({
   openConsultQrModal() {
     if (this.data.qrReady) {
       this.setData({ showConsultQr: true });
-      if (this.data.consultWechat && typeof wx !== "undefined" && typeof wx.setClipboardData === "function") {
-        wx.setClipboardData({
-          data: this.data.consultWechat,
-          success: () => {
-            this.setData({ copiedWechat: true });
-            track("service_copy", { id: "paid-group", from: "me_qr" });
-            if (typeof wx.showToast === "function") {
-              wx.showToast({ title: "已同步复制群主微信号", icon: "none" });
-            }
-          },
-        });
-      }
+      track("offer_qr_open", { id: "paid-group", from: "me_free" });
       return;
     }
     openPage("/pages/community/index");

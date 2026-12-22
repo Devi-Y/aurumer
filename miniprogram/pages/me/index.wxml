@@ -204,12 +204,15 @@
     </view>
   </view>
 
-  <!-- 纯免费模式：一键弹出群主微信二维码并复制微信号，直接转账锁定当前席位价入群 -->
+  <!-- 纯免费模式：一键弹出群主微信二维码，支持长按扫码或点按钮复制微信号 -->
   <view wx:if="{{showConsultQr}}" class="qr-overlay" bindtap="closePaidQr">
     <view class="qr-dialog" catchtap="keepPaidQrOpen">
       <text class="qr-title">长按扫码加群主 · 锁定 ¥{{priceCny}}/年</text>
       <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <text class="qr-hint">备注「望岳会员」直接转账入群（已同步复制微信号 · 7天无理由全退）</text>
+      <text class="qr-hint">备注「望岳会员」直接转账入群（24小时内拉群 · 7天无理由全退）</text>
+      <view wx:if="{{consultWechat}}" class="me-sub-links" style="margin: 12rpx 0 8rpx;">
+        <text class="me-sub-link" bindtap="copyConsultWechat" role="button" aria-role="button">{{copiedWechat ? '✓ 已复制群主微信号' : ('点此复制微信号：' + consultWechat)}}</text>
+      </view>
       <view class="qr-close" bindtap="closePaidQr" role="button" aria-role="button">关闭</view>
     </view>
   </view>

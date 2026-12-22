@@ -1,25 +1,21 @@
 {
-  "updatedAt": "2026-12-22T15:45:56.000Z",
+  "updatedAt": "2026-12-22T21:00:00.000Z",
   "source": "Yahoo Finance",
   "quotes": [
     {
       "symbol": "VOO",
       "name": "Vanguard 标普500 ETF",
-      "price": 669.28,
+      "price": 669.94,
       "previousClose": 672.5,
-      "changePercent": -0.48,
-      "dividendYield": 1.42,
+      "changePercent": -0.38,
+      "dividendYield": 1.41,
       "annualDividend": 9.472,
       "expenseRatio": 0.03,
-      "return1y": 6.3,
+      "return1y": 5.9,
       "high52w": 716.2,
       "low52w": 580.93,
-      "drawdown52w": -6.6,
+      "drawdown52w": -6.5,
       "history": [
-        {
-          "date": "2025-12-22",
-          "close": 629.73
-        },
         {
           "date": "2025-12-23",
           "close": 632.67
@@ -1022,7 +1018,7 @@
         },
         {
           "date": "2026-12-22",
-          "close": 669.28
+          "close": 669.94
         }
       ],
       "klines": [
@@ -1547,9 +1543,9 @@
         [
           670.16,
           670.32,
-          667.38,
-          669.28,
-          7
+          666.19,
+          669.94,
+          36
         ]
       ],
       "weekKlines": [
@@ -1746,32 +1742,28 @@
           635.95,
           674.32,
           632.14,
-          669.28,
-          81
+          669.94,
+          92
         ]
       ],
       "currency": "USD",
-      "asOf": "2026-12-22T15:45:56.000Z",
+      "asOf": "2026-12-22T21:00:00.000Z",
       "source": "Yahoo Finance"
     },
     {
       "symbol": "QQQ",
       "name": "Invesco 纳斯达克100 ETF",
-      "price": 667.89,
+      "price": 669.19,
       "previousClose": 677.99,
-      "changePercent": -1.49,
+      "changePercent": -1.3,
       "dividendYield": 0.64,
       "annualDividend": 4.272,
       "expenseRatio": 0.2,
-      "return1y": 7.9,
+      "return1y": 7.6,
       "high52w": 759.66,
       "low52w": 558.28,
-      "drawdown52w": -12.1,
+      "drawdown52w": -11.9,
       "history": [
-        {
-          "date": "2025-12-22",
-          "close": 619.21
-        },
         {
           "date": "2025-12-23",
           "close": 622.11
@@ -2774,7 +2766,7 @@
         },
         {
           "date": "2026-12-22",
-          "close": 667.89
+          "close": 669.19
         }
       ],
       "klines": [
@@ -3299,9 +3291,9 @@
         [
           670.19,
           670.27,
-          665.54,
-          667.89,
-          9
+          663.36,
+          669.19,
+          28
         ]
       ],
       "weekKlines": [
@@ -3498,32 +3490,28 @@
           635.36,
           681.6,
           627.83,
-          667.89,
-          59
+          669.19,
+          65
         ]
       ],
       "currency": "USD",
-      "asOf": "2026-12-22T15:46:00.000Z",
+      "asOf": "2026-12-22T21:00:00.000Z",
       "source": "Yahoo Finance"
     },
     {
       "symbol": "SCHD",
       "name": "Schwab 美股红利 ETF",
-      "price": 34.33,
+      "price": 34.34,
       "previousClose": 34.19,
-      "changePercent": 0.41,
+      "changePercent": 0.44,
       "dividendYield": 3.08,
       "annualDividend": 1.057,
       "expenseRatio": 0.06,
-      "return1y": 24.3,
+      "return1y": 24.7,
       "high52w": 36.21,
       "low52w": 27.43,
       "drawdown52w": -5.2,
       "history": [
-        {
-          "date": "2025-12-22",
-          "close": 27.62
-        },
         {
           "date": "2025-12-23",
           "close": 27.54
@@ -4526,7 +4514,7 @@
         },
         {
           "date": "2026-12-22",
-          "close": 34.33
+          "close": 34.34
         }
       ],
       "klines": [
@@ -5051,9 +5039,9 @@
         [
           34.42,
           34.46,
-          34.26,
-          34.33,
-          24
+          34.24,
+          34.34,
+          71
         ]
       ],
       "weekKlines": [
@@ -5250,32 +5238,28 @@
           32.89,
           34.46,
           32.81,
-          34.33,
-          79
+          34.34,
+          91
         ]
       ],
       "currency": "USD",
-      "asOf": "2026-12-22T15:46:00.000Z",
+      "asOf": "2026-12-22T21:00:00.000Z",
       "source": "Yahoo Finance"
     },
     {
       "symbol": "JEPQ",
       "name": "JPMorgan 纳指备兑 ETF",
-      "price": 54.83,
+      "price": 54.92,
       "previousClose": 55.3,
-      "changePercent": -0.85,
-      "dividendYield": 12.83,
+      "changePercent": -0.69,
+      "dividendYield": 12.81,
       "annualDividend": 7.037,
       "expenseRatio": 0.35,
-      "return1y": -6.9,
+      "return1y": -7.2,
       "high52w": 61.46,
       "low52w": 50.84,
-      "drawdown52w": -10.8,
+      "drawdown52w": -10.6,
       "history": [
-        {
-          "date": "2025-12-22",
-          "close": 58.89
-        },
         {
           "date": "2025-12-23",
           "close": 59.15
@@ -6278,7 +6262,7 @@
         },
         {
           "date": "2026-12-22",
-          "close": 54.83
+          "close": 54.92
         }
       ],
       "klines": [
@@ -6802,10 +6786,10 @@
         ],
         [
           54.9,
-          54.94,
-          54.68,
-          54.83,
-          8
+          54.95,
+          54.58,
+          54.92,
+          23
         ]
       ],
       "weekKlines": [
@@ -7002,32 +6986,28 @@
           52.5,
           55.35,
           51.97,
-          54.83,
-          52
+          54.92,
+          59
         ]
       ],
       "currency": "USD",
-      "asOf": "2026-12-22T15:45:48.000Z",
+      "asOf": "2026-12-22T21:00:01.000Z",
       "source": "Yahoo Finance"
     },
     {
       "symbol": "O",
       "name": "Realty Income",
-      "price": 58.84,
+      "price": 58.9,
       "previousClose": 58.23,
-      "changePercent": 1.04,
-      "dividendYield": 5.53,
+      "changePercent": 1.15,
+      "dividendYield": 5.52,
       "annualDividend": 3.254,
       "expenseRatio": null,
-      "return1y": 3.8,
+      "return1y": 5.3,
       "high52w": 67.56,
       "low52w": 53.35,
-      "drawdown52w": -12.9,
+      "drawdown52w": -12.8,
       "history": [
-        {
-          "date": "2025-12-22",
-          "close": 56.67
-        },
         {
           "date": "2025-12-23",
           "close": 55.93
@@ -8030,7 +8010,7 @@
         },
         {
           "date": "2026-12-22",
-          "close": 58.83
+          "close": 58.9
         }
       ],
       "klines": [
@@ -8554,10 +8534,10 @@
         ],
         [
           58.7,
-          58.85,
+          59.05,
           58.56,
-          58.84,
-          4
+          58.9,
+          26
         ]
       ],
       "weekKlines": [
@@ -8752,14 +8732,14 @@
         ],
         [
           58,
-          59.01,
+          59.05,
           57.47,
-          58.84,
-          64
+          58.9,
+          71
         ]
       ],
       "currency": "USD",
-      "asOf": "2026-12-22T15:45:51.000Z",
+      "asOf": "2026-12-22T21:00:02.000Z",
       "source": "Yahoo Finance"
     },
     {
@@ -8773,13 +8753,9 @@
       "expenseRatio": 0.09,
       "return1y": 0,
       "high52w": 100.73,
-      "low52w": 100.28,
+      "low52w": 100.29,
       "drawdown52w": -0.4,
       "history": [
-        {
-          "date": "2025-12-22",
-          "close": 100.28
-        },
         {
           "date": "2025-12-23",
           "close": 100.29
@@ -10309,7 +10285,7 @@
           100.31,
           100.3,
           100.3,
-          16
+          53
         ]
       ],
       "weekKlines": [
@@ -10507,11 +10483,11 @@
           100.59,
           100.28,
           100.3,
-          79
+          90
         ]
       ],
       "currency": "USD",
-      "asOf": "2026-12-22T15:46:00.000Z",
+      "asOf": "2026-12-22T21:01:52.000Z",
       "source": "Yahoo Finance"
     }
   ],

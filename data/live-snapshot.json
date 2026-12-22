@@ -1,7 +1,7 @@
 {
   "status": "partial",
-  "updatedAt": "2026-12-21T23:18:47.622Z",
-  "durationMs": 96471,
+  "updatedAt": "2026-12-22T08:22:26.888Z",
+  "durationMs": 96114,
   "sources": [
     {
       "id": "yahoo",
@@ -130,7 +130,7 @@
         "price": 141.44,
         "changePercent": 0.16,
         "weeklyChange": 14.42,
-        "volumeRatio": 0.7,
+        "volumeRatio": 0.71,
         "heatScore": 54,
         "currency": "USD",
         "exchange": "NasdaqGS",
@@ -732,10 +732,10 @@
             141.72,
             134.57,
             141.22,
-            48
+            49
           ],
           [
-            145.01,
+            145.02,
             145.93,
             140.19,
             141.44,
@@ -748,8 +748,8 @@
         "price": 458.76,
         "changePercent": 1.46,
         "weeklyChange": 7.14,
-        "volumeRatio": 0.91,
-        "heatScore": 55,
+        "volumeRatio": 0.94,
+        "heatScore": 56,
         "currency": "USD",
         "exchange": "NasdaqGS",
         "marketState": "CLOSED",
@@ -909,14 +909,14 @@
             501.87,
             491.33,
             501.61,
-            45
+            44
           ],
           [
             507.32,
             508.5,
             493.65,
             498,
-            35
+            34
           ],
           [
             500.76,
@@ -930,7 +930,7 @@
             498.9,
             491.22,
             497.93,
-            27
+            26
           ],
           [
             499.04,
@@ -1007,7 +1007,7 @@
             537.22,
             526.24,
             535.07,
-            30
+            29
           ],
           [
             537.53,
@@ -1035,7 +1035,7 @@
             541.13,
             531.22,
             539.44,
-            39
+            38
           ],
           [
             541.31,
@@ -1098,7 +1098,7 @@
             535,
             526.14,
             531.01,
-            46
+            45
           ],
           [
             540.22,
@@ -1224,7 +1224,7 @@
             509.15,
             492.02,
             492.5,
-            49
+            48
           ],
           [
             490.13,
@@ -1259,7 +1259,7 @@
             484.8,
             471.96,
             475.46,
-            55
+            54
           ],
           [
             475.95,
@@ -1273,7 +1273,7 @@
             470.31,
             465.51,
             467.11,
-            33
+            32
           ],
           [
             457.95,
@@ -1294,7 +1294,7 @@
             477.83,
             460.69,
             476.88,
-            44
+            43
           ],
           [
             465.75,
@@ -1329,7 +1329,7 @@
             436.3,
             421.42,
             422.28,
-            50
+            49
           ],
           [
             423.4,
@@ -1353,11 +1353,11 @@
             100
           ],
           [
-            460.44,
+            460.55,
             465.74,
             458.32,
             458.76,
-            44
+            45
           ]
         ]
       },
@@ -1366,8 +1366,8 @@
         "price": 342.01,
         "changePercent": 1.26,
         "weeklyChange": 2.81,
-        "volumeRatio": 0.76,
-        "heatScore": 40,
+        "volumeRatio": 0.78,
+        "heatScore": 41,
         "currency": "USD",
         "exchange": "NasdaqGS",
         "marketState": "CLOSED",
@@ -1435,12 +1435,12 @@
           342.01
         ],
         "technicalPlan": {
-          "atr": 6.98,
-          "buy": 325.64,
+          "atr": 6.99,
+          "buy": 325.65,
           "stop": 317.61,
           "tp": [
-            355.98,
-            364.35
+            355.99,
+            364.37
           ]
         },
         "currentPrice": 342.01,
@@ -1971,9 +1971,9 @@
             100
           ],
           [
-            336.21,
+            336.2,
             342.59,
-            336.11,
+            336,
             342.01,
             26
           ]
@@ -2586,10 +2586,10 @@
             283.27,
             276.03,
             282.49,
-            42
+            43
           ],
           [
-            294.46,
+            294.53,
             296.69,
             288.48,
             290.16,
@@ -3204,14 +3204,14 @@
             266.71,
             258.89,
             264.38,
-            85
+            86
           ],
           [
-            268.06,
+            267.86,
             270.2,
             267.03,
             269.62,
-            39
+            40
           ]
         ]
       },
@@ -3220,7 +3220,7 @@
         "price": 722.49,
         "changePercent": 1.41,
         "weeklyChange": 9.61,
-        "volumeRatio": 0.88,
+        "volumeRatio": 0.89,
         "heatScore": 59,
         "currency": "USD",
         "exchange": "NasdaqGS",
@@ -3838,7 +3838,7 @@
         "price": 391.54,
         "changePercent": -0.46,
         "weeklyChange": 7.99,
-        "volumeRatio": 0.71,
+        "volumeRatio": 0.72,
         "heatScore": 44,
         "currency": "USD",
         "exchange": "NasdaqGS",
@@ -4443,7 +4443,7 @@
             72
           ],
           [
-            401.52,
+            401.61,
             406.2,
             391.31,
             391.54,
@@ -5061,7 +5061,7 @@
             49
           ],
           [
-            506.38,
+            506.34,
             514.3,
             494.18,
             504.94,
@@ -5074,8 +5074,8 @@
         "price": 399.79,
         "changePercent": 2.24,
         "weeklyChange": 14.84,
-        "volumeRatio": 0.73,
-        "heatScore": 69,
+        "volumeRatio": 0.76,
+        "heatScore": 70,
         "currency": "USD",
         "exchange": "NasdaqGS",
         "marketState": "CLOSED",
@@ -5242,7 +5242,7 @@
             366.55,
             359.29,
             364.54,
-            21
+            20
           ],
           [
             362.2,
@@ -5291,7 +5291,7 @@
             354.45,
             343.29,
             343.64,
-            25
+            24
           ],
           [
             349.86,
@@ -5669,7 +5669,7 @@
             389.64,
             368,
             389.05,
-            43
+            42
           ],
           [
             385.59,
@@ -5679,11 +5679,11 @@
             100
           ],
           [
-            393.8,
+            393.81,
             403,
-            389.85,
+            389.83,
             399.79,
-            28
+            29
           ]
         ]
       },
@@ -6294,10 +6294,10 @@
             206.32,
             194.15,
             204.26,
-            79
+            80
           ],
           [
-            206.42,
+            206.26,
             210.97,
             204.71,
             207.04,
@@ -6912,10 +6912,10 @@
             26.16,
             24.91,
             26.06,
-            38
+            39
           ],
           [
-            26.25,
+            26.27,
             26.77,
             25.75,
             26.45,
@@ -6928,7 +6928,7 @@
         "price": 197.2,
         "changePercent": 1,
         "weeklyChange": 29.82,
-        "volumeRatio": 0.69,
+        "volumeRatio": 0.7,
         "heatScore": 90,
         "currency": "USD",
         "exchange": "NasdaqGS",
@@ -6997,12 +6997,12 @@
           197.2
         ],
         "technicalPlan": {
-          "atr": 12.49,
+          "atr": 12.5,
           "buy": 153.06,
-          "stop": 138.7,
+          "stop": 138.69,
           "tp": [
-            222.18,
-            237.17
+            222.19,
+            237.19
           ]
         },
         "currentPrice": 197.2,
@@ -7533,8 +7533,8 @@
             46
           ],
           [
-            195.05,
-            199.58,
+            194.9,
+            199.69,
             191.79,
             197.2,
             29
@@ -7546,8 +7546,8 @@
         "price": 358.04,
         "changePercent": 0.84,
         "weeklyChange": 10.78,
-        "volumeRatio": 0.62,
-        "heatScore": 48,
+        "volumeRatio": 0.63,
+        "heatScore": 49,
         "currency": "USD",
         "exchange": "NYSE",
         "marketState": "CLOSED",
@@ -8164,8 +8164,8 @@
         "price": 1408.56,
         "changePercent": -1.8,
         "weeklyChange": 10.77,
-        "volumeRatio": 0.69,
-        "heatScore": 56,
+        "volumeRatio": 0.71,
+        "heatScore": 57,
         "currency": "USD",
         "exchange": "NasdaqGS",
         "marketState": "CLOSED",
@@ -8238,7 +8238,7 @@
           "stop": 1202.45,
           "tp": [
             1517.11,
-            1582.24
+            1582.25
           ]
         },
         "currentPrice": 1408.56,
@@ -8769,11 +8769,11 @@
             65
           ],
           [
-            1415.79,
+            1416.27,
             1422.94,
-            1383.67,
+            1383.66,
             1408.56,
-            32
+            33
           ]
         ]
       },
@@ -8851,12 +8851,12 @@
           96.83
         ],
         "technicalPlan": {
-          "atr": 7.05,
+          "atr": 7.06,
           "buy": 87.17,
-          "stop": 79.06,
+          "stop": 79.05,
           "tp": [
-            110.93,
-            119.39
+            110.94,
+            119.41
           ]
         },
         "currentPrice": 96.83,
@@ -9387,8 +9387,8 @@
             46
           ],
           [
-            94,
-            98.39,
+            93.97,
+            98.5,
             92.43,
             96.83,
             36
@@ -10002,12 +10002,12 @@
             59.34,
             55.19,
             59.15,
-            40
+            41
           ],
           [
             58.53,
-            60.22,
-            57.51,
+            60.25,
+            57.52,
             57.98,
             29
           ]
@@ -10623,7 +10623,7 @@
             60
           ],
           [
-            257.08,
+            256.95,
             260.43,
             250.25,
             256.12,
@@ -11860,7 +11860,7 @@
           ],
           [
             428.42,
-            433.56,
+            433.57,
             426.91,
             432.7,
             24
@@ -12490,8 +12490,8 @@
         "price": 63.07,
         "changePercent": 2.5,
         "weeklyChange": 6.16,
-        "volumeRatio": 0.99,
-        "heatScore": 62,
+        "volumeRatio": 1.05,
+        "heatScore": 64,
         "currency": "USD",
         "exchange": "NasdaqGS",
         "marketState": "CLOSED",
@@ -13099,7 +13099,7 @@
             63.28,
             61.28,
             63.07,
-            38
+            40
           ]
         ]
       },
@@ -14333,7 +14333,7 @@
           [
             159.71,
             160.8,
-            155.02,
+            155,
             155.35,
             36
           ]
@@ -15031,12 +15031,12 @@
           173.65
         ],
         "technicalPlan": {
-          "atr": 8.81,
-          "buy": 148.05,
-          "stop": 137.92,
+          "atr": 8.82,
+          "buy": 148.06,
+          "stop": 137.91,
           "tp": [
-            191.28,
-            201.85
+            191.29,
+            201.88
           ]
         },
         "currentPrice": 173.65,
@@ -15568,7 +15568,7 @@
           ],
           [
             166.9,
-            174.18,
+            174.32,
             164.28,
             173.65,
             25
@@ -16198,8 +16198,8 @@
         "price": 305.93,
         "changePercent": 0.56,
         "weeklyChange": 4.03,
-        "volumeRatio": 0.97,
-        "heatScore": 45,
+        "volumeRatio": 1.03,
+        "heatScore": 48,
         "currency": "USD",
         "exchange": "NYSE",
         "marketState": "CLOSED",
@@ -16807,7 +16807,7 @@
             306.72,
             303.54,
             305.93,
-            47
+            50
           ]
         ]
       },
@@ -16977,7 +16977,7 @@
             510.5,
             501.98,
             502.01,
-            20
+            19
           ],
           [
             503.33,
@@ -17159,7 +17159,7 @@
             548.6,
             542.9,
             542.99,
-            13
+            12
           ],
           [
             541.06,
@@ -17327,7 +17327,7 @@
             577.73,
             573.72,
             573.72,
-            15
+            14
           ],
           [
             569.74,
@@ -17422,7 +17422,7 @@
           ],
           [
             575.04,
-            580.24,
+            580.26,
             574.8,
             577.74,
             17
@@ -17503,12 +17503,12 @@
           1314.47
         ],
         "technicalPlan": {
-          "atr": 34.39,
-          "buy": 1295.56,
-          "stop": 1257.84,
+          "atr": 34.4,
+          "buy": 1295.55,
+          "stop": 1257.83,
           "tp": [
-            1383.24,
-            1424.51
+            1383.26,
+            1424.54
           ]
         },
         "currentPrice": 1314.47,
@@ -18040,8 +18040,8 @@
           ],
           [
             1316.99,
-            1319.49,
-            1294.15,
+            1319.55,
+            1294.03,
             1314.47,
             57
           ]
@@ -18121,12 +18121,12 @@
           1030.56
         ],
         "technicalPlan": {
-          "atr": 19.33,
+          "atr": 19.34,
           "buy": 1003.83,
           "stop": 981.59,
           "tp": [
-            1069.23,
-            1092.43
+            1069.24,
+            1092.44
           ]
         },
         "currentPrice": 1030.56,
@@ -18659,7 +18659,7 @@
           [
             1034.45,
             1037.8,
-            1024.01,
+            1023.93,
             1030.56,
             36
           ]
@@ -18703,7 +18703,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "MSFT",
@@ -18741,7 +18741,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "AAPL",
@@ -18779,7 +18779,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "GOOGL",
@@ -18817,7 +18817,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "AMZN",
@@ -18855,7 +18855,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "META",
@@ -18893,7 +18893,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "TSLA",
@@ -18931,7 +18931,7 @@
         "qualityEligible": false,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "AMD",
@@ -18969,7 +18969,7 @@
         "qualityEligible": false,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "AVGO",
@@ -19007,7 +19007,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "PLTR",
@@ -19045,7 +19045,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "SMCI",
@@ -19083,7 +19083,7 @@
         "qualityEligible": false,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "ARM",
@@ -19121,7 +19121,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "TSM",
@@ -19159,7 +19159,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "ASML",
@@ -19197,7 +19197,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "COIN",
@@ -19235,7 +19235,7 @@
         "qualityEligible": false,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "MSTR",
@@ -19273,7 +19273,7 @@
         "qualityEligible": false,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "CRWD",
@@ -19311,7 +19311,7 @@
         "qualityEligible": false,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "NOW",
@@ -19349,7 +19349,7 @@
         "qualityEligible": false,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "V",
@@ -19387,7 +19387,7 @@
         "qualityEligible": false,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "MA",
@@ -19425,7 +19425,7 @@
         "qualityEligible": false,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "NFLX",
@@ -19463,7 +19463,7 @@
         "qualityEligible": false,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "ORCL",
@@ -19501,7 +19501,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "CRM",
@@ -19539,7 +19539,7 @@
         "qualityEligible": false,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "SNOW",
@@ -19577,7 +19577,7 @@
         "qualityEligible": false,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "SHOP",
@@ -19615,7 +19615,7 @@
         "qualityEligible": false,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "UBER",
@@ -19653,7 +19653,7 @@
         "qualityEligible": false,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "JPM",
@@ -19692,7 +19692,7 @@
         "freeCashFlow": null,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "BRK.B",
@@ -19730,7 +19730,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "LLY",
@@ -19768,7 +19768,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       },
       {
         "symbol": "COST",
@@ -19806,7 +19806,7 @@
         "qualityEligible": true,
         "dataStatus": "fallback",
         "actionsFresh": false,
-        "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z"
+        "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z"
       }
     ],
     "temperature": {
@@ -19980,16 +19980,6 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-20261209.htm"
       },
       {
-        "symbol": "AMD",
-        "form": "8-K",
-        "filingDate": "2026-12-08",
-        "items": "5.02",
-        "labels": [
-          "董事或高管变动"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000223/amd-20261202.htm"
-      },
-      {
         "symbol": "META",
         "form": "8-K",
         "filingDate": "2026-12-08",
@@ -19998,6 +19988,16 @@
           "董事或高管变动"
         ],
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm"
+      },
+      {
+        "symbol": "AMD",
+        "form": "8-K",
+        "filingDate": "2026-12-08",
+        "items": "5.02",
+        "labels": [
+          "董事或高管变动"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000223/amd-20261202.htm"
       },
       {
         "symbol": "TSLA",
@@ -20070,6 +20070,16 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/crm-20261031.htm"
       },
       {
+        "symbol": "CRM",
+        "form": "8-K",
+        "filingDate": "2026-12-02",
+        "items": "2.02,9.01",
+        "labels": [
+          "业绩公告"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-20261202.htm"
+      },
+      {
         "symbol": "SNOW",
         "form": "8-K",
         "filingDate": "2026-12-02",
@@ -20089,16 +20099,6 @@
           "业绩公告"
         ],
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1640147/000164014726000046/snow-20261202.htm"
-      },
-      {
-        "symbol": "CRM",
-        "form": "8-K",
-        "filingDate": "2026-12-02",
-        "items": "2.02,9.01",
-        "labels": [
-          "业绩公告"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-20261202.htm"
       },
       {
         "symbol": "SHOP",
@@ -20161,6 +20161,16 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000155/arm-20261123.htm"
       },
       {
+        "symbol": "V",
+        "form": "8-K",
+        "filingDate": "2026-11-23",
+        "items": "5.02",
+        "labels": [
+          "董事或高管变动"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000143/v-20261118.htm"
+      },
+      {
         "symbol": "CRWD",
         "form": "10-Q",
         "filingDate": "2026-11-23",
@@ -20190,23 +20200,13 @@
           "业绩公告"
         ],
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000035/crwd-20261123.htm"
-      },
-      {
-        "symbol": "V",
-        "form": "8-K",
-        "filingDate": "2026-11-23",
-        "items": "5.02",
-        "labels": [
-          "董事或高管变动"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000143/v-20261118.htm"
       }
     ],
     "filingCoverage": {
       "NVDA": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 3,
         "returnedCount": 3,
@@ -20214,8 +20214,17 @@
       },
       "GOOGL": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
+        "error": null,
+        "matchedCount": 1,
+        "returnedCount": 1,
+        "truncated": false
+      },
+      "MSFT": {
+        "status": "complete",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
@@ -20223,8 +20232,8 @@
       },
       "AMZN": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
@@ -20232,44 +20241,44 @@
       },
       "AAPL": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
         "truncated": false
       },
-      "MSFT": {
+      "PLTR": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
+        "matchedCount": 0,
+        "returnedCount": 0,
         "truncated": false
       },
-      "TSLA": {
+      "META": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
         "truncated": false
       },
-      "PLTR": {
+      "TSLA": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
+        "matchedCount": 2,
+        "returnedCount": 2,
         "truncated": false
       },
       "AVGO": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
@@ -20277,26 +20286,35 @@
       },
       "AMD": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
         "truncated": false
       },
-      "META": {
+      "ARM": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
-        "matchedCount": 2,
-        "returnedCount": 2,
+        "matchedCount": 1,
+        "returnedCount": 1,
+        "truncated": false
+      },
+      "ASML": {
+        "status": "complete",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
+        "error": null,
+        "matchedCount": 0,
+        "returnedCount": 0,
         "truncated": false
       },
       "SMCI": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -20304,8 +20322,8 @@
       },
       "COIN": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
@@ -20313,44 +20331,44 @@
       },
       "TSM": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 5,
         "returnedCount": 3,
         "truncated": true
       },
-      "ASML": {
-        "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
-        "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
-        "truncated": false
-      },
-      "ARM": {
-        "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
-        "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
-        "truncated": false
-      },
       "MSTR": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 6,
         "returnedCount": 3,
         "truncated": true
       },
+      "V": {
+        "status": "complete",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
+        "error": null,
+        "matchedCount": 1,
+        "returnedCount": 1,
+        "truncated": false
+      },
       "MA": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
+        "error": null,
+        "matchedCount": 0,
+        "returnedCount": 0,
+        "truncated": false
+      },
+      "NOW": {
+        "status": "complete",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -20358,44 +20376,8 @@
       },
       "CRWD": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
-        "error": null,
-        "matchedCount": 3,
-        "returnedCount": 3,
-        "truncated": false
-      },
-      "V": {
-        "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
-        "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
-        "truncated": false
-      },
-      "NOW": {
-        "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
-        "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
-        "truncated": false
-      },
-      "SHOP": {
-        "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
-        "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
-        "truncated": false
-      },
-      "SNOW": {
-        "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 3,
         "returnedCount": 3,
@@ -20403,8 +20385,17 @@
       },
       "CRM": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
+        "error": null,
+        "matchedCount": 2,
+        "returnedCount": 2,
+        "truncated": false
+      },
+      "ORCL": {
+        "status": "complete",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
@@ -20412,26 +20403,26 @@
       },
       "NFLX": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
         "truncated": false
       },
-      "ORCL": {
+      "SNOW": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
-        "matchedCount": 2,
-        "returnedCount": 2,
+        "matchedCount": 3,
+        "returnedCount": 3,
         "truncated": false
       },
-      "LLY": {
+      "SHOP": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
@@ -20439,8 +20430,8 @@
       },
       "COST": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
@@ -20448,8 +20439,26 @@
       },
       "BRK.B": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
+        "error": null,
+        "matchedCount": 0,
+        "returnedCount": 0,
+        "truncated": false
+      },
+      "LLY": {
+        "status": "complete",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
+        "error": null,
+        "matchedCount": 1,
+        "returnedCount": 1,
+        "truncated": false
+      },
+      "UBER": {
+        "status": "complete",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -20457,20 +20466,11 @@
       },
       "JPM": {
         "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
+        "since": "2026-11-22",
+        "fetchedAt": "2026-12-22T08:20:50.816Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
-        "truncated": false
-      },
-      "UBER": {
-        "status": "complete",
-        "since": "2026-11-21",
-        "fetchedAt": "2026-12-21T23:17:11.213Z",
-        "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
         "truncated": false
       }
     },
@@ -20480,12 +20480,12 @@
         "facts": [],
         "reason": "未读到有效8-K正文",
         "filingDate": "2026-11-23",
-        "fetchedAt": "2026-12-21T23:18:47.012Z",
+        "fetchedAt": "2026-12-22T08:22:26.618Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000155/arm-20261123.htm",
-        "checkedAt": "2026-12-21T23:18:47.012Z",
+        "checkedAt": "2026-12-22T08:22:26.618Z",
         "reused": false
       },
       "SHOP": {
@@ -20493,12 +20493,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-01",
-        "fetchedAt": "2026-12-21T23:18:47.012Z",
+        "fetchedAt": "2026-12-22T08:22:26.618Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000075/shop-20261201.htm",
-        "checkedAt": "2026-12-21T23:18:47.012Z",
+        "checkedAt": "2026-12-22T08:22:26.618Z",
         "reused": false
       },
       "SMCI": {
@@ -20507,7 +20507,7 @@
         "scope": "recent-event-filings",
         "sourceUrl": null,
         "filingDate": null,
-        "fetchedAt": "2026-12-21T23:18:47.012Z",
+        "fetchedAt": "2026-12-22T08:22:26.618Z",
         "facts": [],
         "priceCausation": "not_established",
         "reason": "本轮未收录事件公告，不能据此判断公司没有事件"
@@ -20517,12 +20517,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-09",
-        "fetchedAt": "2026-12-21T23:18:47.012Z",
+        "fetchedAt": "2026-12-22T08:22:26.618Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm",
-        "checkedAt": "2026-12-21T23:18:47.012Z",
+        "checkedAt": "2026-12-22T08:22:26.618Z",
         "reused": false
       },
       "MSFT": {
@@ -20530,12 +20530,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-09",
-        "fetchedAt": "2026-12-21T23:18:47.012Z",
+        "fetchedAt": "2026-12-22T08:22:26.618Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm",
-        "checkedAt": "2026-12-21T23:18:47.012Z",
+        "checkedAt": "2026-12-22T08:22:26.618Z",
         "reused": false
       },
       "AAPL": {
@@ -20544,7 +20544,7 @@
         "scope": "recent-event-filings",
         "sourceUrl": null,
         "filingDate": null,
-        "fetchedAt": "2026-12-21T23:18:47.012Z",
+        "fetchedAt": "2026-12-22T08:22:26.618Z",
         "facts": [],
         "priceCausation": "not_established",
         "reason": "本轮未收录事件公告，不能据此判断公司没有事件"
@@ -20554,12 +20554,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-11-24",
-        "fetchedAt": "2026-12-21T23:18:47.012Z",
+        "fetchedAt": "2026-12-22T08:22:26.618Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000119312526475973/d91615d8k.htm",
-        "checkedAt": "2026-12-21T23:18:47.012Z",
+        "checkedAt": "2026-12-22T08:22:26.618Z",
         "reused": false
       },
       "AMZN": {
@@ -20567,12 +20567,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-04",
-        "fetchedAt": "2026-12-21T23:18:47.012Z",
+        "fetchedAt": "2026-12-22T08:22:26.618Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000110465926134848/tm2631152d1_8k.htm",
-        "checkedAt": "2026-12-21T23:18:47.012Z",
+        "checkedAt": "2026-12-22T08:22:26.618Z",
         "reused": false
       },
       "META": {
@@ -20580,12 +20580,12 @@
         "facts": [],
         "reason": "未完整核实股权结构调整、派股比例与生效条件",
         "filingDate": "2026-12-08",
-        "fetchedAt": "2026-12-21T23:18:47.012Z",
+        "fetchedAt": "2026-12-22T08:22:26.618Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm",
-        "checkedAt": "2026-12-21T23:18:47.012Z",
+        "checkedAt": "2026-12-22T08:22:26.618Z",
         "reused": false
       },
       "TSLA": {
@@ -20593,12 +20593,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-07",
-        "fetchedAt": "2026-12-21T23:18:47.012Z",
+        "fetchedAt": "2026-12-22T08:22:26.618Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077532/tsla-20261207.htm",
-        "checkedAt": "2026-12-21T23:18:47.012Z",
+        "checkedAt": "2026-12-22T08:22:26.618Z",
         "reused": false
       }
     },
@@ -20608,7 +20608,7 @@
         "name": "Vanguard 标普500 ETF",
         "price": 672.5,
         "changePercent": 0.27,
-        "dividendYield": 1.1,
+        "dividendYield": 1.41,
         "expenseRatio": 0.03,
         "return1y": 6.8,
         "high52w": 716.2,
@@ -21385,7 +21385,7 @@
             671.8,
             659.1,
             670.7,
-            46
+            47
           ],
           [
             672.35,
@@ -21478,7 +21478,7 @@
             709.96,
             700.53,
             708.75,
-            46
+            45
           ],
           [
             709.39,
@@ -21541,7 +21541,7 @@
             710.84,
             689.75,
             694.81,
-            38
+            37
           ],
           [
             698.1,
@@ -21599,7 +21599,7 @@
         "name": "Invesco 纳斯达克100 ETF",
         "price": 677.99,
         "changePercent": 0.01,
-        "dividendYield": 0.46,
+        "dividendYield": 0.63,
         "expenseRatio": 0.2,
         "return1y": 9.5,
         "high52w": 759.66,
@@ -22379,7 +22379,7 @@
             48
           ],
           [
-            679.97,
+            679.91,
             681.6,
             672.93,
             677.99,
@@ -26347,7 +26347,7 @@
             100.3,
             100.29,
             100.3,
-            58
+            59
           ]
         ],
         "weekKlines": [
@@ -26545,7 +26545,7 @@
             100.59,
             100.28,
             100.3,
-            95
+            96
           ]
         ]
       }
@@ -26553,7 +26553,7 @@
     "dataStatus": "partial",
     "actionsFresh": false,
     "fallbackReason": "本轮美股行情或财务未完整取回，保留原日期资料，暂不提供当前动作",
-    "sourceSnapshotUpdatedAt": "2026-12-21T08:22:27.030Z",
+    "sourceSnapshotUpdatedAt": "2026-12-21T23:18:47.622Z",
     "qualityEvaluation": "unavailable",
     "fallbackSymbols": []
   },
@@ -30571,7 +30571,10 @@
           "action": "历史样本已结束，只保留结果回顾。",
           "score": null
         },
-        "publishedEstimate": null
+        "publishedEstimate": null,
+        "currentPrice": 333,
+        "changePercent": 0.97,
+        "quoteAsOf": "2026-12-22"
       },
       {
         "id": "hk-history-07682",
@@ -30607,8 +30610,8 @@
           "verdict": "已结束",
           "greyMarketChange": null,
           "firstDayChange": -20.32,
-          "fiveDayChange": null,
-          "fiveDayHighChange": null
+          "fiveDayChange": -25.48,
+          "fiveDayHighChange": -14.52
         },
         "one": "历史样本，仅供回顾。",
         "pros": [
@@ -30623,9 +30626,46 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 1.13,
-        "changePercent": -4.66,
-        "quoteAsOf": "2026-12-21"
+        "currentPrice": 1.16,
+        "changePercent": 2.67,
+        "quoteAsOf": "2026-12-22",
+        "klines": [
+          [
+            1.16,
+            1.33,
+            1.16,
+            1.24,
+            100
+          ],
+          [
+            1.26,
+            1.26,
+            1.19,
+            1.19,
+            5
+          ],
+          [
+            1.21,
+            1.22,
+            1.07,
+            1.18,
+            12
+          ],
+          [
+            1.11,
+            1.21,
+            1.1,
+            1.13,
+            4
+          ],
+          [
+            1.12,
+            1.2,
+            1.11,
+            1.16,
+            4
+          ]
+        ]
       },
       {
         "id": "hk-history-02437",
@@ -30677,9 +30717,9 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 10.39,
-        "changePercent": -1.42,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 9.99,
+        "changePercent": -3.85,
+        "quoteAsOf": "2026-12-22",
         "klines": [
           [
             11,
@@ -30715,6 +30755,13 @@
             10.26,
             10.39,
             3
+          ],
+          [
+            10.36,
+            10.36,
+            9.92,
+            9.99,
+            4
           ]
         ]
       },
@@ -30764,9 +30811,9 @@
         ],
         "publicAnswer": null,
         "publishedEstimate": null,
-        "currentPrice": 287,
-        "changePercent": -1.91,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 285.4,
+        "changePercent": -0.56,
+        "quoteAsOf": "2026-12-22",
         "klines": [
           [
             261.6,
@@ -30837,6 +30884,13 @@
             282.4,
             287,
             5
+          ],
+          [
+            284,
+            292,
+            284,
+            285.4,
+            5
           ]
         ]
       },
@@ -30887,9 +30941,9 @@
         ],
         "publicAnswer": null,
         "publishedEstimate": null,
-        "currentPrice": 24.9,
-        "changePercent": -3.19,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 26.54,
+        "changePercent": 6.59,
+        "quoteAsOf": "2026-12-22",
         "klines": [
           [
             25.26,
@@ -30967,6 +31021,13 @@
             24,
             24.9,
             7
+          ],
+          [
+            24.86,
+            26.7,
+            24.32,
+            26.54,
+            14
           ]
         ]
       },
@@ -31017,9 +31078,9 @@
         ],
         "publicAnswer": null,
         "publishedEstimate": null,
-        "currentPrice": 4.7,
-        "changePercent": 3.19,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 4.59,
+        "changePercent": -2.24,
+        "quoteAsOf": "2026-12-22",
         "klines": [
           [
             5.57,
@@ -31097,6 +31158,13 @@
             4,
             4.7,
             4
+          ],
+          [
+            4.75,
+            4.75,
+            4.23,
+            4.59,
+            2
           ]
         ]
       },
@@ -31152,9 +31220,9 @@
         },
         "publishedEstimate": null,
         "hasCornerstone": false,
-        "currentPrice": 37.1,
-        "changePercent": 12.42,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 39.62,
+        "changePercent": 6.79,
+        "quoteAsOf": "2026-12-22",
         "klines": [
           [
             49,
@@ -31295,6 +31363,13 @@
             31.94,
             37.1,
             4
+          ],
+          [
+            36.5,
+            40.88,
+            36.44,
+            39.62,
+            3
           ]
         ]
       },
@@ -31349,9 +31424,9 @@
         },
         "publishedEstimate": null,
         "hasCornerstone": false,
-        "currentPrice": 30.38,
-        "changePercent": 4.47,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 33.7,
+        "changePercent": 10.93,
+        "quoteAsOf": "2026-12-22",
         "klines": [
           [
             24.44,
@@ -31541,6 +31616,13 @@
             27.8,
             30.38,
             6
+          ],
+          [
+            30.36,
+            34.96,
+            30.36,
+            33.7,
+            14
           ]
         ]
       },
@@ -31595,9 +31677,9 @@
         },
         "publishedEstimate": null,
         "hasCornerstone": false,
-        "currentPrice": 24.92,
-        "changePercent": 21.09,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 31.62,
+        "changePercent": 26.89,
+        "quoteAsOf": "2026-12-22",
         "klines": [
           [
             13.62,
@@ -31794,6 +31876,13 @@
             19.24,
             24.92,
             5
+          ],
+          [
+            24.92,
+            33.48,
+            24.92,
+            31.62,
+            11
           ]
         ]
       },
@@ -31848,9 +31937,9 @@
         },
         "publishedEstimate": null,
         "hasCornerstone": false,
-        "currentPrice": 79.95,
-        "changePercent": 8.26,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 79.4,
+        "changePercent": -0.69,
+        "quoteAsOf": "2026-12-22",
         "klines": [
           [
             72.8,
@@ -32047,6 +32136,13 @@
             73.8,
             79.95,
             6
+          ],
+          [
+            76,
+            79.9,
+            75.6,
+            79.4,
+            6
           ]
         ]
       },
@@ -32102,9 +32198,9 @@
         },
         "publishedEstimate": null,
         "hasCornerstone": false,
-        "currentPrice": 73.7,
-        "changePercent": 1.45,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 66.1,
+        "changePercent": -10.31,
+        "quoteAsOf": "2026-12-22",
         "klines": [
           [
             82.4,
@@ -32378,6 +32474,13 @@
             72.5,
             73.7,
             5
+          ],
+          [
+            73.3,
+            73.8,
+            66,
+            66.1,
+            8
           ]
         ]
       },
@@ -32432,9 +32535,9 @@
         },
         "publishedEstimate": null,
         "hasCornerstone": false,
-        "currentPrice": 39.56,
-        "changePercent": -1.88,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 39.02,
+        "changePercent": -1.37,
+        "quoteAsOf": "2026-12-22",
         "klines": [
           [
             34.96,
@@ -32764,6 +32867,13 @@
             39.2,
             39.56,
             2
+          ],
+          [
+            39.56,
+            40.56,
+            39,
+            39.02,
+            2
           ]
         ]
       },
@@ -32818,9 +32928,9 @@
         },
         "publishedEstimate": null,
         "hasCornerstone": false,
-        "currentPrice": 1.44,
-        "changePercent": 3.6,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 1.36,
+        "changePercent": -5.56,
+        "quoteAsOf": "2026-12-22",
         "klines": [
           [
             1.54,
@@ -33178,6 +33288,13 @@
             1.36,
             1.44,
             3
+          ],
+          [
+            1.44,
+            1.44,
+            1.29,
+            1.36,
+            2
           ]
         ]
       },
@@ -33232,17 +33349,10 @@
         },
         "publishedEstimate": null,
         "hasCornerstone": false,
-        "currentPrice": 113,
-        "changePercent": -18.88,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 114,
+        "changePercent": 0.88,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            118,
-            121.4,
-            109,
-            118.1,
-            16
-          ],
           [
             118.2,
             128,
@@ -33620,6 +33730,13 @@
             105.1,
             113,
             89
+          ],
+          [
+            115,
+            121.1,
+            108.6,
+            114,
+            54
           ]
         ]
       },
@@ -33675,17 +33792,10 @@
         },
         "publishedEstimate": null,
         "hasCornerstone": false,
-        "currentPrice": 44.38,
-        "changePercent": -1.03,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 40.5,
+        "changePercent": -8.74,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            74.4,
-            83,
-            70.8,
-            81.25,
-            24
-          ],
           [
             81.25,
             81.25,
@@ -34063,6 +34173,13 @@
             44.2,
             44.38,
             14
+          ],
+          [
+            43.96,
+            44.94,
+            40.5,
+            40.5,
+            17
           ]
         ]
       },
@@ -34127,17 +34244,10 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 86.55,
-        "changePercent": 0.99,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 83.2,
+        "changePercent": -3.87,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            79,
-            80.5,
-            77.5,
-            80.5,
-            7
-          ],
           [
             80.5,
             82.2,
@@ -34515,6 +34625,13 @@
             84.55,
             86.55,
             8
+          ],
+          [
+            85.2,
+            85.3,
+            82.5,
+            83.2,
+            18
           ]
         ]
       },
@@ -34580,17 +34697,10 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 34.3,
-        "changePercent": -1.27,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 35.3,
+        "changePercent": 2.92,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            31.4,
-            32.6,
-            30.5,
-            31.74,
-            26
-          ],
           [
             32.2,
             33.62,
@@ -34968,6 +35078,13 @@
             33.68,
             34.3,
             10
+          ],
+          [
+            33.78,
+            35.52,
+            33.78,
+            35.3,
+            23
           ]
         ]
       },
@@ -35031,17 +35148,10 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 85.1,
-        "changePercent": -1.05,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 81.1,
+        "changePercent": -4.7,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            90.5,
-            92.5,
-            89.75,
-            91.2,
-            2
-          ],
           [
             90.3,
             91.3,
@@ -35419,6 +35529,13 @@
             84.2,
             85.1,
             4
+          ],
+          [
+            85.1,
+            85.9,
+            81,
+            81.1,
+            2
           ]
         ]
       },
@@ -35483,17 +35600,10 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 16.49,
-        "changePercent": -1.2,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 16.8,
+        "changePercent": 1.88,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            16.1,
-            16.7,
-            16.07,
-            16.15,
-            83
-          ],
           [
             16.25,
             16.82,
@@ -35871,6 +35981,13 @@
             16.29,
             16.49,
             82
+          ],
+          [
+            16.01,
+            16.98,
+            16.01,
+            16.8,
+            80
           ]
         ]
       },
@@ -35937,17 +36054,10 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 533,
-        "changePercent": -0.19,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 467,
+        "changePercent": -12.38,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            1076,
-            1129,
-            1063,
-            1111,
-            5
-          ],
           [
             1107,
             1115,
@@ -36325,6 +36435,13 @@
             529,
             533,
             21
+          ],
+          [
+            530,
+            538,
+            461.8,
+            467,
+            47
           ]
         ]
       },
@@ -36389,17 +36506,10 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 2.06,
-        "changePercent": 1.73,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 2.04,
+        "changePercent": -0.73,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            2.78,
-            2.85,
-            2.77,
-            2.77,
-            2
-          ],
           [
             2.71,
             2.86,
@@ -36777,6 +36887,13 @@
             2.03,
             2.06,
             2
+          ],
+          [
+            2.07,
+            2.09,
+            2.04,
+            2.04,
+            2
           ]
         ]
       },
@@ -36840,17 +36957,10 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 22.36,
-        "changePercent": -4.12,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 21.52,
+        "changePercent": -3.76,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            25.74,
-            26.56,
-            25.4,
-            25.98,
-            3
-          ],
           [
             25.58,
             25.68,
@@ -37228,6 +37338,13 @@
             22.32,
             22.36,
             16
+          ],
+          [
+            22,
+            22.48,
+            21.5,
+            21.52,
+            15
           ]
         ]
       },
@@ -37291,17 +37408,10 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 56.65,
-        "changePercent": -0.61,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 50.6,
+        "changePercent": -10.68,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            122,
-            132.5,
-            121.1,
-            128.7,
-            8
-          ],
           [
             129.9,
             138.8,
@@ -37679,6 +37789,13 @@
             56.15,
             56.65,
             23
+          ],
+          [
+            56.65,
+            56.65,
+            50.1,
+            50.6,
+            38
           ]
         ]
       },
@@ -37742,17 +37859,10 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 17.12,
-        "changePercent": 2.33,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 16.3,
+        "changePercent": -4.79,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            24.3,
-            24.74,
-            23.52,
-            23.52,
-            2
-          ],
           [
             23.82,
             24.62,
@@ -38130,6 +38240,13 @@
             16.94,
             17.12,
             5
+          ],
+          [
+            17.3,
+            17.3,
+            16.3,
+            16.3,
+            9
           ]
         ]
       },
@@ -38194,17 +38311,10 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 41.16,
-        "changePercent": -7.55,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 41.48,
+        "changePercent": 0.78,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            54.95,
-            54.95,
-            48,
-            48,
-            4
-          ],
           [
             48,
             50,
@@ -38582,6 +38692,13 @@
             41.16,
             41.16,
             49
+          ],
+          [
+            44.98,
+            44.98,
+            40.08,
+            41.48,
+            51
           ]
         ]
       },
@@ -38649,17 +38766,10 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 65.85,
-        "changePercent": 6.55,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 65.35,
+        "changePercent": -0.76,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            102.6,
-            102.6,
-            102.6,
-            102.6,
-            2
-          ],
           [
             112.8,
             112.8,
@@ -39037,6 +39147,13 @@
             62.05,
             65.85,
             2
+          ],
+          [
+            65.35,
+            65.35,
+            65.35,
+            65.35,
+            0
           ]
         ]
       },
@@ -39102,17 +39219,10 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 46.02,
-        "changePercent": 2.54,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 43.46,
+        "changePercent": -5.56,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            53,
-            53.75,
-            52.1,
-            53.35,
-            6
-          ],
           [
             53.35,
             53.4,
@@ -39490,6 +39600,13 @@
             44.38,
             46.02,
             26
+          ],
+          [
+            46,
+            47.2,
+            42.96,
+            43.46,
+            23
           ]
         ]
       },
@@ -39554,17 +39671,10 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 102.2,
-        "changePercent": 1.29,
-        "quoteAsOf": "2026-12-21",
+        "currentPrice": 90,
+        "changePercent": -11.94,
+        "quoteAsOf": "2026-12-22",
         "klines": [
-          [
-            260.6,
-            269,
-            260.6,
-            263.8,
-            2
-          ],
           [
             267,
             271.8,
@@ -39942,6 +40052,13 @@
             101,
             102.2,
             15
+          ],
+          [
+            100.1,
+            104,
+            90,
+            90,
+            13
           ]
         ]
       },
@@ -45516,35 +45633,31 @@
       {
         "code": "600900.SH",
         "name": "长江电力",
-        "currentPrice": 30.07,
-        "currentDividendYield": 3.33,
-        "sustainableDividendYield": 3.06,
+        "currentPrice": 30.54,
+        "currentDividendYield": 3.27,
+        "sustainableDividendYield": 3.01,
         "currentAdvice": null,
         "score": 96,
         "summary": "水电现金流稳定，分红连续性最好，适合长期收息核心仓。",
         "industry": "公用事业 / 水电",
-        "annualDividendPer100k": 3060,
+        "annualDividendPer100k": 3012,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "A",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 30.44,
-        "changePercent": -1.22,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 30.07,
+        "changePercent": 1.56,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 26.89
-          },
           {
             "date": "2025-12-11",
             "close": 26.86
@@ -46540,23 +46653,20 @@
           {
             "date": "2026-12-21",
             "close": 30.07
+          },
+          {
+            "date": "2026-12-22",
+            "close": 30.54
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 22.53,
-        "pb": 3.22,
-        "marketCap": 735759000000,
-        "turnoverRate": 0.4,
+        "pe": 22.88,
+        "pb": 3.27,
+        "marketCap": 747259000000,
+        "turnoverRate": 0.51,
         "high52w": 31.96,
         "low52w": 24.65,
         "klines": [
-          [
-            28.01,
-            28.14,
-            27.8,
-            28.09,
-            51
-          ],
           [
             28.02,
             28.46,
@@ -47074,6 +47184,13 @@
             30.01,
             30.07,
             51
+          ],
+          [
+            30.03,
+            30.6,
+            29.96,
+            30.54,
+            65
           ]
         ],
         "dataStatus": "live"
@@ -47081,35 +47198,31 @@
       {
         "code": "600941.SH",
         "name": "中国移动",
-        "currentPrice": 103.78,
-        "currentDividendYield": 4.53,
-        "sustainableDividendYield": 4.17,
+        "currentPrice": 104.7,
+        "currentDividendYield": 4.49,
+        "sustainableDividendYield": 4.13,
         "currentAdvice": null,
         "score": 93,
         "summary": "现金流强、分红稳，适合作为 A 股收息的压舱石。",
         "industry": "通信运营 / 现金牛",
-        "annualDividendPer100k": 4170,
+        "annualDividendPer100k": 4133,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "A",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 103.52,
-        "changePercent": 0.25,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 103.78,
+        "changePercent": 0.89,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 99.99
-          },
           {
             "date": "2025-12-11",
             "close": 99.6
@@ -48105,23 +48218,20 @@
           {
             "date": "2026-12-21",
             "close": 103.78
+          },
+          {
+            "date": "2026-12-22",
+            "close": 104.7
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 17.61,
-        "pb": 1.61,
-        "marketCap": 2252827000000,
-        "turnoverRate": 0.83,
+        "pe": 17.76,
+        "pb": 1.63,
+        "marketCap": 2272798000000,
+        "turnoverRate": 0.89,
         "high52w": 109.68,
         "low52w": 83.62,
         "klines": [
-          [
-            95.34,
-            96.72,
-            95,
-            96.54,
-            45
-          ],
           [
             96.49,
             97.69,
@@ -48639,6 +48749,13 @@
             102.88,
             103.78,
             31
+          ],
+          [
+            103.58,
+            104.7,
+            103.03,
+            104.7,
+            34
           ]
         ],
         "dataStatus": "live"
@@ -48646,35 +48763,31 @@
       {
         "code": "601398.SH",
         "name": "工商银行",
-        "currentPrice": 8.62,
-        "currentDividendYield": 3.6,
-        "sustainableDividendYield": 3.31,
+        "currentPrice": 8.73,
+        "currentDividendYield": 3.55,
+        "sustainableDividendYield": 3.27,
         "currentAdvice": null,
         "score": 88,
         "summary": "大行分红稳定，股息率不低，适合稳健收息。",
         "industry": "银行 / 国有大行",
-        "annualDividendPer100k": 3312,
+        "annualDividendPer100k": 3270,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "A",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 8.73,
-        "changePercent": -1.26,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 8.62,
+        "changePercent": 1.28,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 7.48
-          },
           {
             "date": "2025-12-11",
             "close": 7.54
@@ -49670,23 +49783,20 @@
           {
             "date": "2026-12-21",
             "close": 8.62
+          },
+          {
+            "date": "2026-12-22",
+            "close": 8.73
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 7.99,
-        "pb": 0.77,
-        "marketCap": 3072222000000,
-        "turnoverRate": 0.11,
+        "pe": 8.1,
+        "pb": 0.78,
+        "marketCap": 3111427000000,
+        "turnoverRate": 0.13,
         "high52w": 9.4,
         "low52w": 6.6,
         "klines": [
-          [
-            7.8,
-            7.93,
-            7.75,
-            7.92,
-            58
-          ],
           [
             7.89,
             8.03,
@@ -50204,6 +50314,13 @@
             8.61,
             8.62,
             42
+          ],
+          [
+            8.63,
+            8.73,
+            8.55,
+            8.73,
+            49
           ]
         ],
         "dataStatus": "live"
@@ -50211,35 +50328,31 @@
       {
         "code": "600036.SH",
         "name": "招商银行",
-        "currentPrice": 42.52,
-        "currentDividendYield": 4.74,
-        "sustainableDividendYield": 4.36,
+        "currentPrice": 42.93,
+        "currentDividendYield": 4.7,
+        "sustainableDividendYield": 4.32,
         "currentAdvice": null,
         "score": 91,
         "summary": "零售银行龙头，分红与资产质量兼顾，适合长期跟踪。",
         "industry": "银行 / 零售银行",
-        "annualDividendPer100k": 4362,
+        "annualDividendPer100k": 4320,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "A",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 42.78,
-        "changePercent": -0.61,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 42.52,
+        "changePercent": 0.96,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 39.68
-          },
           {
             "date": "2025-12-11",
             "close": 39.66
@@ -51235,23 +51348,20 @@
           {
             "date": "2026-12-21",
             "close": 42.52
+          },
+          {
+            "date": "2026-12-22",
+            "close": 42.93
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 7.01,
-        "pb": 0.91,
-        "marketCap": 1072348000000,
-        "turnoverRate": 0.36,
+        "pe": 7.08,
+        "pb": 0.92,
+        "marketCap": 1082688000000,
+        "turnoverRate": 0.35,
         "high52w": 44,
         "low52w": 34.5,
         "klines": [
-          [
-            39.51,
-            40.28,
-            39.5,
-            40.12,
-            68
-          ],
           [
             40.04,
             40.88,
@@ -51769,6 +51879,13 @@
             42.52,
             42.52,
             45
+          ],
+          [
+            42.52,
+            42.95,
+            42.47,
+            42.93,
+            43
           ]
         ],
         "dataStatus": "live"
@@ -51776,35 +51893,31 @@
       {
         "code": "601939.SH",
         "name": "建设银行",
-        "currentPrice": 11.41,
-        "currentDividendYield": 3.41,
-        "sustainableDividendYield": 3.13,
+        "currentPrice": 11.57,
+        "currentDividendYield": 3.36,
+        "sustainableDividendYield": 3.09,
         "currentAdvice": null,
         "score": 84,
         "summary": "分红稳，波动低，适合收息组合搭配。",
         "industry": "银行 / 国有大行",
-        "annualDividendPer100k": 3134,
+        "annualDividendPer100k": 3091,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 11.55,
-        "changePercent": -1.21,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 11.41,
+        "changePercent": 1.4,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 8.6
-          },
           {
             "date": "2025-12-11",
             "close": 8.54
@@ -52800,24 +52913,21 @@
           {
             "date": "2026-12-21",
             "close": 11.41
+          },
+          {
+            "date": "2026-12-22",
+            "close": 11.57
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 8.39,
-        "pb": 0.82,
-        "marketCap": 2984860000000,
-        "turnoverRate": 1.59,
+        "pe": 8.51,
+        "pb": 0.84,
+        "marketCap": 3026716000000,
+        "turnoverRate": 1.45,
         "exDivToday": true,
         "high52w": 12.56,
         "low52w": 8.19,
         "klines": [
-          [
-            10.51,
-            10.78,
-            10.5,
-            10.78,
-            59
-          ],
           [
             10.71,
             10.91,
@@ -53335,6 +53445,13 @@
             11.36,
             11.41,
             60
+          ],
+          [
+            11.47,
+            11.6,
+            11.38,
+            11.57,
+            55
           ]
         ],
         "dataStatus": "live"
@@ -53342,35 +53459,31 @@
       {
         "code": "600377.SH",
         "name": "宁沪高速",
-        "currentPrice": 13.84,
-        "currentDividendYield": 3.54,
-        "sustainableDividendYield": 3.26,
+        "currentPrice": 13.93,
+        "currentDividendYield": 3.52,
+        "sustainableDividendYield": 3.24,
         "currentAdvice": null,
         "score": 86,
         "summary": "高速公路现金流稳定，适合做稳健收息底仓。",
         "industry": "交通运输 / 高速公路",
-        "annualDividendPer100k": 3257,
+        "annualDividendPer100k": 3236,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "A",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 14.05,
-        "changePercent": -1.49,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 13.84,
+        "changePercent": 0.65,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 11.45
-          },
           {
             "date": "2025-12-11",
             "close": 11.38
@@ -54366,23 +54479,20 @@
           {
             "date": "2026-12-21",
             "close": 13.84
+          },
+          {
+            "date": "2026-12-22",
+            "close": 13.93
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 15.12,
-        "pb": 1.62,
-        "marketCap": 69722000000,
-        "turnoverRate": 0.3,
+        "pe": 15.22,
+        "pb": 1.63,
+        "marketCap": 70176000000,
+        "turnoverRate": 0.22,
         "high52w": 14.55,
         "low52w": 10.76,
         "klines": [
-          [
-            12.12,
-            12.34,
-            12.09,
-            12.21,
-            73
-          ],
           [
             12.23,
             12.42,
@@ -54900,6 +55010,13 @@
             13.74,
             13.84,
             59
+          ],
+          [
+            13.8,
+            13.93,
+            13.72,
+            13.93,
+            43
           ]
         ],
         "dataStatus": "live"
@@ -54907,35 +55024,31 @@
       {
         "code": "601088.SH",
         "name": "中国神华",
-        "currentPrice": 50.15,
-        "currentDividendYield": 4.01,
-        "sustainableDividendYield": 3.69,
+        "currentPrice": 51.08,
+        "currentDividendYield": 3.94,
+        "sustainableDividendYield": 3.62,
         "currentAdvice": null,
         "score": 78,
         "summary": "股息高，但周期属性更强，价格和周期位置很重要。",
         "industry": "能源 / 煤炭",
-        "annualDividendPer100k": 3687,
+        "annualDividendPer100k": 3620,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 50.99,
-        "changePercent": -1.65,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 50.15,
+        "changePercent": 1.85,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 38.17
-          },
           {
             "date": "2025-12-11",
             "close": 38.3
@@ -55931,23 +56044,20 @@
           {
             "date": "2026-12-21",
             "close": 50.15
+          },
+          {
+            "date": "2026-12-22",
+            "close": 51.08
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 20.13,
-        "pb": 2.47,
-        "marketCap": 1096602000000,
-        "turnoverRate": 0.15,
+        "pe": 20.5,
+        "pb": 2.51,
+        "marketCap": 1116937000000,
+        "turnoverRate": 0.17,
         "high52w": 53,
         "low52w": 37.03,
         "klines": [
-          [
-            47.02,
-            47.99,
-            46.57,
-            47.8,
-            61
-          ],
           [
             47.8,
             48.5,
@@ -56465,6 +56575,13 @@
             50.09,
             50.15,
             38
+          ],
+          [
+            50.1,
+            51.18,
+            49.76,
+            51.08,
+            44
           ]
         ],
         "dataStatus": "live"
@@ -56472,35 +56589,31 @@
       {
         "code": "600938.SH",
         "name": "中国海油",
-        "currentPrice": 29.68,
-        "currentDividendYield": 3.86,
-        "sustainableDividendYield": 3.55,
+        "currentPrice": 30.18,
+        "currentDividendYield": 3.79,
+        "sustainableDividendYield": 3.49,
         "currentAdvice": null,
         "score": 79,
         "summary": "高分红但受油价周期影响，适合等更舒服的价格。",
         "industry": "能源 / 油气",
-        "annualDividendPer100k": 3549,
+        "annualDividendPer100k": 3490,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 29.79,
-        "changePercent": -0.37,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 29.68,
+        "changePercent": 1.68,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 26.92
-          },
           {
             "date": "2025-12-11",
             "close": 26.92
@@ -57496,23 +57609,20 @@
           {
             "date": "2026-12-21",
             "close": 29.68
+          },
+          {
+            "date": "2026-12-22",
+            "close": 30.18
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 10.13,
-        "pb": 1.66,
-        "marketCap": 1410689000000,
-        "turnoverRate": 0.72,
+        "pe": 10.3,
+        "pb": 1.69,
+        "marketCap": 1434454000000,
+        "turnoverRate": 1.39,
         "high52w": 42.12,
         "low52w": 25.46,
         "klines": [
-          [
-            33.84,
-            34.11,
-            33.45,
-            33.9,
-            45
-          ],
           [
             33.96,
             34.44,
@@ -58030,6 +58140,13 @@
             29.57,
             29.68,
             21
+          ],
+          [
+            29.75,
+            30.37,
+            29.68,
+            30.18,
+            41
           ]
         ],
         "dataStatus": "live"
@@ -58037,35 +58154,31 @@
       {
         "code": "000651.SZ",
         "name": "格力电器",
-        "currentPrice": 39.25,
-        "currentDividendYield": 7.64,
-        "sustainableDividendYield": 7.03,
+        "currentPrice": 39.38,
+        "currentDividendYield": 7.62,
+        "sustainableDividendYield": 7.01,
         "currentAdvice": null,
         "score": 78,
         "summary": "白电龙头，分红不差，但地产和消费周期会影响弹性。",
         "industry": "家电 / 白电",
-        "annualDividendPer100k": 7032,
+        "annualDividendPer100k": 7009,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 39.57,
-        "changePercent": -0.81,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 39.25,
+        "changePercent": 0.33,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 37.37
-          },
           {
             "date": "2025-12-11",
             "close": 37.65
@@ -59061,23 +59174,20 @@
           {
             "date": "2026-12-21",
             "close": 39.25
+          },
+          {
+            "date": "2026-12-22",
+            "close": 39.38
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 8.86,
-        "pb": 1.46,
-        "marketCap": 219855000000,
-        "turnoverRate": 0.5,
+        "pe": 8.89,
+        "pb": 1.47,
+        "marketCap": 220583000000,
+        "turnoverRate": 0.49,
         "high52w": 40.98,
         "low52w": 34.72,
         "klines": [
-          [
-            38.9,
-            39.21,
-            38.73,
-            38.95,
-            30
-          ],
           [
             38.95,
             39.12,
@@ -59595,6 +59705,13 @@
             39.15,
             39.25,
             21
+          ],
+          [
+            39.25,
+            39.45,
+            39.04,
+            39.38,
+            21
           ]
         ],
         "dataStatus": "live"
@@ -59602,35 +59719,31 @@
       {
         "code": "600585.SH",
         "name": "海螺水泥",
-        "currentPrice": 17.78,
-        "currentDividendYield": 4.78,
-        "sustainableDividendYield": 4.4,
+        "currentPrice": 17.82,
+        "currentDividendYield": 4.77,
+        "sustainableDividendYield": 4.39,
         "currentAdvice": null,
         "score": 80,
         "summary": "老牌分红资产，适合稳健收息与估值折价时布局。",
         "industry": "建材 / 制造",
-        "annualDividendPer100k": 4398,
+        "annualDividendPer100k": 4388,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 17.86,
-        "changePercent": -0.45,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 17.78,
+        "changePercent": 0.22,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 21.57
-          },
           {
             "date": "2025-12-11",
             "close": 21.42
@@ -60626,23 +60739,20 @@
           {
             "date": "2026-12-21",
             "close": 17.78
+          },
+          {
+            "date": "2026-12-22",
+            "close": 17.82
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 20.88,
-        "pb": 0.49,
-        "marketCap": 93826000000,
-        "turnoverRate": 0.4,
+        "pe": 20.93,
+        "pb": 0.5,
+        "marketCap": 94037000000,
+        "turnoverRate": 0.39,
         "high52w": 25.64,
         "low52w": 16.21,
         "klines": [
-          [
-            18.2,
-            18.29,
-            17.49,
-            17.52,
-            46
-          ],
           [
             17.47,
             17.78,
@@ -61160,6 +61270,13 @@
             17.67,
             17.78,
             19
+          ],
+          [
+            17.72,
+            17.82,
+            17.61,
+            17.82,
+            18
           ]
         ],
         "dataStatus": "live"
@@ -61167,35 +61284,31 @@
       {
         "code": "000333.SZ",
         "name": "美的集团",
-        "currentPrice": 92.1,
-        "currentDividendYield": 4.67,
-        "sustainableDividendYield": 4.3,
+        "currentPrice": 93.7,
+        "currentDividendYield": 4.59,
+        "sustainableDividendYield": 4.22,
         "currentAdvice": null,
         "score": 81,
         "summary": "家电龙头和制造能力都强，收息与成长兼顾。",
         "industry": "家电 / 智能制造",
-        "annualDividendPer100k": 4295,
+        "annualDividendPer100k": 4222,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 93.3,
-        "changePercent": -1.29,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 92.1,
+        "changePercent": 1.74,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 75.86
-          },
           {
             "date": "2025-12-11",
             "close": 75.09
@@ -62191,23 +62304,20 @@
           {
             "date": "2026-12-21",
             "close": 92.1
+          },
+          {
+            "date": "2026-12-22",
+            "close": 93.7
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 14.52,
-        "pb": 3.34,
-        "marketCap": 689103000000,
-        "turnoverRate": 0.33,
+        "pe": 14.77,
+        "pb": 3.39,
+        "marketCap": 701075000000,
+        "turnoverRate": 0.32,
         "high52w": 94.68,
         "low52w": 67.89,
         "klines": [
-          [
-            86.12,
-            87.5,
-            85.64,
-            87.25,
-            43
-          ],
           [
             87.42,
             87.93,
@@ -62725,6 +62835,13 @@
             91.76,
             92.1,
             36
+          ],
+          [
+            92.6,
+            93.95,
+            92.05,
+            93.7,
+            36
           ]
         ],
         "dataStatus": "live"
@@ -62732,35 +62849,31 @@
       {
         "code": "600011.SH",
         "name": "华能国际",
-        "currentPrice": 7.42,
-        "currentDividendYield": 5.39,
-        "sustainableDividendYield": 4.96,
+        "currentPrice": 7.44,
+        "currentDividendYield": 5.38,
+        "sustainableDividendYield": 4.95,
         "currentAdvice": null,
         "score": 72,
         "summary": "电力资产有现金流，但受煤价和电价周期影响较明显。",
         "industry": "电力 / 火电",
-        "annualDividendPer100k": 4960,
+        "annualDividendPer100k": 4946,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 7.51,
-        "changePercent": -1.2,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 7.42,
+        "changePercent": 0.27,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 7.42
-          },
           {
             "date": "2025-12-11",
             "close": 7.42
@@ -63756,23 +63869,20 @@
           {
             "date": "2026-12-21",
             "close": 7.42
+          },
+          {
+            "date": "2026-12-22",
+            "close": 7.44
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 15.76,
-        "pb": 1.76,
-        "marketCap": 116480000000,
-        "turnoverRate": 0.68,
+        "pe": 15.8,
+        "pb": 1.77,
+        "marketCap": 116794000000,
+        "turnoverRate": 0.62,
         "high52w": 9.36,
         "low52w": 6.32,
         "klines": [
-          [
-            6.75,
-            6.77,
-            6.68,
-            6.68,
-            29
-          ],
           [
             6.68,
             6.82,
@@ -64290,6 +64400,13 @@
             7.36,
             7.42,
             41
+          ],
+          [
+            7.42,
+            7.5,
+            7.37,
+            7.44,
+            37
           ]
         ],
         "dataStatus": "live"
@@ -64297,35 +64414,31 @@
       {
         "code": "601288.SH",
         "name": "农业银行",
-        "currentPrice": 7.29,
-        "currentDividendYield": 3.42,
-        "sustainableDividendYield": 3.15,
+        "currentPrice": 7.42,
+        "currentDividendYield": 3.36,
+        "sustainableDividendYield": 3.09,
         "currentAdvice": null,
         "score": 84,
         "summary": "国有大行，分红连续性较好，适合稳健收息观察。",
         "industry": "银行 / 国有大行",
-        "annualDividendPer100k": 3149,
+        "annualDividendPer100k": 3094,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 7.38,
-        "changePercent": -1.22,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 7.29,
+        "changePercent": 1.78,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 7.44
-          },
           {
             "date": "2025-12-11",
             "close": 7.55
@@ -65321,23 +65434,20 @@
           {
             "date": "2026-12-21",
             "close": 7.29
+          },
+          {
+            "date": "2026-12-22",
+            "close": 7.42
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 8.32,
-        "pb": 0.88,
-        "marketCap": 2551376000000,
-        "turnoverRate": 0.09,
+        "pe": 8.47,
+        "pb": 0.9,
+        "marketCap": 2596874000000,
+        "turnoverRate": 0.11,
         "high52w": 8.02,
         "low52w": 5.77,
         "klines": [
-          [
-            6.69,
-            6.82,
-            6.68,
-            6.79,
-            67
-          ],
           [
             6.77,
             6.93,
@@ -65855,6 +65965,13 @@
             7.29,
             7.29,
             47
+          ],
+          [
+            7.3,
+            7.44,
+            7.24,
+            7.42,
+            59
           ]
         ],
         "dataStatus": "live"
@@ -65862,35 +65979,31 @@
       {
         "code": "601328.SH",
         "name": "交通银行",
-        "currentPrice": 8.52,
-        "currentDividendYield": 3.81,
-        "sustainableDividendYield": 3.51,
+        "currentPrice": 8.68,
+        "currentDividendYield": 3.74,
+        "sustainableDividendYield": 3.44,
         "currentAdvice": null,
         "score": 82,
         "summary": "国有大行收息样本，股息与估值需结合最新年报观察。",
         "industry": "银行 / 国有大行",
-        "annualDividendPer100k": 3506,
+        "annualDividendPer100k": 3442,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 8.61,
-        "changePercent": -1.05,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 8.52,
+        "changePercent": 1.88,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 6.82
-          },
           {
             "date": "2025-12-11",
             "close": 6.87
@@ -66886,23 +66999,20 @@
           {
             "date": "2026-12-21",
             "close": 8.52
+          },
+          {
+            "date": "2026-12-22",
+            "close": 8.68
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 7.54,
-        "pb": 0.64,
-        "marketCap": 752859000000,
-        "turnoverRate": 0.55,
+        "pe": 7.68,
+        "pb": 0.65,
+        "marketCap": 766998000000,
+        "turnoverRate": 0.52,
         "high52w": 9.1,
         "low52w": 6.09,
         "klines": [
-          [
-            6.97,
-            7.11,
-            6.96,
-            7.07,
-            52
-          ],
           [
             7.07,
             7.21,
@@ -67420,6 +67530,13 @@
             8.52,
             8.52,
             35
+          ],
+          [
+            8.52,
+            8.69,
+            8.5,
+            8.68,
+            33
           ]
         ],
         "dataStatus": "live"
@@ -67427,35 +67544,31 @@
       {
         "code": "601166.SH",
         "name": "兴业银行",
-        "currentPrice": 19.33,
-        "currentDividendYield": 5.51,
-        "sustainableDividendYield": 5.07,
+        "currentPrice": 19.7,
+        "currentDividendYield": 5.41,
+        "sustainableDividendYield": 4.98,
         "currentAdvice": null,
         "score": 80,
         "summary": "股份行收息观察标的，关注股息可持续性与资产质量。",
         "industry": "银行 / 股份行",
-        "annualDividendPer100k": 5074,
+        "annualDividendPer100k": 4978,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 19.32,
-        "changePercent": 0.05,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 19.33,
+        "changePercent": 1.91,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 19.28
-          },
           {
             "date": "2025-12-11",
             "close": 19.35
@@ -68451,23 +68564,20 @@
           {
             "date": "2026-12-21",
             "close": 19.33
+          },
+          {
+            "date": "2026-12-22",
+            "close": 19.7
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 5.45,
-        "pb": 0.48,
-        "marketCap": 409078000000,
-        "turnoverRate": 0.33,
+        "pe": 5.55,
+        "pb": 0.49,
+        "marketCap": 416908000000,
+        "turnoverRate": 0.38,
         "high52w": 20.54,
         "low52w": 16.56,
         "klines": [
-          [
-            17.44,
-            17.65,
-            17.44,
-            17.54,
-            72
-          ],
           [
             17.51,
             18,
@@ -68985,6 +69095,13 @@
             19.26,
             19.33,
             38
+          ],
+          [
+            19.39,
+            19.72,
+            19.3,
+            19.7,
+            44
           ]
         ],
         "dataStatus": "live"
@@ -68992,35 +69109,31 @@
       {
         "code": "600000.SH",
         "name": "浦发银行",
-        "currentPrice": 10.5,
-        "currentDividendYield": 4,
-        "sustainableDividendYield": 3.68,
+        "currentPrice": 10.64,
+        "currentDividendYield": 3.95,
+        "sustainableDividendYield": 3.63,
         "currentAdvice": null,
         "score": 76,
         "summary": "股份行收息样本，需重点核对最新分红与资产质量。",
         "industry": "银行 / 股份行",
-        "annualDividendPer100k": 3680,
+        "annualDividendPer100k": 3632,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 10.41,
-        "changePercent": 0.86,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 10.5,
+        "changePercent": 1.33,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 10.86
-          },
           {
             "date": "2025-12-11",
             "close": 11.02
@@ -70016,23 +70129,20 @@
           {
             "date": "2026-12-21",
             "close": 10.5
+          },
+          {
+            "date": "2026-12-22",
+            "close": 10.64
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 6.76,
-        "pb": 0.46,
-        "marketCap": 349711000000,
-        "turnoverRate": 0.14,
+        "pe": 6.85,
+        "pb": 0.47,
+        "marketCap": 354374000000,
+        "turnoverRate": 0.17,
         "high52w": 12.02,
         "low52w": 8.19,
         "klines": [
-          [
-            9.01,
-            9.18,
-            9,
-            9.16,
-            68
-          ],
           [
             9.13,
             9.36,
@@ -70550,6 +70660,13 @@
             10.38,
             10.5,
             31
+          ],
+          [
+            10.58,
+            10.66,
+            10.41,
+            10.64,
+            39
           ]
         ],
         "dataStatus": "live"
@@ -70557,35 +70674,31 @@
       {
         "code": "601006.SH",
         "name": "大秦铁路",
-        "currentPrice": 4.7,
-        "currentDividendYield": 4.72,
-        "sustainableDividendYield": 4.34,
+        "currentPrice": 4.72,
+        "currentDividendYield": 4.7,
+        "sustainableDividendYield": 4.32,
         "currentAdvice": null,
         "score": 83,
         "summary": "铁路运力资产，现金流与分红可观察，适合收息对照。",
         "industry": "交通运输 / 铁路",
-        "annualDividendPer100k": 4339,
+        "annualDividendPer100k": 4321,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 4.73,
-        "changePercent": -0.63,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 4.7,
+        "changePercent": 0.43,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 5.25
-          },
           {
             "date": "2025-12-11",
             "close": 5.22
@@ -71581,23 +71694,20 @@
           {
             "date": "2026-12-21",
             "close": 4.7
+          },
+          {
+            "date": "2026-12-22",
+            "close": 4.72
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 16.88,
+        "pe": 16.96,
         "pb": 0.57,
-        "marketCap": 92871000000,
-        "turnoverRate": 0.42,
+        "marketCap": 93266000000,
+        "turnoverRate": 0.4,
         "high52w": 5.3,
         "low52w": 4.38,
         "klines": [
-          [
-            4.67,
-            4.68,
-            4.64,
-            4.68,
-            21
-          ],
           [
             4.67,
             4.75,
@@ -72115,6 +72225,13 @@
             4.7,
             4.7,
             24
+          ],
+          [
+            4.7,
+            4.72,
+            4.69,
+            4.72,
+            23
           ]
         ],
         "dataStatus": "live"
@@ -72122,35 +72239,31 @@
       {
         "code": "600028.SH",
         "name": "中国石化",
-        "currentPrice": 5.74,
-        "currentDividendYield": 3.48,
-        "sustainableDividendYield": 3.21,
+        "currentPrice": 5.77,
+        "currentDividendYield": 3.47,
+        "sustainableDividendYield": 3.19,
         "currentAdvice": null,
         "score": 81,
         "summary": "能源央企收息观察样本，分红受油价与炼化价差影响。",
         "industry": "能源 / 炼化",
-        "annualDividendPer100k": 3206,
+        "annualDividendPer100k": 3189,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 5.67,
-        "changePercent": 1.23,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 5.74,
+        "changePercent": 0.52,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 5.64
-          },
           {
             "date": "2025-12-11",
             "close": 5.6
@@ -73146,23 +73259,20 @@
           {
             "date": "2026-12-21",
             "close": 5.74
+          },
+          {
+            "date": "2026-12-22",
+            "close": 5.77
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 16.98,
+        "pe": 17.07,
         "pb": 0.83,
-        "marketCap": 692901000000,
-        "turnoverRate": 0.2,
+        "marketCap": 696523000000,
+        "turnoverRate": 0.18,
         "high52w": 7.6,
         "low52w": 4.36,
         "klines": [
-          [
-            5.39,
-            5.4,
-            5.31,
-            5.36,
-            44
-          ],
           [
             5.35,
             5.45,
@@ -73680,6 +73790,13 @@
             5.67,
             5.74,
             35
+          ],
+          [
+            5.75,
+            5.81,
+            5.74,
+            5.77,
+            32
           ]
         ],
         "dataStatus": "live"
@@ -73687,35 +73804,31 @@
       {
         "code": "601857.SH",
         "name": "中国石油",
-        "currentPrice": 12.29,
-        "currentDividendYield": 3.82,
-        "sustainableDividendYield": 3.52,
+        "currentPrice": 12.57,
+        "currentDividendYield": 3.74,
+        "sustainableDividendYield": 3.44,
         "currentAdvice": null,
         "score": 82,
         "summary": "油气央企收息样本，现金流与油价周期高度相关。",
         "industry": "能源 / 油气",
-        "annualDividendPer100k": 3518,
+        "annualDividendPer100k": 3440,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 12.33,
-        "changePercent": -0.32,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 12.29,
+        "changePercent": 2.28,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 9.09
-          },
           {
             "date": "2025-12-11",
             "close": 9.15
@@ -74711,23 +74824,20 @@
           {
             "date": "2026-12-21",
             "close": 12.29
+          },
+          {
+            "date": "2026-12-22",
+            "close": 12.57
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 12.14,
-        "pb": 1.38,
-        "marketCap": 2249328000000,
-        "turnoverRate": 0.05,
+        "pe": 12.42,
+        "pb": 1.41,
+        "marketCap": 2300574000000,
+        "turnoverRate": 0.07,
         "high52w": 14.02,
         "low52w": 8.42,
         "klines": [
-          [
-            11.13,
-            11.25,
-            11.06,
-            11.16,
-            47
-          ],
           [
             11.2,
             11.3,
@@ -75245,6 +75355,13 @@
             12.18,
             12.29,
             28
+          ],
+          [
+            12.33,
+            12.65,
+            12.32,
+            12.57,
+            39
           ]
         ],
         "dataStatus": "live"
@@ -75252,35 +75369,31 @@
       {
         "code": "600019.SH",
         "name": "宝钢股份",
-        "currentPrice": 6.05,
-        "currentDividendYield": 4.96,
-        "sustainableDividendYield": 4.56,
+        "currentPrice": 6.03,
+        "currentDividendYield": 4.98,
+        "sustainableDividendYield": 4.58,
         "currentAdvice": null,
         "score": 74,
         "summary": "钢铁龙头收息观察样本，分红与钢价周期绑定。",
         "industry": "钢铁 / 制造",
-        "annualDividendPer100k": 4562,
+        "annualDividendPer100k": 4577,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
         "rating": "B",
         "buy_zone_low": null,
         "buy_zone_high": null,
-        "previousClose": 6.04,
-        "changePercent": 0.17,
-        "asOf": "2026-12-21T07:15:00.000Z",
+        "previousClose": 6.05,
+        "changePercent": -0.33,
+        "asOf": "2026-12-22T07:15:00.000Z",
         "source": "腾讯证券公开行情",
         "quoteStatus": "live",
         "quoteNote": null,
-        "priceAsOf": "2026-12-21",
+        "priceAsOf": "2026-12-22",
         "priceSource": "腾讯证券公开行情",
         "actionPriceStatus": "manual_disabled",
         "actionPriceNote": "静态动作价已停用；待公司公告驱动后再恢复",
         "history": [
-          {
-            "date": "2025-12-10",
-            "close": 6.84
-          },
           {
             "date": "2025-12-11",
             "close": 6.77
@@ -76276,23 +76389,20 @@
           {
             "date": "2026-12-21",
             "close": 6.05
+          },
+          {
+            "date": "2026-12-22",
+            "close": 6.03
           }
         ],
         "historySource": "腾讯证券前复权日线",
-        "pe": 14.44,
+        "pe": 14.39,
         "pb": 0.64,
-        "marketCap": 131782000000,
-        "turnoverRate": 0.31,
+        "marketCap": 131346000000,
+        "turnoverRate": 0.26,
         "high52w": 7.14,
         "low52w": 5.26,
         "klines": [
-          [
-            5.7,
-            5.73,
-            5.65,
-            5.69,
-            51
-          ],
           [
             5.67,
             5.76,
@@ -76810,6 +76920,13 @@
             6,
             6.05,
             43
+          ],
+          [
+            6.04,
+            6.08,
+            6,
+            6.03,
+            36
           ]
         ],
         "dataStatus": "live"
@@ -84060,13 +84177,13 @@
         "fundManager": "易方达基金",
         "inceptionDate": "2019-11-26",
         "expenseRatio": "管理费 0.15% · 托管费 0.05%",
-        "currentPrice": 1.374,
-        "previousClose": 1.382,
-        "changePercent": -0.58,
-        "asOf": "2026-12-21",
+        "currentPrice": 1.382,
+        "previousClose": 1.374,
+        "changePercent": 0.58,
+        "asOf": "2026-12-22",
         "source": "腾讯证券公开行情",
         "priceSource": "腾讯证券公开行情",
-        "priceAsOf": "2026-12-21T08:14:53.000Z",
+        "priceAsOf": "2026-12-22T08:14:43.000Z",
         "distributionNote": "基金分红不固定；以基金公告为准",
         "researchView": {
           "state": "complete",
@@ -85036,25 +85153,22 @@
           },
           {
             "date": "2026-12-18",
-            "close": 1.374
+            "close": 1.381
+          },
+          {
+            "date": "2026-12-22",
+            "close": 1.382
           }
         ],
-        "retrievedAt": "2026-12-21T23:17:25.406Z",
+        "retrievedAt": "2026-12-22T08:21:04.942Z",
         "dataStatus": "live",
         "historyStatus": "live",
         "historyFallbackReason": null,
         "fallbackAt": "2026-10-29T02:27:38.336Z",
         "annualDividend": 0.061,
-        "dividendYield": 4.44,
-        "return1y": 1.2,
+        "dividendYield": 4.41,
+        "return1y": 1.8,
         "klines": [
-          [
-            1.402,
-            1.41,
-            1.396,
-            1.407,
-            29
-          ],
           [
             1.406,
             1.426,
@@ -85572,11 +85686,18 @@
             1.37,
             1.374,
             29
+          ],
+          [
+            1.37,
+            1.382,
+            1.37,
+            1.382,
+            26
           ]
         ]
       }
     ],
-    "asOf": "2026-12-21T08:14:59.000Z",
+    "asOf": "2026-12-22T08:15:00.000Z",
     "source": "腾讯证券公开行情",
     "bondYield10y": {
       "yield10y": 1.51,
@@ -85588,30 +85709,30 @@
   },
   "gold": {
     "status": "live",
-    "updatedAt": "2026-12-21T23:17:17.440Z",
+    "updatedAt": "2026-12-22T08:20:57.032Z",
     "quotes": {
       "international": {
         "symbol": "GC=F",
         "name": "COMEX 黄金",
-        "price": 3637.8,
+        "price": 3606.3,
         "currency": "USD/oz",
-        "changePercent": -1.09,
-        "asOf": "2026-12-21T23:05:10.000Z",
+        "changePercent": -0.81,
+        "asOf": "2026-12-22T08:10:42.000Z",
         "returns": {
-          "day20": 3.5,
-          "day60": -15.8,
-          "day180": -22.3
+          "day20": -1.2,
+          "day60": -13.5,
+          "day180": -23
         },
-        "percentile180": 3
+        "percentile180": 2
       },
       "domestic": {
         "symbol": "Au99.99",
         "name": "上海金 Au99.99",
-        "price": 789.58,
+        "price": 778.27,
         "currency": "CNY/g",
-        "changePercent": -0.41,
-        "asOf": "2026-12-21",
-        "percentile30": 40
+        "changePercent": -1.43,
+        "asOf": "2026-12-22",
+        "percentile30": 20
       },
       "etf": {
         "symbol": "GLD",
@@ -85621,19 +85742,19 @@
       },
       "usdCny": {
         "symbol": "USD/CNY",
-        "price": 6.7,
-        "changePercent": -0.14,
-        "asOf": "2026-12-21T22:44:10.000Z"
+        "price": 6.71,
+        "changePercent": 0.03,
+        "asOf": "2026-12-22T08:20:41.000Z"
       },
       "silver": {
         "symbol": "SI=F",
         "name": "COMEX 白银",
-        "price": 42.3,
-        "previousClose": 42.75,
-        "change": -0.45,
-        "changePercent": -1.06,
+        "price": 41.34,
+        "previousClose": 41.92,
+        "change": -0.58,
+        "changePercent": -1.38,
         "currency": "USD/oz",
-        "asOf": "2026-12-21T23:07:56.000Z",
+        "asOf": "2026-12-22T08:12:21.000Z",
         "source": "Yahoo Finance"
       }
     },
@@ -85682,21 +85803,21 @@
       {
         "id": "domesticPremium",
         "label": "上海金折算溢价",
-        "value": 0.76,
+        "value": 0.04,
         "unit": "%",
-        "asOf": "2026-12-21",
+        "asOf": "2026-12-22",
         "note": "比较 Au99.99 与国际金价人民币折算值。"
       },
       {
         "id": "goldSilverRatio",
         "label": "金银比",
-        "value": 86,
+        "value": 87.2,
         "unit": "倍",
-        "asOf": "2026-12-21"
+        "asOf": "2026-12-22"
       }
     ],
     "answer": {
-      "score": 44,
+      "score": 46,
       "scores": {
         "international": {
           "score": 36,
@@ -85710,10 +85831,12 @@
           ]
         },
         "domestic": {
-          "score": 56,
+          "score": 62,
           "label": "人民币金观察分",
           "basis": "上海金价格位置、人民币汇率与国内折溢价",
-          "signals": []
+          "signals": [
+            "人民币金回到近 30 个交易日相对低位"
+          ]
         }
       },
       "grade": "D",
@@ -85732,43 +85855,39 @@
       "pricePlan": {
         "status": "research",
         "internationalWatch": {
-          "low": 3524,
-          "high": 3631,
+          "low": 3494,
+          "high": 3601,
           "currency": "USD/oz"
         },
         "internationalUpper": {
-          "low": 3858,
-          "high": 3990,
+          "low": 3821,
+          "high": 3949,
           "currency": "USD/oz"
         },
         "internationalRisk": {
-          "low": 3545,
-          "high": 3545,
+          "low": 3519,
+          "high": 3519,
           "currency": "USD/oz"
         },
         "domesticWatch": {
-          "low": 764.9,
-          "high": 788.1,
+          "low": 754.1,
+          "high": 777.2,
           "currency": "CNY/g"
         },
         "domesticUpper": {
-          "low": 837.4,
-          "high": 866,
+          "low": 824.6,
+          "high": 852.3,
           "currency": "CNY/g"
         },
         "domesticRisk": {
-          "low": 769.4,
-          "high": 769.4,
+          "low": 759.5,
+          "high": 759.5,
           "currency": "CNY/g"
         }
       }
     },
     "history": {
       "international": [
-        {
-          "date": "2026-04-07",
-          "close": 4684.7
-        },
         {
           "date": "2026-04-08",
           "close": 4777.2
@@ -86483,7 +86602,11 @@
         },
         {
           "date": "2026-12-21",
-          "close": 3637.8
+          "close": 3635.9
+        },
+        {
+          "date": "2026-12-22",
+          "close": 3606.3
         }
       ],
       "domestic": [
@@ -86914,6 +87037,10 @@
         {
           "date": "2026-12-21",
           "close": 789.58
+        },
+        {
+          "date": "2026-12-22",
+          "close": 778.27
         }
       ]
     },
@@ -86924,9 +87051,9 @@
         "priceType": "daily-close",
         "sourceUrl": "https://www.sge.com.cn/sjzx/quotation_daily_new",
         "firstDate": "2026-07-20",
-        "lastDate": "2026-12-21",
-        "sessions": 107,
-        "fetchedAt": "2026-12-21T23:17:17.401Z",
+        "lastDate": "2026-12-22",
+        "sessions": 108,
+        "fetchedAt": "2026-12-22T08:20:56.616Z",
         "requestedStart": "2026-07-20",
         "requestedEnd": "2026-12-22",
         "completeQueries": true,
@@ -87012,7 +87139,7 @@
           },
           {
             "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-12-01&end_date=2026-12-22&inst_ids=Au99.99&p=1",
-            "rowCount": 15,
+            "rowCount": 16,
             "page": 1,
             "pageCount": 1
           }
@@ -87052,13 +87179,6 @@
     ],
     "klines": {
       "international": [
-        [
-          4577,
-          4690.4,
-          4565.5,
-          4680.6,
-          58
-        ],
         [
           4673.4,
           4738.5,
@@ -87638,24 +87758,24 @@
           3731.8,
           3644.2,
           3677.9,
-          34
+          32
+        ],
+        [
+          3677.9,
+          3708,
+          3628.8,
+          3635.9,
+          32
         ],
         [
           3635.6,
-          3639.7,
-          3635.6,
-          3637.8,
-          2
+          3646.4,
+          3605.1,
+          3606.3,
+          9
         ]
       ],
       "domestic": [
-        [
-          946,
-          956,
-          946,
-          952.44,
-          0
-        ],
         [
           953,
           961,
@@ -88242,6 +88362,13 @@
           799,
           783,
           789.58,
+          0
+        ],
+        [
+          787.49,
+          793,
+          776.56,
+          778.27,
           0
         ]
       ]
@@ -91455,12 +91582,12 @@
     }
   ],
   "globalMarkets": {
-    "updatedAt": "2026-12-21T23:18:52.765Z",
+    "updatedAt": "2026-12-22T08:22:31.559Z",
     "insight": {
       "title": "今日市场解读",
-      "summary": "全球三大市场同步回暖，港股领涨（+0.95%）"
+      "summary": "全球股市震荡分化，标普500偏强（+0.66%），高息与龙头抗跌"
     },
-    "aShareTurnoverYi": 13599,
+    "aShareTurnoverYi": 14340,
     "upcomingMacro": [
       {
         "date": "2027-01-27",
@@ -91486,12 +91613,12 @@
         "shortName": "A股",
         "code": "000001.SH",
         "digits": 2,
-        "price": 3624.26,
-        "change": 4.52,
-        "changePercent": 0.12,
-        "return1y": -7.48,
-        "amountYi": 6164.2,
-        "asOf": "2026-12-21",
+        "price": 3603.06,
+        "change": -21.2,
+        "changePercent": -0.58,
+        "return1y": -8.02,
+        "amountYi": 6441.9,
+        "asOf": "2026-12-22",
         "series": [
           3917.36,
           3919.98,
@@ -91733,780 +91860,774 @@
           3627.56,
           3622.14,
           3616.04,
-          3624.26
+          3619.74,
+          3624.26,
+          3603.06
         ],
         "klines": [
-          [
-            3891.18,
-            3912.13,
-            3883.79,
-            3905.2,
-            69
-          ],
-          [
-            3902.7,
-            3910.24,
-            3855.35,
-            3882.01,
-            76
-          ],
           [
             3863.37,
             3896.21,
             3850.86,
             3889.45,
-            72
+            2
           ],
           [
             3881.74,
             3926.44,
             3881.74,
             3912.52,
-            76
+            2
           ],
           [
             3911.89,
             3958.03,
             3909.31,
             3956.57,
-            80
+            2
           ],
           [
             3950.24,
             3970.31,
             3947.8,
             3952.18,
-            79
+            2
           ],
           [
             3926.53,
             3986.3,
             3926.5,
             3986.3,
-            90
+            2
           ],
           [
             3979.88,
             3995.18,
             3976.47,
             3979.89,
-            89
+            2
           ],
           [
             3963.07,
             3965.81,
             3932.25,
             3941.39,
-            80
+            2
           ],
           [
             3952.79,
             3968.11,
             3930.45,
             3942.09,
-            77
+            2
           ],
           [
             3955.55,
             3980.2,
             3915.22,
             3930.12,
-            83
+            2
           ],
           [
             3942.51,
             3948.42,
             3916.49,
             3932.7,
-            74
+            2
           ],
           [
             3935.55,
             3951.32,
             3925.72,
             3940.55,
-            82
+            2
           ],
           [
             3943.92,
             3958.12,
             3933.47,
             3951.51,
-            80
+            2
           ],
           [
             3939.09,
             3949.25,
             3927.35,
             3934.4,
-            75
+            2
           ],
           [
             3910.92,
             3912.32,
             3852.03,
             3888.11,
-            90
+            2
           ],
           [
             3867.02,
             3895.51,
             3867.02,
             3885.33,
-            71
+            2
           ],
           [
             3879.73,
             3891.62,
             3858.15,
             3864.28,
-            68
+            2
           ],
           [
             3861.75,
             3894.66,
             3842.72,
             3891.6,
-            71
+            2
           ],
           [
             3877,
             3898.84,
             3866.89,
             3875.6,
-            70
+            2
           ],
           [
             3891.96,
             3919.67,
             3888.5,
             3911.87,
-            75
+            2
           ],
           [
             3920.27,
             3950.94,
             3918.13,
             3949.91,
-            78
+            2
           ],
           [
             3963.81,
             3967.68,
             3945.42,
             3952.13,
-            79
+            2
           ],
           [
             3951.37,
             3951.52,
             3934.46,
             3936.52,
-            73
+            2
           ],
           [
             3925.32,
             3930.5,
             3888.37,
             3888.37,
-            68
+            2
           ],
           [
             3878.41,
             3878.41,
             3806.67,
             3823.62,
-            70
+            2
           ],
           [
             3816.15,
             3843.84,
             3810.81,
             3830.45,
-            62
+            2
           ],
           [
             3839.25,
             3851.22,
             3833.09,
             3842.2,
-            64
+            2
           ],
           [
             3838.98,
             3864.12,
             3795.37,
             3811.9,
-            75
+            2
           ],
           [
             3804.09,
             3824.71,
             3754.14,
             3813.79,
-            83
+            2
           ],
           [
             3806.98,
             3828.22,
             3791,
             3797.24,
-            72
+            2
           ],
           [
             3760.8,
             3822.1,
             3741.53,
             3800.86,
-            75
+            2
           ],
           [
             3790.63,
             3811.81,
             3761.96,
             3767.23,
-            69
+            2
           ],
           [
             3710.7,
             3724.56,
             3674.82,
             3707.48,
-            79
+            2
           ],
           [
             3723.8,
             3750.77,
             3681.28,
             3716.28,
-            73
+            2
           ],
           [
             3694.12,
             3743.8,
             3692.29,
             3730.92,
-            65
+            2
           ],
           [
             3718.44,
             3740.07,
             3702.44,
             3735.37,
-            63
+            2
           ],
           [
             3740.57,
             3743.08,
             3703.13,
             3713.03,
-            59
+            2
           ],
           [
             3714.48,
             3714.48,
             3649.86,
             3658.03,
-            68
+            2
           ],
           [
             3623.57,
             3691.4,
             3574.27,
             3690.48,
-            86
+            2
           ],
           [
             3671,
             3699.01,
             3664.82,
             3697.52,
-            67
+            2
           ],
           [
             3698.44,
             3708.2,
             3648.3,
             3648.3,
-            65
+            2
           ],
           [
             3676.92,
             3684.49,
             3652.37,
             3681.47,
-            67
+            2
           ],
           [
             3676.77,
             3678.46,
             3645.26,
             3651.43,
-            69
+            2
           ],
           [
             3605.65,
             3660.21,
             3595.26,
             3599.02,
-            77
+            2
           ],
           [
             3614.31,
             3648.13,
             3594.77,
             3638.03,
-            88
+            2
           ],
           [
             3624.58,
             3624.58,
             3580.38,
             3608.1,
-            83
+            2
           ],
           [
             3605.39,
             3686.17,
             3590.8,
             3686.17,
-            93
+            2
           ],
           [
             3646.57,
             3701.59,
             3646.57,
             3689.91,
-            89
+            2
           ],
           [
             3612.15,
             3660.49,
             3610.2,
             3649.18,
-            74
+            2
           ],
           [
             3659.02,
             3679.09,
             3653.05,
             3660.79,
-            66
+            2
           ],
           [
             3682.04,
             3683.73,
             3660.72,
             3663.72,
-            63
+            2
           ],
           [
             3655.66,
             3689.65,
             3650.31,
             3680.64,
-            67
+            2
           ],
           [
             3673.05,
             3699.58,
             3647.44,
             3655.83,
-            77
+            2
           ],
           [
             3658.72,
             3669.44,
             3623.84,
             3634.35,
-            73
+            2
           ],
           [
             3611.54,
             3623.12,
             3586.57,
             3602.57,
-            72
+            2
           ],
           [
             3585.67,
             3604.98,
             3565.59,
             3584.58,
-            69
+            2
           ],
           [
             3596.55,
             3596.55,
             3560.45,
             3587.83,
-            66
+            2
           ],
           [
             3583.12,
             3584.28,
             3547.94,
             3577.62,
-            64
+            2
           ],
           [
             3527.3,
             3538.27,
             3500.83,
             3533.79,
-            78
+            2
           ],
           [
             3503.52,
             3544.6,
             3476.65,
             3538.95,
-            80
+            2
           ],
           [
             3567.84,
             3585.22,
             3539.01,
             3548.37,
-            77
+            2
           ],
           [
             3522.59,
             3526.34,
             3468.65,
             3476.47,
-            73
+            2
           ],
           [
             3490.15,
             3497.81,
             3455.04,
             3476.88,
-            71
+            2
           ],
           [
             3482.38,
             3610.72,
             3467.41,
             3606.49,
-            99
+            2
           ],
           [
             3600.54,
             3674.49,
             3592.51,
             3674.49,
-            100
+            2
           ],
           [
             3644.2,
             3667.18,
             3640.42,
             3653.22,
-            85
+            2
           ],
           [
             3655.25,
             3682.58,
             3649.23,
             3667.75,
-            74
+            2
           ],
           [
             3657.99,
             3673.76,
             3649.47,
             3664.02,
-            69
+            2
           ],
           [
             3685.62,
             3685.62,
             3607.62,
             3618.69,
-            84
+            2
           ],
           [
             3606.14,
             3622.4,
             3578,
             3600.62,
-            71
+            2
           ],
           [
             3600.1,
             3644.41,
             3583.17,
             3639.59,
-            72
+            2
           ],
           [
             3630.07,
             3644.24,
             3613.72,
             3635.07,
-            68
+            2
           ],
           [
             3646.83,
             3679.27,
             3628.2,
             3652.71,
-            74
+            2
           ],
           [
             3616.7,
             3634.01,
             3604.43,
             3629.1,
-            87
+            2
           ],
           [
             3630.06,
             3648.41,
             3622.7,
             3632.58,
-            80
+            2
           ],
           [
             3615.52,
             3642.43,
             3615.52,
             3627.56,
-            69
+            2
           ],
           [
             3608.43,
             3638.81,
             3606.47,
             3622.14,
-            64
+            2
           ],
           [
             3627.66,
             3633.41,
             3612.02,
             3616.04,
-            61
+            2
           ],
           [
             3625.95,
             3641.24,
             3603.73,
+            3619.74,
+            2
+          ],
+          [
+            3613.73,
+            3635.61,
+            3613.73,
             3624.26,
-            66
+            2
+          ],
+          [
+            3620.39,
+            3627.82,
+            3595.26,
+            3603.06,
+            100
           ]
         ],
         "weekKlines": [
           [
-            4080.3,
-            4112.96,
-            4032.58,
-            4083.97,
-            97
+            4067.16,
+            4107.05,
+            4015.06,
+            4027.74,
+            2
           ],
           [
-            4053.67,
-            4080.72,
+            3938.71,
+            4060.27,
             3927.85,
-            3993.23,
-            91
+            4031.51,
+            2
           ],
           [
-            3979.71,
-            4109.96,
-            3958.44,
-            4108.08,
-            94
+            4053.58,
+            4164.42,
+            4051.06,
+            4163.1,
+            2
           ],
           [
-            4094.23,
+            4153.59,
             4175.35,
-            4070.17,
-            4120.28,
-            100
-          ],
-          [
-            4098.69,
-            4143.31,
             3992.55,
-            4028.9,
-            95
+            4073.9,
+            2
           ],
           [
-            4031.33,
-            4073.88,
-            3938.88,
-            4036.59,
-            80
+            4058.17,
+            4143.31,
+            4005.41,
+            4041.24,
+            2
           ],
           [
-            4031.54,
+            4019.49,
             4074.83,
-            3867.6,
-            3882.41,
-            85
+            3900.67,
+            3913.79,
+            2
           ],
           [
-            3865.32,
-            3884.44,
+            3909.27,
+            3981.67,
             3741.11,
-            3876.78,
-            95
+            3796.28,
+            2
           ],
           [
-            3853.63,
-            3861.04,
+            3812.16,
+            3884.44,
+            3743.36,
+            3858.25,
+            2
+          ],
+          [
+            3823.13,
+            3847.09,
             3767.5,
-            3804.69,
-            78
+            3809.66,
+            2
           ],
           [
-            3833.54,
-            3902.05,
-            3797.64,
-            3900.35,
-            83
+            3816.37,
+            3967.59,
+            3799.52,
+            3966.59,
+            2
           ],
           [
-            3896.49,
-            3968.48,
-            3885.63,
-            3926.97,
-            79
+            3950.71,
+            3983.51,
+            3903.71,
+            3982.65,
+            2
           ],
           [
-            3930.02,
+            3979.49,
             3994.18,
-            3879.58,
-            3903.72,
-            75
+            3855.35,
+            3882.01,
+            2
           ],
           [
-            3891.18,
-            3958.03,
+            3863.37,
+            3986.3,
             3850.86,
-            3956.57,
-            70
+            3986.3,
+            2
           ],
           [
-            3950.24,
+            3979.88,
             3995.18,
-            3926.5,
-            3942.09,
-            78
-          ],
-          [
-            3955.55,
-            3980.2,
             3915.22,
-            3934.4,
-            74
+            3932.7,
+            2
           ],
           [
-            3910.92,
-            3912.32,
+            3935.55,
+            3958.12,
+            3852.03,
+            3885.33,
+            2
+          ],
+          [
+            3879.73,
+            3950.94,
             3842.72,
-            3875.6,
-            70
+            3949.91,
+            2
           ],
           [
-            3891.96,
+            3963.81,
             3967.68,
-            3888.37,
-            3888.37,
-            70
+            3806.67,
+            3830.45,
+            2
           ],
           [
-            3878.41,
-            3878.41,
-            3754.14,
-            3813.79,
-            67
+            3839.25,
+            3864.12,
+            3741.53,
+            3800.86,
+            2
           ],
           [
-            3806.98,
-            3828.22,
+            3790.63,
+            3811.81,
             3674.82,
-            3716.28,
-            69
+            3735.37,
+            2
           ],
           [
-            3694.12,
-            3743.8,
+            3740.57,
+            3743.08,
             3574.27,
-            3690.48,
-            64
+            3648.3,
+            2
           ],
           [
-            3671,
-            3708.2,
-            3595.26,
-            3599.02,
-            65
-          ],
-          [
-            3614.31,
-            3701.59,
+            3676.92,
+            3684.49,
             3580.38,
-            3649.18,
-            80
+            3608.1,
+            2
           ],
           [
-            3659.02,
+            3605.39,
+            3701.59,
+            3590.8,
+            3663.72,
+            2
+          ],
+          [
+            3655.66,
             3699.58,
-            3623.84,
-            3634.35,
-            65
+            3565.59,
+            3584.58,
+            2
           ],
           [
-            3611.54,
-            3623.12,
-            3500.83,
-            3533.79,
-            65
+            3596.55,
+            3596.55,
+            3476.65,
+            3548.37,
+            2
           ],
           [
-            3503.52,
-            3610.72,
+            3522.59,
+            3674.49,
             3455.04,
-            3606.49,
-            75
+            3653.22,
+            2
           ],
           [
-            3600.54,
+            3655.25,
             3685.62,
-            3592.51,
-            3618.69,
-            77
-          ],
-          [
-            3606.14,
-            3679.27,
             3578,
-            3629.1,
-            70
+            3639.59,
+            2
           ],
           [
-            3630.06,
-            3648.41,
-            3603.73,
-            3624.26,
-            64
+            3630.07,
+            3679.27,
+            3604.43,
+            3627.56,
+            2
+          ],
+          [
+            3608.43,
+            3641.24,
+            3595.26,
+            3603.06,
+            100
           ]
         ],
         "recentBars": [
           {
-            "date": "12-07",
-            "pct": 0
-          },
-          {
-            "date": "12-08",
-            "pct": 1.08
-          },
-          {
             "date": "12-09",
-            "pct": -0.12
+            "pct": 0
           },
           {
             "date": "12-10",
@@ -92535,6 +92656,14 @@
           {
             "date": "12-18",
             "pct": 0.1
+          },
+          {
+            "date": "12-21",
+            "pct": 0.12
+          },
+          {
+            "date": "12-22",
+            "pct": -0.58
           }
         ]
       },
@@ -92545,12 +92674,12 @@
         "shortName": "深证成指",
         "code": "399001.SZ",
         "digits": 2,
-        "price": 10833.03,
-        "change": 110.48,
-        "changePercent": 1.03,
-        "return1y": -18.75,
-        "amountYi": 7434.7,
-        "asOf": "2026-12-21",
+        "price": 10621.37,
+        "change": -211.66,
+        "changePercent": -1.95,
+        "return1y": -20.34,
+        "amountYi": 7898.3,
+        "asOf": "2026-12-22",
         "series": [
           13332.73,
           13368.99,
@@ -92792,780 +92921,774 @@
           10771.87,
           10806.19,
           10813.23,
-          10833.03
+          10722.55,
+          10833.03,
+          10621.37
         ],
         "klines": [
-          [
-            13935.64,
-            14132.04,
-            13866.39,
-            14094.17,
-            72
-          ],
-          [
-            14118.02,
-            14118.15,
-            13616.75,
-            13794.29,
-            79
-          ],
           [
             13683.91,
             13848.4,
             13568.51,
             13745.87,
-            72
+            2
           ],
           [
             13761.36,
             13948.69,
             13714.05,
             13841.33,
-            74
+            2
           ],
           [
             13876.79,
             14049.99,
             13808.62,
             14048.88,
-            81
+            2
           ],
           [
             14019.28,
             14148.68,
             13949.62,
             13953.07,
-            81
+            2
           ],
           [
             13764.41,
             14015,
             13740.74,
             14015,
-            88
+            2
           ],
           [
             14017.42,
             14018.51,
             13845.55,
             13872.38,
-            87
+            2
           ],
           [
             13732.18,
             13732.18,
             13549.77,
             13611.55,
-            73
+            2
           ],
           [
             13711.07,
             13742.89,
             13531.53,
             13625.12,
-            68
+            2
           ],
           [
             13725.65,
             13798.36,
             13448.79,
             13516.97,
-            86
+            2
           ],
           [
             13605.02,
             13811.26,
             13590.82,
             13774.92,
-            73
+            2
           ],
           [
             13782.86,
             13843.92,
             13655.83,
             13703.21,
-            73
+            2
           ],
           [
             13788.94,
             13788.94,
             13625.12,
             13723.32,
-            68
+            2
           ],
           [
             13641.18,
             13713.88,
             13585.6,
             13617.67,
-            61
+            2
           ],
           [
             13483.63,
             13522.3,
             13263.35,
             13471.26,
-            78
+            2
           ],
           [
             13333.07,
             13502.25,
             13288.83,
             13384.57,
-            56
+            2
           ],
           [
             13362.17,
             13484,
             13273.31,
             13287.97,
-            54
+            2
           ],
           [
             13276.85,
             13482.98,
             13185.83,
             13454.74,
-            63
+            2
           ],
           [
             13409.88,
             13553.59,
             13374.04,
             13409.91,
-            67
+            2
           ],
           [
             13563.74,
             13689.36,
             13470.77,
             13640.87,
-            74
+            2
           ],
           [
             13716.22,
             13779,
             13643.95,
             13730.02,
-            76
+            2
           ],
           [
             13858.62,
             13914.21,
             13691.08,
             13723.74,
-            78
+            2
           ],
           [
             13742.55,
             13742.55,
             13617.05,
             13636.07,
-            66
+            2
           ],
           [
             13575.07,
             13577.86,
             13316.97,
             13316.97,
-            59
+            2
           ],
           [
             13265.79,
             13267.65,
             12801.2,
             12858.75,
-            63
+            2
           ],
           [
             12839.61,
             12955.25,
             12831.87,
             12901.95,
-            54
+            2
           ],
           [
             12958.08,
             12966.45,
             12854.78,
             12887.62,
-            58
+            2
           ],
           [
             12896.45,
             12984.95,
             12540.73,
             12620.9,
-            66
+            2
           ],
           [
             12557.01,
             12679.63,
             12278.78,
             12641.86,
-            77
+            2
           ],
           [
             12586.96,
             12656.69,
             12373,
             12384.87,
-            65
+            2
           ],
           [
             12163.23,
             12486.21,
             12060.8,
             12353.7,
-            66
+            2
           ],
           [
             12308.64,
             12383.62,
             12097.5,
             12110.59,
-            58
+            2
           ],
           [
             11819.99,
             11940.01,
             11712.12,
             11816.79,
-            69
+            2
           ],
           [
             11965.57,
             11993.85,
             11698.5,
             11802.46,
-            65
+            2
           ],
           [
             11743.22,
             11884.16,
             11667.18,
             11817.42,
-            57
+            2
           ],
           [
             11774.39,
             11938,
             11691.41,
             11801.29,
-            58
+            2
           ],
           [
             11838.79,
             11909.62,
             11666.59,
             11704.35,
-            57
+            2
           ],
           [
             11690.34,
             11690.92,
             11350.96,
             11357.32,
-            63
+            2
           ],
           [
             11187.55,
             11707.15,
             11043.31,
             11673.83,
-            87
+            2
           ],
           [
             11560.36,
             11638.79,
             11432.29,
             11534.38,
-            69
+            2
           ],
           [
             11591.36,
             11633.3,
             11245.72,
             11245.73,
-            62
+            2
           ],
           [
             11359.08,
             11529.59,
             11292.7,
             11473.18,
-            66
+            2
           ],
           [
             11379,
             11379,
             11135.97,
             11138.2,
-            69
+            2
           ],
           [
             10871.13,
             11171.58,
             10833.78,
             10833.78,
-            76
+            2
           ],
           [
             10897.5,
             11112.64,
             10813.16,
             11010.68,
-            86
+            2
           ],
           [
             10934.3,
             11093.06,
             10810.42,
             10876.99,
-            78
+            2
           ],
           [
             10895.8,
             11362.9,
             10826.83,
             11335.69,
-            93
+            2
           ],
           [
             11216.81,
             11613.4,
             11215.48,
             11471.09,
-            92
+            2
           ],
           [
             11044.56,
             11303.22,
             11044.56,
             11175.78,
-            74
+            2
           ],
           [
             11273.28,
             11311.2,
             11145.49,
             11145.49,
-            63
+            2
           ],
           [
             11313.32,
             11315.53,
             11217.01,
             11241.54,
-            62
+            2
           ],
           [
             11205.35,
             11415.97,
             11170.35,
             11389.74,
-            67
+            2
           ],
           [
             11361.82,
             11515.65,
             11193.26,
             11197.98,
-            79
+            2
           ],
           [
             11236.16,
             11253.31,
             10941.11,
             10968.79,
-            70
+            2
           ],
           [
             10881.91,
             10881.91,
             10642.37,
             10690.78,
-            66
+            2
           ],
           [
             10605.17,
             10768.05,
             10556.29,
             10638.52,
-            66
+            2
           ],
           [
             10678.29,
             10722.67,
             10515.14,
             10659.41,
-            59
+            2
           ],
           [
             10591.73,
             10664.29,
             10505.84,
             10583.2,
-            55
+            2
           ],
           [
             10402.29,
             10436.04,
             10256.39,
             10256.39,
-            68
+            2
           ],
           [
             10155.6,
             10510.18,
             10118.02,
             10454.37,
-            70
+            2
           ],
           [
             10708.62,
             10729.13,
             10418.11,
             10423.6,
-            71
+            2
           ],
           [
             10272.19,
             10402.35,
             10086.36,
             10086.36,
-            62
+            2
           ],
           [
             10184.94,
             10235.5,
             9979.06,
             10084.04,
-            59
+            2
           ],
           [
             10121.14,
             10814.19,
             10075.83,
             10814.02,
-            94
+            2
           ],
           [
             10853.29,
             11178.3,
             10708,
             11153.74,
-            100
+            2
           ],
           [
             11034.14,
             11137.79,
             10949.83,
             11001.46,
-            80
+            2
           ],
           [
             11046.89,
             11140.06,
             10946.99,
             11062.43,
-            77
+            2
           ],
           [
             11010.16,
             11145.64,
             10996.98,
             11035.2,
-            70
+            2
           ],
           [
             11090.49,
             11147.61,
             10701.06,
             10701.06,
-            88
+            2
           ],
           [
             10605.19,
             10741.21,
             10517.69,
             10599.24,
-            74
+            2
           ],
           [
             10590.28,
             10823.07,
             10502.2,
             10768.18,
-            73
+            2
           ],
           [
             10685.66,
             10754.4,
             10603.3,
             10667.45,
-            66
+            2
           ],
           [
             10726.52,
             10942.02,
             10688.91,
             10795.1,
-            74
+            2
           ],
           [
             10571.95,
             10741.99,
             10530.46,
             10684.36,
-            81
+            2
           ],
           [
             10753.41,
             10859.45,
             10681.53,
             10748.88,
-            69
+            2
           ],
           [
             10690.6,
             10816.48,
             10637.37,
             10771.87,
-            58
+            2
           ],
           [
             10694.15,
             10909.47,
             10680.82,
             10806.19,
-            58
+            2
           ],
           [
             10853.66,
             10930.45,
             10800.97,
             10813.23,
-            55
+            2
           ],
           [
             10909.47,
             10917.91,
             10692.83,
+            10722.55,
+            2
+          ],
+          [
+            10740.12,
+            10880.44,
+            10740.12,
             10833.03,
-            57
+            2
+          ],
+          [
+            10810.58,
+            10871.72,
+            10620.22,
+            10621.37,
+            100
           ]
         ],
         "weekKlines": [
           [
-            15691.16,
-            15981.93,
+            15601.03,
+            15962.37,
             15203.8,
-            15704.71,
-            86
+            15314.7,
+            2
           ],
           [
-            15540.06,
-            15745.19,
+            14835.37,
+            15274.72,
             14681.64,
-            14954.1,
-            82
+            14963.41,
+            2
           ],
           [
-            14889.57,
-            15885.49,
-            14706.09,
-            15880.95,
-            84
-          ],
-          [
-            15826.79,
+            15153.18,
             16374.02,
-            15730.16,
-            16344.08,
-            96
+            15055.95,
+            16372.5,
+            2
           ],
           [
-            16211.41,
+            16324.24,
+            16359.62,
+            15487.92,
+            15812.87,
+            2
+          ],
+          [
+            15811.67,
             16332.48,
-            15453.52,
-            15498.81,
-            100
+            15288.49,
+            15416.8,
+            2
           ],
           [
-            15480.12,
-            15823.05,
-            14781.24,
-            15398.73,
-            85
-          ],
-          [
-            15480.41,
+            15345.39,
             15581.94,
-            14338.36,
-            14488.65,
-            83
+            14437.07,
+            14522.85,
+            2
           ],
           [
-            14348.21,
-            14360.37,
+            14532.36,
+            15041.33,
             13342.93,
-            14123.31,
-            82
+            13610.23,
+            2
           ],
           [
-            13915.04,
+            13656.08,
+            14360.37,
+            13364.41,
             14148.73,
+            2
+          ],
+          [
+            13830.35,
+            13940.99,
             13068.56,
-            13285.8,
-            65
+            13448.29,
+            2
           ],
           [
-            13690,
-            14252.14,
-            13407.99,
-            14110.12,
-            76
+            13572.95,
+            14396.08,
+            13537.76,
+            14316.96,
+            2
           ],
           [
-            14152.78,
-            14584.3,
-            14049.34,
-            14289.44,
-            69
+            14266.44,
+            14704.55,
+            14201.29,
+            14704.27,
+            2
           ],
           [
-            14335.41,
+            14692.03,
             14733.9,
-            13842.32,
-            13972.78,
-            63
+            13616.75,
+            13794.29,
+            2
           ],
           [
-            13935.64,
-            14132.04,
-            13568.51,
-            14048.88,
-            55
-          ],
-          [
-            14019.28,
+            13683.91,
             14148.68,
-            13531.53,
-            13625.12,
-            58
+            13568.51,
+            14015,
+            2
           ],
           [
-            13725.65,
-            13843.92,
+            14017.42,
+            14018.51,
             13448.79,
-            13617.67,
-            52
+            13774.92,
+            2
           ],
           [
-            13483.63,
-            13553.59,
+            13782.86,
+            13843.92,
+            13263.35,
+            13384.57,
+            2
+          ],
+          [
+            13362.17,
+            13779,
             13185.83,
-            13409.91,
-            46
+            13730.02,
+            2
           ],
           [
-            13563.74,
+            13858.62,
             13914.21,
-            13316.97,
-            13316.97,
-            51
+            12801.2,
+            12901.95,
+            2
           ],
           [
-            13265.79,
-            13267.65,
-            12278.78,
-            12641.86,
-            46
+            12958.08,
+            12984.95,
+            12060.8,
+            12353.7,
+            2
           ],
           [
-            12586.96,
-            12656.69,
-            11698.5,
-            11802.46,
-            47
+            12308.64,
+            12383.62,
+            11667.18,
+            11801.29,
+            2
           ],
           [
-            11743.22,
-            11938,
+            11838.79,
+            11909.62,
             11043.31,
-            11673.83,
-            47
+            11245.73,
+            2
           ],
           [
-            11560.36,
-            11638.79,
-            10833.78,
-            10833.78,
-            50
-          ],
-          [
-            10897.5,
-            11613.4,
+            11359.08,
+            11529.59,
             10810.42,
-            11175.78,
-            61
+            10876.99,
+            2
           ],
           [
-            11273.28,
+            10895.8,
+            11613.4,
+            10826.83,
+            11241.54,
+            2
+          ],
+          [
+            11205.35,
             11515.65,
-            10941.11,
-            10968.79,
-            49
+            10556.29,
+            10638.52,
+            2
           ],
           [
-            10881.91,
-            10881.91,
-            10256.39,
-            10256.39,
-            45
+            10678.29,
+            10729.13,
+            10118.02,
+            10423.6,
+            2
           ],
           [
-            10155.6,
-            10814.19,
-            9979.06,
-            10814.02,
-            52
-          ],
-          [
-            10853.29,
+            10272.19,
             11178.3,
-            10701.06,
-            10701.06,
-            60
+            9979.06,
+            11001.46,
+            2
           ],
           [
-            10605.19,
-            10942.02,
+            11046.89,
+            11147.61,
             10502.2,
-            10684.36,
-            53
+            10768.18,
+            2
           ],
           [
-            10753.41,
+            10685.66,
+            10942.02,
+            10530.46,
+            10771.87,
+            2
+          ],
+          [
+            10694.15,
             10930.45,
-            10637.37,
-            10833.03,
-            43
+            10620.22,
+            10621.37,
+            100
           ]
         ],
         "recentBars": [
           {
-            "date": "12-07",
-            "pct": 0
-          },
-          {
-            "date": "12-08",
-            "pct": 1.59
-          },
-          {
             "date": "12-09",
-            "pct": -0.94
+            "pct": 0
           },
           {
             "date": "12-10",
@@ -93594,6 +93717,14 @@
           {
             "date": "12-18",
             "pct": -0.84
+          },
+          {
+            "date": "12-21",
+            "pct": 1.03
+          },
+          {
+            "date": "12-22",
+            "pct": -1.95
           }
         ]
       },
@@ -93604,17 +93735,17 @@
         "shortName": "创业板指",
         "code": "399006.SZ",
         "digits": 2,
-        "price": 2365.32,
-        "change": 26.93,
-        "changePercent": 1.15,
-        "amountYi": 3426.7,
-        "asOf": "2026-12-21",
+        "price": 2284.84,
+        "change": -80.48,
+        "changePercent": -3.4,
+        "amountYi": 3635.5,
+        "asOf": "2026-12-22",
         "series": [
-          2365.32
+          2284.84
         ],
         "recentBars": [
           {
-            "date": "12-21",
+            "date": "12-22",
             "pct": 0
           }
         ]
@@ -93626,12 +93757,12 @@
         "shortName": "港股",
         "code": "HSI.HK",
         "digits": 2,
-        "price": 22214.8,
-        "change": 208.16,
-        "changePercent": 0.95,
-        "return1y": -13.9,
-        "amountYi": 1796.1,
-        "asOf": "2026-12-18",
+        "price": 22222.49,
+        "change": 7.69,
+        "changePercent": 0.03,
+        "return1y": -13.87,
+        "amountYi": 1629.4,
+        "asOf": "2026-12-22",
         "series": [
           25801.77,
           25774.14,
@@ -93877,23 +94008,11 @@
           22126.36,
           21956.81,
           21872.67,
-          22214.8
+          22006.64,
+          22214.8,
+          22222.49
         ],
         "klines": [
-          [
-            25774.87,
-            25792.01,
-            25500.96,
-            25565.74,
-            46
-          ],
-          [
-            25410.46,
-            25699.09,
-            25410.46,
-            25584.79,
-            44
-          ],
           [
             25420.63,
             25566.99,
@@ -94435,222 +94554,228 @@
           ],
           [
             22043.61,
-            22214.8,
+            22194.42,
             21929.93,
-            22214.8,
+            22006.64,
             57
+          ],
+          [
+            22037.53,
+            22242.07,
+            22037.53,
+            22214.8,
+            47
+          ],
+          [
+            22196.64,
+            22342.33,
+            22154.74,
+            22222.49,
+            0
           ]
         ],
         "weekKlines": [
           [
-            25395.07,
-            26045.07,
-            24458.54,
-            24657.06,
+            25465.3,
+            25499.09,
+            24207.03,
+            24407.96,
             86
           ],
           [
-            24551.93,
+            24380.02,
             25047.9,
             23999.67,
-            24842.67,
-            91
-          ],
-          [
-            24826.19,
-            24844.98,
-            23252.13,
-            23336.28,
-            94
-          ],
-          [
-            23420.7,
-            23565.65,
-            22518,
-            22881.02,
-            100
-          ],
-          [
-            23071.43,
-            24310.92,
-            22953.7,
-            24199.46,
-            96
-          ],
-          [
-            24181.34,
-            24774.84,
-            23902.05,
-            24681.1,
-            85
-          ],
-          [
-            24825.02,
-            25253.65,
-            24332.51,
-            24892.66,
-            83
-          ],
-          [
-            24966.53,
-            25808.93,
-            24812.5,
-            25807.92,
-            74
-          ],
-          [
-            25875.83,
-            26187.57,
-            25622.92,
-            25915.82,
-            81
-          ],
-          [
-            25667.14,
-            26060.32,
-            25323.33,
-            25440.17,
-            64
-          ],
-          [
-            25288.07,
-            25578.27,
-            25089.14,
-            25495.07,
-            69
-          ],
-          [
-            25779.08,
-            26009.46,
-            25403.44,
-            25652.97,
+            24312.16,
             84
           ],
           [
-            25774.87,
-            25792.01,
-            25008.87,
-            25311.21,
-            81
+            24145.19,
+            24163.25,
+            22978.59,
+            23076.91,
+            100
           ],
           [
-            25482.56,
-            25791.38,
-            25160.38,
-            25274.96,
-            73
+            22952.09,
+            23516.7,
+            22518,
+            23350.03,
+            97
           ],
           [
-            24985.18,
-            25021.81,
-            24570.24,
-            24713.78,
-            65
+            23404.61,
+            24499.63,
+            23229.38,
+            24175.12,
+            91
           ],
           [
-            24480.57,
-            25254.11,
-            24357.69,
-            24834.12,
-            65
+            24157.65,
+            25221.44,
+            23902.05,
+            24562.24,
+            84
           ],
           [
-            24649.45,
-            24791.2,
-            24275.56,
-            24613.27,
-            57
-          ],
-          [
-            24099.73,
-            24354.11,
-            23737.14,
-            23785.79,
-            42
-          ],
-          [
-            23941.26,
-            24524.63,
-            23941.26,
-            24062.72,
+            24835.03,
+            25267.39,
+            24756.36,
+            24963.23,
             71
           ],
           [
-            24321.45,
-            24392.3,
+            24993.77,
+            25971.63,
+            24938.34,
+            25884.43,
+            83
+          ],
+          [
+            25987.31,
+            26187.57,
+            25389.42,
+            25668.03,
+            71
+          ],
+          [
+            25805.18,
+            26060.32,
+            25089.14,
+            25116.85,
+            62
+          ],
+          [
+            25303.41,
+            26009.46,
+            25240.62,
+            26009.46,
+            76
+          ],
+          [
+            25780.12,
+            25800.22,
+            25403.44,
+            25584.79,
+            73
+          ],
+          [
+            25420.63,
+            25791.38,
+            25008.87,
+            25650.87,
+            85
+          ],
+          [
+            25652.97,
+            25664.98,
+            24570.24,
+            24805.63,
+            70
+          ],
+          [
+            24701.18,
+            24934.06,
+            24357.69,
+            24750.78,
+            62
+          ],
+          [
+            24748.45,
+            25254.11,
+            24275.56,
+            24510.09,
+            52
+          ],
+          [
+            24554.58,
+            24767.22,
+            23835.68,
+            24040.34,
+            56
+          ],
+          [
+            24279.63,
+            24455.95,
+            23737.14,
+            24271.2,
+            51
+          ],
+          [
+            24172.09,
+            24524.63,
+            23846.99,
+            23867.74,
+            71
+          ],
+          [
+            24139.11,
+            24139.11,
             22803.77,
-            23093.37,
-            77
+            23041.32,
+            75
           ],
           [
-            23156.96,
-            23400.02,
+            23083.99,
+            23549.31,
             22928.27,
-            23294.42,
-            74
-          ],
-          [
-            23301.74,
-            24871.92,
-            23271.26,
-            24481.86,
-            96
-          ],
-          [
-            24625.71,
-            24738.88,
-            23595.36,
-            23637.6,
-            66
-          ],
-          [
-            23708.6,
-            23894.01,
-            22307.42,
-            22410.8,
+            23525.97,
             80
           ],
           [
-            22168.19,
-            22781.03,
-            21915.88,
-            22694.77,
-            88
+            23451.79,
+            24871.92,
+            23385.29,
+            24557.04,
+            84
           ],
           [
-            22808.02,
-            22949.09,
-            22223.08,
-            22272.52,
-            89
-          ],
-          [
-            22337.25,
-            22612.6,
-            21892.99,
-            22227.41,
+            24354.19,
+            24430.69,
+            23369.32,
+            23508.17,
             68
           ],
           [
-            22388.17,
-            22391.32,
-            21714.37,
-            22214.8,
+            23428.72,
+            23436.97,
+            21998.05,
+            22219.65,
+            85
+          ],
+          [
+            22252.81,
+            22949.09,
+            21915.88,
+            22800.89,
+            95
+          ],
+          [
+            22635.02,
+            22721.59,
+            22206.53,
+            22552.78,
+            70
+          ],
+          [
+            22408.6,
+            22550.9,
+            21892.99,
+            22126.36,
             65
+          ],
+          [
+            21807.98,
+            22342.33,
+            21714.37,
+            22222.49,
+            51
           ]
         ],
         "recentBars": [
           {
-            "date": "12-07",
-            "pct": 0
-          },
-          {
-            "date": "12-08",
-            "pct": 0.9
-          },
-          {
             "date": "12-09",
-            "pct": -0.49
+            "pct": 0
           },
           {
             "date": "12-10",
@@ -94679,6 +94804,14 @@
           {
             "date": "12-18",
             "pct": 0.61
+          },
+          {
+            "date": "12-21",
+            "pct": 0.95
+          },
+          {
+            "date": "12-22",
+            "pct": 0.03
           }
         ]
       },
@@ -94689,12 +94822,12 @@
         "shortName": "恒生科技",
         "code": "HSTECH",
         "digits": 2,
-        "price": 3642.78,
-        "change": 90.04,
-        "changePercent": 2.53,
-        "return1y": 67234.2,
-        "amountYi": 667.8,
-        "asOf": "2026-12-18",
+        "price": 3543.76,
+        "change": -99.02,
+        "changePercent": -2.72,
+        "return1y": 65403.88,
+        "amountYi": 562.8,
+        "asOf": "2026-12-22",
         "series": [
           5.41,
           5.37,
@@ -94940,16 +95073,10 @@
           3.52,
           3.48,
           3.49,
-          3642.78
+          3.48,
+          3543.76
         ],
         "klines": [
-          [
-            4.58,
-            4.58,
-            4.53,
-            4.54,
-            20
-          ],
           [
             4.49,
             4.56,
@@ -95502,214 +95629,217 @@
             3.48,
             3.48,
             0
+          ],
+          [
+            3.55,
+            3.57,
+            3.47,
+            3.47,
+            63
           ]
         ],
         "weekKlines": [
           [
-            4.87,
-            5.09,
+            5.07,
+            5.07,
             4.61,
-            4.66,
-            66
+            4.68,
+            80
           ],
           [
-            4.64,
-            4.73,
+            4.65,
+            4.7,
             4.5,
-            4.67,
-            61
-          ],
-          [
-            4.68,
-            4.68,
-            4.3,
-            4.31,
-            36
-          ],
-          [
-            4.33,
-            4.45,
-            4.15,
-            4.39,
-            67
-          ],
-          [
-            4.45,
-            4.68,
-            4.35,
-            4.64,
+            4.56,
             59
           ],
           [
-            4.62,
-            4.77,
-            4.48,
-            4.65,
-            60
-          ],
-          [
-            4.66,
-            4.81,
-            4.49,
-            4.58,
-            84
-          ],
-          [
+            4.56,
             4.59,
-            4.78,
-            4.5,
-            4.77,
-            66
+            4.3,
+            4.4,
+            47
           ],
           [
-            4.79,
+            4.4,
+            4.5,
+            4.15,
+            4.36,
+            78
+          ],
+          [
+            4.41,
+            4.74,
+            4.37,
+            4.64,
+            64
+          ],
+          [
+            4.69,
+            4.81,
+            4.48,
+            4.75,
+            63
+          ],
+          [
+            4.73,
+            4.75,
+            4.49,
+            4.61,
+            92
+          ],
+          [
+            4.54,
+            4.82,
+            4.5,
+            4.72,
+            76
+          ],
+          [
+            4.72,
             4.85,
             4.67,
-            4.84,
-            65
+            4.73,
+            61
           ],
           [
-            4.8,
+            4.74,
             4.84,
             4.67,
-            4.68,
-            50
+            4.7,
+            56
           ],
           [
-            4.68,
-            4.75,
+            4.69,
+            4.73,
             4.57,
-            4.6,
-            48
+            4.61,
+            54
           ],
           [
-            4.66,
+            4.62,
             4.68,
             4.46,
-            4.53,
-            50
+            4.54,
+            49
           ],
           [
-            4.58,
-            4.58,
+            4.49,
+            4.56,
+            4.37,
             4.38,
-            4.43,
+            36
+          ],
+          [
+            4.44,
+            4.52,
+            4.23,
+            4.25,
+            35
+          ],
+          [
+            4.22,
+            4.28,
+            4.17,
+            4.22,
+            44
+          ],
+          [
+            4.24,
+            4.42,
+            4.24,
+            4.27,
+            34
+          ],
+          [
+            4.24,
+            4.27,
+            4.02,
+            4.07,
             30
           ],
           [
-            4.46,
-            4.52,
-            4.32,
-            4.33,
+            4.07,
+            4.17,
+            3.99,
+            4.1,
+            29
+          ],
+          [
+            4.15,
+            4.16,
+            3.97,
+            4.03,
             33
           ],
           [
-            4.28,
-            4.28,
-            4.17,
-            4.24,
-            39
-          ],
-          [
-            4.21,
-            4.42,
-            4.17,
-            4.28,
-            32
-          ],
-          [
-            4.26,
-            4.29,
-            4.13,
-            4.17,
-            26
-          ],
-          [
-            4.12,
-            4.17,
-            3.99,
-            3.99,
-            27
-          ],
-          [
             4,
-            4.16,
-            3.97,
-            3.98,
-            31
-          ],
-          [
-            4.04,
-            4.08,
+            4.03,
             3.7,
-            3.8,
-            41
+            3.78,
+            50
           ],
           [
             3.81,
             3.83,
             3.63,
-            3.69,
-            39
+            3.76,
+            40
           ],
           [
-            3.7,
-            4.08,
-            3.69,
-            3.99,
-            53
-          ],
-          [
-            4.03,
+            3.78,
             4.08,
             3.72,
-            3.73,
-            33
+            3.96,
+            58
           ],
           [
-            3.75,
-            3.78,
-            3.41,
+            3.99,
+            4.02,
+            3.72,
+            3.72,
+            37
+          ],
+          [
+            3.67,
+            3.72,
+            3.33,
             3.44,
-            61
+            84
           ],
           [
-            3.38,
-            3.58,
+            3.5,
+            3.61,
             3.3,
-            3.56,
+            3.59,
             100
           ],
           [
-            3.6,
-            3.61,
-            3.36,
-            3.38,
-            60
-          ],
-          [
-            3.4,
             3.53,
-            3.38,
-            3.48,
-            77
+            3.54,
+            3.36,
+            3.43,
+            73
           ],
           [
-            3.54,
+            3.44,
             3.59,
+            3.38,
+            3.56,
+            79
+          ],
+          [
+            3.51,
+            3.57,
             3.42,
-            3.48,
-            54
+            3.47,
+            59
           ]
         ],
         "recentBars": [
           {
-            "date": "12-07",
-            "pct": 0
-          },
-          {
             "date": "12-08",
-            "pct": 1.46
+            "pct": 0
           },
           {
             "date": "12-09",
@@ -95742,6 +95872,10 @@
           {
             "date": "12-18",
             "pct": -0.29
+          },
+          {
+            "date": "12-22",
+            "pct": -0.29
           }
         ]
       },
@@ -95752,12 +95886,12 @@
         "shortName": "国企指数",
         "code": "HSCEI",
         "digits": 2,
-        "price": 7603.5,
-        "change": 88.56,
-        "changePercent": 1.18,
-        "return1y": -14.95,
-        "amountYi": 727.1,
-        "asOf": "2026-12-18",
+        "price": 7576.28,
+        "change": -27.22,
+        "changePercent": -0.36,
+        "return1y": -15.25,
+        "amountYi": 572.7,
+        "asOf": "2026-12-22",
         "series": [
           8939.68,
           8913.83,
@@ -96003,23 +96137,11 @@
           7535.62,
           7487.92,
           7472.74,
-          7603.5
+          7514.94,
+          7603.5,
+          7576.28
         ],
         "klines": [
-          [
-            8573.8,
-            8584.94,
-            8462.43,
-            8490.31,
-            42
-          ],
-          [
-            8425.71,
-            8539.35,
-            8425.71,
-            8490.39,
-            43
-          ],
           [
             8444.08,
             8514.45,
@@ -96561,222 +96683,228 @@
           ],
           [
             7523.82,
-            7603.5,
+            7582.55,
             7482.4,
-            7603.5,
+            7514.94,
             60
+          ],
+          [
+            7525.83,
+            7605.57,
+            7525.83,
+            7603.5,
+            55
+          ],
+          [
+            7584.59,
+            7630.39,
+            7558.76,
+            7576.28,
+            0
           ]
         ],
         "weekKlines": [
           [
-            8511.31,
-            8766.05,
-            8268.4,
-            8341.36,
+            8544.73,
+            8574.5,
+            8249.67,
+            8318.73,
             79
           ],
           [
-            8313.56,
+            8312.65,
             8477.24,
-            8159.13,
-            8375.74,
-            84
+            8120.33,
+            8144.03,
+            76
           ],
           [
-            8372.67,
-            8385.5,
-            7732.38,
-            7759.36,
-            88
-          ],
-          [
-            7792.13,
-            7823.2,
-            7404.47,
-            7558.3,
-            100
-          ],
-          [
-            7613.13,
-            8120.54,
-            7586,
-            8084.22,
+            8072.72,
+            8087.66,
+            7569.47,
+            7608.38,
             94
           ],
           [
-            8083.95,
-            8232.11,
+            7575.18,
+            7786.34,
+            7404.47,
+            7699.76,
+            100
+          ],
+          [
+            7715.74,
+            8149.67,
+            7654.4,
+            8039.19,
+            86
+          ],
+          [
+            8042.26,
+            8396.09,
             7959.34,
-            8184.38,
-            77
+            8136.73,
+            76
           ],
           [
-            8234.56,
+            8252.73,
             8417.81,
-            8047.57,
-            8251.07,
-            80
+            8221.37,
+            8271.06,
+            68
           ],
           [
-            8266.61,
-            8625.69,
-            8225.59,
-            8623.52,
-            76
-          ],
-          [
-            8674.19,
-            8704.43,
-            8512.07,
-            8603.73,
-            76
-          ],
-          [
-            8555.63,
-            8680.56,
-            8408.24,
-            8446.27,
-            54
-          ],
-          [
-            8400.88,
-            8506.99,
-            8334.08,
-            8471.21,
-            64
-          ],
-          [
-            8579.08,
-            8637.02,
-            8415.95,
-            8533.84,
-            74
-          ],
-          [
-            8573.8,
-            8584.94,
-            8345.36,
-            8450.1,
-            75
-          ],
-          [
-            8513.12,
-            8601.57,
-            8327.11,
-            8369.05,
-            65
-          ],
-          [
-            8269.49,
-            8303.25,
-            8153.24,
-            8206.37,
-            56
-          ],
-          [
-            8127,
-            8410.63,
-            8081.22,
-            8273.81,
-            58
-          ],
-          [
-            8215.55,
-            8274.61,
-            8087.74,
-            8220.08,
-            54
-          ],
-          [
-            8078.49,
-            8154.37,
-            7980.11,
-            8010.58,
-            35
-          ],
-          [
-            8057.42,
-            8246.95,
-            8052.24,
-            8103.27,
-            64
-          ],
-          [
-            8199.6,
-            8215.11,
-            7660.6,
-            7756.25,
-            74
-          ],
-          [
-            7777.68,
-            7905.1,
-            7723.94,
-            7862.22,
-            71
-          ],
-          [
-            7876.57,
-            8391.68,
-            7864.07,
-            8274.1,
-            92
-          ],
-          [
-            8325.53,
-            8371.84,
-            7927.17,
-            7937.53,
-            62
-          ],
-          [
-            7965.25,
-            8026.34,
-            7514.15,
-            7554.37,
-            74
-          ],
-          [
-            7472.52,
-            7682.73,
-            7366.65,
-            7644.18,
+            8284.45,
+            8701.79,
+            8268.51,
+            8612.15,
             85
           ],
           [
-            7669.69,
-            7729.39,
-            7437.5,
-            7459.12,
-            84
-          ],
-          [
-            7483.59,
-            7579.19,
-            7401.68,
-            7533.42,
+            8659.12,
+            8704.43,
+            8437.44,
+            8531.58,
             63
           ],
           [
-            7593.66,
-            7603.5,
+            8583.82,
+            8680.56,
+            8334.08,
+            8340.83,
+            53
+          ],
+          [
+            8411.87,
+            8637.02,
+            8371.69,
+            8634.34,
+            69
+          ],
+          [
+            8549.35,
+            8592.21,
+            8415.95,
+            8490.39,
+            64
+          ],
+          [
+            8444.08,
+            8601.57,
+            8345.36,
+            8555.03,
+            80
+          ],
+          [
+            8548.06,
+            8557.16,
+            8153.24,
+            8246.33,
+            60
+          ],
+          [
+            8213,
+            8303.25,
+            8081.22,
+            8225.4,
+            56
+          ],
+          [
+            8229.46,
+            8410.63,
+            8087.74,
+            8165.78,
+            45
+          ],
+          [
+            8195.43,
+            8270.72,
+            7980.11,
+            8051.67,
+            51
+          ],
+          [
+            8131.19,
+            8235.69,
+            7994.33,
+            8168.57,
+            43
+          ],
+          [
+            8136.41,
+            8246.95,
+            8021.3,
+            8030.26,
+            66
+          ],
+          [
+            8139.17,
+            8139.17,
+            7660.6,
+            7766.91,
+            72
+          ],
+          [
+            7790.38,
+            7973.17,
+            7743.82,
+            7943.1,
+            79
+          ],
+          [
+            7915.14,
+            8391.68,
+            7885.31,
+            8265.81,
+            78
+          ],
+          [
+            8204.21,
+            8230.1,
+            7856.25,
+            7904.37,
+            64
+          ],
+          [
+            7885.39,
+            7900.93,
+            7406.35,
+            7452.56,
+            79
+          ],
+          [
+            7478.39,
+            7729.39,
+            7366.65,
+            7676.59,
+            89
+          ],
+          [
+            7613.26,
+            7651.08,
+            7437.5,
+            7552.32,
+            67
+          ],
+          [
+            7502.21,
+            7598.76,
+            7401.68,
+            7535.62,
+            59
+          ],
+          [
+            7439.14,
+            7630.39,
             7394.73,
-            7603.5,
-            61
+            7576.28,
+            50
           ]
         ],
         "recentBars": [
           {
-            "date": "12-07",
-            "pct": 0
-          },
-          {
-            "date": "12-08",
-            "pct": 0.76
-          },
-          {
             "date": "12-09",
-            "pct": -0.44
+            "pct": 0
           },
           {
             "date": "12-10",
@@ -96805,6 +96933,14 @@
           {
             "date": "12-18",
             "pct": 0.56
+          },
+          {
+            "date": "12-21",
+            "pct": 1.18
+          },
+          {
+            "date": "12-22",
+            "pct": -0.36
           }
         ]
       },
@@ -97633,7 +97769,7 @@
             7366.67,
             7316.62,
             7349.16,
-            33
+            59
           ]
         ],
         "weekKlines": [
@@ -97831,7 +97967,7 @@
             7366.67,
             6885.91,
             7349.16,
-            91
+            98
           ]
         ],
         "recentBars": [
@@ -98702,7 +98838,7 @@
             25174.38,
             24881.69,
             25017.28,
-            59
+            68
           ]
         ],
         "weekKlines": [
@@ -98900,7 +99036,7 @@
             25174.38,
             23045.12,
             25017.28,
-            70
+            71
           ]
         ],
         "recentBars": [
@@ -100022,14 +100158,13 @@
         "shortName": "美元兑人民币",
         "code": "USD/CNY",
         "digits": 4,
-        "price": 6.6959,
-        "change": -0.0093,
-        "changePercent": -0.14,
-        "return1y": -4.29,
+        "price": 6.7069,
+        "change": 0.0017,
+        "changePercent": 0.03,
+        "return1y": -4.09,
         "amountYi": null,
-        "asOf": "2026-12-21",
+        "asOf": "2026-12-22",
         "series": [
-          6.9961,
           6.9931,
           6.988,
           6.9834,
@@ -100280,16 +100415,13 @@
           6.7004,
           6.711,
           6.7052,
-          6.6959
+          6.7052,
+          6.7069
         ],
         "recentBars": [
           {
-            "date": "12-08",
-            "pct": 0
-          },
-          {
             "date": "12-09",
-            "pct": 0.12
+            "pct": 0
           },
           {
             "date": "12-10",
@@ -100321,7 +100453,11 @@
           },
           {
             "date": "12-21",
-            "pct": -0.14
+            "pct": 0
+          },
+          {
+            "date": "12-22",
+            "pct": 0.03
           }
         ]
       },
@@ -100332,14 +100468,13 @@
         "shortName": "港币兑人民币",
         "code": "HKD/CNY",
         "digits": 4,
-        "price": 0.8564,
-        "change": 0.0005,
-        "changePercent": 0.06,
-        "return1y": -4.69,
+        "price": 0.8557,
+        "change": -0.0001,
+        "changePercent": -0.01,
+        "return1y": -4.67,
         "amountYi": null,
-        "asOf": "2026-12-21",
+        "asOf": "2026-12-22",
         "series": [
-          0.8985,
           0.8976,
           0.8976,
           0.8968,
@@ -100590,16 +100725,13 @@
           0.8552,
           0.8566,
           0.8559,
-          0.8564
+          0.8558,
+          0.8557
         ],
         "recentBars": [
           {
-            "date": "12-08",
-            "pct": 0
-          },
-          {
             "date": "12-09",
-            "pct": 0.16
+            "pct": 0
           },
           {
             "date": "12-10",
@@ -100631,7 +100763,11 @@
           },
           {
             "date": "12-21",
-            "pct": 0.06
+            "pct": -0.01
+          },
+          {
+            "date": "12-22",
+            "pct": -0.01
           }
         ]
       },
@@ -100642,14 +100778,13 @@
         "shortName": "欧元兑美元",
         "code": "EUR/USD",
         "digits": 4,
-        "price": 1.0707,
-        "change": -0.0024,
-        "changePercent": -0.22,
-        "return1y": -8.88,
+        "price": 1.071,
+        "change": 0.0029,
+        "changePercent": 0.27,
+        "return1y": -8.5,
         "amountYi": null,
-        "asOf": "2026-12-21",
+        "asOf": "2026-12-22",
         "series": [
-          1.175,
           1.1705,
           1.1715,
           1.1688,
@@ -100900,16 +101035,13 @@
           1.076,
           1.0672,
           1.0731,
-          1.0707
+          1.0681,
+          1.071
         ],
         "recentBars": [
           {
-            "date": "12-08",
-            "pct": 0
-          },
-          {
             "date": "12-09",
-            "pct": -0.05
+            "pct": 0
           },
           {
             "date": "12-10",
@@ -100941,7 +101073,11 @@
           },
           {
             "date": "12-21",
-            "pct": -0.22
+            "pct": -0.47
+          },
+          {
+            "date": "12-22",
+            "pct": 0.27
           }
         ]
       },
@@ -100952,10 +101088,10 @@
         "shortName": "上海金",
         "code": "Au99.99",
         "digits": 2,
-        "price": 789.58,
-        "change": -3.24,
-        "changePercent": -0.41,
-        "asOf": "2026-12-21",
+        "price": 778.27,
+        "change": -11.31,
+        "changePercent": -1.43,
+        "asOf": "2026-12-22",
         "series": [
           872.5,
           873,
@@ -101063,7 +101199,8 @@
           795.88,
           797.47,
           792.82,
-          789.58
+          789.58,
+          778.27
         ],
         "recentBars": []
       },
@@ -101074,12 +101211,11 @@
         "shortName": "国际金",
         "code": "GC.CMX",
         "digits": 1,
-        "price": 3637.8,
-        "change": -40.1,
-        "changePercent": -1.09,
-        "asOf": "2026-12-21",
+        "price": 3606.3,
+        "change": -29.6,
+        "changePercent": -0.81,
+        "asOf": "2026-12-22",
         "series": [
-          4684.7,
           4777.2,
           4818,
           4787.4,
@@ -101258,7 +101394,8 @@
           3638.8,
           3734.6,
           3677.9,
-          3637.8
+          3635.9,
+          3606.3
         ],
         "recentBars": []
       }
@@ -101309,19 +101446,6 @@
         }
       ],
       "dividends": [
-        {
-          "id": "div-g-0700.HK-2026-05-15",
-          "date": "2026-05-15",
-          "month": "2026-05",
-          "day": "15",
-          "weekday": "周五",
-          "market": "",
-          "targetId": "",
-          "name": "腾讯控股",
-          "code": "00700.HK",
-          "detail": "分红派息：每股 5.3 港元",
-          "status": "现金派息"
-        },
         {
           "id": "div-g-MSFT-2026-05-21",
           "date": "2026-05-21",
@@ -101397,7 +101521,7 @@
           "targetId": "",
           "name": "阿里巴巴-W",
           "code": "09988.HK",
-          "detail": "分红派息：每股 1.0277 港元",
+          "detail": "分红派息：每股 1.0282 港元",
           "status": "现金派息"
         },
         {
@@ -101969,7 +102093,7 @@
           "targetId": "",
           "name": "汇丰控股",
           "code": "00005.HK",
-          "detail": "分红派息：每股 0.7694 港元",
+          "detail": "分红派息：每股 0.77 港元",
           "status": "现金派息"
         },
         {
@@ -102088,6 +102212,19 @@
           "code": "601939.SH",
           "detail": "分红派息：每股 0.201 元",
           "status": "除权派息"
+        },
+        {
+          "id": "div-g-VOO-2026-12-21",
+          "date": "2026-12-21",
+          "month": "2026-12",
+          "day": "21",
+          "weekday": "周一",
+          "market": "",
+          "targetId": "",
+          "name": "标普500 ETF",
+          "code": "VOO.US",
+          "detail": "分红派息：每股 2.044 美元",
+          "status": "现金派息"
         }
       ],
       "ipos": [
@@ -102484,5 +102621,5 @@
       ]
     }
   },
-  "revisionAt": "2026-12-21T23:18:52.769Z"
+  "revisionAt": "2026-12-22T08:22:31.564Z"
 }

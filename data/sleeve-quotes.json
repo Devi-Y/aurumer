@@ -8,8 +8,8 @@
       "price": 672.5,
       "previousClose": 670.7,
       "changePercent": 0.27,
-      "dividendYield": 1.1,
-      "annualDividend": 7.428,
+      "dividendYield": 1.41,
+      "annualDividend": 9.472,
       "expenseRatio": 0.03,
       "return1y": 6.8,
       "high52w": 716.2,
@@ -1538,7 +1538,7 @@
           671.8,
           659.1,
           670.7,
-          46
+          47
         ],
         [
           672.35,
@@ -1631,7 +1631,7 @@
           709.96,
           700.53,
           708.75,
-          46
+          45
         ],
         [
           709.39,
@@ -1694,7 +1694,7 @@
           710.84,
           689.75,
           694.81,
-          38
+          37
         ],
         [
           698.1,
@@ -1756,8 +1756,8 @@
       "price": 677.99,
       "previousClose": 677.9,
       "changePercent": 0.01,
-      "dividendYield": 0.46,
-      "annualDividend": 3.091,
+      "dividendYield": 0.63,
+      "annualDividend": 4.272,
       "expenseRatio": 0.2,
       "return1y": 9.5,
       "high52w": 759.66,
@@ -3289,7 +3289,7 @@
           48
         ],
         [
-          679.97,
+          679.91,
           681.6,
           672.93,
           677.99,
@@ -10285,7 +10285,7 @@
           100.3,
           100.29,
           100.3,
-          58
+          59
         ]
       ],
       "weekKlines": [
@@ -10483,7 +10483,7 @@
           100.59,
           100.28,
           100.3,
-          95
+          96
         ]
       ],
       "currency": "USD",

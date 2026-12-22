@@ -90,7 +90,7 @@
       </view>
 
       <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="buyDirect" role="button" aria-role="button">
-        {{paying ? '正在拉起微信支付…' : ('立即微信支付 ¥' + priceCny + ' 加入年度会员群')}}
+        {{freeMode ? ('扫码加群主 · 锁定 ¥' + priceCny + '/年 加入会员群') : (paying ? '正在拉起微信支付…' : ('立即微信支付 ¥' + priceCny + ' 加入年度会员群'))}}
       </view>
 
       <view class="me-sub-links">
@@ -131,7 +131,7 @@
         </button>
         <view class="wx-main">
           <text class="wx-title">{{quickLogging ? '正在连接微信…' : '微信身份认证登录'}}</text>
-          <text class="wx-sub">一键带出微信头像、昵称与手机号</text>
+          <text class="wx-sub">{{freeMode ? '一键填入微信头像、昵称与微信号' : '一键带出微信头像、昵称与手机号'}}</text>
         </view>
         <view class="wx-cta-pill">{{quickLogging ? '连接中' : '认证登录 ›'}}</view>
       </view>
@@ -176,18 +176,18 @@
             maxlength="32"
             focus="{{contactFocus}}"
             value="{{wxContact}}"
-            placeholder="填写微信号，或点右侧带出"
+            placeholder="{{freeMode ? '填写微信号或手机号（方便入群联系）' : '填写微信号，或点右侧带出'}}"
             placeholder-class="wpp-ph"
             bindfocus="onInputFocus"
             bindblur="onContactBlur"
             bindinput="onContactInput"
             bindconfirm="saveQuickProfile"
           />
-          <button class="wpp-phone-btn" open-type="getPhoneNumber" bindgetphonenumber="onGetPhoneNumber">微信带出</button>
+          <button wx:if="{{!freeMode}}" class="wpp-phone-btn" open-type="getPhoneNumber" bindgetphonenumber="onGetPhoneNumber">微信带出</button>
         </view>
-        <text class="wpp-tip">点头像可换微信头像；点击第一行自动带出微信名；微信号支持一键带出绑定手机或手动输入</text>
+        <text class="wpp-tip">{{freeMode ? '点头像可换微信头像；点击第一行键盘上方一键填入微信名；第二行输入微信号保存即可' : '点头像可换微信头像；点击第一行自动带出微信名；微信号支持一键带出绑定手机或手动输入'}}</text>
         <view class="wpp-actions">
-          <view class="wpp-save" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="saveQuickProfile" role="button" aria-role="button">确认并同步云端</view>
+          <view class="wpp-save" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="saveQuickProfile" role="button" aria-role="button">{{freeMode ? '确认保存认证档案' : '确认并同步云端'}}</view>
           <text class="wpp-logout" bindtap="logoutProfile" role="button" aria-role="button">退出登录</text>
         </view>
       </view>
@@ -200,6 +200,16 @@
       <text class="qr-title">长按二维码 2 秒，添加群主进群</text>
       <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
       <text class="qr-hint">通过后第一时间拉你进望岳年度会员群</text>
+      <view class="qr-close" bindtap="closePaidQr" role="button" aria-role="button">关闭</view>
+    </view>
+  </view>
+
+  <!-- 纯免费模式：一键弹出群主微信二维码并复制微信号，直接转账锁定当前席位价入群 -->
+  <view wx:if="{{showConsultQr}}" class="qr-overlay" bindtap="closePaidQr">
+    <view class="qr-dialog" catchtap="keepPaidQrOpen">
+      <text class="qr-title">长按扫码加群主 · 锁定 ¥{{priceCny}}/年</text>
+      <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
+      <text class="qr-hint">备注「望岳会员」直接转账入群（已同步复制微信号 · 7天无理由全退）</text>
       <view class="qr-close" bindtap="closePaidQr" role="button" aria-role="button">关闭</view>
     </view>
   </view>

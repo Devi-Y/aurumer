@@ -9,4 +9,7 @@ module.exports = {
   cloudEnv: "cloud1-d6gl8we7c8fa1d672",
   memberFunction: "aurum-member",
   snapshotCdnUrl: "https://wenyue-sz.com/aurum/live-snapshot.json",
+  // 纯免费运行方案（0元/月）：不调用收费微信云函数，行情走方案A国内免费直连+随包分片，
+  // 登录走微信原生头像/昵称本机永久保存，会员入群走一键弹出群主微信二维码+复制微信号（0手续费）。
+  freeMode: true,
 };

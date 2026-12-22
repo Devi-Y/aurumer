@@ -80,14 +80,28 @@ function readQuickProfile() {
   return { connected: false, nick: "", contact: "", avatarUrl: "", uidCode: "" };
 }
 
+function generateLocalUidCode() {
+  const hex = Math.floor((Date.now() % 0xffffff) ^ (Math.random() * 0xffffff))
+    .toString(16)
+    .toUpperCase()
+    .padStart(6, "0")
+    .slice(-6);
+  return `WY-${hex}`;
+}
+
 function writeQuickProfile({ connected = true, nick = "", contact = "", avatarUrl = "", uidCode = "" } = {}) {
   const prev = readQuickProfile();
+  const boolConn = Boolean(connected);
+  let resolvedUid = uidCode ? String(uidCode).trim() : (boolConn ? prev.uidCode : "");
+  if (boolConn && !resolvedUid) {
+    resolvedUid = generateLocalUidCode();
+  }
   const next = {
-    connected: Boolean(connected),
+    connected: boolConn,
     nick: String(nick || "").trim().slice(0, 24),
     contact: String(contact || "").trim().slice(0, 32),
     avatarUrl: avatarUrl !== undefined ? String(avatarUrl || "").trim() : prev.avatarUrl,
-    uidCode: uidCode !== undefined ? String(uidCode || "").trim() : prev.uidCode,
+    uidCode: resolvedUid,
     updatedAt: Date.now(),
   };
   safeSet(PROFILE_KEY, next);

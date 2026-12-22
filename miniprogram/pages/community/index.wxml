@@ -82,6 +82,18 @@
       </view>
     </block>
 
+    <block wx:elif="{{freeDirectJoin && qrReady}}">
+      <view class="cp-how-strip">
+        <text class="cp-how-title">三步轻松入群：</text>
+        <text class="cp-how-desc">①点下方按钮弹出群主二维码长按添加 → ②备注「望岳会员」转账锁定当前席位价 → ③24小时内拉群（7天无理由全退）</text>
+      </view>
+      <button class="wxpay-btn" bindtap="openConsultQr">扫码加群主 · 锁定 ¥{{priceCny}} 加入会员群</button>
+      <view class="cp-legal-row">
+        <text class="join-disclosure">点击即弹群主二维码并复制微信号 · 满18周岁同意</text>
+        <text class="inline-link" bindtap="openTerms" aria-role="button">《服务与退款约定》</text>
+      </view>
+    </block>
+
     <block wx:else>
       <text wx:if="{{purchaseNote}}" class="join-disclosure">{{purchaseNote}}</text>
       <view class="inline-link" bindtap="openTerms" aria-role="button">《服务与退款约定》 ›</view>
@@ -125,6 +137,15 @@
       <text class="qr-title">长按二维码 2 秒，添加群主进群</text>
       <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
       <text class="qr-hint">通过后第一时间拉你进年度会员群</text>
+      <view class="qr-close" bindtap="closePaidQr" aria-role="button">关闭</view>
+    </view>
+  </view>
+
+  <view wx:if="{{showConsultQr}}" class="qr-overlay" bindtap="closePaidQr">
+    <view class="qr-dialog" catchtap="keepPaidQrOpen">
+      <text class="qr-title">长按扫码加群主 · 锁定 ¥{{priceCny}}/年</text>
+      <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
+      <text class="qr-hint">备注「望岳会员」直接转账入群（已同步复制微信号 · 7天无理由全退）</text>
       <view class="qr-close" bindtap="closePaidQr" aria-role="button">关闭</view>
     </view>
   </view>

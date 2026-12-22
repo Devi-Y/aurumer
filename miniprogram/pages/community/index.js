@@ -1,5 +1,7 @@
 const OFFERS = require("../../config/offers");
 const COMMUNITY = require("../../config/community");
+let RUNTIME = {};
+try { RUNTIME = require("../../config/runtime"); } catch (_) { RUNTIME = {}; }
 const { track } = require("../../utils/analytics");
 const { goHome, openPage } = require("../../utils/nav");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
@@ -93,6 +95,16 @@ function saveCachedJoinedCount(joinedCount) {
   } catch (_) {}
 }
 
+function isFreeMiniRuntime() {
+  return Boolean(
+    RUNTIME
+      && RUNTIME.freeMode
+      && typeof wx !== "undefined"
+      && wx
+      && typeof wx.canIUse === "function",
+  );
+}
+
 const initialLadder = buildLadderView(null);
 
 Page({
@@ -116,6 +128,8 @@ Page({
     qrReady: Boolean(COMMUNITY.wechatQrImage),
     qrImage: COMMUNITY.wechatQrImage || "",
     showQr: false,
+    showConsultQr: false,
+    freeDirectJoin: false,
     copiedWechatSuccess: false,
     adminAllowed: false,
   },
@@ -123,16 +137,19 @@ Page({
     const offer = OFFERS.find((item) => item && item.id === OFFER_ID);
     const join = offer && offer.copy ? { label: offer.label || "复制微信号", disclosure: offer.disclosure || "" } : null;
     const cachedCount = peekCachedJoinedCount();
+    const freeJoin = isFreeMiniRuntime();
     this.setData({
       join,
+      freeDirectJoin: freeJoin,
+      ...(freeJoin ? { purchaseNote: "添加群主微信咨询并锁定当前席位价入群（支持7天无理由全退）。" } : {}),
       ...buildLadderView(cachedCount),
     });
     track("community_open", { from: String(options.from || "direct") });
-    if (wx.cloud) this.refreshStatus(false);
-    if (wx.cloud && typeof wx.cloud.callFunction === "function") this.checkAdminAccess();
+    if (!freeJoin && wx.cloud) this.refreshStatus(false);
+    if (!freeJoin && wx.cloud && typeof wx.cloud.callFunction === "function") this.checkAdminAccess();
   },
   onShow() {
-    if (this.hasShown && wx.cloud && !this.data.paying) this.refreshStatus(false);
+    if (this.hasShown && !this.data.freeDirectJoin && wx.cloud && !this.data.paying) this.refreshStatus(false);
     this.hasShown = true;
   },
   onHide() {},
@@ -255,7 +272,13 @@ Page({
     if (!this.data.order || !this.data.order.paid || this.data.verificationPending || !COMMUNITY.wechatQrImage) return;
     this.setData({ showQr: true });
   },
-  closePaidQr() { this.setData({ showQr: false }); },
+  closePaidQr() { this.setData({ showQr: false, showConsultQr: false }); },
+  openConsultQr() {
+    if (this.data.qrReady) {
+      this.setData({ showConsultQr: true });
+    }
+    this.copyWechat();
+  },
   keepPaidQrOpen() {},
   refreshOrder() { return this.refreshStatus(false); },
   checkAdminAccess() {

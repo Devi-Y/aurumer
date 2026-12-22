@@ -1,6 +1,8 @@
 const community = require("../../services/community");
 const COMMUNITY = require("../../config/community");
 const OFFERS = require("../../config/offers");
+let RUNTIME = {};
+try { RUNTIME = require("../../config/runtime"); } catch (_) { RUNTIME = {}; }
 const { mergeQuickStars } = require("../../utils/quick-stars");
 const { readQuickProfile, writeQuickProfile } = require("../../utils/footprints");
 const { displayBeijing } = require("../../utils/community-admin");
@@ -179,6 +181,8 @@ Page({
     qrReady: Boolean(COMMUNITY.wechatQrImage),
     qrImage: COMMUNITY.wechatQrImage || "",
     showQr: false,
+    showConsultQr: false,
+    freeMode: Boolean(RUNTIME && RUNTIME.freeMode),
     consultWechat: "",
     copiedWechat: false,
   },
@@ -210,7 +214,7 @@ Page({
       Object.assign(patch, buildLadderState(cachedCount));
     }
     this.setData(patch);
-    if (typeof wx !== "undefined" && wx.cloud) {
+    if (!this.data.freeMode && typeof wx !== "undefined" && wx.cloud) {
       const nowMs = Date.now();
       if (!this._lastCloudSyncAt || nowMs - this._lastCloudSyncAt > 25000) {
         this._lastCloudSyncAt = nowMs;
@@ -265,7 +269,7 @@ Page({
     }).catch(() => {});
   },
   pushCloudProfile(connected = true) {
-    if (!community.syncProfile || typeof wx === "undefined" || !wx.cloud) return Promise.resolve(null);
+    if (this.data.freeMode || !community.syncProfile || typeof wx === "undefined" || !wx.cloud) return Promise.resolve(null);
     return community.syncProfile({
       connected,
       nick: this.data.wxNick,
@@ -343,8 +347,10 @@ Page({
         nickInitial: saved.nick ? saved.nick.slice(0, 1) : "微",
       });
       track("wx_quick_login", { page: "me" });
-      this.pushCloudProfile(true).then(() => this.pullCloudProfile());
-      if (typeof wx !== "undefined" && wx.cloud) this.refreshGroupState(false);
+      if (!this.data.freeMode) {
+        this.pushCloudProfile(true).then(() => this.pullCloudProfile());
+        if (typeof wx !== "undefined" && wx.cloud) this.refreshGroupState(false);
+      }
       if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
         wx.showToast({ title: needNick ? "点键盘上方填入微信名" : "已连接微信身份", icon: "none" });
       }
@@ -380,15 +386,26 @@ Page({
       this.pushCloudProfile(true);
     };
     applyAvatar(url);
-    if (/^(wxfile|http:\/\/tmp)\b/i.test(url) && typeof wx !== "undefined" && wx.cloud && typeof wx.cloud.uploadFile === "function") {
-      const cloudPath = `user-avatars/${this.data.uidCode || Date.now()}-${Math.floor(Math.random() * 1000)}.jpg`;
-      wx.cloud.uploadFile({
-        cloudPath,
-        filePath: url,
-        success: (up) => {
-          if (up && up.fileID) applyAvatar(up.fileID);
-        },
-      });
+    if (/^(wxfile|http:\/\/tmp)\b/i.test(url) && typeof wx !== "undefined") {
+      if (this.data.freeMode && typeof wx.getFileSystemManager === "function") {
+        try {
+          wx.getFileSystemManager().saveFile({
+            tempFilePath: url,
+            success: (savedRes) => {
+              if (savedRes && savedRes.savedFilePath) applyAvatar(savedRes.savedFilePath);
+            },
+          });
+        } catch (_) {}
+      } else if (!this.data.freeMode && wx.cloud && typeof wx.cloud.uploadFile === "function") {
+        const cloudPath = `user-avatars/${this.data.uidCode || Date.now()}-${Math.floor(Math.random() * 1000)}.jpg`;
+        wx.cloud.uploadFile({
+          cloudPath,
+          filePath: url,
+          success: (up) => {
+            if (up && up.fileID) applyAvatar(up.fileID);
+          },
+        });
+      }
     }
     if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
       wx.showToast({ title: this.data.wxNick ? "头像已同步" : "请继续点选微信昵称", icon: "none" });
@@ -522,6 +539,10 @@ Page({
       this.openPaidQr();
       return;
     }
+    if (this.data.freeMode) {
+      this.openConsultQrModal();
+      return;
+    }
     if (!this.data.checkoutReady) {
       if (this._statusPromise && this.data.checking) {
         try { await this._statusPromise; } catch (_) {}
@@ -563,7 +584,26 @@ Page({
     this.setData({ showQr: true });
   },
   closePaidQr() {
-    this.setData({ showQr: false });
+    this.setData({ showQr: false, showConsultQr: false });
+  },
+  openConsultQrModal() {
+    if (this.data.qrReady) {
+      this.setData({ showConsultQr: true });
+      if (this.data.consultWechat && typeof wx !== "undefined" && typeof wx.setClipboardData === "function") {
+        wx.setClipboardData({
+          data: this.data.consultWechat,
+          success: () => {
+            this.setData({ copiedWechat: true });
+            track("service_copy", { id: "paid-group", from: "me_qr" });
+            if (typeof wx.showToast === "function") {
+              wx.showToast({ title: "已同步复制群主微信号", icon: "none" });
+            }
+          },
+        });
+      }
+      return;
+    }
+    openPage("/pages/community/index");
   },
   keepPaidQrOpen() {},
   copyConsultWechat() {

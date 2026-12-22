@@ -735,7 +735,8 @@ function fetchLatest(force) {
       && cdnTransport.isValidCloudFileId(snapshotCloudFileId),
   );
   const canUseCdn = canUseHttpCdn || canUseCloudStorageCdn;
-  const canUseCloud = Boolean(typeof wx !== "undefined" && wx && wx.cloud && typeof wx.cloud.callFunction === "function");
+  const freeDirectOnly = Boolean(runtimeConfig && runtimeConfig.freeMode && isRealMiniRuntime());
+  const canUseCloud = Boolean(!freeDirectOnly && typeof wx !== "undefined" && wx && wx.cloud && typeof wx.cloud.callFunction === "function");
   if (!canUseCdn && !canUseCloud) {
     return Promise.resolve(null);
   }
@@ -801,7 +802,7 @@ function fetchLatest(force) {
       const cdnResult = normalizeCdnPayload(rawCdnResult, memorySnapshot);
       if (cdnResult && cdnResult.ok) {
         if (cdnResult.unchanged && isUsableSnapshot(memorySnapshot) && isCdnCurrent(memorySnapshot)) {
-          if (cdnResult.cache === "cdn-already-newer") {
+          if (cdnResult.cache === "cdn-already-newer" && canUseCloud) {
             cdnFallback = cdnResult;
           } else {
             return cdnResult;

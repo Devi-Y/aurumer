@@ -412,6 +412,30 @@ test("a current CDN copy is used directly, and a stale one still serves when the
   assert.equal(served.at(-1).snapshot.updatedAt, stale.updatedAt, "newer stale CDN beats the older bundle when the cloud is down");
 });
 
+test("compact 15KB domestic CDN quote delta merges fresh prices onto bundled shards even when cloud function is unavailable", async () => {
+  const bundle = freshFixture(-4 * hour);
+  const newer = freshFixture(-0.5 * hour);
+  const compactDelta = {
+    status: "live",
+    updatedAt: newer.updatedAt,
+    revisionAt: newer.updatedAt,
+    gold: { quotes: newer.gold.quotes },
+    us: { stocks: newer.us.stocks.map((s) => ({ symbol: s.symbol, price: Number(s.price) + 2.5, changePercent: 1.8 })) },
+    hk: { listings: newer.hk.listings },
+    aShare: { quotes: newer.aShare.quotes.map((q) => ({ code: q.code, currentPrice: Number(q.currentPrice) + 0.4, currentDividendYield: q.currentDividendYield })) },
+  };
+  let cloudCalls = 0;
+  const store = cdnStore(bundle, compactDelta, async () => {
+    cloudCalls += 1;
+    throw new Error("InsufficientBalance");
+  });
+  const updates = await loadLatest(store);
+  assert.equal(cloudCalls, 0, "fresh compact domestic CDN delta resolves in 0 cloud calls");
+  assert.equal(updates.at(-1).snapshot.updatedAt, newer.updatedAt);
+  assert.equal(updates.at(-1).meta.kind, "fresh");
+  assert.ok(Array.isArray(updates.at(-1).snapshot.investors) && updates.at(-1).snapshot.investors.length >= 6, "preserves bundled investors & fundamentals");
+});
+
 test("two failed cloud sources return a bounded explicit unavailable response", async () => {
   const requested = [];
   const handler = cloudHandler({ pages: { error: "pages test failure" }, raw: { error: "raw test failure" } }, requested);

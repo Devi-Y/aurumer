@@ -564,6 +564,143 @@ function sourceLabel(snapshot, baseSource, warning) {
   return `最近同步 · ${stamp}`;
 }
 
+function isCompactQuoteDelta(delta) {
+  return Boolean(
+    delta
+      && typeof delta === "object"
+      && ["live", "partial"].includes(delta.status)
+      && !Number.isNaN(Date.parse(delta.updatedAt))
+      && Date.parse(delta.updatedAt) <= Date.now() + 5 * 60 * 1000
+      && !Array.isArray(delta.investors)
+      && Array.isArray(delta.us && delta.us.stocks)
+      && delta.us.stocks.length >= 20
+      && Array.isArray(delta.aShare && delta.aShare.quotes)
+      && delta.aShare.quotes.length >= 20
+      && delta.gold
+      && delta.gold.quotes
+      && delta.gold.quotes.international
+      && delta.gold.quotes.domestic,
+  );
+}
+
+function mergeCdnQuoteDelta(baseSnapshot, delta) {
+  const base = isUsableSnapshot(baseSnapshot) ? baseSnapshot : getBundledSnapshot();
+  if (!base || !isCompactQuoteDelta(delta)) return null;
+  const stamp = delta.updatedAt;
+  const dUsMap = new Map((delta.us.stocks || []).filter((s) => s && s.symbol).map((s) => [s.symbol, s]));
+  const mergedUsStocks = ((base.us && base.us.stocks) || []).map((s) => {
+    const d = s && dUsMap.get(s.symbol);
+    if (!d) return s;
+    const nextPrice = Number.isFinite(Number(d.price)) && Number(d.price) > 0 ? Number(d.price) : s.price;
+    const nextHist = Array.isArray(s.history) && s.history.length
+      ? [...s.history.slice(0, -1), nextPrice]
+      : s.history;
+    return {
+      ...s,
+      ...d,
+      price: nextPrice,
+      asOf: d.asOf || stamp,
+      ...(nextHist ? { history: nextHist } : {}),
+      ...(Array.isArray(s.klines) && s.klines.length ? { klines: alignBackfilledKlines(s.klines, nextPrice) } : {}),
+    };
+  });
+
+  const normCode = (c) => String(c || "").replace(/\.(SH|SZ)$/i, "").toUpperCase();
+  const dAMap = new Map((delta.aShare.quotes || []).filter((q) => q && q.code).map((q) => [normCode(q.code), q]));
+  const mergedAQuotes = ((base.aShare && base.aShare.quotes) || []).map((q) => {
+    const d = q && dAMap.get(normCode(q.code));
+    if (!d) return q;
+    const nextPrice = Number.isFinite(Number(d.currentPrice)) && Number(d.currentPrice) > 0 ? Number(d.currentPrice) : q.currentPrice;
+    const nextHist = Array.isArray(q.history) && q.history.length && typeof q.history[0] === "number"
+      ? [...q.history.slice(0, -1), nextPrice]
+      : q.history;
+    return {
+      ...q,
+      ...(Number.isFinite(nextPrice) ? { currentPrice: nextPrice } : {}),
+      ...(Number.isFinite(Number(d.changePercent)) ? { changePercent: Number(d.changePercent) } : {}),
+      ...(Number.isFinite(Number(d.currentDividendYield)) ? { currentDividendYield: Number(d.currentDividendYield) } : {}),
+      asOf: d.asOf || d.priceAsOf || stamp,
+      ...(q.priceAsOf ? { priceAsOf: d.priceAsOf || d.asOf || stamp } : {}),
+      ...(nextHist ? { history: nextHist } : {}),
+      ...(Array.isArray(q.klines) && q.klines.length ? { klines: alignBackfilledKlines(q.klines, nextPrice) } : {}),
+    };
+  });
+
+  let mergedHk = base.hk;
+  if (base.hk && Array.isArray(delta.hk && delta.hk.listings) && delta.hk.listings.length) {
+    const bHkLiveMap = new Map(
+      (base.hk.listings || [])
+        .filter((l) => l && (l.code || l.rawCode))
+        .map((l) => [String(l.code || l.rawCode).replace(/\.HK$/i, "").toUpperCase(), l]),
+    );
+    const mergedListings = delta.hk.listings.map((dl) => {
+      const k = String((dl && (dl.code || dl.rawCode)) || "").replace(/\.HK$/i, "").toUpperCase();
+      const bl = bHkLiveMap.get(k);
+      return bl ? { ...bl, ...dl } : dl;
+    });
+    mergedHk = { ...base.hk, listings: mergedListings };
+  }
+
+  const bGold = base.gold || {};
+  const bGoldQ = bGold.quotes || {};
+  const dGoldQ = (delta.gold && delta.gold.quotes) || {};
+  const mergedGold = {
+    ...bGold,
+    updatedAt: stamp,
+    quotes: {
+      ...bGoldQ,
+      international: { ...(bGoldQ.international || {}), ...(dGoldQ.international || {}), asOf: (dGoldQ.international && dGoldQ.international.asOf) || stamp },
+      domestic: { ...(bGoldQ.domestic || {}), ...(dGoldQ.domestic || {}), asOf: (dGoldQ.domestic && dGoldQ.domestic.asOf) || stamp },
+    },
+  };
+
+  return {
+    status: delta.status || base.status || "live",
+    sources: base.sources || [],
+    updatedAt: stamp,
+    revisionAt: delta.revisionAt || stamp,
+    us: { ...(base.us || {}), stocks: mergedUsStocks },
+    aShare: { ...(base.aShare || {}), quotes: mergedAQuotes },
+    hk: mergedHk,
+    gold: mergedGold,
+    investors: base.investors,
+    ...(base.globalMarkets ? { globalMarkets: base.globalMarkets } : {}),
+  };
+}
+
+function normalizeCdnPayload(cdnResult, currentSnapshot) {
+  if (!cdnResult || !cdnResult.ok) return null;
+  if (cdnResult.unchanged) return cdnResult;
+  if (isUsableSnapshot(cdnResult.data)) return cdnResult;
+  if (isCompactQuoteDelta(cdnResult.data)) {
+    // 若本地/随包快照已比轻量直连摘要更新（或同批次），绝不拿旧摘要回盖本地新版；
+    // 仅当直连摘要确实更新时才合并行情增量。
+    if (isUsableSnapshot(currentSnapshot) && compareSnapshotVersions(cdnResult.data, currentSnapshot) <= 0) {
+      if (isCdnCurrent(currentSnapshot)) {
+        return {
+          ok: true,
+          unchanged: true,
+          updatedAt: currentSnapshot.updatedAt,
+          revisionAt: currentSnapshot.revisionAt || currentSnapshot.updatedAt,
+          cache: "cdn-already-newer",
+        };
+      }
+      return null;
+    }
+    const merged = mergeCdnQuoteDelta(currentSnapshot, cdnResult.data);
+    if (merged && isUsableSnapshot(merged)) {
+      return {
+        ...cdnResult,
+        data: merged,
+        updatedAt: merged.updatedAt,
+        revisionAt: merged.revisionAt || merged.updatedAt,
+        cache: "cdn-delta",
+      };
+    }
+  }
+  return null;
+}
+
 function isRemoteNewerOrEqual(next, current) {
   return Number.isFinite(Date.parse(next && next.updatedAt)) && compareSnapshotVersions(next, current) >= 0;
 }
@@ -660,10 +797,16 @@ function fetchLatest(force) {
       if (raceWinner && raceWinner.via === "cloud") {
         return raceWinner.res;
       }
-      const cdnResult = raceWinner ? raceWinner.res : null;
+      const rawCdnResult = raceWinner ? raceWinner.res : null;
+      const cdnResult = normalizeCdnPayload(rawCdnResult, memorySnapshot);
       if (cdnResult && cdnResult.ok) {
-        if (cdnResult.unchanged && isUsableSnapshot(memorySnapshot) && isCdnCurrent(memorySnapshot)) return cdnResult;
-        if (!cdnResult.unchanged && isUsableSnapshot(cdnResult.data)) {
+        if (cdnResult.unchanged && isUsableSnapshot(memorySnapshot) && isCdnCurrent(memorySnapshot)) {
+          if (cdnResult.cache === "cdn-already-newer") {
+            cdnFallback = cdnResult;
+          } else {
+            return cdnResult;
+          }
+        } else if (!cdnResult.unchanged && isUsableSnapshot(cdnResult.data)) {
           if (isCdnCurrent(cdnResult.data) && isRemoteNewerOrEqual(cdnResult.data, memorySnapshot)) return cdnResult;
           cdnFallback = cdnResult;
         }

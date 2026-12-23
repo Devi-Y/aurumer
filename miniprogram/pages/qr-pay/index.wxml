@@ -1,0 +1,74 @@
+<view class="page-shell qr-pay-shell">
+  <view class="qp-hero">
+    <text class="qp-hero-title">微信官方扫码支付 · 自动开通</text>
+    <text class="qp-hero-sub">解决苹果端受限、收银台拉起失败或信用卡/花呗不可用</text>
+  </view>
+
+  <view class="page-card qp-main-card">
+    <view class="qp-plan-head">
+      <text class="qp-plan-name">望岳年度陪伴会员群（第{{seatNumber}}位席位）</text>
+      <text class="qp-plan-term">365天有效</text>
+    </view>
+
+    <view class="qp-qr-box">
+      <view wx:if="{{loading}}" class="qp-loading">正在生成专属微信官方付款码…</view>
+      <view wx:elif="{{errMsg}}" class="qp-err-box">
+        <text class="qp-err-txt">{{errMsg}}</text>
+        <button class="qp-btn ghost" bindtap="reloadOrder">重新生成官方付款码</button>
+      </view>
+      <block wx:else>
+        <view class="qp-amt-line">
+          <text class="qp-amt-lbl">应付金额</text>
+          <text class="qp-amt-val">¥{{priceCny}}</text>
+        </view>
+        <image class="qp-pay-qr" src="{{qrSrc}}" mode="aspectFit" show-menu-by-longpress="{{true}}" bindtap="previewQr" />
+        <text class="qp-qr-hint">轻触二维码可放大预览 · 付款后自动开通当前微信账号会员</text>
+      </block>
+    </view>
+
+    <button wx:if="{{qrSrc && !loading}}" class="qp-btn primary" bindtap="saveQr">保存付款码到相册（微信扫一扫秒付）</button>
+    <button wx:if="{{orderId && !loading}}" class="qp-btn secondary" loading="{{checking}}" bindtap="checkPaidNow">我已支付，立即刷新开通状态</button>
+
+    <view class="qp-guide-box">
+      <text class="qp-gb-title">10 秒自助付款说明（解决支付方式报错）</text>
+      <text class="qp-gb-row">1. 点上方按钮保存付款码 → 回微信右上角「+ → 扫一扫 → 相册」选码付款。</text>
+      <text class="qp-gb-row">2. 若提示该卡或支付方式不可用：微信对软件会员类目默认限制信用卡/花呗，请在收银台切换为「零钱 / 零钱通 / 储蓄卡」即可正常支付。</text>
+      <text class="qp-gb-row">3. 付完切回本页，系统在 1~2 秒内自动确认开通并弹出进群二维码。</text>
+    </view>
+  </view>
+
+  <view class="page-card qp-redeem-card">
+    <text class="qp-rc-title">已有开通码 / 邀请码？直接激活</text>
+    <view class="qp-rc-row">
+      <input
+        class="qp-rc-input"
+        value="{{inviteCode}}"
+        placeholder="输入群主发放的开通码"
+        placeholder-class="qp-rc-ph"
+        bindinput="onCodeInput"
+        confirm-type="done"
+        bindconfirm="redeemCode"
+      />
+      <button class="qp-rc-btn" loading="{{redeeming}}" bindtap="redeemCode">立即兑换</button>
+    </view>
+  </view>
+
+  <view wx:if="{{wxId}}" class="page-card qp-help-card">
+    <text class="qp-hc-txt">仍无法支付？添加群主微信协助秒开{{visitorCode ? '（识别码 #' + visitorCode + '）' : ''}}</text>
+    <button class="qp-btn outline" bindtap="copyWx">复制群主微信号 {{wxId}}</button>
+  </view>
+
+  <view class="page-nav">
+    <view class="page-nav-button" bindtap="goBack" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" role="button" aria-role="button" aria-label="返回上一页">‹ 上一页</view>
+    <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" role="button" aria-role="button" aria-label="回到首页">回到首页</view>
+  </view>
+
+  <view wx:if="{{paidDone && qrReady}}" class="qr-overlay" bindtap="closeGroupQr">
+    <view class="qr-dialog" catchtap="noop">
+      <text class="qr-title">✓ 已开通！长按二维码 2 秒进群</text>
+      <image class="qr-image" src="{{groupQrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
+      <text class="qr-hint">添加群主后第一时间拉你进望岳年度会员群</text>
+      <view class="qr-close" bindtap="closeGroupQr" role="button" aria-role="button">完成并返回</view>
+    </view>
+  </view>
+</view>

@@ -76,6 +76,9 @@
         <text class="cp-how-desc">①微信支付锁定当前席位价 → ②自动弹出群主二维码长按添加 → ③24小时内拉群（7天内可无理由全退）</text>
       </view>
       <button class="wxpay-btn" bindtap="buy" loading="{{paying}}" disabled="{{paying}}">立即微信支付 ¥{{priceCny}} 加入会员群</button>
+      <view class="cp-alt-pay-bar" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openQrPay" role="button" aria-role="button">
+        <text class="cp-alt-pay-txt">无法支付或提示该卡不可用？换扫码直付 / 开通码 ›</text>
+      </view>
       <view class="cp-legal-row">
         <text class="join-disclosure">付款即弹群主二维码 · 满18周岁同意</text>
         <text class="inline-link" bindtap="openTerms" aria-role="button">《服务与退款约定》</text>

@@ -167,4 +167,35 @@ test("dual-channel payment routes direct v3 HTTP first, falls back to cloudPay, 
   assert.match(template, /立即微信支付 ¥\{\{priceCny\}\} 加入会员群/);
   const meTemplate = readFileSync(new URL("../miniprogram/pages/me/index.wxml", import.meta.url), "utf8");
   assert.match(meTemplate, /立即微信支付 ¥' \+ priceCny \+ ' 加入年度会员群/);
+  assert.match(meTemplate, /换扫码直付 \/ 开通码/);
+
+  // 4) 1:1 问岳 startMembershipPayment：支付成功后主动轮询查单确认，支付异常弹「换扫码支付」跳转 /pages/qr-pay/index（不再强弹个人转账码）
+  let modalShown = null;
+  let navigatedUrl = "";
+  const wySvc = loadService(
+    { cloudEnv: "cloud1-test", memberFunction: "aurum-member", paymentApiUrl: "https://wenyue-sz.com/aurum/api/community-pay" },
+    {
+      login: ({ success }) => success({ code: "wx_code_wy" }),
+      getStorageSync: () => "",
+      setStorageSync: () => {},
+      request: ({ success }) => success({ statusCode: 404, data: {} }),
+      cloud: {
+        callFunction: async () => {
+          const e = new Error("cloud.callFunction:fail Error: errCode: -501003 exceed request limit EXCEED_REQUEST_LIMIT");
+          e.errCode = -1;
+          throw e;
+        },
+      },
+      showModal: (m) => {
+        modalShown = m;
+        m.success({ confirm: true });
+      },
+      navigateTo: ({ url }) => { navigatedUrl = url; },
+    },
+  );
+  const failOut = await wySvc.startMembershipPayment({ entry: "me_annual", termsVersion: "2026-10-27", consultWechat: "yls8240" });
+  assert.equal(failOut.ok, false);
+  assert.equal(failOut.channelDown, true);
+  assert.equal(modalShown.confirmText, "换扫码支付");
+  assert.match(navigatedUrl, /^\/pages\/qr-pay\/index\?entry=me_annual/);
 });

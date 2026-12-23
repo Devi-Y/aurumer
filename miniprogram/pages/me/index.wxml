@@ -93,6 +93,10 @@
         {{paying ? '正在拉起微信支付…' : ('立即微信支付 ¥' + priceCny + ' 加入年度会员群')}}
       </view>
 
+      <view class="alt-pay-bar" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openQrPay" role="button" aria-role="button">
+        <text class="alt-pay-txt">无法支付或提示该卡不可用？换扫码直付 / 开通码 ›</text>
+      </view>
+
       <view class="me-sub-links">
         <text class="me-sub-link" bindtap="copyConsultWechat" role="button" aria-role="button">{{copiedWechat ? '✓ 已复制群主微信' : '付款前咨询群主微信 ›'}}</text>
         <text class="me-sub-dot">·</text>

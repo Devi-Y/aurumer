@@ -9,9 +9,9 @@ module.exports = {
   cloudEnv: "cloud1-d6gl8we7c8fa1d672",
   memberFunction: "aurum-member",
   snapshotCdnUrl: "https://wenyue-sz.com/aurum/live-snapshot.json",
-  // 零月租（0元/月）微信支付 v3 直连网关（如 "https://aurum.wenyue-sz.com/api/community-pay"）；
-  // 运行 01_源仓 scripts/activate-free-wxpay.mjs 后会自动写入并立即开启 0 月租直连微信收银台。
-  paymentApiUrl: "",
+  // 1:1 对标问岳（hkg1 香港节点 + 微信支付香港专线直连 + 官方 Native 扫码备份）：
+  // 复用已在望岳小程序后台加白的同主体备案域名 wenyue-sz.com；网关未就绪时自动兼容回退云开发 cloudPay。
+  paymentApiUrl: "https://wenyue-sz.com/aurum/api/community-pay",
   // 行情仅走免费国内直连 CDN + 随包分片（0 云函数流量费），同时完整保留「立即微信支付」收银台双通道能力。
   freeDataDirectOnly: true,
 };

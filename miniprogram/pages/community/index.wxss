@@ -46,6 +46,25 @@
   line-height: 1.25;
 }
 
+.cp-alt-pay-bar {
+  padding: 16rpx 20rpx;
+  min-height: 80rpx;
+  box-sizing: border-box;
+  border-radius: 18rpx;
+  background: #fdf9f1;
+  border: 1rpx solid rgba(200, 155, 94, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cp-alt-pay-txt {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #8a5e1d;
+  text-align: center;
+}
+
 .cp-price-box {
   display: flex;
   padding: 18rpx 20rpx;

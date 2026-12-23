@@ -1,0 +1,259 @@
+.qr-pay-shell {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 0 24rpx calc(60rpx + env(safe-area-inset-bottom));
+  background: #f7f6f2;
+}
+
+.qp-hero {
+  margin: 0 -24rpx 20rpx;
+  padding: 34rpx 30rpx 38rpx;
+  background: linear-gradient(180deg, #10233e 0%, #17365e 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.qp-hero-title {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #f8e3b8;
+  line-height: 1.25;
+}
+
+.qp-hero-sub {
+  font-size: 24rpx;
+  color: rgba(248, 227, 184, 0.85);
+  line-height: 1.45;
+}
+
+.qp-main-card,
+.qp-redeem-card,
+.qp-help-card {
+  margin-bottom: 18rpx;
+  padding: 26rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.qp-plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #eef2f7;
+}
+
+.qp-plan-name {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #13294b;
+}
+
+.qp-plan-term {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: #fdf5e6;
+  color: #8a5e1d;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.qp-qr-box {
+  padding: 24rpx 20rpx;
+  border-radius: 20rpx;
+  background: #f8fafc;
+  border: 1rpx solid #e8edf4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.qp-loading {
+  padding: 56rpx 0;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #475569;
+}
+
+.qp-err-box {
+  padding: 20rpx 10rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.qp-err-txt {
+  font-size: 25rpx;
+  color: #475569;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.qp-amt-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+}
+
+.qp-amt-lbl {
+  font-size: 26rpx;
+  color: #475569;
+  font-weight: 600;
+}
+
+.qp-amt-val {
+  font-size: 48rpx;
+  font-weight: 840;
+  color: #133a63;
+  font-variant-numeric: tabular-nums;
+}
+
+.qp-pay-qr {
+  width: 400rpx;
+  height: 400rpx;
+  padding: 16rpx;
+  border-radius: 20rpx;
+  background: #ffffff;
+  box-shadow: 0 6rpx 20rpx rgba(15, 36, 66, 0.06);
+}
+
+.qp-qr-hint {
+  font-size: 23rpx;
+  color: #64748b;
+  text-align: center;
+}
+
+.qp-btn {
+  width: 100%;
+  min-height: 88rpx;
+  line-height: 88rpx;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  font-weight: 800;
+  text-align: center;
+}
+
+.qp-btn::after {
+  border: none;
+}
+
+.qp-btn.primary {
+  background: linear-gradient(180deg, #1e4270 0%, #132c4e 100%);
+  color: #ffffff;
+}
+
+.qp-btn.secondary {
+  background: #eef3f9;
+  color: #133a63;
+}
+
+.qp-btn.ghost {
+  background: #ffffff;
+  color: #133a63;
+  border: 1.5rpx solid #cbd5e1;
+}
+
+.qp-btn.outline {
+  background: #fdf8ee;
+  color: #8a5e1d;
+  border: 1.5rpx solid rgba(200, 155, 94, 0.45);
+}
+
+.qp-guide-box {
+  padding: 20rpx 22rpx;
+  border-radius: 18rpx;
+  background: #fcfaf5;
+  border: 1rpx solid rgba(200, 155, 94, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.qp-gb-title {
+  font-size: 25rpx;
+  font-weight: 800;
+  color: #13294b;
+}
+
+.qp-gb-row {
+  font-size: 23rpx;
+  color: #475569;
+  line-height: 1.55;
+}
+
+.qp-rc-title {
+  font-size: 27rpx;
+  font-weight: 800;
+  color: #13294b;
+}
+
+.qp-rc-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.qp-rc-input {
+  flex: 1;
+  min-width: 0;
+  height: 84rpx;
+  padding: 0 22rpx;
+  border-radius: 18rpx;
+  background: #f4f6fa;
+  color: #13294b;
+  font-size: 26rpx;
+}
+
+.qp-rc-ph {
+  color: #94a3b8;
+}
+
+.qp-rc-btn {
+  flex-shrink: 0;
+  min-width: 176rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  padding: 0 26rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(135deg, #d59e47, #bc832d);
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 800;
+}
+
+.qp-rc-btn::after {
+  border: none;
+}
+
+.qp-hc-txt {
+  font-size: 25rpx;
+  color: #475569;
+  line-height: 1.5;
+}
+
+@media (max-width: 340px) {
+  .qp-pay-qr {
+    width: 330rpx;
+    height: 330rpx;
+  }
+  .qp-rc-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (min-width: 700px) {
+  .qr-pay-shell {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+}

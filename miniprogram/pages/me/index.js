@@ -216,6 +216,9 @@ Page({
     }
     this.setData(patch);
     if (this.data.hasDirectPay || (typeof wx !== "undefined" && wx.cloud)) {
+      if (community.ensureLogin && typeof setTimeout === "function") {
+        setTimeout(() => community.ensureLogin(), 16);
+      }
       const nowMs = Date.now();
       if (!this._lastCloudSyncAt || nowMs - this._lastCloudSyncAt > 25000) {
         this._lastCloudSyncAt = nowMs;
@@ -566,39 +569,32 @@ Page({
       seat: this.data.seatNumber,
     });
     try {
-      await community.purchase(COMMUNITY.termsVersion);
-      await this.refreshGroupState(true);
-    } catch (error) {
-      const msg = String((error && (error.errMsg || error.message)) || "");
-      const cancelled = /cancel/i.test(msg);
-      const channelDown = !cancelled && Boolean(
-        (error && error.channelUnavailable)
-          || (community.isChannelUnavailableError && community.isChannelUnavailableError(error)),
-      );
-      const iosBlocked = !cancelled && !channelDown && /banned|virtual|iOS|不可用/i.test(msg);
-      track("pay_cancel", {
-        reason: cancelled ? "user_cancel" : (channelDown ? "channel_unavailable" : (iosBlocked ? "ios_blocked" : "pay_error")),
-        ios: Boolean(iosBlocked),
-        message: msg.slice(0, 80),
+      const res = await community.startMembershipPayment({
+        entry: "me_annual",
+        termsVersion: COMMUNITY.termsVersion,
+        wxNickname: this.data.wxNick,
+        wxContact: this.data.wxContact,
+        consultWechat: this.data.consultWechat,
+        onSuccess: async () => {
+          await this.refreshGroupState(true);
+        },
       });
-      if (channelDown) {
-        if (!this.data.hasDirectPay) this.setData({ cloudUnavailable: true });
-        this.openConsultQrModal();
-        if (this.data.consultWechat && typeof wx !== "undefined" && typeof wx.setClipboardData === "function") {
-          wx.setClipboardData({
-            data: this.data.consultWechat,
-            success: () => this.setData({ copiedWechat: true }),
-          });
+      if (!res || !res.ok) {
+        track("pay_cancel", {
+          reason: res && res.cancelled ? "user_cancel" : (res && res.channelDown ? "channel_unavailable" : (res && res.iosBlocked ? "ios_blocked" : "pay_error")),
+          ios: Boolean(res && res.iosBlocked),
+          message: String((res && res.message) || "").slice(0, 80),
+        });
+        if (res && res.channelDown && !this.data.hasDirectPay) {
+          this.setData({ cloudUnavailable: true });
         }
-        if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-          wx.showToast({ title: "收银通道升级中，可扫码锁价入群", icon: "none", duration: 2600 });
-        }
-      } else if (!cancelled && typeof wx !== "undefined" && typeof wx.showToast === "function") {
-        wx.showToast({ title: msg.slice(0, 18) || "支付未完成", icon: "none" });
       }
     } finally {
       this.setData({ paying: false });
     }
+  },
+  openQrPay() {
+    openPage("/pages/qr-pay/index?entry=me_alt");
   },
   openPaidQr() {
     if (!this.data.joinedGroup || !this.data.qrReady) return;

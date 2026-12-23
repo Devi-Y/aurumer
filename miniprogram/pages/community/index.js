@@ -99,7 +99,10 @@ function hasDirectPayGateway() {
   return Boolean(
     RUNTIME
       && typeof RUNTIME.paymentApiUrl === "string"
-      && /^https:\/\/[a-z0-9.-]+/i.test(RUNTIME.paymentApiUrl.trim()),
+      && /^https:\/\/[a-z0-9.-]+/i.test(RUNTIME.paymentApiUrl.trim())
+      && typeof wx !== "undefined"
+      && wx
+      && typeof wx.request === "function",
   );
 }
 
@@ -140,6 +143,9 @@ Page({
       ...buildLadderView(cachedCount),
     });
     track("community_open", { from: String(options.from || "direct") });
+    if (communityService.ensureLogin && typeof setTimeout === "function") {
+      setTimeout(() => communityService.ensureLogin(), 16);
+    }
     if (hasDirectPayGateway() || (typeof wx !== "undefined" && wx.cloud)) this.refreshStatus(false);
   },
   onShow() {
@@ -263,6 +269,30 @@ Page({
       seat: Number(this.data.seatNumber) || 1,
     });
     this.setData({ paying: true });
+    if (typeof communityService.startMembershipPayment === "function") {
+      const offer = OFFERS.find((item) => item && item.id === OFFER_ID);
+      try {
+        const res = await communityService.startMembershipPayment({
+          entry: "community_page",
+          termsVersion: COMMUNITY.termsVersion,
+          consultWechat: (offer && offer.copy) || "",
+          onSuccess: async () => {
+            await this.refreshStatus(true);
+          },
+        });
+        if (!res || !res.ok) {
+          track("pay_cancel", {
+            reason: res && res.cancelled ? "user_cancel" : (res && res.channelDown ? "channel_unavailable" : (res && res.iosBlocked ? "ios_blocked" : "pay_error")),
+            ios: Boolean(res && res.iosBlocked),
+            message: String((res && res.message) || "").slice(0, 80),
+          });
+          if (!res || !res.channelDown) this.refreshStatus(false);
+        }
+      } finally {
+        this.setData({ paying: false });
+      }
+      return;
+    }
     communityService.purchase(COMMUNITY.termsVersion).then(() => this.refreshStatus(true)).catch((error) => {
       const msg = String((error && (error.errMsg || error.message)) || "");
       const cancelled = /cancel/i.test(msg);
@@ -338,6 +368,9 @@ Page({
   },
   openTerms() {
     openPage("/pages/community-terms/index");
+  },
+  openQrPay() {
+    openPage("/pages/qr-pay/index?entry=community_alt");
   },
   openLegal() {
     openPage("/pages/legal/index");

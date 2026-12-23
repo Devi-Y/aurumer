@@ -53,6 +53,11 @@
       "root": "pages/workspace",
       "name": "workspace",
       "pages": ["index"]
+    },
+    {
+      "root": "pages/qr-pay",
+      "name": "qrPay",
+      "pages": ["index"]
     }
   ],
   "window": {
@@ -73,11 +78,11 @@
     },
     "pages/me/index": {
       "network": "all",
-      "packages": ["community", "communityTerms", "legal"]
+      "packages": ["community", "communityTerms", "legal", "qrPay"]
     },
     "pages/community/index": {
       "network": "all",
-      "packages": ["communityTerms", "legal"]
+      "packages": ["communityTerms", "legal", "qrPay"]
     }
   },
   "lazyCodeLoading": "requiredComponents",

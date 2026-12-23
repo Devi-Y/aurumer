@@ -466,6 +466,19 @@
             <text class="block-title">{{view.overview.orderPlan.title}}</text>
             <text class="verdict-stamp tone-{{view.overview.orderPlan.verdictTone}}">{{view.overview.orderPlan.verdictBadge}}</text>
           </view>
+          <view wx:if="{{view.overview.orderPlan.ruler}}" class="ref-ruler-box" aria-hidden="true">
+            <view class="ref-ruler-track">
+              <view class="ref-ruler-seg is-low"></view>
+              <view class="ref-ruler-seg is-mid"></view>
+              <view class="ref-ruler-seg is-high"></view>
+              <view class="ref-ruler-dot tone-{{view.overview.orderPlan.ruler.tone}}" style="left: {{view.overview.orderPlan.ruler.dotPct}}%;"></view>
+            </view>
+            <view class="ref-ruler-labels">
+              <text class="is-low">{{view.overview.orderPlan.ruler.leftLabel}}</text>
+              <text class="is-now">{{view.overview.orderPlan.ruler.midLabel}}</text>
+              <text class="is-high">{{view.overview.orderPlan.ruler.rightLabel}}</text>
+            </view>
+          </view>
           <text wx:if="{{view.overview.orderPlan.summary && !(view.overview.orderPlan.rows && view.overview.orderPlan.rows.length)}}" class="ref-plan-summary">{{view.overview.orderPlan.summary}}</text>
           <view wx:if="{{view.overview.orderPlan.rows && view.overview.orderPlan.rows.length}}" class="ref-plan-rows">
             <view wx:for="{{view.overview.orderPlan.rows}}" wx:key="key" class="ref-plan-row">
@@ -490,6 +503,35 @@
         <block wx:if="{{activeCharts.length}}">
           <template wx:for="{{activeCharts}}" wx:key="title" is="chart-visual" data="{{item: item}}" />
         </block>
+
+        <view wx:if="{{view.market == 'guru' && view.overviewHoldings && view.overviewHoldings.length}}" class="section-card det-guru-top-card">
+          <view class="ref-plan-head">
+            <text class="block-title">前五大重仓与本季动作</text>
+            <text class="collapsed-hint">点个股看K线估值</text>
+          </view>
+          <view
+            wx:for="{{view.overviewHoldings}}"
+            wx:key="name"
+            class="det-gh-row"
+            data-market="{{item.linkMarket}}"
+            data-id="{{item.linkId}}"
+            bindtap="openHoldingStock"
+            hover-class="{{item.linkId ? 'tap-active' : ''}}"
+            aria-role="{{item.linkId ? 'button' : ''}}"
+          >
+            <view class="det-gh-top">
+              <view class="det-gh-name-wrap">
+                <text class="det-gh-name">{{item.shortName || item.name}}</text>
+                <text wx:if="{{item.code}}" class="det-gh-code">{{item.code}}</text>
+                <text wx:if="{{item.moveBadge}}" class="det-gh-move tone-{{item.moveTone}}">{{item.moveBadge}}</text>
+              </view>
+              <text class="det-gh-val">{{item.holdMoneyText ? item.holdMoneyText + ' · ' : ''}}{{item.weightPctText}}{{item.linkId ? ' ›' : ''}}</text>
+            </view>
+            <view class="det-gh-track" aria-hidden="true">
+              <view class="det-gh-fill" style="width: {{item.weightBar}}%;"></view>
+            </view>
+          </view>
+        </view>
 
         <view wx:if="{{!view.hasPentagon && !activeCharts.length && view.overview.healthChecks && view.overview.healthChecks.length}}" class="health-bars-box">
           <view wx:for="{{view.overview.healthChecks}}" wx:key="label" class="health-bar-row">

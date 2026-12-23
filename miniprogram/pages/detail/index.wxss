@@ -163,12 +163,13 @@
 
 .apple-stat-cell {
   display: flex;
+  flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  padding: 12rpx 0;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10rpx;
+  padding: 12rpx 4rpx;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4rpx;
   border-bottom: 1rpx solid #f3f5f9;
 }
 
@@ -179,17 +180,18 @@
 .apple-stat-k {
   flex: none;
   color: #64748b;
-  font-size: 24rpx;
+  font-size: 21rpx;
 }
 
 .apple-stat-v {
+  width: 100%;
   min-width: 0;
   overflow: hidden;
   color: #0f172a;
   font-size: 25rpx;
-  font-weight: 720;
+  font-weight: 760;
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3528,6 +3530,123 @@
 }
 
 /* 0.7.2 首屏交互式日K/周K蜡烛主图 + 图形化减字 */
+.ref-ruler-box {
+  margin: 14rpx 0 10rpx;
+  padding: 12rpx 14rpx 10rpx;
+  border-radius: 16rpx;
+  background: #ffffff;
+}
+.ref-ruler-track {
+  position: relative;
+  display: flex;
+  height: 14rpx;
+  border-radius: 999rpx;
+  overflow: visible;
+  gap: 4rpx;
+}
+.ref-ruler-seg {
+  flex: 1;
+  height: 14rpx;
+}
+.ref-ruler-seg.is-low {
+  background: linear-gradient(90deg, #b8e6d2 0%, #68c59e 100%);
+  border-radius: 999rpx 0 0 999rpx;
+}
+.ref-ruler-seg.is-mid {
+  background: #dce5f2;
+}
+.ref-ruler-seg.is-high {
+  background: linear-gradient(90deg, #f3cfa4 0%, #e7998f 100%);
+  border-radius: 0 999rpx 999rpx 0;
+}
+.ref-ruler-dot {
+  position: absolute;
+  top: 50%;
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  background: #133a63;
+  border: 4rpx solid #ffffff;
+  box-shadow: 0 2rpx 8rpx rgba(19, 58, 99, 0.28);
+  transform: translate(-50%, -50%);
+}
+.ref-ruler-dot.tone-worth { background: #198f5e; }
+.ref-ruler-dot.tone-avoid { background: #d9483b; }
+.ref-ruler-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+.ref-ruler-labels .is-low { color: #198f5e; font-weight: 600; }
+.ref-ruler-labels .is-now { color: #133a63; font-weight: 700; }
+.ref-ruler-labels .is-high { color: #b45309; font-weight: 600; }
+
+.det-guru-top-card {
+  margin-top: 12rpx;
+  padding: 18rpx 20rpx !important;
+}
+.det-gh-row {
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #f1f5f9;
+}
+.det-gh-row:last-child { border-bottom: none; padding-bottom: 2rpx; }
+.det-gh-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+.det-gh-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.det-gh-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #0f172a;
+}
+.det-gh-code {
+  font-size: 20rpx;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+}
+.det-gh-move {
+  font-size: 20rpx;
+  font-weight: 600;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+}
+.det-gh-move.tone-up { background: #fdecea; color: #d9483b; }
+.det-gh-move.tone-down { background: #e8f6ef; color: #198f5e; }
+.det-gh-val {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #133a63;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.det-gh-track {
+  margin-top: 8rpx;
+  height: 10rpx;
+  border-radius: 999rpx;
+  background: #eef2f7;
+  overflow: hidden;
+}
+.det-gh-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #133a63 0%, #3b6e9c 100%);
+}
+
 .hero-kline-box {
   margin-top: 12rpx;
 }

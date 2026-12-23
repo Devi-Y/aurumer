@@ -19,7 +19,7 @@
       </view>
     </view>
 
-    <view wx:else class="gv-tri-grid">
+    <view wx:else class="gv-tri-grid {{guideVisual.isQuad ? 'is-quad' : ''}}">
       <view wx:for="{{guideVisual.cards}}" wx:key="key" class="gv-tri-cell">
         <text class="gv-tri-badge">{{item.badge}}</text>
         <text class="gv-tri-main">{{item.main}}</text>
@@ -27,6 +27,15 @@
           <view class="gv-tri-bar-fill" style="width: {{item.barPct}}%;"></view>
         </view>
         <text class="gv-tri-desc">{{item.desc}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{guideVisual.matrixRows && guideVisual.matrixRows.length}}" class="gv-matrix">
+      <view wx:if="{{guideVisual.matrixHead && guideVisual.matrixHead.length}}" class="gv-matrix-tr is-head">
+        <text wx:for="{{guideVisual.matrixHead}}" wx:key="*this" class="gv-matrix-td">{{item}}</text>
+      </view>
+      <view wx:for="{{guideVisual.matrixRows}}" wx:key="key" class="gv-matrix-tr">
+        <text wx:for="{{item.cols}}" wx:for-item="col" wx:key="index" class="gv-matrix-td {{index === 0 ? 'is-k' : ''}}">{{col}}</text>
       </view>
     </view>
 

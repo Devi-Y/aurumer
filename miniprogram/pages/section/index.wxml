@@ -130,6 +130,8 @@
             </view>
           </view>
 
+          <text wx:if="{{item.cornerstoneLine}}" class="hk-cs-line">{{item.cornerstoneLine}}{{item.scheduleLine ? ' · ' + item.scheduleLine : ''}}</text>
+
           <view wx:if="{{item.shortChips && item.shortChips.length}}" class="hk-visual-dec">
             <view wx:if="{{item.decisionScore}}" class="hk-score-meter" aria-hidden="true">
               <text class="hk-score-k">五维评分</text>
@@ -437,10 +439,10 @@
         </view>
         <view wx:if="{{hkPlaybook.tierTable.length}}" class="hk-pb-table">
           <view class="hk-pb-th">
-            <text class="hk-pb-c1">抢购分档</text>
-            <text class="hk-pb-c2">1手/甲尾</text>
+            <text class="hk-pb-c1">抢购热度</text>
+            <text class="hk-pb-c2">1手/大额签</text>
             <text class="hk-pb-c2">首日胜率</text>
-            <text class="hk-pb-c3">策略</text>
+            <text class="hk-pb-c3">申购策略</text>
           </view>
           <view wx:for="{{hkPlaybook.tierTable}}" wx:key="label" class="hk-pb-tr">
             <view class="hk-pb-c1">
@@ -589,6 +591,14 @@
         aria-selected="{{usSubTab === 'compare'}}"
       >巨头比价</view>
       <view
+        class="us-tab {{usSubTab === 'etf' ? 'is-active' : ''}}"
+        data-id="etf"
+        bindtap="switchUsSubTab"
+        hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+        aria-role="button"
+        aria-selected="{{usSubTab === 'etf'}}"
+      >宽基收息</view>
+      <view
         class="us-tab {{(usSubTab === 'all' || usSubTab === 'hot') ? 'is-active' : ''}}"
         data-id="all"
         bindtap="switchUsSubTab"
@@ -604,6 +614,7 @@
         <text class="sort-pill {{usCompareDim === 'val' ? 'is-active' : ''}}" data-dim="val" bindtap="switchUsCompareDim" aria-role="button">谁更便宜</text>
         <text class="sort-pill {{usCompareDim === 'dd52' ? 'is-active' : ''}}" data-dim="dd52" bindtap="switchUsCompareDim" aria-role="button">谁破年线</text>
         <text class="sort-pill {{usCompareDim === 'growth' ? 'is-active' : ''}}" data-dim="growth" bindtap="switchUsCompareDim" aria-role="button">赚钱能力</text>
+        <text class="sort-pill {{usCompareDim === 'etf' ? 'is-active' : ''}}" data-dim="etf" bindtap="switchUsCompareDim" aria-role="button">收息ETF</text>
         <text class="sort-pill {{usCompareDim === 'filings' ? 'is-active' : ''}}" data-dim="filings" bindtap="switchUsCompareDim" aria-role="button">公司公告</text>
       </view>
 
@@ -854,6 +865,45 @@
       </view>
     </block>
 
+    <block wx:if="{{usSubTab === 'etf' && usEtfList.length}}">
+      <view class="us-etf-panel">
+        <view class="guru-conc-head">
+          <text class="guru-conc-title">美股 6 大宽基与月派高息 ETF</text>
+          <text class="guru-conc-sum">费率 · 息率 · 52周高低位置</text>
+        </view>
+        <view
+          wx:for="{{usEtfList}}"
+          wx:key="symbol"
+          class="us-etf-row"
+          data-id="{{item.symbol}}"
+          bindtap="openUsDetail"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          role="button"
+          aria-role="button"
+        >
+          <view class="us-etf-left">
+            <view class="code-name-line">
+              <text class="us-etf-title">{{item.zhName}}</text>
+              <text class="code-pill">{{item.symbol}}</text>
+              <text wx:if="{{item.yieldText}}" class="a-action-pill tone-worth">{{item.yieldText}}</text>
+            </view>
+            <view class="us-etf-meta-line">
+              <text class="us-etf-role">{{item.feeAndReturn || item.role}}</text>
+              <view wx:if="{{item.hasPos52}}" class="mini-pos-track is-etf-pos" aria-hidden="true">
+                <view class="mini-pos-fill" style="width: {{item.pos52Pct}}%;"></view>
+                <view class="mini-pos-dot tone-{{item.pos52Tone}}" style="left: {{item.pos52Pct}}%;"></view>
+              </view>
+            </view>
+          </view>
+          <image wx:if="{{item.sparkSrc}}" class="us-etf-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+          <view class="us-right">
+            <text class="us-price">{{item.priceText}}</text>
+            <text class="us-change is-{{item.changeTone}}">{{item.changeText}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
     <block wx:if="{{usSubTab === 'all'}}">
       <view wx:if="{{usSectorDonut}}" class="a-sector-strip us-sector-strip" aria-hidden="true">
         <view class="a-sector-donut-wrap">
@@ -904,6 +954,7 @@
             <text class="us-price">{{item.priceText}}</text>
             <text class="us-change is-{{item.changeTone}}">{{item.changeText}}</text>
           </view>
+          <text wx:if="{{item.hardMetaLine}}" class="us-event-line is-compact">{{item.hardMetaLine}}</text>
         </view>
         <view
           wx:if="{{usAllTotal > 8}}"
@@ -948,6 +999,7 @@
             <text class="us-price">{{item.priceText}}</text>
             <text class="us-change is-{{item.changeTone}}">{{item.changeText}}</text>
           </view>
+          <text wx:if="{{item.hardMetaLine}}" class="us-event-line is-compact">{{item.hardMetaLine}}</text>
           <text wx:if="{{item.event}}" class="us-event-line">{{item.eventDate}} {{item.event}}</text>
         </view>
       </view>
@@ -1180,7 +1232,7 @@
               <text class="code-pill">{{item.code}}</text>
               <text class="mini-tag {{item.isMulti ? 'is-multi-div' : ''}}">{{item.freqLabel}}</text>
             </view>
-            <text class="a-tl-plan">分红派息：{{item.planShort}}{{item.cashNote ? ' · ' + item.cashNote : ''}}</text>
+            <text class="a-tl-plan">{{item.dpsPlainText || item.planShort}}{{item.cashNote ? ' · ' + item.cashNote : ''}}</text>
           </view>
           <text class="hk-row-caret">试算 ›</text>
         </view>
@@ -1273,12 +1325,8 @@
                 <text wx:if="{{item.payoutMonthsTag}}" class="a-pay-month">{{item.payoutMonthsTag}}</text>
               </view>
               <view class="plain-sub-row">
-                <text class="plain-sub-meta">{{item.codeShort || item.code}}</text>
+                <text class="plain-sub-meta">{{item.priceText ? item.priceText + ' · ' : ''}}{{item.stableTag || item.codeShort}}</text>
                 <text class="a-action-pill tone-{{item.actionTone || item.verdictTone}}">{{item.actionTag || item.shortZone}}</text>
-                <view wx:if="{{item.hasPricePos}}" class="mini-pos-track" aria-hidden="true">
-                  <view class="mini-pos-fill" style="width: {{item.pricePos}}%;"></view>
-                  <view class="mini-pos-dot tone-{{item.actionTone || item.verdictTone}}" style="left: {{item.pricePos}}%;"></view>
-                </view>
               </view>
             </view>
             <image wx:if="{{item.hasSpark}}" class="a-mini-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
@@ -1321,12 +1369,8 @@
                 <text wx:if="{{item.payoutMonthsTag}}" class="a-pay-month">{{item.payoutMonthsTag}}</text>
               </view>
               <view class="plain-sub-row">
-                <text class="plain-sub-meta">{{item.stableTag}}</text>
+                <text class="plain-sub-meta">{{item.priceText ? item.priceText + ' · ' : ''}}{{item.stableTag}}</text>
                 <text class="a-action-pill tone-{{item.actionTone || item.verdictTone}}">{{item.actionTag || item.shortZone}}</text>
-                <view wx:if="{{item.hasPricePos}}" class="mini-pos-track" aria-hidden="true">
-                  <view class="mini-pos-fill" style="width: {{item.pricePos}}%;"></view>
-                  <view class="mini-pos-dot tone-{{item.actionTone || item.verdictTone}}" style="left: {{item.pricePos}}%;"></view>
-                </view>
               </view>
             </view>
             <image wx:if="{{item.hasSpark}}" class="a-mini-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
@@ -1360,12 +1404,8 @@
                 <text wx:if="{{item.payoutMonthsTag}}" class="a-pay-month">{{item.payoutMonthsTag}}</text>
               </view>
               <view class="plain-sub-row">
-                <text class="plain-sub-meta">{{item.codeShort || item.code}}</text>
+                <text class="plain-sub-meta">{{item.priceText ? item.priceText + ' · ' : ''}}{{item.stableTag || item.codeShort}}</text>
                 <text class="a-action-pill tone-{{item.actionTone || item.verdictTone}}">{{item.actionTag || item.shortZone}}</text>
-                <view wx:if="{{item.hasPricePos}}" class="mini-pos-track" aria-hidden="true">
-                  <view class="mini-pos-fill" style="width: {{item.pricePos}}%;"></view>
-                  <view class="mini-pos-dot tone-{{item.actionTone || item.verdictTone}}" style="left: {{item.pricePos}}%;"></view>
-                </view>
               </view>
             </view>
             <image wx:if="{{item.hasSpark}}" class="a-mini-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
@@ -1808,8 +1848,8 @@
         <!-- 视觉焦点 1：前五大重仓环形图 + 一句话仓位集中度 -->
         <view wx:if="{{guruConcentration}}" class="guru-conc-box" aria-hidden="true">
           <view class="guru-conc-head">
-            <text class="guru-conc-title">{{guruInstitutionName}} · {{guruConcentration.topSumText}}</text>
-            <text wx:if="{{guruPeriodBadge}}" class="guru-conc-sum">{{guruPeriodBadge}}披露</text>
+            <text class="guru-conc-title">{{guruInstitutionName}}{{guruConcentration.fundSizeText ? ' · 规模 ' + guruConcentration.fundSizeText : ''}} · {{guruConcentration.topSumText}}</text>
+            <text wx:if="{{guruPeriodBadge}}" class="guru-conc-sum">{{guruPeriodBadge}}{{guruConcentration.totalCountText ? ' · ' + guruConcentration.totalCountText : '披露'}}</text>
           </view>
           <view class="guru-conc-visual">
             <view wx:if="{{guruConcentration.donutSrc}}" class="guru-conc-donut-wrap">
@@ -1866,10 +1906,11 @@
               <text wx:if="{{item.moveBadge}}" class="guru-hold-move tone-{{item.moveTone}}">{{item.moveBadge}}</text>
               <text class="guru-hold-weight">{{item.weightText}}</text>
             </view>
-            <view wx:if="{{item.livePriceChip || item.liveValChip}}" class="guru-live-chips">
+            <view wx:if="{{item.holdMoneyChip || item.livePriceChip || item.liveValChip}}" class="guru-live-chips">
+              <text wx:if="{{item.holdMoneyChip}}" class="guru-live-chip">{{item.holdMoneyChip}}</text>
               <text wx:if="{{item.livePriceChip}}" class="guru-live-chip">{{item.livePriceChip}}</text>
               <text wx:if="{{item.liveValChip}}" class="guru-live-chip is-accent">{{item.liveValChip}}</text>
-              <text class="guru-live-go">K线估值 ›</text>
+              <text wx:if="{{item.linkId}}" class="guru-live-go">K线估值 ›</text>
             </view>
             <view class="guru-hold-track">
               <view class="guru-hold-fill" style="width: {{item.weightBar}}%;"></view>

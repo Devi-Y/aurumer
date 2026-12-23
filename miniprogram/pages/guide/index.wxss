@@ -103,6 +103,50 @@
   gap: 10rpx;
 }
 
+.gv-tri-grid.is-quad {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gv-matrix {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16rpx;
+  overflow: hidden;
+  border: 1rpx solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.gv-matrix-tr {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 14rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.gv-matrix-tr.is-head {
+  border-top: none;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.gv-matrix-td {
+  flex: 1;
+  min-width: 0;
+  color: #f8fafc;
+  font-size: 21rpx;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.gv-matrix-tr.is-head .gv-matrix-td {
+  color: #f6d8a6;
+  font-weight: 760;
+}
+
+.gv-matrix-td.is-k {
+  color: rgba(226, 236, 247, 0.85);
+  font-weight: 680;
+}
+
 .gv-tri-cell {
   min-width: 0;
   display: flex;
@@ -517,11 +561,11 @@
   letter-spacing: 0.5rpx;
 }
 .sec-chip-grid {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12rpx;
 }
 .sec-chip-cell {
-  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -531,6 +575,9 @@
   background: #f8f7f3;
   border: 1rpx solid #ebe5da;
 }
+.sec-chip-cell:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .sec-chip-k {
   color: #7c6e56;
   font-size: 20rpx;
@@ -538,7 +585,8 @@
 }
 .sec-chip-v {
   color: #0f243e;
-  font-size: 24rpx;
-  font-weight: 800;
-  line-height: 1.32;
+  font-size: 23rpx;
+  font-weight: 760;
+  line-height: 1.36;
+  word-break: break-word;
 }

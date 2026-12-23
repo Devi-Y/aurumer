@@ -95,7 +95,16 @@ function saveCachedJoinedCount(joinedCount) {
   } catch (_) {}
 }
 
+function hasDirectPayGateway() {
+  return Boolean(
+    RUNTIME
+      && typeof RUNTIME.paymentApiUrl === "string"
+      && /^https:\/\/[a-z0-9.-]+/i.test(RUNTIME.paymentApiUrl.trim()),
+  );
+}
+
 function isFreeMiniRuntime() {
+  if (hasDirectPayGateway()) return false;
   return Boolean(
     RUNTIME
       && RUNTIME.freeMode
@@ -145,11 +154,11 @@ Page({
       ...buildLadderView(cachedCount),
     });
     track("community_open", { from: String(options.from || "direct") });
-    if (!freeJoin && wx.cloud) this.refreshStatus(false);
-    if (!freeJoin && wx.cloud && typeof wx.cloud.callFunction === "function") this.checkAdminAccess();
+    if (!freeJoin && (hasDirectPayGateway() || wx.cloud)) this.refreshStatus(false);
+    if (!RUNTIME.freeMode && wx.cloud && typeof wx.cloud.callFunction === "function") this.checkAdminAccess();
   },
   onShow() {
-    if (this.hasShown && !this.data.freeDirectJoin && wx.cloud && !this.data.paying) this.refreshStatus(false);
+    if (this.hasShown && !this.data.freeDirectJoin && (hasDirectPayGateway() || wx.cloud) && !this.data.paying) this.refreshStatus(false);
     this.hasShown = true;
   },
   onHide() {},

@@ -183,6 +183,7 @@ Page({
     showQr: false,
     showConsultQr: false,
     freeMode: Boolean(RUNTIME && RUNTIME.freeMode),
+    hasDirectPay: Boolean(RUNTIME && typeof RUNTIME.paymentApiUrl === "string" && /^https:\/\/[a-z0-9.-]+/i.test(RUNTIME.paymentApiUrl.trim())),
     consultWechat: "",
     copiedWechat: false,
   },
@@ -214,12 +215,12 @@ Page({
       Object.assign(patch, buildLadderState(cachedCount));
     }
     this.setData(patch);
-    if (!this.data.freeMode && typeof wx !== "undefined" && wx.cloud) {
+    if (this.data.hasDirectPay || (!this.data.freeMode && typeof wx !== "undefined" && wx.cloud)) {
       const nowMs = Date.now();
       if (!this._lastCloudSyncAt || nowMs - this._lastCloudSyncAt > 25000) {
         this._lastCloudSyncAt = nowMs;
         this.refreshGroupState(false);
-        if (qp.connected) this.pullCloudProfile();
+        if (!this.data.freeMode && qp.connected) this.pullCloudProfile();
       }
     }
     this.startCountdownTimer();
@@ -544,14 +545,14 @@ Page({
       this.openPaidQr();
       return;
     }
-    if (this.data.freeMode) {
+    if (this.data.freeMode && !this.data.hasDirectPay) {
       this.openConsultQrModal();
       return;
     }
     if (!this.data.checkoutReady) {
       if (this._statusPromise && this.data.checking) {
         try { await this._statusPromise; } catch (_) {}
-      } else if (typeof wx !== "undefined" && wx.cloud) {
+      } else if (this.data.hasDirectPay || (typeof wx !== "undefined" && wx.cloud)) {
         await this.refreshGroupState(false);
       }
       if (!this.data.checkoutReady) {

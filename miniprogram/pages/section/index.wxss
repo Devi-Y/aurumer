@@ -3779,10 +3779,10 @@
 
 .us-etf-row {
   display: flex;
-  padding: 16rpx 0;
+  padding: 13rpx 0;
   align-items: center;
   justify-content: space-between;
-  gap: 14rpx;
+  gap: 10rpx;
   border-top: 1rpx solid #eaEEF5;
 }
 
@@ -3794,9 +3794,27 @@
   gap: 6rpx;
 }
 
+.us-etf-left .code-name-line {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.us-etf-meta-line {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+}
+
 .us-etf-role {
   color: #64748b;
-  font-size: 24rpx;
+  font-size: 20rpx;
+  white-space: nowrap;
+}
+
+.mini-pos-track.is-etf-pos {
+  flex: 0 0 48rpx;
+  width: 48rpx;
 }
 
 .us-sector-strip {
@@ -5839,9 +5857,24 @@
 
 .gold-compare-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10rpx;
   margin-top: 14rpx;
+}
+.hk-cs-line {
+  display: block;
+  margin-top: 10rpx;
+  padding: 8rpx 12rpx;
+  border-radius: 12rpx;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 21rpx;
+  line-height: 1.42;
+  white-space: normal;
+}
+.guru-conc-sum {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .gold-cmp-cell {
   display: flex;

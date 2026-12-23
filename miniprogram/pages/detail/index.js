@@ -128,6 +128,47 @@ function formatNumber(value, suffix = "") {
   return hasNumber(value) ? `${Number(value).toFixed(2)}${suffix}` : "暂缺";
 }
 
+function plainExchangeLabel(rawEx) {
+  const s = String(rawEx || "").trim();
+  if (!s) return null;
+  if (/nasdaq|nms|ngm|ncm/i.test(s)) return "纳斯达克";
+  if (/nyse|nyq/i.test(s)) return "纽交所";
+  if (/arca|pcx|bats|amex|ase/i.test(s)) return "美股交易所";
+  return s;
+}
+
+function plainMarketStateLabel(rawState) {
+  const s = String(rawState || "").trim().toUpperCase();
+  if (!s) return null;
+  if (s === "CLOSED") return "已收盘";
+  if (s === "REGULAR") return "交易中";
+  if (s.startsWith("PRE")) return "盘前交易";
+  if (s.startsWith("POST")) return "盘后交易";
+  return rawState;
+}
+
+function plainSecFormBadge(rawForm) {
+  const s = String(rawForm || "").trim().toUpperCase();
+  if (!s) return "官方公告";
+  if (s === "10-K" || s === "10-K/A") return "年度财报 (10-K)";
+  if (s === "10-Q" || s === "10-Q/A") return "季度财报 (10-Q)";
+  if (s === "8-K" || s === "8-K/A") return "重大事项 (8-K)";
+  if (s === "20-F" || s === "20-F/A") return "年度财报 (20-F)";
+  if (s === "6-K" || s === "6-K/A") return "临时公告 (6-K)";
+  if (s === "4") return "高管持股变动";
+  if (s === "13F-HR") return "机构持仓 (13F)";
+  return s;
+}
+
+function formatPortfolioMoney(val, prefix = "$") {
+  if (!hasNumber(val) || Number(val) <= 0) return "";
+  const n = Number(val);
+  if (n >= 1e12) return `${prefix}${(n / 1e12).toFixed(2)}万亿`;
+  if (n >= 1e8) return `${prefix}${Math.round(n / 1e8).toLocaleString("en-US")}亿`;
+  if (n >= 1e6) return `${prefix}${(n / 1e8).toFixed(1)}亿`;
+  return `${prefix}${formatLarge(n)}`;
+}
+
 function isSparseValue(value) {
   const text = String(value == null ? "" : value).trim();
   if (!text) return true;
@@ -175,7 +216,7 @@ function setCharts(base, ...charts) {
   base.visual = base.charts[0] || null;
 }
 
-const DETAIL_CORNERSTONE_NOISE_RE = /禁售期|财务报告准则|会计准则|补充协议|配发结果|历史财务|公允价值|招股章程|全球发售|香港发售|国际发售|发售股份|联交所|证券及期货|概无|不适用|董事|监事/u;
+const DETAIL_CORNERSTONE_NOISE_RE = /禁售期|财务报告准则|会计准则|补充协议|配发结果|历史财务|公允价值|招股章程|全球发售|香港发售|国际发售|发售股份|联交所|证券及期货|概无|不适用|董事|监事|亏损|增值税|所得税|外商投资企业|中国结算|中央结算|税法|拨备|减值|应收|折旧|摊销/u;
 
 function cleanDetailCornerstones(values) {
   if (!Array.isArray(values)) return [];
@@ -1350,9 +1391,10 @@ function buildHKView(base, item, snapshot) {
     ruleSteps,
     qualityTiles,
   ].filter(Boolean);
-  base.overviewCharts = [
-    ended ? performanceCurve : (hkStructureDonut || hkWinDonut || exitTierBars || hkCohortVisual(strategyEvidence)),
-  ].filter(Boolean).slice(0, 1);
+  base.overviewCharts = (ended
+    ? [performanceCurve, hkWinDonut]
+    : [hkStructureDonut, sponsorTrackTiles || hkWinDonut || exitTierBars || hkCohortVisual(strategyEvidence)]
+  ).filter(Boolean).slice(0, 2);
 
   base.facts = compactFacts([
     ["公司全称", item.name],
@@ -1854,7 +1896,7 @@ function buildUSView(base, item, snapshot) {
       })
     : null;
 
-  base.overviewCharts = [usPentagon || usVsVooVisual || usDualFinVisual || usPeerBench || marginBars].filter(Boolean).slice(0, 1);
+  base.overviewCharts = [usPentagon, usDualFinVisual || usPeerBench || usVsVooVisual || marginBars].filter(Boolean).slice(0, 2);
 
   // 「价格」保留走势和扇形分位表盘，「动态」集中展示公告与近期营收/盈利趋势。
   base.trendCharts = [
@@ -1876,8 +1918,8 @@ function buildUSView(base, item, snapshot) {
   base.pageHelp = "";
   base.facts = compactFacts([
     ["代码", raw.symbol || item.code],
-    ["交易所", raw.exchange],
-    ["行情状态", raw.marketState],
+    ["交易所", plainExchangeLabel(raw.exchange)],
+    ["行情状态", plainMarketStateLabel(raw.marketState)],
     // 原来这一行写 ["数据截至", raw.asOf || fund.period]：行情日期缺失时会退回
     // 财报期，于是一个 2025-12-31 的报告期被标成"数据截至"，读起来像是昨天的行情。
     // 行情和财报是两种日期，各自成行，缺哪个就少哪一行，不互相顶替。
@@ -1921,11 +1963,11 @@ function buildUSView(base, item, snapshot) {
     eventSourceUrl: eventVerified ? eventFact.facts[0].sourceUrl : "",
     heat: usHeatDriver(raw),
     filings: filingBody,
-    // 借鉴 Quartr：结构化 SEC 公告时间轴，单条可一键复制官方原文。
+    // 借鉴 Quartr：结构化 SEC 公告时间轴，单条可一键复制官方原文，表单号直译大白话。
     filingCards: usFilings.slice(0, 5).map((filing, index) => ({
       key: `filing-${index}-${filing.filingDate}`,
       date: filing.filingDate || "日期待核",
-      form: filing.form || "公告",
+      form: plainSecFormBadge(filing.form),
       summary: (filing.labels || []).join(" · ") || "公开备案",
       sourceUrl: filing.sourceUrl || "",
     })),
@@ -2337,17 +2379,19 @@ function buildAShareView(base, item, snapshot) {
   base.trendCharts = aPriceLine
     ? [aVsEtfVisual, aPriceLine, aPriceMeter, aYieldBandMeter].filter(Boolean)
     : [priceBand].filter(Boolean);
+  const aDivHistoryChart = dividendHistoryVisual(raw, snapshot.updatedAt);
   base.dividendCharts = [
     aPayoutDonut,
     aYieldBandMeter,
-    dividendHistoryVisual(raw, snapshot.updatedAt),
+    aDivHistoryChart,
     cashStructureBars,
     yieldDetails,
     cashQualityTiles,
   ].filter(Boolean);
   base.overviewCharts = [
     aPentagon || aYieldBandMeter || aPayoutDonut,
-  ].filter(Boolean).slice(0, 1);
+    aDivHistoryChart,
+  ].filter(Boolean).slice(0, 2);
   base.evidenceCharts = [
     aDualFinVisual,
     solidVisual([
@@ -2514,12 +2558,25 @@ function buildGuruView(base, item, snapshot) {
     const link = holding && holding.putCall
       ? { linkMarket: "", linkId: "" }
       : resolveDetailStockLink(snapshot, rawSym, shortZh || holding.name);
+    const holdMoney = formatPortfolioMoney(holding.value, item.group === "a" ? "¥" : "$");
+    const weightNum = hasNumber(holding.weight) ? Number(holding.weight) : 0;
+    const rawChg = String(holding.changeLabel || "变化待核");
+    const chgTone = /新进|增持|加仓|\+/.test(rawChg) ? "up" : (/减持|减仓|-|−/.test(rawChg) ? "down" : "flat");
+    const isRealMove = chgTone !== "flat";
     return {
       name: `${label}${instrumentSuffix(holding.putCall)}`,
-      value: `${formatNumber(holding.weight, "%")} · ${holding.changeLabel || "变化待核"}`,
+      shortName: `${shortZh || rawSym}${instrumentSuffix(holding.putCall)}`,
+      code: rawSym,
+      weightPctText: hasNumber(holding.weight) ? `${weightNum.toFixed(1)}%` : "—",
+      weightBar: Math.max(6, Math.min(100, Math.round((weightNum / Math.max(25, Number(holdings[0]?.weight) || 25)) * 100))),
+      holdMoneyText: holdMoney,
+      moveBadge: isRealMove ? rawChg : "",
+      moveTone: chgTone,
+      value: `${holdMoney ? `${holdMoney} · ` : ""}${formatNumber(holding.weight, "%")} · ${rawChg}`,
       ...link,
     };
   });
+  base.overviewHoldings = base.holdings.slice(0, 5);
   base.soldList = (Array.isArray(sold) ? sold : []).slice(0, 8).map((s, idx) => {
     const shortZh = tickerShortZh(s.ticker, s.issuer || s.name);
     const rawSym = String(s.ticker || "").trim().toUpperCase();
@@ -2878,7 +2935,7 @@ function buildGoldView(base, item) {
     ["上海金收盘", hasNumber(domestic.price) ? `¥${Number(domestic.price).toFixed(2)}/克` : null],
     ["美股黄金ETF", hasNumber(etf.price) ? `$${Number(etf.price).toFixed(1)}` : null],
   ].filter((r) => r[1]), "国内外金价对照");
-  base.overviewCharts = [intlGoldGauge || goldDualLine || parityTiles || fallbackGoldCompare].filter(Boolean).slice(0, 1);
+  base.overviewCharts = [intlGoldGauge, goldDualLine || parityTiles || fallbackGoldCompare].filter(Boolean).slice(0, 2);
   base.evidenceCharts = [
     scoreMeter(internationalScore, "国际金观察分", action),
     scoreMeter(domesticScore, "人民币金观察分", "国内价格"),
@@ -3368,10 +3425,17 @@ function buildDetailReferencePlan(base, item, snapshot) {
       title: "近1年定投位置参考",
       verdictBadge,
       verdictTone,
-      summary: (raw.etfMeta && raw.etfMeta.note) || "宽基与红利ETF适合分批定投，平滑单次买点高低。",
+      summary: "",
+      ruler: {
+        dotPct: Math.max(4, Math.min(96, pos)),
+        tone: verdictTone,
+        leftLabel: `52周低 ${money(lo52)}`,
+        midLabel: `现价 ${money(price)}`,
+        rightLabel: `52周高 ${money(hi52)}`,
+      },
       rows: [
-        { key: "low", label: "52周低点参考", value: money(lo52), note: `距低 +${(((price - lo52) / lo52) * 100).toFixed(1)}%` },
-        { key: "high", label: "52周高点参考", value: money(hi52), note: price >= hi52 ? "近新高" : `距高 −${(((hi52 - price) / hi52) * 100).toFixed(1)}%` },
+        { key: "low", label: "52周低点", value: money(lo52), note: `距低 +${(((price - lo52) / lo52) * 100).toFixed(1)}%` },
+        { key: "high", label: "52周高点", value: money(hi52), note: price >= hi52 ? "近新高" : `距高 −${(((hi52 - price) / hi52) * 100).toFixed(1)}%` },
       ],
     };
   }
@@ -3383,7 +3447,7 @@ function buildDetailReferencePlan(base, item, snapshot) {
     if (!fresh || !plan || !(price > 0) || !(plan.buy > 0) || !(plan.stop > 0) || !Array.isArray(plan.sell) || !plan.sell.length) {
       return {
         stale: true,
-        title: "历史分位参考区间",
+        title: "参考买卖位置标尺",
         verdictBadge: "数据待更新",
         verdictTone: "settled",
         summary: "当前数据待更新，暂不展示参考价格区间。",
@@ -3408,23 +3472,33 @@ function buildDetailReferencePlan(base, item, snapshot) {
       if (!Number.isFinite(n)) return money(v);
       return sells.length > 1 && n >= 100 ? `$${n.toFixed(1)}` : money(n);
     };
+    const spanLo = Math.min(plan.stop, price * 0.96);
+    const spanHi = Math.max(sells[0], price * 1.04);
+    const dotPct = spanHi > spanLo ? Math.max(4, Math.min(96, Math.round(((price - spanLo) / (spanHi - spanLo)) * 100))) : 50;
     return {
       stale: false,
-      title: "历史分位参考区间",
+      title: "参考买卖位置标尺",
       verdictBadge,
       verdictTone,
-      summary: sig && sig.action ? sig.action : "",
+      summary: "",
+      ruler: !noBuy ? {
+        dotPct,
+        tone: verdictTone,
+        leftLabel: `低吸 ${money(plan.buy)}`,
+        midLabel: `现价 ${money(price)}`,
+        rightLabel: `止盈 ${fmtSell(sells[0])}`,
+      } : null,
       rows: [
         noBuy
-          ? { key: "buy", label: "参考低位区", value: "暂不设低接位", note: "波动风险偏高" }
-          : { key: "buy", label: "参考低位区", value: money(plan.buy), note: price <= plan.buy ? "已在低位区" : gap(plan.buy) },
+          ? { key: "buy", label: "低吸参考", value: "暂不设低接位", note: "波动偏高" }
+          : { key: "buy", label: "低吸参考", value: money(plan.buy), note: price <= plan.buy ? "已到低吸区" : gap(plan.buy) },
         {
           key: "sell",
-          label: "参考高位区",
+          label: "止盈参考",
           value: sells.map(fmtSell).join(" / "),
-          note: price >= sells[0] ? "已在高位" : `+${Math.abs(((sells[0] - price) / price) * 100).toFixed(1)}%`,
+          note: price >= sells[0] ? "已到止盈区" : `+${Math.abs(((sells[0] - price) / price) * 100).toFixed(1)}%`,
         },
-        { key: "stop", label: "风险警戒位", value: money(plan.stop), note: gap(plan.stop) },
+        { key: "stop", label: "防守止损", value: money(plan.stop), note: gap(plan.stop) },
       ],
     };
   }
@@ -3434,7 +3508,7 @@ function buildDetailReferencePlan(base, item, snapshot) {
     if (!fresh) {
       return {
         stale: true,
-        title: "分红回推参考区间",
+        title: "股息高低价格标尺",
         verdictBadge: "数据待更新",
         verdictTone: "settled",
         summary: "当前数据待更新，暂不展示分红回推参考区间。",
@@ -3448,24 +3522,34 @@ function buildDetailReferencePlan(base, item, snapshot) {
     let verdictTone = "caution";
     if (plan.zone === "add") { verdictBadge = isStable ? "分红稳 · 偏便宜" : "高股息 · 偏便宜"; verdictTone = "worth"; }
     else if (plan.zone === "trim") { verdictBadge = "股价偏高 · 等回调"; verdictTone = "avoid"; }
+    const spanLo = Math.min(plan.addPrice * 0.94, plan.price * 0.96);
+    const spanHi = Math.max(plan.trimPrice * 1.06, plan.price * 1.04);
+    const dotPct = spanHi > spanLo ? Math.max(4, Math.min(96, Math.round(((plan.price - spanLo) / (spanHi - spanLo)) * 100))) : 50;
     return {
       stale: false,
-      title: "分红回推参考区间",
+      title: "股息高低价格标尺",
       verdictBadge,
       verdictTone,
-      summary: "按最近完整年度税前每股分红回推高低息价格带，仅供对照。",
+      summary: "",
+      ruler: {
+        dotPct,
+        tone: verdictTone,
+        leftLabel: `高息低接 ${money(plan.addPrice, "¥")}`,
+        midLabel: `现价 ${money(plan.price, "¥")}`,
+        rightLabel: `低息止盈 ${money(plan.trimPrice, "¥")}`,
+      },
       rows: [
         {
           key: "buy",
-          label: "参考低位区（高股息）",
+          label: "高息低接价",
           value: money(plan.addPrice, "¥"),
-          note: plan.price <= plan.addPrice ? "已在低位" : `−${(((plan.price - plan.addPrice) / plan.price) * 100).toFixed(1)}%`,
+          note: plan.price <= plan.addPrice ? "已在低位区" : `再跌 ${(((plan.price - plan.addPrice) / plan.price) * 100).toFixed(1)}%`,
         },
         {
           key: "sell",
-          label: "参考高位区（低股息）",
+          label: "低息高位价",
           value: money(plan.trimPrice, "¥"),
-          note: plan.price >= plan.trimPrice ? "已在高位" : `+${(((plan.trimPrice - plan.price) / plan.price) * 100).toFixed(1)}%`,
+          note: plan.price >= plan.trimPrice ? "已在偏高区" : `距高位 +${(((plan.trimPrice - plan.price) / plan.price) * 100).toFixed(1)}%`,
         },
       ],
     };
@@ -3476,7 +3560,7 @@ function buildDetailReferencePlan(base, item, snapshot) {
     if (!fresh || (!gPlan.internationalWatch && !gPlan.domesticWatch)) {
       return {
         stale: true,
-        title: "历史观察区间",
+        title: "黄金高低参考标尺",
         verdictBadge: "数据待更新",
         verdictTone: "settled",
         summary: "当前数据待更新，暂不展示黄金关注区间。",
@@ -3490,15 +3574,29 @@ function buildDetailReferencePlan(base, item, snapshot) {
       if (Number.isFinite(lo) && Number.isFinite(hi)) return `${prefix}${lo.toFixed(0)} – ${prefix}${hi.toFixed(0)}${suffix}`;
       return "—";
     };
+    const domClose = domesticGoldClose(raw);
+    const domP = Number((domClose && domClose.price) || (raw.quotes && raw.quotes.domestic && raw.quotes.domestic.price));
+    const domLo = Number(gPlan.domesticWatch && (gPlan.domesticWatch.high ?? gPlan.domesticWatch.low));
+    const domHi = Number(gPlan.domesticUpper && (gPlan.domesticUpper.low ?? gPlan.domesticUpper.high));
+    const goldRuler = (domP > 0 && domLo > 0 && domHi > domLo)
+      ? {
+          dotPct: Math.max(5, Math.min(95, Math.round(((domP - domLo * 0.97) / (domHi * 1.03 - domLo * 0.97)) * 100))),
+          tone: domP <= domLo ? "worth" : (domP >= domHi ? "avoid" : "caution"),
+          leftLabel: `低吸 ≤¥${domLo.toFixed(0)}`,
+          midLabel: `沪金 ¥${domP.toFixed(0)}/克`,
+          rightLabel: `偏贵 ≥¥${domHi.toFixed(0)}`,
+        }
+      : null;
     return {
       stale: false,
-      title: "历史观察区间",
-      verdictBadge: "对照关注区间",
-      verdictTone: "caution",
+      title: "黄金高低参考标尺",
+      verdictBadge: goldRuler && goldRuler.tone === "worth" ? "靠近低位关注区" : "对照高低区间",
+      verdictTone: goldRuler ? goldRuler.tone : "caution",
       summary: "",
+      ruler: goldRuler,
       rows: [
-        gPlan.internationalWatch ? { key: "intl", label: "国际金偏低关注区", value: fmt(gPlan.internationalWatch, "$", "/盎司"), note: "" } : null,
-        gPlan.domesticWatch ? { key: "dom", label: "上海金偏低关注区", value: fmt(gPlan.domesticWatch, "¥", "/克"), note: "" } : null,
+        gPlan.domesticWatch ? { key: "dom", label: "上海金低吸区", value: fmt(gPlan.domesticWatch, "¥", "/克"), note: "" } : null,
+        gPlan.internationalWatch ? { key: "intl", label: "国际金低吸区", value: fmt(gPlan.internationalWatch, "$", "/盎司"), note: "" } : null,
       ].filter(Boolean),
     };
   }
@@ -3693,8 +3791,21 @@ function detailView(item, snapshot) {
       heroTone = "brand";
     }
   } else if (item.market === "guru") {
-    if (base.highlights[0]) heroFigure = String(base.highlights[0].value || "");
-    if (hasNumber(raw.trackingScore)) {
+    const latestHist = Array.isArray(raw.history) && raw.history.length ? raw.history[0] : null;
+    const pVal = hasNumber(raw.portfolioValue) && Number(raw.portfolioValue) > 0
+      ? Number(raw.portfolioValue)
+      : (latestHist && hasNumber(latestHist.portfolioValue) ? Number(latestHist.portfolioValue) : null);
+    const curPrefix = item.group === "a" ? "¥" : "$";
+    if (pVal != null && pVal > 0) {
+      heroFigure = formatPortfolioMoney(pVal, curPrefix);
+    } else if (base.highlights[0]) {
+      heroFigure = String(base.highlights[0].value || "");
+    }
+    const repTotal = Number(raw.positionCoverage && raw.positionCoverage.reportedHoldings);
+    if (repTotal > 0) {
+      heroDelta = `共持仓 ${repTotal} 只`;
+      heroTone = "brand";
+    } else if (hasNumber(raw.trackingScore)) {
       heroDelta = `披露完整度 ${Math.round(Number(raw.trackingScore))}分`;
       heroTone = "brand";
     }
@@ -3813,12 +3924,130 @@ function detailView(item, snapshot) {
   }
   base.heroSpark = heroSpark;
   base.heroSparkLegend = heroSparkLegend;
-  base.keyStats = (base.metrics || [])
-    .filter((row) => row && !/^(历史报价|现价|报价日涨跌|今日|近5个交易日涨跌|近 60 日最低|近 60 日最高|税前历史股息率|计算所用报价|报价日期)$/.test(String(row[0] || "")))
-    .slice(0, 4);
+  base.keyStats = buildScreenKeyStats(base, item, snapshot);
   Object.assign(base, buildHeroVisualMeta(base, item, snapshot));
 
   return base;
+}
+
+function buildScreenKeyStats(base, item, snapshot) {
+  const raw = (item && item.raw) || {};
+  const push = (list, k, v) => {
+    if (k && v && !isSparseValue(v) && v !== "暂缺" && v !== "—") list.push([k, String(v)]);
+  };
+  const out = [];
+  if (item.market === "us" && raw.assetType !== "etf") {
+    const fund = raw.fund || {};
+    const sym = String(raw.symbol || item.code || "").toUpperCase();
+    const isBank = US_BANK_SYMBOLS.has(sym);
+    const gm = cleanUsGrossMargin(sym, fund.grossMargin);
+    const ocf = !isBank && hasNumber(fund.operatingCashFlow) ? Number(fund.operatingCashFlow) : null;
+    const capex = !isBank && hasNumber(fund.capitalExpenditures) ? Math.abs(Number(fund.capitalExpenditures)) : null;
+    const fcf = !isBank
+      ? (hasNumber(fund.freeCashFlow) ? Number(fund.freeCashFlow) : (ocf != null && capex != null ? ocf - capex : null))
+      : null;
+    push(out, "总市值", hasNumber(fund.marketCap) ? `$${formatLarge(fund.marketCap)}` : "");
+    push(out, "市盈率 PE", hasNumber(fund.pe) && Number(fund.pe) > 0 ? `${Number(fund.pe).toFixed(1)}倍` : "");
+    push(out, "营收增速", hasNumber(fund.revenueGrowth) ? formatPercent(fund.revenueGrowth) : "");
+    if (gm != null && hasNumber(fund.profitMargin)) {
+      push(out, "毛利/净利率", `${Number(gm).toFixed(0)}% / ${Number(fund.profitMargin).toFixed(0)}%`);
+    } else if (hasNumber(fund.profitMargin)) {
+      push(out, "净利率", formatPercent(fund.profitMargin));
+    }
+    push(out, "52周高低", (hasNumber(raw.low52w) && hasNumber(raw.high52w)) ? `$${Number(raw.low52w).toFixed(0)}–$${Number(raw.high52w).toFixed(0)}` : "");
+    if (fcf != null) push(out, "自由现金流", `${fcf < 0 ? "-" : ""}$${formatLarge(Math.abs(fcf))}`);
+    else if (hasNumber(fund.roe)) push(out, "净资产回报", formatPercent(fund.roe));
+    else if (hasNumber(raw.return1y)) push(out, "近1年涨跌", formatPercent(raw.return1y));
+  } else if (item.market === "us" && raw.assetType === "etf") {
+    push(out, "年股息率", hasNumber(raw.dividendYield) ? `${Number(raw.dividendYield).toFixed(2)}%` : "");
+    push(out, "年管理费", raw.etfMeta && raw.etfMeta.expenseRatio ? raw.etfMeta.expenseRatio : "");
+    push(out, "近1年涨跌", hasNumber(raw.return1y) ? formatPercent(raw.return1y) : "");
+    push(out, "派息节奏", raw.etfMeta && raw.etfMeta.payoutFreq ? raw.etfMeta.payoutFreq : "");
+    push(out, "52周高低", (hasNumber(raw.low52w) && hasNumber(raw.high52w)) ? `$${Number(raw.low52w).toFixed(0)}–$${Number(raw.high52w).toFixed(0)}` : "");
+    push(out, "距52周高点", hasNumber(raw.drawdown52w) ? `${Number(raw.drawdown52w).toFixed(1)}%` : "");
+  } else if (item.market === "a" && raw.assetType !== "fund") {
+    const fin = raw.financials || {};
+    const hy = raw.historicalDividendYield;
+    const stab = getDividendStability(raw, { asOf: snapshot && snapshot.updatedAt });
+    if (hy && hasNumber(hy.yieldPercent)) {
+      const yNum = Number(hy.yieldPercent);
+      push(out, "税前股息率", `${yNum.toFixed(2)}%`);
+      push(out, "10万年领(税前)", `约 ¥${Math.round(yNum * 1000).toLocaleString("en-US")}`);
+    }
+    if (hy && hasNumber(hy.dividendPerShare)) {
+      push(out, "每股分红", `¥${Number(hy.dividendPerShare).toFixed(2)}/股`);
+    }
+    if (stab && Array.isArray(stab.years) && stab.years.length >= 3) {
+      push(out, "分红记录", stab.decreaseCount === 0 ? `连稳 ${stab.years.length} 年` : `收录 ${stab.years.length} 年`);
+    }
+    push(out, "分红派息率", hasNumber(fin.payoutRatio) ? `${Number(fin.payoutRatio).toFixed(0)}%` : "");
+    if (hasNumber(raw.pe) && hasNumber(raw.pb)) {
+      push(out, "市盈/市净率", `${Number(raw.pe).toFixed(1)} / ${Number(raw.pb).toFixed(2)}倍`);
+    } else if (hasNumber(raw.pb)) {
+      push(out, "市净率 PB", `${Number(raw.pb).toFixed(2)}倍`);
+    }
+    push(out, "总市值", hasNumber(raw.marketCap) ? `¥${formatLarge(raw.marketCap)}` : "");
+  } else if (item.market === "hk") {
+    const ended = item.group === "ended";
+    const rev = raw.historicalReview || {};
+    const lot = raw.boardLot || (raw.boardLotShares ? `${raw.boardLotShares}股` : "");
+    if (ended) {
+      push(out, "发行价", raw.offerPrice ? String(raw.offerPrice) : "");
+      push(out, "暗盘涨跌", hasNumber(rev.greyMarketChange) ? formatPercent(rev.greyMarketChange) : "");
+      push(out, "首日涨跌", hasNumber(rev.firstDayChange) ? formatPercent(rev.firstDayChange) : "");
+      push(out, "公开超购", hasNumber(raw.publicOversubscription) ? `${Math.round(Number(raw.publicOversubscription)).toLocaleString("en-US")}倍` : "");
+      push(out, "一手中签", hasNumber(raw.oneLotRate) ? `${Number(raw.oneLotRate).toFixed(1)}%` : "");
+      push(out, "基石锁仓", hasNumber(raw.cornerstonePercent) ? `${Number(raw.cornerstonePercent).toFixed(1)}%` : "");
+    } else {
+      const spShort = normalizeDetailSponsorShort((Array.isArray(raw.sponsorNames) && raw.sponsorNames[0]) || raw.sponsor || "");
+      const csCount = cleanDetailCornerstones(raw.cornerstoneInvestors).length;
+      const pubLots = (hasNumber(raw.publicOfferShares) && hasNumber(raw.boardLotShares) && Number(raw.boardLotShares) > 0)
+        ? Math.round(Number(raw.publicOfferShares) / Number(raw.boardLotShares))
+        : null;
+      push(out, "招股价", raw.offerPrice ? `HK$${String(raw.offerPrice).replace(/港元|HK\$/gi, "").trim()}` : "");
+      push(out, "一手本金", hasNumber(raw.entryFee) ? `HK$${Math.round(Number(raw.entryFee)).toLocaleString("en-US")}${lot ? `(${lot.replace(/股$/, "")}股)` : ""}` : "");
+      push(out, "基石锁仓", hasNumber(raw.cornerstonePercent) ? `${Number(raw.cornerstonePercent).toFixed(1)}%${csCount ? `·${csCount}家` : ""}` : (csCount ? `${csCount}家基石` : ""));
+      push(out, "公开发售", pubLots ? `${pubLots.toLocaleString("en-US")}手` : (hasNumber(raw.publicOfferShares) ? `${formatLarge(raw.publicOfferShares)}股` : ""));
+      push(out, "主保荐人", spShort || "");
+      const dl = raw.offerDeadline ? String(raw.offerDeadline).slice(5) : "";
+      const ld = raw.listingDate ? String(raw.listingDate).slice(5) : "";
+      push(out, "截止/上市", (dl && ld) ? `${dl}截·${ld}上市` : (ld || dl));
+    }
+  } else if (item.market === "gold") {
+    const intlP = raw.quotes?.international?.price;
+    const fxP = raw.quotes?.usdCny?.price;
+    const domClose = domesticGoldClose(raw);
+    const domP = (domClose && domClose.price) || raw.quotes?.domestic?.price;
+    const conv = (hasNumber(intlP) && hasNumber(fxP) && Number(fxP) > 0) ? (Number(intlP) * Number(fxP)) / 31.1034768 : null;
+    push(out, "上海金收盘", hasNumber(domP) ? `¥${Number(domP).toFixed(2)}/克` : "");
+    push(out, "国际金折算", conv != null ? `¥${conv.toFixed(1)}/克` : "");
+    if (conv != null && hasNumber(domP)) {
+      const diff = Number(domP) - conv;
+      push(out, "国内折溢价", diff <= 0 ? `便宜 ¥${Math.abs(diff).toFixed(1)}/克` : `高出 ¥${diff.toFixed(1)}/克`);
+    }
+    push(out, "10克金条约", hasNumber(domP) ? `¥${Math.round(Number(domP) * 10).toLocaleString("en-US")}` : "");
+    const realY = (raw.indicators || []).find((x) => x && x.id === "realYield");
+    push(out, "美债实际利率", realY && hasNumber(realY.value) ? `${Number(realY.value).toFixed(2)}%` : "");
+    push(out, "美元兑人民币", hasNumber(fxP) ? Number(fxP).toFixed(2) : "");
+  } else if (item.market === "guru") {
+    const profile = raw.profile || {};
+    const holds = Array.isArray(raw.holdings) ? raw.holdings : [];
+    const top5Pct = holds.slice(0, 5).reduce((s, h) => s + (hasNumber(h?.weight) ? Number(h.weight) : 0), 0);
+    const pVal = formatPortfolioMoney(raw.portfolioValue, item.group === "a" ? "¥" : "$");
+    const repTotal = Number(raw.positionCoverage && raw.positionCoverage.reportedHoldings) || holds.length;
+    const changedN = holds.filter(isPositionChange).length;
+    const soldN = Array.isArray(raw.sold) ? raw.sold.length : 0;
+    push(out, "长期参考年化", profile.performanceValue ? String(profile.performanceValue).replace(/\s*年化$/u, "") : "");
+    push(out, "组合披露规模", pVal || "");
+    push(out, "前5重仓集中", top5Pct > 0 ? `${top5Pct.toFixed(1)}%` : "");
+    push(out, "申报持仓总数", `${repTotal} 只`);
+    push(out, "本季调仓动作", raw.isLive ? `${changedN}只变动 · ${soldN}只清仓` : `${changedN}只变动`);
+    push(out, "持仓报告期", dayText(raw.reportDate || profile.report) || "");
+  }
+  if (out.length >= 4) return out.slice(0, 6);
+  return (base.metrics || [])
+    .filter((row) => row && !/^(历史报价|现价|报价日涨跌|今日|近5个交易日涨跌|近 60 日最低|近 60 日最高|税前历史股息率|计算所用报价|报价日期)$/.test(String(row[0] || "")))
+    .slice(0, 6);
 }
 
 function detailShortTag(item) {

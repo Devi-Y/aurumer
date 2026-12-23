@@ -630,6 +630,8 @@ function smartMoneyItems(snapshot) {
           // 结论句里点名用的短名（NTRA → Natera、TSM → 台积电）；strategy-signals 不能 require 本文件。
           shortName: tickerShortZh(holding.ticker, holding.issuer),
           weight: holding.weight,
+          value: holding.value,
+          shares: holding.shares,
           changeLabel: readableChangeLabel(holding.changeLabel) || defaultChange,
           interpretation: "报告有滞后，只能当学习样本，不能当明天的买卖单。",
           putCall: holding.putCall || null,

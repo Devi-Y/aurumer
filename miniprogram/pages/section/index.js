@@ -235,7 +235,7 @@ function hkDeadlineOffset(value) {
   return Math.round((target.getTime() - start.getTime()) / 86400000);
 }
 
-const HK_CORNERSTONE_NOISE_RE = /禁售期|财务报告准则|会计准则|补充协议|配发结果|历史财务|公允价值|招股章程|全球发售|香港发售|国际发售|发售股份|联交所|证券及期货|概无|不适用|董事|监事/u;
+const HK_CORNERSTONE_NOISE_RE = /禁售期|财务报告准则|会计准则|补充协议|配发结果|历史财务|公允价值|招股章程|全球发售|香港发售|国际发售|发售股份|联交所|证券及期货|概无|不适用|董事|监事|亏损|增值税|所得税|外商投资企业|中国结算|中央结算|税法|拨备|减值|应收|折旧|摊销/u;
 
 function cleanCornerstoneNames(list) {
   if (!Array.isArray(list)) return [];
@@ -384,7 +384,7 @@ function buildHkModule(snapshot) {
     }
     const csNames = cleanCornerstoneNames(raw.cornerstoneInvestors);
     const cornerstoneLine = csNames.length
-      ? `基石机构：${csNames.slice(0, 3).join("、")}${csNames.length > 3 ? ` 等${csNames.length}家` : ""}`
+      ? `基石：${csNames.slice(0, 2).join("、")}${csNames.length > 2 ? ` 等${csNames.length}家` : ""}`
       : "";
     const scheduleParts = [];
     if (raw.offerStart && deadline && deadlineOffset != null) {
@@ -1305,6 +1305,13 @@ function usStockRow(item, sparkCache = null, guruMap = null) {
   else if (rawOrderFields.verdictTone === "worth") shortVerdict = "偏便宜";
   else if (rawOrderFields.verdictTone === "avoid") shortVerdict = "偏高";
   else if (ord && ord.state === "sell") shortVerdict = "偏贵";
+  const hardMetaParts = [];
+  if (capChip) hardMetaParts.push(`市值 ${capChip}`);
+  if (pe != null && pe > 0) hardMetaParts.push(`PE ${pe.toFixed(0)}倍`);
+  if (revG != null) hardMetaParts.push(`营收 ${signedPct(revG, 0)}`);
+  if (hasVisualTrack && buyShort) hardMetaParts.push(`低吸 ${buyShort}`);
+  else if (guruChip) hardMetaParts.push(guruChip);
+  const hardMetaLine = hardMetaParts.slice(0, 4).join(" · ");
   return {
     id: item.id,
     name: item.name,
@@ -1312,6 +1319,7 @@ function usStockRow(item, sparkCache = null, guruMap = null) {
     shortTag,
     guruChip,
     guruCount,
+    hardMetaLine,
     hasRangeBar,
     hasVisualTrack: hasVisualTrack || hasRangeBar,
     buyDotPct,
@@ -2388,8 +2396,12 @@ function formatCalendarRows(rows, wan = 1) {
       const cash = Math.round(((wan * 10000) / r.price) * r.dps);
       cashNote = `投${wan}万单次约领 ¥${cash.toLocaleString("en-US")}`;
     }
+    const dpsPlainText = r.dps != null && Number(r.dps) > 0
+      ? `每股分 ¥${Number(r.dps).toFixed(2)}（${r.planShort}）`
+      : r.planShort;
     return {
       ...r,
+      dpsPlainText,
       cashNote,
     };
   });
@@ -3139,28 +3151,52 @@ function buildGoldModule(snapshot) {
   const convertedGram = (hasNumber(international.price) && fxPrice != null && fxPrice > 0)
     ? (Number(international.price) * fxPrice) / 31.1034768
     : null;
+  const domPriceNum = finiteOrNull(domestic.price);
+  const rawIndicatorsEarly = Array.isArray(gold.indicators) ? gold.indicators : [];
+  const silverQuoteEarly = gold.quotes?.silver || (getBundled()?.gold?.quotes?.silver) || null;
+  const silverUsdEarly = finiteOrNull(silverQuoteEarly && silverQuoteEarly.price);
+  const indGsrEarly = rawIndicatorsEarly.find((x) => x && x.id === "goldSilverRatio");
+  const gsrEarlyVal = indGsrEarly && hasNumber(indGsrEarly.value)
+    ? Number(indGsrEarly.value)
+    : (hasNumber(international.price) && silverUsdEarly != null && silverUsdEarly > 0 ? Number((Number(international.price) / silverUsdEarly).toFixed(1)) : null);
+  const spreadDiff = (convertedGram != null && domPriceNum != null && convertedGram > 0) ? (domPriceNum - convertedGram) : null;
   const compareTiles = [
     convertedGram != null ? {
       key: "conv",
       label: "国际金折算",
       value: `¥${convertedGram.toFixed(1)}/克`,
-      sub: `汇率 ${fxPrice.toFixed(2)}`,
+      sub: `实时汇率 ${fxPrice.toFixed(2)}`,
     } : null,
-    hasNumber(domestic.price) ? {
+    spreadDiff != null ? {
+      key: "spread",
+      label: "国内折溢价",
+      value: spreadDiff <= 0 ? `便宜 ¥${Math.abs(spreadDiff).toFixed(1)}/克` : `高出 ¥${spreadDiff.toFixed(1)}/克`,
+      sub: `上海金 ¥${domPriceNum.toFixed(1)}/克`,
+    } : (domPriceNum != null ? {
       key: "sge",
       label: "上海金收盘",
-      value: `¥${Number(domestic.price).toFixed(2)}/克`,
+      value: `¥${domPriceNum.toFixed(2)}/克`,
       sub: domestic.asOf ? `${String(domestic.asOf).slice(5)} 收盘` : "上金所",
+    } : null),
+    domPriceNum != null ? {
+      key: "bar10",
+      label: "10克标准金条",
+      value: `约 ¥${Math.round(domPriceNum * 10).toLocaleString("en-US")}`,
+      sub: `100克约 ¥${(domPriceNum / 100).toFixed(2)}万`,
     } : null,
-    etfPrice != null ? {
+    gsrEarlyVal != null && gsrEarlyVal > 0 ? {
+      key: "gsr",
+      label: "白银与金银比",
+      value: `${gsrEarlyVal.toFixed(1)}倍`,
+      sub: silverUsdEarly != null ? `白银 $${silverUsdEarly.toFixed(1)} · 均值70倍` : "历史均值 65–75倍",
+    } : (etfPrice != null ? {
       key: "gld",
-      label: "美股黄金基金",
+      label: "美股黄金ETF",
       value: `$${etfPrice.toFixed(1)}`,
-      sub: etfChange != null ? `单日 ${signedPct(etfChange, 1)}` : "黄金ETF",
-    } : null,
+      sub: etfChange != null ? `单日 ${signedPct(etfChange, 1)}` : "GLD基准",
+    } : null),
   ].filter(Boolean);
 
-  const domPriceNum = finiteOrNull(domestic.price);
   let spreadBadge = "";
   if (convertedGram != null && domPriceNum != null && convertedGram > 0) {
     const diff = domPriceNum - convertedGram;
@@ -3465,6 +3501,7 @@ function guruFundSizeText(value, currency) {
   const amount = Number(value);
   const trim = (text) => String(text).replace(/\.0$/, "");
   if (Math.abs(amount) >= 1e12) return `${currency}${trim((amount / 1e12).toFixed(2))}万亿`;
+  if (Math.abs(amount) >= 1e9) return `${currency}${Math.round(amount / 1e8).toLocaleString("en-US")}亿`;
   if (Math.abs(amount) >= 1e8) return `${currency}${trim((amount / 1e8).toFixed(1))}亿`;
   if (Math.abs(amount) >= 1e4) return `${currency}${trim((amount / 1e4).toFixed(1))}万`;
   return `${currency}${amount.toFixed(0)}`;
@@ -3686,6 +3723,11 @@ function buildGuruModule(snapshot) {
         moveBadge = /清仓|退出/.test(move) ? "清仓" : move.replace(/^减持\s*/, "减仓 ").trim();
         moveTone = "avoid";
       }
+      const holdValNum = finiteOrNull(holding.value);
+      const holdCur = item.group === "a" ? "¥" : "$";
+      const holdMoneyChip = holdValNum != null && holdValNum > 0
+        ? `持仓 ${guruFundSizeText(holdValNum, holdCur)}`
+        : "";
       return {
         name: displayName,
         code,
@@ -3696,6 +3738,7 @@ function buildGuruModule(snapshot) {
         moveText: move || "—",
         moveBadge,
         moveTone,
+        holdMoneyChip,
         liveMetaText: liveHit ? liveHit.text : "",
         livePriceChip: liveHit ? liveHit.priceChip : "",
         liveValChip: liveHit ? liveHit.valChip : "",
@@ -3746,8 +3789,16 @@ function buildGuruModule(snapshot) {
           width: Math.max(2, Math.round(((denom - top5Sum) / denom) * 1000) / 10),
         });
       }
+      const currencyForSize = item.group === "a" ? "¥" : "$";
+      const pSizeRaw = finiteOrNull(item.raw?.portfolioValue)
+        ?? finiteOrNull(Array.isArray(item.raw?.history) && item.raw.history[0]?.portfolioValue);
+      const fundSizeText = pSizeRaw != null && pSizeRaw > 0 ? guruFundSizeText(pSizeRaw, currencyForSize) : "";
+      const repHoldCount = finiteOrNull(item.raw?.positionCoverage?.reportedHoldings);
+      const totalCountText = repHoldCount != null && repHoldCount > 0 ? `共持${repHoldCount}只` : (rows.length ? `${rows.length}只重仓` : "");
       concentration = {
         topSumText: `前${top5Rows.length}重仓 ${top5Sum.toFixed(1)}%`,
+        fundSizeText,
+        totalCountText,
         centerMain: `${top5Sum.toFixed(0)}%`,
         donutSrc: donutSvg(segs, { size: 156, strokeWidth: 16 }),
         segments: segs,
@@ -4512,7 +4563,7 @@ Page({
         }
       } else if (market === "us" && cached.usModule) {
         const usModule = cached.usModule;
-        const needFullEtf = this.data.usSubTab === "compare" && this.data.usCompareDim === "etf";
+        const needFullEtf = this.data.usSubTab === "etf" || (this.data.usSubTab === "compare" && this.data.usCompareDim === "etf");
         const liteEtfs = needFullEtf
           ? (usModule.etfList || [])
           : (usModule.etfList || []).map(({ sparkSrc: _s, ...lite }) => lite);
@@ -4781,6 +4832,9 @@ Page({
     if (!id || id === this.data.usSubTab) return;
     const patch = { usSubTab: id };
     const mod = this._usModule;
+    if (id === "etf" && mod) {
+      patch.usEtfList = mod.etfList || [];
+    }
     if (id === "compare" && mod) {
       if (!this.data.usSevenCompare) patch.usSevenCompare = mod.sevenCompare || null;
       if (this.data.usCompareDim === "etf") patch.usEtfList = mod.etfList || [];

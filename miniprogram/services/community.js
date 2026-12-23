@@ -38,10 +38,28 @@ function getWxLoginCode() {
   });
 }
 
+function isChannelUnavailableError(err) {
+  const raw = err ? `${err.errCode || ""} ${err.code || ""} ${err.errMsg || ""} ${err.message || ""}` : "";
+  return /InsufficientBalance|Function is Unavailable|\b410\b|-5010\d\d|-5040\d\d|-6010\d\d|EXCEED_REQUEST_LIMIT|exceed request limit|overdue|PAY_NOT_CONFIGURED|直连参数尚未配齐|会员群服务暂不可用|env not exists|resource exhausted/i.test(raw);
+}
+
+function canUseCloudMember() {
+  return Boolean(
+    runtime
+      && runtime.cloudEnv
+      && typeof wx !== "undefined"
+      && wx
+      && wx.cloud
+      && typeof wx.cloud.callFunction === "function",
+  );
+}
+
 async function callHttpPay(action, data = {}) {
   const url = String(runtime.paymentApiUrl || "").trim();
   if (!url || typeof wx === "undefined" || typeof wx.request !== "function") {
-    throw new Error("会员群服务暂不可用");
+    const err = new Error("会员群服务暂不可用");
+    err.channelUnavailable = true;
+    throw err;
   }
   let sessionToken = readPaySession();
   let wxCode = "";
@@ -63,6 +81,7 @@ async function callHttpPay(action, data = {}) {
   if (!result || result.ok !== true) {
     const error = new Error((result && result.message) || "会员群服务暂不可用");
     error.code = result && result.code;
+    if (isChannelUnavailableError(error)) error.channelUnavailable = true;
     throw error;
   }
   if (result.data && result.data.sessionToken) {
@@ -71,20 +90,48 @@ async function callHttpPay(action, data = {}) {
   return result.data;
 }
 
-function call(action, data = {}) {
-  if (hasHttpPayApi() && (action === "communityStatus" || action === "prepareCommunityPurchase")) {
-    return callHttpPay(action, data);
+function callCloud(action, data = {}) {
+  if (!canUseCloudMember()) {
+    const err = new Error("会员群服务暂不可用");
+    err.channelUnavailable = true;
+    return Promise.reject(err);
   }
-  if (!runtime.cloudEnv || !wx.cloud) return Promise.reject(new Error("会员群服务暂不可用"));
   return wx.cloud.callFunction({ name: runtime.memberFunction, data: { action, ...data } }).then((response) => {
     const result = response && response.result;
     if (!result || result.ok !== true) {
       const error = new Error((result && result.message) || "会员群服务暂不可用");
       error.code = result && result.code;
+      if (isChannelUnavailableError(error)) error.channelUnavailable = true;
       throw error;
     }
     return result.data;
+  }).catch((err) => {
+    if (err && isChannelUnavailableError(err)) err.channelUnavailable = true;
+    throw err;
   });
+}
+
+async function call(action, data = {}) {
+  const isPayAction = action === "communityStatus" || action === "prepareCommunityPurchase";
+  if (hasHttpPayApi() && isPayAction) {
+    try {
+      const httpRes = await callHttpPay(action, data);
+      if (action === "communityStatus" && httpRes && httpRes.checkoutReady === false && canUseCloudMember()) {
+        try {
+          return await callCloud(action, data);
+        } catch (_) {
+          return httpRes;
+        }
+      }
+      return httpRes;
+    } catch (httpErr) {
+      if (canUseCloudMember() && isChannelUnavailableError(httpErr)) {
+        return callCloud(action, data);
+      }
+      throw httpErr;
+    }
+  }
+  return callCloud(action, data);
 }
 function status() { return call("communityStatus"); }
 function getProfile() { return call("getUserProfile"); }
@@ -113,4 +160,4 @@ async function purchase(termsVersion) {
     package: payment.package, signType: payment.signType, paySign: payment.paySign, success: resolve, fail: reject }));
   return prepared.orderId;
 }
-module.exports = { status, purchase, getProfile, syncProfile, bindPhone };
+module.exports = { status, purchase, getProfile, syncProfile, bindPhone, isChannelUnavailableError };

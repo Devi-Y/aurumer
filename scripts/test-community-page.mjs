@@ -85,3 +85,86 @@ test("management entry stays hidden on denial or error and appears only after se
   f.setAdminResult({ allowed: true }); await f.page.checkAdminAccess(); f.page.openAdmin();
   assert.equal(f.routes[0], "/pages/community-admin/index");
 });
+test("dual-channel payment routes direct v3 HTTP first, falls back to cloudPay, and degrades cleanly on 410 InsufficientBalance", async () => {
+  const svcFile = new URL("../miniprogram/services/community.js", import.meta.url);
+  const svcSrc = readFileSync(svcFile, "utf8");
+  const loadService = (runtimeCfg, wxMock) => {
+    const mod = { exports: {} };
+    vm.runInNewContext(svcSrc, {
+      module: mod,
+      exports: mod.exports,
+      require: (id) => (id === "../config/runtime" ? runtimeCfg : localRequire(id)),
+      wx: wxMock,
+    });
+    return mod.exports;
+  };
+
+  // 1) 0元/月 HTTP v3 直连优先拉起 wx.requestPayment
+  let paidParams = null;
+  const httpSvc = loadService(
+    { cloudEnv: "cloud1-test", memberFunction: "aurum-member", paymentApiUrl: "https://aurum.wenyue-sz.com/api/community-pay" },
+    {
+      login: ({ success }) => success({ code: "wx_code_1" }),
+      getStorageSync: () => "",
+      setStorageSync: () => {},
+      request: ({ success }) => success({
+        data: {
+          ok: true,
+          data: {
+            orderId: "AC20261223DIRECT0001",
+            payment: { kind: "wechat-jsapi", timeStamp: "1798000000", nonceStr: "n1", package: "prepay_id=wx_direct", signType: "RSA", paySign: "sig_v3" },
+          },
+        },
+      }),
+      requestPayment: (p) => { paidParams = p; p.success({}); },
+    },
+  );
+  const directOrderId = await httpSvc.purchase("2026-10-27");
+  assert.equal(directOrderId, "AC20261223DIRECT0001");
+  assert.equal(paidParams.package, "prepay_id=wx_direct");
+
+  // 2) HTTP v3 未配证书时自动无感回退云开发 aurum-member cloudPay 拉起 wx.requestPayment
+  let cloudCalled = 0;
+  let cloudPaidParams = null;
+  const fallbackSvc = loadService(
+    { cloudEnv: "cloud1-test", memberFunction: "aurum-member", paymentApiUrl: "https://aurum.wenyue-sz.com/api/community-pay" },
+    {
+      login: ({ success }) => success({ code: "wx_code_2" }),
+      getStorageSync: () => "",
+      setStorageSync: () => {},
+      request: ({ success }) => success({ data: { ok: false, code: "PAY_NOT_CONFIGURED", message: "微信支付直连参数尚未配齐" } }),
+      cloud: {
+        callFunction: async () => {
+          cloudCalled++;
+          return {
+            result: {
+              ok: true,
+              data: {
+                orderId: "AC20261223CLOUD0002",
+                payment: { kind: "wechat-jsapi", timeStamp: "1798000001", nonceStr: "n2", package: "prepay_id=wx_cloud", signType: "MD5", paySign: "sig_cloud" },
+              },
+            },
+          };
+        },
+      },
+      requestPayment: (p) => { cloudPaidParams = p; p.success({}); },
+    },
+  );
+  const cloudOrderId = await fallbackSvc.purchase("2026-10-27");
+  assert.equal(cloudCalled, 1);
+  assert.equal(cloudOrderId, "AC20261223CLOUD0002");
+  assert.equal(cloudPaidParams.package, "prepay_id=wx_cloud");
+
+  // 3) 真机运行时若云开发到期返回 -501003 EXCEED_REQUEST_LIMIT 或 410 InsufficientBalance，准确识别通道异常并保留「立即微信支付」主按钮
+  assert.equal(
+    fallbackSvc.isChannelUnavailableError({
+      errCode: -1,
+      errMsg: "cloud.callFunction:fail Error: errCode: -501003 exceed request limit | errMsg: Request exceeded the limit EXCEED_REQUEST_LIMIT",
+    }),
+    true,
+  );
+  const template = readFileSync(new URL("../miniprogram/pages/community/index.wxml", import.meta.url), "utf8");
+  assert.match(template, /立即微信支付 ¥\{\{priceCny\}\} 加入会员群/);
+  const meTemplate = readFileSync(new URL("../miniprogram/pages/me/index.wxml", import.meta.url), "utf8");
+  assert.match(meTemplate, /立即微信支付 ¥' \+ priceCny \+ ' 加入年度会员群/);
+});

@@ -70,7 +70,7 @@
       </view>
     </block>
 
-    <block wx:elif="{{(checkoutReady || (checking && canPayConfig)) && (!order || !order.paid)}}">
+    <block wx:elif="{{(checkoutReady || channelFallbackPay || (checking && canPayConfig)) && (!order || !order.paid)}}">
       <view class="cp-how-strip">
         <text class="cp-how-title">三步轻松入群：</text>
         <text class="cp-how-desc">①微信支付锁定当前席位价 → ②自动弹出群主二维码长按添加 → ③24小时内拉群（7天内可无理由全退）</text>
@@ -78,18 +78,6 @@
       <button class="wxpay-btn" bindtap="buy" loading="{{paying}}" disabled="{{paying}}">立即微信支付 ¥{{priceCny}} 加入会员群</button>
       <view class="cp-legal-row">
         <text class="join-disclosure">付款即弹群主二维码 · 满18周岁同意</text>
-        <text class="inline-link" bindtap="openTerms" aria-role="button">《服务与退款约定》</text>
-      </view>
-    </block>
-
-    <block wx:elif="{{freeDirectJoin && qrReady}}">
-      <view class="cp-how-strip">
-        <text class="cp-how-title">三步轻松入群：</text>
-        <text class="cp-how-desc">①点下方按钮弹出群主二维码长按添加 → ②备注「望岳会员」转账锁定当前席位价 → ③24小时内拉群（7天无理由全退）</text>
-      </view>
-      <button class="wxpay-btn" bindtap="openConsultQr">扫码加群主 · 锁定 ¥{{priceCny}} 加入会员群</button>
-      <view class="cp-legal-row">
-        <text class="join-disclosure">点击即弹群主二维码并复制微信号 · 满18周岁同意</text>
         <text class="inline-link" bindtap="openTerms" aria-role="button">《服务与退款约定》</text>
       </view>
     </block>

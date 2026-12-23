@@ -182,7 +182,7 @@ Page({
     qrImage: COMMUNITY.wechatQrImage || "",
     showQr: false,
     showConsultQr: false,
-    freeMode: Boolean(RUNTIME && RUNTIME.freeMode),
+    cloudUnavailable: false,
     hasDirectPay: Boolean(RUNTIME && typeof RUNTIME.paymentApiUrl === "string" && /^https:\/\/[a-z0-9.-]+/i.test(RUNTIME.paymentApiUrl.trim())),
     consultWechat: "",
     copiedWechat: false,
@@ -215,12 +215,15 @@ Page({
       Object.assign(patch, buildLadderState(cachedCount));
     }
     this.setData(patch);
-    if (this.data.hasDirectPay || (!this.data.freeMode && typeof wx !== "undefined" && wx.cloud)) {
+    if (this.data.hasDirectPay || (typeof wx !== "undefined" && wx.cloud)) {
       const nowMs = Date.now();
       if (!this._lastCloudSyncAt || nowMs - this._lastCloudSyncAt > 25000) {
         this._lastCloudSyncAt = nowMs;
-        this.refreshGroupState(false);
-        if (!this.data.freeMode && qp.connected) this.pullCloudProfile();
+        this.refreshGroupState(false).then(() => {
+          if (!this.data.cloudUnavailable && qp.connected && typeof wx !== "undefined" && wx.cloud) {
+            this.pullCloudProfile();
+          }
+        });
       }
     }
     this.startCountdownTimer();
@@ -270,7 +273,7 @@ Page({
     }).catch(() => {});
   },
   pushCloudProfile(connected = true) {
-    if (this.data.freeMode || !community.syncProfile || typeof wx === "undefined" || !wx.cloud) return Promise.resolve(null);
+    if (this.data.cloudUnavailable || !community.syncProfile || typeof wx === "undefined" || !wx.cloud) return Promise.resolve(null);
     return community.syncProfile({
       connected,
       nick: this.data.wxNick,
@@ -310,6 +313,7 @@ Page({
         ...ladderPatch,
         checkoutReady,
         checking: false,
+        ...(!this.data.hasDirectPay ? { cloudUnavailable: false } : {}),
         joinedGroup: isPaid,
         joinedExpiry: expiry,
         orderId: (rawOrder && rawOrder.orderId) || "",
@@ -319,8 +323,15 @@ Page({
       } else if (openAfterPaid && attempt < 5) {
         this._payPollTimer = setTimeout(() => this.refreshGroupState(true, attempt + 1), [800, 1600, 2600, 4000, 6000][attempt]);
       }
-    }).catch(() => {
-      this.setData({ checking: false });
+    }).catch((err) => {
+      const isDown = Boolean(
+        (err && err.channelUnavailable)
+          || (community.isChannelUnavailableError && community.isChannelUnavailableError(err)),
+      );
+      this.setData({
+        checking: false,
+        ...(isDown && !this.data.hasDirectPay ? { cloudUnavailable: true } : {}),
+      });
     });
     this._statusPromise = req;
     return req;
@@ -353,9 +364,11 @@ Page({
         }
       });
       track("wx_quick_login", { page: "me" });
-      if (!this.data.freeMode) {
+      if (!this.data.cloudUnavailable) {
         this.pushCloudProfile(true).then(() => this.pullCloudProfile());
-        if (typeof wx !== "undefined" && wx.cloud) this.refreshGroupState(false);
+      }
+      if (this.data.hasDirectPay || (!this.data.cloudUnavailable && typeof wx !== "undefined" && wx.cloud)) {
+        this.refreshGroupState(false);
       }
       if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
         wx.showToast({ title: needNick ? "点键盘上方填入微信名" : "已连接微信身份", icon: "none" });
@@ -393,7 +406,7 @@ Page({
     };
     applyAvatar(url);
     if (/^(wxfile|http:\/\/tmp)\b/i.test(url) && typeof wx !== "undefined") {
-      if (this.data.freeMode && typeof wx.getFileSystemManager === "function") {
+      if (typeof wx.getFileSystemManager === "function") {
         try {
           wx.getFileSystemManager().saveFile({
             tempFilePath: url,
@@ -402,7 +415,8 @@ Page({
             },
           });
         } catch (_) {}
-      } else if (!this.data.freeMode && wx.cloud && typeof wx.cloud.uploadFile === "function") {
+      }
+      if (!this.data.cloudUnavailable && wx.cloud && typeof wx.cloud.uploadFile === "function") {
         const cloudPath = `user-avatars/${this.data.uidCode || Date.now()}-${Math.floor(Math.random() * 1000)}.jpg`;
         wx.cloud.uploadFile({
           cloudPath,
@@ -545,21 +559,6 @@ Page({
       this.openPaidQr();
       return;
     }
-    if (this.data.freeMode && !this.data.hasDirectPay) {
-      this.openConsultQrModal();
-      return;
-    }
-    if (!this.data.checkoutReady) {
-      if (this._statusPromise && this.data.checking) {
-        try { await this._statusPromise; } catch (_) {}
-      } else if (this.data.hasDirectPay || (typeof wx !== "undefined" && wx.cloud)) {
-        await this.refreshGroupState(false);
-      }
-      if (!this.data.checkoutReady) {
-        openPage("/pages/community/index");
-        return;
-      }
-    }
     this.setData({ paying: true });
     track("pay_click", {
       page: "me",
@@ -572,13 +571,29 @@ Page({
     } catch (error) {
       const msg = String((error && (error.errMsg || error.message)) || "");
       const cancelled = /cancel/i.test(msg);
-      const iosBlocked = !cancelled && /banned|virtual|iOS|不可用/i.test(msg);
+      const channelDown = !cancelled && Boolean(
+        (error && error.channelUnavailable)
+          || (community.isChannelUnavailableError && community.isChannelUnavailableError(error)),
+      );
+      const iosBlocked = !cancelled && !channelDown && /banned|virtual|iOS|不可用/i.test(msg);
       track("pay_cancel", {
-        reason: cancelled ? "user_cancel" : (iosBlocked ? "ios_blocked" : "pay_error"),
+        reason: cancelled ? "user_cancel" : (channelDown ? "channel_unavailable" : (iosBlocked ? "ios_blocked" : "pay_error")),
         ios: Boolean(iosBlocked),
         message: msg.slice(0, 80),
       });
-      if (!cancelled) {
+      if (channelDown) {
+        if (!this.data.hasDirectPay) this.setData({ cloudUnavailable: true });
+        this.openConsultQrModal();
+        if (this.data.consultWechat && typeof wx !== "undefined" && typeof wx.setClipboardData === "function") {
+          wx.setClipboardData({
+            data: this.data.consultWechat,
+            success: () => this.setData({ copiedWechat: true }),
+          });
+        }
+        if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+          wx.showToast({ title: "收银通道升级中，可扫码锁价入群", icon: "none", duration: 2600 });
+        }
+      } else if (!cancelled && typeof wx !== "undefined" && typeof wx.showToast === "function") {
         wx.showToast({ title: msg.slice(0, 18) || "支付未完成", icon: "none" });
       }
     } finally {

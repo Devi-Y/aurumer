@@ -735,7 +735,7 @@ function fetchLatest(force) {
       && cdnTransport.isValidCloudFileId(snapshotCloudFileId),
   );
   const canUseCdn = canUseHttpCdn || canUseCloudStorageCdn;
-  const freeDirectOnly = Boolean(runtimeConfig && runtimeConfig.freeMode && isRealMiniRuntime());
+  const freeDirectOnly = Boolean(runtimeConfig && (runtimeConfig.freeDataDirectOnly || runtimeConfig.freeMode) && isRealMiniRuntime());
   const canUseCloud = Boolean(!freeDirectOnly && typeof wx !== "undefined" && wx && wx.cloud && typeof wx.cloud.callFunction === "function");
   if (!canUseCdn && !canUseCloud) {
     return Promise.resolve(null);

@@ -103,17 +103,6 @@ function hasDirectPayGateway() {
   );
 }
 
-function isFreeMiniRuntime() {
-  if (hasDirectPayGateway()) return false;
-  return Boolean(
-    RUNTIME
-      && RUNTIME.freeMode
-      && typeof wx !== "undefined"
-      && wx
-      && typeof wx.canIUse === "function",
-  );
-}
-
 const initialLadder = buildLadderView(null);
 
 Page({
@@ -130,6 +119,7 @@ Page({
     promotionNote: COMMUNITY.promotionNote,
     footerDisclaimer: FOOTER_DISCLAIMER,
     checkoutReady: false,
+    channelFallbackPay: false,
     paying: false,
     checking: false,
     order: null,
@@ -138,7 +128,6 @@ Page({
     qrImage: COMMUNITY.wechatQrImage || "",
     showQr: false,
     showConsultQr: false,
-    freeDirectJoin: false,
     copiedWechatSuccess: false,
     adminAllowed: false,
   },
@@ -146,19 +135,15 @@ Page({
     const offer = OFFERS.find((item) => item && item.id === OFFER_ID);
     const join = offer && offer.copy ? { label: offer.label || "复制微信号", disclosure: offer.disclosure || "" } : null;
     const cachedCount = peekCachedJoinedCount();
-    const freeJoin = isFreeMiniRuntime();
     this.setData({
       join,
-      freeDirectJoin: freeJoin,
-      ...(freeJoin ? { purchaseNote: "添加群主微信咨询并锁定当前席位价入群（支持7天无理由全退）。" } : {}),
       ...buildLadderView(cachedCount),
     });
     track("community_open", { from: String(options.from || "direct") });
-    if (!freeJoin && (hasDirectPayGateway() || wx.cloud)) this.refreshStatus(false);
-    if (!RUNTIME.freeMode && wx.cloud && typeof wx.cloud.callFunction === "function") this.checkAdminAccess();
+    if (hasDirectPayGateway() || (typeof wx !== "undefined" && wx.cloud)) this.refreshStatus(false);
   },
   onShow() {
-    if (this.hasShown && !this.data.freeDirectJoin && (hasDirectPayGateway() || wx.cloud) && !this.data.paying) this.refreshStatus(false);
+    if (this.hasShown && (hasDirectPayGateway() || (typeof wx !== "undefined" && wx.cloud)) && !this.data.paying) this.refreshStatus(false);
     this.hasShown = true;
   },
   onHide() {},
@@ -198,12 +183,17 @@ Page({
       this.setData({
         ...ladderPatch,
         checkoutReady,
+        channelFallbackPay: false,
         order,
         verificationPending: Boolean(state.verificationPending),
         checking: false,
         purchaseNote: nextNote,
         ...(!order || !order.paid || state.verificationPending ? { showQr: false } : {}),
       });
+      if (!this._checkedAdmin && typeof wx !== "undefined" && wx.cloud && typeof wx.cloud.callFunction === "function") {
+        this._checkedAdmin = true;
+        this.checkAdminAccess();
+      }
       if (order && order.paid && !state.verificationPending && openAfterPaid) {
         track("pay_ok", {
           price: Math.round((Number(order.amountFen) || ladderPatch.priceCny * 100) / 100),
@@ -217,8 +207,27 @@ Page({
         wx.showToast({ title: "支付结果待核对，请刷新订单", icon: "none" });
       }
     }).catch((error) => {
+      const isRealMini = typeof wx !== "undefined" && wx && typeof wx.canIUse === "function";
+      const channelDown = Boolean(
+        isRealMini
+          && COMMUNITY.checkoutEnabled
+          && COMMUNITY.wechatQrImage
+          && ((error && error.channelUnavailable)
+            || (communityService.isChannelUnavailableError && communityService.isChannelUnavailableError(error))),
+      );
+      if (channelDown) {
+        this.setData({
+          checkoutReady: false,
+          channelFallbackPay: true,
+          checking: false,
+          verificationPending: false,
+          purchaseNote: "",
+          showQr: false,
+        });
+        return;
+      }
       const notDeployed = !COMMUNITY.checkoutEnabled && error && error.code === "UNKNOWN_ACTION";
-      this.setData({ checkoutReady: false, checking: false, verificationPending: !notDeployed, showQr: false });
+      this.setData({ checkoutReady: false, channelFallbackPay: false, checking: false, verificationPending: !notDeployed, showQr: false });
       if (openAfterPaid) wx.showToast({ title: "暂无法核对，请刷新订单", icon: "none" });
     });
     this._statusPromise = req;
@@ -229,7 +238,7 @@ Page({
     if (this.data.verificationPending) {
       await this.refreshStatus(false);
     }
-    if (!this.data.checkoutReady) {
+    if (!this.data.checkoutReady && !this.data.channelFallbackPay) {
       if (this.data.checking && this._statusPromise) {
         if (typeof wx.showLoading === "function") wx.showLoading({ title: "正在打开微信支付", mask: true });
         try {
@@ -242,7 +251,7 @@ Page({
       } else {
         await this.refreshStatus(false);
       }
-      if (!this.data.checkoutReady || (this.data.order && this.data.order.paid) || this.data.verificationPending) {
+      if ((!this.data.checkoutReady && !this.data.channelFallbackPay) || (this.data.order && this.data.order.paid) || this.data.verificationPending) {
         if (typeof wx.showToast === "function") {
           wx.showToast({ title: this.data.purchaseNote || "支付状态核对中，请稍后重试", icon: "none" });
         }
@@ -257,14 +266,23 @@ Page({
     communityService.purchase(COMMUNITY.termsVersion).then(() => this.refreshStatus(true)).catch((error) => {
       const msg = String((error && (error.errMsg || error.message)) || "");
       const cancelled = /cancel/i.test(msg);
-      const iosBlocked = !cancelled && /banned|virtual|iOS|不可用/i.test(msg);
+      const channelDown = !cancelled && Boolean(
+        (error && error.channelUnavailable)
+          || (communityService.isChannelUnavailableError && communityService.isChannelUnavailableError(error)),
+      );
+      const iosBlocked = !cancelled && !channelDown && /banned|virtual|iOS|不可用/i.test(msg);
       track("pay_cancel", {
-        reason: cancelled ? "user_cancel" : (iosBlocked ? "ios_blocked" : "pay_error"),
+        reason: cancelled ? "user_cancel" : (channelDown ? "channel_unavailable" : (iosBlocked ? "ios_blocked" : "pay_error")),
         ios: Boolean(iosBlocked),
         message: msg.slice(0, 80),
       });
       if (cancelled) {
         if (typeof wx.showToast === "function") wx.showToast({ title: "已取消支付", icon: "none" });
+      } else if (channelDown) {
+        this.openConsultQr();
+        if (typeof wx.showToast === "function") {
+          wx.showToast({ title: "收银通道升级中，可扫码锁价入群", icon: "none", duration: 2600 });
+        }
       } else if (typeof wx.showModal === "function") {
         wx.showModal({
           title: iosBlocked ? "苹果端暂不支持直付" : "微信支付未完成",
@@ -274,7 +292,7 @@ Page({
           showCancel: false,
         });
       }
-      this.refreshStatus(false);
+      if (!channelDown) this.refreshStatus(false);
     }).finally(() => this.setData({ paying: false }));
   },
   openPaidQr() {

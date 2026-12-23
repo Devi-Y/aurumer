@@ -1,18 +1,17 @@
 /**
  * 这里只放可以进入小程序包的公开运行配置。
- * 商户密钥和证书由云开发 cloudPay 代管；商品价格只在云函数白名单中维护。
- * snapshotCdnUrl（方案 A）：配置已 ICP 备案的国内自有域名静态快照地址
- * （如 "https://aurum.wenyue-sz.com/data/live-snapshot.json" 并在微信后台加入 request 合法域名）
- * 即可开启 20~50ms CDN 零冷启动直连；留空时自动走 aurum-data 云函数，零影响。
+ * 支付支持双通道自动路由：
+ * 1) 优先走 paymentApiUrl（0元/月 Vercel + GitHub 私有账本微信支付 JSAPI v3 直连收银台）；
+ * 2) 未填或待配证书时自动回退微信云开发 aurum-member（cloudPay 免密收银台）。
+ * 行情数据固定走 freeDataDirectOnly（国内备案静态 CDN + 随包分片），日常浏览 0 云函数消耗。
  */
 module.exports = {
   cloudEnv: "cloud1-d6gl8we7c8fa1d672",
   memberFunction: "aurum-member",
   snapshotCdnUrl: "https://wenyue-sz.com/aurum/live-snapshot.json",
-  // 零月租（0元/月）微信支付 v3 直连网关（部署在免费 Vercel + 同主体备案子域，如 "https://aurum.wenyue-sz.com/api/community-pay"）；
-  // 填入并配置小程序 AppSecret 与商户私钥后即自动开启小程序内一键微信收银台付款；留空时自动走 0 手续费群主二维码直连兜底。
+  // 零月租（0元/月）微信支付 v3 直连网关（如 "https://aurum.wenyue-sz.com/api/community-pay"）；
+  // 运行 01_源仓 scripts/activate-free-wxpay.mjs 后会自动写入并立即开启 0 月租直连微信收银台。
   paymentApiUrl: "",
-  // 纯免费运行方案（0元/月）：不调用收费微信云函数，行情走方案A国内免费直连+随包分片，
-  // 登录走微信原生头像/昵称本机永久保存，未配直连网关时会员入群走一键弹出群主微信二维码+复制微信号（0手续费）。
-  freeMode: true,
+  // 行情仅走免费国内直连 CDN + 随包分片（0 云函数流量费），同时完整保留「立即微信支付」收银台双通道能力。
+  freeDataDirectOnly: true,
 };

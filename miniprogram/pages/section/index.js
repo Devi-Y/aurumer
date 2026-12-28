@@ -19,7 +19,7 @@ const { buildStrategySignal } = require("../../utils/strategy-signals");
 const strategyEvidence = require("../../data/strategy-evidence");
 function getBundled() {
   try {
-    return typeof getBundledSnapshot === "function" ? getBundledSnapshot() : require("../../data/live-snapshot");
+    return typeof getBundledSnapshot === "function" ? getBundledSnapshot() : null;
   } catch (_) {
     return null;
   }

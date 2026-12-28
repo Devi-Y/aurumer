@@ -39,6 +39,7 @@
       { "type": "file", "value": "miniprogram/data/live-snapshot.js" },
       { "type": "file", "value": "data/live-snapshot.js" },
       { "type": "glob", "value": "**/data/live-snapshot.js" },
+      { "type": "regexp", "value": "live-snapshot\\.js$" },
       { "type": "glob", "value": "**/.DS_Store" }
     ],
     "include": []

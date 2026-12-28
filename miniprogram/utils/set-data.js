@@ -5,11 +5,14 @@ function sameValue(a, b) {
   if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
   const aArr = Array.isArray(a);
   if (aArr !== Array.isArray(b)) return false;
-  if (aArr && a.length !== b.length) return false;
-  if (!aArr) {
+  if (aArr) {
+    if (a.length !== b.length) return false;
+    if (a.length === 0) return true;
+    if (a.length > 16) return false;
+  } else {
     const ka = Object.keys(a);
     const kb = Object.keys(b);
-    if (ka.length !== kb.length) return false;
+    if (ka.length !== kb.length || ka.length > 20) return false;
   }
   try {
     return JSON.stringify(a) === JSON.stringify(b);
@@ -29,10 +32,8 @@ function setDataIfChanged(page, patch, callback) {
   let changed = false;
   for (const key of Object.keys(patch || {})) {
     const val = patch[key];
-    const alreadySynced = Object.prototype.hasOwnProperty.call(sent, key)
-      && sameValue(sent[key], val)
-      && sameValue(data[key], val);
-    if (!alreadySynced) {
+    const prev = Object.prototype.hasOwnProperty.call(sent, key) ? sent[key] : data[key];
+    if (!sameValue(prev, val)) {
       next[key] = val;
       sent[key] = val;
       changed = true;
@@ -47,4 +48,4 @@ function setDataIfChanged(page, patch, callback) {
   return changed;
 }
 
-module.exports = { setDataIfChanged };
+module.exports = { setDataIfChanged, sameValue };

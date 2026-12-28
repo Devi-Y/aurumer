@@ -1,24 +1,24 @@
-<view class="page-shell qr-pay-shell">
+<view class="page-shell qr-pay-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
   <view class="qp-hero">
-    <text class="qp-hero-title">微信官方扫码支付 · 自动开通</text>
-    <text class="qp-hero-sub">解决苹果端受限、收银台拉起失败或信用卡/花呗不可用</text>
+    <text class="qp-hero-title">{{redeemOnly ? '开通码激活 · 主理人协助' : '微信官方订单扫码 · 自动核验开通'}}</text>
+    <text class="qp-hero-sub">{{redeemOnly ? '输入群主发放的开通码即刻激活，或添加主理人微信一对一交流' : '支持保存官方订单二维码使用微信扫一扫支付，核验后自动开通'}}</text>
   </view>
 
-  <view class="page-card qp-main-card">
+  <view wx:if="{{!redeemOnly}}" class="page-card qp-main-card">
     <view class="qp-plan-head">
-      <text class="qp-plan-name">望岳年度陪伴会员群（第{{seatNumber}}位席位）</text>
+      <text class="qp-plan-name">望岳年度陪伴会员群（{{seatReady ? ('第' + seatNumber + '位席位') : '席位核对中…'}}）</text>
       <text class="qp-plan-term">365天有效</text>
     </view>
 
     <view class="qp-qr-box">
-      <view wx:if="{{loading}}" class="qp-loading">正在生成专属微信官方付款码…</view>
+      <view wx:if="{{loading}}" class="qp-loading">正在核对实时席位并生成专属微信官方付款码…</view>
       <view wx:elif="{{errMsg}}" class="qp-err-box">
         <text class="qp-err-txt">{{errMsg}}</text>
         <button class="qp-btn ghost" bindtap="reloadOrder">重新生成官方付款码</button>
       </view>
       <block wx:else>
         <view class="qp-amt-line">
-          <text class="qp-amt-lbl">应付金额</text>
+          <text class="qp-amt-lbl">当前第 {{seatNumber}} 位席位年费</text>
           <text class="qp-amt-val">¥{{priceCny}}</text>
         </view>
         <image class="qp-pay-qr" src="{{qrSrc}}" mode="aspectFit" show-menu-by-longpress="{{true}}" bindtap="previewQr" />
@@ -30,10 +30,10 @@
     <button wx:if="{{orderId && !loading}}" class="qp-btn secondary" loading="{{checking}}" bindtap="checkPaidNow">我已支付，立即刷新开通状态</button>
 
     <view class="qp-guide-box">
-      <text class="qp-gb-title">10 秒自助付款说明（解决支付方式报错）</text>
-      <text class="qp-gb-row">1. 点上方按钮保存付款码 → 回微信右上角「+ → 扫一扫 → 相册」选码付款。</text>
-      <text class="qp-gb-row">2. 若提示该卡或支付方式不可用：微信对软件会员类目默认限制信用卡/花呗，请在收银台切换为「零钱 / 零钱通 / 储蓄卡」即可正常支付。</text>
-      <text class="qp-gb-row">3. 付完切回本页，系统在 1~2 秒内自动确认开通并弹出进群二维码。</text>
+      <text class="qp-gb-title">10 秒自助扫码步骤</text>
+      <text class="qp-gb-row">1. 点上方按钮保存付款码 → 回微信右上角「+ → 扫一扫 → 相册」选码完成付款。</text>
+      <text class="qp-gb-row">2. 若收银台提示当前支付方式不可用，切换为「零钱 / 零钱通 / 储蓄卡」即可正常结算。</text>
+      <text class="qp-gb-row">3. 付款后切回本页，系统在 1~2 秒内自动确认开通并弹出进群二维码。</text>
     </view>
   </view>
 
@@ -43,19 +43,19 @@
       <input
         class="qp-rc-input"
         value="{{inviteCode}}"
-        placeholder="输入群主发放的开通码"
+        placeholder="输入主理人发放的开通码"
         placeholder-class="qp-rc-ph"
         bindinput="onCodeInput"
         confirm-type="done"
         bindconfirm="redeemCode"
       />
-      <button class="qp-rc-btn" loading="{{redeeming}}" bindtap="redeemCode">立即兑换</button>
+      <button class="qp-rc-btn" loading="{{redeeming}}" bindtap="redeemCode">立即激活</button>
     </view>
   </view>
 
   <view wx:if="{{wxId}}" class="page-card qp-help-card">
-    <text class="qp-hc-txt">仍无法支付？添加群主微信协助秒开{{visitorCode ? '（识别码 #' + visitorCode + '）' : ''}}</text>
-    <button class="qp-btn outline" bindtap="copyWx">复制群主微信号 {{wxId}}</button>
+    <text class="qp-hc-txt">{{redeemOnly ? '添加主理人微信交流详情或获取协助' : '需要人工协助？添加主理人微信一对一处理'}}{{visitorCodeText ? '（识别码 ' + visitorCodeText + '）' : ''}}</text>
+    <button class="qp-btn outline" bindtap="copyWx">复制主理人微信号 {{wxId}}</button>
   </view>
 
   <view class="page-nav">

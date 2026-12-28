@@ -1,6 +1,7 @@
-const { loadSnapshot, snapshotVersionKey, peekBundledUpdatedAt, warmSnapshotCache } = require("../../data/store");
+const { loadSnapshot, snapshotVersionKey, peekBundledUpdatedAt, peekBootSummary } = require("../../data/store");
 let homeBoot = null;
 try { homeBoot = require("../../data/home-boot"); } catch (_) { homeBoot = null; }
+const { getDisplayMode, toggleLargeMode } = require("../../utils/display-mode");
 const { track, trackHomeVisit } = require("../../utils/analytics");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
 const { allItems, usPoolItems, usSleeveItems } = require("../../utils/answers");
@@ -313,7 +314,8 @@ const ICONS = meUiIcons();
 
 Page({
   data: {
-    entries: entriesFromHomeBoot(homeBoot),
+    displayMode: "simple",
+    entries: entriesFromHomeBoot((typeof peekBootSummary === "function" && peekBootSummary()) || homeBoot),
     navTopPx: 48,
     navHeightPx: 32,
     navRightPadPx: 98,
@@ -341,11 +343,16 @@ Page({
     this._dataKey = "";
     this._skipFirstShow = true;
     const hist = listSearchHistory();
+    const bootSummary = (typeof peekBootSummary === "function" && peekBootSummary()) || homeBoot;
     const bundledUpdated = peekBundledUpdatedAt();
     const initPatch = {
+      displayMode: getDisplayMode(),
       chipsFromHistory: hist.length > 0,
       quickChips: hist.length > 0 ? hist : DEFAULT_HOT_CHIPS,
     };
+    if (bootSummary && bootSummary !== homeBoot) {
+      initPatch.entries = entriesFromHomeBoot(bootSummary);
+    }
     if (bundledUpdated) {
       initPatch.dataAsOf = asOfText(bundledUpdated, "aging");
     }
@@ -380,9 +387,18 @@ Page({
   syncQuickState() {
     const hist = listSearchHistory();
     setDataIfChanged(this, {
+      displayMode: getDisplayMode(),
       chipsFromHistory: hist.length > 0,
       quickChips: hist.length > 0 ? hist : DEFAULT_HOT_CHIPS,
     });
+  },
+  toggleFontMode() {
+    const nextMode = toggleLargeMode();
+    this.setData({ displayMode: nextMode });
+    track("mode_switch", { mode: nextMode, from: "home_bar" });
+    if (typeof wx !== "undefined" && wx && typeof wx.showToast === "function") {
+      wx.showToast({ title: nextMode === "large" ? "已开启长辈大字" : "已恢复标准字号", icon: "none" });
+    }
   },
   onPullDownRefresh() {
     this.refreshAnswers(() => wx.stopPullDownRefresh(), true);
@@ -398,8 +414,11 @@ Page({
         if (nextAsOf !== this.data.dataAsOf) patch.dataAsOf = nextAsOf;
         // 若当前是随包懒分片快照且 homeBoot 已精确给出五市场副标题，避免在首页强行触发五市场分片解析；
         // 仅当云端返回了比 homeBoot 更新的完整快照（或缺少 homeBoot）时才重算九宫格副标题。
-        const sameAsBoot = Boolean(data.__isLazySharded && homeBoot && homeBoot.updatedAt === data.updatedAt);
-        if (!sameAsBoot) {
+        const activeBoot = (data && data.__boot) || homeBoot;
+        const sameAsBoot = Boolean(data.__isLazySharded && activeBoot && activeBoot.updatedAt === data.updatedAt);
+        if (sameAsBoot && data.__boot && data.__boot !== homeBoot) {
+          patch.entries = entriesFromHomeBoot(data.__boot);
+        } else if (!sameAsBoot) {
           patch.entries = entriesWithLiveSubs(data);
         }
         if (force || !this._dataKey || dataKey !== this._dataKey) {
@@ -543,6 +562,12 @@ Page({
     });
     this.setData({ searchQuery: "", searchResults: [], searchFocused: false });
     wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}` });
+  },
+  onGridTouchStart(event) {
+    const market = event && event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.market;
+    if (market) {
+      prewarmSectionMarket(this._snapshot, market, this._dataKey);
+    }
   },
   openGridEntry(event) {
     const id = event.currentTarget.dataset.id;

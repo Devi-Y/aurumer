@@ -9,6 +9,20 @@ function routeOf(url) {
   return String(url || "").split("?")[0];
 }
 
+function fallbackSwitchTab(target) {
+  const stack = currentStack();
+  const idx = stack.findIndex((page) => `/${page.route}` === target);
+  if (idx >= 0 && idx < stack.length - 1 && typeof wx !== "undefined" && typeof wx.navigateBack === "function") {
+    wx.navigateBack({ delta: stack.length - 1 - idx });
+    return;
+  }
+  if (typeof wx !== "undefined" && typeof wx.reLaunch === "function") {
+    wx.reLaunch({ url: target });
+  } else if (typeof wx !== "undefined" && typeof wx.redirectTo === "function") {
+    wx.redirectTo({ url: target });
+  }
+}
+
 function openTab(url) {
   const target = routeOf(url);
   if (TAB_PAGES.has(target)) {
@@ -16,21 +30,14 @@ function openTab(url) {
     if (stack.length && `/${stack[stack.length - 1].route}` === target) {
       return;
     }
-    const idx = stack.findIndex((page) => `/${page.route}` === target);
-    if (idx >= 0 && idx < stack.length - 1) {
-      wx.navigateBack({ delta: stack.length - 1 - idx });
+    if (typeof wx !== "undefined" && wx && typeof wx.switchTab === "function") {
+      wx.switchTab({
+        url: target,
+        fail: () => fallbackSwitchTab(target),
+      });
       return;
     }
-    const homeIdx = stack.findIndex((page) => `/${page.route}` === "/pages/index/index");
-    if (target === "/pages/me/index" && homeIdx >= 0 && stack.length < MAX_PAGE_STACK - 1) {
-      wx.navigateTo({ url, fail: () => wx.redirectTo({ url }) });
-      return;
-    }
-    if (stack.length <= 1) {
-      wx.redirectTo({ url, fail: () => wx.reLaunch({ url }) });
-      return;
-    }
-    wx.reLaunch({ url });
+    fallbackSwitchTab(target);
     return;
   }
   openPage(url);
@@ -70,16 +77,17 @@ function openPage(url) {
 
 function goHome() {
   const stack = currentStack();
-  const homeIdx = stack.findIndex((page) => `/${page.route}` === "/pages/index/index");
-  if (homeIdx >= 0 && homeIdx < stack.length - 1) {
-    wx.navigateBack({ delta: stack.length - 1 - homeIdx });
+  if (stack.length && `/${stack[stack.length - 1].route}` === "/pages/index/index") {
     return;
   }
-  if (stack.length === 1 && `/${stack[0].route}` === "/pages/me/index") {
-    wx.redirectTo({ url: "/pages/index/index", fail: () => wx.reLaunch({ url: "/pages/index/index" }) });
+  if (typeof wx !== "undefined" && wx && typeof wx.switchTab === "function") {
+    wx.switchTab({
+      url: "/pages/index/index",
+      fail: () => fallbackSwitchTab("/pages/index/index"),
+    });
     return;
   }
-  wx.reLaunch({ url: "/pages/index/index" });
+  fallbackSwitchTab("/pages/index/index");
 }
 
 module.exports = { openPage, openTab, goHome, consumeTabQuery, TAB_PAGES };

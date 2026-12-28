@@ -8,7 +8,7 @@
 module.exports = {
   cloudEnv: "cloud1-d6gl8we7c8fa1d672",
   memberFunction: "aurum-member",
-  snapshotCdnUrl: "https://wenyue-sz.com/aurum/live-snapshot.json",
+  snapshotCdnUrl: "https://wenyue-sz.com/aurum/api/live-snapshot",
   // 1:1 对标问岳（hkg1 香港节点 + 微信支付香港专线直连 + 官方 Native 扫码备份）：
   // 复用已在望岳小程序后台加白的同主体备案域名 wenyue-sz.com；网关未就绪时自动兼容回退云开发 cloudPay。
   paymentApiUrl: "https://wenyue-sz.com/aurum/api/community-pay",

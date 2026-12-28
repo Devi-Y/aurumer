@@ -4,6 +4,19 @@ const { OFFICIAL_SOURCES } = require("../../utils/sources");
 const { track } = require("../../utils/analytics");
 const { goHome, openPage } = require("../../utils/nav");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
+const { getDisplayMode } = require("../../utils/display-mode");
+
+function resolveOfferCopyUrl(offer) {
+  if (!offer) return "";
+  try {
+    const comm = require("../../services/community");
+    if (comm && typeof comm.getRemoteOfferUrl === "function") {
+      const remote = comm.getRemoteOfferUrl(offer.id);
+      if (remote) return String(remote);
+    }
+  } catch (_) {}
+  return String(offer.copy || "");
+}
 
 const GUIDE_PILLS = {
   accounts: ["① 查监管牌照", "② 对照交收税费", "③ 官网自主核验"],
@@ -131,6 +144,8 @@ function buildOffer(guide) {
 
 Page({
   data: {
+    displayMode: "simple",
+    detailsOpen: false,
     topic: "",
     title: "",
     lead: "",
@@ -151,6 +166,8 @@ Page({
     const offer = buildOffer(guide);
     wx.setNavigationBarTitle({ title: guide.title });
     this.setData({
+      displayMode: getDisplayMode(),
+      detailsOpen: false,
       topic,
       title: guide.title,
       lead: guide.lead || "",
@@ -164,6 +181,13 @@ Page({
       sharePath: `/pages/guide/index?topic=${topic}`,
     });
     track("guide_open", { topic, from: String(options.from || "direct") });
+  },
+  onShow() {
+    const mode = getDisplayMode();
+    if (mode !== this.data.displayMode) this.setData({ displayMode: mode });
+  },
+  toggleGuideDetails() {
+    this.setData({ detailsOpen: !this.data.detailsOpen });
   },
   copyLink(event) {
     const url = String(event.currentTarget.dataset.url || "");
@@ -182,12 +206,13 @@ Page({
   copyChoiceOffer(event) {
     const offerId = String(event.currentTarget.dataset.offerId || "");
     const source = offerId && OFFERS.find((item) => item && item.id === offerId);
-    if (!source || !source.copy) {
+    const copyTarget = resolveOfferCopyUrl(source);
+    if (!source || !copyTarget) {
       this.openChoice(event);
       return;
     }
     wx.setClipboardData({
-      data: source.copy,
+      data: copyTarget,
       success: () => {
         this.setData({ copiedChoiceId: source.id, copiedSuccess: true });
         track("service_copy", { id: source.id, from: `guide_${this.data.topic}` });
@@ -199,9 +224,10 @@ Page({
   copyOffer() {
     const offer = this.data.offer;
     const source = offer && OFFERS.find((item) => item && item.id === offer.id);
-    if (!source || !source.copy) return;
+    const copyTarget = resolveOfferCopyUrl(source);
+    if (!source || !copyTarget) return;
     wx.setClipboardData({
-      data: source.copy,
+      data: copyTarget,
       success: () => {
         this.setData({ copiedSuccess: true });
         track("service_copy", { id: source.id, from: `guide_${this.data.topic}` });

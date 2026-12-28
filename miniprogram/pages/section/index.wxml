@@ -1,4 +1,4 @@
-<view class="page-shell section-shell">
+<view class="page-shell section-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
   <!-- 页头只放栏目名和数据截至。标题下那行「上新 / 值得打 / 避雷…」
        2026-09-29 按产品要求撤掉（字太多），只留作读屏标签。 -->
   <view class="section-hero">
@@ -159,7 +159,7 @@
           <text>{{hkShowStaleApply ? '收起待定与往期记录 ▴' : '展开其余待定与往期记录（' + hkStaleApplyCount + '只）▾'}}</text>
         </view>
       </view>
-      <view class="hk-empty" wx:else><text>暂无可展示的招股资料，请以最新公告为准。</text></view>
+      <view class="hk-empty" wx:elif="{{sectionReady}}"><text>暂无可展示的招股资料，请以最新公告为准。</text></view>
 
       <!-- 对标捷利交易宝「即将上市/通过聆讯」：港交所官方已过聆讯待招股储备池 + 主板在审排队全景 -->
       <view wx:if="{{hkPipeline && hkPipelineShown.length}}" class="hk-pipe-card">
@@ -521,24 +521,36 @@
         </view>
       </view>
 
-      <image wx:if="{{usIndexBoard.chartSrc}}" class="us-idx-area-img {{usIndexBoard.isKlineMode ? 'is-kline' : ''}}" src="{{usIndexBoard.chartSrc}}" mode="scaleToFill" aria-hidden="true"></image>
-
-      <view class="us-idx-sub-grid">
+      <block wx:if="{{usIndexBoard.chartSrc}}">
         <view
-          wx:for="{{usIndexBoard.subCards}}"
-          wx:key="key"
-          class="us-idx-sub-card"
-          data-key="{{item.key}}"
-          bindtap="selectUsIndexKey"
-          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-          role="button"
-          aria-role="button"
+          wx:if="{{usIndexBoard.isKlineMode}}"
+          id="kstage-us"
+          class="kline-stage"
+          data-ktarget="us"
+          bindtouchstart="onSectionKlineTouch"
+          catchtouchmove="onSectionKlineTouch"
+          bindtap="onSectionKlineTouch"
+          bindtouchend="onSectionKlineEnd"
+          bindtouchcancel="onSectionKlineEnd"
         >
-          <text class="us-idx-sub-name">{{item.name}}</text>
-          <text class="us-idx-sub-price">{{item.priceText}}</text>
-          <text class="us-idx-sub-delta tone-{{item.tone}}">{{item.shortDeltaText}}</text>
+          <view wx:if="{{klineHover && klineHover.target === 'us'}}" class="kline-hover-bar">
+            <text class="kline-hover-date">{{klineHover.dateText}}</text>
+            <text class="kline-hover-ohlc">开{{klineHover.openText}} 高{{klineHover.highText}} 低{{klineHover.lowText}} 收{{klineHover.closeText}}</text>
+            <text class="kline-hover-chg tone-{{klineHover.tone}}">{{klineHover.chgText}}</text>
+          </view>
+          <image class="us-idx-area-img is-kline" src="{{usIndexBoard.chartSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+          <view wx:if="{{klineHover && klineHover.target === 'us'}}" class="kline-crosshair" style="left: {{klineHover.xPct}}%;" aria-hidden="true"></view>
+          <view wx:if="{{usIndexBoard.klineAxis && usIndexBoard.klineAxis.yTicks}}" class="kline-y-axis" aria-hidden="true">
+            <text wx:for="{{usIndexBoard.klineAxis.yTicks}}" wx:key="index" class="kline-y-tick">{{item}}</text>
+          </view>
+          <view wx:if="{{usIndexBoard.klineAxis && usIndexBoard.klineAxis.endDate}}" class="kline-x-axis" aria-hidden="true">
+            <text>{{usIndexBoard.klineAxis.startDate}}</text>
+            <text class="kline-x-hint">按住滑动查价</text>
+            <text>{{usIndexBoard.klineAxis.endDate}}</text>
+          </view>
         </view>
-      </view>
+        <image wx:else class="us-idx-area-img" src="{{usIndexBoard.chartSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+      </block>
 
       <view wx:if="{{usCoreEtfList.length}}" class="us-etf-quick-wrap">
         <view class="us-etf-quick-label-row">
@@ -614,7 +626,6 @@
         <text class="sort-pill {{usCompareDim === 'val' ? 'is-active' : ''}}" data-dim="val" bindtap="switchUsCompareDim" aria-role="button">谁更便宜</text>
         <text class="sort-pill {{usCompareDim === 'dd52' ? 'is-active' : ''}}" data-dim="dd52" bindtap="switchUsCompareDim" aria-role="button">谁破年线</text>
         <text class="sort-pill {{usCompareDim === 'growth' ? 'is-active' : ''}}" data-dim="growth" bindtap="switchUsCompareDim" aria-role="button">赚钱能力</text>
-        <text class="sort-pill {{usCompareDim === 'etf' ? 'is-active' : ''}}" data-dim="etf" bindtap="switchUsCompareDim" aria-role="button">收息ETF</text>
         <text class="sort-pill {{usCompareDim === 'filings' ? 'is-active' : ''}}" data-dim="filings" bindtap="switchUsCompareDim" aria-role="button">公司公告</text>
       </view>
 
@@ -966,7 +977,7 @@
           <text>{{usShowAllPool ? '收起列表 ▴' : '展开全部 ' + usAllTotal + ' 只美股 ▾'}}</text>
         </view>
       </view>
-      <view class="us-empty" wx:else><text>美股数据暂不足以显示，请稍后刷新。</text></view>
+      <view class="us-empty" wx:elif="{{sectionReady}}"><text>美股数据暂不足以显示，请稍后刷新。</text></view>
     </block>
 
     <block wx:if="{{usSubTab === 'seven'}}">
@@ -1003,7 +1014,7 @@
           <text wx:if="{{item.event}}" class="us-event-line">{{item.eventDate}} {{item.event}}</text>
         </view>
       </view>
-      <view class="us-empty" wx:else><text>七姐妹判断暂不足以显示，请稍后刷新。</text></view>
+      <view class="us-empty" wx:elif="{{sectionReady}}"><text>七姐妹判断暂不足以显示，请稍后刷新。</text></view>
     </block>
 
     <block wx:if="{{usSubTab === 'hot'}}">
@@ -1297,7 +1308,32 @@
               <text wx:if="{{aFund.dayKLegend.hiLoText}}" class="kma-hilo">{{aFund.dayKLegend.hiLoText}}</text>
             </block>
           </view>
-          <image class="a-fund-kline-img" src="{{aFundChartMode === 'weekK' ? aFund.weekKSrc : aFund.dayKSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+          <view
+            id="kstage-afund"
+            class="kline-stage"
+            data-ktarget="afund"
+            catchtouchstart="onSectionKlineTouch"
+            catchtouchmove="onSectionKlineTouch"
+            catchtap="onSectionKlineTouch"
+            catchtouchend="onSectionKlineEnd"
+            catchtouchcancel="onSectionKlineEnd"
+          >
+            <view wx:if="{{klineHover && klineHover.target === 'afund'}}" class="kline-hover-bar">
+              <text class="kline-hover-date">{{klineHover.dateText}}</text>
+              <text class="kline-hover-ohlc">开{{klineHover.openText}} 高{{klineHover.highText}} 低{{klineHover.lowText}} 收{{klineHover.closeText}}</text>
+              <text class="kline-hover-chg tone-{{klineHover.tone}}">{{klineHover.chgText}}</text>
+            </view>
+            <image class="a-fund-kline-img" src="{{aFundChartMode === 'weekK' ? aFund.weekKSrc : aFund.dayKSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+            <view wx:if="{{klineHover && klineHover.target === 'afund'}}" class="kline-crosshair" style="left: {{klineHover.xPct}}%;" aria-hidden="true"></view>
+            <view wx:if="{{(aFundChartMode === 'weekK' ? aFund.weekKAxis : aFund.dayKAxis)}}" class="kline-y-axis" aria-hidden="true">
+              <text wx:for="{{aFundChartMode === 'weekK' ? aFund.weekKAxis.yTicks : aFund.dayKAxis.yTicks}}" wx:key="index" class="kline-y-tick">{{item}}</text>
+            </view>
+            <view wx:if="{{(aFundChartMode === 'weekK' ? aFund.weekKAxis : aFund.dayKAxis)}}" class="kline-x-axis" aria-hidden="true">
+              <text>{{aFundChartMode === 'weekK' ? aFund.weekKAxis.startDate : aFund.dayKAxis.startDate}}</text>
+              <text class="kline-x-hint">按住滑动查价</text>
+              <text>{{aFundChartMode === 'weekK' ? aFund.weekKAxis.endDate : aFund.dayKAxis.endDate}}</text>
+            </view>
+          </view>
         </block>
         <image wx:elif="{{aFund.hasSpark}}" class="a-fund-spark" src="{{aFund.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
       </view>
@@ -1346,7 +1382,7 @@
           <text>{{aShowAllPool ? '收起列表 ▴' : '展开全部 ' + aAllTotal + ' 只收息股 ▾'}}</text>
         </view>
       </view>
-      <view class="a-empty" wx:else><text>分红数据暂不足以显示。</text></view>
+      <view class="a-empty" wx:elif="{{sectionReady}}"><text>分红数据暂不足以显示。</text></view>
     </block>
 
     <block wx:if="{{aSubTab === 'stable'}}">
@@ -1381,7 +1417,7 @@
           </view>
         </view>
       </view>
-      <view class="a-empty" wx:else><text>分红稳定性榜单暂不足以显示。</text></view>
+      <view class="a-empty" wx:elif="{{sectionReady}}"><text>分红稳定性榜单暂不足以显示。</text></view>
     </block>
 
     <block wx:if="{{aSubTab === 'yield'}}">
@@ -1416,7 +1452,7 @@
           </view>
         </view>
       </view>
-      <view class="a-empty" wx:else><text>分红收益性榜单暂不足以显示。</text></view>
+      <view class="a-empty" wx:elif="{{sectionReady}}"><text>分红收益性榜单暂不足以显示。</text></view>
     </block>
   </view>
 
@@ -1496,7 +1532,32 @@
           <text wx:if="{{goldKlineLegend.ma20Text}}" class="kma-item is-ma20">{{goldKlineLegend.ma20Text}}</text>
           <text wx:if="{{goldKlineLegend.hiLoText}}" class="kma-hilo">{{goldKlineLegend.hiLoText}}</text>
         </view>
-        <image class="gold-kline-img" src="{{goldKlineSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+        <view
+          id="kstage-gold"
+          class="kline-stage"
+          data-ktarget="gold"
+          bindtouchstart="onSectionKlineTouch"
+          catchtouchmove="onSectionKlineTouch"
+          bindtap="onSectionKlineTouch"
+          bindtouchend="onSectionKlineEnd"
+          bindtouchcancel="onSectionKlineEnd"
+        >
+          <view wx:if="{{klineHover && klineHover.target === 'gold'}}" class="kline-hover-bar">
+            <text class="kline-hover-date">{{klineHover.dateText}}</text>
+            <text class="kline-hover-ohlc">开{{klineHover.openText}} 高{{klineHover.highText}} 低{{klineHover.lowText}} 收{{klineHover.closeText}}</text>
+            <text class="kline-hover-chg tone-{{klineHover.tone}}">{{klineHover.chgText}}</text>
+          </view>
+          <image class="gold-kline-img" src="{{goldKlineSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+          <view wx:if="{{klineHover && klineHover.target === 'gold'}}" class="kline-crosshair" style="left: {{klineHover.xPct}}%;" aria-hidden="true"></view>
+          <view wx:if="{{goldKlineAxis && goldKlineAxis.yTicks}}" class="kline-y-axis" aria-hidden="true">
+            <text wx:for="{{goldKlineAxis.yTicks}}" wx:key="index" class="kline-y-tick">{{item}}</text>
+          </view>
+          <view wx:if="{{goldKlineAxis && goldKlineAxis.endDate}}" class="kline-x-axis" aria-hidden="true">
+            <text>{{goldKlineAxis.startDate}}</text>
+            <text class="kline-x-hint">按住滑动查价</text>
+            <text>{{goldKlineAxis.endDate}}</text>
+          </view>
+        </view>
       </block>
       <block wx:else>
         <view wx:if="{{goldPeriods.length}}" class="gold-periods is-inline-periods">
@@ -1833,7 +1894,7 @@
             <view
               wx:for="{{guruInstitutionList}}"
               wx:key="id"
-              class="guru-pill {{guruInstitutionId === item.id ? 'is-active' : ''}}"
+              class="guru-pill {{guruInstitutionId === item.id ? 'is-active' : ''}} {{item.discontinuedTag ? 'is-discontinued' : ''}}"
               data-id="{{item.id}}"
               bindtap="tapGuruPill"
               hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
@@ -1841,6 +1902,7 @@
               aria-selected="{{guruInstitutionId === item.id}}"
             >
               <text class="guru-pill-name">{{item.name}}</text>
+              <text wx:if="{{item.discontinuedTag}}" class="guru-pill-stop">{{item.discontinuedTag}}</text>
             </view>
           </view>
         </scroll-view>
@@ -1893,9 +1955,10 @@
             class="guru-hold"
             data-market="{{item.linkMarket}}"
             data-id="{{item.linkId}}"
+            data-name="{{item.name}}"
             bindtap="openGuruStock"
-            hover-class="{{item.linkId ? 'tap-active' : ''}}"
-            aria-role="{{item.linkId ? 'button' : ''}}"
+            hover-class="tap-active"
+            aria-role="button"
           >
             <view class="guru-hold-top">
               <view class="code-name-line guru-name-wrap">
@@ -1937,6 +2000,7 @@
               class="guru-sold-pill"
               data-market="{{item.linkMarket}}"
               data-id="{{item.linkId}}"
+              data-name="{{item.name}}"
               bindtap="openGuruStock"
             >{{item.name}}</text>
           </view>
@@ -1950,7 +2014,7 @@
           aria-label="查看{{guruInstitutionName}}完整研究思路与跟随边界"
         >{{guruInstitutionName}}选股逻辑与作业边界 ›</view>
       </block>
-      <view class="a-empty" wx:else><text>机构样本待更新。</text></view>
+      <view class="a-empty" wx:elif="{{sectionReady}}"><text>机构样本待更新。</text></view>
     </block>
 
     <block wx:if="{{guruSubTab === 'history'}}">
@@ -2006,7 +2070,7 @@
           </view>
         </view>
       </block>
-      <view class="a-empty" wx:else><text>机构样本待更新。</text></view>
+      <view class="a-empty" wx:elif="{{sectionReady}}"><text>机构样本待更新。</text></view>
     </block>
   </view>
 

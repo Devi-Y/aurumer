@@ -3,7 +3,8 @@ const COMMUNITY = require("../../config/community");
 const OFFERS = require("../../config/offers");
 let RUNTIME = {};
 try { RUNTIME = require("../../config/runtime"); } catch (_) { RUNTIME = {}; }
-const { mergeQuickStars } = require("../../utils/quick-stars");
+let getDisplayMode = () => "standard";
+try { ({ getDisplayMode } = require("../../utils/display-mode")); } catch (_) {}
 const { readQuickProfile, writeQuickProfile } = require("../../utils/footprints");
 const { displayBeijing } = require("../../utils/community-admin");
 const { openPage, goHome } = require("../../utils/nav");
@@ -69,43 +70,47 @@ function stepPriceCny(paidCount = 0) {
   return Math.min(cap, base + n * step);
 }
 
+function formatCodeText(raw) {
+  if (community.formatVisitorCode) return community.formatVisitorCode(raw);
+  const clean = String(raw || "").trim().replace(/^#/, "").toUpperCase();
+  if (!clean || /^WY-/i.test(clean)) return "";
+  return `#${clean.slice(-6)}`;
+}
+
 function buildLadderState(paidCount) {
   const hasCount = Number.isInteger(paidCount) && paidCount >= 0;
   const n = hasCount ? paidCount : 0;
   const priceCny = stepPriceCny(n);
   const nextPriceCny = stepPriceCny(n + 1);
   const seatNumber = n + 1;
-  const capText = COMMUNITY.originalPriceText || "¥29,800";
   let ladderSteps;
   if (n === 0) {
     ladderSteps = [
       { seat: "第1位", price: `¥${stepPriceCny(0)}`, state: "now" },
       { seat: "第2位", price: `¥${stepPriceCny(1)}`, state: "next" },
       { seat: "第3位", price: `¥${stepPriceCny(2)}`, state: "next" },
-      { seat: "原价", price: capText, state: "cap" },
     ];
   } else if (n === 1) {
     ladderSteps = [
       { seat: "第1位", price: `¥${stepPriceCny(0)}✓`, state: "sold" },
       { seat: "第2位", price: `¥${priceCny}`, state: "now" },
       { seat: "第3位", price: `¥${nextPriceCny}`, state: "next" },
-      { seat: "原价", price: capText, state: "cap" },
     ];
   } else {
     ladderSteps = [
       { seat: `前${n}位`, price: "已售✓", state: "sold" },
       { seat: `第${seatNumber}位`, price: `¥${priceCny}`, state: "now" },
       { seat: `第${seatNumber + 1}位`, price: `¥${nextPriceCny}`, state: "next" },
-      { seat: "原价", price: capText, state: "cap" },
     ];
   }
   return {
+    seatReady: hasCount,
     joinedCount: hasCount ? n : null,
     seatNumber,
     priceCny,
     nextPriceCny,
     perDayText: (priceCny / 365).toFixed(2),
-    seatTagText: n === 0 ? "第1位0.1折创始地板价" : `第${seatNumber}位专享 · 下单后涨至¥${nextPriceCny}`,
+    seatTagText: hasCount ? `当前第${seatNumber}位创始席位 · 下一席立涨至¥${nextPriceCny}` : "席位核对中…",
     ladderSteps,
   };
 }
@@ -131,7 +136,6 @@ function saveCachedJoinedCount(joinedCount) {
 function formatPromoCountdown(endIso) {
   const now = Date.now();
   let endMs = Date.parse(endIso || COMMUNITY.promotionEndsAt || "2027-12-31T23:59:59+08:00");
-  // 若预设自然年节点已过，自动按北京自然年末顺延窗口，避免跨年静默断档（服务端 SALE_END 为长期有效）。
   if (!Number.isFinite(endMs) || endMs <= now) {
     const bjtYear = new Date(now + 8 * 3600000).getUTCFullYear();
     endMs = Date.parse(`${bjtYear}-12-31T23:59:59+08:00`);
@@ -146,10 +150,12 @@ function formatPromoCountdown(endIso) {
   return `窗口剩 ${String(hours).padStart(2, "0")}小时${String(mins).padStart(2, "0")}分`;
 }
 
+const initIos = Boolean(community.isIosPlatform && community.isIosPlatform());
 const initLadder = buildLadderState(null);
 
 Page({
   data: {
+    displayMode: getDisplayMode(),
     heroMountainsSrc: HERO_MOUNTAINS_SVG,
     vipIcons: ICONS,
     navIcons: {
@@ -157,19 +163,21 @@ Page({
       meOn: ICONS.navMeOn,
     },
     perks: VIP_PERKS.map((p) => ({ ...p, icon: ICONS[p.iconKey] })),
+    isIos: initIos,
+    paymentEnabled: true,
+    consultOnlyMode: initIos,
     quickLogged: false,
     quickLogging: false,
-    profileEditing: false,
+    profileSheetShow: false,
     nickFocus: false,
     contactFocus: false,
     inputActive: false,
     wxNick: "",
     wxContact: "",
     avatarUrl: "",
-    uidCode: "",
+    visitorCodeText: "",
     nickInitial: "岳",
     ...initLadder,
-    originalPriceText: COMMUNITY.originalPriceText || "¥29,800",
     countdownText: formatPromoCountdown(),
     checkoutReady: false,
     canPayConfig: Boolean(COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage),
@@ -182,62 +190,153 @@ Page({
     qrImage: COMMUNITY.wechatQrImage || "",
     showQr: false,
     showConsultQr: false,
-    cloudUnavailable: false,
     hasDirectPay: Boolean(RUNTIME && typeof RUNTIME.paymentApiUrl === "string" && /^https:\/\/[a-z0-9.-]+/i.test(RUNTIME.paymentApiUrl.trim())),
     consultWechat: "",
     copiedWechat: false,
   },
+
   onLoad() {
     const offer = OFFERS.find((x) => x && x.id === "paid-group");
     const cachedCount = peekCachedJoinedCount();
+    const isIos = Boolean(community.isIosPlatform && community.isIosPlatform());
+    const vText = formatCodeText(community.getVisitorCode ? community.getVisitorCode() : "");
     this.setData({
+      displayMode: getDisplayMode(),
+      isIos,
+      consultOnlyMode: isIos || !this.data.paymentEnabled,
       consultWechat: (offer && offer.copy) || "",
+      visitorCodeText: vText,
       ...buildLadderState(cachedCount),
       countdownText: formatPromoCountdown(),
     });
   },
+
   onShow() {
     if (typeof wx !== "undefined" && typeof wx.hideHomeButton === "function") {
       try { wx.hideHomeButton(); } catch (_) {}
     }
+    if (typeof this.getTabBar === "function" && this.getTabBar()) {
+      const bar = this.getTabBar();
+      if (typeof bar.setData === "function") bar.setData({ selected: 1 });
+    }
     const qp = readQuickProfile();
     const cachedCount = peekCachedJoinedCount();
+    const vText = formatCodeText((community.getVisitorCode && community.getVisitorCode()) || qp.uidCode);
     const patch = {
+      displayMode: getDisplayMode(),
       quickLogged: qp.connected,
       wxNick: qp.nick,
       wxContact: qp.contact,
       avatarUrl: qp.avatarUrl || "",
-      uidCode: qp.uidCode || "",
+      visitorCodeText: vText,
       nickInitial: qp.nick ? qp.nick.slice(0, 1) : (qp.connected ? "微" : "岳"),
       countdownText: formatPromoCountdown(),
     };
-    if (cachedCount !== null && this.data.joinedCount === null) {
+    if (cachedCount !== null && !this.data.seatReady) {
       Object.assign(patch, buildLadderState(cachedCount));
     }
     this.setData(patch);
-    if (this.data.hasDirectPay || (typeof wx !== "undefined" && wx.cloud)) {
-      if (community.ensureLogin && typeof setTimeout === "function") {
-        setTimeout(() => community.ensureLogin(), 16);
-      }
+
+    if (this.data.hasDirectPay) {
       const nowMs = Date.now();
-      if (!this._lastCloudSyncAt || nowMs - this._lastCloudSyncAt > 25000) {
+      if (!this._lastCloudSyncAt || nowMs - this._lastCloudSyncAt > 20000) {
         this._lastCloudSyncAt = nowMs;
-        this.refreshGroupState(false).then(() => {
-          if (!this.data.cloudUnavailable && qp.connected && typeof wx !== "undefined" && wx.cloud) {
-            this.pullCloudProfile();
-          }
-        });
+        this.syncIdentityAndStatus();
       }
     }
     this.startCountdownTimer();
   },
+
   onHide() {
     this.stopCountdownTimer();
   },
+
   onUnload() {
     this.stopCountdownTimer();
     if (this._payPollTimer) clearTimeout(this._payPollTimer);
   },
+
+  syncIdentityAndStatus() {
+    const loginTask = community.ensureLogin ? community.ensureLogin() : Promise.resolve(null);
+    return loginTask.then((authRes) => {
+      if (authRes) {
+        this.applyRemoteProfile(authRes.profile, authRes.visitorCode);
+      }
+      return this.refreshGroupState(false);
+    }).catch(() => this.refreshGroupState(false));
+  },
+
+  applyRemoteProfile(remoteProfile, rawVisitorCode) {
+    const vText = formatCodeText(rawVisitorCode || (community.getVisitorCode && community.getVisitorCode())) || this.data.visitorCodeText;
+    const cur = readQuickProfile();
+    if (!remoteProfile || typeof remoteProfile !== "object") {
+      if (vText && vText !== this.data.visitorCodeText) {
+        if (cur.connected) {
+          writeQuickProfile({
+            connected: true,
+            nick: cur.nick,
+            contact: cur.contact,
+            avatarUrl: cur.avatarUrl,
+            uidCode: vText,
+          });
+        }
+        this.setData({ visitorCodeText: vText });
+      }
+      return;
+    }
+    const rNick = String(remoteProfile.nick || remoteProfile.wxNickname || "").trim();
+    const rContact = String(remoteProfile.contact || remoteProfile.wxContact || "").trim();
+    const rAvatar = String(remoteProfile.avatar || remoteProfile.avatarUrl || "").trim();
+    const hasRemoteData = Boolean(rNick || rContact || rAvatar || remoteProfile.connected);
+    if (!hasRemoteData && !cur.connected) {
+      if (vText) this.setData({ visitorCodeText: vText });
+      return;
+    }
+    const mergedConnected = Boolean(cur.connected || hasRemoteData);
+    const saved = writeQuickProfile({
+      connected: mergedConnected,
+      nick: cur.nick || rNick,
+      contact: cur.contact || rContact,
+      avatarUrl: (cur.avatarUrl && cur.avatarUrl.startsWith("data:image/")) ? cur.avatarUrl : (rAvatar || cur.avatarUrl || ""),
+      uidCode: vText || "#000000",
+    });
+    this.setData({
+      quickLogged: mergedConnected,
+      wxNick: saved.nick,
+      wxContact: saved.contact,
+      avatarUrl: saved.avatarUrl || "",
+      visitorCodeText: vText,
+      nickInitial: saved.nick ? saved.nick.slice(0, 1) : (mergedConnected ? "微" : "岳"),
+    });
+  },
+
+  pushCloudProfile(connected = true) {
+    if (!community.saveProfile) return Promise.resolve(null);
+    return community.saveProfile({
+      connected,
+      nick: connected ? this.data.wxNick : "",
+      contact: connected ? this.data.wxContact : "",
+      avatarUrl: connected ? this.data.avatarUrl : "",
+    }).then((res) => {
+      const vText = formatCodeText(res && res.visitorCode) || this.data.visitorCodeText;
+      if (vText) {
+        if (connected) {
+          writeQuickProfile({
+            connected: true,
+            nick: this.data.wxNick,
+            contact: this.data.wxContact,
+            avatarUrl: this.data.avatarUrl,
+            uidCode: vText,
+          });
+        }
+        if (vText !== this.data.visitorCodeText) {
+          this.setData({ visitorCodeText: vText });
+        }
+      }
+      return res;
+    }).catch(() => null);
+  },
+
   startCountdownTimer() {
     this.stopCountdownTimer();
     this._cdTimer = setInterval(() => {
@@ -245,61 +344,21 @@ Page({
       if (next !== this.data.countdownText) this.setData({ countdownText: next });
     }, 30000);
   },
+
   stopCountdownTimer() {
     if (this._cdTimer) {
       clearInterval(this._cdTimer);
       this._cdTimer = null;
     }
   },
-  pullCloudProfile() {
-    if (!community.getProfile) return;
-    community.getProfile().then((remote) => {
-      if (!remote || !remote.connected) return;
-      if (Array.isArray(remote.stars) && remote.stars.length) {
-        mergeQuickStars(remote.stars);
-      }
-      const cur = readQuickProfile();
-      const saved = writeQuickProfile({
-        connected: true,
-        nick: cur.nick || remote.nick || "",
-        contact: cur.contact || remote.contact || "",
-        avatarUrl: cur.avatarUrl || remote.avatarUrl || "",
-        uidCode: remote.uidCode || cur.uidCode || "",
-      });
-      this.setData({
-        wxNick: saved.nick,
-        wxContact: saved.contact,
-        avatarUrl: saved.avatarUrl || "",
-        uidCode: saved.uidCode,
-        nickInitial: saved.nick ? saved.nick.slice(0, 1) : "微",
-      });
-    }).catch(() => {});
-  },
-  pushCloudProfile(connected = true) {
-    if (this.data.cloudUnavailable || !community.syncProfile || typeof wx === "undefined" || !wx.cloud) return Promise.resolve(null);
-    return community.syncProfile({
-      connected,
-      nick: this.data.wxNick,
-      contact: this.data.wxContact,
-      avatarUrl: this.data.avatarUrl,
-    }).then((res) => {
-      if (res && res.uidCode) {
-        writeQuickProfile({
-          connected,
-          nick: this.data.wxNick,
-          contact: this.data.wxContact,
-          avatarUrl: this.data.avatarUrl,
-          uidCode: res.uidCode,
-        });
-        this.setData({ uidCode: res.uidCode });
-      }
-      return res;
-    }).catch(() => null);
-  },
+
   refreshGroupState(openAfterPaid = false, attempt = 0) {
     this.setData({ checking: true });
     const req = community.status().then((state) => {
       if (!state) return;
+      this._statusResolved = true;
+      const paymentEnabled = state.paymentEnabled !== false;
+      const consultOnlyMode = Boolean(this.data.isIos || !paymentEnabled);
       const joinedRaw = Number(state.joinedCount);
       const validJoined = state.joinedCount !== null && state.joinedCount !== undefined && Number.isInteger(joinedRaw) && joinedRaw >= 0
         ? joinedRaw
@@ -311,12 +370,16 @@ Page({
       const expiry = isPaid && rawOrder.fulfillment && rawOrder.fulfillment.endsAt
         ? displayBeijing(rawOrder.fulfillment.endsAt)
         : "";
-      const checkoutReady = Boolean(COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage && state.checkoutReady);
+      const checkoutReady = Boolean(!consultOnlyMode && COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage && state.checkoutReady);
+      if (state.profile || state.visitorCode) {
+        this.applyRemoteProfile(state.profile || null, state.visitorCode);
+      }
       this.setData({
         ...ladderPatch,
+        paymentEnabled,
+        consultOnlyMode,
         checkoutReady,
         checking: false,
-        ...(!this.data.hasDirectPay ? { cloudUnavailable: false } : {}),
         joinedGroup: isPaid,
         joinedExpiry: expiry,
         orderId: (rawOrder && rawOrder.orderId) || "",
@@ -326,151 +389,146 @@ Page({
       } else if (openAfterPaid && attempt < 5) {
         this._payPollTimer = setTimeout(() => this.refreshGroupState(true, attempt + 1), [800, 1600, 2600, 4000, 6000][attempt]);
       }
-    }).catch((err) => {
-      const isDown = Boolean(
-        (err && err.channelUnavailable)
-          || (community.isChannelUnavailableError && community.isChannelUnavailableError(err)),
-      );
-      this.setData({
-        checking: false,
-        ...(isDown && !this.data.hasDirectPay ? { cloudUnavailable: true } : {}),
-      });
+    }).catch(() => {
+      this.setData({ checking: false });
     });
     this._statusPromise = req;
     return req;
   },
+
   noop() {},
-  onQuickWxLogin() {
-    if (this.data.quickLogging) return;
-    this.setData({ quickLogging: true });
-    const finishLogin = () => {
-      const saved = writeQuickProfile({
-        connected: true,
-        nick: this.data.wxNick,
-        contact: this.data.wxContact,
-        avatarUrl: this.data.avatarUrl,
-        uidCode: this.data.uidCode,
+
+  openProfileSheet() {
+    const vText = this.data.visitorCodeText || formatCodeText(community.getVisitorCode && community.getVisitorCode());
+    this.setData({
+      profileSheetShow: true,
+      quickLogging: !this.data.quickLogged,
+      visitorCodeText: vText,
+      nickFocus: !this.data.wxNick,
+      contactFocus: false,
+    });
+    track("wx_quick_login", { page: "me" });
+    if (community.ensureLogin) {
+      community.ensureLogin().then((res) => {
+        const nextCode = formatCodeText((res && res.visitorCode) || (community.getVisitorCode && community.getVisitorCode())) || this.data.visitorCodeText;
+        if (res && res.profile) this.applyRemoteProfile(res.profile, nextCode);
+        const saved = writeQuickProfile({
+          connected: true,
+          nick: this.data.wxNick,
+          contact: this.data.wxContact,
+          avatarUrl: this.data.avatarUrl,
+          uidCode: nextCode || "#000000",
+        });
+        this.setData({
+          quickLogging: false,
+          quickLogged: true,
+          visitorCodeText: nextCode,
+          nickInitial: saved.nick ? saved.nick.slice(0, 1) : "微",
+        });
+      }).catch(() => {
+        this.setData({ quickLogging: false, quickLogged: true });
       });
-      const needNick = !saved.nick;
-      const needContact = !saved.contact;
-      this.setData({
-        quickLogging: false,
-        quickLogged: true,
-        uidCode: saved.uidCode || this.data.uidCode,
-        profileEditing: needNick || needContact,
-        nickFocus: needNick,
-        contactFocus: !needNick && needContact,
-        nickInitial: saved.nick ? saved.nick.slice(0, 1) : "微",
-      }, () => {
-        if ((needNick || needContact) && typeof wx !== "undefined" && typeof wx.pageScrollTo === "function") {
-          try { wx.pageScrollTo({ scrollTop: 9999, duration: 160 }); } catch (_) {}
-        }
-      });
-      track("wx_quick_login", { page: "me" });
-      if (!this.data.cloudUnavailable) {
-        this.pushCloudProfile(true).then(() => this.pullCloudProfile());
-      }
-      if (this.data.hasDirectPay || (!this.data.cloudUnavailable && typeof wx !== "undefined" && wx.cloud)) {
-        this.refreshGroupState(false);
-      }
-      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-        wx.showToast({ title: needNick ? "点键盘上方填入微信名" : "已连接微信身份", icon: "none" });
-      }
-    };
-    if (typeof wx !== "undefined" && typeof wx.login === "function") {
-      wx.login({
-        timeout: 6000,
-        complete: () => finishLogin(),
-      });
-      return;
+    } else {
+      this.setData({ quickLogging: false, quickLogged: true });
     }
-    finishLogin();
   },
+
+  onQuickWxLogin() {
+    this.openProfileSheet();
+  },
+
+  closeProfileSheet() {
+    this.setData({
+      profileSheetShow: false,
+      nickFocus: false,
+      contactFocus: false,
+      inputActive: false,
+    });
+  },
+
+  // 1:1 问岳头像压缩同步：wx.compressImage(quality:50, compressedWidth:96) -> <=22KB data:image/jpeg;base64,... -> Upstash Redis
   onChooseAvatar(e) {
     const url = (e && e.detail && e.detail.avatarUrl) || "";
     if (!url) return;
-    const applyAvatar = (finalUrl) => {
+    const finishAvatar = (finalAvatar) => {
+      const vText = this.data.visitorCodeText || formatCodeText(community.getVisitorCode && community.getVisitorCode());
       const saved = writeQuickProfile({
         connected: true,
         nick: this.data.wxNick,
         contact: this.data.wxContact,
-        avatarUrl: finalUrl,
-        uidCode: this.data.uidCode,
+        avatarUrl: finalAvatar,
+        uidCode: vText || "#000000",
       });
-      const needNick = !saved.nick;
       this.setData({
         quickLogged: true,
         avatarUrl: saved.avatarUrl,
-        profileEditing: needNick || !saved.contact,
-        nickFocus: needNick,
+        profileSheetShow: this.data.profileSheetShow || !saved.nick,
+        nickFocus: !saved.nick,
         nickInitial: saved.nick ? saved.nick.slice(0, 1) : "微",
       });
       this.pushCloudProfile(true);
+      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+        wx.showToast({ title: saved.nick ? "微信头像已同步" : "请继续点选微信昵称", icon: "none" });
+      }
     };
-    applyAvatar(url);
-    if (/^(wxfile|http:\/\/tmp)\b/i.test(url) && typeof wx !== "undefined") {
-      if (typeof wx.getFileSystemManager === "function") {
-        try {
-          wx.getFileSystemManager().saveFile({
-            tempFilePath: url,
-            success: (savedRes) => {
-              if (savedRes && savedRes.savedFilePath) applyAvatar(savedRes.savedFilePath);
-            },
-          });
-        } catch (_) {}
-      }
-      if (!this.data.cloudUnavailable && wx.cloud && typeof wx.cloud.uploadFile === "function") {
-        const cloudPath = `user-avatars/${this.data.uidCode || Date.now()}-${Math.floor(Math.random() * 1000)}.jpg`;
-        wx.cloud.uploadFile({
-          cloudPath,
-          filePath: url,
-          success: (up) => {
-            if (up && up.fileID) applyAvatar(up.fileID);
-          },
-        });
-      }
+
+    if (
+      typeof wx !== "undefined"
+      && wx
+      && typeof wx.compressImage === "function"
+      && typeof wx.getFileSystemManager === "function"
+      && url.indexOf("data:image/") !== 0
+    ) {
+      wx.compressImage({
+        src: url,
+        quality: 50,
+        compressedWidth: 96,
+        success: (res) => {
+          try {
+            const b64 = wx.getFileSystemManager().readFileSync((res && res.tempFilePath) || url, "base64");
+            if (b64 && b64.length <= 22000) {
+              finishAvatar(`data:image/jpeg;base64,${b64}`);
+              return;
+            }
+          } catch (_) {}
+          finishAvatar(url);
+        },
+        fail: () => finishAvatar(url),
+      });
+      return;
     }
-    if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-      wx.showToast({ title: this.data.wxNick ? "头像已同步" : "请继续点选微信昵称", icon: "none" });
-    }
+    finishAvatar(url);
   },
-  toggleProfileEdit() {
-    const next = !this.data.profileEditing;
-    this.setData({
-      profileEditing: next,
-      nickFocus: next && !this.data.wxNick,
-      contactFocus: next && Boolean(this.data.wxNick) && !this.data.wxContact,
-    }, () => {
-      if (next && typeof wx !== "undefined" && typeof wx.pageScrollTo === "function") {
-        try { wx.pageScrollTo({ scrollTop: 9999, duration: 160 }); } catch (_) {}
-      }
-    });
-  },
+
   onNickInput(e) {
     const val = (e && e.detail && e.detail.value) || "";
     this.setData({ wxNick: val });
   },
+
   onNickChange(e) {
     const val = String((e && e.detail && e.detail.value) || "").trim();
     if (!val) return;
+    const vText = this.data.visitorCodeText || formatCodeText(community.getVisitorCode && community.getVisitorCode());
     const saved = writeQuickProfile({
       connected: true,
       nick: val,
       contact: this.data.wxContact,
       avatarUrl: this.data.avatarUrl,
-      uidCode: this.data.uidCode,
+      uidCode: vText || "#000000",
     });
     this.setData({
+      quickLogged: true,
       wxNick: saved.nick,
       nickInitial: saved.nick.slice(0, 1),
       nickFocus: false,
-      contactFocus: !saved.contact,
     });
     this.pushCloudProfile(true);
   },
+
   onInputFocus() {
     this.setData({ inputActive: true });
   },
+
   onNickBlur(e) {
     const val = e && e.detail && typeof e.detail.value === "string" ? e.detail.value.trim() : this.data.wxNick;
     this.setData({ inputActive: false, nickFocus: false });
@@ -478,90 +536,126 @@ Page({
       this.onNickChange({ detail: { value: val } });
     }
   },
-  onContactBlur() {
-    this.setData({ inputActive: false, contactFocus: false });
-  },
-  onGetPhoneNumber(e) {
-    const cloudID = e && e.detail && e.detail.cloudID;
-    if (!cloudID || !community.bindPhone) {
-      this.setData({ contactFocus: true });
-      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-        wx.showToast({ title: "请在左侧直接输入微信号", icon: "none" });
-      }
-      return;
-    }
-    community.bindPhone(cloudID).then((res) => {
-      const phone = (res && res.contact) || "";
-      if (!phone) throw new Error("empty");
-      const saved = writeQuickProfile({
-        connected: true,
-        nick: this.data.wxNick,
-        contact: phone,
-        avatarUrl: this.data.avatarUrl,
-        uidCode: (res && res.uidCode) || this.data.uidCode,
-      });
-      this.setData({
-        wxContact: saved.contact,
-        uidCode: saved.uidCode,
-        contactFocus: false,
-        profileEditing: !saved.nick,
-      });
-      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-        wx.showToast({ title: "已带出绑定手机号", icon: "success" });
-      }
-    }).catch(() => {
-      this.setData({ contactFocus: true });
-      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-        wx.showToast({ title: "请直接输入微信号或手机号", icon: "none" });
-      }
-    });
-  },
+
   onContactInput(e) {
     const val = (e && e.detail && e.detail.value) || "";
     this.setData({ wxContact: val });
   },
-  saveQuickProfile() {
+
+  onContactBlur(e) {
+    const val = e && e.detail && typeof e.detail.value === "string" ? e.detail.value.trim() : this.data.wxContact;
+    this.setData({ inputActive: false, contactFocus: false });
+    if (val !== undefined) {
+      const vText = this.data.visitorCodeText || formatCodeText(community.getVisitorCode && community.getVisitorCode());
+      writeQuickProfile({
+        connected: true,
+        nick: this.data.wxNick,
+        contact: val,
+        avatarUrl: this.data.avatarUrl,
+        uidCode: vText || "#000000",
+      });
+    }
+  },
+
+  saveProfileSheet() {
+    const vText = this.data.visitorCodeText || formatCodeText(community.getVisitorCode && community.getVisitorCode());
     const saved = writeQuickProfile({
       connected: true,
       nick: this.data.wxNick,
       contact: this.data.wxContact,
       avatarUrl: this.data.avatarUrl,
-      uidCode: this.data.uidCode,
+      uidCode: vText || "#000000",
     });
     this.setData({
       quickLogged: true,
       wxNick: saved.nick,
       wxContact: saved.contact,
       nickInitial: saved.nick ? saved.nick.slice(0, 1) : "微",
-      profileEditing: false,
+      profileSheetShow: false,
+      nickFocus: false,
+      contactFocus: false,
+      inputActive: false,
     });
     this.pushCloudProfile(true);
     if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-      wx.showToast({ title: "已保存档案", icon: "success" });
+      wx.showToast({ title: "资料已同步", icon: "success" });
     }
   },
+
   logoutProfile() {
     writeQuickProfile({ connected: false, nick: "", contact: "", avatarUrl: "", uidCode: "" });
     this.pushCloudProfile(false);
     this.setData({
       quickLogged: false,
-      profileEditing: false,
+      profileSheetShow: false,
+      nickFocus: false,
+      contactFocus: false,
+      inputActive: false,
       wxNick: "",
       wxContact: "",
       avatarUrl: "",
-      uidCode: "",
       nickInitial: "岳",
     });
     if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
       wx.showToast({ title: "已退出登录", icon: "none" });
     }
   },
+
+  async confirmSeatIfChanged(hadSeatBefore, priceBefore) {
+    if (hadSeatBefore && this.data.priceCny === priceBefore) return true;
+    if (typeof wx === "undefined" || typeof wx.showModal !== "function") return true;
+    return new Promise((resolve) => {
+      wx.showModal({
+        title: "确认当前席位年费",
+        content: `实时核对当前为第 ${this.data.seatNumber} 位创始席位，实付年费 ¥${this.data.priceCny}/年（下一席立涨至 ¥${this.data.nextPriceCny}），确认继续微信支付？`,
+        confirmText: "确认支付",
+        cancelText: "暂不支付",
+        success: (res) => resolve(Boolean(res && res.confirm)),
+        fail: () => resolve(false),
+      });
+    });
+  },
+
   async buyDirect() {
     if (this.data.paying) return;
     if (this.data.joinedGroup) {
       this.openPaidQr();
       return;
     }
+    if (this.data.consultOnlyMode) {
+      this.copyConsultWechat();
+      return;
+    }
+    const hadSeatBefore = Boolean(this.data.seatReady && this.data.joinedCount !== null);
+    const priceBefore = this.data.priceCny;
+    if (!this._statusResolved || !hadSeatBefore || this.data.checking) {
+      const canLoad = typeof wx !== "undefined" && typeof wx.showLoading === "function";
+      if (canLoad) wx.showLoading({ title: "正在核对实时席位", mask: true });
+      try {
+        await (this._statusPromise || this.refreshGroupState(false));
+      } finally {
+        if (canLoad && typeof wx.hideLoading === "function") {
+          try { wx.hideLoading(); } catch (_) {}
+        }
+      }
+    }
+    if (this.data.joinedGroup) {
+      this.openPaidQr();
+      return;
+    }
+    if (this.data.consultOnlyMode) {
+      this.copyConsultWechat();
+      return;
+    }
+    if (!this.data.seatReady || this.data.joinedCount === null) {
+      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+        wx.showToast({ title: "网络同步中，请稍后再试", icon: "none" });
+      }
+      return;
+    }
+    const confirmedSeat = await this.confirmSeatIfChanged(hadSeatBefore, priceBefore);
+    if (!confirmedSeat) return;
+
     this.setData({ paying: true });
     track("pay_click", {
       page: "me",
@@ -585,24 +679,29 @@ Page({
           ios: Boolean(res && res.iosBlocked),
           message: String((res && res.message) || "").slice(0, 80),
         });
-        if (res && res.channelDown && !this.data.hasDirectPay) {
-          this.setData({ cloudUnavailable: true });
-        }
       }
     } finally {
       this.setData({ paying: false });
     }
   },
+
   openQrPay() {
     openPage("/pages/qr-pay/index?entry=me_alt");
   },
+
+  openRedeemOnly() {
+    openPage("/pages/qr-pay/index?entry=me_redeem&mode=redeem");
+  },
+
   openPaidQr() {
     if (!this.data.joinedGroup || !this.data.qrReady) return;
     this.setData({ showQr: true });
   },
+
   closePaidQr() {
     this.setData({ showQr: false, showConsultQr: false });
   },
+
   openConsultQrModal() {
     if (this.data.qrReady) {
       this.setData({ showConsultQr: true });
@@ -611,7 +710,9 @@ Page({
     }
     openPage("/pages/community/index");
   },
+
   keepPaidQrOpen() {},
+
   copyConsultWechat() {
     if (!this.data.consultWechat || typeof wx === "undefined" || typeof wx.setClipboardData !== "function") {
       openPage("/pages/community/index");
@@ -621,26 +722,33 @@ Page({
       data: this.data.consultWechat,
       success: () => {
         this.setData({ copiedWechat: true });
-        wx.showToast({ title: "已复制群主微信号", icon: "none" });
+        track("service_copy", { id: "paid-group", from: "me" });
+        wx.showToast({ title: "已复制主理人微信号", icon: "none" });
       },
     });
   },
+
   openTerms() {
     openPage("/pages/community-terms/index");
   },
+
   openCommunityDetail() {
     openPage("/pages/community/index");
   },
+
   openPerkEntry(e) {
     const url = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.url;
     if (url) openPage(url);
   },
+
   openLegal() {
     openPage("/pages/legal/index");
   },
+
   goHomeTab() {
     goHome();
   },
+
   onShareAppMessage() {
     return { title: "望岳｜个人中心与年度陪伴群", path: "/pages/index/index" };
   },

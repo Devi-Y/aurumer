@@ -92,8 +92,25 @@ function historicalGoldRows(snapshot, kind = "international") {
 
 function domesticGoldClose(snapshot) {
   const rows = historicalGoldRows(snapshot, "domestic");
-  if (!rows.length) return null;
-  const last = rows[rows.length - 1];
+  const last = rows.length ? rows[rows.length - 1] : null;
+  const liveQuote = snapshot?.gold?.quotes?.domestic;
+  const livePrice = Number(liveQuote && liveQuote.price);
+  if (Number.isFinite(livePrice) && livePrice > 0) {
+    const quoteDay = dayOf(liveQuote.asOf);
+    if (!last || (quoteDay && quoteDay >= last.date)) {
+      const liveChg = Number(liveQuote.changePercent);
+      const mergedChange = Number.isFinite(liveChg)
+        ? liveChg
+        : (rows.length ? recentChange(withLatestQuote(rows, liveQuote), 1) : null);
+      return {
+        price: livePrice,
+        asOf: quoteDay || liveQuote.asOf || (last && last.date) || "",
+        currency: liveQuote.currency || "CNY/g",
+        changePercent: mergedChange,
+      };
+    }
+  }
+  if (!last) return null;
   return { price: last.close, asOf: last.date, currency: "CNY/g", changePercent: recentChange(rows, 1) };
 }
 

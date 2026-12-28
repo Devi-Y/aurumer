@@ -199,3 +199,129 @@ test("dual-channel payment routes direct v3 HTTP first, falls back to cloudPay, 
   assert.equal(modalShown.confirmText, "换扫码支付");
   assert.match(navigatedUrl, /^\/pages\/qr-pay\/index\?entry=me_annual/);
 });
+
+test("0.8.1 S-P0-3/P0-4: Me drawer syncs 96px Base64 avatar & #XXXXXX code, removes broken phone button, locks step price, and enforces iOS/review compliance", async () => {
+  const meWxml = readFileSync(new URL("../miniprogram/pages/me/index.wxml", import.meta.url), "utf8");
+  const meJsSrc = readFileSync(new URL("../miniprogram/pages/me/index.js", import.meta.url), "utf8");
+  const commWxml = readFileSync(new URL("../miniprogram/pages/community/index.wxml", import.meta.url), "utf8");
+  const qrWxml = readFileSync(new URL("../miniprogram/pages/qr-pay/index.wxml", import.meta.url), "utf8");
+  const qrJsSrc = readFileSync(new URL("../miniprogram/pages/qr-pay/index.js", import.meta.url), "utf8");
+  const offersSrc = readFileSync(new URL("../miniprogram/config/offers.js", import.meta.url), "utf8");
+  const legalJsSrc = readFileSync(new URL("../miniprogram/pages/legal/index.js", import.meta.url), "utf8");
+
+  // 1) 提审红线与死按钮彻底清零
+  assert.doesNotMatch(meWxml, /getPhoneNumber|微信带出|原价/);
+  assert.doesNotMatch(commWxml, /原价/);
+  assert.doesNotMatch(meJsSrc, /quick-stars|bindPhone|onGetPhoneNumber|generateLocalUidCode/);
+  assert.doesNotMatch(qrWxml, /解决苹果端受限|苹果端/);
+  assert.doesNotMatch(offersSrc, /yunti2\.net/i);
+  assert.doesNotMatch(legalJsSrc, /1288/);
+  assert.match(meWxml, /class="ps-panel"/);
+  assert.match(meWxml, /席位核对中…/);
+
+  // 2) 我的页：无缓存初态 seatReady=false，buyDirect 必须等待查价返回并弹窗确认新席位价（杜绝写298扣498）
+  let mePage;
+  let statusResolver;
+  let payStartedWith = null;
+  let savedProfilePayload = null;
+  let confirmModalContent = "";
+  const mockSvc = {
+    isIosPlatform: () => false,
+    getVisitorCode: () => "9F8E7D",
+    formatVisitorCode: (c) => (c ? `#${String(c).replace(/^#/, "")}` : ""),
+    ensureLogin: async () => ({ sessionToken: "tok_1", visitorCode: "9F8E7D", profile: { nick: "望岳老友", contact: "wy_user" } }),
+    status: () => new Promise((resolve) => { statusResolver = resolve; }),
+    saveProfile: async (p) => { savedProfilePayload = p; return { visitorCode: "9F8E7D" }; },
+    startMembershipPayment: async (opts) => { payStartedWith = opts; return { ok: true, orderId: "AC20261228LOCK0001", confirmed: true }; },
+  };
+  vm.runInNewContext(meJsSrc, {
+    Page: (p) => {
+      mePage = p;
+      mePage.data = { ...p.data };
+      mePage.setData = (v) => Object.assign(mePage.data, v);
+    },
+    require: (id) => (id === "../../services/community" ? mockSvc : id === "../../utils/analytics" ? { track() {} } : localRequire(id)),
+    wx: {
+      getStorageSync: () => null,
+      setStorageSync: () => {},
+      showLoading() {},
+      hideLoading() {},
+      showToast() {},
+      compressImage: ({ success }) => success({ tempFilePath: "wxfile://compressed_96.jpg" }),
+      getFileSystemManager: () => ({ readFileSync: () => "QUJDREVGRw==" }),
+      showModal: (m) => {
+        confirmModalContent = m.content;
+        m.success({ confirm: true });
+      },
+    },
+    setInterval: () => 1,
+    clearInterval() {},
+    setTimeout() {},
+    clearTimeout() {},
+  });
+
+  mePage.onLoad();
+  assert.equal(mePage.data.seatReady, false);
+  assert.equal(mePage.data.joinedCount, null);
+  assert.equal(mePage.data.visitorCodeText, "#9F8E7D");
+
+  // 用户在查价未返回前抢点 buyDirect
+  const buyTask = mePage.buyDirect();
+  assert.equal(payStartedWith, null, "must not launch payment before status resolves");
+  statusResolver({ checkoutReady: true, paymentEnabled: true, joinedCount: 2, order: null });
+  await buyTask;
+  assert.equal(mePage.data.seatReady, true);
+  assert.equal(mePage.data.seatNumber, 3);
+  assert.equal(mePage.data.priceCny, 498);
+  assert.match(confirmModalContent, /第 3 位创始席位.*¥498/);
+  assert.ok(payStartedWith, "launches payment only after seat confirmation");
+
+  // 头像 96px Base64 压缩与 Redis saveProfile 同步
+  mePage.onChooseAvatar({ detail: { avatarUrl: "wxfile://tmp_avatar.jpg" } });
+  await new Promise((r) => setImmediate(r));
+  assert.equal(mePage.data.avatarUrl, "data:image/jpeg;base64,QUJDREVGRw==");
+  assert.equal(savedProfilePayload.avatarUrl, "data:image/jpeg;base64,QUJDREVGRw==");
+
+  // 3) 服务端提审开关 paymentEnabled=false 或 iOS 平台自动进入 consultOnlyMode
+  statusResolver = null;
+  const reviewTask = mePage.refreshGroupState(false);
+  statusResolver({ checkoutReady: true, paymentEnabled: false, joinedCount: 2, order: null });
+  await reviewTask;
+  assert.equal(mePage.data.consultOnlyMode, true);
+  assert.equal(mePage.data.checkoutReady, false);
+
+  // 4) qr-pay 扫码页：服务端返回 49800 分（第3位）时，席位号必须同步为 3，绝不穿帮显示第1位
+  let qrPage;
+  vm.runInNewContext(qrJsSrc, {
+    Page: (p) => {
+      qrPage = p;
+      qrPage.data = { ...p.data };
+      qrPage.setData = (v) => Object.assign(qrPage.data, v);
+    },
+    require: (id) => (id === "../../services/community"
+      ? {
+        isIosPlatform: () => false,
+        getVisitorCode: () => "9F8E7D",
+        formatVisitorCode: (c) => `#${c}`,
+        status: async () => ({ paymentEnabled: true, joinedCount: 2 }),
+        createNativeOrder: async () => ({
+          orderId: "AC20261228NATIVE03",
+          amountFen: 49800,
+          joinedCount: 2,
+          seatNumber: 3,
+          visitorCode: "9F8E7D",
+          checkout: { qrDataUrl: "data:image/png;base64,iVBORw0KGgo=" },
+        }),
+      }
+      : id === "../../utils/analytics" ? { track() {} } : localRequire(id)),
+    wx: { getStorageSync: () => null, setStorageSync: () => {} },
+    setTimeout: () => 1,
+    clearTimeout() {},
+  });
+  qrPage.onLoad({});
+  await new Promise((r) => setImmediate(r));
+  assert.equal(qrPage.data.seatReady, true);
+  assert.equal(qrPage.data.seatNumber, 3);
+  assert.equal(qrPage.data.priceCny, 498);
+  assert.equal(qrPage.data.visitorCodeText, "#9F8E7D");
+});

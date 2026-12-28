@@ -68,9 +68,33 @@ function profileHoldings(profile, snapshot) {
   return (profile.holdings || []).map(([ticker, name, weight]) => ({ ticker, name, weight }));
 }
 
+const DISCONTINUED_MAX_AGE_MS = 270 * 86400000;
+
+function referenceReportMs(snapshot) {
+  const dates = (snapshot?.investors || [])
+    .map((inv) => Date.parse(inv && inv.reportDate))
+    .filter(Number.isFinite);
+  if (dates.length) return Math.max(...dates);
+  const snapMs = Date.parse(snapshot?.updatedAt);
+  return Number.isFinite(snapMs) ? snapMs : NaN;
+}
+
+function isDiscontinuedInvestor(profile, snapshot, refMs) {
+  const live = (snapshot?.investors || []).find((item) => item && item.id === profile.id);
+  if (!live) return false;
+  if (live.discontinued || live.archived) return true;
+  const repMs = Date.parse(live.reportDate);
+  if (Number.isFinite(repMs) && Number.isFinite(refMs) && refMs - repMs > DISCONTINUED_MAX_AGE_MS) {
+    return true;
+  }
+  return false;
+}
+
 function buildGuruOverlapRows(snapshot) {
   const buckets = new Map();
+  const refMs = referenceReportMs(snapshot);
   for (const profile of SMART_MONEY_PROFILES) {
+    if (isDiscontinuedInvestor(profile, snapshot, refMs)) continue;
     const seenInProfile = new Set();
     for (const holding of profileHoldings(profile, snapshot)) {
       const entity = canonicalEntity(holding.ticker, holding.name);

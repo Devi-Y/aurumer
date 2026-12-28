@@ -257,10 +257,10 @@ function buildHkDecisionProfile(item, snapshot, options = {}) {
     allotmentShort = `1手 ${oneLotDisclosed.toFixed(1)}%`;
   } else if (oversub != null) {
     if (oversub >= 1000) {
-      allotmentRateText = "超热抢购：预计1手中签约 1%–5%（甲尾约 50%–70%）";
+      allotmentRateText = "超热抢购：预计1手中签约 1%–5%（甲尾(约400万档)约 50%–70%）";
       allotmentShort = "预计1手 1%–5%";
     } else if (oversub >= 100) {
-      allotmentRateText = "热门抢购：预计1手中签约 5%–12%（甲尾稳中1–3手）";
+      allotmentRateText = "热门抢购：预计1手中签约 5%–12%（甲尾(约400万档)稳中1–3手）";
       allotmentShort = "预计1手 5%–12%";
     } else if (oversub >= 15) {
       allotmentRateText = "温和认购：预计1手中签约 15%–40%";
@@ -285,7 +285,7 @@ function buildHkDecisionProfile(item, snapshot, options = {}) {
 
   const allotmentBoostTip = applyTone === "avoid"
     ? "冷门票一手中签率往往高达 70%–100%，容易中签反而容易亏钱，不靠多申购提签。"
-    : "FINI零息机制下，用2–3个免申购费账户各打「现金1手」(0成本中签率直接翻倍)，性价比远高于单户盲目加手。";
+    : "FINI(零息冻资)机制下，用2–3个免申购费账户各打「现金1手」(0成本中签率直接翻倍)，性价比远高于单户盲目加手。";
 
   // 3. 明确是否建议杠杆申购（含盈亏平衡计算）
   const feeCost1Lot = entryFee != null ? Math.round(entryFee * 0.010085) : 50;
@@ -367,8 +367,8 @@ function buildHkDecisionProfile(item, snapshot, options = {}) {
     }
   }
 
-  const exitTimingRule = "前夜暗盘胜率(75.5%)高于首日(68.4%)：暗盘冲入参考带建议先卖半仓锁利、留半仓看首日早盘；若暗盘破发（历史87.5%首日续跌）果断离场不恋战。";
-  const winBoostRule = "申购截止最后半天核对券商超购倍数：≥100倍坚定参与（≥500倍历史胜率89%），若不足15倍（历史胜率仅22%）果断撤单放弃，可避开近八成破发股。";
+  const exitTimingRule = "前夜暗盘(上市前夜)胜率(75.5%)高于首日(68.4%)：暗盘冲入参考带建议先卖半仓锁利、留半仓看首日早盘；若暗盘破发（历史87.5%首日续跌）果断离场不恋战。";
+  const winBoostRule = "申购截止最后半天核对券商超购(抢购倍数)：≥100倍坚定参与（≥500倍历史胜率89%），若不足15倍（历史胜率仅22%）果断撤单放弃，可避开近八成破发股。";
 
   return {
     ended: false,
@@ -488,25 +488,25 @@ function buildHkBacktestPlaybook(snapshot) {
       {
         key: "heat",
         tag: "提盈利胜率",
-        title: `截止前看超购：≥500倍胜率 ${superHot.winPct ?? 89}%，不足15倍仅 ${cold.winPct ?? 22}%`,
+        title: `截止前看超购(抢购倍数)：≥500倍胜率 ${superHot.winPct ?? 89}%，不足15倍仅 ${cold.winPct ?? 22}%`,
         desc: `回溯 ${history.length} 只新股：最后半天只打超购过百倍热票、放弃 <15 倍冷门票，可过滤近八成破发坑。`,
       },
       {
         key: "structure",
         tag: "选股避坑",
         title: `非A+H首日中位 ${fmtSignedPct(nonAh.p50 ?? 30.9)}，A+H股中位仅 ${fmtSignedPct(ah.p50 ?? 2.4)}`,
-        desc: "优先选「非A+H + 双保荐 + 有基石锁仓 + 有绿鞋护盘」新股；A+H大盘股受A股价格压制，肉少易走平。",
+        desc: "优先选「非A+H + 双保荐 + 基石(机构锁仓) + 绿鞋(破发护盘)」新股；A+H大盘股受A股价格压制，肉少易走平。",
       },
       {
         key: "allot",
         tag: "提中签与杠杆",
-        title: `超热票1手均签 ${(superHot.avgOneLot ?? 3.2).toFixed(1)}%（甲尾${Math.round(superHot.avgATail ?? 65)}%），温和票禁上杠杆`,
-        desc: `FINI零息时代优先用多户各打「现金1手」(0成本中签率翻倍)；仅超购≥500倍高分票值得10倍融资，50–500倍温和票中位仅${fmtSignedPct(warm.p50 ?? 0.6)}上杠杆反亏利息。`,
+        title: `超热票1手均签 ${(superHot.avgOneLot ?? 3.2).toFixed(1)}%（甲尾(约400万档)${Math.round(superHot.avgATail ?? 65)}%），温和票禁上杠杆`,
+        desc: `FINI(零息冻资)时代优先用多户各打「现金1手」(0成本中签率翻倍)；仅超购≥500倍高分票值得10倍融资，50–500倍温和票中位仅${fmtSignedPct(warm.p50 ?? 0.6)}上杠杆反亏利息。`,
       },
       {
         key: "exit",
         tag: "中签怎么卖",
-        title: `前夜暗盘胜率 ${all.greyWinPct ?? 75}% 高于首日 ${all.winPct ?? 67}%，暗盘跌则 ${greyDownStayDownPct}% 首日续跌`,
+        title: `暗盘(上市前夜)胜率 ${all.greyWinPct ?? 75}% 高于首日 ${all.winPct ?? 67}%，暗盘跌则 ${greyDownStayDownPct}% 首日续跌`,
         desc: `暗盘收涨的新股 ${greyUpStayUpPct}% 首日继续赚钱，可暗盘冲高卖半仓锁利、首日早盘清半仓；暗盘一旦破发不恋战不死扛。`,
       },
     ],

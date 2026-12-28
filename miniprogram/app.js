@@ -22,6 +22,6 @@ App({
   globalData: {
     dataMode: "cloud-live-with-bundled-fallback",
     memberBackendReady: Boolean(runtime.cloudEnv),
-    displayMode: "simple",
+    displayMode: "",
   },
 });

@@ -32,9 +32,9 @@
 }
 
 .gv-sub {
-  color: rgba(232, 241, 250, 0.86);
-  font-size: 23rpx;
-  line-height: 1.38;
+  color: rgba(232, 241, 250, 0.88);
+  font-size: 25rpx;
+  line-height: 1.4;
 }
 
 .gv-tax-bars {
@@ -61,12 +61,12 @@
 
 .gv-tax-label {
   color: #f8fafc;
-  font-size: 24rpx;
+  font-size: 26rpx;
   font-weight: 700;
 }
 
 .gv-tax-rate {
-  font-size: 25rpx;
+  font-size: 26rpx;
   font-weight: 820;
   font-variant-numeric: tabular-nums;
 }
@@ -93,8 +93,8 @@
 .gv-tax-fill.is-zero { background: linear-gradient(90deg, #2fb880 0%, #6ee7b7 100%); }
 
 .gv-tax-note {
-  color: rgba(219, 232, 246, 0.82);
-  font-size: 21rpx;
+  color: rgba(219, 232, 246, 0.86);
+  font-size: 24rpx;
 }
 
 .gv-tri-grid {
@@ -132,9 +132,9 @@
   flex: 1;
   min-width: 0;
   color: #f8fafc;
-  font-size: 21rpx;
+  font-size: 24rpx;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .gv-matrix-tr.is-head .gv-matrix-td {
@@ -160,32 +160,32 @@
 
 .gv-tri-badge {
   align-self: flex-start;
-  padding: 3rpx 10rpx;
+  padding: 4rpx 12rpx;
   border-radius: 8rpx;
-  background: rgba(240, 211, 161, 0.2);
+  background: rgba(240, 211, 161, 0.22);
   color: #f6d8a6;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 720;
 }
 
 .gv-tri-main {
   color: #ffffff;
-  font-size: 22rpx;
+  font-size: 26rpx;
   font-weight: 820;
-  line-height: 1.25;
+  line-height: 1.28;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .gv-tri-desc {
-  color: rgba(226, 236, 247, 0.84);
-  font-size: 20rpx;
-  line-height: 1.34;
+  color: rgba(226, 236, 247, 0.88);
+  font-size: 24rpx;
+  line-height: 1.38;
 }
 
 .gv-foot-pill {
-  padding: 10rpx 14rpx;
+  padding: 12rpx 16rpx;
   border-radius: 14rpx;
   background: rgba(246, 216, 166, 0.14);
   border: 1rpx solid rgba(246, 216, 166, 0.28);
@@ -193,9 +193,9 @@
 
 .gv-foot-text {
   color: #f7dfc0;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 640;
-  line-height: 1.35;
+  line-height: 1.38;
 }
 
 .section-list {
@@ -215,9 +215,60 @@
   background: #ffffff;
 }
 
+.offer-card.is-top-channel {
+  border: 1.5rpx solid rgba(200, 155, 94, 0.42);
+  box-shadow: 0 12rpx 30rpx rgba(15, 36, 66, 0.06);
+}
+
 .offer-card.is-dual-card {
-  padding: 6rpx 22rpx;
+  padding: 14rpx 22rpx 8rpx;
   gap: 0;
+}
+
+.channel-lead-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10rpx;
+  border-bottom: 1rpx solid #eef1f6;
+}
+
+.channel-lead-kicker {
+  color: #133a63;
+  font-size: 26rpx;
+  font-weight: 820;
+}
+
+.channel-lead-hint {
+  color: #64748b;
+  font-size: 24rpx;
+}
+
+.guide-fold-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.guide-fold-bar {
+  display: flex;
+  margin: 0 22rpx 14rpx;
+  padding: 20rpx 22rpx;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 24rpx;
+  background: #ffffff;
+}
+
+.guide-fold-title {
+  color: #133a63;
+  font-size: 27rpx;
+  font-weight: 760;
+}
+
+.guide-fold-sub {
+  color: #64748b;
+  font-size: 24rpx;
 }
 
 .dual-channel-row {
@@ -267,7 +318,7 @@
   border-radius: 8rpx;
   background: #f5ede0;
   color: #8c5a20;
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 
@@ -340,9 +391,9 @@
 }
 
 .offer-disclosure {
-  color: #94a3b8;
-  font-size: 22rpx;
-  line-height: 1.35;
+  color: #64748b;
+  font-size: 24rpx;
+  line-height: 1.4;
 }
 
 .offer-disclosure.is-clamp {
@@ -473,7 +524,7 @@
 .footer-note {
   max-width: 600rpx;
   color: #94a3b8;
-  font-size: 22rpx;
+  font-size: 24rpx;
   line-height: 1.4;
 }
 
@@ -499,13 +550,13 @@
   border-radius: 999rpx;
   background: #fbf1df;
   color: #8a5618;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 800;
 }
 
 .guide-how-text {
   color: #334155;
-  font-size: 23rpx;
+  font-size: 25rpx;
   line-height: 1.45;
   font-weight: 600;
 }
@@ -551,11 +602,11 @@
 }
 .sec-step-badge {
   flex: none;
-  padding: 3rpx 12rpx;
+  padding: 4rpx 14rpx;
   border-radius: 999rpx;
   background: #133a63;
   color: #f6d8a6;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 840;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.5rpx;
@@ -569,8 +620,8 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4rpx;
-  padding: 14rpx 16rpx;
+  gap: 6rpx;
+  padding: 16rpx 18rpx;
   border-radius: 16rpx;
   background: #f8f7f3;
   border: 1rpx solid #ebe5da;
@@ -580,13 +631,13 @@
 }
 .sec-chip-k {
   color: #7c6e56;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 720;
 }
 .sec-chip-v {
   color: #0f243e;
-  font-size: 23rpx;
+  font-size: 26rpx;
   font-weight: 760;
-  line-height: 1.36;
+  line-height: 1.4;
   word-break: break-word;
 }

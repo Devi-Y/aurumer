@@ -67,6 +67,22 @@
     "backgroundColor": "#F7F6F2",
     "backgroundTextStyle": "dark"
   },
+  "tabBar": {
+    "custom": true,
+    "color": "#7A8BA3",
+    "selectedColor": "#C89B5E",
+    "backgroundColor": "#10233E",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的"
+      }
+    ]
+  },
   "preloadRule": {
     "pages/index/index": {
       "network": "all",

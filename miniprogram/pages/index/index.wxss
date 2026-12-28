@@ -1,4 +1,4 @@
-/* 望岳 0.6.3 首页：问岳式通栏沉浸云峰单抬头 × 压边胶囊搜索框 × 3×3九宫格 × 底部三行宣言 × 双栏底导 */
+/* 望岳 0.8.1 首页：通栏晨曦群峰单抬头 × 主张置顶 × 压边胶囊搜索框 × 3×3九宫格 × 页脚品牌锚点 × 原生双栏底导 */
 
 .home-shell {
   display: flex;
@@ -52,7 +52,36 @@
   z-index: 2;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 14rpx;
+}
+
+.home-brand-left {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.home-mode-pill {
+  flex: none;
+  height: 50rpx;
+  padding: 0 20rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999rpx;
+  background: rgba(9, 25, 46, 0.36);
+  border: 1rpx solid rgba(245, 226, 188, 0.28);
+  color: #f5e2bc;
+  font-size: 24rpx;
+  font-weight: 680;
+  letter-spacing: 0.5rpx;
+}
+
+.home-mode-pill.is-on {
+  background: rgba(245, 226, 188, 0.22);
+  border-color: rgba(245, 226, 188, 0.62);
+  color: #ffffff;
 }
 
 .home-brand-crest {
@@ -214,13 +243,13 @@
 
 .quick-lbl {
   color: #64748b;
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 
 .quick-clear {
   color: #7a8ba3;
-  font-size: 23rpx;
+  font-size: 24rpx;
   padding: 4rpx 8rpx;
 }
 
@@ -261,7 +290,7 @@
   border-radius: 8rpx;
   background: #eef3fb;
   color: #133a63;
-  font-size: 21rpx;
+  font-size: 24rpx;
   font-weight: 720;
 }
 
@@ -289,7 +318,7 @@
 }
 
 .search-result-code {
-  font-size: 22rpx;
+  font-size: 24rpx;
   color: #64748b;
 }
 
@@ -378,20 +407,31 @@
 
 .core-card-sub {
   color: #6e7f91;
-  font-size: 22rpx;
-  font-weight: 520;
-  line-height: 1.2;
+  font-size: 24rpx;
+  font-weight: 540;
+  line-height: 1.25;
 }
 
 .home-foot-line {
-  margin-top: 10rpx;
-  padding: 6rpx 16rpx 12rpx;
+  margin-top: auto;
+  padding: 16rpx 16rpx 14rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
   text-align: center;
+}
+
+.home-foot-brand {
+  color: #5b6d82;
+  font-size: 24rpx;
+  font-weight: 660;
+  letter-spacing: 1.2rpx;
 }
 
 .footer-note {
   color: #8c98a6;
-  font-size: 21rpx;
+  font-size: 24rpx;
   line-height: 1.4;
 }
 
@@ -428,7 +468,7 @@
 }
 
 .hd-txt {
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 600;
   color: #64748b;
 }
@@ -464,7 +504,7 @@
     font-size: 42rpx;
   }
   .home-hero-sub {
-    font-size: 21rpx;
+    font-size: 24rpx;
   }
 }
 

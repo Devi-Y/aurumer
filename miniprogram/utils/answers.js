@@ -314,11 +314,21 @@ function hkActionFromItem(item) {
 }
 
 function hkItems(snapshot) {
+  const todayCn = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
   const current = (snapshot.hk && snapshot.hk.listings ? snapshot.hk.listings : []).map((sourceItem) => {
     const item = guardHKDates(sourceItem);
     const extractionNote = hkExtractionNote(item);
     const action = hkActionFromItem(item);
+    const deadlineIso = String(item.offerDeadline || item.offerEnd || "").slice(0, 10);
+    const listingIso = String(item.listingDate || "").slice(0, 10);
+    const pendingListing = !item.withdrawn
+      && action.group !== "cancelled"
+      && /^\d{4}-\d{2}-\d{2}$/.test(deadlineIso)
+      && /^\d{4}-\d{2}-\d{2}$/.test(listingIso)
+      && deadlineIso < todayCn
+      && listingIso >= todayCn;
     const offerBits = [
+      pendingListing ? "待上市/暗盘观察" : null,
       item.offerPrice ? `招股 ${item.offerPrice}` : null,
       item.entryFee ? `一手 ${Math.round(Number(item.entryFee))}` : null,
       item.offerDeadline || item.offerEnd || null,
@@ -338,11 +348,13 @@ function hkItems(snapshot) {
       id: String(item.rawCode || item.code || item.id).replace(/\.HK$/i, ""),
       market: "hk",
       group,
+      pendingListing,
+      stageLabel: pendingListing ? "待上市/暗盘观察" : "",
       name: item.name || "港股新股",
       code: item.code || item.rawCode,
       badge: group === "settled" ? (action.badge || "申购已结束") : action.badge,
       score: action.score,
-      scoreText: action.badge,
+      scoreText: pendingListing ? "待上市/暗盘观察" : action.badge,
       extractionNote,
       one: extractionNote
         || [action.badge, ...offerBits].filter(Boolean).join(" · "),
@@ -355,7 +367,10 @@ function hkItems(snapshot) {
       item.lenses.push("date-pending");
       return;
     }
-    if (hkLeverageEligible(item)) item.lenses.push("leverage");
+    if (item.pendingListing) {
+      item.lenses.push("pending-listing");
+    }
+    if (!item.pendingListing && hkLeverageEligible(item)) item.lenses.push("leverage");
     // 栏目页顶上那格「在售 3」以前点开落在「值得打」，而值得打只有 1 只——
     // 格子上写 3、点进去是 1。在售本身横跨值得打 / 暂缓观察 / 暂不建议三档，
     // 没有哪一档装得下，于是这里补一个只用于跳转的合集：不改任何条目的分档，
@@ -739,6 +754,38 @@ function aShareDetailFallback(snapshot, id) {
     .replace(/\.(SH|SZ)$/i, "")
     .replace(/^A-/, "");
   const wanted = normalize(id);
+  const fundHit = (snapshot.aShare?.funds || []).find((item) => normalize(item.code) === wanted);
+  if (fundHit) {
+    const raw = {
+      ...fundHit,
+      code: fundHit.code,
+      name: fundHit.name || "红利ETF",
+      shortName: fundHit.shortName || "红利ETF",
+      assetType: "fund",
+      fundType: fundHit.fundType || "ETF",
+      trackingIndex: fundHit.trackingIndex || "红利指数",
+      fundManager: fundHit.fundManager || "基金管理人",
+      financials: fundHit.financials || {},
+    };
+    const priceText = Number.isFinite(Number(raw.currentPrice))
+      ? `现价 ${Number(raw.currentPrice).toFixed(3)}`
+      : "价格待更";
+    return {
+      id: String(raw.code).replace(/\.(SH|SZ)$/i, ""),
+      market: "a",
+      group: "steady",
+      name: raw.name,
+      code: raw.code,
+      badge: "红利ETF",
+      score: null,
+      rank: null,
+      scoreText: "红利ETF",
+      rankText: "指数化收息",
+      one: `${priceText} · 指数化收息 · 分红看公告`,
+      lenses: ["core"],
+      raw,
+    };
+  }
   const quote = (snapshot.aShare?.quotes || []).find((item) => normalize(item.code) === wanted);
   if (!quote) return null;
   const financials = (snapshot.aShare?.fundamentals || []).find((item) => item.code === quote.code) || {};

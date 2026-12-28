@@ -56,6 +56,7 @@ function hydrateHkHistorySparks(rows) {
   return rows;
 }
 const { goHome, openPage } = require("../../utils/nav");
+const { getDisplayMode } = require("../../utils/display-mode");
 const { setDetailSeed } = require("../../utils/nav-seed");
 const { setDataIfChanged } = require("../../utils/set-data");
 const { track } = require("../../utils/analytics");
@@ -90,6 +91,8 @@ const {
   aggregateWeeklyKlines,
   computeKlineMeta,
   klineSvg,
+  buildKlineInteractive,
+  pickKlinePoint,
   divergingColumnsSvg,
 } = require("../../utils/svg-charts");
 
@@ -327,7 +330,7 @@ function sortHkHistoryRows(rows, sortId = "latest") {
 function buildHkModule(snapshot) {
   const items = allItems(snapshot, "hk");
   const applyItems = items.filter((item) => (item.lenses || []).some((lens) => lens === "live" || lens === "date-pending"));
-  const exitItems = items.filter((item) => item.group === "settled");
+  const exitItems = items.filter((item) => item.group === "settled" || item.pendingListing || (item.lenses || []).includes("pending-listing"));
 
   const applyList = applyItems.map((item) => {
     const raw = item.raw || {};
@@ -346,7 +349,7 @@ function buildHkModule(snapshot) {
     const lotTag = /^\d+$/.test(lotRaw) ? `一手${lotRaw}股` : "";
     const stabMgr = String(raw.stabilizingManager || "").trim();
     const hasGreenShoe = Boolean(stabMgr && !/^(无|暂无|不适用|待披露|待核|见历史|—|-)/i.test(stabMgr));
-    const tagPills = [indTag, sponsorClean ? `保荐 ${sponsorClean}` : "", hasGreenShoe ? "绿鞋稳价" : "", lotTag].filter(Boolean).slice(0, 4);
+    const tagPills = [indTag, sponsorClean ? `保荐 ${sponsorClean}` : "", hasGreenShoe ? "绿鞋(破发护盘)" : "", lotTag].filter(Boolean).slice(0, 4);
     const listingOffset = hkDeadlineOffset(raw.listingDate);
     const pendingList = Boolean(closed && listingOffset != null && listingOffset >= 0);
     const stageStep = item.group === "settled"
@@ -427,12 +430,22 @@ function buildHkModule(snapshot) {
       ? Math.max(12, Math.min(100, Math.round(Number(rawDecScore))))
       : null;
     const shortChips = hkDecision && Array.isArray(hkDecision.cardDecisionRows)
-      ? hkDecision.cardDecisionRows.map((dr) => ({
-          key: dr.key,
-          label: String(dr.label || "").replace(/建议|参考/g, ""),
-          value: String(dr.value || "").split(/[（(·，,]/)[0].trim().replace(/HK\$\s*([\d.]+)/i, "$1港元").slice(0, 11),
-          tone: dr.tone || "flat",
-        }))
+      ? hkDecision.cardDecisionRows.map((dr) => {
+          if (pendingList && dr.key === "apply") {
+            return {
+              key: "stage",
+              label: "当前阶段",
+              value: listingOffset === 0 ? "今日挂牌盯首日" : "已截止·盯暗盘",
+              tone: verdictTone || "caution",
+            };
+          }
+          return {
+            key: dr.key,
+            label: String(dr.label || "").replace(/建议|参考/g, ""),
+            value: String(dr.value || "").split(/[（(·，,]/)[0].trim().replace(/HK\$\s*([\d.]+)/i, "$1港元").slice(0, 11),
+            tone: dr.tone || "flat",
+          };
+        })
       : [];
     return {
       id: item.id,
@@ -1301,7 +1314,11 @@ function usStockRow(item, sparkCache = null, guruMap = null) {
     ? `$${Math.round(ord.buy)}–${Math.round(ord.sell)}`
     : (lo60 != null && hi60 != null ? `$${Math.round(lo60)}–${Math.round(hi60)}` : "");
   let shortVerdict = "适中";
-  if (rawOrderFields.verdictBadge === "数据待更新") shortVerdict = "待更新";
+  if (rawOrderFields.verdictBadge === "数据待更新") {
+    shortVerdict = sortPos60 != null
+      ? (sortPos60 <= 28 ? "近3月偏低" : (sortPos60 >= 75 ? "近3月偏高" : "近3月适中"))
+      : "休市收盘";
+  }
   else if (rawOrderFields.verdictTone === "worth") shortVerdict = "偏便宜";
   else if (rawOrderFields.verdictTone === "avoid") shortVerdict = "偏高";
   else if (ord && ord.state === "sell") shortVerdict = "偏贵";
@@ -1738,9 +1755,19 @@ function buildUsModule(snapshot) {
     }
     let chartSrc = "";
     let maLegend = null;
+    let klineAxis = null;
+    let klinePoints = [];
+    const kPrefix = etfMatch ? "$" : "";
+    const kDigits = etfMatch ? 2 : 0;
+    const kEndIso = String((gmIndices[active.key] && gmIndices[active.key].asOf) || (snapshot && snapshot.updatedAt) || "");
     if (effectiveMode === "dayK") {
       const kCount = 45;
       chartSrc = klineSvg(rawK, { width: 640, height: 196, maxBars: kCount });
+      const kPack = buildKlineInteractive(rawK, { width: 640, height: 196, maxBars: kCount, endDate: kEndIso, prefix: kPrefix, digits: kDigits });
+      if (kPack) {
+        klineAxis = { yTicks: kPack.yTicks, startDate: kPack.startDate, endDate: kPack.endDate };
+        klinePoints = kPack.points;
+      }
       const meta = computeKlineMeta(rawK, kCount);
       if (meta) {
         maLegend = {
@@ -1752,10 +1779,16 @@ function buildUsModule(snapshot) {
     } else if (effectiveMode === "weekK") {
       const wk = rawWk.length >= 12 ? rawWk : aggregateWeeklyKlines(rawK);
       const wkBars = Math.min(26, Math.max(18, wk.length));
-      chartSrc = wk.length >= 4
+      const useWk = wk.length >= 4;
+      chartSrc = useWk
         ? klineSvg(wk, { width: 640, height: 196, maxBars: wkBars })
         : klineSvg(rawK, { width: 640, height: 196, maxBars: 45 });
-      const meta = computeKlineMeta(wk.length >= 4 ? wk : rawK, wkBars);
+      const kPack = buildKlineInteractive(useWk ? wk : rawK, { width: 640, height: 196, maxBars: useWk ? wkBars : 45, endDate: kEndIso, isWeekly: useWk, prefix: kPrefix, digits: kDigits });
+      if (kPack) {
+        klineAxis = { yTicks: kPack.yTicks, startDate: kPack.startDate, endDate: kPack.endDate };
+        klinePoints = kPack.points;
+      }
+      const meta = computeKlineMeta(useWk ? wk : rawK, wkBars);
       if (meta) {
         maLegend = {
           ma5Text: meta.ma5 != null ? `5周均线 ${fmtBound(meta.ma5)}` : "",
@@ -1779,6 +1812,7 @@ function buildUsModule(snapshot) {
       isKlineMode: effectiveMode === "dayK" || effectiveMode === "weekK",
       hasKline,
       maLegend,
+      klineAxis,
       tabs: indexEntries.map((e) => ({ key: e.key, name: e.name })),
       activeName: etfMatch ? active.name : "",
       activeEtfSymbol: etfMatch ? etfMatch.symbol : "",
@@ -1792,6 +1826,7 @@ function buildUsModule(snapshot) {
       subCards,
       macroLine,
     };
+    Object.defineProperty(builtBoard, "_klinePoints", { value: klinePoints, enumerable: false });
     boardCache.set(cacheId, builtBoard);
     return builtBoard;
   };
@@ -2640,15 +2675,31 @@ function aFundView(item) {
   let weekKSrc = "";
   let dayKLegend = null;
   let weekKLegend = null;
+  let dayKAxis = null;
+  let weekKAxis = null;
+  let dayKPoints = [];
+  let weekKPoints = [];
   if (rawKlines.length >= 8) {
     const fmtF = (v) => `¥${Number(v).toFixed(3)}`;
+    const fEndIso = String(raw.priceAsOf || raw.asOf || "");
     dayKSrc = klineSvg(rawKlines, { width: 640, height: 196, maxBars: 40 });
+    const dPack = buildKlineInteractive(rawKlines, { width: 640, height: 196, maxBars: 40, endDate: fEndIso, prefix: "¥", digits: 3 });
+    if (dPack) {
+      dayKAxis = { yTicks: dPack.yTicks, startDate: dPack.startDate, endDate: dPack.endDate };
+      dayKPoints = dPack.points;
+    }
     const dMeta = computeKlineMeta(rawKlines, 40);
     const wkBars = aggregateWeeklyKlines(rawKlines);
-    weekKSrc = wkBars.length >= 4
+    const useWk = wkBars.length >= 4;
+    weekKSrc = useWk
       ? klineSvg(wkBars, { width: 640, height: 196, maxBars: 16 })
       : dayKSrc;
-    const wMeta = computeKlineMeta(wkBars.length >= 4 ? wkBars : rawKlines, 16);
+    const wPack = buildKlineInteractive(useWk ? wkBars : rawKlines, { width: 640, height: 196, maxBars: useWk ? 16 : 40, endDate: fEndIso, isWeekly: useWk, prefix: "¥", digits: 3 });
+    if (wPack) {
+      weekKAxis = { yTicks: wPack.yTicks, startDate: wPack.startDate, endDate: wPack.endDate };
+      weekKPoints = wPack.points;
+    }
+    const wMeta = computeKlineMeta(useWk ? wkBars : rawKlines, 16);
     hasKline = Boolean(dayKSrc);
     dayKLegend = dMeta ? {
       ma5Text: dMeta.ma5 != null ? `5日均线 ${fmtF(dMeta.ma5)}` : "",
@@ -2661,7 +2712,7 @@ function aFundView(item) {
       hiLoText: `高 ${fmtF(wMeta.high)} / 低 ${fmtF(wMeta.low)}`,
     } : null;
   }
-  return {
+  const builtFund = {
     id: item.id,
     name: item.name,
     code: String(item.code || "").replace(/\.(SH|SZ)$/i, ""),
@@ -2676,8 +2727,15 @@ function aFundView(item) {
     weekKSrc,
     dayKLegend,
     weekKLegend,
+    dayKAxis,
+    weekKAxis,
     ...historySpark(item, A_FUND_SPARK_SIZE),
   };
+  Object.defineProperties(builtFund, {
+    _dayKPoints: { value: dayKPoints, enumerable: false },
+    _weekKPoints: { value: weekKPoints, enumerable: false },
+  });
+  return builtFund;
 }
 
 // 黄金追踪原型默认币种是人民币金，这里改成国际金——国际金有180天真实收盘价
@@ -2956,9 +3014,31 @@ function buildGoldModule(snapshot) {
     },
   ];
 
-  const buildGoldThermo = (curPrice, watch, upper, risk, pctRank, prefix, unitShort, digits, periodWord) => {
+  const topGoldMacro = finiteOrNull(answer.score);
+  const rawDomMacro = finiteOrNull(answer.scores?.domestic?.score);
+  const domMacroScore = topGoldMacro != null && rawDomMacro != null
+    ? Math.min(topGoldMacro, rawDomMacro)
+    : (rawDomMacro ?? topGoldMacro);
+  const intlMacroScore = finiteOrNull(answer.scores?.international?.score ?? answer.score);
+
+  const buildGoldThermo = (curPrice, watch, upper, risk, pctRank, prefix, unitShort, digits, periodWord, asOfStr = "") => {
     const p = finiteOrNull(curPrice);
-    if (!freshGold || p == null || !watch || !upper) return null;
+    if (p == null) return null;
+    if (!freshGold || !watch || !upper) {
+      if (pctRank == null) return null;
+      const md = String(asOfStr || "").slice(5, 10);
+      return {
+        verdictTitle: `${periodWord}第 ${pctRank}% 历史分位${md ? `（按 ${md} 收盘）` : ""}`,
+        verdictTone: "settled",
+        dotPct: Math.max(8, Math.min(92, Math.round(pctRank))),
+        subText: `最新收盘 ${prefix}${p.toFixed(digits)}${unitShort} · 休市期间展示客观历史分位`,
+        leftNote: `${periodWord}低位`,
+        midNote: `收盘 ${prefix}${p.toFixed(digits)}`,
+        rightNote: `${periodWord}高位`,
+        lowRange: "",
+        highRange: "",
+      };
+    }
     const wLo = finiteOrNull(watch.low ?? watch.high);
     const wHi = finiteOrNull(watch.high ?? watch.low);
     const uLo = finiteOrNull(upper.low ?? upper.high);
@@ -3011,7 +3091,7 @@ function buildGoldModule(snapshot) {
     };
   };
 
-  const buildGoldActionCard = (curPrice, watch, upper, risk, pctRank, prefix, unitShort, digits) => {
+  const buildGoldActionCard = (curPrice, watch, upper, risk, pctRank, prefix, unitShort, digits, macroScore = null) => {
     const p = finiteOrNull(curPrice);
     const steps = [
       { key: "buy", label: "分批买入" },
@@ -3023,9 +3103,9 @@ function buildGoldModule(snapshot) {
         activeKey: "hold",
         activeTone: "settled",
         steps,
-        headline: "当前建议：持有观察 · 报价待刷新",
-        emptyRule: "待最新收盘区间同步后再分批布局，不盲目追单",
-        holderRule: "已有仓位继续持有，等待最新支撑与止盈位更新",
+        headline: "当前建议：持有观察 · 休市或报价待刷新",
+        emptyRule: "待最新交易日收盘区间同步后再分批布局，不盲目追单",
+        holderRule: "已有仓位继续持有，参考下方历史收盘位置观察",
       };
     }
     const wLo = finiteOrNull(watch.low ?? watch.high);
@@ -3058,11 +3138,19 @@ function buildGoldModule(snapshot) {
       emptyRule = `短线跌破 ${rText} 先别急接飞刀，等止跌企稳再分批`;
       holderRule = `触及警戒线 ${rText}，重仓者控仓位、轻仓者观望`;
     } else if ((wHi != null && p <= wHi) || (wLo != null && p <= wLo)) {
-      activeKey = "buy";
-      activeTone = "worth";
-      headline = "当前建议：分批买入 · 已进入低吸观察区";
-      emptyRule = `已在 ${prefix}${lowRange}${unitShort} 低吸区，分 2–3 批买（选积存金/ETF）`;
-      holderRule = `低位区无需恐慌卖出，守住 ${rText} 安心持有`;
+      if (macroScore != null && macroScore < 50) {
+        activeKey = "hold";
+        activeTone = "caution";
+        headline = "当前建议：小步观察 · 价处低位但宏观偏弱";
+        emptyRule = `价格已进 ${prefix}${lowRange}${unitShort} 低位，但综合评分 ${Math.round(macroScore)} 分偏弱，宜小步试探勿重仓`;
+        holderRule = `低位区无需恐慌清仓，守住 ${rText} 观察宏观拐点`;
+      } else {
+        activeKey = "buy";
+        activeTone = "worth";
+        headline = "当前建议：分批买入 · 已进入低吸观察区";
+        emptyRule = `已在 ${prefix}${lowRange}${unitShort} 低吸区，分 2–3 批买（选积存金/ETF）`;
+        holderRule = `低位区无需恐慌卖出，守住 ${rText} 安心持有`;
+      }
     } else if (wHi != null && p > wHi) {
       const gapPct = ((p - wHi) / p) * 100;
       if (gapPct <= 2.0 || (pctRank != null && pctRank <= 25)) {
@@ -3084,19 +3172,26 @@ function buildGoldModule(snapshot) {
   };
 
   const goldKlinesRaw = (gold && gold.klines) || (getBundled()?.gold?.klines) || {};
-  const buildGoldKPack = (rawK, prefix, digits) => {
+  const buildGoldKPack = (rawK, prefix, digits, endIso = "") => {
     if (!Array.isArray(rawK) || rawK.length < 8) return {};
     const fmt = (v) => `${prefix}${Number(v).toFixed(digits)}`;
     const dSrc = klineSvg(rawK, { width: 640, height: 196, maxBars: 42 });
+    const dPack = buildKlineInteractive(rawK, { width: 640, height: 196, maxBars: 42, endDate: endIso, prefix, digits });
+    const dAxis = dPack ? { yTicks: dPack.yTicks, startDate: dPack.startDate, endDate: dPack.endDate } : null;
+    const dPoints = dPack ? dPack.points : [];
     const dMeta = computeKlineMeta(rawK, 42);
     let _wkPack = null;
     const ensureWeekPack = () => {
       if (_wkPack) return _wkPack;
       const wk = aggregateWeeklyKlines(rawK);
-      const wSrc = wk.length >= 4 ? klineSvg(wk, { width: 640, height: 196, maxBars: 17 }) : dSrc;
-      const wMeta = computeKlineMeta(wk.length >= 4 ? wk : rawK, 17);
+      const useWk = wk.length >= 4;
+      const wSrc = useWk ? klineSvg(wk, { width: 640, height: 196, maxBars: 17 }) : dSrc;
+      const wPack = buildKlineInteractive(useWk ? wk : rawK, { width: 640, height: 196, maxBars: useWk ? 17 : 42, endDate: endIso, isWeekly: useWk, prefix, digits });
+      const wMeta = computeKlineMeta(useWk ? wk : rawK, 17);
       _wkPack = {
         wSrc,
+        wAxis: wPack ? { yTicks: wPack.yTicks, startDate: wPack.startDate, endDate: wPack.endDate } : dAxis,
+        wPoints: wPack ? wPack.points : dPoints,
         wLegend: wMeta ? {
           ma5Text: wMeta.ma5 != null ? `5周均线 ${fmt(wMeta.ma5)}` : "",
           ma20Text: wMeta.ma20 != null ? `20周均线 ${fmt(wMeta.ma20)}` : "",
@@ -3108,6 +3203,8 @@ function buildGoldModule(snapshot) {
     return defineLazyGetters({
       hasKline: Boolean(dSrc),
       klineDailySrc: dSrc,
+      klineDailyAxis: dAxis,
+      getKlinePoints: (mode) => (mode === "weekK" ? ensureWeekPack().wPoints : dPoints),
       klineDailyLegend: dMeta ? {
         ma5Text: dMeta.ma5 != null ? `5日均线 ${fmt(dMeta.ma5)}` : "",
         ma20Text: dMeta.ma20 != null ? `20日均线 ${fmt(dMeta.ma20)}` : "",
@@ -3115,6 +3212,7 @@ function buildGoldModule(snapshot) {
       } : null,
     }, {
       klineWeeklySrc: () => ensureWeekPack().wSrc,
+      klineWeeklyAxis: () => ensureWeekPack().wAxis,
       klineWeeklyLegend: () => ensureWeekPack().wLegend,
     });
   };
@@ -3124,22 +3222,22 @@ function buildGoldModule(snapshot) {
       currencyLabel: "上海金 · 元/克",
       zoneLabel: cnyZone.label,
       zoneTone: goldTone(cnyZone.tone),
-      actionCard: buildGoldActionCard(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, domPct90, "¥", "/克", 0),
-      thermometer: buildGoldThermo(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, domPct90, "¥", "/克", 0, "近3月"),
+      actionCard: buildGoldActionCard(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, domPct90, "¥", "/克", 0, domMacroScore),
+      thermometer: buildGoldThermo(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, domPct90, "¥", "/克", 0, "近3月", domestic.asOf),
       ladder: goldLadder(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, 1),
       ...goldPeriodCharts(historicalGoldSeries(snapshot, "domestic"), 2),
-      ...buildGoldKPack(goldKlinesRaw.domestic, "¥", 1),
+      ...buildGoldKPack(goldKlinesRaw.domestic, "¥", 1, domestic.asOf || snapshot.updatedAt),
       chartNote: "人民币金收盘资料待核验",
     },
     usd: {
       currencyLabel: "国际金 · 美元/盎司",
       zoneLabel: intlZone.label,
       zoneTone: goldTone(intlZone.tone),
-      actionCard: buildGoldActionCard(international.price, plan.internationalWatch, plan.internationalUpper, plan.internationalRisk, intlPct180, "$", "/盎司", 0),
-      thermometer: buildGoldThermo(international.price, plan.internationalWatch, plan.internationalUpper, plan.internationalRisk, intlPct180, "$", "/盎司", 0, "近半年"),
+      actionCard: buildGoldActionCard(international.price, plan.internationalWatch, plan.internationalUpper, plan.internationalRisk, intlPct180, "$", "/盎司", 0, intlMacroScore),
+      thermometer: buildGoldThermo(international.price, plan.internationalWatch, plan.internationalUpper, plan.internationalRisk, intlPct180, "$", "/盎司", 0, "近半年", international.asOf),
       ladder: goldLadder(international.price, plan.internationalWatch, plan.internationalUpper, plan.internationalRisk, 0),
       ...goldPeriodCharts(historicalGoldSeries(snapshot, "international"), 0),
-      ...buildGoldKPack(goldKlinesRaw.international, "$", 0),
+      ...buildGoldKPack(goldKlinesRaw.international, "$", 0, international.asOf || snapshot.updatedAt),
       chartNote: "国际金收盘资料不足",
     },
   };
@@ -3396,6 +3494,10 @@ function resolveGoldView(goldModule, currency, periodId) {
     hasKline: Boolean(cur.hasKline),
     klineDailySrc: cur.klineDailySrc || "",
     klineWeeklySrc: cur.klineWeeklySrc || "",
+    klineDailyAxis: cur.klineDailyAxis || null,
+    klineWeeklyAxis: cur.klineWeeklyAxis || null,
+    klineDailyPoints: typeof cur.getKlinePoints === "function" ? cur.getKlinePoints("dayK") : [],
+    klineWeeklyPoints: typeof cur.getKlinePoints === "function" ? cur.getKlinePoints("weekK") : [],
     klineDailyLegend: cur.klineDailyLegend || null,
     klineWeeklyLegend: cur.klineWeeklyLegend || null,
     chartNote: chart ? "" : cur.chartNote,
@@ -3678,14 +3780,31 @@ function buildGuruModule(snapshot) {
     return _trendPack;
   };
   const marketTag = { us: "美", hk: "港", a: "A" };
+  let latestGuruReportTs = 0;
+  for (const prof of profiles) {
+    const m = String(prof?.raw?.reportDate || "").match(/^(\d{4}-\d{2}-\d{2})/);
+    if (m) {
+      const ts = Date.parse(`${m[1]}T00:00:00Z`);
+      if (Number.isFinite(ts) && ts > latestGuruReportTs) latestGuruReportTs = ts;
+    }
+  }
+  const isDiscontinuedGuru = (prof) => {
+    if (!latestGuruReportTs) return false;
+    const m = String(prof?.raw?.reportDate || "").match(/^(\d{4}-\d{2}-\d{2})/);
+    if (!m) return false;
+    const ts = Date.parse(`${m[1]}T00:00:00Z`);
+    return Number.isFinite(ts) && (latestGuruReportTs - ts) > 270 * 86400000;
+  };
   const institutionList = profiles.map((item) => {
     const perfRaw = String(item.raw?.profile?.performanceValue || "");
     const perf = perfRaw.match(/-?\d+(?:\.\d+)?/);
+    const discontinued = isDiscontinuedGuru(item);
     return {
       id: String(item.id || ""),
       name: item.name || "待更新",
       org: item.raw?.profile?.org || "待更新",
       tag: marketTag[item.group] || "",
+      discontinuedTag: discontinued ? "停更" : "",
       hasPerf: Boolean(perf),
       perfText: perf
         ? `${perfRaw.includes("约") ? "≈" : ""}${/\.\d{2,}/.test(perf[0]) ? Number(perf[0]).toFixed(1) : perf[0]}%`
@@ -3899,7 +4018,10 @@ function buildGuruModule(snapshot) {
     };
   };
   const overlapMap = new Map();
+  let activeGuruCount = 0;
   for (const prof of profiles) {
+    if (isDiscontinuedGuru(prof)) continue;
+    activeGuruCount += 1;
     const holds = Array.isArray(prof.raw?.holdings) ? prof.raw.holdings : [];
     const seenInProf = new Set();
     for (const h of holds.slice(0, 10)) {
@@ -3932,8 +4054,9 @@ function buildGuruModule(snapshot) {
   }));
 
   const defaultId = String((profiles[0] && profiles[0].id) || "");
+  const effectiveGuruCount = activeGuruCount || profiles.length;
   const answerBar = overlapRows.length
-    ? `${profiles.length} 家机构共同重仓前 ${ Math.min(3, overlapRows.length) }：${overlapRows.slice(0, 3).map((r) => `${r.name}(${r.count}家)`).join("、")}`
+    ? `${effectiveGuruCount} 家当期机构共同重仓前 ${ Math.min(3, overlapRows.length) }：${overlapRows.slice(0, 3).map((r) => `${r.name}(${r.count}家)`).join("、")}`
     : `已收录 ${profiles.length} 家顶级机构最新公开持仓（季度披露有滞后，仅学思路不照抄）`;
   return defineLazyGetters({
     answerBar,
@@ -4251,6 +4374,10 @@ Page({
     sectionPlainGuide: null,
     plainGuideOpen: false,
     sectionAnswerBar: "",
+    displayMode: "simple",
+    sectionReady: false,
+    klineHover: null,
+    goldKlineAxis: null,
     // 美股专属：原型的「七姐妹/热门三只/SEC公告」视图，只有 market==='us' 时渲染。
     usSubTab: "seven",
     usIndexKey: "spx",
@@ -4382,22 +4509,35 @@ Page({
       }))
       : [];
     const nextLink = market === "guru" && !PRODUCT.showPaidCommunity ? null : (NEXT_LINKS[market] || null);
+    const displayMode = getDisplayMode();
     this.data.market = market;
     this.data.meta = META[market];
     this.data.playbooks = playbooks;
     this.data.nextLink = nextLink;
+    this.data.displayMode = displayMode;
+    this._klineRects = Object.create(null);
     wx.setNavigationBarTitle({ title: META[market].title });
     track("section_open", { market: String(market), from: "direct" });
     if (SECTION_CACHE.size === 0 && typeof wx !== "undefined" && wx && typeof wx.canIUse === "function" && typeof setTimeout === "function") {
       this.setData({
         market,
         meta: META[market],
+        displayMode,
         sectionPlainGuide: buildSectionPlainGuide(market),
       });
       setTimeout(() => this.refresh(), 16);
       return;
     }
     this.refresh();
+  },
+  onShow() {
+    const mode = getDisplayMode();
+    if (mode !== this.data.displayMode) {
+      this.setData({ displayMode: mode });
+    }
+  },
+  onUnload() {
+    if (this._klineHideTimer) clearTimeout(this._klineHideTimer);
   },
   onPullDownRefresh() {
     this.refresh(() => wx.stopPullDownRefresh(), true);
@@ -4507,6 +4647,8 @@ Page({
       const patch = {
         market,
         meta: this.data.meta,
+        displayMode: getDisplayMode(),
+        sectionReady: true,
         nextLink: this.data.nextLink,
         overview: cached.overview,
         answers: this.data.market === "guru" ? [] : answers,
@@ -4530,7 +4672,6 @@ Page({
           hkMarketStrip: hkModule.hkMarketStrip || [],
           hkPipeline: hkPipe,
           hkPipelineShown: hkPipe ? (this.data.hkShowAllPipeline ? hkPipe.items : hkPipe.items.slice(0, 5)) : [],
-          hkApplyList: hkModule.applyList,
           hkApplyShown: this.data.hkShowStaleApply ? hkModule.applyList : (hkModule.freshApplyList || hkModule.applyList),
           hkStaleApplyCount: hkModule.staleApplyCount || 0,
           hkFirstDayChart: hkModule.firstDayChart,
@@ -4614,7 +4755,6 @@ Page({
           patch.aCalendarMonths = cal.months;
           patch.aCalendarMonth = m;
           patch.aCalendarSummary = cal.summaryText;
-          patch.aCalendarChartSrc = cal.chartSrcFor(m);
           patch.aCalendarRows = formatCalendarRows(cal.byMonth.get(m) || [], wan);
           patch.aUpcomingDividends = cal.upcomingRows || [];
         }
@@ -4637,12 +4777,14 @@ Page({
           : this.data.goldCurrency;
         const goldView = resolveGoldView(goldModule, activeCur, this.data.goldPeriod);
         const gMode = goldView.hasKline ? (this.data.goldChartMode || "dayK") : "line";
+        this._goldKlinePoints = gMode === "weekK" ? goldView.klineWeeklyPoints : goldView.klineDailyPoints;
         Object.assign(patch, {
           sectionAnswerBar: goldModule.answerBar || "",
           goldCurrency: activeCur,
           goldChartMode: gMode,
           goldHasKline: goldView.hasKline,
           goldKlineSrc: gMode === "weekK" ? goldView.klineWeeklySrc : goldView.klineDailySrc,
+          goldKlineAxis: gMode === "weekK" ? goldView.klineWeeklyAxis : goldView.klineDailyAxis,
           goldKlineLegend: gMode === "weekK" ? goldView.klineWeeklyLegend : goldView.klineDailyLegend,
           goldQuotes: goldModule.quotes,
           goldCompareTiles: goldModule.compareTiles || [],
@@ -4785,7 +4927,7 @@ Page({
     const mod = this._hkModule;
     this.setData({
       hkShowStaleApply: next,
-      hkApplyShown: mod ? (next ? mod.applyList : (mod.freshApplyList || mod.applyList)) : this.data.hkApplyList,
+      hkApplyShown: mod ? (next ? mod.applyList : (mod.freshApplyList || mod.applyList)) : (this.data.hkApplyShown || []),
     });
   },
   toggleHkPipelineAll() {
@@ -4951,6 +5093,7 @@ Page({
     if (key === this.data.usIndexKey || !this._usModule || !this._usModule.buildIndexBoard) return;
     this.setData({
       usIndexKey: key,
+      klineHover: null,
       usIndexBoard: this._usModule.buildIndexBoard(key, this.data.usIndexRange, this.data.usIndexChartMode),
     });
   },
@@ -4961,6 +5104,7 @@ Page({
     this.setData({
       usIndexRange: range,
       usIndexChartMode: mappedMode,
+      klineHover: null,
       usIndexBoard: this._usModule.buildIndexBoard(this.data.usIndexKey, range, mappedMode),
     });
   },
@@ -4971,6 +5115,7 @@ Page({
     this.setData({
       usIndexRange: nextRange,
       usIndexChartMode: mode,
+      klineHover: null,
       usIndexBoard: this._usModule.buildIndexBoard(this.data.usIndexKey, nextRange, mode),
     });
   },
@@ -4998,7 +5143,6 @@ Page({
       patch.aCalendarMonths = cal.months;
       patch.aCalendarMonth = m;
       patch.aCalendarSummary = cal.summaryText;
-      patch.aCalendarChartSrc = cal.chartSrcFor(m);
       patch.aCalendarRows = formatCalendarRows(cal.byMonth.get(m) || [], wan);
       patch.aUpcomingDividends = cal.upcomingRows || [];
     }
@@ -5025,7 +5169,6 @@ Page({
     const wan = this.data.aPrincipalWan || 1;
     this.setData({
       aCalendarMonth: m,
-      aCalendarChartSrc: cal.chartSrcFor(m),
       aCalendarRows: formatCalendarRows(cal.byMonth.get(m) || [], wan),
     });
     track("section_tab", { market: "a", tab: `cal_${m}` });
@@ -5081,7 +5224,7 @@ Page({
   switchAFundChartMode(event) {
     const mode = String(event.currentTarget.dataset.mode || "dayK");
     if (!mode || mode === this.data.aFundChartMode) return;
-    this.setData({ aFundChartMode: mode });
+    this.setData({ aFundChartMode: mode, klineHover: null });
   },
   jumpToAFundKline() {
     this.switchASubTab({ currentTarget: { dataset: { id: "all" } } });
@@ -5158,11 +5301,14 @@ Page({
     const view = resolveGoldView(this._goldModule, currency, this.data.goldPeriod);
     if (!view.chart) this._goldCanvas = null;
     const gMode = view.hasKline ? (this.data.goldChartMode || "dayK") : "line";
+    this._goldKlinePoints = gMode === "weekK" ? view.klineWeeklyPoints : view.klineDailyPoints;
     this.setData({
       goldCurrency: currency,
       goldChartMode: gMode,
+      klineHover: null,
       goldHasKline: view.hasKline,
       goldKlineSrc: gMode === "weekK" ? view.klineWeeklySrc : view.klineDailySrc,
+      goldKlineAxis: gMode === "weekK" ? view.klineWeeklyAxis : view.klineDailyAxis,
       goldKlineLegend: gMode === "weekK" ? view.klineWeeklyLegend : view.klineDailyLegend,
       goldPeriod: view.period,
       goldZoneTone: view.zoneTone,
@@ -5188,9 +5334,12 @@ Page({
     if (!mode || mode === this.data.goldChartMode) return;
     const view = resolveGoldView(this._goldModule, this.data.goldCurrency, this.data.goldPeriod);
     this._goldCanvas = null;
+    this._goldKlinePoints = mode === "weekK" ? view.klineWeeklyPoints : view.klineDailyPoints;
     const patch = {
       goldChartMode: mode,
+      klineHover: null,
       goldKlineSrc: mode === "weekK" ? view.klineWeeklySrc : view.klineDailySrc,
+      goldKlineAxis: mode === "weekK" ? view.klineWeeklyAxis : view.klineDailyAxis,
       goldKlineLegend: mode === "weekK" ? view.klineWeeklyLegend : view.klineDailyLegend,
     };
     if (mode === "line") patch.goldChart = view.chart;
@@ -5322,9 +5471,69 @@ Page({
     if (!id) return;
     this.openDetail(id, "section_guru");
   },
+  onSectionKlineTouch(event) {
+    const target = String((event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.ktarget) || "");
+    if (!target) return;
+    let points = [];
+    if (target === "us") {
+      points = (this.data.usIndexBoard && this.data.usIndexBoard._klinePoints) || [];
+    } else if (target === "gold") {
+      points = this._goldKlinePoints || [];
+    } else if (target === "afund") {
+      const f = (this._aModule && this._aModule.fund) || this.data.aFund;
+      points = f ? (this.data.aFundChartMode === "weekK" ? f._weekKPoints : f._dayKPoints) || [] : [];
+    }
+    if (!points.length) return;
+    const touch = (event.touches && event.touches[0])
+      || (event.changedTouches && event.changedTouches[0])
+      || event.detail;
+    const clientX = touch && (touch.clientX ?? touch.pageX ?? touch.x);
+    if (clientX == null || !Number.isFinite(Number(clientX))) return;
+    if (this._klineHideTimer) {
+      clearTimeout(this._klineHideTimer);
+      this._klineHideTimer = null;
+    }
+    const applyPick = (rect) => {
+      if (!rect || !(rect.width > 0)) return;
+      const picked = pickKlinePoint(points, Number(clientX), rect.left, rect.width);
+      if (!picked) return;
+      const cur = this.data.klineHover;
+      if (cur && cur.target === target && cur.index === picked.index) return;
+      this.setData({ klineHover: { target, ...picked } });
+    };
+    this._klineRects = this._klineRects || Object.create(null);
+    if (this._klineRects[target]) {
+      applyPick(this._klineRects[target]);
+      return;
+    }
+    if (typeof wx !== "undefined" && wx && typeof wx.createSelectorQuery === "function") {
+      wx.createSelectorQuery()
+        .in(this)
+        .select(`#kstage-${target}`)
+        .boundingClientRect((rect) => {
+          if (rect && rect.width > 0) {
+            this._klineRects[target] = rect;
+            applyPick(rect);
+          }
+        })
+        .exec();
+    }
+  },
+  onSectionKlineEnd() {
+    if (!this.data.klineHover) return;
+    if (this._klineHideTimer) clearTimeout(this._klineHideTimer);
+    this._klineHideTimer = setTimeout(() => {
+      this._klineHideTimer = null;
+      if (this.data.klineHover) this.setData({ klineHover: null });
+    }, 2400);
+  },
   openGuruStock(event) {
-    const { market, id } = event.currentTarget.dataset;
-    if (!market || !id) return;
+    const { market, id, name } = event.currentTarget.dataset;
+    if (!market || !id) {
+      const label = name ? String(name).slice(0, 8) : "该标的";
+      wx.showToast({ title: `${label}暂未纳入深研池，可看上方仓位占比`, icon: "none" });
+      return;
+    }
     const guruPools = [
       this._guruHoldingsRows,
       this.data.guruHoldingsRowsShown,
@@ -5427,7 +5636,7 @@ Page({
     }
     const pools = [
       this.data.hkApplyShown,
-      this.data.hkApplyList,
+      this._hkModule && this._hkModule.applyList,
       this.data.hkHistoryRows,
       this._hkModule && this._hkModule.historyRowsAll,
       this.data.usSevenList,

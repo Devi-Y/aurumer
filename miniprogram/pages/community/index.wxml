@@ -1,53 +1,57 @@
-<view class="page-shell community-shell">
+<view class="page-shell community-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
   <view class="page-card community-pay-hero">
     <view class="cp-kicker-row">
       <text class="cp-kicker">望岳 · 年度会员群</text>
-      <text class="cp-refund-pill">7天无理由全退 · 按天可退</text>
+      <text wx:if="{{!consultOnlyMode}}" class="cp-refund-pill">7天无理由全退 · 按天可退</text>
     </view>
 
     <text class="community-title">港美A股 · 全年陪伴会员群</text>
 
-    <view class="cp-social-proof">
-      <view class="cp-social-stat">
-        <view class="cp-social-num-row">
-          <text class="cp-social-number">{{joinedCount === null ? '—' : joinedCount}}</text>
-          <text class="cp-social-unit">人</text>
-        </view>
-        <text class="cp-social-title">累计已付费加入</text>
-      </view>
-      <view class="cp-social-divider"></view>
-      <view class="cp-social-stat">
-        <view class="cp-social-num-row">
-          <text class="cp-social-number">第{{seatNumber}}位</text>
-          <text class="cp-social-step">+¥{{stepPriceCny}}/人</text>
-        </view>
-        <text class="cp-social-title">每下单1人价格立涨100元</text>
-      </view>
-    </view>
-
-    <view class="cp-price-box">
-      <view class="cp-price-main-line">
-        <view class="cp-now-wrap">
-          <text class="cp-currency">¥</text>
-          <text class="cp-price-num">{{priceCny}}</text>
-          <text class="cp-price-term">/人/{{termLabel}}</text>
-          <text class="cp-origin-price">原价 {{originalPriceText}}/人/{{termLabel}}</text>
-        </view>
-      </view>
-      <view class="cp-origin-line">
-        <text class="cp-founder-pill">{{seatBadge}}</text>
-        <text class="cp-no-auto">365天 · 不自动续费</text>
-      </view>
-      <view class="cp-step-track" aria-hidden="true">
-        <block wx:for="{{ladderSteps}}" wx:key="seat">
-          <text wx:if="{{index > 0}}" class="cp-step-arrow">→</text>
-          <view class="cp-step-node is-{{item.state}}">
-            <text class="cp-step-seat">{{item.seat}}</text>
-            <text class="cp-step-val">{{item.price}}</text>
+    <block wx:if="{{!consultOnlyMode}}">
+      <view class="cp-social-proof">
+        <view class="cp-social-stat">
+          <view class="cp-social-num-row">
+            <text class="cp-social-number">{{joinedCount === null ? '核对中' : joinedCount}}</text>
+            <text wx:if="{{joinedCount !== null}}" class="cp-social-unit">人</text>
           </view>
-        </block>
+          <text class="cp-social-title">累计已付费加入</text>
+        </view>
+        <view class="cp-social-divider"></view>
+        <view class="cp-social-stat">
+          <view class="cp-social-num-row">
+            <text class="cp-social-number">{{seatReady ? ('第' + seatNumber + '位') : '同步中'}}</text>
+            <text class="cp-social-step">+¥{{stepPriceCny}}/人</text>
+          </view>
+          <text class="cp-social-title">每下单1人价格立涨100元</text>
+        </view>
       </view>
-    </view>
+
+      <view class="cp-price-box">
+        <view class="cp-price-main-line">
+          <view wx:if="{{seatReady}}" class="cp-now-wrap">
+            <text class="cp-currency">¥</text>
+            <text class="cp-price-num">{{priceCny}}</text>
+            <text class="cp-price-term">/人/{{termLabel}}</text>
+          </view>
+          <view wx:else class="cp-now-wrap">
+            <text class="cp-price-pending">席位核对中…</text>
+          </view>
+        </view>
+        <view class="cp-origin-line">
+          <text class="cp-founder-pill">{{displaySeatBadge}}</text>
+          <text class="cp-no-auto">365天 · 不自动续费</text>
+        </view>
+        <view wx:if="{{seatReady}}" class="cp-step-track" aria-hidden="true">
+          <block wx:for="{{ladderSteps}}" wx:key="seat">
+            <text wx:if="{{index > 0}}" class="cp-step-arrow">→</text>
+            <view class="cp-step-node is-{{item.state}}">
+              <text class="cp-step-seat">{{item.seat}}</text>
+              <text class="cp-step-val">{{item.price}}</text>
+            </view>
+          </block>
+        </view>
+      </view>
+    </block>
 
     <view wx:if="{{perks.length}}" class="cp-perk-list">
       <view wx:for="{{perks}}" wx:key="no" class="cp-perk-item">
@@ -60,7 +64,7 @@
       <view class="cp-paid-box">
         <text class="cp-paid-badge">✓ 已开通年度会员群</text>
         <text wx:if="{{order.paid && !verificationPending && order.endsText}}" class="cp-paid-meta">有效期至 {{order.endsText}}</text>
-        <text wx:else class="cp-paid-meta">付款成功，请打开二维码加群主进群</text>
+        <text wx:else class="cp-paid-meta">已确认开通，请打开二维码加群主进群</text>
         <button wx:if="{{qrReady}}" class="wxpay-btn" bindtap="openPaidQr">打开群主微信二维码</button>
         <view class="cp-order-foot">
           <text wx:if="{{order.orderId}}" class="sec-muted">订单 {{order.orderId}}</text>
@@ -70,12 +74,24 @@
       </view>
     </block>
 
+    <block wx:elif="{{consultOnlyMode}}">
+      <view class="cp-how-strip">
+        <text class="cp-how-title">交流与权益激活说明：</text>
+        <text class="cp-how-desc">当前端暂不提供在线支付，可添加主理人微信交流详情，或使用已有开通码直接激活。</text>
+      </view>
+      <button wx:if="{{join}}" class="wxpay-btn" bindtap="copyWechat">{{copiedWechatSuccess ? '✓ 已复制主理人微信' : '添加主理人微信交流'}}</button>
+      <view class="cp-alt-pay-bar" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openRedeemOnly" role="button" aria-role="button">
+        <text class="cp-alt-pay-txt">已有开通码？点此直接激活权益 ›</text>
+      </view>
+    </block>
+
     <block wx:elif="{{(checkoutReady || channelFallbackPay || (checking && canPayConfig)) && (!order || !order.paid)}}">
       <view class="cp-how-strip">
         <text class="cp-how-title">三步轻松入群：</text>
         <text class="cp-how-desc">①微信支付锁定当前席位价 → ②自动弹出群主二维码长按添加 → ③24小时内拉群（7天内可无理由全退）</text>
       </view>
-      <button class="wxpay-btn" bindtap="buy" loading="{{paying}}" disabled="{{paying}}">立即微信支付 ¥{{priceCny}} 加入会员群</button>
+      <button wx:if="{{seatReady}}" class="wxpay-btn" bindtap="buy" loading="{{paying}}" disabled="{{paying}}">立即微信支付 ¥{{priceCny}} 加入会员群</button>
+      <button wx:else class="wxpay-btn" bindtap="buy" loading="{{checking || paying}}" disabled="{{paying}}">正在核对实时席位价…</button>
       <view class="cp-alt-pay-bar" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openQrPay" role="button" aria-role="button">
         <text class="cp-alt-pay-txt">无法支付或提示该卡不可用？换扫码直付 / 开通码 ›</text>
       </view>
@@ -104,7 +120,7 @@
   <view wx:if="{{join}}" class="page-card community-consult-card">
     <view class="consult-row" bindtap="copyWechat" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="{{join.label}}">
       <view class="consult-left">
-        <text class="consult-title">付款前咨询群主</text>
+        <text class="consult-title">添加主理人微信交流</text>
         <text class="join-disclosure">{{join.disclosure}}</text>
       </view>
       <text class="consult-action">{{copiedWechatSuccess ? '✓ 已复制' : '复制微信号 ›'}}</text>
@@ -134,9 +150,9 @@
 
   <view wx:if="{{showConsultQr}}" class="qr-overlay" bindtap="closePaidQr">
     <view class="qr-dialog" catchtap="keepPaidQrOpen">
-      <text class="qr-title">长按扫码加群主 · 锁定 ¥{{priceCny}}/年</text>
+      <text class="qr-title">长按扫码添加主理人微信</text>
       <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <text class="qr-hint">备注「望岳会员」直接转账入群（已同步复制微信号 · 7天无理由全退）</text>
+      <text class="qr-hint">备注「望岳交流」添加主理人（已同步复制微信号）</text>
       <view class="qr-close" bindtap="closePaidQr" aria-role="button">关闭</view>
     </view>
   </view>

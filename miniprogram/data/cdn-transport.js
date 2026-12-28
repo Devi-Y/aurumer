@@ -1,7 +1,7 @@
-// 方案 A：国内极速静态直连通道（支持腾讯云开发自带国内 COS 静态云存储 CDN cloud://... 与已备案 HTTPS 自有域名）。
-// 未配置或网络异常时自动无缝回退 aurum-data 云函数与随包按市场分片快照，零单点风险。
-const CDN_TIMEOUT_MS = 2500;
-let cachedEtag = "";
+// 方案 A：国内极速静态/边缘直连通道（支持已备案 HTTPS 自有域名边缘代理 /aurum/api/live-snapshot 与腾讯云静态存储）。
+// 支持 ?market=boot (~2KB 极速摘要)、?market=hk|us|a|gold|guru 按需分片与全量快照 + ETag 304 协商缓存。
+const CDN_TIMEOUT_MS = 3500;
+const etagByKey = Object.create(null);
 
 function isValidCdnUrl(url) {
   return typeof url === "string" && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\//i.test(url.trim());
@@ -9,6 +9,13 @@ function isValidCdnUrl(url) {
 
 function isValidCloudFileId(fileId) {
   return typeof fileId === "string" && /^cloud:\/\/[a-z0-9._-]+\/.+\.json$/i.test(fileId.trim());
+}
+
+function appendQuery(baseUrl, params) {
+  const entries = Object.entries(params || {}).filter(([, v]) => v !== undefined && v !== null && v !== "");
+  if (!entries.length) return baseUrl;
+  const qs = entries.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join("&");
+  return `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}${qs}`;
 }
 
 function downloadCloudJson(fileId) {
@@ -105,13 +112,17 @@ async function fetchSnapshotFromCloudStorage({
   return null;
 }
 
-function fetchSnapshotFromCdn(url, { force = false, clientUpdatedAt = "", clientRevisionAt = "" } = {}) {
+function fetchSnapshotFromCdn(url, { force = false, clientUpdatedAt = "", clientRevisionAt = "", market = "" } = {}) {
   if (!isValidCdnUrl(url)) return Promise.resolve(null);
   if (typeof wx === "undefined" || !wx || typeof wx.request !== "function") return Promise.resolve(null);
   return new Promise((resolve) => {
+    const cacheSlot = `${url}|${market || "full"}`;
     const header = { accept: "application/json" };
-    if (!force && cachedEtag) header["If-None-Match"] = cachedEtag;
-    const targetUrl = force ? `${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}` : url;
+    if (!force && etagByKey[cacheSlot]) header["If-None-Match"] = etagByKey[cacheSlot];
+    const targetUrl = appendQuery(url, {
+      ...(market ? { market } : {}),
+      ...(force ? { t: Date.now() } : {}),
+    });
     wx.request({
       url: targetUrl,
       method: "GET",
@@ -122,7 +133,7 @@ function fetchSnapshotFromCdn(url, { force = false, clientUpdatedAt = "", client
         const code = Number(res && res.statusCode);
         const resHeaders = (res && res.header) || {};
         const nextEtag = resHeaders.ETag || resHeaders.etag || "";
-        if (nextEtag) cachedEtag = String(nextEtag);
+        if (nextEtag) etagByKey[cacheSlot] = String(nextEtag);
         if (code === 304) {
           resolve({
             ok: true,
@@ -139,7 +150,7 @@ function fetchSnapshotFromCdn(url, { force = false, clientUpdatedAt = "", client
             data: res.data,
             updatedAt: res.data.updatedAt,
             revisionAt: res.data.revisionAt || res.data.updatedAt,
-            cache: "cdn",
+            cache: market ? `cdn-${market}` : "cdn",
           });
           return;
         }
@@ -152,9 +163,15 @@ function fetchSnapshotFromCdn(url, { force = false, clientUpdatedAt = "", client
   });
 }
 
+function fetchBootFromCdn(url, options = {}) {
+  if (!isValidCdnUrl(url) || /\.json(\?|$)/i.test(url)) return Promise.resolve(null);
+  return fetchSnapshotFromCdn(url, { ...options, market: "boot" });
+}
+
 module.exports = {
   isValidCdnUrl,
   isValidCloudFileId,
   fetchSnapshotFromCdn,
+  fetchBootFromCdn,
   fetchSnapshotFromCloudStorage,
 };

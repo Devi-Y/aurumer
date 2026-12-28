@@ -132,19 +132,133 @@ button {
     }
   }
 
-/* 全局适老化「大字模式」动态缩放（Screen 8 显示模式设置生效） */
+/* 全局适老化「大字模式」动态缩放（全站根容器 .mode-large 即刻生效） */
 .mode-large {
   font-size: 36rpx;
 }
-.mode-large .card-title,
-.mode-large .tool-card-title,
-.mode-large .gm-sub-title,
-.mode-large .cal-name {
-  font-size: 33rpx !important;
+.mode-large .core-card-title,
+.mode-large .hk-stock-name,
+.mode-large .us-stock-name,
+.mode-large .a-stock-name,
+.mode-large .guru-hold-name,
+.mode-large .item-name,
+.mode-large .sec-title {
+  font-size: 34rpx !important;
 }
-.mode-large .card-sub,
-.mode-large .tool-card-sub,
-.mode-large .gm-idx-label,
-.mode-large .cal-desc {
-  font-size: 26rpx !important;
+.mode-large .core-card-sub,
+.mode-large .hk-stock-subline,
+.mode-large .hk-stat-tile-k,
+.mode-large .hk-dec-chip-k,
+.mode-large .plain-sub-meta,
+.mode-large .plain-verdict,
+.mode-large .us-event-line,
+.mode-large .a-xiji-cash,
+.mode-large .gold-rule-txt,
+.mode-large .apple-stat-k,
+.mode-large .ref-plan-k,
+.mode-large .sec-chip-k,
+.mode-large .item-fact,
+.mode-large .footer-note {
+  font-size: 28rpx !important;
+}
+.mode-large .hk-stat-tile-v,
+.mode-large .hk-dec-chip-v,
+.mode-large .us-price,
+.mode-large .a-xiji-yield,
+.mode-large .gold-action-headline,
+.mode-large .apple-stat-v,
+.mode-large .ref-plan-v,
+.mode-large .sec-chip-v,
+.mode-large .home-search-input {
+  font-size: 32rpx !important;
+}
+
+/* 交互式触摸十字光标 K 线（深海蓝 × 暖象牙白 × 香槟金私人银行刻度与浮层） */
+.kline-stage {
+  position: relative;
+  width: 100%;
+}
+.kline-hover-bar {
+  position: absolute;
+  top: 6rpx;
+  left: 8rpx;
+  right: 8rpx;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 12rpx;
+  background: rgba(19, 58, 99, 0.92);
+  color: #f8f5ef;
+  font-size: 24rpx;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 6rpx 18rpx rgba(19, 58, 99, 0.18);
+  pointer-events: none;
+}
+.kline-hover-date {
+  color: #e6c68f;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.kline-hover-ohlc {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 24rpx;
+}
+.kline-hover-chg {
+  font-weight: 760;
+  flex-shrink: 0;
+}
+.kline-hover-chg.tone-up { color: #ff8f85; }
+.kline-hover-chg.tone-down { color: #6ee7b7; }
+.kline-hover-chg.tone-flat { color: #cbd5e1; }
+.kline-crosshair {
+  position: absolute;
+  top: 10rpx;
+  bottom: 36rpx;
+  width: 2rpx;
+  background: rgba(200, 155, 94, 0.88);
+  box-shadow: 0 0 6rpx rgba(19, 58, 99, 0.22);
+  pointer-events: none;
+  z-index: 4;
+}
+.kline-y-axis {
+  position: absolute;
+  top: 14rpx;
+  right: 8rpx;
+  bottom: 44rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 3;
+}
+.kline-y-tick {
+  padding: 2rpx 8rpx;
+  border-radius: 8rpx;
+  background: rgba(248, 245, 239, 0.82);
+  color: #526378;
+  font-size: 24rpx;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.kline-x-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4rpx;
+  padding: 0 4rpx;
+  color: #64748b;
+  font-size: 24rpx;
+  font-variant-numeric: tabular-nums;
+}
+.kline-x-hint {
+  color: #9a743b;
+  font-size: 24rpx;
 }

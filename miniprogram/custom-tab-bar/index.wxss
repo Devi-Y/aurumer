@@ -1,0 +1,5 @@
+.custom-tab-host {
+  display: none;
+  height: 0;
+  overflow: hidden;
+}

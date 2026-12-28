@@ -1,12 +1,24 @@
-<view class="page-shell home-shell">
+<view class="page-shell home-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
   <view wx:if="{{searchFocused && (searchQuery || quickChips.length)}}" class="search-mask" bindtap="dismissSearchPanel" catchtouchmove="noop"></view>
 
-  <!-- 1:1 对标问岳：大气磅礴通栏破晓群峰抬头 + 主张置顶居中 + 压边悬浮纯白胶囊搜索框 -->
+  <!-- 1:1 对标问岳：大气磅礴通栏晨曦群峰抬头 + 主张置顶居中 + 压边悬浮纯白胶囊搜索框 -->
   <view class="home-sky-hero" style="padding-top: {{navTopPx}}px;">
     <image class="home-sky-bg" src="{{homePeaksHeroSrc}}" mode="scaleToFill" aria-hidden="true"></image>
     <view class="home-brand-bar" style="min-height: {{navHeightPx}}px; padding-right: {{navRightPadPx}}px;">
-      <image class="home-brand-crest" src="{{brandCrestSrc}}" mode="aspectFit" aria-hidden="true"></image>
-      <text class="home-brand-only">望岳</text>
+      <view class="home-brand-left">
+        <image class="home-brand-crest" src="{{brandCrestSrc}}" mode="aspectFit" aria-hidden="true"></image>
+        <text class="home-brand-only">望岳</text>
+      </view>
+      <view
+        class="home-mode-pill {{displayMode === 'large' ? 'is-on' : ''}}"
+        hover-class="tap-active"
+        hover-start-time="0"
+        hover-stay-time="60"
+        bindtap="toggleFontMode"
+        role="button"
+        aria-role="button"
+        aria-label="{{displayMode === 'large' ? '当前为长辈大字模式，点击切回标准字号' : '切换为长辈大字模式'}}"
+      >{{displayMode === 'large' ? '大字 ✓' : '大字'}}</view>
     </view>
 
     <view class="home-hero-center">
@@ -93,7 +105,7 @@
     </view>
   </view>
 
-  <!-- 九大核心板块（3×3 纯白高留白立体宫格） -->
+  <!-- 九大核心板块（3×3 纯白高留白立体宫格，按下即预热目标市场分片） -->
   <view class="home-core-section">
     <view class="core-nine-grid">
       <view
@@ -101,6 +113,8 @@
         wx:key="id"
         class="core-nine-cell"
         data-id="{{item.id}}"
+        data-market="{{item.market || ''}}"
+        bindtouchstart="onGridTouchStart"
         bindtap="openGridEntry"
         hover-class="grid-tap-active"
         hover-start-time="0"
@@ -121,10 +135,11 @@
   </view>
 
   <view class="home-foot-line">
+    <text class="home-foot-brand">望岳 · 全球视野与家庭现金流守望</text>
     <text class="footer-note">{{footerDisclaimer}}{{dataAsOf ? ' · ' + dataAsOf : ''}}</text>
   </view>
 
-  <!-- 对标问岳：底部纯净双栏轻导航（仅「首页」与「我的」） -->
+  <!-- 对标问岳：底部纯净双栏轻导航（仅「首页」与「我的」，配合 custom tabBar 0ms 瞬切） -->
   <view class="home-me-bar">
     <view class="home-dock">
       <view class="hd-item on" aria-label="当前在首页">

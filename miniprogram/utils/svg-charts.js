@@ -649,6 +649,146 @@ function aggregateWeeklyKlines(rawDailyBars, daysPerWeek = 5) {
   return weeks;
 }
 
+function stepTradingDateBack(isoDay, tradeSteps) {
+  const m = String(isoDay || "").match(/(\d{4}-\d{2}-\d{2})/);
+  if (!m) return "";
+  let ts = Date.parse(`${m[1]}T00:00:00Z`);
+  if (!Number.isFinite(ts)) return "";
+  let rem = Math.max(0, Math.round(tradeSteps));
+  const dayMs = 86400000;
+  while (rem > 0) {
+    ts -= dayMs;
+    const wd = new Date(ts).getUTCDay();
+    if (wd !== 0 && wd !== 6) rem -= 1;
+  }
+  return new Date(ts).toISOString().slice(5, 10);
+}
+
+function buildKlineInteractive(rawBars, {
+  maxBars = 42,
+  endDate = "",
+  isWeekly = false,
+  buyPrice = null,
+  sellPrice = null,
+  prefix = "",
+  digits = null,
+  formatPrice = null,
+} = {}) {
+  const all = normalizeKlineBars(rawBars);
+  if (all.length < 3) return null;
+  const fmtPrice = typeof formatPrice === "function"
+    ? formatPrice
+    : (v) => {
+        const n = Number(v);
+        if (!Number.isFinite(n)) return "—";
+        if (digits != null && Number.isFinite(Number(digits))) {
+          const d = Number(digits);
+          return prefix
+            ? `${prefix}${n.toFixed(d)}`
+            : (d === 0 ? Math.round(n).toLocaleString("en-US") : n.toFixed(d));
+        }
+        return `${prefix}${Math.round(n * 100) / 100}`;
+      };
+
+  const fullMa5 = all.map((_, idx) => {
+    const w = Math.min(5, idx + 1);
+    let s = 0;
+    for (let j = idx - w + 1; j <= idx; j += 1) s += all[j][3];
+    return s / w;
+  });
+  const fullMa20 = all.map((_, idx) => {
+    const w = Math.min(20, idx + 1);
+    let s = 0;
+    for (let j = idx - w + 1; j <= idx; j += 1) s += all[j][3];
+    return s / w;
+  });
+
+  const startIdx = Math.max(0, all.length - maxBars);
+  const bars = all.slice(startIdx);
+  const ma5 = fullMa5.slice(startIdx);
+  const ma20 = fullMa20.slice(startIdx);
+
+  let lo = Infinity;
+  let hi = -Infinity;
+  bars.forEach((b, i) => {
+    if (b[1] > hi) hi = b[1];
+    if (b[2] < lo) lo = b[2];
+    if (ma5[i] > hi) hi = ma5[i];
+    if (ma5[i] < lo) lo = ma5[i];
+    if (ma20[i] > hi) hi = ma20[i];
+    if (ma20[i] < lo) lo = ma20[i];
+  });
+  const buy = Number.isFinite(Number(buyPrice)) && Number(buyPrice) > 0 ? Number(buyPrice) : null;
+  const sell = Number.isFinite(Number(sellPrice)) && Number(sellPrice) > 0 ? Number(sellPrice) : null;
+  if (buy !== null) { lo = Math.min(lo, buy); hi = Math.max(hi, buy); }
+  if (sell !== null) { lo = Math.min(lo, sell); hi = Math.max(sell, hi); }
+  if (!Number.isFinite(hi) || !Number.isFinite(lo)) return null;
+
+  const yTicks = [
+    fmtPrice(hi),
+    fmtPrice((hi + lo) / 2),
+    fmtPrice(lo),
+  ];
+
+  let inferredEnd = endDate;
+  if (!inferredEnd && Array.isArray(rawBars) && rawBars.length) {
+    const lastRaw = rawBars[rawBars.length - 1];
+    if (lastRaw && typeof lastRaw === "object") {
+      inferredEnd = Array.isArray(lastRaw) ? (lastRaw[5] || "") : (lastRaw.date || lastRaw.time || lastRaw.asOf || "");
+    }
+  }
+  const cleanEndMatch = String(inferredEnd || "").match(/(\d{4}-\d{2}-\d{2})/);
+  const baseIso = cleanEndMatch ? cleanEndMatch[1] : "";
+  const slotW = 620 / bars.length;
+
+  const points = bars.map((b, i) => {
+    const [o, h, l, c] = b;
+    const prevClose = (startIdx + i > 0) ? all[startIdx + i - 1][3] : o;
+    const chgPct = prevClose > 0 ? ((c - prevClose) / prevClose) * 100 : 0;
+    const stepsBack = (bars.length - 1 - i) * (isWeekly ? 5 : 1);
+    const dateText = baseIso
+      ? stepTradingDateBack(baseIso, stepsBack)
+      : (isWeekly ? `近${bars.length - i}周` : `近${bars.length - i}日`);
+    const xPct = Number((((10 + slotW * (i + 0.5)) / 640) * 100).toFixed(1));
+    return {
+      idx: i,
+      index: i,
+      xPct,
+      dateText: stepsBack === 0 && baseIso ? baseIso.slice(5, 10) : dateText,
+      openText: fmtPrice(o),
+      highText: fmtPrice(h),
+      lowText: fmtPrice(l),
+      closeText: fmtPrice(c),
+      chgText: `${chgPct >= 0 ? "+" : ""}${chgPct.toFixed(2)}%`,
+      tone: c > o || chgPct > 0.02 ? "up" : (c < o || chgPct < -0.02 ? "down" : "flat"),
+    };
+  });
+
+  const startLabel = points[0] ? points[0].dateText : "";
+  const endLabel = points[points.length - 1] ? points[points.length - 1].dateText : "";
+  return {
+    axis: {
+      yTicks,
+      startDate: startLabel,
+      endDate: endLabel,
+    },
+    yTicks,
+    startDate: startLabel,
+    endDate: endLabel,
+    points,
+  };
+}
+
+function pickKlinePoint(points, touchX, rectLeft = 16, rectWidth = 310) {
+  if (!Array.isArray(points) || !points.length || !Number.isFinite(Number(touchX))) return null;
+  const w = Number(rectWidth) > 40 ? Number(rectWidth) : 310;
+  const left = Number.isFinite(Number(rectLeft)) ? Number(rectLeft) : 16;
+  const ratio = Math.max(0, Math.min(0.9999, (Number(touchX) - left) / w));
+  const idx = Math.max(0, Math.min(points.length - 1, Math.floor(ratio * points.length)));
+  const pt = points[idx];
+  return pt ? { active: true, ...pt } : null;
+}
+
 function computeKlineMeta(rawBars, maxBars = 40) {
   const all = normalizeKlineBars(rawBars);
   if (all.length < 3) return null;
@@ -931,26 +1071,24 @@ function meUiIcons() {
     homePeaksHero: toDataUri(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 480" preserveAspectRatio="none">`
       + `<defs>`
-      + `<linearGradient id="hs" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0%" stop-color="#061426"/><stop offset="44%" stop-color="#0F2A4C"/><stop offset="82%" stop-color="#1A4474"/><stop offset="100%" stop-color="#24578E"/></linearGradient>`
-      + `<radialGradient id="hg" cx="0.72" cy="0.54" r="0.52"><stop offset="0%" stop-color="#FBE2AE" stop-opacity="0.42"/><stop offset="45%" stop-color="#DCA95E" stop-opacity="0.15"/><stop offset="100%" stop-color="#13345B" stop-opacity="0"/></radialGradient>`
-      + `<linearGradient id="hm0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#35689E" stop-opacity="0.42"/><stop offset="100%" stop-color="#153760" stop-opacity="0.78"/></linearGradient>`
-      + `<linearGradient id="hm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#275689" stop-opacity="0.82"/><stop offset="100%" stop-color="#0E2746" stop-opacity="0.95"/></linearGradient>`
-      + `<linearGradient id="hm2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#15365E" stop-opacity="0.94"/><stop offset="100%" stop-color="#091C34" stop-opacity="1"/></linearGradient>`
-      + `<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F7DFB2" stop-opacity="0"/><stop offset="100%" stop-color="#F6F5F0" stop-opacity="0.18"/></linearGradient>`
+      + `<linearGradient id="hs" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0%" stop-color="#051323"/><stop offset="40%" stop-color="#0D2644"/><stop offset="78%" stop-color="#173D6A"/><stop offset="100%" stop-color="#214E82"/></linearGradient>`
+      + `<radialGradient id="hg" cx="0.74" cy="0.50" r="0.58"><stop offset="0%" stop-color="#FCE4B4" stop-opacity="0.38"/><stop offset="42%" stop-color="#D8A760" stop-opacity="0.14"/><stop offset="100%" stop-color="#102C4E" stop-opacity="0"/></radialGradient>`
+      + `<radialGradient id="hg2" cx="0.22" cy="0.26" r="0.48"><stop offset="0%" stop-color="#3B6E9C" stop-opacity="0.24"/><stop offset="100%" stop-color="#0A1E36" stop-opacity="0"/></radialGradient>`
+      + `<linearGradient id="hm0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#386C9F" stop-opacity="0.36"/><stop offset="100%" stop-color="#14365D" stop-opacity="0.74"/></linearGradient>`
+      + `<linearGradient id="hm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#265484" stop-opacity="0.80"/><stop offset="100%" stop-color="#0D2543" stop-opacity="0.95"/></linearGradient>`
+      + `<linearGradient id="hm2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#14345A" stop-opacity="0.94"/><stop offset="100%" stop-color="#081A30" stop-opacity="1"/></linearGradient>`
+      + `<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F7E1B8" stop-opacity="0"/><stop offset="55%" stop-color="#F7E3BE" stop-opacity="0.08"/><stop offset="100%" stop-color="#F6F4EF" stop-opacity="0.22"/></linearGradient>`
       + `</defs>`
       + `<rect width="750" height="480" fill="url(#hs)"/>`
+      + `<rect width="750" height="480" fill="url(#hg2)"/>`
       + `<rect width="750" height="480" fill="url(#hg)"/>`
-      + `<polygon points="540,256 390,40 448,40" fill="#FBE2B4" fill-opacity="0.045"/>`
-      + `<polygon points="540,256 510,24 575,24" fill="#FBE2B4" fill-opacity="0.055"/>`
-      + `<polygon points="540,256 640,48 706,76" fill="#FBE2B4" fill-opacity="0.045"/>`
-      + `<circle cx="542" cy="236" r="48" fill="#FADBA0" fill-opacity="0.22"/>`
-      + `<path d="M0 318L96 248l78 36 144-98 112 66 126-88 112 68 82-42v290H0z" fill="url(#hm0)"/>`
-      + `<path d="M96 248l78 36 144-98 112 66 126-88 112 68" fill="none" stroke="#F8DFAF" stroke-width="1.6" stroke-opacity="0.28"/>`
-      + `<path d="M0 364L138 286l96 44 168-106 136 78 124-64 88 46v196H0z" fill="url(#hm1)"/>`
-      + `<path d="M312 272L402 224l68 42-92 18z" fill="#FCE3B4" fill-opacity="0.14"/>`
-      + `<path d="M506 266L626 238l54 32-104 16z" fill="#FCE3B4" fill-opacity="0.16"/>`
-      + `<path d="M0 404L176 336l124 46 184-78 144 58 122-44v162H0z" fill="url(#hm2)"/>`
-      + `<rect y="350" width="750" height="130" fill="url(#mist)"/>`
+      + `<circle cx="556" cy="222" r="56" fill="#FCE2AA" fill-opacity="0.16"/>`
+      + `<circle cx="556" cy="222" r="28" fill="#FFF0CB" fill-opacity="0.18"/>`
+      + `<path d="M0 326C82 292 142 250 218 272C286 292 336 206 418 196C488 188 532 238 612 206C666 184 712 198 750 214V480H0Z" fill="url(#hm0)"/>`
+      + `<path d="M0 326C82 292 142 250 218 272C286 292 336 206 418 196C488 188 532 238 612 206C666 184 712 198 750 214" fill="none" stroke="#F8E1B4" stroke-width="1.4" stroke-opacity="0.24"/>`
+      + `<path d="M0 370C98 338 176 294 268 318C354 340 416 248 506 244C584 240 656 286 750 264V480H0Z" fill="url(#hm1)"/>`
+      + `<path d="M0 410C124 382 236 352 356 376C472 398 584 334 750 348V480H0Z" fill="url(#hm2)"/>`
+      + `<rect y="330" width="750" height="150" fill="url(#mist)"/>`
       + `</svg>`,
     ),
   };
@@ -975,6 +1113,8 @@ module.exports = {
   flowBarsSvg,
   normalizeKlineBars,
   aggregateWeeklyKlines,
+  buildKlineInteractive,
+  pickKlinePoint,
   computeKlineMeta,
   klineSvg,
   divergingColumnsSvg,

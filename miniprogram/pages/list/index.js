@@ -17,13 +17,14 @@ const { SMART_MONEY_PROFILES } = require("../../utils/smart-money");
 // 页头那句「数据截至 …」和新闻资讯页共用同一个写法：同一份快照在两个页面上
 // 说出来的时间必须是同一个。
 const { asOfText } = require("../../utils/dates");
+const { getDisplayMode } = require("../../utils/display-mode");
 
 const MARKET_META = {
   hk: { label: "港股打新", icon: "/assets/home/hk.svg", tone: "hk" },
-  us: { label: "美股投资", icon: "/assets/home/us.svg", tone: "us" },
+  us: { label: "美股指数", icon: "/assets/home/us.svg", tone: "us" },
   a: { label: "A股收息", icon: "/assets/home/a.svg", tone: "a" },
-  gold: { label: "黄金追踪", icon: "/assets/home/gold.svg", tone: "gold" },
-  guru: { label: "聪明钱跟踪", icon: "/assets/home/guru.svg", tone: "guru" },
+  gold: { label: "黄金投资", icon: "/assets/home/gold.svg", tone: "gold" },
+  guru: { label: "名人持仓", icon: "/assets/home/guru.svg", tone: "guru" },
 };
 
 const HK_BADGE_SENTIMENT = { worth: "good", caution: "warn", avoid: "bad", settled: "muted", ended: "muted", cancelled: "muted" };
@@ -176,6 +177,7 @@ function barScaleMax(comparable) {
 
 Page({
   data: {
+    displayMode: "simple",
     market: "hk",
     group: "worth",
     meta: MARKET_META.hk,
@@ -203,10 +205,15 @@ Page({
   onLoad(options) {
     const market = MARKET_META[options.market] ? options.market : "hk";
     const defaultGroup = market === "a" ? "prime" : market === "gold" ? "track" : market === "us" ? "seven" : "worth";
+    this.data.displayMode = getDisplayMode();
     this.data.market = market;
     this.data.group = options.group || defaultGroup;
     this.data.meta = MARKET_META[market];
     this.refresh();
+  },
+  onShow() {
+    const mode = getDisplayMode();
+    if (mode !== this.data.displayMode) this.setData({ displayMode: mode });
   },
   onPullDownRefresh() { this.refresh(() => wx.stopPullDownRefresh(), true); },
   retryFreshness() { this.refresh(null, true); },

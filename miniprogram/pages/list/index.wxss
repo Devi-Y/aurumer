@@ -428,7 +428,7 @@
   display: block;
   margin-top: 4rpx;
   color: #595d65;
-  font-size: 23rpx;
+  font-size: 24rpx;
   line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
@@ -449,7 +449,7 @@
   flex: none;
   background: transparent !important;
   color: #64748b !important;
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-weight: 560;
   line-height: 1.4;
   text-overflow: ellipsis;

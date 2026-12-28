@@ -463,3 +463,152 @@ test("a fast expired source cannot beat the valid slower fresh cloud fallback", 
   assert.equal(result.data.updatedAt, current.updatedAt);
   assert.equal(result.data.actionsFresh, true);
 });
+
+test("bundled shards >5 days old (144h) merged with fresh live snapshot preserve 100% of 5-market pricePlans and verdicts without stale poisoning", async () => {
+  const staleBundle = freshFixture(-144 * hour);
+  const freshRemote = freshFixture(-0.5 * hour);
+  const compactDelta = {
+    status: "live",
+    updatedAt: freshRemote.updatedAt,
+    revisionAt: freshRemote.updatedAt,
+    gold: { quotes: freshRemote.gold.quotes },
+    us: {
+      stocks: freshRemote.us.stocks.map((s) => ({
+        symbol: s.symbol,
+        price: Number(s.price) + 1.25,
+        changePercent: 1.4,
+        asOf: freshRemote.updatedAt,
+      })),
+    },
+    hk: { listings: freshRemote.hk.listings },
+    aShare: {
+      quotes: freshRemote.aShare.quotes.map((q) => ({
+        code: q.code,
+        currentPrice: Number(q.currentPrice) + 0.35,
+        changePercent: 0.85,
+        currentDividendYield: q.currentDividendYield,
+        asOf: freshRemote.updatedAt,
+      })),
+    },
+  };
+
+  for (const remotePayload of [compactDelta, freshRemote]) {
+    const storage = new Map();
+    const store = loadCjs(
+      "miniprogram/data/store.js",
+      {
+        "./shards/meta": {
+          status: "live",
+          updatedAt: staleBundle.updatedAt,
+          sources: staleBundle.sources || [],
+          actionsFresh: true,
+        },
+        "./shards/hk": { hk: clone(staleBundle.hk) },
+        "./shards/us": { us: clone(staleBundle.us), globalMarkets: clone(staleBundle.globalMarkets) },
+        "./shards/a": { aShare: clone(staleBundle.aShare) },
+        "./shards/gold": { gold: clone(staleBundle.gold) },
+        "./shards/guru": { investors: clone(staleBundle.investors) },
+        "../config/runtime": {
+          snapshotCdnUrl: "https://wenyue-sz.com/aurum/api/live-snapshot",
+          freeDataDirectOnly: true,
+        },
+        "./cdn-transport": {
+          isValidCdnUrl: () => true,
+          fetchSnapshotFromCdn: async () => ({
+            ok: true,
+            data: clone(remotePayload),
+            updatedAt: remotePayload.updatedAt,
+            cache: "cdn",
+          }),
+        },
+      },
+      {
+        wx: {
+          canIUse: () => true,
+          getStorageSync: (k) => storage.get(k) ?? null,
+          setStorageSync: (k, v) => storage.set(k, v),
+          setStorage: ({ key, data, success }) => {
+            storage.set(key, data);
+            if (typeof success === "function") success();
+          },
+          removeStorageSync: (k) => storage.delete(k),
+        },
+      },
+    );
+
+    // Simulate cold-boot frame 1 reading every 144h-old shard before network returns:
+    const bootSnap = store.peekBundledSnapshot ? store.peekBundledSnapshot() : null;
+    if (bootSnap) {
+      void bootSnap.us;
+      void bootSnap.aShare;
+      void bootSnap.gold;
+      void bootSnap.hk;
+      void bootSnap.investors;
+    }
+
+    const updates = await loadLatest(store);
+    const merged = updates.at(-1).snapshot;
+    assert.equal(merged.updatedAt, freshRemote.updatedAt);
+    assert.equal(merged.actionsFresh, true, "fresh CDN merge must clear 144h cold-boot stale flags");
+    assert.equal(updates.at(-1).meta.kind, "fresh");
+
+    // 1. US market pricePlans & order plans survive
+    const nvda = merged.us.stocks.find((s) => s.symbol === "NVDA") || merged.us.stocks[0];
+    assert.notEqual(nvda.actionsFresh, false, "US stock must not keep stale poison flag");
+    assert.ok(nvda.pricePlan && Number(nvda.pricePlan.buy) > 0, "US stock pricePlan must survive 144h shard merge");
+    const usItem = findItem(merged, "us", nvda.symbol);
+    assert.notEqual(buildStrategySignal(usItem).label, "数据待更新", "US strategy signal must survive 144h shard merge");
+    assert.ok(usOrderState(usItem.raw), "US orderPlan must remain active (non-null)");
+
+    // 2. A-share dividend implied buy/sell zone survives
+    const aSample = allItems(merged, "a").find((item) => item.raw?.assetType !== "fund" && yieldImpliedPlan(item.raw));
+    assert.ok(aSample, "A-share yieldImpliedPlan must survive 144h shard merge");
+    assert.notEqual(buildStrategySignal(aSample).label, "数据待更新", "A-share strategy signal must survive");
+    assert.ok(aOrderState(aSample.raw), "A-share orderPlan must remain active (non-null)");
+
+    // 3. Gold watch/upper/risk pricePlan & verdict survive
+    assert.notEqual(merged.gold.actionsFresh, false, "Gold must not keep stale poison flag");
+    assert.equal(merged.gold.answer?.pricePlan?.status, "available", "Gold pricePlan must remain available");
+    assert.ok(Number(merged.gold.answer?.pricePlan?.domesticWatch?.low) > 0, "Gold domestic thermometer range must survive");
+    assert.ok(!String(merged.gold.answer?.conclusion || "").includes("暂不提供"), "Gold conclusion must not collapse");
+
+    // 4. HK IPO verdicts survive without stale collapse
+    const hkItems = allItems(merged, "hk").filter((it) => it.group !== "ended");
+    assert.ok(hkItems.length > 0, "HK current IPO items must be present");
+    assert.ok(
+      hkItems.every((it) => !String(it.badge || "").includes("数据过期")),
+      "HK IPO badges must not collapse to stale after fresh merge",
+    );
+
+    // 5. Guru 15 institutions survive
+    assert.equal((merged.investors || []).length, 15, "All 15 guru portfolios must remain intact");
+  }
+});
+
+test("all 15 institutional portfolios have 0 numeric-dot garbled holdings and HK cornerstones have 0 accounting-term noise", () => {
+  const garbleRe = /^[\d.\s+%()/-]+$/;
+  const hkAccountingNoiseRe = /(?:预期信贷亏损|增值税|企业所得税|外商投资企业|中国结算|国际财务报告准则|国际会计准则理事会)/u;
+  const shardsGuru = require("../miniprogram/data/shards/guru.js");
+  const shardsHk = require("../miniprogram/data/shards/hk.js");
+
+  assert.equal((shardsGuru.investors || []).length, 15, "shards/guru.js must contain 15 institutions");
+  for (const inv of shardsGuru.investors || []) {
+    assert.ok((inv.holdings || []).length >= 3, `${inv.id} must have >=3 holdings`);
+    for (const h of inv.holdings || []) {
+      const ticker = String(h.ticker || "").trim();
+      const issuer = String(h.issuer || h.name || "").trim();
+      assert.ok(ticker && !garbleRe.test(ticker), `${inv.id} holding ticker is numeric-dot garbled: ${ticker}`);
+      if (issuer) {
+        assert.ok(!garbleRe.test(issuer), `${inv.id} holding issuer is numeric-dot garbled: ${issuer}`);
+      }
+    }
+  }
+  const fidelity = shardsGuru.investors.find((i) => i.id === "fidelity-china-special");
+  assert.ok(fidelity && fidelity.holdings.some((h) => /Tencent|Alibaba|腾讯|阿里/i.test(`${h.ticker} ${h.issuer || ""}`)));
+
+  for (const row of [...(shardsHk.hk?.listings || []), ...(shardsHk.hk?.history || [])]) {
+    for (const cs of row.cornerstoneInvestors || []) {
+      assert.ok(!hkAccountingNoiseRe.test(String(cs)), `${row.code} cornerstone contains accounting/clearing noise: ${cs}`);
+    }
+  }
+});

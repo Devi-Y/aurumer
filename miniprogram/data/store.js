@@ -1,47 +1,56 @@
 let _bundledSnapshot = null;
+let _rawOfflineBundle = null;
 let _homeBoot = null;
 try { _homeBoot = require("./home-boot"); } catch (error) { _homeBoot = null; }
 
 const { degradeStaleActions, compareSnapshotVersions, weekdayAgeMs, isActionFresh, describeStaleReason } = require("../utils/action-freshness");
 
-function createLazyBundledSnapshot() {
-  let meta;
-  try { meta = require("./shards/meta"); } catch (error) { return null; }
-  if (!meta || typeof meta !== "object" || !meta.updatedAt) return null;
-
-  const shardCache = {};
-  const loadShard = (name) => {
-    if (!Object.prototype.hasOwnProperty.call(shardCache, name)) {
-      if (name === "hk") shardCache[name] = require("./shards/hk");
-      else if (name === "us") shardCache[name] = require("./shards/us");
-      else if (name === "a") shardCache[name] = require("./shards/a");
-      else if (name === "gold") shardCache[name] = require("./shards/gold");
-      else if (name === "guru") shardCache[name] = require("./shards/guru");
+const rawShardBundleCache = Object.create(null);
+function loadRawBundledShard(name) {
+  if (!Object.prototype.hasOwnProperty.call(rawShardBundleCache, name)) {
+    try {
+      if (name === "hk") rawShardBundleCache[name] = require("./shards/hk");
+      else if (name === "us") rawShardBundleCache[name] = require("./shards/us");
+      else if (name === "a") rawShardBundleCache[name] = require("./shards/a");
+      else if (name === "gold") rawShardBundleCache[name] = require("./shards/gold");
+      else if (name === "guru") rawShardBundleCache[name] = require("./shards/guru");
+      else rawShardBundleCache[name] = {};
+    } catch (_) {
+      rawShardBundleCache[name] = {};
     }
-    return shardCache[name] || {};
+  }
+  return rawShardBundleCache[name] || {};
+}
+
+function createShardedSnapshotObject(meta, shardReader, bootExtra = null) {
+  if (!meta || typeof meta !== "object" || !meta.updatedAt) return null;
+  const loadedShardMap = Object.create(null);
+  const readShardOnce = (name) => {
+    if (!Object.prototype.hasOwnProperty.call(loadedShardMap, name)) {
+      loadedShardMap[name] = shardReader(name) || {};
+    }
+    return loadedShardMap[name];
   };
 
   let degradedMinute = -1;
-  let degradedShards = {};
+  let degradedShards = Object.create(null);
   const getPreparedField = (shardName, fieldName) => {
     const now = Date.now();
     const minute = Math.floor(now / 60000);
     if (minute !== degradedMinute) {
       degradedMinute = minute;
-      degradedShards = {};
+      degradedShards = Object.create(null);
     }
     const cacheKey = `${shardName}:${fieldName}`;
     if (!Object.prototype.hasOwnProperty.call(degradedShards, cacheKey)) {
-      const rawShard = loadShard(shardName);
+      const rawShard = readShardOnce(shardName);
       if (fieldName === "investors" || fieldName === "globalMarkets") {
         degradedShards[cacheKey] = rawShard[fieldName];
       } else {
         const partial = degradeStaleActions({
-          status: meta.status,
+          status: meta.status || "live",
           updatedAt: meta.updatedAt,
-          revisionAt: meta.revisionAt,
-          actionsFresh: meta.actionsFresh,
-          ...(meta.actionDegradeReason ? { actionDegradeReason: meta.actionDegradeReason } : {}),
+          ...(meta.revisionAt ? { revisionAt: meta.revisionAt } : {}),
           [fieldName]: rawShard[fieldName],
         }, now);
         degradedShards[cacheKey] = partial[fieldName];
@@ -52,7 +61,7 @@ function createLazyBundledSnapshot() {
 
   const fresh = meta.actionsFresh !== false && isActionFresh(meta.updatedAt);
   const base = {
-    status: meta.status,
+    status: meta.status || "live",
     sources: meta.sources || [],
     updatedAt: meta.updatedAt,
     ...(meta.revisionAt ? { revisionAt: meta.revisionAt } : {}),
@@ -64,7 +73,15 @@ function createLazyBundledSnapshot() {
   Object.defineProperties(base, {
     __isLazySharded: { value: true, enumerable: false },
     __shardCounts: { value: meta.shardCounts || null, enumerable: false },
-    __loadedShardNames: { get: () => Object.keys(shardCache), enumerable: false },
+    __boot: { value: bootExtra || null, enumerable: false },
+    __loadedShardNames: { get: () => Object.keys(loadedShardMap), enumerable: false },
+    __getRawField: {
+      value: (shardName, fieldName) => {
+        const raw = shardReader(shardName) || {};
+        return raw[fieldName];
+      },
+      enumerable: false,
+    },
     hk: { enumerable: true, configurable: true, get: () => getPreparedField("hk", "hk") },
     us: { enumerable: true, configurable: true, get: () => getPreparedField("us", "us") },
     globalMarkets: { enumerable: true, configurable: true, get: () => getPreparedField("us", "globalMarkets") },
@@ -73,6 +90,12 @@ function createLazyBundledSnapshot() {
     investors: { enumerable: true, configurable: true, get: () => getPreparedField("guru", "investors") },
   });
   return base;
+}
+
+function createLazyBundledSnapshot() {
+  let meta;
+  try { meta = require("./shards/meta"); } catch (error) { return null; }
+  return createShardedSnapshotObject(meta, loadRawBundledShard, _homeBoot);
 }
 
 function isRealMiniRuntime() {
@@ -84,42 +107,69 @@ function getBundledSnapshot() {
     if (isRealMiniRuntime()) {
       _bundledSnapshot = createLazyBundledSnapshot();
     }
-    if (!_bundledSnapshot) {
+    if (!_bundledSnapshot && !isRealMiniRuntime()) {
       try {
-        _bundledSnapshot = require("./live-snapshot");
+        const offlineModulePath = ["./", "live-snapshot"].join("");
+        _rawOfflineBundle = require(offlineModulePath);
+        _bundledSnapshot = _rawOfflineBundle;
       } catch (error) {
         _bundledSnapshot = createLazyBundledSnapshot() || {};
       }
     }
+    if (!_bundledSnapshot) {
+      _bundledSnapshot = createLazyBundledSnapshot() || {};
+    }
   }
   return _bundledSnapshot;
 }
+
+// 读取未被 degradeStaleActions 剥离过 pricePlan / actionsFresh 的纯净原始分片字段，
+// 彻底杜绝「发版满 36 工作小时后冷启动先降级随包分片，再合并新行情时把买卖标尺全部毒化清空」的缺陷。
+function readRawField(snap, shardName, fieldName) {
+  if (snap && typeof snap.__getRawField === "function") {
+    const val = snap.__getRawField(shardName, fieldName);
+    if (val !== undefined) return val;
+  }
+  if (_rawOfflineBundle && (snap === _bundledSnapshot || snap === preparedValue)) {
+    if (_rawOfflineBundle[fieldName] !== undefined) return _rawOfflineBundle[fieldName];
+  }
+  if (snap && snap[fieldName] !== undefined) return snap[fieldName];
+  return loadRawBundledShard(shardName)[fieldName];
+}
+
+function stripStaleRowFlags(row) {
+  if (!row || typeof row !== "object") return row;
+  const {
+    actionsFresh: _af,
+    actionFreshness: _afn,
+    actionDegradeReason: _adr,
+    actionNote: _an,
+    snapshotUpdatedAt: _su,
+    ...clean
+  } = row;
+  return clean;
+}
+
 let runtimeConfig = {};
 let cdnTransport = null;
 try { runtimeConfig = require("../config/runtime"); } catch (error) { runtimeConfig = {}; }
 try { cdnTransport = require("./cdn-transport"); } catch (error) { cdnTransport = null; }
 
 const REMOTE_TTL_MS = 10 * 60 * 1000;
-// 云端本轮结论不完整时的重试间隔。这种情况多半是云函数冷启动先读到旧的
-// 数据库缓存，几十秒后后台回源就好了，不该被 10 分钟 TTL 钉住。
 const DEGRADED_TTL_MS = 60 * 1000;
-// 云函数只会回三种 warning，含义完全不同，之前被同一条正则一网打尽：
-//   UPSTREAM_TEMPORARILY_UNAVAILABLE —— 真的取不到数，该报「数据源暂时不可用」
-//   CACHE_REFRESHING              —— 后台正在回源，数据照常可用，属于正常态
-//   SNAPSHOT_CONTENT_STALE        —— 内容本身超过 36 小时，交给下面的时效判断
-// 只有第一种是故障；另外两种以前也会把全站七个页面刷成橙色告警条。
 const UPSTREAM_DOWN_RE = /UPSTREAM_TEMPORARILY_UNAVAILABLE|上游暂不可用/i;
-// 公开快照工作日约两趟（09:30 / 16:30），周末空窗更长。
-// 在云函数仍可服务的 36 小时窗口内，「自动更新」就是当前已发布结论，不要误报成故障。
 const CURRENT_PUBLISH_MAX_AGE_MS = 36 * 60 * 60 * 1000;
 const STALE_MAX_AGE_MS = 36 * 60 * 60 * 1000;
 
-const STORAGE_CACHE_KEY = "aurum_snapshot_cache_v2";
-const STORAGE_META_KEY = "aurum_snapshot_meta_v2";
+const STORAGE_BOOT_KEY = "aurum_boot_v3";
+const STORAGE_SHARD_PREFIX = "aurum_shard_v3_";
+const LEGACY_CACHE_KEY = "aurum_snapshot_cache_v2";
+const LEGACY_META_KEY = "aurum_snapshot_meta_v2";
 
 let memorySnapshot = null;
 let memorySource = "离线备用数据";
 let memoryWarning = "";
+let cachedBootSummary = null;
 let fetchedAt = 0;
 let fetchTtlMs = REMOTE_TTL_MS;
 let refreshPromise = null;
@@ -173,9 +223,15 @@ function prepareSnapshot(snapshot) {
     preparedValue = next;
     return next;
   }
+  const rawBundledUs = readRawField(bundledSnapshot, "us", "us");
+  const rawBundledGlobal = readRawField(bundledSnapshot, "us", "globalMarkets");
+  const rawBundledHk = readRawField(bundledSnapshot, "hk", "hk");
+  const rawBundledA = readRawField(bundledSnapshot, "a", "aShare");
+  const rawBundledGold = readRawField(bundledSnapshot, "gold", "gold");
+
   if (next && next.us && Array.isArray(next.us.stocks)) {
     const bundledMap = new Map(
-      ((bundledSnapshot && bundledSnapshot.us && bundledSnapshot.us.stocks) || [])
+      ((rawBundledUs && rawBundledUs.stocks) || [])
         .filter((b) => b && b.symbol)
         .map((b) => [b.symbol, b]),
     );
@@ -207,10 +263,10 @@ function prepareSnapshot(snapshot) {
     next
     && next.us
     && (!Array.isArray(next.us.sleeveQuotes) || !next.us.sleeveQuotes.length)
-    && Array.isArray(bundledSnapshot?.us?.sleeveQuotes)
-    && bundledSnapshot.us.sleeveQuotes.length
+    && Array.isArray(rawBundledUs?.sleeveQuotes)
+    && rawBundledUs.sleeveQuotes.length
   ) {
-    next.us = { ...next.us, sleeveQuotes: bundledSnapshot.us.sleeveQuotes };
+    next.us = { ...next.us, sleeveQuotes: rawBundledUs.sleeveQuotes };
   } else if (
     next
     && next.us
@@ -226,9 +282,9 @@ function prepareSnapshot(snapshot) {
       || q.high52w == null
       || q.low52w == null
     ))
-    && Array.isArray(bundledSnapshot?.us?.sleeveQuotes)
+    && Array.isArray(rawBundledUs?.sleeveQuotes)
   ) {
-    const bSleeveMap = new Map(bundledSnapshot.us.sleeveQuotes.filter((q) => q && q.symbol).map((q) => [q.symbol, q]));
+    const bSleeveMap = new Map(rawBundledUs.sleeveQuotes.filter((q) => q && q.symbol).map((q) => [q.symbol, q]));
     next.us = {
       ...next.us,
       sleeveQuotes: next.us.sleeveQuotes.map((q) => {
@@ -263,18 +319,18 @@ function prepareSnapshot(snapshot) {
       }),
     };
   }
-  if (next && !next.globalMarkets && bundledSnapshot?.globalMarkets) {
-    next.globalMarkets = bundledSnapshot.globalMarkets;
+  if (next && !next.globalMarkets && rawBundledGlobal) {
+    next.globalMarkets = rawBundledGlobal;
   } else if (
     next
     && next.globalMarkets
     && next.globalMarkets.indices
     && typeof next.globalMarkets.indices === "object"
-    && bundledSnapshot?.globalMarkets?.indices
-    && typeof bundledSnapshot.globalMarkets.indices === "object"
+    && rawBundledGlobal?.indices
+    && typeof rawBundledGlobal.indices === "object"
   ) {
     const srcIdx = next.globalMarkets.indices;
-    const bIdx = bundledSnapshot.globalMarkets.indices;
+    const bIdx = rawBundledGlobal.indices;
     const needsFill = Object.keys(srcIdx).some((k) => {
       const it = srcIdx[k];
       const b = bIdx[k];
@@ -312,15 +368,15 @@ function prepareSnapshot(snapshot) {
   if (
     next
     && next.hk
-    && Array.isArray(bundledSnapshot?.hk?.history)
-    && bundledSnapshot.hk.history.length > 0
+    && Array.isArray(rawBundledHk?.history)
+    && rawBundledHk.history.length > 0
   ) {
     const bHkMap = new Map(
-      bundledSnapshot.hk.history
+      rawBundledHk.history
         .filter((x) => x && (x.code || x.stockCode || x.id))
         .map((x) => [String(x.code || x.stockCode || x.id).toUpperCase(), x]),
     );
-    const needMergeLen = bundledSnapshot.hk.history.length > (Array.isArray(next.hk.history) ? next.hk.history.length : 0);
+    const needMergeLen = rawBundledHk.history.length > (Array.isArray(next.hk.history) ? next.hk.history.length : 0);
     const needKlineFill = Array.isArray(next.hk.history) && next.hk.history.some((item) => {
       if (!item || (Array.isArray(item.klines) && item.klines.length)) return false;
       const b = bHkMap.get(String(item.code || item.stockCode || item.id || "").toUpperCase());
@@ -343,7 +399,7 @@ function prepareSnapshot(snapshot) {
           : item;
         mergedByCode.set(key, patched);
       }
-      for (const item of bundledSnapshot.hk.history) {
+      for (const item of rawBundledHk.history) {
         const key = String(item?.code || item?.stockCode || item?.id || "").toUpperCase();
         if (key && !mergedByCode.has(key)) mergedByCode.set(key, item);
       }
@@ -355,20 +411,20 @@ function prepareSnapshot(snapshot) {
       };
     }
   }
-  if (next && next.hk && !next.hk.pipeline && bundledSnapshot?.hk?.pipeline) {
-    next.hk = { ...next.hk, pipeline: bundledSnapshot.hk.pipeline };
+  if (next && next.hk && !next.hk.pipeline && rawBundledHk?.pipeline) {
+    next.hk = { ...next.hk, pipeline: rawBundledHk.pipeline };
   }
-  if (next && next.aShare && !next.aShare.bondYield10y && bundledSnapshot?.aShare?.bondYield10y) {
-    next.aShare = { ...next.aShare, bondYield10y: bundledSnapshot.aShare.bondYield10y };
+  if (next && next.aShare && !next.aShare.bondYield10y && rawBundledA?.bondYield10y) {
+    next.aShare = { ...next.aShare, bondYield10y: rawBundledA.bondYield10y };
   }
   if (
     next
     && next.aShare
     && Array.isArray(next.aShare.quotes)
     && next.aShare.quotes.some((q) => q && (!Array.isArray(q.klines) || !q.klines.length))
-    && Array.isArray(bundledSnapshot?.aShare?.quotes)
+    && Array.isArray(rawBundledA?.quotes)
   ) {
-    const bAMap = new Map(bundledSnapshot.aShare.quotes.filter((q) => q && q.code).map((q) => [q.code, q]));
+    const bAMap = new Map(rawBundledA.quotes.filter((q) => q && q.code).map((q) => [q.code, q]));
     next.aShare = {
       ...next.aShare,
       quotes: next.aShare.quotes.map((q) => {
@@ -385,9 +441,9 @@ function prepareSnapshot(snapshot) {
     && next.aShare
     && Array.isArray(next.aShare.funds)
     && next.aShare.funds.some((f) => f && (!Array.isArray(f.klines) || !f.klines.length))
-    && Array.isArray(bundledSnapshot?.aShare?.funds)
+    && Array.isArray(rawBundledA?.funds)
   ) {
-    const bFMap = new Map(bundledSnapshot.aShare.funds.filter((f) => f && f.code).map((f) => [f.code, f]));
+    const bFMap = new Map(rawBundledA.funds.filter((f) => f && f.code).map((f) => [f.code, f]));
     next.aShare = {
       ...next.aShare,
       funds: next.aShare.funds.map((f) => {
@@ -399,22 +455,78 @@ function prepareSnapshot(snapshot) {
       }),
     };
   }
-  if (next && next.gold && next.gold.quotes && !next.gold.quotes.silver && bundledSnapshot?.gold?.quotes?.silver) {
+  if (next && next.gold && next.gold.quotes && !next.gold.quotes.silver && rawBundledGold?.quotes?.silver) {
     next.gold = {
       ...next.gold,
-      quotes: { ...next.gold.quotes, silver: bundledSnapshot.gold.quotes.silver },
+      quotes: { ...next.gold.quotes, silver: rawBundledGold.quotes.silver },
       indicators: Array.isArray(next.gold.indicators) && next.gold.indicators.some((x) => x && x.id === "goldSilverRatio")
         ? next.gold.indicators
-        : (bundledSnapshot.gold.indicators || next.gold.indicators),
+        : (rawBundledGold.indicators || next.gold.indicators),
     };
   }
-  if (next && next.gold && !next.gold.klines && bundledSnapshot?.gold?.klines) {
-    next.gold = { ...next.gold, klines: bundledSnapshot.gold.klines };
+  if (next && next.gold && !next.gold.klines && rawBundledGold?.klines) {
+    next.gold = { ...next.gold, klines: rawBundledGold.klines };
   }
   preparedRef = snapshot;
   preparedMinute = minute;
   preparedValue = next;
   return next;
+}
+
+function buildBootSummaryFromSnapshot(snapshot, source, warning) {
+  const subs = {};
+  const hkDates = [];
+  for (const l of (snapshot?.hk?.listings || [])) {
+    if (!l || l.withdrawn) continue;
+    hkDates.push([String(l.offerDeadline || l.offerEnd || "").slice(0, 10), String(l.listingDate || "").slice(0, 10)]);
+  }
+  const spx = snapshot?.globalMarkets?.indices?.spx;
+  const spxPct = spx ? Number(spx.changePercent) : NaN;
+  if (Number.isFinite(spxPct)) subs.us = `标普 ${spxPct >= 0 ? "+" : ""}${spxPct.toFixed(2)}%`;
+  const yields = (snapshot?.aShare?.quotes || [])
+    .map((q) => Number(q && q.currentDividendYield))
+    .filter((v) => Number.isFinite(v) && v > 0 && v < 20);
+  if (yields.length >= 5) subs.a = `平均息率 ${(yields.reduce((s, v) => s + v, 0) / yields.length).toFixed(1)}%`;
+  const dom = snapshot?.gold?.quotes?.domestic;
+  const domPrice = dom ? Number(dom.price) : NaN;
+  if (Number.isFinite(domPrice) && domPrice > 0) subs.gold = `沪金 ¥${Math.round(domPrice)}/克`;
+  const invCount = Array.isArray(snapshot?.investors) ? snapshot.investors.length : 0;
+  if (invCount >= INVESTOR_MINIMUM) subs.guru = `${invCount}家大佬持仓`;
+
+  return {
+    status: snapshot.status || "live",
+    updatedAt: snapshot.updatedAt || "",
+    revisionAt: snapshot.revisionAt || snapshot.updatedAt || "",
+    sources: Array.isArray(snapshot.sources) ? snapshot.sources : [],
+    source: source || "自动更新",
+    warning: warning || "",
+    savedAt: Date.now(),
+    subs,
+    hkDates,
+    shardCounts: {
+      us: Array.isArray(snapshot?.us?.stocks) ? snapshot.us.stocks.length : 0,
+      aShare: Array.isArray(snapshot?.aShare?.quotes) ? snapshot.aShare.quotes.length : 0,
+      investors: invCount,
+      hk: Array.isArray(snapshot?.hk?.listings) ? snapshot.hk.listings.length : 0,
+      gold: Boolean(snapshot?.gold?.quotes?.international && snapshot?.gold?.quotes?.domestic),
+    },
+  };
+}
+
+function createLazyCachedSnapshot(bootMeta) {
+  if (!bootMeta || !bootMeta.updatedAt) return null;
+  const readCachedOrBundledShard = (name) => {
+    try {
+      if (typeof wx !== "undefined" && wx && typeof wx.getStorageSync === "function") {
+        const stored = wx.getStorageSync(`${STORAGE_SHARD_PREFIX}${name}`);
+        if (stored && typeof stored === "object" && stored.updatedAt === bootMeta.updatedAt && stored.payload) {
+          return stored.payload;
+        }
+      }
+    } catch (_) {}
+    return loadRawBundledShard(name);
+  };
+  return createShardedSnapshotObject(bootMeta, readCachedOrBundledShard, bootMeta);
 }
 
 function hydrateFromStorage() {
@@ -424,41 +536,48 @@ function hydrateFromStorage() {
   memorySnapshot = prepareSnapshot(bundled);
   if (typeof wx === "undefined" || !wx || typeof wx.getStorageSync !== "function") return;
   try {
-    // 先读百字节级元信息，若本地缓存不比随包快照更新，直接跳过数百 KB 大 JSON 同步反序列化。
-    const meta = wx.getStorageSync(STORAGE_META_KEY);
-    if (meta && meta.updatedAt && compareSnapshotVersions(meta, memorySnapshot) <= 0) {
-      return;
-    }
-    const cached = wx.getStorageSync(STORAGE_CACHE_KEY);
-    if (cached && isUsableSnapshot(cached.snapshot)) {
-      if (compareSnapshotVersions(cached.snapshot, memorySnapshot) > 0) {
-        memorySnapshot = prepareSnapshot(cached.snapshot);
-        memorySource = cached.source || "自动更新";
-        memoryWarning = cached.warning || "";
-      } else if (typeof wx.setStorage === "function") {
-        wx.setStorage({
-          key: STORAGE_META_KEY,
-          data: { updatedAt: cached.snapshot.updatedAt || "", revisionAt: cached.snapshot.revisionAt || "" },
-        });
+    // 仅同步读取 ~1.5KB 的 aurum_boot_v3，按市场分片 aurum_shard_v3_{hk,us,a,gold,guru} 保持点击时懒读取，
+    // 彻底告别冷启动 583KB 整包同步 getStorageSync 反序列化阻塞主线程。
+    const boot = wx.getStorageSync(STORAGE_BOOT_KEY);
+    if (boot && boot.updatedAt && compareSnapshotVersions(boot, memorySnapshot) > 0) {
+      const lazyCached = createLazyCachedSnapshot(boot);
+      if (lazyCached && isUsableSnapshot(lazyCached)) {
+        cachedBootSummary = boot;
+        memorySnapshot = prepareSnapshot(lazyCached);
+        memorySource = boot.source || "自动更新";
+        memoryWarning = boot.warning || "";
       }
     }
   } catch (error) {
-    // 忽略本地缓存异常，回退随包数据
+    // 忽略本地缓存异常，回退随包分片
   }
 }
 
-function persistToStorage(snapshot, source, warning) {
+function persistToStorage(rawRemoteSnapshot, source, warning) {
   if (typeof wx === "undefined" || !wx || typeof wx.setStorage !== "function") return;
-  if (!isUsableSnapshot(snapshot)) return;
+  if (!rawRemoteSnapshot || !rawRemoteSnapshot.updatedAt) return;
   try {
-    wx.setStorage({
-      key: STORAGE_META_KEY,
-      data: { updatedAt: snapshot.updatedAt || "", revisionAt: snapshot.revisionAt || "" },
-    });
-    wx.setStorage({
-      key: STORAGE_CACHE_KEY,
-      data: { snapshot, source, warning: warning || "", savedAt: Date.now() },
-    });
+    const boot = buildBootSummaryFromSnapshot(rawRemoteSnapshot, source, warning);
+    cachedBootSummary = boot;
+    const stamp = rawRemoteSnapshot.updatedAt;
+    wx.setStorage({ key: STORAGE_BOOT_KEY, data: boot });
+    const shardsToSave = [
+      ["hk", { hk: rawRemoteSnapshot.hk }],
+      ["us", { us: rawRemoteSnapshot.us, globalMarkets: rawRemoteSnapshot.globalMarkets }],
+      ["a", { aShare: rawRemoteSnapshot.aShare }],
+      ["gold", { gold: rawRemoteSnapshot.gold }],
+      ["guru", { investors: rawRemoteSnapshot.investors }],
+    ];
+    for (const [name, payload] of shardsToSave) {
+      wx.setStorage({
+        key: `${STORAGE_SHARD_PREFIX}${name}`,
+        data: { updatedAt: stamp, payload },
+      });
+    }
+    if (typeof wx.removeStorage === "function") {
+      wx.removeStorage({ key: LEGACY_CACHE_KEY, fail() {} });
+      wx.removeStorage({ key: LEGACY_META_KEY, fail() {} });
+    }
   } catch (error) {
     // 存储空间不足或受限时静默降级
   }
@@ -522,16 +641,9 @@ function formatSnapshotDate(value) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-function snapshotAgeMs(snapshot) {
-  const time = Date.parse(snapshot && snapshot.updatedAt);
-  if (Number.isNaN(time)) return Number.POSITIVE_INFINITY;
-  return Math.max(0, Date.now() - time);
-}
-
 function freshnessKind(snapshot, baseSource, warning) {
   const age = weekdayAgeMs(snapshot && snapshot.updatedAt);
   const warnText = String(warning || "");
-  // 仅上游不可用 / 明确缓存回退才算异常；后台回源中、内容偏旧都不是故障。
   if (baseSource === "缓存回退" || UPSTREAM_DOWN_RE.test(warnText)) {
     return "cached";
   }
@@ -539,8 +651,6 @@ function freshnessKind(snapshot, baseSource, warning) {
     return baseSource === "离线备用数据" ? "offline" : "stale";
   }
   if (snapshot.status === "partial") return "partial";
-  // 随包/已发布快照仍在服务窗口内：这是当前可用结论，不是故障。
-  // 冷启动先读随包时也不要闪「未连云端」橙条，等云端失败且数据已陈旧再提示。
   if (baseSource === "离线备用数据" || baseSource === "自动更新") {
     return "fresh";
   }
@@ -551,7 +661,6 @@ function freshnessKind(snapshot, baseSource, warning) {
 function sourceLabel(snapshot, baseSource, warning) {
   const stamp = formatSnapshotDate(snapshot && snapshot.updatedAt);
   const kind = freshnessKind(snapshot, baseSource, warning);
-  // 「自动更新」「离线备用数据」字面必须保留给审计；仅在真异常时改前缀。
   if (kind === "fresh") {
     return baseSource === "离线备用数据"
       ? `离线备用数据 · ${stamp}`
@@ -583,23 +692,35 @@ function isCompactQuoteDelta(delta) {
   );
 }
 
+// 关键解毒合并：一律从 readRawField 读取未降级的原始分片数据并剥离旧 actionsFresh/actionNote 毒标记，
+// 使合并后的新快照能按 delta.updatedAt 重新公正评估新鲜度，100% 保住有效买卖参考区间。
 function mergeCdnQuoteDelta(baseSnapshot, delta) {
   const base = isUsableSnapshot(baseSnapshot) ? baseSnapshot : getBundledSnapshot();
   if (!base || !isCompactQuoteDelta(delta)) return null;
   const stamp = delta.updatedAt;
+  const rawUs = readRawField(base, "us", "us") || {};
+  const rawGlobal = delta.globalMarkets || readRawField(base, "us", "globalMarkets") || null;
+  const rawA = readRawField(base, "a", "aShare") || {};
+  const rawHk = readRawField(base, "hk", "hk") || {};
+  const rawGold = readRawField(base, "gold", "gold") || {};
+  const rawInvestors = readRawField(base, "guru", "investors") || [];
+
   const dUsMap = new Map((delta.us.stocks || []).filter((s) => s && s.symbol).map((s) => [s.symbol, s]));
-  const mergedUsStocks = ((base.us && base.us.stocks) || []).map((s) => {
-    const d = s && dUsMap.get(s.symbol);
+  const mergedUsStocks = ((rawUs && rawUs.stocks) || []).map((rawStock) => {
+    if (!rawStock) return rawStock;
+    const s = stripStaleRowFlags(rawStock);
+    const d = dUsMap.get(s.symbol);
     if (!d) return s;
-    const nextPrice = Number.isFinite(Number(d.price)) && Number(d.price) > 0 ? Number(d.price) : s.price;
+    const cleanD = stripStaleRowFlags(d);
+    const nextPrice = Number.isFinite(Number(cleanD.price)) && Number(cleanD.price) > 0 ? Number(cleanD.price) : s.price;
     const nextHist = Array.isArray(s.history) && s.history.length
       ? [...s.history.slice(0, -1), nextPrice]
       : s.history;
     return {
       ...s,
-      ...d,
+      ...cleanD,
       price: nextPrice,
-      asOf: d.asOf || stamp,
+      asOf: cleanD.asOf || stamp,
       ...(nextHist ? { history: nextHist } : {}),
       ...(Array.isArray(s.klines) && s.klines.length ? { klines: alignBackfilledKlines(s.klines, nextPrice) } : {}),
     };
@@ -607,50 +728,75 @@ function mergeCdnQuoteDelta(baseSnapshot, delta) {
 
   const normCode = (c) => String(c || "").replace(/\.(SH|SZ)$/i, "").toUpperCase();
   const dAMap = new Map((delta.aShare.quotes || []).filter((q) => q && q.code).map((q) => [normCode(q.code), q]));
-  const mergedAQuotes = ((base.aShare && base.aShare.quotes) || []).map((q) => {
-    const d = q && dAMap.get(normCode(q.code));
+  const mergedAQuotes = ((rawA && rawA.quotes) || []).map((rawQuote) => {
+    if (!rawQuote) return rawQuote;
+    const q = stripStaleRowFlags(rawQuote);
+    const d = dAMap.get(normCode(q.code));
     if (!d) return q;
-    const nextPrice = Number.isFinite(Number(d.currentPrice)) && Number(d.currentPrice) > 0 ? Number(d.currentPrice) : q.currentPrice;
+    const cleanD = stripStaleRowFlags(d);
+    const nextPrice = Number.isFinite(Number(cleanD.currentPrice)) && Number(cleanD.currentPrice) > 0 ? Number(cleanD.currentPrice) : q.currentPrice;
     const nextHist = Array.isArray(q.history) && q.history.length && typeof q.history[0] === "number"
       ? [...q.history.slice(0, -1), nextPrice]
       : q.history;
+    const freshAsOf = cleanD.asOf || cleanD.priceAsOf || stamp;
     return {
       ...q,
       ...(Number.isFinite(nextPrice) ? { currentPrice: nextPrice } : {}),
-      ...(Number.isFinite(Number(d.changePercent)) ? { changePercent: Number(d.changePercent) } : {}),
-      ...(Number.isFinite(Number(d.currentDividendYield)) ? { currentDividendYield: Number(d.currentDividendYield) } : {}),
-      asOf: d.asOf || d.priceAsOf || stamp,
-      ...(q.priceAsOf ? { priceAsOf: d.priceAsOf || d.asOf || stamp } : {}),
+      ...(Number.isFinite(Number(cleanD.changePercent)) ? { changePercent: Number(cleanD.changePercent) } : {}),
+      ...(Number.isFinite(Number(cleanD.currentDividendYield)) ? { currentDividendYield: Number(cleanD.currentDividendYield) } : {}),
+      asOf: freshAsOf,
+      priceAsOf: cleanD.priceAsOf || cleanD.asOf || stamp,
       ...(nextHist ? { history: nextHist } : {}),
       ...(Array.isArray(q.klines) && q.klines.length ? { klines: alignBackfilledKlines(q.klines, nextPrice) } : {}),
     };
   });
 
-  let mergedHk = base.hk;
-  if (base.hk && Array.isArray(delta.hk && delta.hk.listings) && delta.hk.listings.length) {
+  const mergedAFunds = Array.isArray(delta.aShare && delta.aShare.funds) && delta.aShare.funds.length
+    ? delta.aShare.funds.map(stripStaleRowFlags)
+    : ((rawA && rawA.funds) || []).map((f) => (f ? { ...stripStaleRowFlags(f), asOf: f.asOf || stamp, priceAsOf: f.priceAsOf || stamp } : f));
+
+  let mergedHk = {
+    ...rawHk,
+    listings: Array.isArray(rawHk.listings) ? rawHk.listings.map(stripStaleRowFlags) : [],
+  };
+  if (Array.isArray(delta.hk && delta.hk.listings) && delta.hk.listings.length) {
     const bHkLiveMap = new Map(
-      (base.hk.listings || [])
+      (rawHk.listings || [])
         .filter((l) => l && (l.code || l.rawCode))
-        .map((l) => [String(l.code || l.rawCode).replace(/\.HK$/i, "").toUpperCase(), l]),
+        .map((l) => [String(l.code || l.rawCode).replace(/\.HK$/i, "").toUpperCase(), stripStaleRowFlags(l)]),
     );
-    const mergedListings = delta.hk.listings.map((dl) => {
+    const mergedListings = delta.hk.listings.map((rawDl) => {
+      const dl = stripStaleRowFlags(rawDl);
       const k = String((dl && (dl.code || dl.rawCode)) || "").replace(/\.HK$/i, "").toUpperCase();
       const bl = bHkLiveMap.get(k);
-      return bl ? { ...bl, ...dl } : dl;
+      if (!bl) return dl;
+      const keepAnswer = (!dl.publicAnswer || /数据过期|周末没有新收盘/.test(dl.publicAnswer.verdict || ""))
+        ? bl.publicAnswer
+        : dl.publicAnswer;
+      return { ...bl, ...dl, ...(keepAnswer ? { publicAnswer: keepAnswer } : {}) };
     });
-    mergedHk = { ...base.hk, listings: mergedListings };
+    mergedHk = { ...rawHk, listings: mergedListings };
   }
 
-  const bGold = base.gold || {};
-  const bGoldQ = bGold.quotes || {};
+  const cleanBaseGold = stripStaleRowFlags(rawGold);
+  const bGoldQ = cleanBaseGold.quotes || {};
   const dGoldQ = (delta.gold && delta.gold.quotes) || {};
   const mergedGold = {
-    ...bGold,
+    ...cleanBaseGold,
+    status: (delta.gold && delta.gold.status) || cleanBaseGold.status || "live",
     updatedAt: stamp,
     quotes: {
       ...bGoldQ,
-      international: { ...(bGoldQ.international || {}), ...(dGoldQ.international || {}), asOf: (dGoldQ.international && dGoldQ.international.asOf) || stamp },
-      domestic: { ...(bGoldQ.domestic || {}), ...(dGoldQ.domestic || {}), asOf: (dGoldQ.domestic && dGoldQ.domestic.asOf) || stamp },
+      international: {
+        ...stripStaleRowFlags(bGoldQ.international || {}),
+        ...stripStaleRowFlags(dGoldQ.international || {}),
+        asOf: (dGoldQ.international && dGoldQ.international.asOf) || stamp,
+      },
+      domestic: {
+        ...stripStaleRowFlags(bGoldQ.domestic || {}),
+        ...stripStaleRowFlags(dGoldQ.domestic || {}),
+        asOf: (dGoldQ.domestic && dGoldQ.domestic.asOf) || stamp,
+      },
     },
   };
 
@@ -659,12 +805,12 @@ function mergeCdnQuoteDelta(baseSnapshot, delta) {
     sources: base.sources || [],
     updatedAt: stamp,
     revisionAt: delta.revisionAt || stamp,
-    us: { ...(base.us || {}), stocks: mergedUsStocks },
-    aShare: { ...(base.aShare || {}), quotes: mergedAQuotes },
+    us: { ...rawUs, ...(delta.us?.sleeveQuotes ? { sleeveQuotes: delta.us.sleeveQuotes } : {}), stocks: mergedUsStocks },
+    aShare: { ...rawA, quotes: mergedAQuotes, ...(mergedAFunds.length ? { funds: mergedAFunds } : {}) },
     hk: mergedHk,
     gold: mergedGold,
-    investors: base.investors,
-    ...(base.globalMarkets ? { globalMarkets: base.globalMarkets } : {}),
+    investors: rawInvestors,
+    ...(rawGlobal ? { globalMarkets: rawGlobal } : {}),
   };
 }
 
@@ -673,8 +819,6 @@ function normalizeCdnPayload(cdnResult, currentSnapshot) {
   if (cdnResult.unchanged) return cdnResult;
   if (isUsableSnapshot(cdnResult.data)) return cdnResult;
   if (isCompactQuoteDelta(cdnResult.data)) {
-    // 若本地/随包快照已比轻量直连摘要更新（或同批次），绝不拿旧摘要回盖本地新版；
-    // 仅当直连摘要确实更新时才合并行情增量。
     if (isUsableSnapshot(currentSnapshot) && compareSnapshotVersions(cdnResult.data, currentSnapshot) <= 0) {
       if (isCdnCurrent(currentSnapshot)) {
         return {
@@ -705,7 +849,6 @@ function isRemoteNewerOrEqual(next, current) {
   return Number.isFinite(Date.parse(next && next.updatedAt)) && compareSnapshotVersions(next, current) >= 0;
 }
 
-// 每日自动更新在工作日早上跑一次；超过 30 个工作小时说明直连文件没跟上，改问云函数。
 const CDN_ACCEPT_MAX_AGE_MS = 30 * 60 * 60 * 1000;
 function isCdnCurrent(snapshot) {
   const updatedAt = snapshot && snapshot.updatedAt;
@@ -746,8 +889,6 @@ function fetchLatest(force) {
     payload.clientRevisionAt = memorySnapshot.revisionAt || memorySnapshot.updatedAt;
   }
   const requestRemote = async () => {
-    // 方案 A（国内静态云存储 CDN / 自有备案 CDN）+ 512MB 热态云函数 180ms 对冲竞速：
-    // 国内静态 CDN 命中时 0 云函数冷启动极速返回；超过 180ms 或版本落后时并发拉起 aurum-data。
     let cdnFallback = null;
     let cloudTask = null;
     const startCloud = () => {
@@ -761,12 +902,43 @@ function fetchLatest(force) {
     };
 
     if (canUseCdn) {
-      let hedgeTimer = null;
       const cdnFetchOpts = {
         force: Boolean(force),
         clientUpdatedAt: payload.clientUpdatedAt || "",
         clientRevisionAt: payload.clientRevisionAt || "",
       };
+      // 若接入 /aurum/api/live-snapshot 边缘代理且非强制刷新，先发 ~2KB ?market=boot 校验版本；
+      // 版本未变时 0 流量秒回 unchanged，免拉 584KB 全量包！
+      if (
+        canUseHttpCdn
+        && !force
+        && payload.clientUpdatedAt
+        && typeof cdnTransport.fetchBootFromCdn === "function"
+        && !/\.json(\?|$)/i.test(String(cdnUrl))
+      ) {
+        const bootRes = await cdnTransport.fetchBootFromCdn(cdnUrl, cdnFetchOpts);
+        if (bootRes && bootRes.ok) {
+          if (bootRes.unchanged && isCdnCurrent(memorySnapshot)) {
+            return bootRes;
+          }
+          const bData = bootRes.data;
+          if (bData && bData.updatedAt) {
+            if (bData.subs) cachedBootSummary = { ...bData };
+            const sameVer = compareSnapshotVersions(bData, memorySnapshot) <= 0;
+            if (sameVer && isCdnCurrent(memorySnapshot)) {
+              return {
+                ok: true,
+                unchanged: true,
+                updatedAt: memorySnapshot.updatedAt,
+                revisionAt: memorySnapshot.revisionAt || memorySnapshot.updatedAt,
+                cache: "cdn-boot-unchanged",
+              };
+            }
+          }
+        }
+      }
+
+      let hedgeTimer = null;
       const cdnPromise = (canUseHttpCdn
         ? cdnTransport.fetchSnapshotFromCdn(cdnUrl, cdnFetchOpts)
         : cdnTransport.fetchSnapshotFromCloudStorage({
@@ -843,15 +1015,14 @@ function fetchLatest(force) {
       };
     }
     if (!isUsableSnapshot(result.data)) throw new Error("云端快照暂不可用");
-    const remoteSnapshot = prepareSnapshot(result.data);
-    // 资料暂缺也是有效的新状态；不能因为黄金区间暂停，就拒收其他市场的新行情。
+    const rawRemote = result.data;
+    const remoteSnapshot = prepareSnapshot(rawRemote);
     if (isRemoteNewerOrEqual(remoteSnapshot, memorySnapshot)) {
       memorySnapshot = remoteSnapshot;
-      // CACHE_REFRESHING（后台回源中）以前也被算成「缓存回退」，等于每次云端
-      // 顺手刷新都在七个页面顶上挂一条橙色告警。只有取不到数才是回退。
       memorySource = UPSTREAM_DOWN_RE.test(warning) ? "缓存回退" : "自动更新";
       memoryWarning = warning;
-      persistToStorage(remoteSnapshot, memorySource, memoryWarning);
+      // 持久化未降级的纯净原始分片数据至 aurum_boot_v3 + aurum_shard_v3_*
+      persistToStorage(rawRemote, memorySource, memoryWarning);
     }
     fetchTtlMs = REMOTE_TTL_MS;
     return {
@@ -929,11 +1100,41 @@ function loadSnapshot(onUpdate, onComplete, options = {}) {
   }
 }
 
+function peekBootSummary() {
+  if (cachedBootSummary && cachedBootSummary.updatedAt) return cachedBootSummary;
+  try {
+    if (typeof wx !== "undefined" && wx && typeof wx.getStorageSync === "function") {
+      const boot = wx.getStorageSync(STORAGE_BOOT_KEY);
+      if (boot && boot.updatedAt && (!_homeBoot || compareSnapshotVersions(boot, _homeBoot) >= 0)) {
+        cachedBootSummary = boot;
+        return boot;
+      }
+    }
+  } catch (_) {}
+  return _homeBoot;
+}
+
 function peekBundledUpdatedAt() {
+  const boot = peekBootSummary();
+  if (boot && boot.updatedAt) return boot.updatedAt;
   if (_bundledSnapshot && _bundledSnapshot.updatedAt) return _bundledSnapshot.updatedAt;
-  if (_homeBoot && _homeBoot.updatedAt) return _homeBoot.updatedAt;
   const bundled = getBundledSnapshot();
   return (bundled && bundled.updatedAt) || "";
+}
+
+function warmMarketShard(market) {
+  hydrateFromStorage();
+  if (!memorySnapshot || !market) return false;
+  try {
+    if (market === "hk") void memorySnapshot.hk;
+    else if (market === "us") void memorySnapshot.us;
+    else if (market === "a") void memorySnapshot.aShare;
+    else if (market === "gold") void memorySnapshot.gold;
+    else if (market === "guru") void memorySnapshot.investors;
+    return true;
+  } catch (_) {
+    return false;
+  }
 }
 
 function warmSnapshotCache() {
@@ -943,7 +1144,11 @@ function warmSnapshotCache() {
 const storeExports = {
   getBundledSnapshot,
   createLazyBundledSnapshot,
+  createLazyCachedSnapshot,
+  mergeCdnQuoteDelta,
+  peekBootSummary,
   peekBundledUpdatedAt,
+  warmMarketShard,
   warmSnapshotCache,
   isUsableSnapshot,
   loadSnapshot,

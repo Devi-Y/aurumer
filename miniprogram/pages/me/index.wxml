@@ -1,5 +1,5 @@
-<view class="page-shell me-shell">
-  <!-- 1:1 对标问岳「我的」：暗色融顶深海远山流金头图 + 皇冠麦穗徽章（微信账号认证卡按要求移至最底部） -->
+<view class="page-shell me-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
+  <!-- 1:1 对标问岳「我的」：暗色融顶深海远山流金头图 + 皇冠麦穗徽章（微信账号认证卡置于最底部，点击弹出抽屉） -->
   <view class="me-hero">
     <image class="me-hero-bg" src="{{heroMountainsSrc}}" mode="scaleToFill" aria-hidden="true"></image>
 
@@ -25,17 +25,17 @@
       </view>
     </view>
 
-    <!-- 问岳同款限时阶梯涨价倒计时横幅 -->
-    <view wx:elif="{{countdownText}}" class="cd-banner" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="buyDirect" role="button" aria-role="button">
+    <!-- 问岳同款阶梯席位提示横幅（仅在非 iOS / 支付开启且实时席位核对完成后显示，杜绝跳价） -->
+    <view wx:elif="{{!consultOnlyMode && seatReady && countdownText}}" class="cd-banner" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="buyDirect" role="button" aria-role="button">
       <view class="cd-left">
         <view class="cd-top">
-          <text class="cd-label">当前 ¥{{priceCny}}/年</text>
+          <text class="cd-label">当前第 {{seatNumber}} 位创始席位 ¥{{priceCny}}/年</text>
           <text class="cd-sep">·</text>
-          <text class="cd-time-inline">{{countdownText}}</text>
+          <text class="cd-time-inline">下一席立涨至 ¥{{nextPriceCny}}</text>
         </view>
-        <text class="cd-note">{{joinedCount !== null ? '已有 ' + joinedCount + ' 人付费加入 · ' : ''}}每下单1人立刻涨 ¥100（下位 ¥{{nextPriceCny}}）</text>
+        <text class="cd-note">累计已付费 {{joinedCount}} 人 · 每成交1人立刻涨 ¥100（365天不自动续费）</text>
       </view>
-      <view class="cd-action">{{paying ? '拉起中' : '抢占 ›'}}</view>
+      <view class="cd-action">{{paying ? '拉起中' : '锁定 ›'}}</view>
     </view>
 
     <!-- 1:1 参考问岳：纯白大留白 5 项金标核心权益卡 -->
@@ -61,139 +61,167 @@
       </view>
     </view>
 
-    <!-- 1:1 参考问岳：暖金描边「年度陪伴会员群 (推荐)」真实阶梯价卡 + 一键微信直付按钮 -->
+    <!-- 未开通时：按平台与提审开关严格分流（iOS 或提审期展示合规交流/开通码态，其他端展示实时阶梯直付） -->
     <block wx:if="{{!joinedGroup}}">
-      <view class="vip-price-card">
-        <view class="vpc-badge">年度陪伴会员群 (推荐)</view>
-        <view class="vpc-body">
-          <view class="vpc-left">
-            <view class="vpc-price-line">
-              <text class="vpc-price">¥{{priceCny}}</text>
-              <text class="vpc-unit"> / 人 / 年</text>
-            </view>
-            <text class="vpc-sub">日均 ¥{{perDayText}} · {{joinedCount !== null ? '累计已付费 ' + joinedCount + ' 人' : '365天不自动续费'}}</text>
+      <block wx:if="{{consultOnlyMode}}">
+        <view class="vip-price-card consult-mode-card">
+          <view class="vpc-badge">望岳年度陪伴圈</view>
+          <text class="consult-mode-title">公开研究资料交流 · 工具使用一对一互助</text>
+          <text class="consult-mode-desc">当前端暂不提供在线支付，您可添加主理人微信交流详情，或使用已有开通码直接激活。</text>
+          <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="copyConsultWechat" role="button" aria-role="button">
+            {{copiedWechat ? '✓ 已复制主理人微信，去微信添加' : ('添加主理人微信交流' + (consultWechat ? '（' + consultWechat + '）' : ''))}}
           </view>
-          <view class="vpc-right">
-            <text class="vpc-save-pill">{{seatTagText}}</text>
-            <text class="vpc-old">原价 {{originalPriceText}} / 年</text>
+          <view class="alt-pay-bar" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openRedeemOnly" role="button" aria-role="button">
+            <text class="alt-pay-txt">已有开通码？点此直接激活权益 ›</text>
           </view>
         </view>
-        <view class="me-step-track" aria-hidden="true">
-          <block wx:for="{{ladderSteps}}" wx:key="seat">
-            <text wx:if="{{index > 0}}" class="me-step-arrow">→</text>
-            <view class="me-step-node is-{{item.state}}">
-              <text class="me-step-seat">{{item.seat}}</text>
-              <text class="me-step-val">{{item.price}}</text>
+      </block>
+
+      <block wx:else>
+        <view class="vip-price-card">
+          <view class="vpc-badge">年度陪伴会员群 (推荐)</view>
+          <view class="vpc-body">
+            <view class="vpc-left">
+              <view wx:if="{{seatReady}}" class="vpc-price-line">
+                <text class="vpc-price">¥{{priceCny}}</text>
+                <text class="vpc-unit"> / 人 / 年</text>
+              </view>
+              <view wx:else class="vpc-price-line">
+                <text class="vpc-price is-pending">席位核对中…</text>
+              </view>
+              <text class="vpc-sub">{{seatReady ? ('日均 ¥' + perDayText + ' · 累计已付费 ' + joinedCount + ' 人 · 365天不自动续费') : '正在实时同步当前创始席位与年费…'}}</text>
             </view>
-          </block>
+            <view class="vpc-right">
+              <text class="vpc-save-pill">{{seatReady ? ('第' + seatNumber + '位创始席位') : '同步中'}}</text>
+              <text wx:if="{{seatReady}}" class="vpc-next-note">下一席立涨至 ¥{{nextPriceCny}}</text>
+            </view>
+          </view>
+          <view wx:if="{{seatReady}}" class="me-step-track" aria-hidden="true">
+            <block wx:for="{{ladderSteps}}" wx:key="seat">
+              <text wx:if="{{index > 0}}" class="me-step-arrow">→</text>
+              <view class="me-step-node is-{{item.state}}">
+                <text class="me-step-seat">{{item.seat}}</text>
+                <text class="me-step-val">{{item.price}}</text>
+              </view>
+            </block>
+          </view>
         </view>
-      </view>
 
-      <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="buyDirect" role="button" aria-role="button">
-        {{paying ? '正在拉起微信支付…' : ('立即微信支付 ¥' + priceCny + ' 加入年度会员群')}}
-      </view>
-
-      <view class="alt-pay-bar" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openQrPay" role="button" aria-role="button">
-        <text class="alt-pay-txt">无法支付或提示该卡不可用？换扫码直付 / 开通码 ›</text>
-      </view>
-
-      <view class="me-sub-links">
-        <text class="me-sub-link" bindtap="copyConsultWechat" role="button" aria-role="button">{{copiedWechat ? '✓ 已复制群主微信' : '付款前咨询群主微信 ›'}}</text>
-        <text class="me-sub-dot">·</text>
-        <text class="me-sub-link" bindtap="openTerms" role="button" aria-role="button">《服务与退款约定》</text>
-      </view>
-
-      <view class="vip-trust-row">
-        <view class="vt-col">
-          <image class="vt-ic" src="{{vipIcons.trustPay}}" mode="aspectFit" aria-hidden="true"></image>
-          <text class="vt-title">安全支付</text>
-          <text class="vt-sub">微信官方保障</text>
+        <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="buyDirect" role="button" aria-role="button">
+          {{paying ? '正在拉起微信支付…' : (!seatReady ? '正在核对实时席位…' : ('立即微信支付 ¥' + priceCny + ' 加入年度会员群'))}}
         </view>
-        <view class="vt-col">
-          <image class="vt-ic" src="{{vipIcons.trustRefund}}" mode="aspectFit" aria-hidden="true"></image>
-          <text class="vt-title">7天无理由退</text>
-          <text class="vt-sub">按剩余天数可退</text>
+
+        <view class="alt-pay-bar" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openQrPay" role="button" aria-role="button">
+          <text class="alt-pay-txt">无法支付或提示该卡不可用？换扫码直付 / 开通码 ›</text>
         </view>
-        <view class="vt-col">
-          <image class="vt-ic" src="{{vipIcons.trustData}}" mode="aspectFit" aria-hidden="true"></image>
-          <text class="vt-title">公开数据可信</text>
-          <text class="vt-sub">官方披露·可核验</text>
+
+        <view class="me-sub-links">
+          <text class="me-sub-link" bindtap="copyConsultWechat" role="button" aria-role="button">{{copiedWechat ? '✓ 已复制群主微信' : '付款前咨询群主微信 ›'}}</text>
+          <text class="me-sub-dot">·</text>
+          <text class="me-sub-link" bindtap="openTerms" role="button" aria-role="button">《服务与退款约定》</text>
         </view>
-      </view>
+
+        <view class="vip-trust-row">
+          <view class="vt-col">
+            <image class="vt-ic" src="{{vipIcons.trustPay}}" mode="aspectFit" aria-hidden="true"></image>
+            <text class="vt-title">安全支付</text>
+            <text class="vt-sub">微信官方保障</text>
+          </view>
+          <view class="vt-col">
+            <image class="vt-ic" src="{{vipIcons.trustRefund}}" mode="aspectFit" aria-hidden="true"></image>
+            <text class="vt-title">7天无理由退</text>
+            <text class="vt-sub">按剩余天数可退</text>
+          </view>
+          <view class="vt-col">
+            <image class="vt-ic" src="{{vipIcons.trustData}}" mode="aspectFit" aria-hidden="true"></image>
+            <text class="vt-title">公开数据可信</text>
+            <text class="vt-sub">官方披露·可核验</text>
+          </view>
+        </view>
+      </block>
     </block>
 
     <view class="me-legal-row">
       <text class="me-legal-link" bindtap="openLegal" role="button" aria-role="button">《服务协议与隐私说明》</text>
     </view>
 
-    <!-- 微信身份认证与个人资料卡置于页面最底部 -->
+    <!-- 微信身份认证与个人资料卡置于页面最底部，点击弹出问岳同款三步抽屉面板 -->
     <view class="me-bottom-account-wrap">
-      <view wx:if="{{!quickLogged}}" class="wx-quick-row is-bottom-card" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="onQuickWxLogin" role="button" aria-role="button">
+      <view class="wx-quick-row is-bottom-card {{wxNick ? 'logged' : ''}}" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openProfileSheet" role="button" aria-role="button">
         <button class="wx-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" catchtap="noop" aria-label="点击授权微信头像">
-          <image wx:if="{{avatarUrl}}" class="wx-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
-          <view wx:else class="wx-avatar-ring">岳</view>
-        </button>
-        <view class="wx-main">
-          <text class="wx-title">{{quickLogging ? '正在连接微信…' : '微信身份认证登录'}}</text>
-          <text class="wx-sub">{{cloudUnavailable ? '一键填入微信头像、昵称与微信号' : '一键带出微信头像、昵称与手机号'}}</text>
-        </view>
-        <view class="wx-cta-pill">{{quickLogging ? '连接中' : '认证登录 ›'}}</view>
-      </view>
-
-      <view wx:else class="wx-quick-row logged is-bottom-card">
-        <button class="wx-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" aria-label="点击更换微信头像">
           <image wx:if="{{avatarUrl}}" class="wx-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
           <view wx:else class="wx-avatar-ring">{{nickInitial}}</view>
         </button>
-        <view class="wx-main" bindtap="toggleProfileEdit" role="button" aria-role="button">
+        <view class="wx-main">
           <view class="wx-name-line">
-            <text class="wx-title">{{wxNick || '点击带出微信昵称'}}</text>
-            <text class="wx-role-badge {{joinedGroup ? 'vip' : ''}}">{{joinedGroup ? '年度会员' : '已认证'}}</text>
+            <text class="wx-title">{{wxNick || (quickLogged ? ('微信用户' + (visitorCodeText ? ' · ' + visitorCodeText : '')) : '微信身份认证登录')}}</text>
+            <text wx:if="{{quickLogged || joinedGroup}}" class="wx-role-badge {{joinedGroup ? 'vip' : ''}}">{{joinedGroup ? '年度会员' : '已连接'}}</text>
           </view>
-          <text class="wx-sub">{{wxContact ? ('账号：' + wxContact + (uidCode ? ' · ' + uidCode : '')) : ((uidCode ? uidCode + ' · ' : '') + (wxNick ? '点此补充微信号或手机' : '点此带出微信名与账号'))}}</text>
+          <text class="wx-sub">{{quickLogged ? ((visitorCodeText ? '识别码 ' + visitorCodeText + ' · ' : '') + (wxContact ? ('联系：' + wxContact) : '已跨设备同步 · 点此完善昵称与微信号')) : '一键同步微信头像与昵称，跨设备自动保存'}}</text>
         </view>
-        <view class="wx-edit-pill" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="toggleProfileEdit" role="button" aria-role="button">{{profileEditing ? '收起' : (wxNick && wxContact ? '已完善' : '完善资料')}}</view>
+        <view class="{{quickLogged && wxNick ? 'wx-edit-pill' : 'wx-cta-pill'}}">{{quickLogging ? '连接中' : (quickLogged && wxNick ? '修改资料' : '微信同步 ›')}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 1:1 问岳同款底部遮罩登录抽屉（.ps-mask > .ps-panel）：0 付费手机号接口、96px Base64 头像 Redis 同步 -->
+  <view wx:if="{{profileSheetShow}}" class="ps-mask" bindtap="closeProfileSheet">
+    <view class="ps-panel" catchtap="noop">
+      <view class="ps-head">
+        <text class="ps-title">微信快捷登录 · 同步头像昵称</text>
+        <text class="ps-close" bindtap="closeProfileSheet" role="button" aria-role="button" aria-label="关闭">✕</text>
+      </view>
+      <text class="ps-desc">跨设备自动同步你的头像、昵称{{visitorCodeText ? '（专属识别码 ' + visitorCodeText + '）' : ''}}</text>
+
+      <button class="ps-avatar-card" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <view class="ps-av-wrap">
+          <image wx:if="{{avatarUrl}}" class="ps-av-img" src="{{avatarUrl}}" mode="aspectFill" />
+          <view wx:else class="ps-av-placeholder">{{nickInitial}}</view>
+        </view>
+        <view class="ps-av-txt">
+          <text class="ps-row-title">① 微信头像</text>
+          <text class="ps-row-sub">{{avatarUrl ? '已同步微信头像 · 点此可更换' : '点此直接使用你的微信头像'}}</text>
+        </view>
+        <text class="ps-row-pill {{avatarUrl ? 'ok' : ''}}">{{avatarUrl ? '已选 ✓' : '一键选用 ›'}}</text>
+      </button>
+
+      <view class="ps-field-card">
+        <text class="ps-row-title">② 微信昵称</text>
+        <input
+          class="ps-nick-in"
+          type="nickname"
+          focus="{{nickFocus}}"
+          value="{{wxNick}}"
+          placeholder="点这里，键盘上方一键填入微信昵称"
+          placeholder-class="ps-ph"
+          bindinput="onNickInput"
+          bindfocus="onInputFocus"
+          bindchange="onNickChange"
+          bindblur="onNickBlur"
+          bindnicknamereview="onNickChange"
+        />
       </view>
 
-      <view wx:if="{{quickLogged && profileEditing}}" class="wx-profile-panel is-bottom-panel">
-        <view class="wpp-field">
-          <text class="wpp-lbl">微信昵称</text>
-          <input
-            class="wpp-in"
-            type="nickname"
-            focus="{{nickFocus}}"
-            value="{{wxNick}}"
-            placeholder="点击此处，键盘上方一键填入微信名"
-            placeholder-class="wpp-ph"
-            bindinput="onNickInput"
-            bindfocus="onInputFocus"
-            bindchange="onNickChange"
-            bindblur="onNickBlur"
-            bindnicknamereview="onNickChange"
-          />
-        </view>
-        <view class="wpp-field">
-          <text class="wpp-lbl">微信号/手机</text>
-          <input
-            class="wpp-in"
-            type="text"
-            maxlength="32"
-            focus="{{contactFocus}}"
-            value="{{wxContact}}"
-            placeholder="{{cloudUnavailable ? '填写微信号或手机号（方便入群联系）' : '填写微信号，或点右侧带出'}}"
-            placeholder-class="wpp-ph"
-            bindfocus="onInputFocus"
-            bindblur="onContactBlur"
-            bindinput="onContactInput"
-            bindconfirm="saveQuickProfile"
-          />
-          <button wx:if="{{!cloudUnavailable}}" class="wpp-phone-btn" open-type="getPhoneNumber" bindgetphonenumber="onGetPhoneNumber">微信带出</button>
-        </view>
-        <text class="wpp-tip">{{cloudUnavailable ? '点头像可换微信头像；点击第一行键盘上方一键填入微信名；第二行输入微信号保存即可' : '点头像可换微信头像；点击第一行自动带出微信名；微信号支持一键带出绑定手机或手动输入'}}</text>
-        <view class="wpp-actions">
-          <view class="wpp-save" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="saveQuickProfile" role="button" aria-role="button">确认保存认证档案</view>
-          <text class="wpp-logout" bindtap="logoutProfile" role="button" aria-role="button">退出登录</text>
-        </view>
+      <view class="ps-field-card">
+        <text class="ps-row-title">③ 微信号或手机号（选填）</text>
+        <input
+          class="ps-contact-in"
+          type="text"
+          maxlength="32"
+          focus="{{contactFocus}}"
+          value="{{wxContact}}"
+          placeholder="选填：方便添加群主快速核对入群"
+          placeholder-class="ps-ph"
+          bindinput="onContactInput"
+          bindfocus="onInputFocus"
+          bindblur="onContactBlur"
+          bindconfirm="saveProfileSheet"
+        />
+      </view>
+
+      <view class="ps-save-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="saveProfileSheet" role="button" aria-role="button">完成并保存</view>
+      <view wx:if="{{quickLogged}}" class="ps-logout-row">
+        <text class="ps-logout-btn" bindtap="logoutProfile" role="button" aria-role="button">退出并清空本机展示资料</text>
       </view>
     </view>
   </view>
@@ -208,21 +236,21 @@
     </view>
   </view>
 
-  <!-- 纯免费模式：一键弹出群主微信二维码，支持长按扫码或点按钮复制微信号 -->
+  <!-- 咨询弹窗 -->
   <view wx:if="{{showConsultQr}}" class="qr-overlay" bindtap="closePaidQr">
     <view class="qr-dialog" catchtap="keepPaidQrOpen">
-      <text class="qr-title">长按扫码加群主 · 锁定 ¥{{priceCny}}/年</text>
+      <text class="qr-title">长按扫码加主理人微信交流</text>
       <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <text class="qr-hint">备注「望岳会员」直接转账入群（24小时内拉群 · 7天无理由全退）</text>
+      <text class="qr-hint">备注「望岳交流」添加主理人（24小时内响应）</text>
       <view wx:if="{{consultWechat}}" class="me-sub-links" style="margin: 12rpx 0 8rpx;">
-        <text class="me-sub-link" bindtap="copyConsultWechat" role="button" aria-role="button">{{copiedWechat ? '✓ 已复制群主微信号' : ('点此复制微信号：' + consultWechat)}}</text>
+        <text class="me-sub-link" bindtap="copyConsultWechat" role="button" aria-role="button">{{copiedWechat ? '✓ 已复制微信号' : ('点此复制微信号：' + consultWechat)}}</text>
       </view>
       <view class="qr-close" bindtap="closePaidQr" role="button" aria-role="button">关闭</view>
     </view>
   </view>
 
-  <!-- 与首页一致的双栏纯净底栏：仅「首页」与「我的」（键盘输入时自动收起避让） -->
-  <view wx:if="{{!inputActive && !nickFocus && !contactFocus}}" class="home-me-bar">
+  <!-- 与首页一致的双栏纯净底栏：仅「首页」与「我的」（抽屉或键盘打开时自动收起） -->
+  <view wx:if="{{!profileSheetShow && !inputActive && !nickFocus && !contactFocus}}" class="home-me-bar">
     <view class="home-dock">
       <view class="hd-item" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="goHomeTab" role="button" aria-role="button" aria-label="返回首页">
         <image class="hd-ic" src="{{navIcons.homeOff}}" mode="aspectFit" aria-hidden="true"></image>

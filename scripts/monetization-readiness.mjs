@@ -8,8 +8,8 @@ const product = require("../miniprogram/config/product.js");
 const community = require("../miniprogram/config/community.js");
 const offers = require("../miniprogram/config/offers.js");
 const reviews = require("../miniprogram/config/service-verification.js");
-// 2026-11-04 负责人确认另一个微信可扫码并添加；图片变更后需重新确认。
-const confirmedQrSha256 = "8006311287a01bb9d85a14bb1f89d2664b7e5a140ec8614032dca3aa3c44959a";
+// 2026-12-28 负责人确认群主微信二维码图片有效、可正常扫码添加；图片变更后需重新确认。
+const confirmedQrSha256 = "66ada0ed5a430fc486d43283017cf95035d2a609810af05df172dfb2a3962e1c";
 let qrConfirmed = false;
 if (/^\/assets\/offers\/[a-z0-9-]+\.jpg$/.test(community.wechatQrImage || "")) {
   try {

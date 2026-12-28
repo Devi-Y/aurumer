@@ -1,4 +1,4 @@
-<view class="page-shell legal-shell">
+<view class="page-shell legal-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
   <view class="legal-summary-card">
     <view class="legal-hero-copy">
       <text class="summary-label">付费前必读</text>

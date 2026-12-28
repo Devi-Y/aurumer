@@ -3,6 +3,8 @@ const OFFERS = require("../../config/offers");
 const community = require("../../services/community");
 const { track } = require("../../utils/analytics");
 const { goHome } = require("../../utils/nav");
+let getDisplayMode = () => "standard";
+try { ({ getDisplayMode } = require("../../utils/display-mode")); } catch (_) {}
 
 const LADDER_CACHE_KEY = "wangchao_community_ladder_v1";
 
@@ -14,6 +16,14 @@ function stepPriceCny(paidCount = 0) {
   return Math.min(cap, base + n * step);
 }
 
+function deriveSeatFromPrice(priceCny) {
+  const base = Number(COMMUNITY.priceCny) || 298;
+  const step = Number(COMMUNITY.stepPriceCny) || 100;
+  const diff = Number(priceCny) - base;
+  if (!Number.isFinite(diff) || diff <= 0) return 1;
+  return Math.max(1, Math.round(diff / step) + 1);
+}
+
 function peekCachedJoinedCount() {
   try {
     if (typeof wx !== "undefined" && typeof wx.getStorageSync === "function") {
@@ -21,7 +31,21 @@ function peekCachedJoinedCount() {
       if (cached && Number.isInteger(cached.joinedCount) && cached.joinedCount >= 0) return cached.joinedCount;
     }
   } catch (_) {}
-  return 0;
+  return null;
+}
+
+function saveCachedJoinedCount(joinedCount) {
+  try {
+    if (Number.isInteger(joinedCount) && joinedCount >= 0 && typeof wx !== "undefined" && typeof wx.setStorageSync === "function") {
+      wx.setStorageSync(LADDER_CACHE_KEY, { joinedCount, at: Date.now() });
+    }
+  } catch (_) {}
+}
+
+function formatCodeText(raw) {
+  if (community.formatVisitorCode) return community.formatVisitorCode(raw);
+  const clean = String(raw || "").trim().replace(/^#/, "").toUpperCase();
+  return clean && !/^WY-/i.test(clean) ? `#${clean}` : "";
 }
 
 function writeBase64Png(orderId, dataUrl) {
@@ -42,6 +66,9 @@ function writeBase64Png(orderId, dataUrl) {
 
 Page({
   data: {
+    displayMode: getDisplayMode(),
+    redeemOnly: false,
+    seatReady: false,
     seatNumber: 1,
     priceCny: COMMUNITY.priceCny || 298,
     loading: true,
@@ -51,7 +78,7 @@ Page({
     orderId: "",
     qrSrc: "",
     inviteCode: "",
-    visitorCode: "",
+    visitorCodeText: "",
     wxId: "",
     paidDone: false,
     qrReady: Boolean(COMMUNITY.wechatQrImage),
@@ -60,21 +87,41 @@ Page({
 
   onLoad(query = {}) {
     this._entry = String(query.entry || "qr_pay");
+    const isIos = Boolean(community.isIosPlatform && community.isIosPlatform());
+    const forceRedeem = isIos || String(query.mode || "") === "redeem";
     const offer = OFFERS.find((item) => item && item.id === "paid-group");
     const joinedCount = peekCachedJoinedCount();
-    const priceCny = stepPriceCny(joinedCount);
-    const visitorCode = community.getVisitorCode ? community.getVisitorCode() : "";
+    const hasCount = Number.isInteger(joinedCount) && joinedCount >= 0;
+    const priceCny = stepPriceCny(hasCount ? joinedCount : 0);
+    const vText = formatCodeText(community.getVisitorCode ? community.getVisitorCode() : "");
     this.setData({
-      seatNumber: joinedCount + 1,
+      displayMode: getDisplayMode(),
+      redeemOnly: forceRedeem,
+      seatReady: hasCount,
+      seatNumber: hasCount ? joinedCount + 1 : 1,
       priceCny,
-      visitorCode,
+      visitorCodeText: vText,
       wxId: (offer && offer.copy) || "",
+      loading: !forceRedeem,
     });
+    if (forceRedeem) {
+      if (community.ensureLogin) {
+        community.ensureLogin().then((authRes) => {
+          const nextCode = formatCodeText((authRes && authRes.visitorCode) || (community.getVisitorCode && community.getVisitorCode()));
+          if (nextCode && nextCode !== this.data.visitorCodeText) {
+            this.setData({ visitorCodeText: nextCode });
+          }
+        }).catch(() => {});
+      }
+      return;
+    }
     this.createOrder();
   },
 
   onShow() {
-    if (this._paused && this.data.orderId && !this.data.paidDone) {
+    const mode = getDisplayMode();
+    if (mode !== this.data.displayMode) this.setData({ displayMode: mode });
+    if (this._paused && this.data.orderId && !this.data.paidDone && !this.data.redeemOnly) {
       this._paused = false;
       this.pollOnce(false);
     }
@@ -98,20 +145,46 @@ Page({
   },
 
   reloadOrder() {
+    if (this.data.redeemOnly) return;
     this.createOrder();
   },
 
-  createOrder() {
+  async createOrder() {
     this.clearPoll();
     this._pollTries = 0;
     const reqSeq = (this._reqSeq || 0) + 1;
     this._reqSeq = reqSeq;
     this.setData({ loading: true, errMsg: "", qrSrc: "", orderId: "" });
-    community.createNativeOrder({
-      entry: this._entry,
-      termsVersion: COMMUNITY.termsVersion,
-    }).then((res) => {
+    try {
+      const st = await community.status().catch(() => null);
       if (this._unloaded || this._reqSeq !== reqSeq) return;
+      if (st && st.paymentEnabled === false) {
+        this.setData({
+          redeemOnly: true,
+          loading: false,
+          visitorCodeText: formatCodeText(st.visitorCode) || this.data.visitorCodeText,
+        });
+        return;
+      }
+      if (st && Number.isInteger(Number(st.joinedCount)) && Number(st.joinedCount) >= 0) {
+        const jc = Number(st.joinedCount);
+        saveCachedJoinedCount(jc);
+        this.setData({
+          seatReady: true,
+          seatNumber: jc + 1,
+          priceCny: stepPriceCny(jc),
+          visitorCodeText: formatCodeText(st.visitorCode) || this.data.visitorCodeText,
+        });
+      }
+      const res = await community.createNativeOrder({
+        entry: this._entry,
+        termsVersion: COMMUNITY.termsVersion,
+      });
+      if (this._unloaded || this._reqSeq !== reqSeq) return;
+      if (res && res.paymentEnabled === false) {
+        this.setData({ redeemOnly: true, loading: false });
+        return;
+      }
       if (res && res.alreadyPaid) {
         this.onPaidSuccess(res.orderId || "");
         return;
@@ -124,30 +197,47 @@ Page({
       }
       const localSrc = writeBase64Png(oid, rawQr);
       const nextPrice = res.amountFen ? Math.round(Number(res.amountFen) / 100) : this.data.priceCny;
+      let nextSeat = this.data.seatNumber;
+      if (Number.isInteger(Number(res.seatNumber)) && Number(res.seatNumber) >= 1) {
+        nextSeat = Number(res.seatNumber);
+        saveCachedJoinedCount(nextSeat - 1);
+      } else if (res.joinedCount !== undefined && res.joinedCount !== null && Number.isInteger(Number(res.joinedCount)) && Number(res.joinedCount) >= 0) {
+        nextSeat = Number(res.joinedCount) + 1;
+        saveCachedJoinedCount(Number(res.joinedCount));
+      } else {
+        nextSeat = deriveSeatFromPrice(nextPrice);
+        saveCachedJoinedCount(nextSeat - 1);
+      }
       this._localQrFile = localSrc.startsWith("data:") ? "" : localSrc;
       this.setData({
         loading: false,
+        seatReady: true,
+        seatNumber: nextSeat,
         orderId: oid,
         qrSrc: localSrc,
         priceCny: nextPrice,
-        visitorCode: (res && res.visitorCode) || this.data.visitorCode,
+        visitorCodeText: formatCodeText(res && res.visitorCode) || this.data.visitorCodeText,
       });
       this.schedulePoll();
-    }).catch((err) => {
+    } catch (err) {
       if (this._unloaded || this._reqSeq !== reqSeq) return;
+      if (err && err.code === "PAYMENT_DISABLED") {
+        this.setData({ redeemOnly: true, loading: false });
+        return;
+      }
       const channelDown = community.isChannelUnavailableError && community.isChannelUnavailableError(err);
       this.setData({
         loading: false,
         errMsg: channelDown
-          ? "官方扫码收银台正在同步开通，你可直接在下方输入群主发放的开通码立即激活会员。"
+          ? "官方扫码收银台正在同步开通，你可直接在下方输入主理人发放的开通码立即激活会员。"
           : ((err && err.message) || "生成官方付款码失败，请重试或使用下方开通码激活"),
       });
-    });
+    }
   },
 
   schedulePoll() {
     this.clearPoll();
-    if (this._unloaded || this.data.paidDone || !this.data.orderId) return;
+    if (this._unloaded || this.data.paidDone || !this.data.orderId || this.data.redeemOnly) return;
     if ((this._pollTries || 0) >= 120) return;
     this._pollTimer = setTimeout(() => this.pollOnce(false), 2500);
   },
@@ -237,11 +327,14 @@ Page({
     this.setData({ redeeming: true });
     community.redeemInviteCode(code).then((res) => {
       const ordId = (res && res.order && res.order.orderId) || "";
+      if (res && res.visitorCode) {
+        this.setData({ visitorCodeText: formatCodeText(res.visitorCode) });
+      }
       this.onPaidSuccess(ordId);
     }).catch((err) => {
       if (typeof wx !== "undefined" && typeof wx.showModal === "function") {
         wx.showModal({
-          title: "兑换未成功",
+          title: "激活未成功",
           content: (err && err.message) || "开通码无效或网络异常，请核对后重试",
           showCancel: false,
         });

@@ -2273,7 +2273,7 @@
 .heat-tile-sub {
   overflow: hidden;
   opacity: 0.82;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2853,7 +2853,7 @@
 }
 
 .heat-tile-sub {
-  font-size: 20rpx;
+  font-size: 24rpx;
 }
 
 .hk-sb-sub {
@@ -3808,7 +3808,7 @@
 
 .us-etf-role {
   color: #64748b;
-  font-size: 20rpx;
+  font-size: 24rpx;
   white-space: nowrap;
 }
 
@@ -3850,7 +3850,7 @@
 .a-sector-yield {
   padding-left: 22rpx;
   color: #7c5620;
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-weight: 740;
   font-variant-numeric: tabular-nums;
 }
@@ -4214,7 +4214,7 @@
 .plain-sub-meta {
   overflow: hidden;
   color: #64748b;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 540;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
@@ -4232,20 +4232,20 @@
   border: none !important;
   background: transparent !important;
   color: #64748b !important;
-  font-size: 23rpx !important;
+  font-size: 24rpx !important;
   font-weight: 560 !important;
 }
 
 .plain-dot {
   flex: none;
   color: #cbd5e1;
-  font-size: 22rpx;
+  font-size: 24rpx;
 }
 
 .plain-verdict {
   flex: none;
   color: #475569;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 680;
 }
 
@@ -4261,7 +4261,7 @@
   flex: none;
   padding: 2rpx 10rpx;
   border-radius: 999rpx;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 700;
   line-height: 1.35;
   background: #f1f5f9;
@@ -4378,7 +4378,7 @@
 
 .a-cash-k {
   color: #64748b;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 560;
 }
 
@@ -4435,7 +4435,7 @@
   padding: 0;
   background: transparent;
   color: #64748b;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 580;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -4511,7 +4511,7 @@
 .gold-quote-price-row .gold-quote-unit {
   margin-top: 0;
   color: #64748b;
-  font-size: 22rpx;
+  font-size: 24rpx;
 }
 
 .gold-chart-title-wrap {
@@ -4525,7 +4525,7 @@
   margin-top: 6rpx;
   justify-content: space-between;
   color: #64748b;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 560;
   font-variant-numeric: tabular-nums;
 }
@@ -4555,7 +4555,7 @@
 
 .gold-lz-sub {
   color: #64748b;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-variant-numeric: tabular-nums;
 }
 
@@ -4599,7 +4599,7 @@
   margin-top: 12rpx;
   justify-content: space-between;
   color: #64748b;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-variant-numeric: tabular-nums;
 }
 
@@ -4647,7 +4647,7 @@
 .hk-fd-donut-k,
 .guru-conc-donut-k {
   margin-top: 2rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   line-height: 1.1;
 }
 
@@ -4690,7 +4690,7 @@
 
 .hk-sb-crowd {
   overflow: hidden;
-  font-size: 22rpx;
+  font-size: 24rpx;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -4774,7 +4774,7 @@
 
 .hero-meta {
   color: #7b8794;
-  font-size: 22rpx;
+  font-size: 24rpx;
 }
 
 /* 港股打新拆解套娃：分段切换 + 维港深海蓝晴雨表头卡 + 独立悬浮纯白招股卡 */
@@ -4881,7 +4881,7 @@
 
 .hk-recent-code {
   color: #7b8794;
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-variant-numeric: tabular-nums;
 }
 
@@ -4891,7 +4891,7 @@
   border-radius: 12rpx;
   background: #dff3e8;
   color: #1f7a4c;
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-weight: 680;
 }
 
@@ -4947,7 +4947,7 @@
 
 .hk-fd-title {
   color: #bfd3e8 !important;
-  font-size: 22rpx !important;
+  font-size: 24rpx !important;
   font-weight: 540 !important;
 }
 
@@ -5037,7 +5037,7 @@
   margin-top: 6rpx;
   overflow: hidden;
   color: #64748b;
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-weight: 540;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
@@ -5047,7 +5047,7 @@
 .hk-badge {
   padding: 7rpx 18rpx !important;
   border-radius: 999rpx !important;
-  font-size: 23rpx !important;
+  font-size: 24rpx !important;
   font-weight: 700 !important;
   line-height: 1.35 !important;
 }
@@ -5261,7 +5261,7 @@
 .us-idx-tab {
   padding: 8rpx 16rpx;
   border-radius: 999rpx;
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-weight: 680;
   color: #5b6b7c;
   background: #eff3f8;
@@ -5275,7 +5275,7 @@
 .us-idx-range {
   padding: 6rpx 12rpx;
   border-radius: 10rpx;
-  font-size: 21rpx;
+  font-size: 24rpx;
   font-weight: 640;
   color: #6b7a8a;
 }
@@ -5348,7 +5348,7 @@
 
 .us-idx-sub-name {
   color: #5b6b7c;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 640;
 }
 
@@ -5360,7 +5360,7 @@
 }
 
 .us-idx-sub-delta {
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 720;
   font-variant-numeric: tabular-nums;
 }
@@ -5400,12 +5400,12 @@
 
 .us-etf-q-sym {
   color: #133a63;
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-weight: 820;
 }
 
 .us-etf-q-chg {
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 720;
   font-variant-numeric: tabular-nums;
 }
@@ -5420,7 +5420,7 @@
   border-left: 1rpx solid #edf1f6;
   border-right: 1rpx solid #edf1f6;
   color: #64748b;
-  font-size: 20rpx;
+  font-size: 24rpx;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5441,7 +5441,7 @@
 
 .us-etf-q-price {
   color: #0e2238;
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-weight: 780;
   font-variant-numeric: tabular-nums;
 }
@@ -5455,7 +5455,7 @@
 
 .us-macro-text {
   color: #5c401d;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 640;
 }
 
@@ -5511,7 +5511,7 @@
 
 .a-tl-mon {
   color: #64748b;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 600;
 }
 
@@ -5525,7 +5525,7 @@
 
 .a-tl-plan {
   color: #5b6b7c;
-  font-size: 23rpx;
+  font-size: 24rpx;
   line-height: 1.35;
 }
 
@@ -5567,7 +5567,7 @@
 
 .us-cmp-pills .sort-pill {
   padding: 8rpx 12rpx !important;
-  font-size: 21rpx !important;
+  font-size: 24rpx !important;
   white-space: nowrap;
 }
 
@@ -5604,7 +5604,7 @@
   align-items: center;
   gap: 6rpx;
   color: #64748b;
-  font-size: 20rpx;
+  font-size: 24rpx;
 }
 
 .us-cmp-dot {
@@ -5631,7 +5631,7 @@
 
 .us-cmp-tick {
   color: #52606d;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 640;
   overflow: hidden;
   white-space: nowrap;
@@ -5661,12 +5661,12 @@
 
 .gold-ret-k {
   color: #64748b;
-  font-size: 21rpx;
+  font-size: 24rpx;
   font-weight: 600;
 }
 
 .gold-ret-v {
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-weight: 780;
   font-variant-numeric: tabular-nums;
 }
@@ -5720,7 +5720,7 @@
   border-radius: 999rpx;
   background: #eef4ff;
   color: #133a63;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 800;
 }
 
@@ -5732,7 +5732,7 @@
 
 .hk-pb-desc {
   color: #475569;
-  font-size: 22rpx;
+  font-size: 24rpx;
   line-height: 1.45;
 }
 
@@ -5756,19 +5756,19 @@
 .hk-pb-th {
   background: #f1f5fb;
   color: #64748b;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 
 .hk-pb-tr {
   border-top: 1rpx solid #eef2f7;
-  font-size: 21rpx;
+  font-size: 24rpx;
 }
 
 .hk-pb-c1 { flex: 1.02; min-width: 0; display: flex; flex-direction: column; }
-.hk-pb-c1 .hk-crowd-name { font-size: 21rpx; white-space: nowrap; }
-.hk-pb-c2 { flex: 1.08; text-align: center; font-size: 21rpx; font-weight: 720; color: #1e293b; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.hk-pb-c3 { flex: 0.94; text-align: right; font-size: 21rpx; font-weight: 760; color: #1e293b; white-space: nowrap; }
+.hk-pb-c1 .hk-crowd-name { font-size: 24rpx; white-space: nowrap; }
+.hk-pb-c2 { flex: 1.08; text-align: center; font-size: 24rpx; font-weight: 720; color: #1e293b; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hk-pb-c3 { flex: 0.94; text-align: right; font-size: 24rpx; font-weight: 760; color: #1e293b; white-space: nowrap; }
 .hk-pb-c2.is-up, .hk-pb-c3.is-up { color: #c2412d; }
 .hk-pb-c2.is-down, .hk-pb-c3.is-down { color: #158a5b; }
 .hk-pb-c2.is-flat, .hk-pb-c3.is-flat { color: #475569; }
@@ -5788,9 +5788,9 @@
   flex-direction: column;
   gap: 2rpx;
 }
-.hk-mkt-lbl { color: #64748b; font-size: 20rpx; font-weight: 640; }
+.hk-mkt-lbl { color: #64748b; font-size: 24rpx; font-weight: 640; }
 .hk-mkt-px { color: #0f243e; font-size: 24rpx; font-weight: 800; font-variant-numeric: tabular-nums; }
-.hk-mkt-chg { color: #64748b; font-size: 20rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hk-mkt-chg { color: #64748b; font-size: 24rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hk-mkt-chg.is-up { color: #c2412d; }
 .hk-mkt-chg.is-down { color: #158a5b; }
 
@@ -5803,7 +5803,7 @@
   display: block;
   margin-top: 6rpx;
   color: #64748b;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -5845,7 +5845,7 @@
 }
 .a-cal-x-tick {
   color: #8a97a8;
-  font-size: 18rpx;
+  font-size: 24rpx;
   font-weight: 660;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -5868,7 +5868,7 @@
   border-radius: 12rpx;
   background: #f8fafc;
   color: #475569;
-  font-size: 21rpx;
+  font-size: 24rpx;
   line-height: 1.42;
   white-space: normal;
 }
@@ -5885,14 +5885,14 @@
   background: #f7f8fa;
   border: 1rpx solid rgba(19, 58, 99, 0.06);
 }
-.gold-cmp-lbl { color: #64748b; font-size: 20rpx; font-weight: 640; }
+.gold-cmp-lbl { color: #64748b; font-size: 24rpx; font-weight: 640; }
 .gold-cmp-val { color: #0f243e; font-size: 24rpx; font-weight: 800; font-variant-numeric: tabular-nums; }
-.gold-cmp-sub { color: #7a8ba3; font-size: 19rpx; font-variant-numeric: tabular-nums; }
+.gold-cmp-sub { color: #7a8ba3; font-size: 24rpx; font-variant-numeric: tabular-nums; }
 .gold-macro-head {
   display: block;
   margin-bottom: 10rpx;
   color: #133a63;
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-weight: 800;
 }
 .gold-macro-grid {
@@ -5917,9 +5917,9 @@
   justify-content: space-between;
   gap: 8rpx;
 }
-.gold-macro-lbl { color: #475569; font-size: 21rpx; font-weight: 680; }
+.gold-macro-lbl { color: #475569; font-size: 24rpx; font-weight: 680; }
 .gold-macro-val { color: #0f243e; font-size: 24rpx; font-weight: 820; font-variant-numeric: tabular-nums; }
-.gold-macro-note { color: #7c6e56; font-size: 19rpx; line-height: 1.35; }
+.gold-macro-note { color: #7c6e56; font-size: 24rpx; line-height: 1.35; }
 
 /* 0.7.1 对标增强：港交所已过聆讯储备卡 · A股股债利差条 · 美股PEG副标 · 名人持仓实时估值穿透 */
 .hk-pipe-card {
@@ -5946,7 +5946,7 @@
 }
 .hk-pipe-sub {
   color: #7a8ba3;
-  font-size: 19rpx;
+  font-size: 24rpx;
   white-space: nowrap;
 }
 .hk-pipe-badge {
@@ -5956,7 +5956,7 @@
   background: #faf3e6;
   border: 1rpx solid rgba(200, 155, 94, 0.35);
   color: #8c6228;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -5990,18 +5990,18 @@
   border-radius: 8rpx;
   background: #f0f4f9;
   color: #133a63;
-  font-size: 19rpx;
+  font-size: 24rpx;
   font-weight: 680;
 }
 .hk-pipe-meta {
   color: #7a8ba3;
-  font-size: 21rpx;
+  font-size: 24rpx;
   font-variant-numeric: tabular-nums;
 }
 .hk-pipe-action {
   flex-shrink: 0;
   color: #133a63;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 .hk-pipe-more {
@@ -6013,7 +6013,7 @@
   border-radius: 6rpx;
   background: #133a63;
   color: #f6f4ef;
-  font-size: 19rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 
@@ -6030,7 +6030,7 @@
   display: block;
   margin-top: 10rpx;
   color: #8c6228;
-  font-size: 20rpx;
+  font-size: 24rpx;
   line-height: 1.4;
 }
 
@@ -6045,7 +6045,7 @@
   border-radius: 999rpx;
   background: rgba(19, 58, 99, 0.08);
   color: #133a63;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 
@@ -6067,7 +6067,7 @@
   padding: 5rpx 15rpx;
   border-radius: 9rpx;
   color: #5b6b82;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 720;
 }
 .kmode-pill.is-active {
@@ -6078,7 +6078,7 @@
   display: flex;
   align-items: center;
   gap: 14rpx;
-  font-size: 19rpx;
+  font-size: 24rpx;
   font-weight: 720;
   font-variant-numeric: tabular-nums;
 }
@@ -6088,7 +6088,7 @@
 }
 .kma-item.is-ma5 { color: #b58038; }
 .kma-item.is-ma20 { color: #133a63; }
-.kma-hilo { color: #7a8ba3; font-size: 18rpx; }
+.kma-hilo { color: #7a8ba3; font-size: 24rpx; }
 
 .us-idx-area-img.is-kline {
   height: 210rpx;
@@ -6136,7 +6136,7 @@
 .us-event-line.is-compact {
   margin-top: 6rpx;
   padding-top: 6rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   color: #64748b;
   white-space: nowrap;
   overflow: hidden;
@@ -6174,7 +6174,7 @@
   box-shadow: 0 0 0 5rpx rgba(200, 155, 94, 0.24);
 }
 .hk-stage-lbl {
-  font-size: 20rpx;
+  font-size: 24rpx;
   color: #7a8ba3;
   font-weight: 650;
 }
@@ -6198,7 +6198,7 @@
   flex-direction: column;
   gap: 2rpx;
 }
-.hk-stat-tile-k { color: #7a8ba3; font-size: 19rpx; }
+.hk-stat-tile-k { color: #7a8ba3; font-size: 24rpx; }
 .hk-stat-tile-v { color: #0f243e; font-size: 24rpx; font-weight: 800; font-variant-numeric: tabular-nums; }
 .hk-tile-bar { width: 100%; margin-top: 4rpx; }
 
@@ -6215,12 +6215,12 @@
   gap: 12rpx;
   margin-bottom: 10rpx;
 }
-.hk-score-k { color: #634822; font-size: 20rpx; font-weight: 720; flex-shrink: 0; }
+.hk-score-k { color: #634822; font-size: 24rpx; font-weight: 720; flex-shrink: 0; }
 .hk-score-track { flex: 1; height: 10rpx; border-radius: 999rpx; background: #eadfcd; overflow: hidden; }
 .hk-score-fill { height: 100%; border-radius: 999rpx; background: #133a63; }
 .hk-score-fill.tone-worth { background: #198f5e; }
 .hk-score-fill.tone-caution { background: #c89b5e; }
-.hk-score-v { color: #133a63; font-size: 22rpx; font-weight: 820; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.hk-score-v { color: #133a63; font-size: 24rpx; font-weight: 820; font-variant-numeric: tabular-nums; flex-shrink: 0; }
 
 .hk-chip-strip {
   display: flex;
@@ -6237,10 +6237,10 @@
   align-items: center;
   gap: 2rpx;
 }
-.hk-dec-chip-k { color: #7a8ba3; font-size: 18rpx; }
+.hk-dec-chip-k { color: #7a8ba3; font-size: 24rpx; }
 .hk-dec-chip-v {
   color: #0f243e;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 780;
   white-space: nowrap;
   overflow: hidden;
@@ -6268,7 +6268,7 @@
 }
 .a-bv-badge {
   color: #8c6228;
-  font-size: 21rpx;
+  font-size: 24rpx;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -6281,7 +6281,7 @@
   width: 158rpx;
   flex-shrink: 0;
   color: #133a63;
-  font-size: 19rpx;
+  font-size: 24rpx;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
@@ -6332,7 +6332,7 @@
   gap: 16rpx;
 }
 .guru-sec-key { display: flex; align-items: center; gap: 6rpx; }
-.guru-sec-txt { color: #334155; font-size: 20rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
+.guru-sec-txt { color: #334155; font-size: 24rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* 0.7.3 深度图形化：港股首日盈亏分布条与一手柱 · 美股年线偏离双向柱 · 红利ETF日K周K · 大佬重仓迷你走势 · 月历合一 */
 .hk-recent-spark {
@@ -6384,7 +6384,7 @@
   border-radius: 999rpx;
   background: #133a63;
   color: #f6f4ef;
-  font-size: 19rpx;
+  font-size: 24rpx;
   font-weight: 720;
 }
 .a-fund-kbar {
@@ -6406,7 +6406,7 @@
 .a-cal-bar-num {
   min-height: 22rpx;
   color: #64748b;
-  font-size: 18rpx;
+  font-size: 24rpx;
   font-weight: 760;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
@@ -6434,7 +6434,7 @@
   border-radius: 8rpx;
   background: #f1f5f9;
   color: #334155;
-  font-size: 19rpx;
+  font-size: 24rpx;
   font-weight: 720;
   font-variant-numeric: tabular-nums;
 }
@@ -6445,7 +6445,7 @@
 .guru-live-go {
   margin-left: auto;
   color: #3b6e9c;
-  font-size: 19rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 
@@ -6455,7 +6455,7 @@
   border-radius: 999rpx;
   background: rgba(200, 155, 94, 0.16);
   color: #7c5620;
-  font-size: 21rpx;
+  font-size: 24rpx;
   font-weight: 740;
 }
 .us-idx-etf-pill.is-link {
@@ -6475,7 +6475,7 @@
   border-radius: 8rpx;
   background: rgba(200, 155, 94, 0.14);
   color: #7c5620;
-  font-size: 19rpx;
+  font-size: 24rpx;
   font-weight: 720;
   line-height: 1.35;
   white-space: nowrap;
@@ -6485,7 +6485,7 @@
   padding-top: 10rpx;
   border-top: 1rpx dashed rgba(200, 155, 94, 0.25);
   color: #6b5329;
-  font-size: 21rpx;
+  font-size: 24rpx;
   font-weight: 660;
   line-height: 1.38;
 }
@@ -6503,7 +6503,7 @@
 }
 .us-etf-quick-k {
   color: #64748b;
-  font-size: 21rpx;
+  font-size: 24rpx;
   font-weight: 660;
 }
 .us-hot-back-bar {
@@ -6518,14 +6518,14 @@
 }
 .us-hot-back {
   color: #133a63;
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-weight: 740;
   white-space: nowrap;
 }
 .a-action-pill {
   padding: 2rpx 10rpx;
   border-radius: 8rpx;
-  font-size: 19rpx;
+  font-size: 24rpx;
   font-weight: 760;
   line-height: 1.35;
   white-space: nowrap;
@@ -6571,7 +6571,7 @@
   border-radius: 14rpx;
   background: #f3f5f8;
   color: #7c8a9b;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 .gold-traffic-dot {
@@ -6626,7 +6626,7 @@
   flex: none;
   padding: 3rpx 12rpx;
   border-radius: 8rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 800;
   line-height: 1.35;
 }
@@ -6642,7 +6642,7 @@
   flex: 1;
   min-width: 0;
   color: #1e293b;
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-weight: 640;
   line-height: 1.4;
 }
@@ -6663,7 +6663,7 @@
 }
 .gold-force-sub {
   color: #7c6e56;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 640;
 }
 .gold-force-list {
@@ -6683,14 +6683,14 @@
 }
 .gold-force-lbl {
   color: #0f243e;
-  font-size: 23rpx;
+  font-size: 24rpx;
   font-weight: 800;
 }
 .gold-force-detail {
   flex: 1;
   min-width: 0;
   color: #475569;
-  font-size: 21rpx;
+  font-size: 24rpx;
   font-weight: 620;
   white-space: nowrap;
   overflow: hidden;
@@ -6703,7 +6703,7 @@
   border-top: 1rpx dashed #e2dccf;
   text-align: center;
   color: #133a63;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 720;
 }
 .gold-macro-grid.is-folded {
@@ -6721,7 +6721,7 @@
   white-space: nowrap;
 }
 .us-idx-range-meta {
-  font-size: 20rpx;
+  font-size: 24rpx;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -6736,7 +6736,7 @@
   flex: 1.65;
 }
 .ibkr-c-name .ibkr-sub {
-  font-size: 21rpx;
+  font-size: 24rpx;
   letter-spacing: -0.2rpx;
 }
 .ibkr-c-mid {
@@ -6748,4 +6748,18 @@
   flex: 1.18;
   text-align: right;
   padding-left: 8rpx;
+}
+
+.guru-pill-stop {
+  margin-left: 6rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 8rpx;
+  background: rgba(148, 163, 184, 0.2);
+  color: #64748b;
+  font-size: 24rpx;
+  line-height: 1.2;
+}
+.guru-pill.is-active .guru-pill-stop {
+  background: rgba(248, 245, 239, 0.2);
+  color: #f8f5ef;
 }

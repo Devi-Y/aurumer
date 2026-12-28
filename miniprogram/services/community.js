@@ -1,13 +1,17 @@
 const runtime = require("../config/runtime");
+let OFFERS = [];
+try { OFFERS = require("../config/offers"); } catch (_) { OFFERS = []; }
 
 const SESSION_KEY = "wangyue_pay_v3_session_v1";
 const VISITOR_CODE_KEY = "wangyue_visitor_code_v1";
+const REMOTE_OFFERS_KEY = "wangyue_remote_offers_v1";
 const ANON_KEY = "aurum_anon_id_v1";
 const CONFIRM_TRIES = 5;
 const CONFIRM_GAP_MS = 1000;
 
 let loginPromise = null;
 let http404CooldownUntil = 0;
+let remoteOffersMem = null;
 
 function hasHttpPayApi() {
   if (http404CooldownUntil > Date.now()) return false;
@@ -19,6 +23,35 @@ function hasHttpPayApi() {
       && wx
       && typeof wx.request === "function",
   );
+}
+
+function isIosPlatform() {
+  try {
+    if (typeof wx !== "undefined" && wx) {
+      if (typeof wx.getDeviceInfo === "function") {
+        const dev = wx.getDeviceInfo();
+        if (dev && typeof dev.platform === "string") return dev.platform.toLowerCase() === "ios";
+      }
+      if (typeof wx.getSystemInfoSync === "function") {
+        const sys = wx.getSystemInfoSync();
+        if (sys && typeof sys.platform === "string") return sys.platform.toLowerCase() === "ios";
+      }
+    }
+  } catch (_) {}
+  return false;
+}
+
+function normalizeCodeHex(raw) {
+  const clean = String(raw || "").trim().replace(/^#/, "").toUpperCase();
+  if (!clean || /^WY-/i.test(clean)) return "";
+  if (/^[0-9A-F]{6}$/.test(clean)) return clean;
+  const alnum = clean.replace(/[^0-9A-Z]/g, "");
+  return alnum.length >= 6 ? alnum.slice(-6) : "";
+}
+
+function formatVisitorCode(raw) {
+  const hex = normalizeCodeHex(raw);
+  return hex ? `#${hex}` : "";
 }
 
 function readPaySession() {
@@ -42,8 +75,22 @@ function writePaySession(token) {
 function getVisitorCode() {
   try {
     if (typeof wx !== "undefined" && typeof wx.getStorageSync === "function") {
-      const saved = String(wx.getStorageSync(VISITOR_CODE_KEY) || "").trim();
+      const saved = normalizeCodeHex(wx.getStorageSync(VISITOR_CODE_KEY));
       if (saved) return saved;
+    }
+  } catch (_) {}
+  return "";
+}
+
+function getFormattedVisitorCode() {
+  return formatVisitorCode(getVisitorCode());
+}
+
+function getAnonFallbackId() {
+  const v = getVisitorCode();
+  if (v) return v;
+  try {
+    if (typeof wx !== "undefined" && typeof wx.getStorageSync === "function") {
       const anon = String(wx.getStorageSync(ANON_KEY) || "").replace(/[^A-Za-z0-9]/g, "");
       if (anon) return anon.slice(-6).toUpperCase();
     }
@@ -52,11 +99,71 @@ function getVisitorCode() {
 }
 
 function writeVisitorCode(code) {
+  const hex = normalizeCodeHex(code);
+  if (!hex) return;
   try {
-    if (code && typeof wx !== "undefined" && typeof wx.setStorageSync === "function") {
-      wx.setStorageSync(VISITOR_CODE_KEY, String(code).trim().toUpperCase());
+    if (typeof wx !== "undefined" && typeof wx.setStorageSync === "function") {
+      wx.setStorageSync(VISITOR_CODE_KEY, hex);
     }
   } catch (_) {}
+}
+
+function readCachedRemoteOffers() {
+  if (remoteOffersMem && typeof remoteOffersMem === "object") return remoteOffersMem;
+  try {
+    if (typeof wx !== "undefined" && typeof wx.getStorageSync === "function") {
+      const raw = wx.getStorageSync(REMOTE_OFFERS_KEY);
+      if (raw && typeof raw === "object") {
+        remoteOffersMem = raw;
+        return remoteOffersMem;
+      }
+    }
+  } catch (_) {}
+  remoteOffersMem = {};
+  return remoteOffersMem;
+}
+
+function applyRemoteOffers(payload) {
+  if (!payload || typeof payload !== "object") return;
+  const paymentEnabled = payload.paymentEnabled !== false;
+  const incoming = payload.remoteOffers || payload.offerUrls || payload.externalOffers || null;
+  const map = { ...readCachedRemoteOffers() };
+  let changed = false;
+  if (incoming && typeof incoming === "object") {
+    for (const [k, v] of Object.entries(incoming)) {
+      if (typeof v === "string" && v.trim()) {
+        map[k] = v.trim();
+        changed = true;
+      }
+    }
+  }
+  if (typeof payload.globalAccessUrl === "string" && payload.globalAccessUrl.trim()) {
+    map["global-access"] = payload.globalAccessUrl.trim();
+    changed = true;
+  }
+  if (changed) {
+    remoteOffersMem = map;
+    try {
+      if (typeof wx !== "undefined" && typeof wx.setStorageSync === "function") {
+        wx.setStorageSync(REMOTE_OFFERS_KEY, map);
+      }
+    } catch (_) {}
+  }
+  if (paymentEnabled && Array.isArray(OFFERS)) {
+    for (const item of OFFERS) {
+      if (item && item.id && typeof map[item.id] === "string" && map[item.id] && item.copy) {
+        item.copy = map[item.id];
+      }
+    }
+  }
+}
+
+function getRemoteOfferUrl(id) {
+  if (!id) return "";
+  const map = readCachedRemoteOffers();
+  if (typeof map[id] === "string" && map[id].trim()) return map[id].trim();
+  const fallback = Array.isArray(OFFERS) ? OFFERS.find((x) => x && x.id === id) : null;
+  return (fallback && fallback.copy) || "";
 }
 
 function getWxLoginCode() {
@@ -72,14 +179,15 @@ function getWxLoginCode() {
 
 function isChannelUnavailableError(err) {
   const raw = err ? `${err.errCode || ""} ${err.code || ""} ${err.errMsg || ""} ${err.message || ""}` : "";
-  return /InsufficientBalance|Function is Unavailable|\b410\b|\b404\b|HTTP_404|HTTP_5\d\d|-5010\d\d|-5040\d\d|-6010\d\d|EXCEED_REQUEST_LIMIT|exceed request limit|overdue|PAY_NOT_CONFIGURED|直连参数尚未配齐|正在开通中|会员群服务暂不可用|env not exists|resource exhausted/i.test(raw);
+  return /InsufficientBalance|Function is Unavailable|\b410\b|\b404\b|HTTP_404|HTTP_5\d\d|-5010\d\d|-5040\d\d|-6010\d\d|EXCEED_REQUEST_LIMIT|exceed request limit|overdue|PAY_NOT_CONFIGURED|PAYMENT_DISABLED|直连参数尚未配齐|正在开通中|暂未开放|会员群服务暂不可用|env not exists|resource exhausted/i.test(raw);
 }
 
+// 仅在未配置 HTTP 直连网关、或离线单测显式注入 mock cloudEnv（非已停服的 cloud1-d6gl8we7c8fa1d672）时允许回退云函数
 function canUseCloudMember() {
+  const env = runtime && typeof runtime.cloudEnv === "string" ? runtime.cloudEnv.trim() : "";
+  if (!env || env === "cloud1-d6gl8we7c8fa1d672") return false;
   return Boolean(
-    runtime
-      && runtime.cloudEnv
-      && typeof wx !== "undefined"
+    typeof wx !== "undefined"
       && wx
       && wx.cloud
       && typeof wx.cloud.callFunction === "function",
@@ -132,13 +240,16 @@ async function callHttpPayOnce(action, data = {}, forceFreshLogin = false) {
     if (isChannelUnavailableError(error)) error.channelUnavailable = true;
     throw error;
   }
-  if (result.data && result.data.sessionToken) {
-    writePaySession(result.data.sessionToken);
+  const payload = result.data || {};
+  const isAnonNative = action === "prepareCommunityPurchase" && data && data.mode === "native" && !sessionToken && !wxCode;
+  if (payload.sessionToken && !isAnonNative) {
+    writePaySession(payload.sessionToken);
   }
-  if (result.data && result.data.visitorCode) {
-    writeVisitorCode(result.data.visitorCode);
+  if (payload.visitorCode && (!isAnonNative || !getVisitorCode())) {
+    writeVisitorCode(payload.visitorCode);
   }
-  return result.data;
+  applyRemoteOffers(payload);
+  return payload;
 }
 
 async function callHttpPay(action, data = {}) {
@@ -153,14 +264,15 @@ async function callHttpPay(action, data = {}) {
   }
 }
 
-// 1:1 问岳静默预登录：进入页面时后台换取并缓存 365 天 token，点付款按钮时 0ms 直发订单请求，无需再等 wx.login
-function ensureLogin() {
+// 1:1 问岳静默预登录：进入页面时后台换取并缓存 365 天 token，同步带回 visitorCode (#XXXXXX) 与云端 Redis 个人档案
+function ensureLogin(forceRefresh = false) {
   const existing = readPaySession();
-  if (existing) {
-    return Promise.resolve({ sessionToken: existing, visitorCode: getVisitorCode() });
+  const cachedCode = getVisitorCode();
+  if (!forceRefresh && existing && cachedCode) {
+    return Promise.resolve({ sessionToken: existing, visitorCode: cachedCode, profile: null });
   }
   if (!hasHttpPayApi()) {
-    return Promise.resolve({ sessionToken: "", visitorCode: getVisitorCode() });
+    return Promise.resolve({ sessionToken: existing, visitorCode: cachedCode, profile: null });
   }
   if (loginPromise) return loginPromise;
   loginPromise = callHttpPay("authLogin")
@@ -168,12 +280,13 @@ function ensureLogin() {
       loginPromise = null;
       return {
         sessionToken: (res && res.sessionToken) || readPaySession(),
-        visitorCode: (res && res.visitorCode) || getVisitorCode(),
+        visitorCode: normalizeCodeHex((res && res.visitorCode) || getVisitorCode()),
+        profile: (res && res.profile) || null,
       };
     })
     .catch(() => {
       loginPromise = null;
-      return { sessionToken: "", visitorCode: getVisitorCode() };
+      return { sessionToken: readPaySession(), visitorCode: getVisitorCode(), profile: null };
     });
   return loginPromise;
 }
@@ -200,11 +313,15 @@ function callCloud(action, data = {}) {
 }
 
 async function call(action, data = {}) {
-  const isPayAction = action === "communityStatus" || action === "prepareCommunityPurchase" || action === "orderStatus";
-  if (hasHttpPayApi() && isPayAction) {
+  const isHttpAction = action === "communityStatus"
+    || action === "prepareCommunityPurchase"
+    || action === "orderStatus"
+    || action === "authLogin"
+    || action === "saveProfile";
+  if (hasHttpPayApi() && isHttpAction) {
     try {
       const httpRes = await callHttpPay(action, data);
-      if (action === "communityStatus" && httpRes && httpRes.checkoutReady === false && canUseCloudMember()) {
+      if (action === "communityStatus" && httpRes && httpRes.checkoutReady === false && httpRes.paymentEnabled !== false && canUseCloudMember()) {
         try {
           return await callCloud(action, data);
         } catch (_) {
@@ -213,7 +330,7 @@ async function call(action, data = {}) {
       }
       return httpRes;
     } catch (httpErr) {
-      if (canUseCloudMember() && isChannelUnavailableError(httpErr) && action !== "orderStatus") {
+      if (canUseCloudMember() && isChannelUnavailableError(httpErr) && action !== "orderStatus" && action !== "saveProfile") {
         return callCloud(action, data);
       }
       throw httpErr;
@@ -223,19 +340,53 @@ async function call(action, data = {}) {
 }
 
 function status() { return call("communityStatus"); }
-function getProfile() { return call("getUserProfile"); }
-function syncProfile(payload = {}) { return call("syncUserProfile", payload); }
-function bindPhone(cloudID) {
-  if (!cloudID || typeof wx === "undefined" || !wx.cloud || typeof wx.cloud.CloudID !== "function") {
-    return Promise.reject(new Error("当前环境不支持微信手机号直取"));
-  }
-  return call("bindWechatPhone", { phoneData: wx.cloud.CloudID(cloudID) });
+
+async function getProfile() {
+  if (!hasHttpPayApi()) return null;
+  const res = await callHttpPay("authLogin");
+  const p = (res && res.profile) || null;
+  const vCode = normalizeCodeHex((res && res.visitorCode) || getVisitorCode());
+  if (!p && !vCode) return null;
+  return {
+    connected: Boolean(p ? p.connected !== false : true),
+    nick: String((p && (p.nick || p.wxNickname)) || "").trim(),
+    contact: String((p && (p.contact || p.wxContact)) || "").trim(),
+    avatarUrl: String((p && (p.avatar || p.avatarUrl)) || "").trim(),
+    visitorCode: vCode ? `#${vCode}` : "",
+  };
 }
+
+async function saveProfile(payload = {}) {
+  if (!hasHttpPayApi()) return null;
+  const connected = payload.connected !== false;
+  const nick = connected ? String(payload.nick || payload.wxNickname || "").trim().slice(0, 24) : "";
+  const contact = connected ? String(payload.contact || payload.wxContact || "").trim().slice(0, 32) : "";
+  const rawAvatar = connected ? String(payload.avatar || payload.avatarUrl || "").trim() : "";
+  const avatar = /^data:image\/[a-z0-9+.-]+;base64,/i.test(rawAvatar) && rawAvatar.length <= 24000 ? rawAvatar : "";
+  const res = await callHttpPay("saveProfile", {
+    connected,
+    nick,
+    wxNickname: nick,
+    contact,
+    wxContact: contact,
+    avatar,
+    avatarUrl: avatar,
+    profile: { connected, nick, contact, avatar },
+  });
+  const vCode = normalizeCodeHex((res && res.visitorCode) || getVisitorCode());
+  return {
+    ...(res || {}),
+    visitorCode: vCode ? `#${vCode}` : "",
+  };
+}
+
+const syncProfile = saveProfile;
 
 function openQrFallback(entry = "pay_fallback") {
   if (typeof wx !== "undefined" && wx && typeof wx.navigateTo === "function") {
+    const redeemOnly = isIosPlatform() ? "&mode=redeem" : "";
     wx.navigateTo({
-      url: `/pages/qr-pay/index?entry=${encodeURIComponent(entry)}`,
+      url: `/pages/qr-pay/index?entry=${encodeURIComponent(entry)}${redeemOnly}`,
     });
   }
 }
@@ -374,9 +525,10 @@ async function startMembershipPayment(opts = {}) {
 }
 
 async function createNativeOrder(opts = {}) {
+  await ensureLogin();
   return callHttpPay("prepareCommunityPurchase", {
     mode: "native",
-    anonId: getVisitorCode(),
+    anonId: getAnonFallbackId(),
     entry: opts.entry || "qr_pay",
     legalConsent: {
       accepted: true,
@@ -387,9 +539,10 @@ async function createNativeOrder(opts = {}) {
 }
 
 async function redeemInviteCode(code) {
+  await ensureLogin();
   return callHttpPay("redeemInviteCode", {
     code: String(code || "").trim(),
-    anonId: getVisitorCode(),
+    anonId: getAnonFallbackId(),
   });
 }
 
@@ -401,11 +554,16 @@ module.exports = {
   checkOrderStatus,
   createNativeOrder,
   redeemInviteCode,
-  openQrFallback,
   ensureLogin,
   getVisitorCode,
+  getFormattedVisitorCode,
+  formatVisitorCode,
+  isIosPlatform,
+  getRemoteOfferUrl,
+  applyRemoteOffers,
+  openQrFallback,
   getProfile,
+  saveProfile,
   syncProfile,
-  bindPhone,
   isChannelUnavailableError,
 };

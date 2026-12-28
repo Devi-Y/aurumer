@@ -1,4 +1,4 @@
-<view class="page-shell list-shell">
+<view class="page-shell list-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
   <!-- 页头照新闻资讯页的写法：标题、数据截至、一句说明、范围标签，都在同一块
        绿带里。原来这里是一张白卡，标题下方孤零零一个没有单位的数字（"7"），
        分组说明还漂在卡片外面，读的人得自己把它们拼起来。 -->

@@ -170,7 +170,12 @@ const dupFilingText = formatFilingLine([
 assert.equal(dupFilingText, "11-25 境外发行人公告", "同日多份同类 SEC 公告日期必须去重");
 
 // 4. HK IPO entryFee math, cornerstone noise guard & open count accuracy
-const HK_NOISE_RE = /^(禁售期|国际财务报告准则|国际会计准则理事会|补充协议|配发结果公告|历史财务资料|以公允价值计量.*)$/u;
+const HK_NOISE_RE = /(?:^(?:禁售期|国际财务报告准则|国际会计准则理事会|补充协议|配发结果公告|历史财务资料|以公允价值计量.*)$|预期信贷亏损|增值税|企业所得税|外商投资企业|中国结算)/u;
+for (const l of [...(snapshot.hk.listings || []), ...(snapshot.hk.history || [])]) {
+  for (const cs of l.cornerstoneInvestors || []) {
+    assert(!HK_NOISE_RE.test(String(cs).trim()), `港股 ${l.code} 基石投资者混入会计/结算/法律噪声词: ${cs}`);
+  }
+}
 for (const l of snapshot.hk.listings || []) {
   const lotNum = Number(String(l.boardLot || "").replace(/,/g, "").trim());
   const hiPrice = Number(l.priceHigh || String(l.offerPrice || "").match(/(\d+(?:\.\d+)?)/)?.[1]);
@@ -180,9 +185,6 @@ for (const l of snapshot.hk.listings || []) {
       Math.abs(Number(l.entryFee) - expectedFee) <= 2.5,
       `港股 ${l.code} 一手入场费 (${l.entryFee}) 与公式复算 (${expectedFee.toFixed(2)}) 偏差过大`,
     );
-  }
-  for (const cs of l.cornerstoneInvestors || []) {
-    assert(!HK_NOISE_RE.test(String(cs).trim()), `港股 ${l.code} 基石投资者混入法律噪声词: ${cs}`);
   }
 }
 
@@ -204,7 +206,20 @@ assert.equal(
 const parity = goldParity({ quotes: { ...snapshot.gold.quotes, domestic: domClose } });
 assert(parity && Number.isFinite(parity.parity) && Math.abs(parity.premium) < 15, "国内外金价折算克价与折溢价应在合理范围");
 
-// 6. Smart Money cross-market overlap, report labels & option swap direction
+// 6. Smart Money cross-market overlap, report labels, numeric-dot garble guard & option swap direction
+const NUMERIC_DOT_GARBLE_RE = /^[\d.\s+%()/-]+$/;
+assert.equal((snapshot.investors || []).length, 15, "名人持仓必须完整覆盖 15 家代表性机构");
+for (const inv of snapshot.investors || []) {
+  assert((inv.holdings || []).length >= 3, `机构 ${inv.id} 持仓列表不得为空或不足 3 项`);
+  for (const h of inv.holdings || []) {
+    const ticker = String(h.ticker || "").trim();
+    const issuer = String(h.issuer || h.name || "").trim();
+    assert(ticker && !NUMERIC_DOT_GARBLE_RE.test(ticker), `机构 ${inv.id} 持仓 ticker 出现纯数字点号乱码: ${ticker}`);
+    if (issuer) {
+      assert(!NUMERIC_DOT_GARBLE_RE.test(issuer), `机构 ${inv.id} 持仓名称出现纯数字点号乱码: ${issuer}`);
+    }
+  }
+}
 const overlaps = buildGuruOverlapRows(snapshot);
 const overlapNames = new Set(overlaps.map((r) => r.name));
 for (const expectedName of ["腾讯控股", "阿里巴巴", "台积电", "谷歌"]) {
@@ -251,14 +266,15 @@ for (const market of ["hk", "us", "a", "gold", "guru"]) {
   assert(!textDump.includes("回本年数") && !textDump.includes("回本约"), `栏目页 ${market} 不得将市盈率误标为回本年数`);
   if (market === "hk") {
     const todayIso = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
-    const realOpen = (page.data.hkApplyList || []).filter((r) => !r.closed && r.deadlineOffset != null && r.deadlineOffset >= 0);
+    const renderedHkRows = page.data.hkApplyShown || page.data.hkApplyList || [];
+    const realOpen = renderedHkRows.filter((r) => !r.closed && r.deadlineOffset != null && r.deadlineOffset >= 0);
     if (realOpen.length && page.data.sectionAnswerBar.includes("招股中")) {
       assert(
         page.data.sectionAnswerBar.includes(`招股中 ${realOpen.length} 只`),
         `港股结论条在招只数必须精确等于实际未截止只数 (${realOpen.length})，实际: ${page.data.sectionAnswerBar}`,
       );
     }
-    for (const row of page.data.hkApplyList || []) {
+    for (const row of renderedHkRows) {
       const rawListing = (snapshot.hk.listings || []).find((l) => String(l.code || "").replace(/\.HK$/i, "") === String(row.id));
       if (rawListing?.listingDate && rawListing.listingDate < todayIso && row.scheduleLine) {
         assert(!row.scheduleLine.includes("预计上市"), `已过原定上市日的 ${row.code} 不得继续显示「预计上市」: ${row.scheduleLine}`);
@@ -299,7 +315,7 @@ const sampleTargets = [
   ...usPoolItems(snapshot).map((it) => ["us", it.id]),
   ...usSleeveItems(snapshot).map((it) => ["us", it.id]),
   ...(snapshot.aShare.quotes || []).map((q) => ["a", q.code.replace(/\.(SH|SZ)$/i, "")]),
-  ["a", "515180"],
+  ...(snapshot.aShare.funds || [{ code: "515180.SH" }]).map((f) => ["a", String(f.code).replace(/\.(SH|SZ)$/i, "")]),
   ...(snapshot.hk.listings || []).slice(0, 5).map((l) => ["hk", String(l.code || l.rawCode).replace(/\.HK$/i, "")]),
   ["gold", "track"],
   ...allItems(snapshot, "guru").filter((g) => g.group !== "overlap").map((g) => ["guru", g.id]),

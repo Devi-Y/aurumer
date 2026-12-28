@@ -1,3 +1,5 @@
+const { warmMarketShard } = require("../data/store");
+
 let prewarmHandler = null;
 
 function registerSectionPrewarm(fn) {
@@ -5,14 +7,17 @@ function registerSectionPrewarm(fn) {
 }
 
 function prewarmSectionMarket(snapshot, market, versionKey) {
-  if (typeof prewarmHandler === "function") {
+  if (!market) return false;
+  let warmed = false;
+  try {
+    warmed = Boolean(warmMarketShard(market));
+  } catch (_) {}
+  if (typeof prewarmHandler === "function" && snapshot && versionKey) {
     try {
-      return Boolean(prewarmHandler(snapshot, market, versionKey));
-    } catch (_) {
-      return false;
-    }
+      warmed = Boolean(prewarmHandler(snapshot, market, versionKey)) || warmed;
+    } catch (_) {}
   }
-  return false;
+  return warmed;
 }
 
 module.exports = {

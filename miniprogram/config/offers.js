@@ -4,10 +4,10 @@ module.exports = [
     id: "global-access",
     icon: "/assets/home/globe.svg",
     title: "海外访问",
-    label: "复制外部通道网址",
-    copy: "https://my.yunti2.net/auth/register?code=KBjZ",
+    label: "复制海外官方指南网址",
+    copy: "https://www.hkengage.gov.hk/zh-CN/",
     toast: "已复制，去浏览器自行查看",
-    disclosure: "独立第三方外部站点，与本小程序无隶属关系；仅限合法查阅公开科研与财经资料，请遵守国家网络法规。",
+    disclosure: "香港人才服务办公室官方公开指南站点，与本小程序无隶属关系；仅作公开政策与资料查阅参考。",
   },
   {
     id: "paid-group",

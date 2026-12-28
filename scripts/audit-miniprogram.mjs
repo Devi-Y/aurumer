@@ -372,10 +372,17 @@ assert(
     && appStyles.includes("max-width: none"),
   "小程序全局页面仍被网页式窄容器限制，未铺满实际视口",
 );
-// 2026-12-02 望岳 0.6.1 极简聚焦契约：去除冗余底部 tabBar 与多级迷宫，聚焦九大核心板块：
+// 2026-12-28 望岳 0.8.1 极简聚焦契约：仅允许 custom:true 的「首页 / 我的」原生双栏 tabBar（0ms 瞬切无返回箭头）或无 tabBar，严禁 3/4-Tab 迷宫：
+const hasValidDualTabBar = !appConfig.tabBar || (
+  appConfig.tabBar.custom === true
+  && Array.isArray(appConfig.tabBar.list)
+  && appConfig.tabBar.list.length === 2
+  && appConfig.tabBar.list[0]?.pagePath === "pages/index/index"
+  && appConfig.tabBar.list[1]?.pagePath === "pages/me/index"
+);
 assert(
-  !appConfig.tabBar && appConfig.window && appConfig.window.navigationBarTitleText === "望岳",
-  "小程序导航栏应统一命名为「望岳」且去除冗余底部 tabBar",
+  hasValidDualTabBar && appConfig.window && appConfig.window.navigationBarTitleText === "望岳",
+  "小程序导航栏应统一命名为「望岳」且仅允许「首页/我的」极简双栏 tabBar",
 );
 for (const removedPage of ["pages/market/index", "pages/tools/index", "pages/mine/index", "pages/knowledge/index", "pages/mode-settings/index", "pages/tool-lab/index"]) {
   assert(!allRegisteredPages.includes(removedPage), `已精简下线的冗余页面不应保留路由：${removedPage}`);

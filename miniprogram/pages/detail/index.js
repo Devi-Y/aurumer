@@ -1,4 +1,5 @@
 const { openPage, goHome } = require("../../utils/nav");
+const { getDisplayMode } = require("../../utils/display-mode");
 const { takeDetailSeed } = require("../../utils/nav-seed");
 const { setDataIfChanged } = require("../../utils/set-data");
 const PRODUCT = require("../../config/product");
@@ -43,6 +44,8 @@ const {
   aggregateWeeklyKlines,
   computeKlineMeta,
   klineSvg,
+  buildKlineInteractive,
+  pickKlinePoint,
 } = require("../../utils/svg-charts");
 
 function buildDualLineCompareVisual(selfSeries, benchSeries, { title, selfName, benchName }) {
@@ -3401,12 +3404,24 @@ function buildDetailReferencePlan(base, item, snapshot) {
     const lo52 = hasNumber(raw.low52w) ? Number(raw.low52w) : (closes.length ? Math.min(...closes) : NaN);
     const hi52 = hasNumber(raw.high52w) ? Number(raw.high52w) : (closes.length ? Math.max(...closes) : NaN);
     if (!fresh || !(price > 0) || !(hi52 > lo52)) {
+      const hasHist = price > 0 && hi52 > lo52;
+      const histPos = hasHist ? Math.max(4, Math.min(96, Math.round(((price - lo52) / (hi52 - lo52)) * 100))) : 50;
+      const asOfDay = String(raw.asOf || "").slice(0, 10);
       return {
         stale: true,
         title: "近1年定投位置参考",
         verdictBadge: "数据待更新",
         verdictTone: "settled",
-        summary: "当前行情待更新，暂不展示定投高低参考。",
+        summary: hasHist
+          ? `按 ${asOfDay || "最近交易日"} 收盘位于近52周第 ${histPos}% 客观分位，实时定投建议待交易日更新。`
+          : "当前行情待更新，暂不展示定投高低参考。",
+        ruler: hasHist ? {
+          dotPct: histPos,
+          tone: "settled",
+          leftLabel: `52周低 ${money(lo52)}`,
+          midLabel: `收盘 ${money(price)}`,
+          rightLabel: `52周高 ${money(hi52)}`,
+        } : null,
         rows: [],
       };
     }
@@ -3445,12 +3460,29 @@ function buildDetailReferencePlan(base, item, snapshot) {
     const plan = fresh ? raw.pricePlan : null;
     const price = Number(raw.price);
     if (!fresh || !plan || !(price > 0) || !(plan.buy > 0) || !(plan.stop > 0) || !Array.isArray(plan.sell) || !plan.sell.length) {
+      const closes = (Array.isArray(raw.history) ? raw.history : [])
+        .map((v) => (v && typeof v === "object" ? Number(v.close) : Number(v)))
+        .filter((v) => Number.isFinite(v) && v > 0);
+      const loRef = hasNumber(raw.low52w) ? Number(raw.low52w) : (closes.length >= 10 ? Math.min(...closes) : NaN);
+      const hiRef = hasNumber(raw.high52w) ? Number(raw.high52w) : (closes.length >= 10 ? Math.max(...closes) : NaN);
+      const hasHist = price > 0 && hiRef > loRef;
+      const histPos = hasHist ? Math.max(4, Math.min(96, Math.round(((price - loRef) / (hiRef - loRef)) * 100))) : 50;
+      const asOfDay = String(raw.asOf || "").slice(0, 10);
       return {
         stale: true,
         title: "参考买卖位置标尺",
         verdictBadge: "数据待更新",
         verdictTone: "settled",
-        summary: "当前数据待更新，暂不展示参考价格区间。",
+        summary: hasHist
+          ? `按 ${asOfDay || "最近交易日"} 收盘位于历史区间第 ${histPos}% 客观分位，实时买卖参考待交易日刷新。`
+          : "当前数据待更新，暂不展示参考价格区间。",
+        ruler: hasHist ? {
+          dotPct: histPos,
+          tone: "settled",
+          leftLabel: `区间低 ${money(loRef)}`,
+          midLabel: `收盘 ${money(price)}`,
+          rightLabel: `区间高 ${money(hiRef)}`,
+        } : null,
         rows: [],
       };
     }
@@ -3506,12 +3538,30 @@ function buildDetailReferencePlan(base, item, snapshot) {
   if (item.market === "a" && raw.assetType !== "fund") {
     const stab = getDividendStability(raw, { asOf: (snapshot && snapshot.updatedAt) || raw.priceAsOf || raw.asOf });
     if (!fresh) {
+      const closes = (Array.isArray(raw.history) ? raw.history : [])
+        .map((v) => (v && typeof v === "object" ? Number(v.close) : Number(v)))
+        .filter((v) => Number.isFinite(v) && v > 0);
+      const px = Number(raw.currentPrice);
+      const loRef = closes.length >= 10 ? Math.min(...closes) : NaN;
+      const hiRef = closes.length >= 10 ? Math.max(...closes) : NaN;
+      const hasHist = px > 0 && hiRef > loRef;
+      const histPos = hasHist ? Math.max(4, Math.min(96, Math.round(((px - loRef) / (hiRef - loRef)) * 100))) : 50;
+      const asOfDay = String(raw.priceAsOf || raw.asOf || "").slice(0, 10);
       return {
         stale: true,
         title: "股息高低价格标尺",
         verdictBadge: "数据待更新",
         verdictTone: "settled",
-        summary: "当前数据待更新，暂不展示分红回推参考区间。",
+        summary: hasHist
+          ? `按 ${asOfDay || "最近交易日"} 收盘位于近期历史区间第 ${histPos}% 客观分位，分红回推区间待交易日刷新。`
+          : "当前数据待更新，暂不展示分红回推参考区间。",
+        ruler: hasHist ? {
+          dotPct: histPos,
+          tone: "settled",
+          leftLabel: `区间低 ${money(loRef, "¥")}`,
+          midLabel: `收盘 ${money(px, "¥")}`,
+          rightLabel: `区间高 ${money(hiRef, "¥")}`,
+        } : null,
         rows: [],
       };
     }
@@ -3882,7 +3932,9 @@ function detailView(item, snapshot) {
   const minHeroKlines = item.market === "hk" ? 3 : 8;
   if (Array.isArray(rawHeroKlines) && rawHeroKlines.length >= minHeroKlines) {
     const fmtK = (v) => `${kPrefix}${Number(v).toFixed(kDigits)}`;
+    const heroEndIso = String(raw.priceAsOf || raw.asOf || (snapshot && snapshot.updatedAt) || "");
     const dSrc = klineSvg(rawHeroKlines, { width: 640, height: 204, maxBars: 42, buyPrice: kBuyRef, sellPrice: kSellRef });
+    const dPack = buildKlineInteractive(rawHeroKlines, { width: 640, height: 204, maxBars: 42, endDate: heroEndIso, buyPrice: kBuyRef, sellPrice: kSellRef, prefix: kPrefix, digits: kDigits });
     const dMeta = computeKlineMeta(rawHeroKlines, 42);
     const wkBars = (Array.isArray(raw.weekKlines) && raw.weekKlines.length >= 6)
       ? raw.weekKlines
@@ -3892,11 +3944,16 @@ function detailView(item, snapshot) {
     const wSrc = hasWeekK
       ? klineSvg(wkBars, { width: 640, height: 204, maxBars: wkMax, buyPrice: kBuyRef, sellPrice: kSellRef })
       : dSrc;
+    const wPack = buildKlineInteractive(hasWeekK ? wkBars : rawHeroKlines, { width: 640, height: 204, maxBars: hasWeekK ? wkMax : 42, endDate: heroEndIso, isWeekly: hasWeekK, buyPrice: kBuyRef, sellPrice: kSellRef, prefix: kPrefix, digits: kDigits });
     const wMeta = computeKlineMeta(hasWeekK ? wkBars : rawHeroKlines, wkMax);
     base.hasHeroKline = Boolean(dSrc);
     base.hasHeroWeekKline = hasWeekK;
     base.heroKlineDailySrc = dSrc;
     base.heroKlineWeeklySrc = wSrc;
+    base.heroKlineDailyAxis = dPack ? { yTicks: dPack.yTicks, startDate: dPack.startDate, endDate: dPack.endDate } : null;
+    base.heroKlineWeeklyAxis = wPack ? { yTicks: wPack.yTicks, startDate: wPack.startDate, endDate: wPack.endDate } : null;
+    base._heroDailyPoints = dPack ? dPack.points : [];
+    base._heroWeeklyPoints = wPack ? wPack.points : [];
     base.heroKlineDailyLegend = dMeta ? {
       ma5Text: dMeta.ma5 != null ? `5日均线 ${fmtK(dMeta.ma5)}` : "",
       ma20Text: dMeta.ma20 != null ? `20日均线 ${fmtK(dMeta.ma20)}` : "",
@@ -4551,6 +4608,8 @@ function slimViewForSetData(view, activeModule = "overview", heroChartMode = "da
     financeCharts,
     researchCharts,
     usPriceChart,
+    _heroDailyPoints,
+    _heroWeeklyPoints,
     ...slim
   } = view;
   const needsEvidence = ["evidence", "finance", "research", "source", "risk", "summary"].includes(activeModule);
@@ -4655,6 +4714,8 @@ Page({
     hkCalcMode: "cash1",
     hkIpoCalcView: null,
     heroChartMode: "dayK",
+    heroKlineHover: null,
+    displayMode: "simple",
     posterBusy: false,
     starred: false,
     peerCompare: [],
@@ -4664,7 +4725,7 @@ Page({
   switchHeroChartMode(event) {
     const mode = String(event.currentTarget.dataset.mode || "dayK");
     if (!mode || mode === this.data.heroChartMode) return;
-    const patch = { heroChartMode: mode };
+    const patch = { heroChartMode: mode, heroKlineHover: null };
     const full = this._fullView;
     if (full && full.hasHeroKline) {
       if (mode === "weekK" && full.hasHeroWeekKline !== false && full.heroKlineWeeklySrc && !this.data.view.heroKlineWeeklySrc) {
@@ -4677,12 +4738,66 @@ Page({
     }
     this.setData(patch);
   },
+  onHeroKlineTouch(event) {
+    if (this.data.heroChartMode === "line") return;
+    const full = this._fullView;
+    if (!full) return;
+    const useWeek = this.data.heroChartMode === "weekK" && full.hasHeroWeekKline !== false;
+    const points = (useWeek ? full._heroWeeklyPoints : full._heroDailyPoints) || [];
+    if (!points.length) return;
+    const touch = (event.touches && event.touches[0])
+      || (event.changedTouches && event.changedTouches[0])
+      || event.detail;
+    const clientX = touch && (touch.clientX ?? touch.pageX ?? touch.x);
+    if (clientX == null || !Number.isFinite(Number(clientX))) return;
+    if (this._heroKlineHideTimer) {
+      clearTimeout(this._heroKlineHideTimer);
+      this._heroKlineHideTimer = null;
+    }
+    const applyPick = (rect) => {
+      if (!rect || !(rect.width > 0)) return;
+      const picked = pickKlinePoint(points, Number(clientX), rect.left, rect.width);
+      if (!picked) return;
+      if (this.data.heroKlineHover && this.data.heroKlineHover.index === picked.index) return;
+      this.setData({ heroKlineHover: picked });
+    };
+    if (this._heroKlineRect && this._heroKlineRect.width > 0) {
+      applyPick(this._heroKlineRect);
+      return;
+    }
+    if (typeof wx !== "undefined" && wx && typeof wx.createSelectorQuery === "function") {
+      wx.createSelectorQuery()
+        .in(this)
+        .select("#det-kstage")
+        .boundingClientRect((rect) => {
+          if (rect && rect.width > 0) {
+            this._heroKlineRect = rect;
+            applyPick(rect);
+          }
+        })
+        .exec();
+    }
+  },
+  onHeroKlineEnd() {
+    if (!this.data.heroKlineHover) return;
+    if (this._heroKlineHideTimer) clearTimeout(this._heroKlineHideTimer);
+    this._heroKlineHideTimer = setTimeout(() => {
+      this._heroKlineHideTimer = null;
+      if (this.data.heroKlineHover) this.setData({ heroKlineHover: null });
+    }, 2400);
+  },
+  onUnload() {
+    if (this._heroKlineHideTimer) clearTimeout(this._heroKlineHideTimer);
+  },
   onLoad(options) {
     this._detailItem = null;
     this._latestSnapshot = null;
     this._trackedDetailKey = "";
     this._renderedKey = "";
+    this._heroKlineRect = null;
     this._skipFirstShow = true;
+    const displayMode = getDisplayMode();
+    this.data.displayMode = displayMode;
     this.data.market = options.market || "hk";
     this.data.id = decodeURIComponent(options.id || "");
     this.data.loadError = "";
@@ -4692,6 +4807,7 @@ Page({
       this.setData({
         market: this.data.market,
         id: this.data.id,
+        displayMode,
         ready: true,
         loading: false,
         view: {
@@ -4719,6 +4835,10 @@ Page({
     this.refresh();
   },
   onShow() {
+    const mode = getDisplayMode();
+    if (mode !== this.data.displayMode) {
+      this.setData({ displayMode: mode });
+    }
     if (this._skipFirstShow) {
       this._skipFirstShow = false;
       return;

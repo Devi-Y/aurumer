@@ -59,7 +59,7 @@
   border-radius: 999rpx;
   background: #fdf5e6;
   color: #8a5e1d;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 
@@ -125,7 +125,7 @@
 }
 
 .qp-qr-hint {
-  font-size: 23rpx;
+  font-size: 24rpx;
   color: #64748b;
   text-align: center;
 }
@@ -185,7 +185,7 @@
 }
 
 .qp-gb-row {
-  font-size: 23rpx;
+  font-size: 24rpx;
   color: #475569;
   line-height: 1.55;
 }

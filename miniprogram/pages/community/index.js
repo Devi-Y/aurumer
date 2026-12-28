@@ -2,6 +2,8 @@ const OFFERS = require("../../config/offers");
 const COMMUNITY = require("../../config/community");
 let RUNTIME = {};
 try { RUNTIME = require("../../config/runtime"); } catch (_) { RUNTIME = {}; }
+let getDisplayMode = () => "standard";
+try { ({ getDisplayMode } = require("../../utils/display-mode")); } catch (_) {}
 const { track } = require("../../utils/analytics");
 const { goHome, openPage } = require("../../utils/nav");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
@@ -36,36 +38,36 @@ function buildLadderView(paidCount) {
   const priceCny = stepPriceCny(n);
   const nextPriceCny = stepPriceCny(n + 1);
   const seatNumber = n + 1;
-  const capText = COMMUNITY.originalPriceText || "¥29,800";
   const seatBadge = n === 0
     ? (COMMUNITY.founderTagText || "第1位入群享0.1折创始地板价")
     : (priceCny >= (COMMUNITY.originalPriceCny || 29800)
       ? "已恢复标准年费"
-      : `当前第${seatNumber}位专享 · 下单后立涨至 ¥${nextPriceCny}`);
+      : `当前第${seatNumber}位创始席位 · 下一席立涨至 ¥${nextPriceCny}`);
+  const displaySeatBadge = hasCount
+    ? `当前第${seatNumber}位创始席位 ¥${priceCny}/年 · 下一席立涨至 ¥${nextPriceCny}`
+    : "正在同步实时席位…";
   let ladderSteps;
   if (n === 0) {
     ladderSteps = [
       { seat: "第1位", price: `¥${stepPriceCny(0)}`, state: "now" },
       { seat: "第2位", price: `¥${stepPriceCny(1)}`, state: "next" },
       { seat: "第3位", price: `¥${stepPriceCny(2)}`, state: "next" },
-      { seat: "原价", price: capText, state: "cap" },
     ];
   } else if (n === 1) {
     ladderSteps = [
       { seat: "第1位", price: `¥${stepPriceCny(0)}✓`, state: "sold" },
       { seat: "第2位", price: `¥${priceCny}`, state: "now" },
       { seat: "第3位", price: `¥${nextPriceCny}`, state: "next" },
-      { seat: "原价", price: capText, state: "cap" },
     ];
   } else {
     ladderSteps = [
       { seat: `前${n}位`, price: "已售✓", state: "sold" },
       { seat: `第${seatNumber}位`, price: `¥${priceCny}`, state: "now" },
       { seat: `第${seatNumber + 1}位`, price: `¥${nextPriceCny}`, state: "next" },
-      { seat: "原价", price: capText, state: "cap" },
     ];
   }
   return {
+    seatReady: hasCount,
     joinedCount: hasCount ? n : null,
     seatNumber,
     priceCny,
@@ -73,6 +75,7 @@ function buildLadderView(paidCount) {
     priceLabel: `${priceCny} 元 / ${COMMUNITY.termLabel}`,
     dailyCostText: n === 0 ? (COMMUNITY.dailyCostText || "每天仅 ¥0.82") : `每天约 ¥${(priceCny / 365).toFixed(2)}`,
     seatBadge,
+    displaySeatBadge,
     ladderSteps,
   };
 }
@@ -106,10 +109,15 @@ function hasDirectPayGateway() {
   );
 }
 
+const initIos = Boolean(communityService.isIosPlatform && communityService.isIosPlatform());
 const initialLadder = buildLadderView(null);
 
 Page({
   data: {
+    displayMode: getDisplayMode(),
+    isIos: initIos,
+    paymentEnabled: true,
+    consultOnlyMode: initIos,
     perks: SHORT_PERKS,
     join: null,
     originalPriceCny: COMMUNITY.originalPriceCny || 29800,
@@ -138,7 +146,11 @@ Page({
     const offer = OFFERS.find((item) => item && item.id === OFFER_ID);
     const join = offer && offer.copy ? { label: offer.label || "复制微信号", disclosure: offer.disclosure || "" } : null;
     const cachedCount = peekCachedJoinedCount();
+    const isIos = Boolean(communityService.isIosPlatform && communityService.isIosPlatform());
     this.setData({
+      displayMode: getDisplayMode(),
+      isIos,
+      consultOnlyMode: isIos || !this.data.paymentEnabled,
       join,
       ...buildLadderView(cachedCount),
     });
@@ -149,6 +161,8 @@ Page({
     if (hasDirectPayGateway() || (typeof wx !== "undefined" && wx.cloud)) this.refreshStatus(false);
   },
   onShow() {
+    const mode = getDisplayMode();
+    if (mode !== this.data.displayMode) this.setData({ displayMode: mode });
     if (this.hasShown && (hasDirectPayGateway() || (typeof wx !== "undefined" && wx.cloud)) && !this.data.paying) this.refreshStatus(false);
     this.hasShown = true;
   },
@@ -159,18 +173,21 @@ Page({
   refreshStatus(openAfterPaid = false, attempt = 0) {
     this.setData({ checking: true });
     const req = communityService.status().then((state) => {
-      const rawOrder = state.order || null;
-      const order = rawOrder && rawOrder.paid && !state.verificationPending && rawOrder.fulfillment
+      this._statusResolved = true;
+      const paymentEnabled = !state || state.paymentEnabled !== false;
+      const consultOnlyMode = Boolean(this.data.isIos || !paymentEnabled);
+      const rawOrder = (state && state.order) || null;
+      const order = rawOrder && rawOrder.paid && !(state && state.verificationPending) && rawOrder.fulfillment
         ? { ...rawOrder, endsText: displayBeijing(rawOrder.fulfillment.endsAt) } : rawOrder;
-      const checkoutReady = Boolean(COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage && state.checkoutReady);
+      const checkoutReady = Boolean(!consultOnlyMode && COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage && state && state.checkoutReady);
       const nextNote = checkoutReady ? "" : (COMMUNITY.checkoutEnabled ? "当前暂未开放付款，可先了解服务约定或添加微信咨询。" : "暂未开放付款，可先了解服务与退款约定。");
-      const joinedRaw = Number(state.joinedCount);
-      const validJoined = state.joinedCount !== null && state.joinedCount !== undefined && Number.isInteger(joinedRaw) && joinedRaw >= 0
+      const joinedRaw = Number(state && state.joinedCount);
+      const validJoined = state && state.joinedCount !== null && state.joinedCount !== undefined && Number.isInteger(joinedRaw) && joinedRaw >= 0
         ? joinedRaw
         : this.data.joinedCount;
       if (validJoined !== null) saveCachedJoinedCount(validJoined);
       const ladderPatch = buildLadderView(validJoined);
-      const isPaidVerified = Boolean(order && order.paid && !state.verificationPending);
+      const isPaidVerified = Boolean(order && order.paid && !(state && state.verificationPending));
       const ordStatus = String((order && order.status) || "");
       const ordId = order && typeof order.orderId === "string" && /^AC[A-Z0-9]{16,30}$/.test(order.orderId) ? order.orderId : "";
       if (validJoined !== null || ordId) {
@@ -188,26 +205,28 @@ Page({
       }
       this.setData({
         ...ladderPatch,
+        paymentEnabled,
+        consultOnlyMode,
         checkoutReady,
         channelFallbackPay: false,
         order,
-        verificationPending: Boolean(state.verificationPending),
+        verificationPending: Boolean(state && state.verificationPending),
         checking: false,
         purchaseNote: nextNote,
-        ...(!order || !order.paid || state.verificationPending ? { showQr: false } : {}),
+        ...(!order || !order.paid || (state && state.verificationPending) ? { showQr: false } : {}),
       });
       if (!this._checkedAdmin && typeof wx !== "undefined" && wx.cloud && typeof wx.cloud.callFunction === "function") {
         this._checkedAdmin = true;
         this.checkAdminAccess();
       }
-      if (order && order.paid && !state.verificationPending && openAfterPaid) {
+      if (order && order.paid && !(state && state.verificationPending) && openAfterPaid) {
         track("pay_ok", {
           price: Math.round((Number(order.amountFen) || ladderPatch.priceCny * 100) / 100),
           seat: ladderPatch.seatNumber,
           order: String(order.orderId || ""),
         });
         this.openPaidQr();
-      } else if (openAfterPaid && attempt < 5 && (!order || ["creating", "prepared", "pending"].includes(order.status) || state.verificationPending)) {
+      } else if (openAfterPaid && attempt < 5 && (!order || ["creating", "prepared", "pending"].includes(order.status) || (state && state.verificationPending))) {
         this.refreshTimer = setTimeout(() => this.refreshStatus(true, attempt + 1), [800, 1600, 2600, 4000, 6000][attempt]);
       } else if (openAfterPaid && (!order || !order.paid)) {
         wx.showToast({ title: "支付结果待核对，请刷新订单", icon: "none" });
@@ -215,7 +234,8 @@ Page({
     }).catch((error) => {
       const isRealMini = typeof wx !== "undefined" && wx && typeof wx.canIUse === "function";
       const channelDown = Boolean(
-        isRealMini
+        !this.data.consultOnlyMode
+          && isRealMini
           && COMMUNITY.checkoutEnabled
           && COMMUNITY.wechatQrImage
           && ((error && error.channelUnavailable)
@@ -239,31 +259,54 @@ Page({
     this._statusPromise = req;
     return req;
   },
+  async confirmSeatIfChanged(hadSeatBefore, priceBefore) {
+    if (hadSeatBefore && this.data.priceCny === priceBefore) return true;
+    if (typeof wx === "undefined" || typeof wx.showModal !== "function") return true;
+    return new Promise((resolve) => {
+      wx.showModal({
+        title: "确认当前席位年费",
+        content: `实时核对当前为第 ${this.data.seatNumber} 位创始席位，实付年费 ¥${this.data.priceCny}/年（下一席立涨至 ¥${this.data.nextPriceCny}），确认继续微信支付？`,
+        confirmText: "确认支付",
+        cancelText: "暂不支付",
+        success: (res) => resolve(Boolean(res && res.confirm)),
+        fail: () => resolve(false),
+      });
+    });
+  },
   async buy() {
     if (this.data.paying) return;
+    if (this.data.consultOnlyMode) {
+      this.copyWechat();
+      return;
+    }
+    const hadSeatBefore = Boolean(this.data.seatReady && this.data.joinedCount !== null);
+    const priceBefore = this.data.priceCny;
     if (this.data.verificationPending) {
       await this.refreshStatus(false);
     }
-    if (!this.data.checkoutReady && !this.data.channelFallbackPay) {
-      if (this.data.checking && this._statusPromise) {
-        if (typeof wx.showLoading === "function") wx.showLoading({ title: "正在打开微信支付", mask: true });
-        try {
-          await this._statusPromise;
-        } finally {
-          if (typeof wx.hideLoading === "function") {
-            try { wx.hideLoading(); } catch (e) {}
-          }
+    if (!this._statusResolved || !hadSeatBefore || this.data.checking || (!this.data.checkoutReady && !this.data.channelFallbackPay)) {
+      if (typeof wx !== "undefined" && typeof wx.showLoading === "function") wx.showLoading({ title: "正在核对实时席位", mask: true });
+      try {
+        await (this._statusPromise || this.refreshStatus(false));
+      } finally {
+        if (typeof wx !== "undefined" && typeof wx.hideLoading === "function") {
+          try { wx.hideLoading(); } catch (_) {}
         }
-      } else {
-        await this.refreshStatus(false);
       }
-      if ((!this.data.checkoutReady && !this.data.channelFallbackPay) || (this.data.order && this.data.order.paid) || this.data.verificationPending) {
-        if (typeof wx.showToast === "function") {
-          wx.showToast({ title: this.data.purchaseNote || "支付状态核对中，请稍后重试", icon: "none" });
+      if (this.data.consultOnlyMode) {
+        this.copyWechat();
+        return;
+      }
+      if ((!this.data.checkoutReady && !this.data.channelFallbackPay) || (this.data.order && this.data.order.paid) || this.data.verificationPending || !this.data.seatReady) {
+        if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+          wx.showToast({ title: this.data.purchaseNote || "席位价格核对中，请稍后重试", icon: "none" });
         }
         return;
       }
     }
+    const confirmedSeat = await this.confirmSeatIfChanged(hadSeatBefore, priceBefore);
+    if (!confirmedSeat) return;
+
     track("pay_click", {
       price: Number(this.data.priceCny) || 298,
       seat: Number(this.data.seatNumber) || 1,
@@ -311,14 +354,14 @@ Page({
       } else if (channelDown) {
         this.openConsultQr();
         if (typeof wx.showToast === "function") {
-          wx.showToast({ title: "收银通道升级中，可扫码锁价入群", icon: "none", duration: 2600 });
+          wx.showToast({ title: "收银通道升级中，可添加主理人微信", icon: "none", duration: 2600 });
         }
       } else if (typeof wx.showModal === "function") {
         wx.showModal({
-          title: iosBlocked ? "苹果端暂不支持直付" : "微信支付未完成",
+          title: iosBlocked ? "当前端暂不支持直付" : "微信支付未完成",
           content: iosBlocked
-            ? "受微信苹果端规范限制，钱未扣除，可点下方复制微信号由群主协助开通。"
-            : (msg ? `${msg}（钱未扣除，也可点下方复制微信号咨询群主）` : "钱未扣除，请稍后重试；如已付款请点刷新状态。"),
+            ? "钱未扣除，可点下方复制微信号由主理人协助处理。"
+            : (msg ? `${msg}（钱未扣除，也可点下方复制微信号咨询主理人）` : "钱未扣除，请稍后重试；如已付款请点刷新状态。"),
           showCancel: false,
         });
       }
@@ -371,6 +414,9 @@ Page({
   },
   openQrPay() {
     openPage("/pages/qr-pay/index?entry=community_alt");
+  },
+  openRedeemOnly() {
+    openPage("/pages/qr-pay/index?entry=community_redeem&mode=redeem");
   },
   openLegal() {
     openPage("/pages/legal/index");

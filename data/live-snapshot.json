@@ -1,7 +1,7 @@
 {
   "status": "live",
-  "updatedAt": "2026-12-28T08:21:07.148Z",
-  "durationMs": 16404,
+  "updatedAt": "2026-12-28T10:39:08.975Z",
+  "durationMs": 13267,
   "sources": [
     {
       "id": "yahoo",
@@ -212,7 +212,7 @@
         "low52w": 118.25,
         "drawdown52w": -41.6,
         "dividendYield": 0.54,
-        "return1y": -25.6,
+        "return1y": -25.3,
         "ma200": 198.07,
         "ma200GapPct": -28.4,
         "klines": [
@@ -830,7 +830,7 @@
         "low52w": 347.87,
         "drawdown52w": -16.4,
         "dividendYield": 0.81,
-        "return1y": -4.3,
+        "return1y": -3.5,
         "ma200": 450.47,
         "ma200GapPct": 3.6,
         "klines": [
@@ -1448,7 +1448,7 @@
         "low52w": 242.57,
         "drawdown52w": -4.2,
         "dividendYield": 0.31,
-        "return1y": 26.4,
+        "return1y": 26.9,
         "ma200": 312.31,
         "ma200GapPct": 10.7,
         "klines": [
@@ -2066,7 +2066,7 @@
         "low52w": 259,
         "drawdown52w": -28.2,
         "dividendYield": 0.3,
-        "return1y": -6.6,
+        "return1y": -6.3,
         "ma200": 333.9,
         "ma200GapPct": -12.3,
         "klines": [
@@ -3302,7 +3302,7 @@
         "low52w": 518.96,
         "drawdown52w": -5.4,
         "dividendYield": 0.28,
-        "return1y": 11.1,
+        "return1y": 11.5,
         "ma200": 629.67,
         "ma200GapPct": 17,
         "klines": [
@@ -5156,7 +5156,7 @@
         "low52w": 277.5,
         "drawdown52w": -19.1,
         "dividendYield": 0.67,
-        "return1y": 13.1,
+        "return1y": 14,
         "ma200": 369.38,
         "ma200GapPct": 7.9,
         "klines": [
@@ -7628,7 +7628,7 @@
         "low52w": 294.49,
         "drawdown52w": -28.4,
         "dividendYield": 1.01,
-        "return1y": 14.9,
+        "return1y": 16.2,
         "ma200": 401.92,
         "ma200GapPct": -13.4,
         "klines": [
@@ -8246,7 +8246,7 @@
         "low52w": 1051.76,
         "drawdown52w": -32.6,
         "dividendYield": 0.59,
-        "return1y": 25.3,
+        "return1y": 26.1,
         "ma200": 1591.43,
         "ma200GapPct": -15.5,
         "klines": [
@@ -11336,7 +11336,7 @@
         "low52w": 292.19,
         "drawdown52w": 0,
         "dividendYield": 0.62,
-        "return1y": 26,
+        "return1y": 27,
         "ma200": 361.86,
         "ma200GapPct": 23.6,
         "klines": [
@@ -11954,7 +11954,7 @@
         "low52w": 463.03,
         "drawdown52w": 0,
         "dividendYield": 0.53,
-        "return1y": 18.3,
+        "return1y": 19,
         "ma200": 560.47,
         "ma200GapPct": 22.3,
         "klines": [
@@ -13190,7 +13190,7 @@
         "low52w": 92.27,
         "drawdown52w": -51.7,
         "dividendYield": 1.67,
-        "return1y": -39.4,
+        "return1y": -38.6,
         "ma200": 148.03,
         "ma200GapPct": -18.9,
         "klines": [
@@ -13808,7 +13808,7 @@
         "low52w": 145.65,
         "drawdown52w": -41.3,
         "dividendYield": 1.12,
-        "return1y": -41.1,
+        "return1y": -40.5,
         "ma200": 195.79,
         "ma200GapPct": -20,
         "klines": [
@@ -16280,7 +16280,7 @@
         "low52w": 275.05,
         "drawdown52w": -14.6,
         "dividendYield": 2.02,
-        "return1y": -5,
+        "return1y": -3.2,
         "ma200": 326.09,
         "ma200GapPct": -4.5,
         "klines": [
@@ -17516,7 +17516,7 @@
         "low52w": 846.86,
         "drawdown52w": -8.5,
         "dividendYield": 0.53,
-        "return1y": 25.2,
+        "return1y": 26,
         "ma200": 1158.05,
         "ma200GapPct": 16.6,
         "klines": [
@@ -18134,7 +18134,7 @@
         "low52w": 824.35,
         "drawdown52w": -6,
         "dividendYield": 0.54,
-        "return1y": 20.4,
+        "return1y": 24.5,
         "ma200": 986.91,
         "ma200GapPct": 6.6,
         "klines": [
@@ -18673,17 +18673,17 @@
         "revenueGrowth": 65.5,
         "grossMargin": 71.1,
         "profitMargin": 55.6,
-        "roe": 45,
+        "roe": 76.3,
         "operatingCashFlow": 102718000,
         "capitalExpenditures": -6042000,
-        "cashAndEquivalents": 29089000,
-        "shortTermInvestments": 49122000,
-        "liquidAssets": 78211000,
+        "cashAndEquivalents": 10605000,
+        "shortTermInvestments": 51951000,
+        "liquidAssets": 62556000,
         "netIncome": 120067000,
-        "marketCap": 2961801728575,
-        "pe": 24.7,
-        "targetPrice": 225,
-        "targetUpside": 58.6,
+        "marketCap": 3403920000000,
+        "pe": 28.4,
+        "targetPrice": 220,
+        "targetUpside": 55.1,
         "revenueHistory": [
           215938000,
           130497000,
@@ -18698,8 +18698,8 @@
         ],
         "growthScore": 100,
         "profitScore": 100,
-        "valueScore": 95,
-        "finalScore": 99,
+        "valueScore": 89,
+        "finalScore": 97,
         "qualityEligible": true
       },
       {
@@ -18708,15 +18708,15 @@
         "revenueGrowth": 17.8,
         "grossMargin": 67.9,
         "profitMargin": 40.3,
-        "roe": 28.4,
+        "roe": 30.2,
         "operatingCashFlow": 182935000,
         "capitalExpenditures": -115948000,
-        "cashAndEquivalents": 20281000,
-        "shortTermInvestments": 44228000,
-        "liquidAssets": 64509000,
+        "cashAndEquivalents": 20935000,
+        "shortTermInvestments": 55908000,
+        "liquidAssets": 76843000,
         "netIncome": 133749000,
-        "marketCap": 3186633211378,
-        "pe": 23.8,
+        "marketCap": 3465285163800,
+        "pe": 25.9,
         "targetPrice": 630,
         "targetUpside": 35,
         "revenueHistory": [
@@ -18733,8 +18733,8 @@
         ],
         "growthScore": 75,
         "profitScore": 100,
-        "valueScore": 88,
-        "finalScore": 89,
+        "valueScore": 85,
+        "finalScore": 88,
         "qualityEligible": true
       },
       {
@@ -18750,8 +18750,8 @@
         "shortTermInvestments": 20417000,
         "liquidAssets": 56722000,
         "netIncome": 132175000,
-        "marketCap": 4796246380918,
-        "pe": 36.3,
+        "marketCap": 5023339351940,
+        "pe": 38,
         "targetPrice": 360,
         "targetUpside": 4.1,
         "revenueHistory": [
@@ -18768,8 +18768,8 @@
         ],
         "growthScore": 71,
         "profitScore": 100,
-        "valueScore": 61,
-        "finalScore": 80,
+        "valueScore": 58,
+        "finalScore": 79,
         "qualityEligible": true
       },
       {
@@ -18778,22 +18778,22 @@
         "revenueGrowth": 15.1,
         "grossMargin": 59.7,
         "profitMargin": 32.8,
-        "roe": 19.5,
+        "roe": 31.8,
         "operatingCashFlow": 164713000,
         "capitalExpenditures": -91447000,
-        "cashAndEquivalents": 56334000,
-        "shortTermInvestments": 208764000,
-        "liquidAssets": 265098000,
+        "cashAndEquivalents": 30708000,
+        "shortTermInvestments": 96135000,
+        "liquidAssets": 126843000,
         "netIncome": 132170000,
-        "marketCap": 3299832298493,
-        "pe": 25,
-        "targetPrice": 387,
-        "targetUpside": 32.1,
+        "marketCap": 3601035540000,
+        "pe": 27.2,
+        "targetPrice": 390,
+        "targetUpside": 33.1,
         "revenueHistory": [
           402836000,
           350018000,
           307394000,
-          257637000
+          282836000
         ],
         "netIncomeHistory": [
           132170000,
@@ -18802,26 +18802,26 @@
           59972000
         ],
         "growthScore": 71,
-        "profitScore": 91,
-        "valueScore": 86,
-        "finalScore": 84,
+        "profitScore": 96,
+        "valueScore": 83,
+        "finalScore": 85,
         "qualityEligible": true
       },
       {
         "symbol": "AMZN",
         "period": "12/31/2025",
         "revenueGrowth": 12.4,
-        "grossMargin": 0.8,
+        "grossMargin": 50.3,
         "profitMargin": 10.8,
-        "roe": 12.7,
+        "roe": 18.9,
         "operatingCashFlow": 139514000,
         "capitalExpenditures": -131819000,
-        "cashAndEquivalents": 58714000,
-        "shortTermInvestments": 58443000,
-        "liquidAssets": 117157000,
+        "cashAndEquivalents": 86810000,
+        "shortTermInvestments": 36219000,
+        "liquidAssets": 123029000,
         "netIncome": 77670000,
-        "marketCap": 2750184961703,
-        "pe": 35.4,
+        "marketCap": 2965070654888,
+        "pe": 38.2,
         "targetPrice": 330,
         "targetUpside": 20.3,
         "revenueHistory": [
@@ -18837,8 +18837,8 @@
           -2722000
         ],
         "growthScore": 67,
-        "profitScore": 62,
-        "valueScore": 68,
+        "profitScore": 65,
+        "valueScore": 64,
         "finalScore": 65,
         "qualityEligible": true
       },
@@ -18848,15 +18848,15 @@
         "revenueGrowth": 22.2,
         "grossMargin": 82,
         "profitMargin": 30.1,
-        "roe": 22.2,
+        "roe": 27.8,
         "operatingCashFlow": 115800000,
         "capitalExpenditures": -69691000,
-        "cashAndEquivalents": 24354000,
-        "shortTermInvestments": 71227000,
-        "liquidAssets": 95581000,
+        "cashAndEquivalents": 35873000,
+        "shortTermInvestments": 45719000,
+        "liquidAssets": 81592000,
         "netIncome": 60458000,
-        "marketCap": 1768173958691,
-        "pe": 29.2,
+        "marketCap": 1883668616923,
+        "pe": 31.2,
         "targetPrice": 850,
         "targetUpside": 15.3,
         "revenueHistory": [
@@ -18872,8 +18872,8 @@
           23200000
         ],
         "growthScore": 81,
-        "profitScore": 89,
-        "valueScore": 74,
+        "profitScore": 91,
+        "valueScore": 72,
         "finalScore": 82,
         "qualityEligible": true
       },
@@ -18883,17 +18883,17 @@
         "revenueGrowth": -2.9,
         "grossMargin": 18,
         "profitMargin": 4,
-        "roe": 4.2,
+        "roe": 4.6,
         "operatingCashFlow": 14747000,
         "capitalExpenditures": -8527000,
-        "cashAndEquivalents": 17853000,
-        "shortTermInvestments": 27594000,
-        "liquidAssets": 45447000,
+        "cashAndEquivalents": 16513000,
+        "shortTermInvestments": 27546000,
+        "liquidAssets": 44059000,
         "netIncome": 3794000,
-        "marketCap": 1443770348528,
-        "pe": 380.5,
-        "targetPrice": 426,
-        "targetUpside": 8.3,
+        "marketCap": 1555489306910,
+        "pe": 410,
+        "targetPrice": 430,
+        "targetUpside": 9.3,
         "revenueHistory": [
           94827000,
           97690000,
@@ -18918,15 +18918,15 @@
         "revenueGrowth": 34.3,
         "grossMargin": 49.5,
         "profitMargin": 12.5,
-        "roe": 6.3,
+        "roe": 6.9,
         "operatingCashFlow": 7709000,
         "capitalExpenditures": -974000,
-        "cashAndEquivalents": 7404000,
-        "shortTermInvestments": 8372000,
-        "liquidAssets": 15776000,
+        "cashAndEquivalents": 5539000,
+        "shortTermInvestments": 5013000,
+        "liquidAssets": 10552000,
         "netIncome": 4335000,
-        "marketCap": 716614999185,
-        "pe": 165.3,
+        "marketCap": 796854353580,
+        "pe": 183.8,
         "targetPrice": 650,
         "targetUpside": 35.1,
         "revenueHistory": [
@@ -18960,10 +18960,10 @@
         "shortTermInvestments": null,
         "liquidAssets": 28624000,
         "netIncome": 45466000,
-        "marketCap": 1711072182697,
-        "pe": 37.6,
-        "targetPrice": 490,
-        "targetUpside": 23,
+        "marketCap": 1905840479589,
+        "pe": 41.9,
+        "targetPrice": 487.5,
+        "targetUpside": 22.4,
         "revenueHistory": [
           106531000,
           63887000,
@@ -18978,8 +18978,8 @@
         ],
         "growthScore": 100,
         "profitScore": 100,
-        "valueScore": 65,
-        "finalScore": 90,
+        "valueScore": 59,
+        "finalScore": 88,
         "qualityEligible": true
       },
       {
@@ -18988,17 +18988,17 @@
         "revenueGrowth": 56.2,
         "grossMargin": 82.4,
         "profitMargin": 36.3,
-        "roe": 14.3,
+        "roe": 22,
         "operatingCashFlow": 2134473,
         "capitalExpenditures": -33882,
-        "cashAndEquivalents": 3652817,
-        "shortTermInvestments": 6942117,
-        "liquidAssets": 10594934,
+        "cashAndEquivalents": 1423796,
+        "shortTermInvestments": 5753247,
+        "liquidAssets": 7177043,
         "netIncome": 1625033,
-        "marketCap": 443032624695,
-        "pe": 272.6,
-        "targetPrice": 245,
-        "targetUpside": 17.7,
+        "marketCap": 501560994188,
+        "pe": 308.6,
+        "targetPrice": 240,
+        "targetUpside": 15.3,
         "revenueHistory": [
           4475446,
           2865507,
@@ -19012,7 +19012,7 @@
           -373705
         ],
         "growthScore": 100,
-        "profitScore": 94,
+        "profitScore": 96,
         "valueScore": 0,
         "finalScore": 68,
         "qualityEligible": true
@@ -19023,15 +19023,15 @@
         "revenueGrowth": 77.8,
         "grossMargin": 10.8,
         "profitMargin": 5.7,
-        "roe": 13.9,
+        "roe": 15.4,
         "operatingCashFlow": -6809886,
         "capitalExpenditures": -161999,
-        "cashAndEquivalents": 7015620,
+        "cashAndEquivalents": 7521474,
         "shortTermInvestments": 15099,
-        "liquidAssets": 7030719,
+        "liquidAssets": 7521474,
         "netIncome": 2230453,
-        "marketCap": 15942017648,
-        "pe": 7.1,
+        "marketCap": 18309438420,
+        "pe": 8.2,
         "targetPrice": 43.5,
         "targetUpside": 57.2,
         "revenueHistory": [
@@ -19065,8 +19065,8 @@
         "shortTermInvestments": 850000,
         "liquidAssets": 3601000,
         "netIncome": 904000,
-        "marketCap": 170178938535,
-        "pe": 188.3,
+        "marketCap": 196626770017,
+        "pe": 217.5,
         "targetPrice": 255,
         "targetUpside": 38,
         "revenueHistory": [
@@ -19089,73 +19089,73 @@
       },
       {
         "symbol": "TSM",
-        "period": "12/31/2024",
-        "revenueGrowth": 25,
-        "grossMargin": 56.1,
-        "profitMargin": 40,
-        "roe": 27.1,
-        "operatingCashFlow": 55693100,
-        "capitalExpenditures": -29155400,
-        "cashAndEquivalents": 64886500,
+        "period": "12/31/2025",
+        "revenueGrowth": 37.3,
+        "grossMargin": 59.9,
+        "profitMargin": 44.5,
+        "roe": 31.7,
+        "operatingCashFlow": 72404200,
+        "capitalExpenditures": -40496200,
+        "cashAndEquivalents": 88090800,
         "shortTermInvestments": null,
-        "liquidAssets": 64886500,
-        "netIncome": 35327200,
-        "marketCap": 1681172132636,
-        "pe": 47.6,
+        "liquidAssets": 88090800,
+        "netIncome": 53949600,
+        "marketCap": 1805474222131,
+        "pe": 33.5,
         "targetPrice": 540,
         "targetUpside": 55.1,
         "revenueHistory": [
-          88268000,
-          70598800,
-          73670400,
-          57224800
+          121228300,
+          88282800,
+          70436600,
+          73657200
         ],
         "netIncomeHistory": [
-          35327200,
-          27816500,
-          32311200,
-          21354000
+          53949600,
+          35307000,
+          27729400,
+          32317500
         ],
-        "growthScore": 85,
+        "growthScore": 100,
         "profitScore": 100,
-        "valueScore": 63,
-        "finalScore": 84,
+        "valueScore": 82,
+        "finalScore": 95,
         "qualityEligible": true
       },
       {
         "symbol": "ASML",
         "period": "12/31/2025",
-        "revenueGrowth": 15.6,
+        "revenueGrowth": 31.1,
         "grossMargin": 52.8,
         "profitMargin": 29.4,
         "roe": 49,
-        "operatingCashFlow": 13418010,
-        "capitalExpenditures": -1668016,
-        "cashAndEquivalents": 13690960,
-        "shortTermInvestments": 430254,
-        "liquidAssets": 14121214,
-        "netIncome": 10185964,
-        "marketCap": 489152711657,
-        "pe": 48,
-        "targetPrice": 2212,
-        "targetUpside": 64.5,
+        "operatingCashFlow": 14866800,
+        "capitalExpenditures": -1848100,
+        "cashAndEquivalents": 15169200,
+        "shortTermInvestments": 476700,
+        "liquidAssets": 15645900,
+        "netIncome": 11285800,
+        "marketCap": 518209467299,
+        "pe": 45.9,
+        "targetPrice": 2150,
+        "targetUpside": 59.9,
         "revenueHistory": [
-          34627338,
-          29958674,
-          29212010,
-          22443804
+          38366200,
+          29266400,
+          30442600,
+          22597500
         ],
         "netIncomeHistory": [
-          10185964,
-          8025896,
-          8309340,
-          5961652
+          11285800,
+          7840400,
+          8659400,
+          6002500
         ],
-        "growthScore": 72,
+        "growthScore": 94,
         "profitScore": 97,
-        "valueScore": 66,
-        "finalScore": 80,
-        "qualityEligible": false
+        "valueScore": 67,
+        "finalScore": 87,
+        "qualityEligible": true
       },
       {
         "symbol": "COIN",
@@ -19163,17 +19163,17 @@
         "revenueGrowth": 9.4,
         "grossMargin": null,
         "profitMargin": 17.6,
-        "roe": 9,
+        "roe": 8.5,
         "operatingCashFlow": 2426383,
         "capitalExpenditures": -2933,
-        "cashAndEquivalents": 13172937,
-        "shortTermInvestments": 217092,
-        "liquidAssets": 13390029,
+        "cashAndEquivalents": 11619770,
+        "shortTermInvestments": 309765,
+        "liquidAssets": 11929535,
         "netIncome": 1260327,
-        "marketCap": 24086421983,
-        "pe": 19.1,
-        "targetPrice": 165,
-        "targetUpside": 62.2,
+        "marketCap": 26931734879,
+        "pe": 21.4,
+        "targetPrice": 151,
+        "targetUpside": 48.4,
         "revenueHistory": [
           7181325,
           6564028,
@@ -19188,8 +19188,8 @@
         ],
         "growthScore": 63,
         "profitScore": 69,
-        "valueScore": 100,
-        "finalScore": 77,
+        "valueScore": 96,
+        "finalScore": 75,
         "qualityEligible": false
       },
       {
@@ -19198,17 +19198,17 @@
         "revenueGrowth": 3,
         "grossMargin": 68.7,
         "profitMargin": -806.3,
-        "roe": -6.9,
+        "roe": -8.7,
         "operatingCashFlow": -67241,
-        "capitalExpenditures": -8212,
-        "cashAndEquivalents": 2501456,
+        "capitalExpenditures": -45212,
+        "cashAndEquivalents": 2303343,
         "shortTermInvestments": 3404457,
-        "liquidAssets": 5905913,
+        "liquidAssets": 2303343,
         "netIncome": -3848152,
-        "marketCap": 25781854199,
+        "marketCap": 27833168601,
         "pe": null,
-        "targetPrice": 200,
-        "targetUpside": 203.5,
+        "targetPrice": 180,
+        "targetUpside": 173.1,
         "revenueHistory": [
           477233,
           463456,
@@ -19233,14 +19233,14 @@
         "revenueGrowth": 21.7,
         "grossMargin": 74.7,
         "profitMargin": -3.4,
-        "roe": -2.7,
+        "roe": -3.7,
         "operatingCashFlow": 1612349,
         "capitalExpenditures": -302108,
-        "cashAndEquivalents": 5529465,
-        "shortTermInvestments": 0,
-        "liquidAssets": 5529465,
+        "cashAndEquivalents": 5230125,
+        "shortTermInvestments": 99591,
+        "liquidAssets": 5329716,
         "netIncome": -162502,
-        "marketCap": 245581422818,
+        "marketCap": 267584080712,
         "pe": null,
         "targetPrice": 260,
         "targetUpside": 0.1,
@@ -19268,17 +19268,17 @@
         "revenueGrowth": 20.9,
         "grossMargin": 77.5,
         "profitMargin": 13.2,
-        "roe": 13.3,
+        "roe": 13.5,
         "operatingCashFlow": 5444000,
         "capitalExpenditures": -868000,
-        "cashAndEquivalents": 2405000,
-        "shortTermInvestments": 2214000,
-        "liquidAssets": 4619000,
+        "cashAndEquivalents": 3726000,
+        "shortTermInvestments": 2558000,
+        "liquidAssets": 6284000,
         "netIncome": 1748000,
-        "marketCap": 80470759569,
-        "pe": 46,
-        "targetPrice": 157,
-        "targetUpside": 95.6,
+        "marketCap": 83309880000,
+        "pe": 47.7,
+        "targetPrice": 155,
+        "targetUpside": 93.1,
         "revenueHistory": [
           13278000,
           10984000,
@@ -19292,9 +19292,9 @@
           325000
         ],
         "growthScore": 79,
-        "profitScore": 65,
-        "valueScore": 80,
-        "finalScore": 74,
+        "profitScore": 66,
+        "valueScore": 76,
+        "finalScore": 73,
         "qualityEligible": false
       },
       {
@@ -19306,12 +19306,12 @@
         "roe": 65.1,
         "operatingCashFlow": 23728000,
         "capitalExpenditures": -1671000,
-        "cashAndEquivalents": 19118000,
-        "shortTermInvestments": 3604000,
-        "liquidAssets": 22722000,
+        "cashAndEquivalents": 13566000,
+        "shortTermInvestments": 1145000,
+        "liquidAssets": 14711000,
         "netIncome": 23504000,
-        "marketCap": 780967312830,
-        "pe": 33.2,
+        "marketCap": 806695049561,
+        "pe": 34.3,
         "targetPrice": 464,
         "targetUpside": 3.7,
         "revenueHistory": [
@@ -19328,9 +19328,9 @@
         ],
         "growthScore": 71,
         "profitScore": 100,
-        "valueScore": 65,
-        "finalScore": 81,
-        "qualityEligible": true
+        "valueScore": 63,
+        "finalScore": 80,
+        "qualityEligible": false
       },
       {
         "symbol": "MA",
@@ -19338,17 +19338,17 @@
         "revenueGrowth": 16.4,
         "grossMargin": null,
         "profitMargin": 45.6,
-        "roe": 222.1,
+        "roe": 193.5,
         "operatingCashFlow": 17648000,
         "capitalExpenditures": -489000,
-        "cashAndEquivalents": 12942000,
+        "cashAndEquivalents": 13248000,
         "shortTermInvestments": 332000,
-        "liquidAssets": 13274000,
+        "liquidAssets": 13580000,
         "netIncome": 14968000,
-        "marketCap": 582039765915,
-        "pe": 38.9,
-        "targetPrice": 732,
-        "targetUpside": 6.8,
+        "marketCap": 597182514386,
+        "pe": 39.9,
+        "targetPrice": 735,
+        "targetUpside": 7.2,
         "revenueHistory": [
           32791000,
           28167000,
@@ -19363,7 +19363,7 @@
         ],
         "growthScore": 73,
         "profitScore": 100,
-        "valueScore": 58,
+        "valueScore": 57,
         "finalScore": 79,
         "qualityEligible": false
       },
@@ -19371,17 +19371,17 @@
         "symbol": "NFLX",
         "period": "12/31/2025",
         "revenueGrowth": 15.9,
-        "grossMargin": 2.6,
+        "grossMargin": 48.5,
         "profitMargin": 24.3,
-        "roe": 37.5,
+        "roe": 41.3,
         "operatingCashFlow": 10149273,
         "capitalExpenditures": -688220,
-        "cashAndEquivalents": 8197777,
+        "cashAndEquivalents": 9033681,
         "shortTermInvestments": 28678,
-        "liquidAssets": 8226455,
+        "liquidAssets": 9062359,
         "netIncome": 10981201,
-        "marketCap": 254451583693,
-        "pe": 23.2,
+        "marketCap": 269333915978,
+        "pe": 24.5,
         "targetPrice": 84.5,
         "targetUpside": 28.8,
         "revenueHistory": [
@@ -19397,8 +19397,8 @@
           4491924
         ],
         "growthScore": 72,
-        "profitScore": 87,
-        "valueScore": 87,
+        "profitScore": 89,
+        "valueScore": 85,
         "finalScore": 83,
         "qualityEligible": false
       },
@@ -19406,19 +19406,19 @@
         "symbol": "ORCL",
         "period": "5/31/2026",
         "revenueGrowth": 17.3,
-        "grossMargin": 36.1,
+        "grossMargin": 65.8,
         "profitMargin": 25.4,
-        "roe": 20.9,
+        "roe": 40.2,
         "operatingCashFlow": 31977000,
         "capitalExpenditures": -55663000,
-        "cashAndEquivalents": 33884000,
-        "shortTermInvestments": 854000,
-        "liquidAssets": 34738000,
+        "cashAndEquivalents": 31289000,
+        "shortTermInvestments": 605000,
+        "liquidAssets": 31894000,
         "netIncome": 17087000,
-        "marketCap": 337302199676,
-        "pe": 19.7,
-        "targetPrice": 208.5,
-        "targetUpside": 73.7,
+        "marketCap": 376859217880,
+        "pe": 22.1,
+        "targetPrice": 206,
+        "targetUpside": 71.6,
         "revenueHistory": [
           67357000,
           57399000,
@@ -19432,9 +19432,9 @@
           8503000
         ],
         "growthScore": 74,
-        "profitScore": 83,
+        "profitScore": 90,
         "valueScore": 100,
-        "finalScore": 85,
+        "finalScore": 88,
         "qualityEligible": true
       },
       {
@@ -19443,17 +19443,17 @@
         "revenueGrowth": 9.6,
         "grossMargin": 77.7,
         "profitMargin": 18,
-        "roe": 18.2,
+        "roe": 12.6,
         "operatingCashFlow": 14996000,
         "capitalExpenditures": -594000,
-        "cashAndEquivalents": 6624000,
-        "shortTermInvestments": 702000,
-        "liquidAssets": 7326000,
+        "cashAndEquivalents": 7327000,
+        "shortTermInvestments": 2238000,
+        "liquidAssets": 9565000,
         "netIncome": 7457000,
-        "marketCap": 125833188992,
-        "pe": 16.9,
-        "targetPrice": 250,
-        "targetUpside": 59.6,
+        "marketCap": 124709320000,
+        "pe": 16.7,
+        "targetPrice": 240,
+        "targetUpside": 53.2,
         "revenueHistory": [
           41525000,
           37895000,
@@ -19467,9 +19467,9 @@
           208000
         ],
         "growthScore": 63,
-        "profitScore": 73,
+        "profitScore": 71,
         "valueScore": 100,
-        "finalScore": 78,
+        "finalScore": 77,
         "qualityEligible": false
       },
       {
@@ -19478,17 +19478,17 @@
         "revenueGrowth": 29.2,
         "grossMargin": 67.2,
         "profitMargin": -28.4,
-        "roe": -95.8,
+        "roe": -69.2,
         "operatingCashFlow": 1221942,
         "capitalExpenditures": -101628,
-        "cashAndEquivalents": 4866146,
-        "shortTermInvestments": 542410,
-        "liquidAssets": 5408556,
+        "cashAndEquivalents": 2828163,
+        "shortTermInvestments": 1201523,
+        "liquidAssets": 4029686,
         "netIncome": -1331616,
-        "marketCap": 100513086014,
+        "marketCap": 106307890000,
         "pe": null,
-        "targetPrice": 440,
-        "targetUpside": 47.4,
+        "targetPrice": 435,
+        "targetUpside": 45.8,
         "revenueHistory": [
           4683946,
           3626396,
@@ -19503,8 +19503,8 @@
         ],
         "growthScore": 91,
         "profitScore": 0,
-        "valueScore": 74,
-        "finalScore": 50,
+        "valueScore": 73,
+        "finalScore": 49,
         "qualityEligible": false
       },
       {
@@ -19513,15 +19513,15 @@
         "revenueGrowth": 30.1,
         "grossMargin": 48.1,
         "profitMargin": 10.7,
-        "roe": 9.7,
+        "roe": 9.1,
         "operatingCashFlow": 2033000,
         "capitalExpenditures": -26000,
-        "cashAndEquivalents": 1868000,
-        "shortTermInvestments": 2859000,
-        "liquidAssets": 4727000,
+        "cashAndEquivalents": 1545000,
+        "shortTermInvestments": 4233000,
+        "liquidAssets": 5778000,
         "netIncome": 1231000,
-        "marketCap": 224373568680,
-        "pe": 182.3,
+        "marketCap": 231561097120,
+        "pe": 188.1,
         "targetPrice": 180,
         "targetUpside": 0,
         "revenueHistory": [
@@ -19548,17 +19548,17 @@
         "revenueGrowth": 18.3,
         "grossMargin": 34.3,
         "profitMargin": 19.3,
-        "roe": 35.2,
+        "roe": 37.2,
         "operatingCashFlow": 10099000,
         "capitalExpenditures": -336000,
-        "cashAndEquivalents": 12162000,
-        "shortTermInvestments": 510000,
-        "liquidAssets": 12672000,
+        "cashAndEquivalents": 7736000,
+        "shortTermInvestments": 528000,
+        "liquidAssets": 8264000,
         "netIncome": 10053000,
-        "marketCap": 121484631717,
-        "pe": 12.1,
-        "targetPrice": 99,
-        "targetUpside": 60.5,
+        "marketCap": 125923853977,
+        "pe": 12.5,
+        "targetPrice": 98,
+        "targetUpside": 58.9,
         "revenueHistory": [
           52017000,
           43978000,
@@ -19580,25 +19580,25 @@
       {
         "symbol": "JPM",
         "period": "12/31/2025",
-        "revenueGrowth": 2.8,
+        "revenueGrowth": 0.8,
         "grossMargin": null,
-        "profitMargin": 31.3,
-        "roe": 15.3,
+        "profitMargin": 33.9,
+        "roe": 15.7,
         "operatingCashFlow": null,
         "capitalExpenditures": null,
-        "cashAndEquivalents": 21259000,
+        "cashAndEquivalents": 679764000,
         "shortTermInvestments": null,
-        "liquidAssets": 21259000,
+        "liquidAssets": 679764000,
         "netIncome": 57048000,
-        "marketCap": 788961333638,
-        "pe": 13.8,
+        "marketCap": 827222362054,
+        "pe": 14.5,
         "targetPrice": 370,
         "targetUpside": 18.8,
         "revenueHistory": [
-          182447000,
-          177556000,
-          158104000,
-          128695000
+          168235000,
+          166878000,
+          148784000,
+          122306000
         ],
         "netIncomeHistory": [
           57048000,
@@ -19606,9 +19606,9 @@
           49552000,
           37676000
         ],
-        "growthScore": 54,
-        "profitScore": 78,
-        "valueScore": 96,
+        "growthScore": 51,
+        "profitScore": 81,
+        "valueScore": 95,
         "finalScore": 76,
         "qualityEligible": true,
         "freeCashFlow": null
@@ -19616,25 +19616,25 @@
       {
         "symbol": "BRK.B",
         "period": "12/31/2025",
-        "revenueGrowth": -1,
+        "revenueGrowth": -3.2,
         "grossMargin": null,
-        "profitMargin": 27.1,
-        "roe": 8.8,
+        "profitMargin": 16.3,
+        "roe": 9.3,
         "operatingCashFlow": 45969000,
         "capitalExpenditures": -20927000,
-        "cashAndEquivalents": 41658000,
+        "cashAndEquivalents": 51877000,
         "shortTermInvestments": 321434000,
-        "liquidAssets": 363092000,
+        "liquidAssets": 373311000,
         "netIncome": 66968000,
-        "marketCap": 1247959412636,
-        "pe": 18.6,
+        "marketCap": 1297310868000,
+        "pe": 19.4,
         "targetPrice": null,
         "targetUpside": null,
         "revenueHistory": [
-          247244000,
-          249714000,
-          254906000,
-          207771000
+          410522000,
+          424232000,
+          439337000,
+          234121000
         ],
         "netIncomeHistory": [
           66968000,
@@ -19642,10 +19642,10 @@
           96223000,
           -22759000
         ],
-        "growthScore": 49,
-        "profitScore": 81,
-        "valueScore": 83,
-        "finalScore": 72,
+        "growthScore": 45,
+        "profitScore": 68,
+        "valueScore": 82,
+        "finalScore": 65,
         "qualityEligible": true
       },
       {
@@ -19654,15 +19654,15 @@
         "revenueGrowth": 44.7,
         "grossMargin": 83,
         "profitMargin": 31.7,
-        "roe": 51.3,
+        "roe": 77.8,
         "operatingCashFlow": 16813000,
         "capitalExpenditures": -7841000,
-        "cashAndEquivalents": 4885000,
-        "shortTermInvestments": 121600,
-        "liquidAssets": 5006600,
+        "cashAndEquivalents": 7268000,
+        "shortTermInvestments": 109100,
+        "liquidAssets": 7377100,
         "netIncome": 20640000,
-        "marketCap": 1280647581041,
-        "pe": 62,
+        "marketCap": 1269827050294,
+        "pe": 61.5,
         "targetPrice": 1600,
         "targetUpside": 18.5,
         "revenueHistory": [
@@ -19679,27 +19679,27 @@
         ],
         "growthScore": 100,
         "profitScore": 100,
-        "valueScore": 31,
-        "finalScore": 79,
+        "valueScore": 32,
+        "finalScore": 80,
         "qualityEligible": true
       },
       {
         "symbol": "COST",
         "period": "8/30/2026",
         "revenueGrowth": 10.1,
-        "grossMargin": 5.4,
+        "grossMargin": 12.8,
         "profitMargin": 3,
-        "roe": 38.7,
+        "roe": 25.8,
         "operatingCashFlow": 15817000,
         "capitalExpenditures": -6435000,
-        "cashAndEquivalents": 22333000,
-        "shortTermInvestments": 865000,
-        "liquidAssets": 23198000,
+        "cashAndEquivalents": 20207000,
+        "shortTermInvestments": 1094000,
+        "liquidAssets": 21301000,
         "netIncome": 9226000,
-        "marketCap": 459001346542,
-        "pe": 49.8,
-        "targetPrice": 1150,
-        "targetUpside": 9.3,
+        "marketCap": 466765127357,
+        "pe": 50.6,
+        "targetPrice": 1170,
+        "targetUpside": 11.2,
         "revenueHistory": [
           303154000,
           275235000,
@@ -19713,16 +19713,16 @@
           6292000
         ],
         "growthScore": 64,
-        "profitScore": 62,
+        "profitScore": 58,
         "valueScore": 44,
-        "finalScore": 57,
+        "finalScore": 56,
         "qualityEligible": true
       }
     ],
     "temperature": {
-      "value": 56,
+      "value": 53,
       "label": "中性",
-      "hint": "VIX 14.82，标普500相对近60日均线 -0.6%——该温度由真实行情计算，不是官方指数"
+      "hint": "VIX 17.07，标普500相对近60日均线 -0.6%——该温度由真实行情计算，不是官方指数"
     },
     "filings": [
       {
@@ -19869,6 +19869,16 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000181/cost-20261210.htm"
       },
       {
+        "symbol": "MSFT",
+        "form": "8-K",
+        "filingDate": "2026-12-09",
+        "items": "5.07",
+        "labels": [
+          "股东投票结果"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm"
+      },
+      {
         "symbol": "NVDA",
         "form": "10-Q",
         "filingDate": "2026-12-09",
@@ -19889,16 +19899,6 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm"
       },
       {
-        "symbol": "MSFT",
-        "form": "8-K",
-        "filingDate": "2026-12-09",
-        "items": "5.07",
-        "labels": [
-          "股东投票结果"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm"
-      },
-      {
         "symbol": "AVGO",
         "form": "8-K",
         "filingDate": "2026-12-09",
@@ -19910,16 +19910,6 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-20261209.htm"
       },
       {
-        "symbol": "AMD",
-        "form": "8-K",
-        "filingDate": "2026-12-08",
-        "items": "5.02",
-        "labels": [
-          "董事或高管变动"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000223/amd-20261202.htm"
-      },
-      {
         "symbol": "META",
         "form": "8-K",
         "filingDate": "2026-12-08",
@@ -19928,6 +19918,16 @@
           "董事或高管变动"
         ],
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm"
+      },
+      {
+        "symbol": "AMD",
+        "form": "8-K",
+        "filingDate": "2026-12-08",
+        "items": "5.02",
+        "labels": [
+          "董事或高管变动"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000223/amd-20261202.htm"
       },
       {
         "symbol": "TSLA",
@@ -20000,6 +20000,16 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/crm-20261031.htm"
       },
       {
+        "symbol": "CRM",
+        "form": "8-K",
+        "filingDate": "2026-12-02",
+        "items": "2.02,9.01",
+        "labels": [
+          "业绩公告"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-20261202.htm"
+      },
+      {
         "symbol": "SNOW",
         "form": "8-K",
         "filingDate": "2026-12-02",
@@ -20019,16 +20029,6 @@
           "业绩公告"
         ],
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1640147/000164014726000046/snow-20261202.htm"
-      },
-      {
-        "symbol": "CRM",
-        "form": "8-K",
-        "filingDate": "2026-12-02",
-        "items": "2.02,9.01",
-        "labels": [
-          "业绩公告"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-20261202.htm"
       },
       {
         "symbol": "SHOP",
@@ -20052,19 +20052,19 @@
       }
     ],
     "filingCoverage": {
-      "NVDA": {
+      "MSFT": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
-        "matchedCount": 2,
-        "returnedCount": 2,
+        "matchedCount": 1,
+        "returnedCount": 1,
         "truncated": false
       },
       "AAPL": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -20073,43 +20073,61 @@
       "AMZN": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
+        "truncated": false
+      },
+      "NVDA": {
+        "status": "complete",
+        "since": "2026-11-28",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
+        "error": null,
+        "matchedCount": 2,
+        "returnedCount": 2,
         "truncated": false
       },
       "GOOGL": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
         "truncated": false
       },
-      "MSFT": {
+      "AVGO": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
+        "matchedCount": 2,
+        "returnedCount": 2,
         "truncated": false
       },
       "PLTR": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
         "truncated": false
       },
+      "META": {
+        "status": "complete",
+        "since": "2026-11-28",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
+        "error": null,
+        "matchedCount": 1,
+        "returnedCount": 1,
+        "truncated": false
+      },
       "TSLA": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
@@ -20118,25 +20136,7 @@
       "AMD": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
-        "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
-        "truncated": false
-      },
-      "AVGO": {
-        "status": "complete",
-        "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
-        "error": null,
-        "matchedCount": 2,
-        "returnedCount": 2,
-        "truncated": false
-      },
-      "META": {
-        "status": "complete",
-        "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
@@ -20145,25 +20145,16 @@
       "ARM": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
         "truncated": false
       },
-      "TSM": {
-        "status": "complete",
-        "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
-        "error": null,
-        "matchedCount": 4,
-        "returnedCount": 3,
-        "truncated": true
-      },
       "COIN": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
@@ -20172,16 +20163,43 @@
       "ASML": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
         "truncated": false
       },
+      "TSM": {
+        "status": "complete",
+        "since": "2026-11-28",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
+        "error": null,
+        "matchedCount": 4,
+        "returnedCount": 3,
+        "truncated": true
+      },
       "SMCI": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
+        "error": null,
+        "matchedCount": 0,
+        "returnedCount": 0,
+        "truncated": false
+      },
+      "MA": {
+        "status": "complete",
+        "since": "2026-11-28",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
+        "error": null,
+        "matchedCount": 0,
+        "returnedCount": 0,
+        "truncated": false
+      },
+      "NOW": {
+        "status": "complete",
+        "since": "2026-11-28",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -20190,25 +20208,7 @@
       "V": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
-        "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
-        "truncated": false
-      },
-      "MSTR": {
-        "status": "complete",
-        "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
-        "error": null,
-        "matchedCount": 5,
-        "returnedCount": 3,
-        "truncated": true
-      },
-      "NOW": {
-        "status": "complete",
-        "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -20217,79 +20217,61 @@
       "CRWD": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
         "truncated": false
       },
-      "MA": {
+      "MSTR": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
-        "truncated": false
-      },
-      "SNOW": {
-        "status": "complete",
-        "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
-        "error": null,
-        "matchedCount": 3,
+        "matchedCount": 5,
         "returnedCount": 3,
+        "truncated": true
+      },
+      "SHOP": {
+        "status": "complete",
+        "since": "2026-11-28",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
+        "error": null,
+        "matchedCount": 1,
+        "returnedCount": 1,
         "truncated": false
       },
       "CRM": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
         "truncated": false
       },
-      "SHOP": {
+      "SNOW": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
-        "truncated": false
-      },
-      "NFLX": {
-        "status": "complete",
-        "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
-        "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
+        "matchedCount": 3,
+        "returnedCount": 3,
         "truncated": false
       },
       "ORCL": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
         "truncated": false
       },
-      "LLY": {
+      "NFLX": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
-        "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
-        "truncated": false
-      },
-      "BRK.B": {
-        "status": "complete",
-        "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -20298,16 +20280,34 @@
       "COST": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
         "truncated": false
       },
+      "LLY": {
+        "status": "complete",
+        "since": "2026-11-28",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
+        "error": null,
+        "matchedCount": 1,
+        "returnedCount": 1,
+        "truncated": false
+      },
+      "BRK.B": {
+        "status": "complete",
+        "since": "2026-11-28",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
+        "error": null,
+        "matchedCount": 0,
+        "returnedCount": 0,
+        "truncated": false
+      },
       "UBER": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -20316,7 +20316,7 @@
       "JPM": {
         "status": "complete",
         "since": "2026-11-28",
-        "fetchedAt": "2026-12-28T08:20:50.807Z",
+        "fetchedAt": "2026-12-28T10:38:55.723Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
@@ -20371,7 +20371,7 @@
         "state": "verified",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm",
-        "checkedAt": "2026-12-28T08:21:06.606Z",
+        "checkedAt": "2026-12-28T10:39:01.211Z",
         "reused": true
       },
       "COIN": {
@@ -20379,12 +20379,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-11-30",
-        "fetchedAt": "2026-12-28T08:21:06.606Z",
+        "fetchedAt": "2026-12-28T10:39:01.211Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000125/coin-20261130.htm",
-        "checkedAt": "2026-12-28T08:21:06.606Z",
+        "checkedAt": "2026-12-28T10:39:01.211Z",
         "reused": false
       },
       "SMCI": {
@@ -20393,7 +20393,7 @@
         "scope": "recent-event-filings",
         "sourceUrl": null,
         "filingDate": null,
-        "fetchedAt": "2026-12-28T08:21:06.606Z",
+        "fetchedAt": "2026-12-28T10:39:01.211Z",
         "facts": [],
         "priceCausation": "not_established",
         "reason": "本轮未收录事件公告，不能据此判断公司没有事件"
@@ -20403,12 +20403,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-09",
-        "fetchedAt": "2026-12-28T08:21:06.606Z",
+        "fetchedAt": "2026-12-28T10:39:01.211Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm",
-        "checkedAt": "2026-12-28T08:21:06.606Z",
+        "checkedAt": "2026-12-28T10:39:01.211Z",
         "reused": false
       },
       "MSFT": {
@@ -20416,12 +20416,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-09",
-        "fetchedAt": "2026-12-28T08:21:06.606Z",
+        "fetchedAt": "2026-12-28T10:39:01.211Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm",
-        "checkedAt": "2026-12-28T08:21:06.606Z",
+        "checkedAt": "2026-12-28T10:39:01.211Z",
         "reused": false
       },
       "AAPL": {
@@ -20430,7 +20430,7 @@
         "scope": "recent-event-filings",
         "sourceUrl": null,
         "filingDate": null,
-        "fetchedAt": "2026-12-28T08:21:06.606Z",
+        "fetchedAt": "2026-12-28T10:39:01.211Z",
         "facts": [],
         "priceCausation": "not_established",
         "reason": "本轮未收录事件公告，不能据此判断公司没有事件"
@@ -20441,7 +20441,7 @@
         "scope": "recent-event-filings",
         "sourceUrl": null,
         "filingDate": null,
-        "fetchedAt": "2026-12-28T08:21:06.606Z",
+        "fetchedAt": "2026-12-28T10:39:01.211Z",
         "facts": [],
         "priceCausation": "not_established",
         "reason": "本轮未收录事件公告，不能据此判断公司没有事件"
@@ -20451,12 +20451,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-04",
-        "fetchedAt": "2026-12-28T08:21:06.606Z",
+        "fetchedAt": "2026-12-28T10:39:01.211Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000110465926134848/tm2631152d1_8k.htm",
-        "checkedAt": "2026-12-28T08:21:06.606Z",
+        "checkedAt": "2026-12-28T10:39:01.211Z",
         "reused": false
       },
       "META": {
@@ -20464,12 +20464,12 @@
         "facts": [],
         "reason": "未完整核实股权结构调整、派股比例与生效条件",
         "filingDate": "2026-12-08",
-        "fetchedAt": "2026-12-28T08:21:06.606Z",
+        "fetchedAt": "2026-12-28T10:39:01.211Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm",
-        "checkedAt": "2026-12-28T08:21:06.606Z",
+        "checkedAt": "2026-12-28T10:39:01.211Z",
         "reused": false
       },
       "TSLA": {
@@ -20477,12 +20477,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-07",
-        "fetchedAt": "2026-12-28T08:21:06.606Z",
+        "fetchedAt": "2026-12-28T10:39:01.211Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077532/tsla-20261207.htm",
-        "checkedAt": "2026-12-28T08:21:06.606Z",
+        "checkedAt": "2026-12-28T10:39:01.211Z",
         "reused": false
       }
     },
@@ -20494,7 +20494,7 @@
         "changePercent": 0.78,
         "dividendYield": 1.13,
         "expenseRatio": 0.03,
-        "return1y": 7.2,
+        "return1y": 8.5,
         "high52w": 716.2,
         "low52w": 580.93,
         "drawdown52w": -5,
@@ -21485,7 +21485,7 @@
         "changePercent": 0.53,
         "dividendYield": 0.51,
         "expenseRatio": 0.2,
-        "return1y": 9.1,
+        "return1y": 9.7,
         "high52w": 759.66,
         "low52w": 558.28,
         "drawdown52w": -10.4,
@@ -22476,7 +22476,7 @@
         "changePercent": 0.9,
         "dividendYield": 3.04,
         "expenseRatio": 0.06,
-        "return1y": 26,
+        "return1y": 30.1,
         "high52w": 36.21,
         "low52w": 27.43,
         "drawdown52w": -3.8,
@@ -23467,7 +23467,7 @@
         "changePercent": 0.31,
         "dividendYield": 12.66,
         "expenseRatio": 0.35,
-        "return1y": -6.4,
+        "return1y": 5.6,
         "high52w": 61.46,
         "low52w": 50.84,
         "drawdown52w": -9.6,
@@ -24458,7 +24458,7 @@
         "changePercent": 1.4,
         "dividendYield": 5.43,
         "expenseRatio": null,
-        "return1y": 5.7,
+        "return1y": 11.5,
         "high52w": 67.56,
         "low52w": 53.35,
         "drawdown52w": -11.3,
@@ -25449,7 +25449,7 @@
         "changePercent": 0.04,
         "dividendYield": 3.66,
         "expenseRatio": 0.09,
-        "return1y": 0,
+        "return1y": 3.7,
         "high52w": 100.73,
         "low52w": 100.29,
         "drawdown52w": -0.4,
@@ -26438,39 +26438,6 @@
   "hk": {
     "listings": [
       {
-        "id": "hk-03927",
-        "code": "03927.HK",
-        "rawCode": "03927",
-        "name": "捷利交易宝金融科技有限公司",
-        "status": "新上市资料待补齐",
-        "listingDate": null,
-        "boardLot": null,
-        "shortName": null,
-        "announcementUrl": "https://www1.hkexnews.hk/listedco/listconews/gem/2026/1223/2026122301324_c.pdf",
-        "prospectusUrl": null,
-        "allotmentUrl": null,
-        "source": "HKEX",
-        "isLive": true,
-        "withdrawn": false,
-        "announcementExtraction": {
-          "ok": true,
-          "kind": "non-pricing",
-          "reason": "该公告未载列发行条款",
-          "engine": "pdftotext"
-        },
-        "extractedFrom": "HKEX 新上市公告",
-        "hasHuatai": false,
-        "hasLivermore": false,
-        "industry": "科技智造",
-        "publicAnswer": {
-          "verdict": "待核验",
-          "action": "招股日期待核，暂不提供申购判断或倒计时。",
-          "score": null
-        },
-        "historicalReview": null,
-        "publishedEstimate": null
-      },
-      {
         "id": "hk-03671",
         "code": "03671.HK",
         "rawCode": "03671",
@@ -26528,6 +26495,7 @@
             ]
           }
         },
+        "boardLotShares": 200,
         "offerPrice": "16.20 港元",
         "priceLow": 16.2,
         "priceHigh": 16.2,
@@ -26537,10 +26505,9 @@
         "extractedFrom": "HKEX 新上市公告",
         "withdrawn": false,
         "sponsorNames": [
-          "中国国际金融香港证券有限公司",
-          "兼整体协调人及中国国际金融香港证券有限公司"
+          "中国国际金融香港证券有限公司"
         ],
-        "sponsor": "中国国际金融香港证券有限公司、兼整体协调人及中国国际金融香港证券有限公司",
+        "sponsor": "中国国际金融香港证券有限公司",
         "underwriterNames": [
           "中国国际金融香港证券有限公司",
           "兴证国际融资有限公司",
@@ -26570,7 +26537,7 @@
         "publicAnswer": {
           "verdict": "值得打",
           "action": "保荐与基石筹码结构占优：建议优先多户现金1手（0息），若截止前认购超500倍可适度10倍融资加码；中签后按前夜暗盘与首日同档区间分批落袋。",
-          "score": 80
+          "score": 77
         },
         "historicalReview": null,
         "publishedEstimate": null
@@ -26581,7 +26548,7 @@
         "rawCode": "06155",
         "name": "深圳曦华科技股份有限公司",
         "status": "招股文件已发布",
-        "listingDate": null,
+        "listingDate": "2026-12-30",
         "boardLot": "100",
         "shortName": null,
         "announcementUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1221/2026122100008_c.pdf",
@@ -26592,16 +26559,16 @@
         "announcementExtraction": {
           "ok": true,
           "kind": "pricing",
-          "matchedFields": 3,
+          "matchedFields": 6,
           "totalFields": 7,
           "reason": null,
           "engine": "pdftotext"
         },
-        "offerStart": null,
-        "offerDeadline": null,
+        "offerStart": "2026-12-21",
+        "offerDeadline": "2026-12-24",
         "dateValidation": {
-          "status": "unverified",
-          "reason": "招股开始、截止或上市日期缺失或无效",
+          "status": "verified",
+          "reason": null,
           "sourceUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1221/2026122100008_c.pdf",
           "parserVersion": "hk-offer-dates-v1",
           "fields": {
@@ -26617,9 +26584,15 @@
                 "evidence": "截止办理香港公开发售申请登记...................2026年12月24日"
               }
             ],
-            "listingDate": []
+            "listingDate": [
+              {
+                "date": "2026-12-30",
+                "evidence": "H股开始于联交所主板买卖........................2026年12月30日"
+              }
+            ]
           }
         },
+        "boardLotShares": 100,
         "offerPrice": "38.88 港元",
         "priceLow": 38.88,
         "priceHigh": 38.88,
@@ -26629,9 +26602,9 @@
         "publicOfferShares": 580200,
         "extractedFrom": "HKEX 新上市公告",
         "sponsorNames": [
-          "及农银国际融资有限公司"
+          "农银国际融资有限公司"
         ],
-        "sponsor": "及农银国际融资有限公司",
+        "sponsor": "农银国际融资有限公司",
         "underwriterNames": [
           "农银国际证券有限公司",
           "东方证券（香港）有限公司",
@@ -26659,9 +26632,9 @@
         "hasLivermore": false,
         "industry": "半导体",
         "publicAnswer": {
-          "verdict": "待核验",
-          "action": "招股日期待核，暂不提供申购判断或倒计时。",
-          "score": null
+          "verdict": "谨慎打",
+          "action": "筹码或保荐结构一般：若参与仅建议现金1手（0息）摸奖、不建议加杠杆融资；若截止前认购不足15倍建议放弃。",
+          "score": 61
         },
         "historicalReview": null,
         "publishedEstimate": null
@@ -26673,7 +26646,7 @@
         "name": "珠海精实测控技术股份有限公司",
         "status": "招股文件已发布",
         "listingDate": "2026-12-30",
-        "boardLot": null,
+        "boardLot": "100",
         "shortName": null,
         "announcementUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1221/2026122100006_c.pdf",
         "prospectusUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1221/2026122100014_c.pdf",
@@ -26683,7 +26656,7 @@
         "announcementExtraction": {
           "ok": true,
           "kind": "pricing",
-          "matchedFields": 5,
+          "matchedFields": 6,
           "totalFields": 7,
           "reason": null,
           "engine": "pdftotext"
@@ -26720,19 +26693,20 @@
             ]
           }
         },
+        "boardLotShares": 100,
         "offerPrice": "36.83 港元",
         "priceLow": 36.83,
         "priceHigh": 36.83,
-        "entryFee": null,
+        "entryFee": 3720.14,
         "stabilizingManager": null,
+        "announcementSponsor": null,
         "publicOfferShares": 1140400,
         "extractedFrom": "HKEX 新上市公告",
-        "withdrawn": false,
         "sponsorNames": [
-          "中国国际金融香港证券有限公司香港立信德豪会计师事务所有限公司",
-          "浦银国际融资有限公司永安中心 25 楼"
+          "中国国际金融香港证券有限公司",
+          "浦银国际融资有限公司"
         ],
-        "sponsor": "中国国际金融香港证券有限公司香港立信德豪会计师事务所有限公司、浦银国际融资有限公司永安中心 25 楼",
+        "sponsor": "中国国际金融香港证券有限公司、浦银国际融资有限公司",
         "underwriterNames": [
           "中国国际金融香港证券有限公司",
           "浦银国际融资有限公司",
@@ -26757,9 +26731,9 @@
         "hasLivermore": false,
         "industry": "科技智造",
         "publicAnswer": {
-          "verdict": "待核验",
-          "action": "缺少一手股数，暂不提供申购结论。",
-          "score": 0
+          "verdict": "值得打",
+          "action": "保荐与基石筹码结构占优：建议优先多户现金1手（0息），若截止前认购超500倍可适度10倍融资加码；中签后按前夜暗盘与首日同档区间分批落袋。",
+          "score": 79
         },
         "historicalReview": null,
         "publishedEstimate": null
@@ -26818,6 +26792,7 @@
             ]
           }
         },
+        "boardLotShares": 100,
         "offerPrice": "51.40 港元",
         "priceLow": 51.4,
         "priceHigh": 51.4,
@@ -26854,7 +26829,7 @@
         "industry": "综合企业",
         "publicAnswer": {
           "verdict": "值得打",
-          "action": "保荐与基石筹码结构占优：建议优先多户现金1手（0息），若截止前认购超500倍可适度10倍融资加码；中签后按前夜暗盘与首日同档区间分批落袋。",
+          "action": "保荐护盘与筹码结构占优：建议优先多户现金1手（0息），若截止前认购超500倍可适度10倍融资加码；中签后按前夜暗盘与首日同档区间分批落袋。",
           "score": 83
         },
         "historicalReview": null,
@@ -26867,7 +26842,7 @@
         "name": "瑶芯微（上海）电子科技股份有限公司",
         "status": "招股文件已发布",
         "listingDate": "2026-12-29",
-        "boardLot": null,
+        "boardLot": "100",
         "shortName": null,
         "announcementUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1218/2026121800106_c.pdf",
         "prospectusUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1218/2026121800110_c.pdf",
@@ -26877,7 +26852,7 @@
         "announcementExtraction": {
           "ok": true,
           "kind": "pricing",
-          "matchedFields": 5,
+          "matchedFields": 6,
           "totalFields": 7,
           "reason": null,
           "engine": "pdftotext"
@@ -26918,14 +26893,15 @@
             ]
           }
         },
+        "boardLotShares": 100,
         "offerPrice": "32.00 港元",
         "priceLow": 32,
         "priceHigh": 32,
-        "entryFee": null,
+        "entryFee": 3232.27,
         "stabilizingManager": null,
+        "announcementSponsor": null,
         "publicOfferShares": 1893600,
         "extractedFrom": "HKEX 新上市公告",
-        "withdrawn": false,
         "sponsorNames": [
           "华泰金融控股（香港）有限公司",
           "招商证券（香港）有限公司"
@@ -26964,9 +26940,9 @@
         "hasLivermore": false,
         "industry": "科技智造",
         "publicAnswer": {
-          "verdict": "待核验",
-          "action": "缺少一手股数，暂不提供申购结论。",
-          "score": 0
+          "verdict": "值得打",
+          "action": "保荐护盘与筹码结构占优：建议优先多户现金1手（0息），若截止前认购超500倍可适度10倍融资加码；中签后按前夜暗盘与首日同档区间分批落袋。",
+          "score": 71
         },
         "historicalReview": null,
         "publishedEstimate": null
@@ -26977,8 +26953,8 @@
         "rawCode": "03917",
         "name": "昆仑新能源材料技术（ 宜昌） 股份有限公司",
         "status": "招股文件已发布",
-        "listingDate": null,
-        "boardLot": null,
+        "listingDate": "2026-12-29",
+        "boardLot": "500",
         "shortName": null,
         "announcementUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1218/2026121800008_c.pdf",
         "prospectusUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1218/2026121800022_c.pdf",
@@ -26988,20 +26964,25 @@
         "announcementExtraction": {
           "ok": true,
           "kind": "pricing",
-          "matchedFields": 2,
+          "matchedFields": 6,
           "totalFields": 7,
           "reason": null,
           "engine": "pdftotext"
         },
-        "offerStart": null,
-        "offerDeadline": null,
+        "offerStart": "2026-12-18",
+        "offerDeadline": "2026-12-23",
         "dateValidation": {
-          "status": "unverified",
-          "reason": "招股开始、截止或上市日期缺失或无效",
+          "status": "verified",
+          "reason": null,
           "sourceUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1218/2026121800008_c.pdf",
           "parserVersion": "hk-offer-dates-v1",
           "fields": {
-            "offerStart": [],
+            "offerStart": [
+              {
+                "date": "2026-12-18",
+                "evidence": "香港公开发售开始时间.........................2026年12月18日"
+              }
+            ],
             "offerDeadline": [
               {
                 "date": "2026-12-23",
@@ -27024,10 +27005,11 @@
             ]
           }
         },
+        "boardLotShares": 500,
         "offerPrice": "9.03 港元",
         "priceLow": 9.03,
         "priceHigh": 9.03,
-        "entryFee": null,
+        "entryFee": 4560.53,
         "stabilizingManager": null,
         "announcementSponsor": null,
         "publicOfferShares": 4468500,
@@ -27059,9 +27041,53 @@
         "hasLivermore": false,
         "industry": "新材料",
         "publicAnswer": {
-          "verdict": "待核验",
-          "action": "招股日期待核，暂不提供申购判断或倒计时。",
-          "score": null
+          "verdict": "值得打",
+          "action": "保荐护盘与筹码结构占优：建议优先多户现金1手（0息），若截止前认购超500倍可适度10倍融资加码；中签后按前夜暗盘与首日同档区间分批落袋。",
+          "score": 79
+        },
+        "historicalReview": null,
+        "publishedEstimate": null
+      },
+      {
+        "id": "hk-06800",
+        "code": "06800.HK",
+        "rawCode": "06800",
+        "name": "深圳市晶存科技股份有限公司",
+        "status": "配发结果已公布",
+        "listingDate": "2026-12-18",
+        "boardLot": "50",
+        "shortName": null,
+        "announcementUrl": null,
+        "prospectusUrl": null,
+        "allotmentUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1217/2026121701554_c.pdf",
+        "source": "HKEX",
+        "isLive": true,
+        "boardLotShares": 50,
+        "offerPrice": "230.00 港元",
+        "priceLow": null,
+        "priceHigh": null,
+        "entryFee": 11615.98,
+        "stabilizingManager": "见历史招股文件",
+        "publicOfferShares": null,
+        "extractedFrom": "HKEX 新上市公告",
+        "withdrawn": false,
+        "sponsorNames": [
+          "招商证券（香港）有限公司",
+          "国泰君安融资有限公司"
+        ],
+        "sponsor": "招商证券（香港）有限公司、国泰君安融资有限公司",
+        "underwriterNames": [],
+        "cornerstoneInvestors": [],
+        "cornerstoneAmount": null,
+        "cornerstonePercent": 35.77,
+        "prospectusExtracted": true,
+        "hasHuatai": false,
+        "hasLivermore": false,
+        "industry": "半导体",
+        "publicAnswer": {
+          "verdict": "申购已结束",
+          "action": "港交所已发布配发结果，申购窗口结束，仅保留为历史回顾。",
+          "score": 0
         },
         "historicalReview": null,
         "publishedEstimate": null
@@ -27075,9 +27101,9 @@
       "reason": null
     },
     "temperature": {
-      "value": 77,
+      "value": 72,
       "label": "偏热",
-      "hint": "港交所当前抓取到 7 只尚未公布配发结果的新股——温度只反映新股供给活跃度，不代表收益"
+      "hint": "港交所当前抓取到 6 只尚未公布配发结果的新股——温度只反映新股供给活跃度，不代表收益"
     },
     "backtest": {
       "source": {
@@ -31078,10 +31104,9 @@
         "offerStart": null,
         "offerDeadline": null,
         "listingDate": "2026-12-07",
-        "sponsor": "国泰君安融资有限公司、国泰君安证券（香港）有限公司",
+        "sponsor": "国泰君安融资有限公司",
         "sponsorNames": [
-          "国泰君安融资有限公司",
-          "国泰君安证券（香港）有限公司"
+          "国泰君安融资有限公司"
         ],
         "underwriterNames": [],
         "stabilizingManager": "见历史招股文件",
@@ -39420,8 +39445,8 @@
           "score": null
         },
         "publishedEstimate": null,
-        "currentPrice": 41.98,
-        "changePercent": -4.63,
+        "currentPrice": 41.74,
+        "changePercent": -5.18,
         "quoteAsOf": "2026-12-28",
         "klines": [
           [
@@ -39806,7 +39831,7 @@
             43.92,
             43.92,
             41.54,
-            41.98,
+            41.74,
             21
           ]
         ]
@@ -41488,10 +41513,9 @@
         "offerStart": null,
         "offerDeadline": null,
         "listingDate": "2026-07-02",
-        "sponsor": "中金公司、高盛、摩根大通",
+        "sponsor": "中金公司、摩根大通",
         "sponsorNames": [
           "中金公司",
-          "高盛",
           "摩根大通"
         ],
         "underwriterNames": [],
@@ -42760,10 +42784,9 @@
         "offerStart": null,
         "offerDeadline": null,
         "listingDate": "2026-05-06",
-        "sponsor": "华泰金融、法巴",
+        "sponsor": "华泰金融",
         "sponsorNames": [
-          "华泰金融",
-          "法巴"
+          "华泰金融"
         ],
         "underwriterNames": [],
         "stabilizingManager": "见历史招股文件",
@@ -43995,10 +44018,9 @@
         "offerStart": null,
         "offerDeadline": null,
         "listingDate": "2026-03-20",
-        "sponsor": "中信证券、汇丰",
+        "sponsor": "中信证券",
         "sponsorNames": [
-          "中信证券",
-          "汇丰"
+          "中信证券"
         ],
         "underwriterNames": [],
         "stabilizingManager": "见历史招股文件",
@@ -44921,9 +44943,8 @@
         "offerStart": null,
         "offerDeadline": null,
         "listingDate": "2026-01-28",
-        "sponsor": "高盛、华泰国际",
+        "sponsor": "华泰国际",
         "sponsorNames": [
-          "高盛",
           "华泰国际"
         ],
         "underwriterNames": [],
@@ -44983,9 +45004,8 @@
         "offerStart": null,
         "offerDeadline": null,
         "listingDate": "2026-01-22",
-        "sponsor": "花旗、国泰海通",
+        "sponsor": "国泰海通",
         "sponsorNames": [
-          "花旗",
           "国泰海通"
         ],
         "underwriterNames": [],
@@ -45230,9 +45250,8 @@
         "offerStart": null,
         "offerDeadline": null,
         "listingDate": "2026-01-12",
-        "sponsor": "瑞银、中金公司等",
+        "sponsor": "中金公司等",
         "sponsorNames": [
-          "瑞银",
           "中金公司等"
         ],
         "underwriterNames": [],
@@ -45292,10 +45311,9 @@
         "offerStart": null,
         "offerDeadline": null,
         "listingDate": "2026-01-09",
-        "sponsor": "中金公司、花旗",
+        "sponsor": "中金公司",
         "sponsorNames": [
-          "中金公司",
-          "花旗"
+          "中金公司"
         ],
         "underwriterNames": [],
         "stabilizingManager": "见历史招股文件",
@@ -45851,7 +45869,7 @@
         "score": 96,
         "summary": "水电现金流稳定，分红连续性最好，适合长期收息核心仓。",
         "industry": "公用事业 / 水电",
-        "annualDividendPer100k": 2956,
+        "annualDividendPer100k": 3210,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -47416,7 +47434,7 @@
         "score": 93,
         "summary": "现金流强、分红稳，适合作为 A 股收息的压舱石。",
         "industry": "通信运营 / 现金牛",
-        "annualDividendPer100k": 4073,
+        "annualDividendPer100k": 4430,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -48981,7 +48999,7 @@
         "score": 88,
         "summary": "大行分红稳定，股息率不低，适合稳健收息。",
         "industry": "银行 / 国有大行",
-        "annualDividendPer100k": 3208,
+        "annualDividendPer100k": 3490,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -50546,7 +50564,7 @@
         "score": 91,
         "summary": "零售银行龙头，分红与资产质量兼顾，适合长期跟踪。",
         "industry": "银行 / 零售银行",
-        "annualDividendPer100k": 4194,
+        "annualDividendPer100k": 4560,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -52111,7 +52129,7 @@
         "score": 84,
         "summary": "分红稳，波动低，适合收息组合搭配。",
         "industry": "银行 / 国有大行",
-        "annualDividendPer100k": 3051,
+        "annualDividendPer100k": 3320,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -53677,7 +53695,7 @@
         "score": 86,
         "summary": "高速公路现金流稳定，适合做稳健收息底仓。",
         "industry": "交通运输 / 高速公路",
-        "annualDividendPer100k": 3109,
+        "annualDividendPer100k": 3380,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -55242,7 +55260,7 @@
         "score": 78,
         "summary": "股息高，但周期属性更强，价格和周期位置很重要。",
         "industry": "能源 / 煤炭",
-        "annualDividendPer100k": 3575,
+        "annualDividendPer100k": 3890,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -56807,7 +56825,7 @@
         "score": 79,
         "summary": "高分红但受油价周期影响，适合等更舒服的价格。",
         "industry": "能源 / 油气",
-        "annualDividendPer100k": 3383,
+        "annualDividendPer100k": 3680,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -58372,7 +58390,7 @@
         "score": 78,
         "summary": "白电龙头，分红不差，但地产和消费周期会影响弹性。",
         "industry": "家电 / 白电",
-        "annualDividendPer100k": 7014,
+        "annualDividendPer100k": 7620,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -59937,7 +59955,7 @@
         "score": 80,
         "summary": "老牌分红资产，适合稳健收息与估值折价时布局。",
         "industry": "建材 / 制造",
-        "annualDividendPer100k": 4342,
+        "annualDividendPer100k": 4720,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -61502,7 +61520,7 @@
         "score": 81,
         "summary": "家电龙头和制造能力都强，收息与成长兼顾。",
         "industry": "家电 / 智能制造",
-        "annualDividendPer100k": 4154,
+        "annualDividendPer100k": 4510,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -63067,7 +63085,7 @@
         "score": 72,
         "summary": "电力资产有现金流，但受煤价和电价周期影响较明显。",
         "industry": "电力 / 火电",
-        "annualDividendPer100k": 4861,
+        "annualDividendPer100k": 5280,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -64632,7 +64650,7 @@
         "score": 84,
         "summary": "国有大行，分红连续性较好，适合稳健收息观察。",
         "industry": "银行 / 国有大行",
-        "annualDividendPer100k": 3008,
+        "annualDividendPer100k": 3270,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -66197,7 +66215,7 @@
         "score": 82,
         "summary": "国有大行收息样本，股息与估值需结合最新年报观察。",
         "industry": "银行 / 国有大行",
-        "annualDividendPer100k": 3360,
+        "annualDividendPer100k": 3650,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -67762,7 +67780,7 @@
         "score": 80,
         "summary": "股份行收息观察标的，关注股息可持续性与资产质量。",
         "industry": "银行 / 股份行",
-        "annualDividendPer100k": 4901,
+        "annualDividendPer100k": 5330,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -69327,7 +69345,7 @@
         "score": 76,
         "summary": "股份行收息样本，需重点核对最新分红与资产质量。",
         "industry": "银行 / 股份行",
-        "annualDividendPer100k": 3481,
+        "annualDividendPer100k": 3780,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -70892,7 +70910,7 @@
         "score": 83,
         "summary": "铁路运力资产，现金流与分红可观察，适合收息对照。",
         "industry": "交通运输 / 铁路",
-        "annualDividendPer100k": 4197,
+        "annualDividendPer100k": 4560,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -72457,7 +72475,7 @@
         "score": 81,
         "summary": "能源央企收息观察样本，分红受油价与炼化价差影响。",
         "industry": "能源 / 炼化",
-        "annualDividendPer100k": 3129,
+        "annualDividendPer100k": 3400,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -74022,7 +74040,7 @@
         "score": 82,
         "summary": "油气央企收息样本，现金流与油价周期高度相关。",
         "industry": "能源 / 油气",
-        "annualDividendPer100k": 3355,
+        "annualDividendPer100k": 3650,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -75587,7 +75605,7 @@
         "score": 74,
         "summary": "钢铁龙头收息观察样本，分红与钢价周期绑定。",
         "industry": "钢铁 / 制造",
-        "annualDividendPer100k": 4577,
+        "annualDividendPer100k": 4980,
         "recommendPrice": null,
         "buyPrice": null,
         "safeMarginPrice": null,
@@ -78423,16 +78441,7 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 35.4,
         "payoutYear": "2025",
-        "upcomingDividends": [
-          {
-            "reportBasis": "2026-06-30",
-            "progress": "董事会决议通过",
-            "exDividendDate": null,
-            "noticeDate": "2026-03-28",
-            "perTenSharesRmb": 10.43,
-            "plan": "10派10.43元(含税)"
-          }
-        ]
+        "upcomingDividends": []
       },
       {
         "symbol": "601939",
@@ -82151,16 +82160,7 @@
         "dividendHistorySource": "东方财富公开分红送配数据",
         "payoutRatio": 30.8,
         "payoutYear": "2025",
-        "upcomingDividends": [
-          {
-            "reportBasis": "2026-06-30",
-            "progress": "预披露",
-            "exDividendDate": null,
-            "noticeDate": "2026-04-30",
-            "perTenSharesRmb": 0,
-            "plan": "2026年度中期现金分红金额占半年度归属于合并报表口径母公司普通股股东净利润的比例不高于三分之一"
-          }
-        ]
+        "upcomingDividends": []
       },
       {
         "symbol": "600000",
@@ -85367,174 +85367,181 @@
             "close": 1.392
           }
         ],
-        "retrievedAt": "2026-12-28T08:21:03.681Z",
+        "retrievedAt": "2026-12-28T10:38:57.135Z",
         "dataStatus": "live",
         "historyStatus": "live",
         "historyFallbackReason": null,
         "fallbackAt": "2026-10-29T02:27:38.336Z",
         "annualDividend": 0.061,
         "dividendYield": 4.38,
-        "return1y": 1.8,
+        "return1y": 6.3,
         "klines": [
           [
-            1.39,
-            1.392,
-            1.368,
-            1.375,
+            1.447,
+            1.461,
+            1.447,
+            1.453,
+            26
+          ],
+          [
+            1.451,
+            1.453,
+            1.429,
+            1.436,
             35
           ],
           [
-            1.373,
-            1.395,
-            1.373,
-            1.393,
+            1.434,
+            1.456,
+            1.434,
+            1.454,
             36
           ],
           [
-            1.393,
-            1.41,
-            1.386,
-            1.41,
+            1.454,
+            1.471,
+            1.447,
+            1.471,
+            26
+          ],
+          [
+            1.468,
+            1.471,
+            1.458,
+            1.46,
+            26
+          ],
+          [
+            1.458,
+            1.46,
+            1.433,
+            1.435,
+            37
+          ],
+          [
+            1.435,
+            1.443,
+            1.429,
+            1.432,
+            22
+          ],
+          [
+            1.433,
+            1.434,
+            1.421,
+            1.422,
+            24
+          ],
+          [
+            1.422,
+            1.426,
+            1.407,
+            1.416,
+            32
+          ],
+          [
+            1.415,
+            1.415,
+            1.404,
+            1.411,
             26
           ],
           [
             1.407,
-            1.41,
-            1.397,
-            1.399,
-            26
-          ],
-          [
-            1.397,
-            1.399,
-            1.372,
-            1.374,
-            37
-          ],
-          [
-            1.374,
-            1.382,
-            1.368,
-            1.371,
-            22
-          ],
-          [
-            1.372,
-            1.373,
-            1.36,
-            1.361,
-            24
-          ],
-          [
-            1.361,
-            1.365,
-            1.346,
-            1.355,
-            32
-          ],
-          [
-            1.354,
-            1.354,
-            1.343,
-            1.35,
-            26
-          ],
-          [
-            1.346,
-            1.354,
-            1.341,
-            1.348,
+            1.415,
+            1.402,
+            1.409,
             33
           ],
           [
-            1.348,
-            1.364,
-            1.342,
-            1.362,
+            1.409,
+            1.425,
+            1.403,
+            1.423,
             28
           ],
           [
-            1.36,
-            1.365,
-            1.352,
-            1.362,
+            1.421,
+            1.426,
+            1.413,
+            1.423,
             25
           ],
           [
-            1.361,
-            1.363,
-            1.35,
-            1.351,
+            1.422,
+            1.424,
+            1.411,
+            1.412,
             27
           ],
           [
-            1.351,
-            1.359,
-            1.347,
-            1.348,
+            1.412,
+            1.42,
+            1.408,
+            1.409,
             31
           ],
           [
-            1.349,
-            1.349,
-            1.335,
-            1.338,
+            1.41,
+            1.41,
+            1.396,
+            1.399,
             36
           ],
           [
-            1.338,
-            1.342,
-            1.328,
-            1.336,
+            1.399,
+            1.403,
+            1.389,
+            1.397,
             25
           ],
           [
-            1.338,
-            1.358,
-            1.336,
-            1.356,
+            1.399,
+            1.419,
+            1.397,
+            1.417,
             35
           ],
           [
-            1.358,
-            1.374,
-            1.356,
-            1.372,
+            1.419,
+            1.435,
+            1.417,
+            1.433,
             40
           ],
           [
-            1.371,
-            1.388,
-            1.369,
-            1.382,
+            1.432,
+            1.449,
+            1.43,
+            1.443,
             33
           ],
           [
-            1.384,
-            1.397,
-            1.383,
-            1.385,
+            1.445,
+            1.458,
+            1.444,
+            1.446,
             32
           ],
           [
-            1.385,
-            1.397,
-            1.381,
-            1.39,
+            1.446,
+            1.458,
+            1.442,
+            1.451,
             33
           ],
           [
-            1.392,
-            1.409,
-            1.389,
-            1.403,
+            1.453,
+            1.47,
+            1.45,
+            1.464,
             36
           ],
           [
-            1.404,
-            1.404,
-            1.358,
-            1.367,
+            1.465,
+            1.465,
+            1.419,
+            1.428,
             66
           ],
           [
@@ -85853,18 +85860,11 @@
             31
           ],
           [
-            1.374,
-            1.385,
-            1.369,
-            1.382,
-            26
-          ],
-          [
-            1.382,
-            1.383,
-            1.37,
-            1.374,
-            29
+            1.381,
+            1.381,
+            1.381,
+            1.381,
+            0
           ],
           [
             1.373,
@@ -85895,13 +85895,3095 @@
             28
           ],
           [
-            1.39,
-            1.392,
-            1.38,
+            1.386,
+            1.394,
+            1.383,
             1.392,
             35
           ]
         ]
+      },
+      {
+        "code": "512890.SH",
+        "name": "华泰柏瑞中证红利低波ETF",
+        "shortName": "红利低波ETF",
+        "assetType": "fund",
+        "fundType": "ETF",
+        "trackingIndex": "中证红利低波动指数",
+        "fundManager": "华泰柏瑞基金",
+        "inceptionDate": "2018-12-19",
+        "expenseRatio": "管理费 0.50% · 托管费 0.10%",
+        "currentPrice": 1.254,
+        "previousClose": 1.25,
+        "changePercent": 0.32,
+        "asOf": "2026-12-28",
+        "source": "腾讯证券公开行情",
+        "priceSource": "腾讯证券公开行情",
+        "retrievedAt": "2026-12-28T10:38:57.278Z",
+        "dataStatus": "live",
+        "historyStatus": "live",
+        "priceAsOf": "2026-12-28T08:14:43.000Z",
+        "distributionNote": "基金分红不固定；以基金公告为准",
+        "researchView": {
+          "state": "complete",
+          "label": "ETF资料齐",
+          "note": "价格、指数和基金资料已接入；分红金额仍以公告为准。"
+        },
+        "history": [
+          {
+            "date": "2025-12-29",
+            "close": 1.176
+          },
+          {
+            "date": "2025-12-30",
+            "close": 1.175
+          },
+          {
+            "date": "2025-12-31",
+            "close": 1.176
+          },
+          {
+            "date": "2026-01-05",
+            "close": 1.173
+          },
+          {
+            "date": "2026-01-06",
+            "close": 1.174
+          },
+          {
+            "date": "2026-01-07",
+            "close": 1.17
+          },
+          {
+            "date": "2026-01-08",
+            "close": 1.161
+          },
+          {
+            "date": "2026-01-09",
+            "close": 1.162
+          },
+          {
+            "date": "2026-01-12",
+            "close": 1.164
+          },
+          {
+            "date": "2026-01-13",
+            "close": 1.166
+          },
+          {
+            "date": "2026-01-14",
+            "close": 1.156
+          },
+          {
+            "date": "2026-01-15",
+            "close": 1.153
+          },
+          {
+            "date": "2026-01-16",
+            "close": 1.143
+          },
+          {
+            "date": "2026-01-19",
+            "close": 1.144
+          },
+          {
+            "date": "2026-01-20",
+            "close": 1.16
+          },
+          {
+            "date": "2026-01-21",
+            "close": 1.151
+          },
+          {
+            "date": "2026-01-22",
+            "close": 1.152
+          },
+          {
+            "date": "2026-01-23",
+            "close": 1.148
+          },
+          {
+            "date": "2026-01-26",
+            "close": 1.156
+          },
+          {
+            "date": "2026-01-27",
+            "close": 1.148
+          },
+          {
+            "date": "2026-01-28",
+            "close": 1.152
+          },
+          {
+            "date": "2026-01-29",
+            "close": 1.169
+          },
+          {
+            "date": "2026-01-30",
+            "close": 1.168
+          },
+          {
+            "date": "2026-02-02",
+            "close": 1.154
+          },
+          {
+            "date": "2026-02-03",
+            "close": 1.15
+          },
+          {
+            "date": "2026-02-04",
+            "close": 1.166
+          },
+          {
+            "date": "2026-02-05",
+            "close": 1.181
+          },
+          {
+            "date": "2026-02-06",
+            "close": 1.178
+          },
+          {
+            "date": "2026-02-09",
+            "close": 1.181
+          },
+          {
+            "date": "2026-02-10",
+            "close": 1.186
+          },
+          {
+            "date": "2026-02-11",
+            "close": 1.188
+          },
+          {
+            "date": "2026-02-12",
+            "close": 1.177
+          },
+          {
+            "date": "2026-02-13",
+            "close": 1.167
+          },
+          {
+            "date": "2026-02-24",
+            "close": 1.172
+          },
+          {
+            "date": "2026-02-25",
+            "close": 1.169
+          },
+          {
+            "date": "2026-02-26",
+            "close": 1.168
+          },
+          {
+            "date": "2026-02-27",
+            "close": 1.172
+          },
+          {
+            "date": "2026-03-02",
+            "close": 1.183
+          },
+          {
+            "date": "2026-03-03",
+            "close": 1.196
+          },
+          {
+            "date": "2026-03-04",
+            "close": 1.18
+          },
+          {
+            "date": "2026-03-05",
+            "close": 1.182
+          },
+          {
+            "date": "2026-03-06",
+            "close": 1.188
+          },
+          {
+            "date": "2026-03-09",
+            "close": 1.187
+          },
+          {
+            "date": "2026-03-10",
+            "close": 1.185
+          },
+          {
+            "date": "2026-03-11",
+            "close": 1.196
+          },
+          {
+            "date": "2026-03-12",
+            "close": 1.202
+          },
+          {
+            "date": "2026-03-13",
+            "close": 1.205
+          },
+          {
+            "date": "2026-03-16",
+            "close": 1.205
+          },
+          {
+            "date": "2026-03-17",
+            "close": 1.21
+          },
+          {
+            "date": "2026-03-18",
+            "close": 1.204
+          },
+          {
+            "date": "2026-03-19",
+            "close": 1.201
+          },
+          {
+            "date": "2026-03-20",
+            "close": 1.196
+          },
+          {
+            "date": "2026-03-23",
+            "close": 1.158
+          },
+          {
+            "date": "2026-03-24",
+            "close": 1.178
+          },
+          {
+            "date": "2026-03-25",
+            "close": 1.188
+          },
+          {
+            "date": "2026-03-26",
+            "close": 1.185
+          },
+          {
+            "date": "2026-03-27",
+            "close": 1.183
+          },
+          {
+            "date": "2026-03-30",
+            "close": 1.193
+          },
+          {
+            "date": "2026-03-31",
+            "close": 1.198
+          },
+          {
+            "date": "2026-04-01",
+            "close": 1.197
+          },
+          {
+            "date": "2026-04-02",
+            "close": 1.201
+          },
+          {
+            "date": "2026-04-03",
+            "close": 1.188
+          },
+          {
+            "date": "2026-04-07",
+            "close": 1.18
+          },
+          {
+            "date": "2026-04-08",
+            "close": 1.19
+          },
+          {
+            "date": "2026-04-09",
+            "close": 1.183
+          },
+          {
+            "date": "2026-04-10",
+            "close": 1.181
+          },
+          {
+            "date": "2026-04-13",
+            "close": 1.176
+          },
+          {
+            "date": "2026-04-14",
+            "close": 1.181
+          },
+          {
+            "date": "2026-04-15",
+            "close": 1.189
+          },
+          {
+            "date": "2026-04-16",
+            "close": 1.189
+          },
+          {
+            "date": "2026-04-17",
+            "close": 1.184
+          },
+          {
+            "date": "2026-04-20",
+            "close": 1.19
+          },
+          {
+            "date": "2026-04-21",
+            "close": 1.197
+          },
+          {
+            "date": "2026-04-22",
+            "close": 1.192
+          },
+          {
+            "date": "2026-04-23",
+            "close": 1.198
+          },
+          {
+            "date": "2026-04-24",
+            "close": 1.198
+          },
+          {
+            "date": "2026-04-27",
+            "close": 1.189
+          },
+          {
+            "date": "2026-04-28",
+            "close": 1.192
+          },
+          {
+            "date": "2026-04-29",
+            "close": 1.195
+          },
+          {
+            "date": "2026-04-30",
+            "close": 1.188
+          },
+          {
+            "date": "2026-05-06",
+            "close": 1.183
+          },
+          {
+            "date": "2026-05-07",
+            "close": 1.178
+          },
+          {
+            "date": "2026-05-08",
+            "close": 1.177
+          },
+          {
+            "date": "2026-05-11",
+            "close": 1.178
+          },
+          {
+            "date": "2026-05-12",
+            "close": 1.176
+          },
+          {
+            "date": "2026-05-13",
+            "close": 1.177
+          },
+          {
+            "date": "2026-05-14",
+            "close": 1.176
+          },
+          {
+            "date": "2026-05-15",
+            "close": 1.167
+          },
+          {
+            "date": "2026-05-18",
+            "close": 1.16
+          },
+          {
+            "date": "2026-05-19",
+            "close": 1.169
+          },
+          {
+            "date": "2026-05-20",
+            "close": 1.164
+          },
+          {
+            "date": "2026-05-21",
+            "close": 1.161
+          },
+          {
+            "date": "2026-05-22",
+            "close": 1.155
+          },
+          {
+            "date": "2026-05-25",
+            "close": 1.152
+          },
+          {
+            "date": "2026-05-26",
+            "close": 1.156
+          },
+          {
+            "date": "2026-05-27",
+            "close": 1.15
+          },
+          {
+            "date": "2026-05-28",
+            "close": 1.144
+          },
+          {
+            "date": "2026-05-29",
+            "close": 1.167
+          },
+          {
+            "date": "2026-06-01",
+            "close": 1.181
+          },
+          {
+            "date": "2026-06-02",
+            "close": 1.182
+          },
+          {
+            "date": "2026-06-03",
+            "close": 1.173
+          },
+          {
+            "date": "2026-06-04",
+            "close": 1.158
+          },
+          {
+            "date": "2026-06-05",
+            "close": 1.159
+          },
+          {
+            "date": "2026-06-08",
+            "close": 1.165
+          },
+          {
+            "date": "2026-06-09",
+            "close": 1.164
+          },
+          {
+            "date": "2026-06-10",
+            "close": 1.172
+          },
+          {
+            "date": "2026-06-11",
+            "close": 1.162
+          },
+          {
+            "date": "2026-06-12",
+            "close": 1.172
+          },
+          {
+            "date": "2026-06-15",
+            "close": 1.161
+          },
+          {
+            "date": "2026-06-16",
+            "close": 1.145
+          },
+          {
+            "date": "2026-06-17",
+            "close": 1.14
+          },
+          {
+            "date": "2026-06-18",
+            "close": 1.115
+          },
+          {
+            "date": "2026-06-22",
+            "close": 1.114
+          },
+          {
+            "date": "2026-06-23",
+            "close": 1.118
+          },
+          {
+            "date": "2026-06-24",
+            "close": 1.099
+          },
+          {
+            "date": "2026-06-25",
+            "close": 1.086
+          },
+          {
+            "date": "2026-06-26",
+            "close": 1.081
+          },
+          {
+            "date": "2026-06-29",
+            "close": 1.089
+          },
+          {
+            "date": "2026-06-30",
+            "close": 1.067
+          },
+          {
+            "date": "2026-07-01",
+            "close": 1.079
+          },
+          {
+            "date": "2026-07-02",
+            "close": 1.087
+          },
+          {
+            "date": "2026-07-03",
+            "close": 1.09
+          },
+          {
+            "date": "2026-07-06",
+            "close": 1.112
+          },
+          {
+            "date": "2026-07-07",
+            "close": 1.104
+          },
+          {
+            "date": "2026-07-08",
+            "close": 1.12
+          },
+          {
+            "date": "2026-07-09",
+            "close": 1.105
+          },
+          {
+            "date": "2026-07-10",
+            "close": 1.113
+          },
+          {
+            "date": "2026-07-13",
+            "close": 1.126
+          },
+          {
+            "date": "2026-07-14",
+            "close": 1.139
+          },
+          {
+            "date": "2026-07-15",
+            "close": 1.152
+          },
+          {
+            "date": "2026-07-16",
+            "close": 1.141
+          },
+          {
+            "date": "2026-07-17",
+            "close": 1.146
+          },
+          {
+            "date": "2026-07-20",
+            "close": 1.172
+          },
+          {
+            "date": "2026-07-21",
+            "close": 1.16
+          },
+          {
+            "date": "2026-07-22",
+            "close": 1.168
+          },
+          {
+            "date": "2026-07-23",
+            "close": 1.174
+          },
+          {
+            "date": "2026-07-24",
+            "close": 1.162
+          },
+          {
+            "date": "2026-07-27",
+            "close": 1.167
+          },
+          {
+            "date": "2026-07-28",
+            "close": 1.176
+          },
+          {
+            "date": "2026-07-29",
+            "close": 1.187
+          },
+          {
+            "date": "2026-07-30",
+            "close": 1.207
+          },
+          {
+            "date": "2026-07-31",
+            "close": 1.204
+          },
+          {
+            "date": "2026-08-03",
+            "close": 1.203
+          },
+          {
+            "date": "2026-08-04",
+            "close": 1.176
+          },
+          {
+            "date": "2026-08-05",
+            "close": 1.164
+          },
+          {
+            "date": "2026-08-06",
+            "close": 1.166
+          },
+          {
+            "date": "2026-08-07",
+            "close": 1.158
+          },
+          {
+            "date": "2026-08-10",
+            "close": 1.162
+          },
+          {
+            "date": "2026-08-11",
+            "close": 1.163
+          },
+          {
+            "date": "2026-08-12",
+            "close": 1.159
+          },
+          {
+            "date": "2026-08-13",
+            "close": 1.157
+          },
+          {
+            "date": "2026-08-14",
+            "close": 1.155
+          },
+          {
+            "date": "2026-08-17",
+            "close": 1.156
+          },
+          {
+            "date": "2026-08-18",
+            "close": 1.161
+          },
+          {
+            "date": "2026-08-19",
+            "close": 1.175
+          },
+          {
+            "date": "2026-08-20",
+            "close": 1.183
+          },
+          {
+            "date": "2026-08-21",
+            "close": 1.176
+          },
+          {
+            "date": "2026-08-24",
+            "close": 1.189
+          },
+          {
+            "date": "2026-08-25",
+            "close": 1.185
+          },
+          {
+            "date": "2026-08-26",
+            "close": 1.191
+          },
+          {
+            "date": "2026-08-27",
+            "close": 1.183
+          },
+          {
+            "date": "2026-08-28",
+            "close": 1.184
+          },
+          {
+            "date": "2026-08-31",
+            "close": 1.192
+          },
+          {
+            "date": "2026-09-01",
+            "close": 1.208
+          },
+          {
+            "date": "2026-09-02",
+            "close": 1.201
+          },
+          {
+            "date": "2026-09-03",
+            "close": 1.2
+          },
+          {
+            "date": "2026-09-04",
+            "close": 1.207
+          },
+          {
+            "date": "2026-09-07",
+            "close": 1.195
+          },
+          {
+            "date": "2026-09-08",
+            "close": 1.207
+          },
+          {
+            "date": "2026-09-09",
+            "close": 1.211
+          },
+          {
+            "date": "2026-09-10",
+            "close": 1.214
+          },
+          {
+            "date": "2026-09-11",
+            "close": 1.203
+          },
+          {
+            "date": "2026-09-14",
+            "close": 1.208
+          },
+          {
+            "date": "2026-09-15",
+            "close": 1.196
+          },
+          {
+            "date": "2026-09-16",
+            "close": 1.19
+          },
+          {
+            "date": "2026-09-17",
+            "close": 1.184
+          },
+          {
+            "date": "2026-09-18",
+            "close": 1.184
+          },
+          {
+            "date": "2026-09-21",
+            "close": 1.186
+          },
+          {
+            "date": "2026-09-22",
+            "close": 1.187
+          },
+          {
+            "date": "2026-09-23",
+            "close": 1.182
+          },
+          {
+            "date": "2026-09-24",
+            "close": 1.185
+          },
+          {
+            "date": "2026-09-28",
+            "close": 1.18
+          },
+          {
+            "date": "2026-09-29",
+            "close": 1.18
+          },
+          {
+            "date": "2026-09-30",
+            "close": 1.196
+          },
+          {
+            "date": "2026-10-08",
+            "close": 1.212
+          },
+          {
+            "date": "2026-10-09",
+            "close": 1.208
+          },
+          {
+            "date": "2026-10-12",
+            "close": 1.23
+          },
+          {
+            "date": "2026-10-13",
+            "close": 1.224
+          },
+          {
+            "date": "2026-10-14",
+            "close": 1.231
+          },
+          {
+            "date": "2026-10-15",
+            "close": 1.212
+          },
+          {
+            "date": "2026-10-16",
+            "close": 1.219
+          },
+          {
+            "date": "2026-10-19",
+            "close": 1.236
+          },
+          {
+            "date": "2026-10-20",
+            "close": 1.223
+          },
+          {
+            "date": "2026-10-21",
+            "close": 1.213
+          },
+          {
+            "date": "2026-10-22",
+            "close": 1.202
+          },
+          {
+            "date": "2026-10-23",
+            "close": 1.201
+          },
+          {
+            "date": "2026-10-26",
+            "close": 1.213
+          },
+          {
+            "date": "2026-10-27",
+            "close": 1.224
+          },
+          {
+            "date": "2026-10-28",
+            "close": 1.22
+          },
+          {
+            "date": "2026-10-29",
+            "close": 1.236
+          },
+          {
+            "date": "2026-10-30",
+            "close": 1.243
+          },
+          {
+            "date": "2026-11-02",
+            "close": 1.237
+          },
+          {
+            "date": "2026-11-03",
+            "close": 1.238
+          },
+          {
+            "date": "2026-11-04",
+            "close": 1.232
+          },
+          {
+            "date": "2026-11-05",
+            "close": 1.221
+          },
+          {
+            "date": "2026-11-06",
+            "close": 1.237
+          },
+          {
+            "date": "2026-11-09",
+            "close": 1.242
+          },
+          {
+            "date": "2026-11-10",
+            "close": 1.237
+          },
+          {
+            "date": "2026-11-11",
+            "close": 1.23
+          },
+          {
+            "date": "2026-11-12",
+            "close": 1.229
+          },
+          {
+            "date": "2026-11-13",
+            "close": 1.245
+          },
+          {
+            "date": "2026-11-16",
+            "close": 1.263
+          },
+          {
+            "date": "2026-11-17",
+            "close": 1.263
+          },
+          {
+            "date": "2026-11-18",
+            "close": 1.269
+          },
+          {
+            "date": "2026-11-19",
+            "close": 1.266
+          },
+          {
+            "date": "2026-11-20",
+            "close": 1.271
+          },
+          {
+            "date": "2026-11-23",
+            "close": 1.256
+          },
+          {
+            "date": "2026-11-24",
+            "close": 1.255
+          },
+          {
+            "date": "2026-11-25",
+            "close": 1.255
+          },
+          {
+            "date": "2026-11-26",
+            "close": 1.261
+          },
+          {
+            "date": "2026-11-27",
+            "close": 1.247
+          },
+          {
+            "date": "2026-11-30",
+            "close": 1.241
+          },
+          {
+            "date": "2026-12-01",
+            "close": 1.246
+          },
+          {
+            "date": "2026-12-02",
+            "close": 1.241
+          },
+          {
+            "date": "2026-12-03",
+            "close": 1.238
+          },
+          {
+            "date": "2026-12-04",
+            "close": 1.245
+          },
+          {
+            "date": "2026-12-07",
+            "close": 1.249
+          },
+          {
+            "date": "2026-12-08",
+            "close": 1.248
+          },
+          {
+            "date": "2026-12-09",
+            "close": 1.24
+          },
+          {
+            "date": "2026-12-10",
+            "close": 1.245
+          },
+          {
+            "date": "2026-12-11",
+            "close": 1.245
+          },
+          {
+            "date": "2026-12-14",
+            "close": 1.251
+          },
+          {
+            "date": "2026-12-15",
+            "close": 1.25
+          },
+          {
+            "date": "2026-12-16",
+            "close": 1.238
+          },
+          {
+            "date": "2026-12-17",
+            "close": 1.231
+          },
+          {
+            "date": "2026-12-18",
+            "close": 1.237
+          },
+          {
+            "date": "2026-12-22",
+            "close": 1.237
+          },
+          {
+            "date": "2026-12-23",
+            "close": 1.246
+          },
+          {
+            "date": "2026-12-24",
+            "close": 1.242
+          },
+          {
+            "date": "2026-12-25",
+            "close": 1.25
+          },
+          {
+            "date": "2026-12-28",
+            "close": 1.254
+          }
+        ],
+        "historyFallbackReason": null,
+        "klines": [
+          [
+            1.199,
+            1.211,
+            1.198,
+            1.207,
+            42
+          ],
+          [
+            1.206,
+            1.209,
+            1.19,
+            1.195,
+            47
+          ],
+          [
+            1.195,
+            1.208,
+            1.194,
+            1.207,
+            45
+          ],
+          [
+            1.206,
+            1.212,
+            1.201,
+            1.211,
+            43
+          ],
+          [
+            1.213,
+            1.217,
+            1.206,
+            1.214,
+            41
+          ],
+          [
+            1.214,
+            1.216,
+            1.202,
+            1.203,
+            36
+          ],
+          [
+            1.202,
+            1.213,
+            1.201,
+            1.208,
+            32
+          ],
+          [
+            1.208,
+            1.208,
+            1.195,
+            1.196,
+            40
+          ],
+          [
+            1.199,
+            1.2,
+            1.182,
+            1.19,
+            41
+          ],
+          [
+            1.188,
+            1.193,
+            1.18,
+            1.184,
+            32
+          ],
+          [
+            1.181,
+            1.19,
+            1.177,
+            1.184,
+            33
+          ],
+          [
+            1.18,
+            1.186,
+            1.175,
+            1.186,
+            40
+          ],
+          [
+            1.181,
+            1.188,
+            1.178,
+            1.187,
+            48
+          ],
+          [
+            1.184,
+            1.187,
+            1.179,
+            1.182,
+            30
+          ],
+          [
+            1.181,
+            1.188,
+            1.18,
+            1.185,
+            34
+          ],
+          [
+            1.184,
+            1.188,
+            1.177,
+            1.18,
+            33
+          ],
+          [
+            1.181,
+            1.183,
+            1.176,
+            1.18,
+            20
+          ],
+          [
+            1.182,
+            1.2,
+            1.18,
+            1.196,
+            61
+          ],
+          [
+            1.197,
+            1.212,
+            1.195,
+            1.212,
+            44
+          ],
+          [
+            1.21,
+            1.217,
+            1.208,
+            1.208,
+            41
+          ],
+          [
+            1.208,
+            1.231,
+            1.207,
+            1.23,
+            63
+          ],
+          [
+            1.23,
+            1.231,
+            1.22,
+            1.224,
+            55
+          ],
+          [
+            1.225,
+            1.239,
+            1.223,
+            1.231,
+            47
+          ],
+          [
+            1.228,
+            1.23,
+            1.205,
+            1.212,
+            100
+          ],
+          [
+            1.214,
+            1.226,
+            1.211,
+            1.219,
+            38
+          ],
+          [
+            1.218,
+            1.239,
+            1.214,
+            1.236,
+            40
+          ],
+          [
+            1.234,
+            1.24,
+            1.216,
+            1.223,
+            41
+          ],
+          [
+            1.219,
+            1.223,
+            1.209,
+            1.213,
+            39
+          ],
+          [
+            1.212,
+            1.213,
+            1.195,
+            1.202,
+            49
+          ],
+          [
+            1.2,
+            1.205,
+            1.187,
+            1.201,
+            88
+          ],
+          [
+            1.195,
+            1.215,
+            1.192,
+            1.213,
+            31
+          ],
+          [
+            1.208,
+            1.23,
+            1.205,
+            1.224,
+            76
+          ],
+          [
+            1.224,
+            1.224,
+            1.21,
+            1.22,
+            36
+          ],
+          [
+            1.219,
+            1.238,
+            1.216,
+            1.236,
+            51
+          ],
+          [
+            1.236,
+            1.248,
+            1.227,
+            1.243,
+            90
+          ],
+          [
+            1.24,
+            1.254,
+            1.231,
+            1.237,
+            74
+          ],
+          [
+            1.237,
+            1.243,
+            1.218,
+            1.238,
+            51
+          ],
+          [
+            1.236,
+            1.247,
+            1.231,
+            1.232,
+            54
+          ],
+          [
+            1.23,
+            1.231,
+            1.209,
+            1.221,
+            73
+          ],
+          [
+            1.221,
+            1.237,
+            1.214,
+            1.237,
+            41
+          ],
+          [
+            1.232,
+            1.244,
+            1.226,
+            1.242,
+            53
+          ],
+          [
+            1.236,
+            1.24,
+            1.229,
+            1.237,
+            37
+          ],
+          [
+            1.236,
+            1.242,
+            1.229,
+            1.23,
+            100
+          ],
+          [
+            1.225,
+            1.23,
+            1.218,
+            1.229,
+            34
+          ],
+          [
+            1.228,
+            1.248,
+            1.223,
+            1.245,
+            58
+          ],
+          [
+            1.242,
+            1.265,
+            1.241,
+            1.263,
+            52
+          ],
+          [
+            1.263,
+            1.266,
+            1.254,
+            1.263,
+            95
+          ],
+          [
+            1.264,
+            1.272,
+            1.259,
+            1.269,
+            57
+          ],
+          [
+            1.269,
+            1.273,
+            1.26,
+            1.266,
+            36
+          ],
+          [
+            1.266,
+            1.273,
+            1.256,
+            1.271,
+            41
+          ],
+          [
+            1.266,
+            1.268,
+            1.255,
+            1.256,
+            44
+          ],
+          [
+            1.249,
+            1.257,
+            1.242,
+            1.255,
+            53
+          ],
+          [
+            1.255,
+            1.258,
+            1.241,
+            1.255,
+            46
+          ],
+          [
+            1.251,
+            1.264,
+            1.248,
+            1.261,
+            44
+          ],
+          [
+            1.261,
+            1.264,
+            1.239,
+            1.247,
+            77
+          ],
+          [
+            1.24,
+            1.252,
+            1.235,
+            1.241,
+            76
+          ],
+          [
+            1.238,
+            1.249,
+            1.233,
+            1.246,
+            55
+          ],
+          [
+            1.244,
+            1.246,
+            1.235,
+            1.241,
+            33
+          ],
+          [
+            1.24,
+            1.246,
+            1.233,
+            1.238,
+            44
+          ],
+          [
+            1.237,
+            1.245,
+            1.228,
+            1.245,
+            46
+          ],
+          [
+            1.242,
+            1.252,
+            1.239,
+            1.249,
+            40
+          ],
+          [
+            1.249,
+            1.259,
+            1.241,
+            1.248,
+            42
+          ],
+          [
+            1.245,
+            1.252,
+            1.233,
+            1.24,
+            36
+          ],
+          [
+            1.237,
+            1.247,
+            1.234,
+            1.245,
+            39
+          ],
+          [
+            1.243,
+            1.252,
+            1.239,
+            1.245,
+            36
+          ],
+          [
+            1.243,
+            1.257,
+            1.241,
+            1.251,
+            49
+          ],
+          [
+            1.252,
+            1.257,
+            1.248,
+            1.25,
+            32
+          ],
+          [
+            1.25,
+            1.25,
+            1.238,
+            1.238,
+            37
+          ],
+          [
+            1.237,
+            1.24,
+            1.23,
+            1.231,
+            45
+          ],
+          [
+            1.237,
+            1.237,
+            1.237,
+            1.237,
+            0
+          ],
+          [
+            1.226,
+            1.237,
+            1.22,
+            1.237,
+            42
+          ],
+          [
+            1.235,
+            1.249,
+            1.233,
+            1.246,
+            41
+          ],
+          [
+            1.246,
+            1.25,
+            1.236,
+            1.242,
+            41
+          ],
+          [
+            1.242,
+            1.253,
+            1.241,
+            1.25,
+            29
+          ],
+          [
+            1.25,
+            1.255,
+            1.245,
+            1.254,
+            44
+          ]
+        ],
+        "return1y": 6.6
+      },
+      {
+        "code": "510880.SH",
+        "name": "华泰柏瑞上证红利ETF",
+        "shortName": "上证红利ETF",
+        "assetType": "fund",
+        "fundType": "ETF",
+        "trackingIndex": "上证红利指数",
+        "fundManager": "华泰柏瑞基金",
+        "inceptionDate": "2006-11-17",
+        "expenseRatio": "管理费 0.50% · 托管费 0.10%",
+        "currentPrice": 3.491,
+        "previousClose": 3.47,
+        "changePercent": 0.61,
+        "asOf": "2026-12-28",
+        "source": "腾讯证券公开行情",
+        "priceSource": "腾讯证券公开行情",
+        "retrievedAt": "2026-12-28T10:38:57.278Z",
+        "dataStatus": "live",
+        "historyStatus": "missing",
+        "priceAsOf": "2026-12-28T08:14:40.000Z",
+        "distributionNote": "基金分红不固定；以基金公告为准",
+        "researchView": {
+          "state": "complete",
+          "label": "ETF资料齐",
+          "note": "价格、指数和基金资料已接入；分红金额仍以公告为准。"
+        },
+        "history": [
+          {
+            "date": "2025-12-17",
+            "close": 3
+          },
+          {
+            "date": "2025-12-18",
+            "close": 3.032
+          },
+          {
+            "date": "2025-12-19",
+            "close": 3.031
+          },
+          {
+            "date": "2025-12-22",
+            "close": 3.016
+          },
+          {
+            "date": "2025-12-23",
+            "close": 3.017
+          },
+          {
+            "date": "2025-12-24",
+            "close": 3.022
+          },
+          {
+            "date": "2025-12-25",
+            "close": 3.031
+          },
+          {
+            "date": "2025-12-26",
+            "close": 3.044
+          },
+          {
+            "date": "2025-12-29",
+            "close": 3.042
+          },
+          {
+            "date": "2025-12-30",
+            "close": 3.045
+          },
+          {
+            "date": "2025-12-31",
+            "close": 3.04
+          },
+          {
+            "date": "2026-01-05",
+            "close": 3.037
+          },
+          {
+            "date": "2026-01-06",
+            "close": 3.075
+          },
+          {
+            "date": "2026-01-07",
+            "close": 3.089
+          },
+          {
+            "date": "2026-01-08",
+            "close": 3.078
+          },
+          {
+            "date": "2026-01-09",
+            "close": 3.091
+          },
+          {
+            "date": "2026-01-12",
+            "close": 3.088
+          },
+          {
+            "date": "2026-01-13",
+            "close": 3.086
+          },
+          {
+            "date": "2026-01-14",
+            "close": 3.056
+          },
+          {
+            "date": "2026-01-15",
+            "close": 3.045
+          },
+          {
+            "date": "2026-01-16",
+            "close": 3.02
+          },
+          {
+            "date": "2026-01-19",
+            "close": 3.036
+          },
+          {
+            "date": "2026-01-20",
+            "close": 3.074
+          },
+          {
+            "date": "2026-01-21",
+            "close": 3.057
+          },
+          {
+            "date": "2026-01-22",
+            "close": 3.077
+          },
+          {
+            "date": "2026-01-23",
+            "close": 3.069
+          },
+          {
+            "date": "2026-01-26",
+            "close": 3.106
+          },
+          {
+            "date": "2026-01-27",
+            "close": 3.081
+          },
+          {
+            "date": "2026-01-28",
+            "close": 3.132
+          },
+          {
+            "date": "2026-01-29",
+            "close": 3.166
+          },
+          {
+            "date": "2026-01-30",
+            "close": 3.144
+          },
+          {
+            "date": "2026-02-02",
+            "close": 3.046
+          },
+          {
+            "date": "2026-02-03",
+            "close": 3.051
+          },
+          {
+            "date": "2026-02-04",
+            "close": 3.15
+          },
+          {
+            "date": "2026-02-05",
+            "close": 3.136
+          },
+          {
+            "date": "2026-02-06",
+            "close": 3.126
+          },
+          {
+            "date": "2026-02-09",
+            "close": 3.144
+          },
+          {
+            "date": "2026-02-10",
+            "close": 3.156
+          },
+          {
+            "date": "2026-02-11",
+            "close": 3.183
+          },
+          {
+            "date": "2026-02-12",
+            "close": 3.18
+          },
+          {
+            "date": "2026-02-13",
+            "close": 3.137
+          },
+          {
+            "date": "2026-02-24",
+            "close": 3.19
+          },
+          {
+            "date": "2026-02-25",
+            "close": 3.194
+          },
+          {
+            "date": "2026-02-26",
+            "close": 3.195
+          },
+          {
+            "date": "2026-02-27",
+            "close": 3.232
+          },
+          {
+            "date": "2026-03-02",
+            "close": 3.303
+          },
+          {
+            "date": "2026-03-03",
+            "close": 3.367
+          },
+          {
+            "date": "2026-03-04",
+            "close": 3.304
+          },
+          {
+            "date": "2026-03-05",
+            "close": 3.291
+          },
+          {
+            "date": "2026-03-06",
+            "close": 3.285
+          },
+          {
+            "date": "2026-03-09",
+            "close": 3.309
+          },
+          {
+            "date": "2026-03-10",
+            "close": 3.27
+          },
+          {
+            "date": "2026-03-11",
+            "close": 3.313
+          },
+          {
+            "date": "2026-03-12",
+            "close": 3.381
+          },
+          {
+            "date": "2026-03-13",
+            "close": 3.364
+          },
+          {
+            "date": "2026-03-16",
+            "close": 3.335
+          },
+          {
+            "date": "2026-03-17",
+            "close": 3.309
+          },
+          {
+            "date": "2026-03-18",
+            "close": 3.296
+          },
+          {
+            "date": "2026-03-19",
+            "close": 3.305
+          },
+          {
+            "date": "2026-03-20",
+            "close": 3.296
+          },
+          {
+            "date": "2026-03-23",
+            "close": 3.234
+          },
+          {
+            "date": "2026-03-24",
+            "close": 3.269
+          },
+          {
+            "date": "2026-03-25",
+            "close": 3.256
+          },
+          {
+            "date": "2026-03-26",
+            "close": 3.268
+          },
+          {
+            "date": "2026-03-27",
+            "close": 3.267
+          },
+          {
+            "date": "2026-03-30",
+            "close": 3.299
+          },
+          {
+            "date": "2026-03-31",
+            "close": 3.251
+          },
+          {
+            "date": "2026-04-01",
+            "close": 3.241
+          },
+          {
+            "date": "2026-04-02",
+            "close": 3.258
+          },
+          {
+            "date": "2026-04-03",
+            "close": 3.216
+          },
+          {
+            "date": "2026-04-07",
+            "close": 3.228
+          },
+          {
+            "date": "2026-04-08",
+            "close": 3.227
+          },
+          {
+            "date": "2026-04-09",
+            "close": 3.212
+          },
+          {
+            "date": "2026-04-10",
+            "close": 3.218
+          },
+          {
+            "date": "2026-04-13",
+            "close": 3.223
+          },
+          {
+            "date": "2026-04-14",
+            "close": 3.223
+          },
+          {
+            "date": "2026-04-15",
+            "close": 3.24
+          },
+          {
+            "date": "2026-04-16",
+            "close": 3.244
+          },
+          {
+            "date": "2026-04-17",
+            "close": 3.218
+          },
+          {
+            "date": "2026-04-20",
+            "close": 3.225
+          },
+          {
+            "date": "2026-04-21",
+            "close": 3.265
+          },
+          {
+            "date": "2026-04-22",
+            "close": 3.269
+          },
+          {
+            "date": "2026-04-23",
+            "close": 3.293
+          },
+          {
+            "date": "2026-04-24",
+            "close": 3.28
+          },
+          {
+            "date": "2026-04-27",
+            "close": 3.275
+          },
+          {
+            "date": "2026-04-28",
+            "close": 3.325
+          },
+          {
+            "date": "2026-04-29",
+            "close": 3.347
+          },
+          {
+            "date": "2026-04-30",
+            "close": 3.341
+          },
+          {
+            "date": "2026-05-06",
+            "close": 3.341
+          },
+          {
+            "date": "2026-05-07",
+            "close": 3.272
+          },
+          {
+            "date": "2026-05-08",
+            "close": 3.261
+          },
+          {
+            "date": "2026-05-11",
+            "close": 3.263
+          },
+          {
+            "date": "2026-05-12",
+            "close": 3.257
+          },
+          {
+            "date": "2026-05-13",
+            "close": 3.244
+          },
+          {
+            "date": "2026-05-14",
+            "close": 3.223
+          },
+          {
+            "date": "2026-05-15",
+            "close": 3.223
+          },
+          {
+            "date": "2026-05-18",
+            "close": 3.217
+          },
+          {
+            "date": "2026-05-19",
+            "close": 3.222
+          },
+          {
+            "date": "2026-05-20",
+            "close": 3.215
+          },
+          {
+            "date": "2026-05-21",
+            "close": 3.172
+          },
+          {
+            "date": "2026-05-22",
+            "close": 3.156
+          },
+          {
+            "date": "2026-05-25",
+            "close": 3.185
+          },
+          {
+            "date": "2026-05-26",
+            "close": 3.186
+          },
+          {
+            "date": "2026-05-27",
+            "close": 3.17
+          },
+          {
+            "date": "2026-05-28",
+            "close": 3.17
+          },
+          {
+            "date": "2026-05-29",
+            "close": 3.206
+          },
+          {
+            "date": "2026-06-01",
+            "close": 3.307
+          },
+          {
+            "date": "2026-06-02",
+            "close": 3.308
+          },
+          {
+            "date": "2026-06-03",
+            "close": 3.324
+          },
+          {
+            "date": "2026-06-04",
+            "close": 3.327
+          },
+          {
+            "date": "2026-06-05",
+            "close": 3.321
+          },
+          {
+            "date": "2026-06-08",
+            "close": 3.304
+          },
+          {
+            "date": "2026-06-09",
+            "close": 3.291
+          },
+          {
+            "date": "2026-06-10",
+            "close": 3.261
+          },
+          {
+            "date": "2026-06-11",
+            "close": 3.26
+          },
+          {
+            "date": "2026-06-12",
+            "close": 3.303
+          },
+          {
+            "date": "2026-06-15",
+            "close": 3.249
+          },
+          {
+            "date": "2026-06-16",
+            "close": 3.196
+          },
+          {
+            "date": "2026-06-17",
+            "close": 3.16
+          },
+          {
+            "date": "2026-06-18",
+            "close": 3.098
+          },
+          {
+            "date": "2026-06-22",
+            "close": 3.125
+          },
+          {
+            "date": "2026-06-23",
+            "close": 3.104
+          },
+          {
+            "date": "2026-06-24",
+            "close": 3.048
+          },
+          {
+            "date": "2026-06-25",
+            "close": 3.006
+          },
+          {
+            "date": "2026-06-26",
+            "close": 2.954
+          },
+          {
+            "date": "2026-06-29",
+            "close": 2.972
+          },
+          {
+            "date": "2026-06-30",
+            "close": 2.916
+          },
+          {
+            "date": "2026-07-01",
+            "close": 2.963
+          },
+          {
+            "date": "2026-07-02",
+            "close": 2.993
+          },
+          {
+            "date": "2026-07-03",
+            "close": 3.024
+          },
+          {
+            "date": "2026-07-06",
+            "close": 3.089
+          },
+          {
+            "date": "2026-07-07",
+            "close": 3.044
+          },
+          {
+            "date": "2026-07-08",
+            "close": 3.08
+          },
+          {
+            "date": "2026-07-09",
+            "close": 3.04
+          },
+          {
+            "date": "2026-07-10",
+            "close": 3.045
+          },
+          {
+            "date": "2026-07-13",
+            "close": 3.066
+          },
+          {
+            "date": "2026-07-14",
+            "close": 3.138
+          },
+          {
+            "date": "2026-07-15",
+            "close": 3.185
+          },
+          {
+            "date": "2026-07-16",
+            "close": 3.146
+          },
+          {
+            "date": "2026-07-17",
+            "close": 3.135
+          },
+          {
+            "date": "2026-07-20",
+            "close": 3.242
+          },
+          {
+            "date": "2026-07-21",
+            "close": 3.205
+          },
+          {
+            "date": "2026-07-22",
+            "close": 3.253
+          },
+          {
+            "date": "2026-07-23",
+            "close": 3.28
+          },
+          {
+            "date": "2026-07-24",
+            "close": 3.223
+          },
+          {
+            "date": "2026-07-27",
+            "close": 3.232
+          },
+          {
+            "date": "2026-07-28",
+            "close": 3.232
+          },
+          {
+            "date": "2026-07-29",
+            "close": 3.273
+          },
+          {
+            "date": "2026-07-30",
+            "close": 3.312
+          },
+          {
+            "date": "2026-07-31",
+            "close": 3.304
+          },
+          {
+            "date": "2026-08-03",
+            "close": 3.285
+          },
+          {
+            "date": "2026-08-04",
+            "close": 3.237
+          },
+          {
+            "date": "2026-08-05",
+            "close": 3.228
+          },
+          {
+            "date": "2026-08-06",
+            "close": 3.288
+          },
+          {
+            "date": "2026-08-07",
+            "close": 3.282
+          },
+          {
+            "date": "2026-08-10",
+            "close": 3.319
+          },
+          {
+            "date": "2026-08-11",
+            "close": 3.309
+          },
+          {
+            "date": "2026-08-12",
+            "close": 3.303
+          },
+          {
+            "date": "2026-08-13",
+            "close": 3.273
+          },
+          {
+            "date": "2026-08-14",
+            "close": 3.296
+          },
+          {
+            "date": "2026-08-17",
+            "close": 3.304
+          },
+          {
+            "date": "2026-08-18",
+            "close": 3.34
+          },
+          {
+            "date": "2026-08-19",
+            "close": 3.36
+          },
+          {
+            "date": "2026-08-20",
+            "close": 3.382
+          },
+          {
+            "date": "2026-08-21",
+            "close": 3.387
+          },
+          {
+            "date": "2026-08-24",
+            "close": 3.44
+          },
+          {
+            "date": "2026-08-25",
+            "close": 3.409
+          },
+          {
+            "date": "2026-08-26",
+            "close": 3.44
+          },
+          {
+            "date": "2026-08-27",
+            "close": 3.454
+          },
+          {
+            "date": "2026-08-28",
+            "close": 3.461
+          },
+          {
+            "date": "2026-08-31",
+            "close": 3.489
+          },
+          {
+            "date": "2026-09-01",
+            "close": 3.482
+          },
+          {
+            "date": "2026-09-02",
+            "close": 3.428
+          },
+          {
+            "date": "2026-09-03",
+            "close": 3.436
+          },
+          {
+            "date": "2026-09-04",
+            "close": 3.438
+          },
+          {
+            "date": "2026-09-07",
+            "close": 3.39
+          },
+          {
+            "date": "2026-09-08",
+            "close": 3.446
+          },
+          {
+            "date": "2026-09-09",
+            "close": 3.498
+          },
+          {
+            "date": "2026-09-10",
+            "close": 3.473
+          },
+          {
+            "date": "2026-09-11",
+            "close": 3.419
+          },
+          {
+            "date": "2026-09-14",
+            "close": 3.404
+          },
+          {
+            "date": "2026-09-15",
+            "close": 3.382
+          },
+          {
+            "date": "2026-09-16",
+            "close": 3.367
+          },
+          {
+            "date": "2026-09-17",
+            "close": 3.347
+          },
+          {
+            "date": "2026-09-18",
+            "close": 3.339
+          },
+          {
+            "date": "2026-09-21",
+            "close": 3.385
+          },
+          {
+            "date": "2026-09-22",
+            "close": 3.38
+          },
+          {
+            "date": "2026-09-23",
+            "close": 3.35
+          },
+          {
+            "date": "2026-09-24",
+            "close": 3.357
+          },
+          {
+            "date": "2026-09-28",
+            "close": 3.342
+          },
+          {
+            "date": "2026-09-29",
+            "close": 3.325
+          },
+          {
+            "date": "2026-09-30",
+            "close": 3.368
+          },
+          {
+            "date": "2026-10-08",
+            "close": 3.416
+          },
+          {
+            "date": "2026-10-09",
+            "close": 3.431
+          },
+          {
+            "date": "2026-10-12",
+            "close": 3.447
+          },
+          {
+            "date": "2026-10-13",
+            "close": 3.473
+          },
+          {
+            "date": "2026-10-14",
+            "close": 3.499
+          },
+          {
+            "date": "2026-10-15",
+            "close": 3.406
+          },
+          {
+            "date": "2026-10-16",
+            "close": 3.43
+          },
+          {
+            "date": "2026-10-19",
+            "close": 3.463
+          },
+          {
+            "date": "2026-10-20",
+            "close": 3.416
+          },
+          {
+            "date": "2026-10-21",
+            "close": 3.385
+          },
+          {
+            "date": "2026-10-22",
+            "close": 3.327
+          },
+          {
+            "date": "2026-10-23",
+            "close": 3.31
+          },
+          {
+            "date": "2026-10-26",
+            "close": 3.357
+          },
+          {
+            "date": "2026-10-27",
+            "close": 3.397
+          },
+          {
+            "date": "2026-10-28",
+            "close": 3.383
+          },
+          {
+            "date": "2026-10-29",
+            "close": 3.42
+          },
+          {
+            "date": "2026-10-30",
+            "close": 3.46
+          },
+          {
+            "date": "2026-11-02",
+            "close": 3.44
+          },
+          {
+            "date": "2026-11-03",
+            "close": 3.438
+          },
+          {
+            "date": "2026-11-04",
+            "close": 3.423
+          },
+          {
+            "date": "2026-11-05",
+            "close": 3.348
+          },
+          {
+            "date": "2026-11-06",
+            "close": 3.371
+          },
+          {
+            "date": "2026-11-09",
+            "close": 3.402
+          },
+          {
+            "date": "2026-11-10",
+            "close": 3.377
+          },
+          {
+            "date": "2026-11-11",
+            "close": 3.373
+          },
+          {
+            "date": "2026-11-12",
+            "close": 3.357
+          },
+          {
+            "date": "2026-11-13",
+            "close": 3.374
+          },
+          {
+            "date": "2026-11-16",
+            "close": 3.428
+          },
+          {
+            "date": "2026-11-17",
+            "close": 3.416
+          },
+          {
+            "date": "2026-11-18",
+            "close": 3.436
+          },
+          {
+            "date": "2026-11-19",
+            "close": 3.416
+          },
+          {
+            "date": "2026-11-20",
+            "close": 3.429
+          },
+          {
+            "date": "2026-11-23",
+            "close": 3.394
+          },
+          {
+            "date": "2026-11-24",
+            "close": 3.38
+          },
+          {
+            "date": "2026-11-25",
+            "close": 3.367
+          },
+          {
+            "date": "2026-11-26",
+            "close": 3.407
+          },
+          {
+            "date": "2026-11-27",
+            "close": 3.395
+          },
+          {
+            "date": "2026-11-30",
+            "close": 3.373
+          },
+          {
+            "date": "2026-12-01",
+            "close": 3.402
+          },
+          {
+            "date": "2026-12-02",
+            "close": 3.391
+          },
+          {
+            "date": "2026-12-03",
+            "close": 3.379
+          },
+          {
+            "date": "2026-12-04",
+            "close": 3.373
+          },
+          {
+            "date": "2026-12-07",
+            "close": 3.409
+          },
+          {
+            "date": "2026-12-08",
+            "close": 3.43
+          },
+          {
+            "date": "2026-12-09",
+            "close": 3.423
+          },
+          {
+            "date": "2026-12-10",
+            "close": 3.422
+          },
+          {
+            "date": "2026-12-11",
+            "close": 3.412
+          },
+          {
+            "date": "2026-12-14",
+            "close": 3.455
+          },
+          {
+            "date": "2026-12-15",
+            "close": 3.453
+          },
+          {
+            "date": "2026-12-16",
+            "close": 3.449
+          },
+          {
+            "date": "2026-12-17",
+            "close": 3.43
+          },
+          {
+            "date": "2026-12-18",
+            "close": 3.45
+          },
+          {
+            "date": "2026-12-21",
+            "close": 3.424
+          },
+          {
+            "date": "2026-12-22",
+            "close": 3.45
+          },
+          {
+            "date": "2026-12-23",
+            "close": 3.48
+          },
+          {
+            "date": "2026-12-24",
+            "close": 3.458
+          },
+          {
+            "date": "2026-12-25",
+            "close": 3.47
+          },
+          {
+            "date": "2026-12-28",
+            "close": 3.491
+          }
+        ],
+        "historyFallbackReason": null,
+        "klines": [
+          [
+            3.442,
+            3.442,
+            3.37,
+            3.39,
+            45
+          ],
+          [
+            3.388,
+            3.449,
+            3.388,
+            3.446,
+            36
+          ],
+          [
+            3.446,
+            3.501,
+            3.43,
+            3.498,
+            28
+          ],
+          [
+            3.496,
+            3.502,
+            3.47,
+            3.473,
+            22
+          ],
+          [
+            3.473,
+            3.48,
+            3.409,
+            3.419,
+            34
+          ],
+          [
+            3.41,
+            3.439,
+            3.395,
+            3.404,
+            31
+          ],
+          [
+            3.404,
+            3.409,
+            3.379,
+            3.382,
+            26
+          ],
+          [
+            3.385,
+            3.393,
+            3.343,
+            3.367,
+            36
+          ],
+          [
+            3.358,
+            3.36,
+            3.33,
+            3.347,
+            25
+          ],
+          [
+            3.333,
+            3.361,
+            3.326,
+            3.339,
+            31
+          ],
+          [
+            3.33,
+            3.389,
+            3.319,
+            3.385,
+            37
+          ],
+          [
+            3.375,
+            3.389,
+            3.349,
+            3.38,
+            41
+          ],
+          [
+            3.381,
+            3.383,
+            3.35,
+            3.35,
+            21
+          ],
+          [
+            3.353,
+            3.373,
+            3.348,
+            3.357,
+            38
+          ],
+          [
+            3.35,
+            3.355,
+            3.325,
+            3.342,
+            35
+          ],
+          [
+            3.338,
+            3.347,
+            3.301,
+            3.325,
+            27
+          ],
+          [
+            3.325,
+            3.372,
+            3.324,
+            3.368,
+            38
+          ],
+          [
+            3.37,
+            3.42,
+            3.369,
+            3.416,
+            37
+          ],
+          [
+            3.414,
+            3.452,
+            3.413,
+            3.431,
+            39
+          ],
+          [
+            3.439,
+            3.472,
+            3.434,
+            3.447,
+            34
+          ],
+          [
+            3.454,
+            3.483,
+            3.436,
+            3.473,
+            30
+          ],
+          [
+            3.47,
+            3.52,
+            3.46,
+            3.499,
+            43
+          ],
+          [
+            3.496,
+            3.496,
+            3.39,
+            3.406,
+            49
+          ],
+          [
+            3.405,
+            3.46,
+            3.404,
+            3.43,
+            31
+          ],
+          [
+            3.431,
+            3.48,
+            3.423,
+            3.463,
+            50
+          ],
+          [
+            3.463,
+            3.467,
+            3.405,
+            3.416,
+            52
+          ],
+          [
+            3.411,
+            3.425,
+            3.383,
+            3.385,
+            25
+          ],
+          [
+            3.39,
+            3.391,
+            3.325,
+            3.327,
+            32
+          ],
+          [
+            3.324,
+            3.327,
+            3.281,
+            3.31,
+            39
+          ],
+          [
+            3.31,
+            3.357,
+            3.301,
+            3.357,
+            27
+          ],
+          [
+            3.348,
+            3.417,
+            3.341,
+            3.397,
+            86
+          ],
+          [
+            3.4,
+            3.412,
+            3.355,
+            3.383,
+            60
+          ],
+          [
+            3.385,
+            3.425,
+            3.383,
+            3.42,
+            24
+          ],
+          [
+            3.424,
+            3.474,
+            3.4,
+            3.46,
+            72
+          ],
+          [
+            3.442,
+            3.488,
+            3.425,
+            3.44,
+            60
+          ],
+          [
+            3.44,
+            3.442,
+            3.369,
+            3.438,
+            43
+          ],
+          [
+            3.427,
+            3.459,
+            3.417,
+            3.423,
+            41
+          ],
+          [
+            3.405,
+            3.405,
+            3.337,
+            3.348,
+            100
+          ],
+          [
+            3.344,
+            3.381,
+            3.318,
+            3.371,
+            34
+          ],
+          [
+            3.356,
+            3.415,
+            3.353,
+            3.402,
+            69
+          ],
+          [
+            3.381,
+            3.391,
+            3.36,
+            3.377,
+            30
+          ],
+          [
+            3.377,
+            3.394,
+            3.371,
+            3.373,
+            30
+          ],
+          [
+            3.365,
+            3.368,
+            3.34,
+            3.357,
+            38
+          ],
+          [
+            3.352,
+            3.394,
+            3.349,
+            3.374,
+            30
+          ],
+          [
+            3.375,
+            3.428,
+            3.364,
+            3.428,
+            33
+          ],
+          [
+            3.415,
+            3.423,
+            3.381,
+            3.416,
+            47
+          ],
+          [
+            3.417,
+            3.446,
+            3.411,
+            3.436,
+            32
+          ],
+          [
+            3.44,
+            3.44,
+            3.401,
+            3.416,
+            27
+          ],
+          [
+            3.412,
+            3.431,
+            3.388,
+            3.429,
+            30
+          ],
+          [
+            3.42,
+            3.421,
+            3.388,
+            3.394,
+            28
+          ],
+          [
+            3.38,
+            3.399,
+            3.366,
+            3.38,
+            37
+          ],
+          [
+            3.378,
+            3.384,
+            3.352,
+            3.367,
+            30
+          ],
+          [
+            3.366,
+            3.416,
+            3.362,
+            3.407,
+            47
+          ],
+          [
+            3.416,
+            3.416,
+            3.358,
+            3.395,
+            48
+          ],
+          [
+            3.38,
+            3.397,
+            3.355,
+            3.373,
+            50
+          ],
+          [
+            3.365,
+            3.416,
+            3.353,
+            3.402,
+            65
+          ],
+          [
+            3.391,
+            3.399,
+            3.378,
+            3.391,
+            34
+          ],
+          [
+            3.39,
+            3.405,
+            3.375,
+            3.379,
+            21
+          ],
+          [
+            3.379,
+            3.381,
+            3.359,
+            3.373,
+            29
+          ],
+          [
+            3.374,
+            3.412,
+            3.363,
+            3.409,
+            37
+          ],
+          [
+            3.407,
+            3.441,
+            3.407,
+            3.43,
+            38
+          ],
+          [
+            3.431,
+            3.447,
+            3.393,
+            3.423,
+            27
+          ],
+          [
+            3.414,
+            3.425,
+            3.396,
+            3.422,
+            35
+          ],
+          [
+            3.421,
+            3.435,
+            3.403,
+            3.412,
+            28
+          ],
+          [
+            3.402,
+            3.465,
+            3.401,
+            3.455,
+            60
+          ],
+          [
+            3.443,
+            3.47,
+            3.44,
+            3.453,
+            25
+          ],
+          [
+            3.446,
+            3.47,
+            3.443,
+            3.449,
+            25
+          ],
+          [
+            3.445,
+            3.463,
+            3.426,
+            3.43,
+            26
+          ],
+          [
+            3.426,
+            3.455,
+            3.415,
+            3.45,
+            22
+          ],
+          [
+            3.449,
+            3.458,
+            3.419,
+            3.424,
+            25
+          ],
+          [
+            3.424,
+            3.45,
+            3.412,
+            3.45,
+            27
+          ],
+          [
+            3.447,
+            3.485,
+            3.443,
+            3.48,
+            29
+          ],
+          [
+            3.476,
+            3.49,
+            3.44,
+            3.458,
+            24
+          ],
+          [
+            3.452,
+            3.477,
+            3.452,
+            3.47,
+            26
+          ],
+          [
+            3.47,
+            3.491,
+            3.47,
+            3.491,
+            35
+          ]
+        ],
+        "annualDividend": 0.143,
+        "dividendYield": 4.1,
+        "return1y": 14.7
       }
     ],
     "asOf": "2026-12-28T08:15:00.000Z",
@@ -85909,22 +88991,22 @@
     "bondYield10y": {
       "yield10y": 1.55,
       "yield2y": 1.12,
-      "yield30y": 1.96,
-      "asOf": "2026-12-25",
+      "yield30y": 1.93,
+      "asOf": "2026-12-28",
       "source": "中债国债收益率曲线"
     }
   },
   "gold": {
     "status": "live",
-    "updatedAt": "2026-12-28T08:20:56.605Z",
+    "updatedAt": "2026-12-28T10:38:57.899Z",
     "quotes": {
       "international": {
         "symbol": "GC=F",
         "name": "COMEX 黄金",
-        "price": 3614.4,
+        "price": 3612.8,
         "currency": "USD/oz",
-        "changePercent": -0.89,
-        "asOf": "2026-12-28T08:10:47.000Z",
+        "changePercent": -0.93,
+        "asOf": "2026-12-28T10:28:52.000Z",
         "returns": {
           "day20": -0.7,
           "day60": -14,
@@ -85949,19 +89031,19 @@
       },
       "usdCny": {
         "symbol": "USD/CNY",
-        "price": 6.68,
-        "changePercent": -0.33,
-        "asOf": "2026-12-28T08:20:38.000Z"
+        "price": 6.67,
+        "changePercent": -0.49,
+        "asOf": "2026-12-28T10:32:47.000Z"
       },
       "silver": {
         "symbol": "SI=F",
         "name": "COMEX 白银",
-        "price": 41.92,
+        "price": 41.91,
         "previousClose": 42.42,
-        "change": -0.51,
-        "changePercent": -1.19,
+        "change": -0.52,
+        "changePercent": -1.21,
         "currency": "USD/oz",
-        "asOf": "2026-12-28T08:11:03.000Z",
+        "asOf": "2026-12-28T10:28:57.000Z",
         "source": "Yahoo Finance"
       }
     },
@@ -85994,9 +89076,9 @@
       {
         "id": "financialConditions",
         "label": "金融条件",
-        "value": -0.438,
+        "value": null,
         "unit": "",
-        "asOf": "2026-12-18",
+        "asOf": null,
         "note": "正值偏紧，负值偏松。"
       },
       {
@@ -86010,7 +89092,7 @@
       {
         "id": "domesticPremium",
         "label": "上海金折算溢价",
-        "value": -0.04,
+        "value": 0.15,
         "unit": "%",
         "asOf": "2026-12-28",
         "note": "比较 Au99.99 与国际金价人民币折算值。"
@@ -86024,10 +89106,10 @@
       }
     ],
     "answer": {
-      "score": 48,
+      "score": 43,
       "scores": {
         "international": {
-          "score": 36,
+          "score": 30,
           "label": "国际金观察分",
           "basis": "国际金价趋势、半年位置、实际利率、美元与持仓",
           "signals": [
@@ -86038,12 +89120,11 @@
           ]
         },
         "domestic": {
-          "score": 66,
+          "score": 62,
           "label": "人民币金观察分",
           "basis": "上海金价格位置、人民币汇率与国内折溢价",
           "signals": [
-            "人民币金回到近 30 个交易日相对低位",
-            "上海金低于国际金人民币折算价"
+            "人民币金回到近 30 个交易日相对低位"
           ]
         }
       },
@@ -86063,13 +89144,13 @@
       "pricePlan": {
         "status": "research",
         "internationalWatch": {
-          "low": 3508,
-          "high": 3615,
+          "low": 3506,
+          "high": 3613,
           "currency": "USD/oz"
         },
         "internationalUpper": {
-          "low": 3807,
-          "high": 3923,
+          "low": 3805,
+          "high": 3921,
           "currency": "USD/oz"
         },
         "internationalRisk": {
@@ -86078,18 +89159,18 @@
           "currency": "USD/oz"
         },
         "domesticWatch": {
-          "low": 753.1,
-          "high": 776.1,
+          "low": 753,
+          "high": 776,
           "currency": "CNY/g"
         },
         "domesticUpper": {
-          "low": 817.3,
-          "high": 842.2,
+          "low": 817.2,
+          "high": 842.1,
           "currency": "CNY/g"
         },
         "domesticRisk": {
-          "low": 752.5,
-          "high": 752.5,
+          "low": 752.8,
+          "high": 752.8,
           "currency": "CNY/g"
         }
       }
@@ -86814,7 +89895,7 @@
         },
         {
           "date": "2026-12-28",
-          "close": 3614.4
+          "close": 3612.8
         }
       ],
       "domestic": [
@@ -87277,7 +90358,7 @@
         "firstDate": "2026-07-20",
         "lastDate": "2026-12-28",
         "sessions": 112,
-        "fetchedAt": "2026-12-28T08:20:56.426Z",
+        "fetchedAt": "2026-12-28T10:38:56.087Z",
         "requestedStart": "2026-07-20",
         "requestedEnd": "2026-12-28",
         "completeQueries": true,
@@ -88024,9 +91105,9 @@
         [
           3659.7,
           3659.9,
-          3597.6,
-          3614.4,
-          10
+          3597.5,
+          3612.8,
+          11
         ]
       ],
       "domestic": [
@@ -91427,38 +94508,68 @@
       "portfolioValue": null,
       "holdings": [
         {
-          "ticker": "12.712.60.1",
-          "issuer": "12.712.60.1",
+          "ticker": "Tencent Holdings LTD",
+          "issuer": "Tencent Holdings LTD",
+          "weight": 12.7,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Alibaba Group Holding LTD",
+          "issuer": "Alibaba Group Holding LTD",
           "weight": 9.1,
           "changeLabel": null
         },
         {
-          "ticker": "7.30.07.3",
-          "issuer": "7.30.07.3",
+          "ticker": "Bytedance LTD",
+          "issuer": "Bytedance LTD",
+          "weight": 7.3,
+          "changeLabel": null
+        },
+        {
+          "ticker": "PDD Holdings INC",
+          "issuer": "PDD Holdings INC",
           "weight": 4.2,
           "changeLabel": null
         },
         {
-          "ticker": "3.62.11.4",
-          "issuer": "3.62.11.4",
+          "ticker": "Ping AN Insurance Group CO China LTD",
+          "issuer": "Ping AN Insurance Group CO China LTD",
+          "weight": 3.6,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Venturous Holdings Limited",
+          "issuer": "Venturous Holdings Limited",
           "weight": 2.5,
           "changeLabel": null
         },
         {
-          "ticker": "2.30.32.0",
-          "issuer": "2.30.32.0",
+          "ticker": "Full Truck Alliance CO LTD",
+          "issuer": "Full Truck Alliance CO LTD",
           "weight": 2.3,
           "changeLabel": null
         },
         {
-          "ticker": "2.30.71.6",
-          "issuer": "2.30.71.6",
+          "ticker": "Netease INC",
+          "issuer": "Netease INC",
+          "weight": 2.3,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Contemporary Amperex Technology CO LTD",
+          "issuer": "Contemporary Amperex Technology CO LTD",
+          "weight": 2.3,
+          "changeLabel": null
+        },
+        {
+          "ticker": "Anta Sports Products LTD",
+          "issuer": "Anta Sports Products LTD",
           "weight": 2.1,
           "changeLabel": null
         }
       ],
       "sold": [],
-      "trackingScore": 78,
+      "trackingScore": 95,
       "trackingSummary": "定期披露持仓完整，可用于跟踪方向变化，但更新频率低于 13F。",
       "source": "Fidelity 官方月度 Factsheet",
       "sourceUrl": "https://www.fidelityinternational.com/FILPS/Documents/en/current/ret.en.gb.GB00B62Z3C74.pdf",
@@ -91836,7 +94947,7 @@
     }
   ],
   "globalMarkets": {
-    "updatedAt": "2026-12-28T08:21:11.185Z",
+    "updatedAt": "2026-12-28T10:39:12.130Z",
     "insight": {
       "title": "今日市场解读",
       "summary": "全球股市震荡分化，标普500偏强（+0.71%），高息与龙头抗跌"
@@ -94009,11 +97120,11 @@
         "shortName": "港股",
         "code": "HSI.HK",
         "digits": 2,
-        "price": 22345.62,
-        "change": -351.79,
-        "changePercent": -1.55,
-        "return1y": -12.83,
-        "amountYi": 1522.2,
+        "price": 22383.55,
+        "change": -313.86,
+        "changePercent": -1.38,
+        "return1y": -12.68,
+        "amountYi": 1576.9,
         "asOf": "2026-12-28",
         "series": [
           25635.23,
@@ -94262,7 +97373,7 @@
           22230.68,
           22593.49,
           22697.41,
-          22345.62
+          22383.55
         ],
         "klines": [
           [
@@ -94822,7 +97933,7 @@
             22653.63,
             22684.93,
             22330.91,
-            22345.62,
+            22383.55,
             0
           ]
         ],
@@ -95020,7 +98131,7 @@
             22037.53,
             22858.21,
             22037.53,
-            22345.62,
+            22383.55,
             45
           ]
         ],
@@ -95063,7 +98174,7 @@
           },
           {
             "date": "12-28",
-            "pct": -1.55
+            "pct": -1.38
           }
         ]
       },
@@ -95074,11 +98185,11 @@
         "shortName": "恒生科技",
         "code": "HSTECH",
         "digits": 2,
-        "price": 3486.18,
-        "change": -135.6,
-        "changePercent": -3.74,
-        "return1y": 64819.55,
-        "amountYi": 550.5,
+        "price": 3495.72,
+        "change": -126.06,
+        "changePercent": -3.48,
+        "return1y": 64997.21,
+        "amountYi": 569.9,
         "asOf": "2026-12-28",
         "series": [
           5.37,
@@ -95326,7 +98437,7 @@
           3.49,
           3.52,
           3.55,
-          3486.18
+          3495.72
         ],
         "klines": [
           [
@@ -96138,11 +99249,11 @@
         "shortName": "国企指数",
         "code": "HSCEI",
         "digits": 2,
-        "price": 7594.65,
-        "change": -154.29,
-        "changePercent": -1.99,
-        "return1y": -14.59,
-        "amountYi": 588.5,
+        "price": 7609.85,
+        "change": -139.09,
+        "changePercent": -1.79,
+        "return1y": -14.42,
+        "amountYi": 622.4,
         "asOf": "2026-12-28",
         "series": [
           8891.71,
@@ -96391,7 +99502,7 @@
           7581.03,
           7706.27,
           7748.94,
-          7594.65
+          7609.85
         ],
         "klines": [
           [
@@ -96951,7 +100062,7 @@
             7732.52,
             7742.92,
             7588.83,
-            7594.65,
+            7609.85,
             0
           ]
         ],
@@ -97149,7 +100260,7 @@
             7525.83,
             7804.65,
             7525.83,
-            7594.65,
+            7609.85,
             48
           ]
         ],
@@ -97192,7 +100303,7 @@
           },
           {
             "date": "12-28",
-            "pct": -1.99
+            "pct": -1.79
           }
         ]
       },
@@ -100410,10 +103521,10 @@
         "shortName": "美元兑人民币",
         "code": "USD/CNY",
         "digits": 4,
-        "price": 6.6829,
-        "change": -0.0223,
-        "changePercent": -0.33,
-        "return1y": -4.48,
+        "price": 6.6721,
+        "change": -0.0331,
+        "changePercent": -0.49,
+        "return1y": -4.64,
         "amountYi": null,
         "asOf": "2026-12-28",
         "series": [
@@ -100668,7 +103779,7 @@
           6.7052,
           6.7052,
           6.7052,
-          6.6829
+          6.6721
         ],
         "recentBars": [
           {
@@ -100709,7 +103820,7 @@
           },
           {
             "date": "12-28",
-            "pct": -0.33
+            "pct": -0.49
           }
         ]
       },
@@ -100720,10 +103831,10 @@
         "shortName": "港币兑人民币",
         "code": "HKD/CNY",
         "digits": 4,
-        "price": 0.852,
-        "change": -0.0037,
-        "changePercent": -0.43,
-        "return1y": -5.19,
+        "price": 0.8524,
+        "change": -0.0033,
+        "changePercent": -0.39,
+        "return1y": -5.14,
         "amountYi": null,
         "asOf": "2026-12-28",
         "series": [
@@ -100978,7 +104089,7 @@
           0.8563,
           0.8559,
           0.8557,
-          0.852
+          0.8524
         ],
         "recentBars": [
           {
@@ -101019,7 +104130,7 @@
           },
           {
             "date": "12-28",
-            "pct": -0.43
+            "pct": -0.39
           }
         ]
       },
@@ -101030,10 +104141,10 @@
         "shortName": "欧元兑美元",
         "code": "EUR/USD",
         "digits": 4,
-        "price": 1.0685,
-        "change": 0.001,
-        "changePercent": 0.09,
-        "return1y": -8.5,
+        "price": 1.0687,
+        "change": 0.0012,
+        "changePercent": 0.11,
+        "return1y": -8.48,
         "amountYi": null,
         "asOf": "2026-12-28",
         "series": [
@@ -101288,7 +104399,7 @@
           1.0707,
           1.0703,
           1.0675,
-          1.0685
+          1.0687
         ],
         "recentBars": [
           {
@@ -101329,7 +104440,7 @@
           },
           {
             "date": "12-28",
-            "pct": 0.09
+            "pct": 0.11
           }
         ]
       },
@@ -101467,9 +104578,9 @@
         "shortName": "国际金",
         "code": "GC.CMX",
         "digits": 1,
-        "price": 3614.4,
-        "change": -32.3,
-        "changePercent": -0.89,
+        "price": 3612.8,
+        "change": -33.9,
+        "changePercent": -0.93,
         "asOf": "2026-12-28",
         "series": [
           4767.4,
@@ -101651,7 +104762,7 @@
           3607.3,
           3618.6,
           3646.7,
-          3614.4
+          3612.8
         ],
         "recentBars": []
       }
@@ -101659,45 +104770,19 @@
     "calendar": {
       "upcomingDividends": [
         {
-          "id": "up-a-600036.SH-2026-06-30",
-          "date": "2026-03-28",
-          "month": "2026-03",
-          "day": "28",
-          "weekday": "周六",
-          "market": "a",
-          "targetId": "600036",
-          "name": "招商银行",
-          "code": "600036.SH",
-          "detail": "董事会决议通过：10派10.43元(含税)",
-          "status": "董事会决议通过",
-          "isUpcoming": true
-        },
-        {
           "id": "up-a-000651.SZ-2026-09-30",
-          "date": "2026-10-27",
-          "month": "2026-10",
-          "day": "27",
-          "weekday": "周二",
+          "date": "除息待定",
+          "exDividendDate": null,
+          "noticeDate": "2026-10-27",
+          "month": "2026-12",
+          "day": "待定",
+          "weekday": "待定",
           "market": "a",
           "targetId": "000651",
           "name": "格力电器",
           "code": "000651.SZ",
-          "detail": "股东大会决议通过：10派10.00元(含税)",
+          "detail": "股东大会决议通过（10-27公告，除息待定）：10派10.00元(含税)",
           "status": "股东大会决议通过",
-          "isUpcoming": true
-        },
-        {
-          "id": "up-a-601166.SH-2026-06-30",
-          "date": "2026-04-30",
-          "month": "2026-04",
-          "day": "30",
-          "weekday": "周四",
-          "market": "a",
-          "targetId": "601166",
-          "name": "兴业银行",
-          "code": "601166.SH",
-          "detail": "预披露：2026年度中期现金分红金额占半年度归属于合并报表口径母公司普通股股东净利润的比例不高于三分之一",
-          "status": "预披露",
           "isUpcoming": true
         }
       ],
@@ -101777,7 +104862,7 @@
           "targetId": "",
           "name": "阿里巴巴-W",
           "code": "09988.HK",
-          "detail": "分红派息：每股 1.0289 港元",
+          "detail": "分红派息：每股 1.0288 港元",
           "status": "现金派息"
         },
         {
@@ -102349,7 +105434,7 @@
           "targetId": "",
           "name": "汇丰控股",
           "code": "00005.HK",
-          "detail": "分红派息：每股 0.7695 港元",
+          "detail": "分红派息：每股 0.7699 港元",
           "status": "现金派息"
         },
         {
@@ -102484,97 +105569,6 @@
         }
       ],
       "ipos": [
-        {
-          "id": "ipo-hist-03223.HK-2026-08-25",
-          "date": "2026-08-25",
-          "month": "2026-08",
-          "day": "25",
-          "weekday": "周二",
-          "market": "hk",
-          "targetId": "hk-history-03223",
-          "name": "君正股份",
-          "code": "03223.HK",
-          "detail": "已挂牌上市 · 首日表现 0.0%",
-          "status": "已上市"
-        },
-        {
-          "id": "ipo-hist-09615.HK-2026-09-01",
-          "date": "2026-09-01",
-          "month": "2026-09",
-          "day": "01",
-          "weekday": "周二",
-          "market": "hk",
-          "targetId": "hk-history-09615",
-          "name": "梅卡曼德机器人",
-          "code": "09615.HK",
-          "detail": "已挂牌上市 · 首日表现 -1.9%",
-          "status": "已上市"
-        },
-        {
-          "id": "ipo-hist-00625.HK-2026-09-01",
-          "date": "2026-09-01",
-          "month": "2026-09",
-          "day": "01",
-          "weekday": "周二",
-          "market": "hk",
-          "targetId": "hk-history-00625",
-          "name": "希音",
-          "code": "00625.HK",
-          "detail": "已挂牌上市 · 首日表现 -0.1%",
-          "status": "已上市"
-        },
-        {
-          "id": "ipo-hist-03228.HK-2026-09-29",
-          "date": "2026-09-29",
-          "month": "2026-09",
-          "day": "29",
-          "weekday": "周二",
-          "market": "hk",
-          "targetId": "hk-history-03228",
-          "name": "景旺电子",
-          "code": "03228.HK",
-          "detail": "已挂牌上市 · 首日表现 +10.3%",
-          "status": "已上市"
-        },
-        {
-          "id": "ipo-hist-06802.HK-2026-09-30",
-          "date": "2026-09-30",
-          "month": "2026-09",
-          "day": "30",
-          "weekday": "周三",
-          "market": "hk",
-          "targetId": "hk-history-06802",
-          "name": "欢创科技",
-          "code": "06802.HK",
-          "detail": "已挂牌上市 · 首日表现 +265.7%",
-          "status": "已上市"
-        },
-        {
-          "id": "ipo-hist-01256.HK-2026-10-09",
-          "date": "2026-10-09",
-          "month": "2026-10",
-          "day": "09",
-          "weekday": "周五",
-          "market": "hk",
-          "targetId": "hk-history-01256",
-          "name": "奕斯伟计算",
-          "code": "01256.HK",
-          "detail": "已挂牌上市 · 首日表现 -1.0%",
-          "status": "已上市"
-        },
-        {
-          "id": "ipo-hist-02636.HK-2026-10-15",
-          "date": "2026-10-15",
-          "month": "2026-10",
-          "day": "15",
-          "weekday": "周四",
-          "market": "hk",
-          "targetId": "hk-history-02636",
-          "name": "传音控股",
-          "code": "02636.HK",
-          "detail": "已挂牌上市 · 首日表现 -5.7%",
-          "status": "已上市"
-        },
         {
           "id": "ipo-hist-02384.HK-2026-10-28",
           "date": "2026-10-28",
@@ -102719,6 +105713,32 @@
           "status": "申购开启"
         },
         {
+          "id": "ipo-start-03917.HK-2026-12-18",
+          "date": "2026-12-18",
+          "month": "2026-12",
+          "day": "18",
+          "weekday": "周五",
+          "market": "hk",
+          "targetId": "03917",
+          "name": "昆仑新能源材料技术（ 宜昌） 股份有限公司",
+          "code": "03917.HK",
+          "detail": "开启申购 · 发行价 9.03港元",
+          "status": "申购开启"
+        },
+        {
+          "id": "ipo-list-06800.HK-2026-12-18",
+          "date": "2026-12-18",
+          "month": "2026-12",
+          "day": "18",
+          "weekday": "周五",
+          "market": "hk",
+          "targetId": "06800",
+          "name": "深圳市晶存科技股份有限公司",
+          "code": "06800.HK",
+          "detail": "港交所挂牌上市 · 发行价 230.00港元",
+          "status": "挂牌上市"
+        },
+        {
           "id": "ipo-hist-06800.HK-2026-12-18",
           "date": "2026-12-18",
           "month": "2026-12",
@@ -102742,6 +105762,19 @@
           "name": "合肥优艾智合机器人股份有限公司",
           "code": "03671.HK",
           "detail": "开启申购 · 发行价 16.20港元",
+          "status": "申购开启"
+        },
+        {
+          "id": "ipo-start-06155.HK-2026-12-21",
+          "date": "2026-12-21",
+          "month": "2026-12",
+          "day": "21",
+          "weekday": "周一",
+          "market": "hk",
+          "targetId": "06155",
+          "name": "深圳曦华科技股份有限公司",
+          "code": "06155.HK",
+          "detail": "开启申购 · 发行价 38.88港元",
           "status": "申购开启"
         },
         {
@@ -102780,7 +105813,20 @@
           "targetId": "09875",
           "name": "瑶芯微（上海）电子科技股份有限公司",
           "code": "09875.HK",
-          "detail": "申购截止 · 一手本金 HK$0",
+          "detail": "申购截止 · 一手本金 HK$3,232",
+          "status": "截止认购"
+        },
+        {
+          "id": "ipo-end-03917.HK-2026-12-23",
+          "date": "2026-12-23",
+          "month": "2026-12",
+          "day": "23",
+          "weekday": "周三",
+          "market": "hk",
+          "targetId": "03917",
+          "name": "昆仑新能源材料技术（ 宜昌） 股份有限公司",
+          "code": "03917.HK",
+          "detail": "申购截止 · 一手本金 HK$4,561",
           "status": "截止认购"
         },
         {
@@ -102797,6 +105843,19 @@
           "status": "截止认购"
         },
         {
+          "id": "ipo-end-06155.HK-2026-12-24",
+          "date": "2026-12-24",
+          "month": "2026-12",
+          "day": "24",
+          "weekday": "周四",
+          "market": "hk",
+          "targetId": "06155",
+          "name": "深圳曦华科技股份有限公司",
+          "code": "06155.HK",
+          "detail": "申购截止 · 一手本金 HK$3,927",
+          "status": "截止认购"
+        },
+        {
           "id": "ipo-end-03257.HK-2026-12-24",
           "date": "2026-12-24",
           "month": "2026-12",
@@ -102806,7 +105865,7 @@
           "targetId": "03257",
           "name": "珠海精实测控技术股份有限公司",
           "code": "03257.HK",
-          "detail": "申购截止 · 一手本金 HK$0",
+          "detail": "申购截止 · 一手本金 HK$3,720",
           "status": "截止认购"
         },
         {
@@ -102836,6 +105895,19 @@
           "status": "挂牌上市"
         },
         {
+          "id": "ipo-list-03917.HK-2026-12-29",
+          "date": "2026-12-29",
+          "month": "2026-12",
+          "day": "29",
+          "weekday": "周二",
+          "market": "hk",
+          "targetId": "03917",
+          "name": "昆仑新能源材料技术（ 宜昌） 股份有限公司",
+          "code": "03917.HK",
+          "detail": "港交所挂牌上市 · 发行价 9.03港元",
+          "status": "挂牌上市"
+        },
+        {
           "id": "ipo-list-03671.HK-2026-12-30",
           "date": "2026-12-30",
           "month": "2026-12",
@@ -102846,6 +105918,19 @@
           "name": "合肥优艾智合机器人股份有限公司",
           "code": "03671.HK",
           "detail": "港交所挂牌上市 · 发行价 16.20港元",
+          "status": "挂牌上市"
+        },
+        {
+          "id": "ipo-list-06155.HK-2026-12-30",
+          "date": "2026-12-30",
+          "month": "2026-12",
+          "day": "30",
+          "weekday": "周三",
+          "market": "hk",
+          "targetId": "06155",
+          "name": "深圳曦华科技股份有限公司",
+          "code": "06155.HK",
+          "detail": "港交所挂牌上市 · 发行价 38.88港元",
           "status": "挂牌上市"
         },
         {
@@ -102877,5 +105962,5 @@
       ]
     }
   },
-  "revisionAt": "2026-12-28T08:21:11.188Z"
+  "revisionAt": "2026-12-28T10:39:12.133Z"
 }

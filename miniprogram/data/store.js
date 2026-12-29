@@ -1603,7 +1603,9 @@ function fetchLatest(force, options = {}) {
   const supportsShardedHttpCdn = Boolean(
     canUseHttpCdn
       && typeof cdnTransport.fetchBootFromCdn === "function"
-      && !/\.json(\?|$)/i.test(String(cdnUrl)),
+      && (typeof cdnTransport.isShardedCdnUrl === "function"
+        ? cdnTransport.isShardedCdnUrl(cdnUrl)
+        : !/\.json(\?|$)/i.test(String(cdnUrl))),
   );
   const canUseCloudStorageCdn = Boolean(
     cdnTransport

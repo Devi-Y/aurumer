@@ -1,10 +1,31 @@
-// 方案 A：国内极速静态/边缘直连通道（支持已备案 HTTPS 自有域名边缘代理 /aurum/api/live-snapshot 与腾讯云静态存储）。
-// 支持 ?market=boot (~2KB 极速摘要)、?market=hk|us|a|gold|guru 按需分片与全量快照 + ETag 304 协商缓存。
+// 方案 A：国内极速静态/边缘直连通道（支持已备案 HTTPS 自有域名 ESA 边缘切片 /mp/aurum/snapshot、/aurum/snapshot，
+// 兼容旧版动态代理 /aurum/api/live-snapshot 与腾讯云静态存储）。
+// 支持 boot.json (~500B 极速摘要)、{hk,us,a,gold,guru}.json 按需分片与 full.json 全量快照 + ETag 304 协商缓存。
 const CDN_TIMEOUT_MS = 8000;
 const etagByKey = Object.create(null);
 
+const STATIC_SLICE_FILES = {
+  boot: "boot.json",
+  meta: "boot.json",
+  hk: "hk.json",
+  us: "us.json",
+  a: "a.json",
+  ashare: "a.json",
+  gold: "gold.json",
+  guru: "guru.json",
+  investors: "guru.json",
+  full: "full.json",
+  all: "full.json",
+};
+
 function isValidCdnUrl(url) {
   return typeof url === "string" && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\//i.test(url.trim());
+}
+
+function isStaticSliceBaseUrl(url) {
+  if (!isValidCdnUrl(url)) return false;
+  const clean = url.trim().split("?")[0].replace(/\/+$/, "");
+  return /\/aurum\/snapshot$/i.test(clean);
 }
 
 function isShardedCdnUrl(url) {
@@ -20,6 +41,27 @@ function appendQuery(baseUrl, params) {
   if (!entries.length) return baseUrl;
   const qs = entries.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join("&");
   return `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}${qs}`;
+}
+
+function resolveCdnRequestUrl(url, { market = "", force = false } = {}) {
+  const trimmed = String(url || "").trim();
+  const normalizedMarket = String(market || "").trim().toLowerCase();
+  if (isStaticSliceBaseUrl(trimmed)) {
+    const cleanBase = trimmed.split("?")[0].replace(/\/+$/, "");
+    if (force) {
+      const forceApiUrl = cleanBase.replace(/\/(?:mp\/)?aurum\/snapshot$/i, "/aurum/api/live-snapshot");
+      return appendQuery(forceApiUrl, {
+        ...(normalizedMarket && normalizedMarket !== "full" && normalizedMarket !== "all" ? { market: normalizedMarket } : {}),
+        t: Date.now(),
+      });
+    }
+    const fileName = STATIC_SLICE_FILES[normalizedMarket || "full"] || "full.json";
+    return `${cleanBase}/${fileName}`;
+  }
+  return appendQuery(trimmed, {
+    ...(normalizedMarket ? { market: normalizedMarket } : {}),
+    ...(force ? { t: Date.now() } : {}),
+  });
 }
 
 function downloadCloudJson(fileId) {
@@ -120,13 +162,12 @@ function fetchSnapshotFromCdn(url, { force = false, clientUpdatedAt = "", client
   if (!isValidCdnUrl(url)) return Promise.resolve(null);
   if (typeof wx === "undefined" || !wx || typeof wx.request !== "function") return Promise.resolve(null);
   return new Promise((resolve) => {
-    const cacheSlot = `${url}|${market || "full"}`;
+    const normalizedBase = String(url).trim().replace(/\/+$/, "");
+    const normalizedMarket = String(market || "").trim().toLowerCase();
+    const cacheSlot = `${normalizedBase}|${normalizedMarket || "full"}`;
     const header = { accept: "application/json" };
     if (!force && etagByKey[cacheSlot]) header["If-None-Match"] = etagByKey[cacheSlot];
-    const targetUrl = appendQuery(url, {
-      ...(market ? { market } : {}),
-      ...(force ? { t: Date.now() } : {}),
-    });
+    const targetUrl = resolveCdnRequestUrl(url, { market: normalizedMarket, force: Boolean(force) });
     wx.request({
       url: targetUrl,
       method: "GET",
@@ -174,7 +215,9 @@ function fetchBootFromCdn(url, options = {}) {
 
 module.exports = {
   isValidCdnUrl,
+  isStaticSliceBaseUrl,
   isShardedCdnUrl,
+  resolveCdnRequestUrl,
   isValidCloudFileId,
   fetchSnapshotFromCdn,
   fetchBootFromCdn,

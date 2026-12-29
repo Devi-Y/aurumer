@@ -362,6 +362,36 @@ for (const [label, investors] of [
   }
 }
 
+// (e) guruQuotes >= 10 live blue-chips & hk.history K-line coverage >= 90/106
+for (const [label, gQuotes] of [
+  ["data/live-snapshot.json", snapshot?.guruQuotes || {}],
+  ["miniprogram/data/shards/guru.js", guruShard?.guruQuotes || {}],
+]) {
+  const entries = Object.entries(gQuotes || {});
+  const liveEntries = entries.filter(([, q]) => q && Number.isFinite(Number(q.price)) && Number(q.price) > 0);
+  check(
+    liveEntries.length >= 10,
+    `[${label}] guruQuotes 实时蓝筹行情必须 >= 10 只 (实际有效: ${liveEntries.length}/${entries.length})`,
+  );
+  for (const [sym, q] of liveEntries) {
+    check(
+      Array.isArray(q.klines) && q.klines.length > 0,
+      `[${label}] guruQuotes[${sym}].klines 不得为空`,
+    );
+  }
+}
+
+for (const [label, hkHist] of [
+  ["data/live-snapshot.json", snapshot?.hk?.history || []],
+  ["miniprogram/data/shards/hk.js", hkShard?.hk?.history || []],
+]) {
+  const withKlines = hkHist.filter((h) => Array.isArray(h.klines) && h.klines.length > 0).length;
+  check(
+    hkHist.length >= 100 && withKlines >= 90,
+    `[${label}] hk.history K 线覆盖率必须 >= 90/106 (实际: ${withKlines}/${hkHist.length})`,
+  );
+}
+
 // =========================================================================
 // 3. A-Share 20-stock accuracy & yieldImpliedPlan math
 // =========================================================================
@@ -726,6 +756,18 @@ for (const [market, id] of sampleTargets) {
   if (market === "us" && US_NO_GROSS_MARGIN.has(id)) {
     check(!dump.includes("毛利率") && !dump.includes("毛利 "), `[detail:us:${id}] 不得展示不可比或失真的毛利率`);
   }
+  const isUsPoolStock = market === "us" && usPoolItems(snapshot).some((it) => it.id === id);
+  const isAShareStock = market === "a" && (snapshot.aShare.quotes || []).some((q) => q.code.replace(/\.(SH|SZ)$/i, "") === String(id));
+  if (isUsPoolStock || isAShareStock) {
+    const sf = dPage.data.view && dPage.data.view.snowflake;
+    const sfDims = sf && Array.isArray(sf.dims) ? sf.dims : [];
+    const sfScoresValid = sfDims.length === 5 && sfDims.every((x) => x && Number.isFinite(Number(x.score)) && Number(x.score) >= 0 && Number(x.score) <= 100);
+    const sfSrcOk = Boolean(sf && typeof sf.src === "string" && sf.src.startsWith("data:image/svg+xml;base64,"));
+    check(
+      Boolean(sf && sf.kind === "snowflake" && Number.isFinite(Number(sf.avgScore)) && sfScoresValid && sfSrcOk),
+      `[detail:${market}:${id}:#6] 五维体检雪花图必须产出有效 Base64 SVG 与 5 个 0–100 有限数值维度 (avg=${sf?.avgScore}, dims=${sfDims.length})`,
+    );
+  }
   if (market === "us" && usExpensiveGuardSymbols.has(String(id).toUpperCase())) {
     const guard = usExpensiveGuardSymbols.get(String(id).toUpperCase());
     const v = dPage.data.view || {};
@@ -790,8 +832,166 @@ if (fs.existsSync(vipCalcPath)) {
   try {
     const vipCalc = loadFresh(vipCalcPath);
     check(Boolean(vipCalc && typeof vipCalc === "object" && Object.keys(vipCalc).length > 0), "[miniprogram/pages/workspace/vip-calculators.js] 必须导出纯计算函数");
+    if (typeof vipCalc.calcMonthlyCashflowPlan === "function") {
+      for (const strategy of ["steady", "balanced", "smooth"]) {
+        const cfRes = vipCalc.calcMonthlyCashflowPlan(snapshot, { targetMonthly: 5000, strategy, holdOverOneYear: true });
+        check(
+          Boolean(cfRes && Number.isFinite(cfRes.principalCny) && cfRes.principalCny > 0 && Array.isArray(cfRes.months) && cfRes.months.length === 12),
+          `[vip-calculators.js] calcMonthlyCashflowPlan(${strategy}) 必须返回有效本金与 12 个月收息序列`,
+        );
+        scanPoisonStrings(cfRes, `vipCalc.cashflow(${strategy})`);
+      }
+    }
+    if (typeof vipCalc.calcHkIpoBreakeven === "function") {
+      const sampleListing = (snapshot.hk?.listings || [])[0] || {};
+      const ipoRes = vipCalc.calcHkIpoBreakeven({
+        code: sampleListing.code || "00000.HK",
+        name: sampleListing.name || "测试新股",
+        offerPrice: sampleListing.priceHigh || 18.8,
+        boardLotShares: Number(String(sampleListing.boardLot || "500").replace(/,/g, "")) || 500,
+        leverage: 10,
+        lotsWon: 1,
+        ratePct: 3.8,
+        financingDays: 4,
+      });
+      check(
+        Boolean(ipoRes && Number.isFinite(ipoRes.breakevenGainPct) && Array.isArray(ipoRes.scenarios) && ipoRes.scenarios.length >= 6),
+        "[vip-calculators.js] calcHkIpoBreakeven 必须返回有限打和点与 >=6 档盈亏矩阵",
+      );
+      scanPoisonStrings(ipoRes, "vipCalc.hkIpoBreakeven");
+    }
+    if (typeof vipCalc.calcOverseasPlan === "function") {
+      const ovRes = vipCalc.calcOverseasPlan({ route: "ttps_b", annualIncomeCny: 800000, familySize: 3 });
+      check(Boolean(ovRes && ovRes.match && ovRes.fees && ovRes.tax), "[vip-calculators.js] calcOverseasPlan 必须返回完整资格/费用/税费测算");
+      scanPoisonStrings(ovRes, "vipCalc.overseasPlan");
+    }
+    if (typeof vipCalc.calcPersonalCashflowPlan === "function") {
+      const pcfRes = vipCalc.calcPersonalCashflowPlan(snapshot, [
+        { market: "a", id: "600900", amountCny: 200000 },
+        { market: "a", id: "512890", amountCny: 200000 },
+      ], { holdOverOneYear: true });
+      check(
+        Boolean(pcfRes && Number.isFinite(pcfRes.annualNetCny) && Array.isArray(pcfRes.months) && pcfRes.months.length === 12),
+        "[vip-calculators.js] calcPersonalCashflowPlan 必须返回有效年收息与 12 个月分布",
+      );
+      scanPoisonStrings(pcfRes, "vipCalc.personalCashflow");
+    }
+    if (typeof vipCalc.buildSmartMoneyRadar === "function") {
+      const srRes = vipCalc.buildSmartMoneyRadar(snapshot);
+      check(
+        Boolean(srRes && Array.isArray(srRes.allItems) && srRes.allItems.length >= 10),
+        `[vip-calculators.js] buildSmartMoneyRadar 必须产出 >=10 条机构交叉标的 (实际: ${srRes?.allItems?.length})`,
+      );
+      scanPoisonStrings(srRes, "vipCalc.smartMoneyRadar");
+    }
   } catch (err) {
-    check(false, `[miniprogram/pages/workspace/vip-calculators.js] 加载失败: ${err.message}`);
+    check(false, `[miniprogram/pages/workspace/vip-calculators.js] 加载或执行失败: ${err.message}`);
+  }
+}
+
+// Pure math engine check (pages/workspace/vip-ledger.js: #2, #3, #7, #10, #11, #15, #18, #19, #23)
+const vipLedgerPath = path.join(miniDir, "pages", "workspace", "vip-ledger.js");
+check(fs.existsSync(vipLedgerPath), "[miniprogram/pages/workspace/vip-ledger.js] 文件必须存在");
+if (fs.existsSync(vipLedgerPath)) {
+  try {
+    const vipLedger = loadFresh(vipLedgerPath);
+    check(Boolean(vipLedger && typeof vipLedger === "object" && Object.keys(vipLedger).length >= 10), "[vip-ledger.js] 必须完整导出 0.8.6 会员工具纯函数");
+
+    // #11 家庭总账与再平衡
+    for (const prof of ["defensive", "balanced", "growth"]) {
+      const fl = vipLedger.calcFamilyLedger(vipLedger.FAMILY_DEFAULT_ALLOC, prof, snapshot);
+      check(
+        Boolean(fl && Number.isFinite(fl.totalWan) && fl.totalWan > 0 && Array.isArray(fl.sleeves) && fl.sleeves.length === 4 && Array.isArray(fl.donutSegments) && fl.donutSegments.length === 4),
+        `[vip-ledger.js:#11] calcFamilyLedger(${prof}) 必须返回 4 大资产袖口与有限总额`,
+      );
+      scanPoisonStrings(fl, `vipLedger.familyLedger(${prof})`);
+    }
+
+    // #15 黄金回撤压测 (0% / 10% / 20%)
+    for (const gPct of [0, 10, 20]) {
+      const gs = vipLedger.calcGoldStressTest(gPct, 100, snapshot);
+      check(
+        Boolean(gs && gs.goldPct === gPct && gs.maxDrawdownText && Array.isArray(gs.tiers) && gs.tiers.length === 3 && Array.isArray(gs.episodes) && gs.episodes.length >= 2),
+        `[vip-ledger.js:#15] calcGoldStressTest(${gPct}%) 必须返回完整压测档位与历史压力情境`,
+      );
+      scanPoisonStrings(gs, `vipLedger.goldStress(${gPct})`);
+    }
+
+    // #23 家庭资产一页内参
+    const dig = vipLedger.buildFamilyOnePageDigest(snapshot);
+    check(
+      Boolean(dig && Array.isArray(dig.blocks) && dig.blocks.length >= 3 && Array.isArray(dig.macroCards) && dig.macroCards.length >= 4 && typeof dig.copyText === "string" && dig.copyText.length > 40),
+      "[vip-ledger.js:#23] buildFamilyOnePageDigest 必须生成 >=3 个板块与 >=4 张宏观温度卡",
+    );
+    scanPoisonStrings(dig, "vipLedger.onePageDigest");
+
+    // #10 红利再投 10-15 年复利滚雪球
+    for (const principalWan of [50, 100, 300]) {
+      const sb = vipLedger.calcDividendSnowball(snapshot, { principalWan, yieldPct: 4.5, annualAddWan: 5 });
+      check(
+        Boolean(sb && Number.isFinite(sb.year1MonthlyCny) && Number.isFinite(sb.year10MonthlyCny) && sb.year10MonthlyCny > sb.year1MonthlyCny && Array.isArray(sb.milestones) && sb.milestones.length >= 4),
+        `[vip-ledger.js:#10] calcDividendSnowball(${principalWan}万) 必须返回递增的 10 年现金流与 >=4 个里程碑`,
+      );
+      scanPoisonStrings(sb, `vipLedger.snowball(${principalWan})`);
+    }
+
+    // #2 个人打新记账本汇总
+    const sampleIpoRecs = vipLedger.buildSampleIpoLedger(snapshot);
+    check(Array.isArray(sampleIpoRecs) && sampleIpoRecs.length >= 2, "[vip-ledger.js:#2] buildSampleIpoLedger 必须预置 >=2 笔示例记录");
+    const ipoSum = vipLedger.calcIpoLedgerSummary(sampleIpoRecs, snapshot);
+    check(
+      Boolean(ipoSum && Number.isFinite(ipoSum.totalNetHkd) && Number.isFinite(ipoSum.winRatePct) && Array.isArray(ipoSum.entries) && ipoSum.entries.length >= 2),
+      "[vip-ledger.js:#2] calcIpoLedgerSummary 必须产出有限净盈亏与胜率",
+    );
+    scanPoisonStrings(ipoSum, "vipLedger.ipoLedgerSummary");
+
+    // #3 招股书 30 秒体检卡 & 保荐人红黑榜
+    const ipoAudit = vipLedger.buildIpoAuditAndSponsors(snapshot);
+    check(
+      Boolean(
+        ipoAudit
+          && ipoAudit.sampleCount >= 90
+          && Array.isArray(ipoAudit.redList) && ipoAudit.redList.length >= 4
+          && Array.isArray(ipoAudit.blackList) && ipoAudit.blackList.length >= 4
+          && ipoAudit.auditCard && Array.isArray(ipoAudit.auditCard.checks) && ipoAudit.auditCard.checks.length === 4,
+      ),
+      `[vip-ledger.js:#3] buildIpoAuditAndSponsors 必须产出红榜>=4、黑榜>=4、4项体检红绿灯 (实际样本=${ipoAudit?.sampleCount}, red=${ipoAudit?.redList?.length}, black=${ipoAudit?.blackList?.length})`,
+    );
+    scanPoisonStrings(ipoAudit, "vipLedger.ipoAuditAndSponsors");
+
+    // #18 港股通 20% vs 境外户 0-10% 红利税差 & CRS 183 天自查
+    for (const stockType of ["hk_h", "hk_red", "us_w8"]) {
+      const td = vipLedger.calcDividendTaxDiff({ holdingWan: 100, yieldPct: 6, stockType });
+      check(
+        Boolean(td && Number.isFinite(td.saved1yCny) && td.saved1yCny > 0 && Number.isFinite(td.saved10yCny) && td.saved10yCny === td.saved1yCny * 10 && td.crs && Array.isArray(td.crs.items) && td.crs.items.length === 4),
+        `[vip-ledger.js:#18] calcDividendTaxDiff(${stockType}) 必须算出正税差与 4 项 CRS 自查`,
+      );
+      scanPoisonStrings(td, `vipLedger.taxDiff(${stockType})`);
+    }
+
+    // #19 香港/新加坡跨境行前清单
+    const pt0 = vipLedger.buildPretripChecklist({});
+    const ptIds = (vipLedger.PRETRIP_ITEMS || []).slice(0, 2).map((x) => x.id);
+    const ptCheckedMap = Object.fromEntries(ptIds.map((id) => [id, true]));
+    const pt2 = vipLedger.buildPretripChecklist(ptCheckedMap);
+    check(
+      Boolean(pt0 && pt0.totalCount === 8 && pt0.checkedCount === 0 && pt2 && pt2.checkedCount === ptIds.length && Array.isArray(pt0.items) && pt0.items.length === 8),
+      `[vip-ledger.js:#19] buildPretripChecklist 必须返回 8 项清单与准确勾选进度 (total=${pt0?.totalCount}, pt2=${pt2?.checkedCount})`,
+    );
+    scanPoisonStrings(pt0, "vipLedger.pretrip0");
+    scanPoisonStrings(pt2, "vipLedger.pretrip2");
+
+    // #7 15 家大佬季报四象限对比单
+    for (const q of ["all", "new", "add", "trim", "exit"]) {
+      const gb = vipLedger.buildGuruQuarterlyBoard(snapshot, { quadrant: q });
+      check(
+        Boolean(gb && gb.counts && gb.counts.total >= 10 && Array.isArray(gb.rows) && gb.rows.length > 0),
+        `[vip-ledger.js:#7] buildGuruQuarterlyBoard(${q}) 必须返回有效四象限统计与非空列表 (total=${gb?.counts?.total}, rows=${gb?.rows?.length})`,
+      );
+      scanPoisonStrings(gb, `vipLedger.guruBoard(${q})`);
+    }
+  } catch (err) {
+    check(false, `[miniprogram/pages/workspace/vip-ledger.js] 加载或执行失败: ${err.message}`);
   }
 }
 

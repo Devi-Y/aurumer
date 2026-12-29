@@ -28,48 +28,63 @@ const HERO_MOUNTAINS_SVG = toDataUri(
   + '</svg>',
 );
 
+const PERK_LEDGER_SVG = toDataUri(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">'
+  + '<rect x="11" y="9" width="26" height="30" rx="4" fill="#FDE6B6" stroke="#C68B2C" stroke-width="2.8" stroke-linejoin="round"/>'
+  + '<path d="M17 18h14M17 25h14M17 32h9" stroke="#B4781E" stroke-width="2.8" stroke-linecap="round"/>'
+  + '</svg>',
+);
+
 const VIP_PERKS = Array.isArray(COMMUNITY.mePerks) && COMMUNITY.mePerks.length
   ? COMMUNITY.mePerks
   : [
     {
-      id: "cashflow",
+      id: "overview",
       iconKey: "perkShield",
       highlight: true,
       kind: "tool",
-      title: "目标月领现金流沙盘",
-      sub: "12个月收息柱图 · 税后本金反推",
+      title: "家庭总账与一页内参",
+      sub: "股债金配比 · 黄金压测与内参",
+      url: "/pages/workspace/index?tab=overview",
+    },
+    {
+      id: "cashflow",
+      iconKey: "perkRank",
+      kind: "tool",
+      title: "现金流与10年复利",
+      sub: "12月收息柱图 · 红利滚雪球",
       url: "/pages/workspace/index?tab=today",
     },
     {
       id: "ipo",
-      iconKey: "perkRank",
+      iconKey: "perkLedger",
       kind: "tool",
-      title: "港股打新融资打和器",
-      sub: "FINI利息 · 规费 · 6档杠杆盈亏",
+      title: "打新账本与红黑榜",
+      sub: "融资打和 · 战绩账本与保荐榜",
       url: "/pages/workspace/index?tab=ipo",
     },
     {
       id: "overseas",
       iconKey: "perkGlobe",
       kind: "tool",
-      title: "香港高才优才成本测算",
-      sub: "12项新政自评 · 7年账单与税费",
+      title: "高才与红利税差清单",
+      sub: "7年账 · 红利税差与行前清单",
       url: "/pages/workspace/index?tab=overseas",
     },
     {
-      id: "radar",
+      id: "watch",
       iconKey: "perkCompare",
       kind: "tool",
-      title: "聪明钱×低估交叉雷达",
-      sub: "15家机构重仓交集 · 无限自选",
+      title: "大佬季报单与雷达",
+      sub: "15家季报变动 · 低估交叉池",
       url: "/pages/workspace/index?tab=watch",
     },
     {
       id: "club",
       iconKey: "perkClub",
       kind: "club",
-      title: "会员群与主理人1v1答疑",
-      sub: "招股暗盘提醒 · 365天实操互助",
+      title: "会员群与主理人1v1",
+      sub: "招股暗盘提醒 · 365天答疑",
       url: "/pages/community/index",
     },
   ];
@@ -207,7 +222,10 @@ Page({
       homeOff: ICONS.navHomeOff,
       meOn: ICONS.navMeOn,
     },
-    perks: VIP_PERKS.map((p) => ({ ...p, icon: ICONS[p.iconKey] })),
+    perks: VIP_PERKS.map((p) => ({
+      ...p,
+      icon: ICONS[p.iconKey] || (p.iconKey === "perkLedger" ? PERK_LEDGER_SVG : ICONS.perkShield),
+    })),
     isIos: initIos,
     paymentEnabled: true,
     consultOnlyMode: initIos,

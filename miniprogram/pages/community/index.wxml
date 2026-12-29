@@ -88,10 +88,10 @@
     </block>
   </view>
 
-  <!-- 2×2 先试后买交互工具直达矩阵（直接点进对应 Tab 试算） -->
+  <!-- 2×3 先试后买交互工具直达矩阵（直接点进对应 Tab/子视图试算） -->
   <view class="page-card cp-tools-card">
     <view class="cp-sec-head">
-      <text class="cp-sec-title">4大交互决策工具</text>
+      <text class="cp-sec-title">6大交互决策工具</text>
       <text class="cp-sec-sub">均支持先试算后解锁</text>
     </view>
     <view class="cp-tool-grid">

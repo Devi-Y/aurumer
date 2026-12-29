@@ -510,6 +510,20 @@
           </view>
         </view>
       </view>
+
+      <view
+        class="inline-vip-link"
+        data-id="scene_hk_sponsor_audit"
+        data-url="/pages/workspace/index?tab=ipo&sub=audit"
+        bindtap="openWorkspaceLink"
+        hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+        role="button"
+        aria-role="button"
+        aria-label="查看保荐人红黑榜与个人打新记账本"
+      >
+        <text class="inline-vip-link-text">查看保荐人红黑榜与个人打新记账本</text>
+        <text class="inline-vip-link-arrow">›</text>
+      </view>
     </block>
   </view>
 
@@ -1712,8 +1726,56 @@
         </view>
       </view>
 
-      <text class="hk-picker-label">{{guruTrendTitle}}</text>
-      <view wx:if="{{guruTrendRows.length}}">
+      <view class="guru-q-head">
+        <text class="hk-picker-label guru-q-title">{{guruTrendTitle}}</text>
+        <text wx:if="{{guruQuarterSummary}}" class="guru-q-summary">{{guruQuarterSummary}}</text>
+      </view>
+      <view wx:if="{{guruQuarterPills.length}}" class="guru-q-pills">
+        <view
+          wx:for="{{guruQuarterPills}}"
+          wx:key="id"
+          class="guru-q-pill {{guruQuarterFilter === item.id ? 'is-active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="switchGuruQuarterFilter"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          role="button"
+          aria-role="button"
+          aria-selected="{{guruQuarterFilter === item.id}}"
+        >{{item.label}}</view>
+      </view>
+      <view wx:if="{{guruQuarterRows.length}}" class="guru-q-list">
+        <view
+          wx:for="{{guruQuarterRows}}"
+          wx:key="key"
+          class="guru-q-row"
+          data-market="{{item.linkMarket}}"
+          data-id="{{item.linkId}}"
+          data-name="{{item.stockName}}"
+          data-code="{{item.code || item.symbol}}"
+          bindtap="openGuruStock"
+          hover-class="tap-active"
+          aria-role="button"
+        >
+          <view class="guru-q-left">
+            <text class="guru-q-badge is-{{item.tone}}">{{item.actionLabel}}</text>
+            <view class="guru-q-meta">
+              <view class="code-name-line guru-name-wrap">
+                <text class="guru-hold-name">{{item.stockName}}</text>
+                <text wx:if="{{item.code}}" class="code-pill">{{item.code}}</text>
+              </view>
+              <text class="guru-q-who">{{item.investorShort}}</text>
+            </view>
+          </view>
+          <view class="guru-q-right">
+            <view class="guru-q-nums">
+              <text class="guru-q-chg is-{{item.tone}}">{{item.changeText}}</text>
+              <text class="guru-q-wt">{{item.weightText}}</text>
+            </view>
+            <text class="guru-row-chevron {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
+          </view>
+        </view>
+      </view>
+      <view wx:elif="{{guruTrendRows.length}}">
         <view
           wx:for="{{guruTrendRows}}"
           wx:key="key"
@@ -1740,6 +1802,20 @@
         </view>
       </view>
       <view class="a-empty" wx:else><text>{{guruTrendEmptyText}}</text></view>
+
+      <view
+        class="inline-vip-link"
+        data-id="scene_guru_quarterly_diff"
+        data-url="/pages/workspace/index?tab=watch&sub=diff"
+        bindtap="openWorkspaceLink"
+        hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+        role="button"
+        aria-role="button"
+        aria-label="在会员舱查看完整15家大佬季报对比单"
+      >
+        <text class="inline-vip-link-text">在会员舱查看完整15家大佬季报对比单</text>
+        <text class="inline-vip-link-arrow">›</text>
+      </view>
     </block>
 
     <block wx:if="{{guruSubTab === 'holdings'}}">

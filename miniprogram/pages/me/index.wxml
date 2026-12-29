@@ -26,10 +26,10 @@
       <view class="mem-progress-track">
         <view class="mem-progress-fill" style="width: {{expiryProgressPct}}%;"></view>
       </view>
-      <text class="mem-progress-sub">{{joinedExpiry ? ('有效期至 ' + joinedExpiry + ' · 4大工具已全量解锁') : '4大交互决策工具与会员群权益已全量解锁'}}</text>
+      <text class="mem-progress-sub">{{joinedExpiry ? ('有效期至 ' + joinedExpiry + ' · 6大工具已全量解锁') : '6大交互决策工具与会员群权益已全量解锁'}}</text>
     </view>
 
-    <!-- 5项真正会员专属工具与陪伴入口（零免费看板重复充数） -->
+    <!-- 6项真正会员专属工具与陪伴入口（零免费看板重复充数） -->
     <view class="vip-perks-card page-card">
       <view
         wx:for="{{perks}}"
@@ -61,7 +61,7 @@
       <block wx:if="{{consultOnlyMode}}">
         <view class="vip-price-card consult-mode-card">
           <view class="vpc-badge">望岳 · 全球资产与家庭现金流会员</view>
-          <text class="consult-mode-title">4大交互决策工具 · 海外身份测算 · 主理人365天1v1答疑</text>
+          <text class="consult-mode-title">6大交互决策工具 · 跨境税费核验 · 主理人365天1v1答疑</text>
           <text class="consult-mode-desc">当前端暂不提供在线支付，可先免费试算上方工具，或添加主理人微信交流及使用开通码激活。</text>
           <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="copyConsultWechat" role="button" aria-role="button">
             {{copiedWechat ? '✓ 已复制主理人微信，去微信添加' : ('添加主理人微信交流' + (consultWechat ? '（' + consultWechat + '）' : ''))}}

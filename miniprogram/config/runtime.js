@@ -8,7 +8,10 @@
 module.exports = {
   cloudEnv: "cloud1-d6gl8we7c8fa1d672",
   memberFunction: "aurum-member",
-  snapshotCdnUrl: "https://wenyue-sz.com/aurum/api/live-snapshot",
+  // 走阿里云 ESA 大陆边缘直连静态切片（/mp/aurum/snapshot/{boot,hk,us,a,gold,guru,full}.json，
+  // 命中 X-Site-Cache-Status: HIT + X-Swift-CacheTime: 300，~65–110ms；手动下拉强刷自动回源 /aurum/api/live-snapshot）。
+  snapshotCdnUrl: "https://wenyue-sz.com/mp/aurum/snapshot",
+  trackUrl: "https://wenyue-sz.com/api/track?app=wangyue",
   // 1:1 对标问岳（hkg1 香港节点 + 微信支付香港专线直连 + 官方 Native 扫码备份）：
   // 复用已在望岳小程序后台加白的同主体备案域名 wenyue-sz.com；网关未就绪时自动兼容回退云开发 cloudPay。
   paymentApiUrl: "https://wenyue-sz.com/aurum/api/community-pay",

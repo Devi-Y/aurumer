@@ -395,6 +395,115 @@ function pentagonSvg(scores, { size = 196, color = "#133A63" } = {}) {
 }
 
 /**
+ * 8b. Simply Wall St 同款五维体检雪花雷达图 (snowflakeSvg)
+ * 同心圆参考轨道 + 平滑闭合雪花多边形 + 随均分自适应语义色（>=70 翡翠绿 / 50-69 香槟金 / <50 暖绯红）
+ * + 居中留白圆徽（外层 WXML 叠放综合分与五维中文标签，零字库裁剪风险，显式 width/height 纯 Base64 SVG）。
+ */
+function snowflakeSvg(axes, { size = 210, width, height, color } = {}) {
+  const list = Array.isArray(axes) ? axes.slice(0, 5) : [];
+  if (list.length < 5) return "";
+  const vals = list.map((item) => {
+    const raw = item && typeof item === "object" ? item.score : item;
+    const n = Number(raw);
+    return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 50;
+  });
+  const avg = vals.reduce((sum, v) => sum + v, 0) / 5;
+  const w = Number(width) > 0 ? Math.round(Number(width)) : (Number(size) > 0 ? Math.round(Number(size)) : 210);
+  const h = Number(height) > 0 ? Math.round(Number(height)) : (Number(size) > 0 ? Math.round(Number(size)) : 210);
+  const cx = w / 2;
+  const cy = h / 2;
+  const maxR = Math.min(w, h) * 0.435;
+
+  let stroke = color || "#137A4D";
+  let fillStart = color || "#137A4D";
+  let fillEnd = color || "#1EA66C";
+  let ringTint = "#D8EFE4";
+  if (!color) {
+    if (avg >= 70) {
+      stroke = "#137A4D";
+      fillStart = "#137A4D";
+      fillEnd = "#22A96E";
+      ringTint = "#D8EFE4";
+    } else if (avg >= 50) {
+      stroke = "#C5A059";
+      fillStart = "#C5A059";
+      fillEnd = "#E0BE78";
+      ringTint = "#F2E7D2";
+    } else {
+      stroke = "#C94A3D";
+      fillStart = "#C94A3D";
+      fillEnd = "#E06D60";
+      ringTint = "#F7DFDC";
+    }
+  }
+
+  const ptAt = (idx, ratio) => {
+    const rad = ((-90 + idx * 72) * Math.PI) / 180;
+    return [cx + maxR * ratio * Math.cos(rad), cy + maxR * ratio * Math.sin(rad)];
+  };
+
+  const rings = `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(maxR)}" fill="#FAF9F6" stroke="#E5E0D6" stroke-width="1.2"/>`
+    + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(maxR * 0.75)}" fill="none" stroke="#ECE8E0" stroke-width="1"/>`
+    + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(maxR * 0.5)}" fill="none" stroke="#E3DDD2" stroke-width="1" stroke-dasharray="3 3"/>`
+    + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(maxR * 0.25)}" fill="none" stroke="#F0ECE4" stroke-width="1"/>`;
+
+  const spokes = [0, 1, 2, 3, 4].map((i) => {
+    const [x, y] = ptAt(i, 1);
+    return `<line x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(x)}" y2="${f1(y)}" stroke="#E8E4DC" stroke-width="1"/>`
+      + `<circle cx="${f1(x)}" cy="${f1(y)}" r="2.2" fill="#CFC9BE"/>`;
+  }).join("");
+
+  const pts = vals.map((v, i) => ptAt(i, Math.max(0.24, Math.min(1, v / 100))));
+
+  const clampVec = (vx, vy, maxLen) => {
+    const len = Math.hypot(vx, vy);
+    if (!(len > maxLen && len > 0)) return [vx, vy];
+    const scale = maxLen / len;
+    return [vx * scale, vy * scale];
+  };
+
+  let smoothPath = `M${f1(pts[0][0])},${f1(pts[0][1])}`;
+  for (let i = 0; i < 5; i += 1) {
+    const pPrev = pts[(i + 4) % 5];
+    const p0 = pts[i];
+    const p1 = pts[(i + 1) % 5];
+    const pNext = pts[(i + 2) % 5];
+    const segLen = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+    const cap = segLen * 0.30;
+    const [t0x, t0y] = clampVec((p1[0] - pPrev[0]) * 0.14, (p1[1] - pPrev[1]) * 0.14, cap);
+    const [t1x, t1y] = clampVec((pNext[0] - p0[0]) * 0.14, (pNext[1] - p0[1]) * 0.14, cap);
+    smoothPath += `C${f1(p0[0] + t0x)},${f1(p0[1] + t0y)} ${f1(p1[0] - t1x)},${f1(p1[1] - t1y)} ${f1(p1[0])},${f1(p1[1])}`;
+  }
+  smoothPath += "Z";
+
+  const activeSpokes = pts.map(([x, y]) => (
+    `<line x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(x)}" y2="${f1(y)}" stroke="${stroke}" stroke-opacity="0.22" stroke-width="1.15"/>`
+  )).join("");
+
+  const nodes = pts.map(([x, y]) => (
+    `<circle cx="${f1(x)}" cy="${f1(y)}" r="6" fill="${stroke}" fill-opacity="0.16"/>`
+    + `<circle cx="${f1(x)}" cy="${f1(y)}" r="3.5" fill="#FFFFFF" stroke="${stroke}" stroke-width="2.2"/>`
+  )).join("");
+
+  const centerR = Math.max(20, Math.min(28, Math.round(maxR * 0.28)));
+  const centerHub = `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${centerR}" fill="#FFFFFF" fill-opacity="0.94" stroke="${ringTint}" stroke-width="1.6"/>`;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`
+    + `<defs><radialGradient id="sfg" cx="50%" cy="50%" r="54%">`
+    + `<stop offset="0%" stop-color="${fillStart}" stop-opacity="0.34"/>`
+    + `<stop offset="100%" stop-color="${fillEnd}" stop-opacity="0.15"/>`
+    + `</radialGradient></defs>`
+    + rings
+    + spokes
+    + `<path d="${smoothPath}" fill="url(#sfg)" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round"/>`
+    + activeSpokes
+    + nodes
+    + centerHub
+    + "</svg>";
+  return toDataUri(svg);
+}
+
+/**
  * 9. 息记同款 12 个月派息热度柱状分布图 (monthDensitySvg)
  * 直观呈现全年各月除息密集度，当前选中月份高亮为品牌蓝。
  */
@@ -1273,6 +1382,7 @@ module.exports = {
   cleanSparkSvg,
   ipoTrackSvg,
   pentagonSvg,
+  snowflakeSvg,
   monthDensitySvg,
   miniMonthBarsSvg,
   dualLineSvg,

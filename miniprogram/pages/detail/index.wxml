@@ -2,6 +2,7 @@
   <view class="visual-card">
     <view class="visual-head">
       <text class="visual-title">{{item.title}}</text>
+      <text wx:if="{{item.kind == 'snowflake' && item.gradeLabel}}" class="snowflake-grade-pill tone-{{item.tone}}">{{item.gradeLabel}}</text>
       <view wx:if="{{item.isDividendHistory && item.ranges && item.ranges.length}}" class="visual-ranges">
         <text
           wx:for="{{item.ranges}}"
@@ -147,6 +148,31 @@
           <view class="cmp-track"><view class="cmp-fill is-self tone-{{row.tone}}" style="width: {{row.selfWidth}}%;"></view></view>
           <view class="cmp-track"><view class="cmp-fill is-peer" style="width: {{row.peerWidth}}%;"></view></view>
         </view>
+      </view>
+    </view>
+
+    <view wx:if="{{item.kind == 'snowflake'}}" class="snowflake-card tone-{{item.tone}}">
+      <view class="snowflake-main">
+        <view class="snowflake-stage">
+          <image wx:if="{{item.src}}" class="snowflake-img" src="{{item.src}}" mode="aspectFit" aria-hidden="true"></image>
+          <view class="snowflake-center-hub">
+            <text class="snowflake-center-num tone-{{item.tone}}">{{item.avgScore}}</text>
+            <text class="snowflake-center-sub">综合</text>
+          </view>
+        </view>
+        <view class="snowflake-axes">
+          <view class="snowflake-axis-row" wx:for="{{item.dims}}" wx:for-item="dim" wx:key="label">
+            <text class="snowflake-axis-label">{{dim.label}}</text>
+            <view class="snowflake-axis-track" aria-hidden="true">
+              <view class="snowflake-axis-fill tone-{{dim.tone}}" style="width: {{dim.score}}%;"></view>
+            </view>
+            <text class="snowflake-axis-score tone-{{dim.tone}}">{{dim.score}}</text>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{item.takeaway}}" class="snowflake-foot">
+        <view class="snowflake-foot-dot tone-{{item.tone}}" aria-hidden="true"></view>
+        <text class="snowflake-foot-text">{{item.takeaway}}</text>
       </view>
     </view>
 

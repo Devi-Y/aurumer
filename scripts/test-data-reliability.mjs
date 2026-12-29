@@ -853,3 +853,144 @@ test("0.8.2 bundled shards and prebaked search-index have 30/30 US pricePlan, 0 
     );
   }
 });
+
+test("0.8.6 cdn-transport resolves ESA edge-cacheable .json slice URLs, bypasses edge cache on force refresh, and keeps legacy API URL compatibility", async () => {
+  const requestedUrls = [];
+  const requestedHeaders = [];
+  const transport = loadCjs("miniprogram/data/cdn-transport.js", {}, {
+    wx: {
+      request(opts) {
+        requestedUrls.push(opts.url);
+        requestedHeaders.push({ ...(opts.header || {}) });
+        if (opts.header && opts.header["If-None-Match"] === 'W/"boot-v1"') {
+          opts.success({ statusCode: 304, data: "", header: { ETag: 'W/"boot-v1"' } });
+          return;
+        }
+        opts.success({
+          statusCode: 200,
+          data: { updatedAt: "2026-12-29T12:28:35.100Z", guruQuotes: { "00700.HK": { price: 510 } } },
+          header: { ETag: opts.url.endsWith("/boot.json") ? 'W/"boot-v1"' : 'W/"slice-v1"' },
+        });
+      },
+    },
+  });
+
+  // 1. Both /mp/aurum/snapshot and /aurum/snapshot are valid sharded static-slice base URLs
+  for (const base of ["https://wenyue-sz.com/mp/aurum/snapshot", "https://wenyue-sz.com/aurum/snapshot"]) {
+    assert.equal(transport.isValidCdnUrl(base), true);
+    assert.equal(transport.isStaticSliceBaseUrl(base), true);
+    assert.equal(transport.isShardedCdnUrl(base), true);
+    assert.equal(transport.resolveCdnRequestUrl(base, { market: "boot" }), `${base}/boot.json`);
+    assert.equal(transport.resolveCdnRequestUrl(base, { market: "hk" }), `${base}/hk.json`);
+    assert.equal(transport.resolveCdnRequestUrl(base, { market: "us" }), `${base}/us.json`);
+    assert.equal(transport.resolveCdnRequestUrl(base, { market: "a" }), `${base}/a.json`);
+    assert.equal(transport.resolveCdnRequestUrl(base, { market: "gold" }), `${base}/gold.json`);
+    assert.equal(transport.resolveCdnRequestUrl(base, { market: "guru" }), `${base}/guru.json`);
+    assert.equal(transport.resolveCdnRequestUrl(base, {}), `${base}/full.json`);
+    const forceUrl = transport.resolveCdnRequestUrl(base, { market: "a", force: true });
+    assert.match(forceUrl, /^https:\/\/wenyue-sz\.com\/aurum\/api\/live-snapshot\?market=a&t=\d+$/);
+  }
+
+  // 2. Legacy dynamic API URL and single .json URL remain 100% compatible
+  assert.equal(transport.isShardedCdnUrl("https://wenyue-sz.com/aurum/api/live-snapshot"), true);
+  assert.equal(transport.isStaticSliceBaseUrl("https://wenyue-sz.com/aurum/api/live-snapshot"), false);
+  assert.equal(
+    transport.resolveCdnRequestUrl("https://wenyue-sz.com/aurum/api/live-snapshot", { market: "boot" }),
+    "https://wenyue-sz.com/aurum/api/live-snapshot?market=boot",
+  );
+  assert.equal(transport.isShardedCdnUrl("https://cdn.example.com/aurum/live-snapshot.json"), false);
+
+  // 3. fetchBootFromCdn + ETag 304 + market slice + force refresh bypass
+  const edgeBase = "https://wenyue-sz.com/mp/aurum/snapshot";
+  const boot1 = await transport.fetchBootFromCdn(edgeBase);
+  assert.equal(boot1.ok, true);
+  assert.equal(requestedUrls.at(-1), `${edgeBase}/boot.json`);
+
+  const boot2 = await transport.fetchBootFromCdn(edgeBase, { clientUpdatedAt: "2026-12-29T12:28:35.100Z" });
+  assert.equal(boot2.ok, true);
+  assert.equal(boot2.unchanged, true);
+  assert.equal(boot2.cache, "cdn-304");
+  assert.equal(requestedHeaders.at(-1)["If-None-Match"], 'W/"boot-v1"');
+
+  const guruRes = await transport.fetchSnapshotFromCdn(edgeBase, { market: "guru" });
+  assert.equal(guruRes.ok, true);
+  assert.equal(requestedUrls.at(-1), `${edgeBase}/guru.json`);
+  assert.equal(guruRes.data.guruQuotes["00700.HK"].price, 510);
+
+  const forcedFull = await transport.fetchSnapshotFromCdn(edgeBase, { force: true });
+  assert.equal(forcedFull.ok, true);
+  assert.match(requestedUrls.at(-1), /^https:\/\/wenyue-sz\.com\/aurum\/api\/live-snapshot\?t=\d+$/);
+  assert.equal(requestedHeaders.at(-1)["If-None-Match"], undefined);
+
+  // 4. End-to-end store.js + real cdn-transport.js with static-slice base URL & guruQuotes propagation
+  const bundle = freshFixture(-3 * hour);
+  const newer = freshFixture(-0.5 * hour);
+  const storeUrls = [];
+  const storage = new Map();
+  const realTransport = loadCjs("miniprogram/data/cdn-transport.js", {}, {
+    wx: {
+      request(opts) {
+        storeUrls.push(opts.url);
+        if (opts.url.endsWith("/boot.json")) {
+          opts.success({
+            statusCode: 200,
+            data: { kind: "boot", status: "live", updatedAt: newer.updatedAt, revisionAt: newer.updatedAt, subs: { guru: "15家大佬持仓" } },
+            header: { ETag: 'W/"e2e-boot"' },
+          });
+          return;
+        }
+        if (opts.url.endsWith("/guru.json")) {
+          opts.success({
+            statusCode: 200,
+            data: {
+              kind: "shard",
+              market: "guru",
+              status: "live",
+              updatedAt: newer.updatedAt,
+              revisionAt: newer.updatedAt,
+              investors: clone(newer.investors),
+              guruQuotes: { "00700.HK": { price: 525.5, changePercent: 1.9 } },
+            },
+            header: { ETag: 'W/"e2e-guru"' },
+          });
+          return;
+        }
+        opts.success({
+          statusCode: 200,
+          data: { kind: "shard", market: "a", status: "live", updatedAt: newer.updatedAt, aShare: clone(newer.aShare) },
+          header: {},
+        });
+      },
+    },
+  });
+  const e2eStore = loadCjs("miniprogram/data/store.js", {
+    "./shards/meta": { status: "live", updatedAt: bundle.updatedAt, sources: bundle.sources || [], actionsFresh: true },
+    "./shards/hk": { hk: clone(bundle.hk) },
+    "./shards/us": { us: clone(bundle.us), globalMarkets: clone(bundle.globalMarkets) },
+    "./shards/a": { aShare: clone(bundle.aShare) },
+    "./shards/gold": { gold: clone(bundle.gold) },
+    "./shards/guru": { investors: clone(bundle.investors) },
+    "../config/runtime": { snapshotCdnUrl: edgeBase, freeDataDirectOnly: true },
+    "./cdn-transport": realTransport,
+  }, {
+    wx: {
+      canIUse: () => true,
+      getStorageSync: (k) => storage.get(k) ?? null,
+      setStorageSync: (k, v) => storage.set(k, v),
+      setStorage: ({ key, data, success }) => { storage.set(key, data); if (typeof success === "function") success(); },
+      removeStorage: ({ key }) => storage.delete(key),
+    },
+  });
+  const guruUpdates = await new Promise((resolve) => {
+    const out = [];
+    e2eStore.loadSnapshot((s, src, m) => out.push({ snapshot: s, source: src, meta: m }), () => resolve(out), { market: "guru" });
+  });
+  assert.ok(storeUrls.includes(`${edgeBase}/boot.json`), "store must check static boot.json first");
+  assert.ok(storeUrls.includes(`${edgeBase}/guru.json`), "store must fetch static guru.json slice");
+  assert.equal(guruUpdates.at(-1).snapshot.guruQuotes["00700.HK"].price, 525.5, "guru.json guruQuotes must propagate through store");
+
+  await new Promise((resolve) => {
+    e2eStore.loadSnapshot(() => {}, resolve, { market: "a", force: true });
+  });
+  assert.match(storeUrls.at(-1), /^https:\/\/wenyue-sz\.com\/aurum\/api\/live-snapshot\?market=a&t=\d+$/, "force refresh must bypass static edge cache");
+});

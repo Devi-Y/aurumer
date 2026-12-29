@@ -41,6 +41,7 @@ const {
   groupedBarsSvg,
   zoneSparklineSvg,
   pentagonSvg,
+  snowflakeSvg,
   dualLineSvg,
   aggregateWeeklyKlines,
   computeKlineMeta,
@@ -1576,6 +1577,216 @@ function buildUSEtfView(base, item, snapshot) {
   base.sourceNote = quoteDate ? `公开美股行情 · 截至 ${quoteDate}` : "公开美股行情";
 }
 
+function clampSnowScore(val, fallback = 50) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(15, Math.min(96, Math.round(n)));
+}
+
+function blendSnowScores(parts, fallback = 50) {
+  let sumW = 0;
+  let sumV = 0;
+  for (const [val, w] of parts) {
+    if (val != null && Number.isFinite(Number(val)) && w > 0) {
+      sumV += Math.max(12, Math.min(98, Number(val))) * w;
+      sumW += w;
+    }
+  }
+  return sumW > 0 ? clampSnowScore(sumV / sumW, fallback) : fallback;
+}
+
+function snowToneFor(score) {
+  if (score >= 70) return "emerald";
+  if (score >= 50) return "gold";
+  return "crimson";
+}
+
+function buildSnowflakeVisual(rawAxes, title = "五维体检雪花图") {
+  const dims = (Array.isArray(rawAxes) ? rawAxes : []).slice(0, 5).map((d) => {
+    const score = clampSnowScore(d && d.score, 50);
+    return {
+      label: String((d && d.label) || ""),
+      score,
+      tone: snowToneFor(score),
+    };
+  });
+  if (dims.length < 5) return null;
+  const avgScore = Math.round(dims.reduce((s, d) => s + d.score, 0) / 5);
+  const tone = snowToneFor(avgScore);
+  const gradeLabel = avgScore >= 70 ? "体检良好" : (avgScore >= 50 ? "均衡观察" : "重点留意");
+  const ranked = [...dims].sort((a, b) => b.score - a.score);
+  const best = ranked[0];
+  const second = ranked[1];
+  const worst = ranked[ranked.length - 1];
+  let takeaway = "";
+  if (avgScore >= 75 && worst.score >= 60) {
+    takeaway = `五维均衡扎实，${best.label}项最亮眼`;
+  } else if (avgScore >= 70) {
+    takeaway = `${best.label}${second.label}突出，留意${worst.label}偏弱`;
+  } else if (avgScore >= 50) {
+    takeaway = `${best.label}具支撑，${worst.label}有待改善`;
+  } else {
+    takeaway = `${worst.label}承压明显，宜多看财务依据`;
+  }
+  return withChartMeta({
+    kind: "snowflake",
+    title,
+    src: snowflakeSvg(dims, { width: 210, height: 210 }),
+    avgScore,
+    avgScoreText: `${avgScore}分`,
+    tone,
+    gradeLabel,
+    takeaway,
+    dims,
+  });
+}
+
+function buildUsSnowflake({ raw, fund, isUsBank, cleanGm, fcfValue, cashValue, pricePosition }) {
+  const pe = hasNumber(fund.pe) && Number(fund.pe) > 0 ? Number(fund.pe) : null;
+  const peSub = pe != null
+    ? (pe <= 15 ? 92 - (pe - 8) * 0.6 : (pe <= 35 ? 88 - (pe - 15) * 1.6 : 56 - (pe - 35) * 0.8))
+    : null;
+  const hi52 = hasNumber(raw.high52w) ? Number(raw.high52w) : null;
+  const lo52 = hasNumber(raw.low52w) ? Number(raw.low52w) : null;
+  const px = hasNumber(raw.price) ? Number(raw.price) : (hasNumber(raw.currentPrice) ? Number(raw.currentPrice) : null);
+  const pos52 = (px != null && hi52 != null && lo52 != null && hi52 > lo52)
+    ? Math.max(0, Math.min(1, (px - lo52) / (hi52 - lo52)))
+    : pricePosition;
+  const posSub = pos52 != null ? 20 + (1 - pos52) * 70 : null;
+  const valueScore = peSub != null
+    ? blendSnowScores([[peSub, 0.68], [posSub, 0.32]], 52)
+    : blendSnowScores([[32, 0.42], [posSub, 0.58]], 42);
+
+  const revG = hasNumber(fund.revenueGrowth) ? Number(fund.revenueGrowth) : null;
+  const revSub = revG != null ? 46 + Math.max(-35, Math.min(55, revG)) * 1.05 : null;
+  const revHist = Array.isArray(fund.revenueHistory) ? fund.revenueHistory.filter(hasNumber).map(Number) : [];
+  let revTrendSub = null;
+  if (revHist.length >= 2 && revHist[revHist.length - 1] > 0 && revHist[0] > 0) {
+    const yrs = revHist.length - 1;
+    const cagr = (((revHist[0] / revHist[revHist.length - 1]) ** (1 / yrs)) - 1) * 100;
+    if (Number.isFinite(cagr)) revTrendSub = 48 + Math.max(-25, Math.min(45, cagr)) * 1.05;
+  }
+  const growthScore = blendSnowScores([[revSub, 0.68], [revTrendSub, 0.32]], 50);
+
+  const roeSub = hasNumber(fund.roe) ? 34 + Math.max(-20, Math.min(60, Number(fund.roe))) * 1.15 : null;
+  const pmSub = hasNumber(fund.profitMargin) ? 36 + Math.max(-30, Math.min(50, Number(fund.profitMargin))) * 1.25 : null;
+  const gmSub = cleanGm != null ? 24 + Math.max(0, Math.min(85, Number(cleanGm))) * 0.86 : null;
+  const profitScore = blendSnowScores([[roeSub, 0.4], [pmSub, 0.38], [gmSub, 0.22]], 52);
+
+  const mcap = hasNumber(fund.marketCap) && Number(fund.marketCap) > 0 ? Number(fund.marketCap) : null;
+  const niPos = hasNumber(fund.netIncome) ? (Number(fund.netIncome) > 0 ? 78 : 30) : null;
+  let healthScore;
+  if (isUsBank) {
+    const bankRoe = hasNumber(fund.roe) ? 46 + Math.max(0, Number(fund.roe)) * 2.2 : null;
+    const bankLiq = hasNumber(fund.liquidAssets) && Number(fund.liquidAssets) > 0 ? 78 : 60;
+    healthScore = blendSnowScores([[bankRoe, 0.45], [niPos, 0.35], [bankLiq, 0.2]], 68);
+  } else {
+    let fcfSub = null;
+    if (fcfValue != null) {
+      if (fcfValue > 0 && mcap) {
+        const fcfYield = (fcfValue / mcap) * 100;
+        fcfSub = 54 + Math.min(40, fcfYield * 8.5);
+      } else if (fcfValue > 0) {
+        fcfSub = 52 + Math.log10(Math.max(1, fcfValue / 1e8)) * 12;
+      } else {
+        fcfSub = 26;
+      }
+    }
+    const cashSub = cashValue != null && cashValue > 0
+      ? 50 + Math.log10(Math.max(1, cashValue / 1e8)) * 12
+      : (hasNumber(fund.liquidAssets) && Number(fund.liquidAssets) > 0 ? 64 : null);
+    healthScore = blendSnowScores([[fcfSub, 0.5], [cashSub, 0.3], [niPos, 0.2]], 56);
+  }
+
+  const dy = hasNumber(raw.dividendYield) && Number(raw.dividendYield) >= 0 ? Number(raw.dividendYield) : 0;
+  const ret1y = hasNumber(raw.return1y) ? Number(raw.return1y) : null;
+  const ma200Gap = hasNumber(raw.ma200GapPct) ? Number(raw.ma200GapPct) : null;
+  const retSub = ret1y != null ? 52 + Math.max(-55, Math.min(80, ret1y)) * 0.55 : null;
+  const maSub = ma200Gap != null ? 54 + Math.max(-35, Math.min(35, ma200Gap)) * 0.65 : null;
+  const dySub = dy >= 0.4 ? Math.min(92, 46 + dy * 14) : null;
+  const returnScore = dy >= 1.5
+    ? blendSnowScores([[dySub, 0.48], [retSub, 0.34], [maSub, 0.18]], 54)
+    : blendSnowScores([[retSub, 0.62], [maSub, 0.28], [dySub, 0.1]], 52);
+
+  return buildSnowflakeVisual([
+    { label: "估值", score: valueScore },
+    { label: "成长", score: growthScore },
+    { label: "赚钱", score: profitScore },
+    { label: "健康", score: healthScore },
+    { label: "回报", score: returnScore },
+  ], "五维体检雪花图");
+}
+
+function buildAShareSnowflake({ raw, financials, historical, isBank, cleanCc, cleanFcf, cleanFcfMargin, stabilityInfo, aYieldRankPct, cnBond10y }) {
+  const pe = hasNumber(raw.pe) && Number(raw.pe) > 0 ? Number(raw.pe) : null;
+  const pb = hasNumber(raw.pb) && Number(raw.pb) > 0 ? Number(raw.pb) : null;
+  const peSub = pe != null
+    ? (pe <= 8 ? 90 : (pe <= 15 ? 90 - (pe - 8) * 2.2 : (pe <= 25 ? 74 - (pe - 15) * 2.4 : 50 - (pe - 25) * 1.2)))
+    : null;
+  const pbSub = pb != null
+    ? (pb <= 0.7 ? 92 : (pb <= 1.5 ? 92 - (pb - 0.7) * 22 : (pb <= 3.0 ? 74 - (pb - 1.5) * 16 : 50 - (pb - 3.0) * 8)))
+    : null;
+  const hi52 = hasNumber(raw.high52w) ? Number(raw.high52w) : null;
+  const lo52 = hasNumber(raw.low52w) ? Number(raw.low52w) : null;
+  const px = hasNumber(raw.currentPrice) ? Number(raw.currentPrice) : null;
+  const posSub = (px != null && hi52 != null && lo52 != null && hi52 > lo52)
+    ? 22 + (1 - Math.max(0, Math.min(1, (px - lo52) / (hi52 - lo52)))) * 66
+    : null;
+  const spreadSub = (historical && hasNumber(historical.yieldPercent) && cnBond10y != null)
+    ? 44 + (Number(historical.yieldPercent) - cnBond10y) * 15
+    : null;
+  const valueScore = blendSnowScores([[peSub, 0.38], [pbSub, 0.3], [spreadSub ?? posSub, 0.32]], 56);
+
+  const revG = hasNumber(financials.revenueGrowth) ? Number(financials.revenueGrowth) : null;
+  const npG = hasNumber(financials.netProfitGrowth) ? Number(financials.netProfitGrowth) : null;
+  const revSub = revG != null ? 52 + Math.max(-25, Math.min(25, revG)) * 1.6 : null;
+  const npSub = npG != null ? 52 + Math.max(-30, Math.min(30, npG)) * 1.25 : null;
+  const stabBase = stabilityInfo && stabilityInfo.score != null ? Number(stabilityInfo.score) : null;
+  const growthScore = blendSnowScores([[revSub, 0.45], [npSub, 0.4], [stabBase, 0.15]], 50);
+
+  const roe = hasNumber(financials.roe) ? Number(financials.roe) : null;
+  const roeSub = roe != null ? 24 + Math.max(0, Math.min(22, roe)) * 3.5 : null;
+  let nmSub = null;
+  if (hasNumber(financials.netProfit) && hasNumber(financials.revenue) && Number(financials.revenue) > 0) {
+    const nm = (Number(financials.netProfit) / Number(financials.revenue)) * 100;
+    if (Number.isFinite(nm)) nmSub = 28 + Math.max(-10, Math.min(45, nm)) * 1.45;
+  }
+  const profitScore = blendSnowScores([[roeSub, 0.65], [nmSub, 0.35]], 52);
+
+  const payout = hasNumber(financials.payoutRatio) && Number(financials.payoutRatio) > 0 ? Number(financials.payoutRatio) : null;
+  const payoutSafe = payout != null
+    ? (payout >= 25 && payout <= 78 ? 84 : (payout > 78 && payout <= 95 ? 64 : (payout > 95 ? 42 : 66)))
+    : null;
+  let healthScore;
+  if (isBank) {
+    const bankRoe = roe != null ? 44 + Math.max(0, Math.min(18, roe)) * 2.8 : null;
+    healthScore = blendSnowScores([[payoutSafe, 0.4], [bankRoe, 0.35], [stabBase, 0.25]], 72);
+  } else {
+    const ccSub = hasNumber(cleanCc) ? 30 + Math.max(0, Math.min(2.2, Number(cleanCc))) * 30 : null;
+    const fcfMSub = hasNumber(cleanFcfMargin)
+      ? (Number(cleanFcfMargin) >= 0 ? 52 + Math.min(42, Number(cleanFcfMargin) * 1.15) : 46 + Math.max(-30, Number(cleanFcfMargin)) * 1.0)
+      : (hasNumber(cleanFcf) ? (Number(cleanFcf) > 0 ? 74 : 36) : null);
+    healthScore = blendSnowScores([[ccSub, 0.4], [fcfMSub, 0.35], [payoutSafe, 0.25]], 58);
+  }
+
+  let dividendScore;
+  if (historical && hasNumber(historical.yieldPercent)) {
+    const ySub = 24 + Math.max(0, Math.min(6.5, Number(historical.yieldPercent))) * 11.5;
+    const rSub = aYieldRankPct != null ? 28 + Math.max(0, Math.min(100, aYieldRankPct)) * 0.68 : null;
+    dividendScore = blendSnowScores([[ySub, 0.45], [stabBase, 0.35], [rSub ?? ySub, 0.2]], 60);
+  } else {
+    dividendScore = stabBase != null ? clampSnowScore(stabBase, 45) : 45;
+  }
+
+  return buildSnowflakeVisual([
+    { label: "估值", score: valueScore },
+    { label: "成长", score: growthScore },
+    { label: "赚钱", score: profitScore },
+    { label: "健康", score: healthScore },
+    { label: "分红", score: dividendScore },
+  ], "五维体检雪花图");
+}
+
 function buildUSView(base, item, snapshot) {
   const raw = item.raw || {};
   if (raw.assetType === "etf") {
@@ -1816,47 +2027,17 @@ function buildUSView(base, item, snapshot) {
       })
     : null;
 
-  const clampRadar = (v) => Math.max(15, Math.min(95, Math.round(v)));
-  const peScore = hasNumber(fund.pe) && fund.pe > 0 ? clampRadar(96 - (Number(fund.pe) - 14) * 1.45) : 48;
-  const rgScore = hasNumber(fund.revenueGrowth) ? clampRadar(42 + Number(fund.revenueGrowth) * 0.85) : 50;
-  const pmScore = hasNumber(fund.profitMargin) ? clampRadar(32 + Number(fund.profitMargin) * 1.15) : 50;
-  const cfScore = fcfValue != null ? (fcfValue > 0 ? clampRadar(48 + Math.log10(Math.max(1, fcfValue / 1e8)) * 13) : 24) : (cashValue > 0 ? 70 : 50);
-  const posScore = pricePosition != null ? clampRadar((1 - pricePosition) * 100) : 50;
-  const usRadarDims = [
-    {
-      label: "估值性价比",
-      score: peScore,
-      valueText: hasNumber(fund.pe) && fund.pe > 0 ? `${peScore}分 · PE ${Number(fund.pe).toFixed(1)}倍` : `${peScore}分`,
-    },
-    {
-      label: "营收成长",
-      score: rgScore,
-      valueText: hasNumber(fund.revenueGrowth) ? `${rgScore}分 · ${formatPercent(fund.revenueGrowth)}` : `${rgScore}分`,
-    },
-    {
-      label: "盈利厚度",
-      score: pmScore,
-      valueText: hasNumber(fund.profitMargin) ? `${pmScore}分 · 净利${formatPercent(fund.profitMargin)}` : `${pmScore}分`,
-    },
-    {
-      label: "现金家底",
-      score: cfScore,
-      valueText: fcfValue != null ? `${cfScore}分 · $${formatLarge(fcfValue)}` : (cashValue != null ? `${cfScore}分 · $${formatLarge(cashValue)}` : `${cfScore}分`),
-    },
-    {
-      label: "低位吸引力",
-      score: posScore,
-      valueText: pricePosition != null ? `${posScore}分 · 处${Math.round(pricePosition * 100)}%位` : `${posScore}分`,
-    },
-  ];
-  const usPentagon = withChartMeta({
-    kind: "pentagon",
-    title: "五维基本面雷达",
-    src: pentagonSvg(usRadarDims.map((d) => d.score)),
-    avgScoreText: `${Math.round(usRadarDims.reduce((s, d) => s + d.score, 0) / 5)}分`,
-    dims: usRadarDims,
+  const usSnowflake = buildUsSnowflake({
+    raw,
+    fund,
+    isUsBank,
+    cleanGm,
+    fcfValue,
+    cashValue,
+    pricePosition,
   });
-  base.hasPentagon = Boolean(usPentagon);
+  base.snowflake = usSnowflake;
+  base.hasPentagon = Boolean(usSnowflake);
 
   setCharts(
     base,
@@ -1886,7 +2067,7 @@ function buildUSView(base, item, snapshot) {
       })
     : null;
 
-  base.overviewCharts = [usPentagon, usDualFinVisual || usPeerBench || usVsVooVisual || marginBars].filter(Boolean).slice(0, 2);
+  base.overviewCharts = [usSnowflake, usDualFinVisual || usPeerBench || usVsVooVisual || marginBars].filter(Boolean).slice(0, 2);
 
   // 「价格」保留走势和扇形分位表盘，「动态」集中展示公告与近期营收/盈利趋势。
   base.trendCharts = [
@@ -2302,41 +2483,25 @@ function buildAShareView(base, item, snapshot) {
       });
     }
   }
-  let aPentagon = null;
-  if (raw.assetType !== "fund" && historical) {
-    const clampR = (v) => Math.max(18, Math.min(98, Math.round(v)));
-    const yPct = Number(historical.yieldPercent) || 0;
-    const yScore = clampR(yPct * 16.5);
-    const sScore = stabilityInfo.score != null ? clampR(stabilityInfo.score) : 56;
-    const bankScore = hasNumber(financials.netProfitGrowth) ? clampR(68 + Number(financials.netProfitGrowth) * 1.4) : 66;
-    const ccScore = hasNumber(cleanCc) ? clampR(Number(cleanCc) * 58) : (Number(cleanFcf) > 0 ? 76 : 48);
-    const roeScore = hasNumber(financials.roe) ? clampR(Number(financials.roe) * 5.4) : 52;
-    const rankScore = aYieldRankPct != null ? clampR(aYieldRankPct) : 50;
-    const aDims = [
-      { label: "股息吸引", score: yScore, valueText: `${yScore}分 · ${yieldText}` },
-      { label: "分红稳定", score: sScore, valueText: stabilityInfo.score != null ? `${sScore}分` : `${sScore}分 · 待核` },
-      isBank
-        ? {
-            label: "盈利稳健",
-            score: bankScore,
-            valueText: hasNumber(financials.netProfit) ? `${bankScore}分 · ${formatLarge(financials.netProfit)}` : `${bankScore}分`,
-          }
-        : {
-            label: "现金覆盖",
-            score: ccScore,
-            valueText: hasNumber(cleanCc) ? `${ccScore}分 · ${Number(cleanCc).toFixed(2)}倍` : (hasNumber(cleanFcf) ? `${ccScore}分 · ${formatLarge(cleanFcf)}` : `${ccScore}分`),
-          },
-      { label: "股东回报", score: roeScore, valueText: hasNumber(financials.roe) ? `${roeScore}分 · ${formatPercent(financials.roe)}` : `${roeScore}分` },
-      { label: "高息分位", score: rankScore, valueText: aYieldRankPct != null ? `${rankScore}分 · 高于${aYieldRankPct}%日` : `${rankScore}分` },
-    ];
-    aPentagon = withChartMeta({
-      kind: "pentagon",
-      title: "五维收息质量雷达",
-      src: pentagonSvg(aDims.map((d) => d.score), { color: "#133A63" }),
-      avgScoreText: `${Math.round(aDims.reduce((s, d) => s + d.score, 0) / 5)}分`,
-      dims: aDims,
+  const cnBond10y = hasNumber(snapshot?.aShare?.bondYield10y?.yield10y)
+    ? Number(snapshot.aShare.bondYield10y.yield10y)
+    : null;
+  let aSnowflake = null;
+  if (raw.assetType !== "fund") {
+    aSnowflake = buildAShareSnowflake({
+      raw,
+      financials,
+      historical,
+      isBank,
+      cleanCc,
+      cleanFcf,
+      cleanFcfMargin,
+      stabilityInfo,
+      aYieldRankPct,
+      cnBond10y,
     });
-    base.hasPentagon = true;
+    base.snowflake = aSnowflake;
+    base.hasPentagon = Boolean(aSnowflake);
   }
   const allDists = (Array.isArray(financials.dividendHistory) ? financials.dividendHistory : [])
     .flatMap((yr) => (Array.isArray(yr && yr.distributions) ? yr.distributions : []))
@@ -2470,7 +2635,7 @@ function buildAShareView(base, item, snapshot) {
     cashQualityTiles,
   ].filter(Boolean);
   base.overviewCharts = [
-    aPentagon || aYieldBandMeter || aPayoutDonut,
+    aSnowflake || aYieldBandMeter || aPayoutDonut,
     aDivHistoryChart,
   ].filter(Boolean).slice(0, 2);
   base.evidenceCharts = [
@@ -2481,9 +2646,6 @@ function buildAShareView(base, item, snapshot) {
     ].filter(Boolean), "成长质量"),
   ].filter(Boolean);
 
-  const cnBond10y = hasNumber(snapshot?.aShare?.bondYield10y?.yield10y)
-    ? Number(snapshot.aShare.bondYield10y.yield10y)
-    : null;
   const bondSpreadPct = (historical && hasNumber(historical.yieldPercent) && cnBond10y != null)
     ? Number(historical.yieldPercent) - cnBond10y
     : null;

@@ -145,16 +145,16 @@
   font-weight: 560;
 }
 
-/* 5 项专属会员工具与陪伴入口卡 */
+/* 6 项专属会员工具与陪伴入口卡 */
 .vip-perks-card {
-  padding: 10rpx 28rpx;
+  padding: 8rpx 28rpx;
 }
 
 .vp-row {
   display: flex;
   align-items: center;
   gap: 20rpx;
-  padding: 22rpx 0;
+  padding: 20rpx 0;
   border-bottom: 1rpx solid #EFECE6;
 }
 

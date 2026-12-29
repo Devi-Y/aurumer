@@ -731,8 +731,9 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
   const hkDetailId = hkListingsSnap || "hk-history-06800";
 
   const detailTargets = [
-    { key: "NVDA", url: "/pages/detail/index?market=us&id=NVDA", shot: "v084-detail.png" },
+    { key: "NVDA", url: "/pages/detail/index?market=us&id=NVDA", shot: "v084-detail.png", checkSnowflake: true, snowflakeShot: "v086-detail-snowflake.png" },
     { key: "AAPL", url: "/pages/detail/index?market=us&id=AAPL" },
+    { key: "600900", url: "/pages/detail/index?market=a&id=600900", checkSnowflake: true },
     { key: "512890", url: "/pages/detail/index?market=a&id=512890" },
     { key: "gold:track", url: "/pages/detail/index?market=gold&id=track", checkDynamics: true },
     { key: "hk", url: `/pages/detail/index?market=hk&id=${hkDetailId}` },
@@ -748,6 +749,40 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
 
     if (saveScreenshots && dt.shot) {
       shots[dt.shot] = await saveShot(mp, dt.shot);
+    }
+
+    if (dt.checkSnowflake) {
+      const sfCard = await p.$(".snowflake-card");
+      const sfImg = await p.$(".snowflake-img");
+      const sfImgRect = await getRect(sfImg);
+      const sfImgSrc = sfImg ? ((await sfImg.attribute("src").catch(() => "")) || "") : "";
+      const sfScoreEls = await p.$$(".snowflake-axis-score");
+      const sfScores = [];
+      for (const el of sfScoreEls) {
+        const txt = ((await el.text().catch(() => "")) || "").trim();
+        sfScores.push(Number(txt));
+      }
+      const sfValidScores = sfScores.length === 5 && sfScores.every((n) => Number.isFinite(n) && n >= 0 && n <= 100);
+      const sfImgOk = Boolean(sfImgRect && sfImgRect.width > 40 && sfImgRect.height > 40 && sfImgSrc.startsWith("data:image/svg+xml;base64,"));
+      record(
+        `detail.${dt.key}.snowflake_5axis_radar`,
+        Boolean(sfCard) && sfImgOk && sfValidScores,
+        {
+          hasCard: Boolean(sfCard),
+          imgRect: sfImgRect ? { w: Math.round(sfImgRect.width), h: Math.round(sfImgRect.height) } : null,
+          scores: sfScores,
+        },
+      );
+      if (saveScreenshots && dt.snowflakeShot && sfCard) {
+        const sfRect = await getRect(sfCard);
+        if (sfRect && sfRect.top > 180) {
+          await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(sfRect.top - 96)), duration: 0 }).catch(() => {});
+          await sleep(180);
+        }
+        shots[dt.snowflakeShot] = await saveShot(mp, dt.snowflakeShot);
+        await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+        await sleep(100);
+      }
     }
 
     // Single valuation ruler (no duplicate 60-day bar + orderPlan ruler)
@@ -903,7 +938,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const p = await navReLaunch(mp, "/pages/community/index", 2000);
     const dom = await inspectDom(mp, "community", winW);
     trackPageHealth("community", dom, 120);
-    if (saveScreenshots) shots["v084-community.png"] = await saveShot(mp, "v084-community.png");
+    if (saveScreenshots) shots["v086-community.png"] = await saveShot(mp, "v086-community.png");
 
     const pillars = (await p.$$(".cp-pillar-card")).length;
     const cmpRows = (await p.$$(".cp-cmp-row")).length;
@@ -912,12 +947,14 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const tileCols = new Set(tileRects.map((r) => Math.round(r.left / 40))).size;
     const tileRows = new Set(tileRects.map((r) => Math.round(r.top / 30))).size;
     const tileMaxRight = tileRects.length ? Math.max(...tileRects.map((r) => r.right)) : 0;
-    const toolGrid2x2Ok = tileRects.length === 4 && tileCols === 2 && tileRows === 2 && tileMaxRight <= winW + 2;
+    const toolGrid2x3Ok = tileRects.length === 6 && tileCols === 2 && tileRows === 3 && tileMaxRight <= winW + 2;
+    const roiRowCount = (await p.$$(".cp-roi-row")).length;
     const dupCoverageCount = (dom.text.match(/覆盖\s*106只港股/g) || []).length;
-    const overflows = await checkRightEdgeOverflow(p, [".cp-pillar-card", ".cp-cmp-row", ".cp-tool-tile"], winW);
-    record("community.layout_pillars_compare_2x2grid", pillars === 3 && cmpRows >= 6 && toolGrid2x2Ok && dupCoverageCount <= 1 && overflows.length === 0, {
+    const overflows = await checkRightEdgeOverflow(p, [".cp-pillar-card", ".cp-cmp-row", ".cp-tool-tile", ".cp-roi-row"], winW);
+    record("community.layout_pillars_compare_2x3grid", pillars === 3 && cmpRows >= 6 && toolGrid2x3Ok && dupCoverageCount <= 1 && overflows.length === 0, {
       pillars,
       cmpRows,
+      roiRowCount,
       toolTiles: tileRects.length,
       tileCols,
       tileRows,
@@ -943,7 +980,16 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const p = await navReLaunch(mp, "/pages/me/index", 1600);
     const dom = await inspectDom(mp, "me", winW);
     trackPageHealth("me", dom, 120);
-    if (saveScreenshots) shots["v084-me.png"] = await saveShot(mp, "v084-me.png");
+    if (saveScreenshots) shots["v086-me.png"] = await saveShot(mp, "v086-me.png");
+
+    const meData = await p.data();
+    const perkRows = await p.$$(".vp-row");
+    const perkSubLens = (Array.isArray(meData.perks) ? meData.perks : []).map((it) => String(it?.sub || "").length);
+    const perksAllShort = perkSubLens.length === 6 && perkSubLens.every((n) => n > 0 && n <= 16);
+    record("me.6_vip_perks_concise_subtitles", perkRows.length === 6 && perksAllShort, {
+      perkRowCount: perkRows.length,
+      perkSubLens,
+    });
 
     const origState = await p.data();
     await p.setData({ isIos: true, consultOnlyMode: true, joinedGroup: false });
@@ -959,7 +1005,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
   }
 
   // =========================================================================
-  // 11. WORKSPACE (all 4 tabs: today / ipo / overseas / watch + Put badge + iOS)
+  // 11. WORKSPACE (5 single-line tabs + all 11 sub-views + Put badge + iOS)
   // =========================================================================
   {
     const p = await navReLaunch(mp, "/pages/workspace/index", 1400);
@@ -967,14 +1013,23 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const domCash = await inspectDom(mp, "workspace-today", winW);
     trackPageHealth("workspace-today", domCash, 120);
 
-    // Cold setData leanness & lazy per-tab rendering check
+    // Cold setData leanness & lazy per-tab / per-sub-view rendering check
     const coldWsBytes = Buffer.byteLength(JSON.stringify(dCold), "utf8");
     const lazyInactiveClean =
       dCold.activeTab === "today"
       && Boolean(dCold.cfPlan)
+      && dCold.familyLedger == null
+      && dCold.goldStress == null
+      && dCold.onePageDigest == null
+      && dCold.cfSnowball == null
       && dCold.ipoResult == null
+      && dCold.ipoLedger == null
+      && dCold.ipoAudit == null
       && dCold.overseas == null
-      && dCold.smartRadar == null;
+      && dCold.taxDiff == null
+      && dCold.pretrip == null
+      && dCold.smartRadar == null
+      && dCold.guruDiff == null;
     record(
       "workspace.cold_lazy_tabs_and_lean_data",
       lazyInactiveClean && coldWsBytes < 25 * 1024,
@@ -982,34 +1037,162 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         activeTab: dCold.activeTab,
         coldDataKB: Number((coldWsBytes / 1024).toFixed(1)),
         hasCfPlan: Boolean(dCold.cfPlan),
-        ipoResultNull: dCold.ipoResult == null,
-        overseasNull: dCold.overseas == null,
-        smartRadarNull: dCold.smartRadar == null,
+        inactiveAllNull: lazyInactiveClean,
       },
     );
 
-    // Single-line 4-tab bar check
+    // Single-line 5-tab bar check (总账 / 现金流 / 打新 / 身份税 / 雷达, height <= 42px, right <= 390px)
     const wsTabs = await p.$$(".ws-tab-bar .ws-tab");
+    const wsTabLabels = (await Promise.all(wsTabs.map((el) => el.text().catch(() => "")))).map((s) => s.trim());
     const wsTabRects = (await Promise.all(wsTabs.map(getRect))).filter(Boolean);
     const wsBarRect = await getRect(await p.$(".ws-tab-bar"));
     const wsTopSpread = wsTabRects.length ? Math.max(...wsTabRects.map((r) => r.top)) - Math.min(...wsTabRects.map((r) => r.top)) : 999;
     const wsMaxRight = wsTabRects.length ? Math.max(...wsTabRects.map((r) => r.right)) : 999;
-    const wsTabsOk = wsTabs.length === 4 && wsTopSpread <= 4 && wsMaxRight <= winW + 2 && (!wsBarRect || wsBarRect.height <= 54);
-    record("workspace.4_tabs_single_line", wsTabsOk, {
+    const wsMaxTabHeight = wsTabRects.length ? Math.max(...wsTabRects.map((r) => r.height)) : 999;
+    const expectedTabLabels = ["总账", "现金流", "打新", "身份税", "雷达"];
+    const wsLabelsOk = wsTabLabels.length === 5 && expectedTabLabels.every((lbl, idx) => wsTabLabels[idx] === lbl);
+    const wsTabsOk =
+      wsTabs.length === 5
+      && wsLabelsOk
+      && wsTopSpread <= 4
+      && wsMaxRight <= Math.min(winW, TARGET_VIEWPORT_W) + 2
+      && wsMaxTabHeight <= 42
+      && (!wsBarRect || wsBarRect.height <= 42);
+    record("workspace.5_tabs_single_line", wsTabsOk, {
       tabCount: wsTabs.length,
-      barHeight: wsBarRect?.height,
-      topSpread: wsTopSpread,
-      maxRight: wsMaxRight,
+      labels: wsTabLabels,
+      barHeight: wsBarRect ? Number(wsBarRect.height.toFixed(1)) : null,
+      maxTabHeight: Number(wsMaxTabHeight.toFixed(1)),
+      topSpread: Number(wsTopSpread.toFixed(1)),
+      maxRight: Number(wsMaxRight.toFixed(1)),
     });
 
-    // Tab 1: today (现金流)
+    const tapWsTab = async (tab) => {
+      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+      const tabs = await p.$$(".ws-tab-bar .ws-tab");
+      let tapped = false;
+      for (const el of tabs) {
+        const dt = (await el.attribute("data-tab").catch(() => "")) || "";
+        if (dt === tab) {
+          await el.tap().catch(() => {});
+          tapped = true;
+          break;
+        }
+      }
+      if (!tapped) {
+        await p.callMethod("switchTab", { currentTarget: { dataset: { tab } } });
+      }
+      await sleep(240);
+      const cur = await p.data();
+      if (cur.activeTab !== tab) {
+        await p.callMethod("switchTab", { currentTarget: { dataset: { tab } } });
+        await sleep(220);
+      }
+    };
+
+    const tapWsSub = async (tab, sub) => {
+      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+      const pills = await p.$$(".ws-sub-bar .ws-sub-pill");
+      let tapped = false;
+      for (const el of pills) {
+        const ds = (await el.attribute("data-sub").catch(() => "")) || "";
+        if (ds === sub) {
+          await el.tap().catch(() => {});
+          tapped = true;
+          break;
+        }
+      }
+      if (!tapped) {
+        await p.callMethod("switchSubTab", { currentTarget: { dataset: { tab, sub } } });
+      }
+      await sleep(240);
+      const subKeyMap = { overview: "overviewSub", today: "todaySub", ipo: "ipoSub", overseas: "overseasSub", watch: "watchSub" };
+      const cur = await p.data();
+      if (cur.activeTab !== tab || cur[subKeyMap[tab]] !== sub) {
+        await p.callMethod("switchSubTab", { currentTarget: { dataset: { tab, sub } } });
+        await sleep(220);
+      }
+    };
+
+    // Tab 1: today -> reverse (月领反推) & snowball (10年复利 #10)
     const noCloudErr = !domCash.text.includes("正在连接记录服务") && !domCash.text.includes("记录服务暂不可用");
     record("workspace.tab_today_cashflow", noCloudErr && domCash.textLen > 120, { noCloudErr, textLen: domCash.textLen });
     if (saveScreenshots) shots["v084-ws-cash.png"] = await saveShot(mp, "v084-ws-cash.png");
 
-    // Tab 2: ipo (打新算账) + lazy load & trimmed ipoList check
-    await p.callMethod("switchTab", { currentTarget: { dataset: { tab: "ipo" } } });
-    await sleep(260);
+    await tapWsSub("today", "snowball");
+    const dSnowball = await p.data();
+    const domSnowball = await inspectDom(mp, "workspace-today-snowball", winW);
+    trackPageHealth("workspace-today-snowball", domSnowball, 80);
+    record(
+      "workspace.sub_today_snowball_10y",
+      Boolean(dSnowball.cfSnowball && Array.isArray(dSnowball.cfSnowball.milestones) && dSnowball.cfSnowball.milestones.length >= 3)
+        && domSnowball.textLen > 80
+        && /复利|滚雪球|10年|第10年|本金/.test(domSnowball.text),
+      {
+        textLen: domSnowball.textLen,
+        milestones: dSnowball.cfSnowball?.milestones?.length || 0,
+        year10MonthlyText: dSnowball.cfSnowball?.year10MonthlyText || "",
+      },
+    );
+    if (saveScreenshots) shots["v086-ws-cash10y.png"] = await saveShot(mp, "v086-ws-cash10y.png");
+
+    // Tab 0: overview -> ledger (家庭总账 #11), stress (黄金压测 #15), digest (一页内参 #23)
+    await tapWsTab("overview");
+    await tapWsSub("overview", "ledger");
+    const dLedger = await p.data();
+    const domLedger = await inspectDom(mp, "workspace-overview-ledger", winW);
+    trackPageHealth("workspace-overview-ledger", domLedger, 80);
+    record(
+      "workspace.sub_overview_family_ledger",
+      Boolean(dLedger.familyLedger && Array.isArray(dLedger.familyLedger.sleeves) && dLedger.familyLedger.sleeves.length === 4 && String(dLedger.familyDonutSrc || "").startsWith("data:image/svg+xml;base64,"))
+        && domLedger.textLen > 80
+        && /总账|再平衡|黄金|现金/.test(domLedger.text),
+      {
+        textLen: domLedger.textLen,
+        totalText: dLedger.familyLedger?.totalText || "",
+        sleeves: dLedger.familyLedger?.sleeves?.length || 0,
+        hasDonut: String(dLedger.familyDonutSrc || "").startsWith("data:image/svg+xml;base64,"),
+      },
+    );
+    if (saveScreenshots) shots["v086-ws-overview.png"] = await saveShot(mp, "v086-ws-overview.png");
+
+    await tapWsSub("overview", "stress");
+    const dStress = await p.data();
+    const domStress = await inspectDom(mp, "workspace-overview-stress", winW);
+    trackPageHealth("workspace-overview-stress", domStress, 80);
+    record(
+      "workspace.sub_overview_gold_stress",
+      Boolean(dStress.goldStress && Array.isArray(dStress.goldStress.tiers) && dStress.goldStress.tiers.length === 3)
+        && domStress.textLen > 80
+        && /黄金|回撤|压测|波动/.test(domStress.text),
+      {
+        textLen: domStress.textLen,
+        goldPct: dStress.goldStress?.goldPct,
+        maxDrawdownText: dStress.goldStress?.maxDrawdownText || "",
+      },
+    );
+    if (saveScreenshots) shots["v086-ws-stress.png"] = await saveShot(mp, "v086-ws-stress.png");
+
+    await tapWsSub("overview", "digest");
+    const dDigest = await p.data();
+    const domDigest = await inspectDom(mp, "workspace-overview-digest", winW);
+    trackPageHealth("workspace-overview-digest", domDigest, 80);
+    record(
+      "workspace.sub_overview_onepage_digest",
+      Boolean(dDigest.onePageDigest && Array.isArray(dDigest.onePageDigest.blocks) && dDigest.onePageDigest.blocks.length >= 3 && Array.isArray(dDigest.onePageDigest.macroCards) && dDigest.onePageDigest.macroCards.length >= 4)
+        && domDigest.textLen > 80
+        && /内参|港股|A股|大佬/.test(domDigest.text),
+      {
+        textLen: domDigest.textLen,
+        blocks: dDigest.onePageDigest?.blocks?.length || 0,
+        macroCards: dDigest.onePageDigest?.macroCards?.length || 0,
+      },
+    );
+    if (saveScreenshots) shots["v086-ws-digest.png"] = await saveShot(mp, "v086-ws-digest.png");
+
+    // Tab 2: ipo -> calc (融资打和), ledger (我的账本 #2), audit (避雷红黑榜 #3)
+    await tapWsTab("ipo");
+    await tapWsSub("ipo", "calc");
     const dIpo = await p.data();
     const domIpo = await inspectDom(mp, "workspace-ipo", winW);
     trackPageHealth("workspace-ipo", domIpo, 80);
@@ -1027,9 +1210,43 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     });
     if (saveScreenshots) shots["v084-ws-ipo.png"] = await saveShot(mp, "v084-ws-ipo.png");
 
-    // Tab 3: overseas (身份税费)
-    await p.callMethod("switchTab", { currentTarget: { dataset: { tab: "overseas" } } });
-    await sleep(260);
+    await tapWsSub("ipo", "ledger");
+    const dIpoLedger = await p.data();
+    const domIpoLedger = await inspectDom(mp, "workspace-ipo-ledger", winW);
+    trackPageHealth("workspace-ipo-ledger", domIpoLedger, 70);
+    record(
+      "workspace.sub_ipo_personal_ledger",
+      Boolean(dIpoLedger.ipoLedger && Array.isArray(dIpoLedger.ipoLedger.entries) && dIpoLedger.ipoLedger.entries.length >= 2)
+        && domIpoLedger.textLen > 70
+        && /账本|战绩|胜率|盈亏|记一笔/.test(domIpoLedger.text),
+      {
+        textLen: domIpoLedger.textLen,
+        entries: dIpoLedger.ipoLedger?.entries?.length || 0,
+        winRateText: dIpoLedger.ipoLedger?.winRateText || "",
+      },
+    );
+
+    await tapWsSub("ipo", "audit");
+    const dIpoAudit = await p.data();
+    const domIpoAudit = await inspectDom(mp, "workspace-ipo-audit", winW);
+    trackPageHealth("workspace-ipo-audit", domIpoAudit, 80);
+    record(
+      "workspace.sub_ipo_audit_red_black",
+      Boolean(dIpoAudit.ipoAudit && dIpoAudit.ipoAudit.sampleCount >= 90 && Array.isArray(dIpoAudit.ipoAuditRedVisible) && dIpoAudit.ipoAuditRedVisible.length >= 2 && Array.isArray(dIpoAudit.ipoAuditBlackVisible) && dIpoAudit.ipoAuditBlackVisible.length >= 2)
+        && domIpoAudit.textLen > 80
+        && /保荐|红榜|黑榜|体检|破发/.test(domIpoAudit.text),
+      {
+        textLen: domIpoAudit.textLen,
+        sampleCount: dIpoAudit.ipoAudit?.sampleCount || 0,
+        redVisible: dIpoAudit.ipoAuditRedVisible?.length || 0,
+        blackVisible: dIpoAudit.ipoAuditBlackVisible?.length || 0,
+      },
+    );
+    if (saveScreenshots) shots["v086-ws-ipo-audit.png"] = await saveShot(mp, "v086-ws-ipo-audit.png");
+
+    // Tab 3: overseas -> visa (高才优才), taxdiff (红利税差 #18), pretrip (行前清单 #19)
+    await tapWsTab("overseas");
+    await tapWsSub("overseas", "visa");
     const dOv = await p.data();
     const domOverseas = await inspectDom(mp, "workspace-overseas", winW);
     trackPageHealth("workspace-overseas", domOverseas, 80);
@@ -1039,9 +1256,42 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     });
     if (saveScreenshots) shots["v084-ws-overseas.png"] = await saveShot(mp, "v084-ws-overseas.png");
 
-    // Tab 4: watch (大佬雷达) + Put option badge on NVDA + NO smartRadar.allItems bloat
-    await p.callMethod("switchTab", { currentTarget: { dataset: { tab: "watch" } } });
-    await sleep(260);
+    await tapWsSub("overseas", "taxdiff");
+    const dTaxDiff = await p.data();
+    const domTaxDiff = await inspectDom(mp, "workspace-overseas-taxdiff", winW);
+    trackPageHealth("workspace-overseas-taxdiff", domTaxDiff, 80);
+    record(
+      "workspace.sub_overseas_taxdiff_crs",
+      Boolean(dTaxDiff.taxDiff && Number.isFinite(dTaxDiff.taxDiff.saved10yCny) && dTaxDiff.taxDiff.saved10yCny > 0 && dTaxDiff.taxDiff.crs && Array.isArray(dTaxDiff.taxDiff.crs.items) && dTaxDiff.taxDiff.crs.items.length === 4)
+        && domTaxDiff.textLen > 80
+        && /港股通|红利税|CRS|183/.test(domTaxDiff.text),
+      {
+        textLen: domTaxDiff.textLen,
+        saved1yText: dTaxDiff.taxDiff?.saved1yText || "",
+        saved10yText: dTaxDiff.taxDiff?.saved10yText || "",
+      },
+    );
+    if (saveScreenshots) shots["v086-ws-taxdiff.png"] = await saveShot(mp, "v086-ws-taxdiff.png");
+
+    await tapWsSub("overseas", "pretrip");
+    const dPretrip = await p.data();
+    const domPretrip = await inspectDom(mp, "workspace-overseas-pretrip", winW);
+    trackPageHealth("workspace-overseas-pretrip", domPretrip, 80);
+    record(
+      "workspace.sub_overseas_pretrip_checklist",
+      Boolean(dPretrip.pretrip && dPretrip.pretrip.totalCount === 8 && Array.isArray(dPretrip.pretrip.items) && dPretrip.pretrip.items.length === 8)
+        && domPretrip.textLen > 80
+        && /清单|通行证|住址证明|流水/.test(domPretrip.text),
+      {
+        textLen: domPretrip.textLen,
+        totalCount: dPretrip.pretrip?.totalCount || 0,
+        progressText: dPretrip.pretrip?.progressText || "",
+      },
+    );
+
+    // Tab 4: watch -> radar (低估交叉 + Put badge + NO smartRadar.allItems bloat) & diff (季报对比单 #7)
+    await tapWsTab("watch");
+    await tapWsSub("watch", "radar");
     const dWatch = await p.data();
     const domWatch = await inspectDom(mp, "workspace-watch", winW);
     trackPageHealth("workspace-watch", domWatch, 80);
@@ -1067,14 +1317,34 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     });
     if (saveScreenshots) shots["v084-ws-radar.png"] = await saveShot(mp, "v084-ws-radar.png");
 
-    // Workspace iOS consultOnlyMode zero-price compliance check
+    await tapWsSub("watch", "diff");
+    const dGuruDiff = await p.data();
+    const domGuruDiff = await inspectDom(mp, "workspace-watch-diff", winW);
+    trackPageHealth("workspace-watch-diff", domGuruDiff, 80);
+    record(
+      "workspace.sub_watch_guru_quarterly_diff",
+      Boolean(dGuruDiff.guruDiff && dGuruDiff.guruDiff.counts && dGuruDiff.guruDiff.counts.total >= 10 && Array.isArray(dGuruDiff.guruDiffRows) && dGuruDiff.guruDiffRows.length > 0)
+        && domGuruDiff.textLen > 80
+        && /新进|加仓|减持|清仓/.test(domGuruDiff.text),
+      {
+        textLen: domGuruDiff.textLen,
+        totalMoves: dGuruDiff.guruDiff?.counts?.total || 0,
+        visibleRows: dGuruDiff.guruDiffRows?.length || 0,
+      },
+    );
+    if (saveScreenshots) shots["v086-ws-guru-diff.png"] = await saveShot(mp, "v086-ws-guru-diff.png");
+
+    // Workspace iOS consultOnlyMode zero-price compliance check across all 5 tabs
     const origWs = await p.data();
     await p.setData({ isIos: true, consultOnlyMode: true, joinedGroup: false });
-    await p.callMethod("switchTab", { currentTarget: { dataset: { tab: "today" } } });
-    await sleep(140);
-    const iosWsDom = await inspectDom(mp, "workspace-ios", winW);
-    const wsIosLeak = IOS_PRICE_LEAK_RE.test(iosWsDom.text);
-    record("workspace.ios_consult_zero_price", !wsIosLeak, { wsIosLeak });
+    const iosLeakTabs = [];
+    for (const tab of ["overview", "today", "ipo", "overseas", "watch"]) {
+      await p.callMethod("switchTab", { currentTarget: { dataset: { tab } } });
+      await sleep(120);
+      const iosDom = await inspectDom(mp, `workspace-ios-${tab}`, winW);
+      if (IOS_PRICE_LEAK_RE.test(iosDom.text)) iosLeakTabs.push(tab);
+    }
+    record("workspace.ios_consult_zero_price", iosLeakTabs.length === 0, { iosLeakTabs });
     await p.setData({
       isIos: Boolean(origWs.isIos),
       consultOnlyMode: Boolean(origWs.consultOnlyMode),

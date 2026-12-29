@@ -1357,11 +1357,221 @@ function buildSmartMoneyRadar(snapshot, options = {}) {
   };
 }
 
+/* ============================================================================
+ * 工具 1 增强 (#9)：按我的自选/持仓生成专属收息月历（零空状态回退）
+ * ============================================================================ */
+
+const PERSONAL_STARTER_HOLDINGS = [
+  { market: "a", code: "512890", name: "红利低波ETF", isEtf: true },
+  { market: "a", code: "600900", name: "长江电力", isEtf: false },
+  { market: "us", code: "SGOV", name: "SGOV 美元短债", isEtf: true },
+];
+
+function calcPersonalCashflowPlan(snapshot, savedEntries = [], options = {}) {
+  const holdOverOneYear = options.holdOverOneYear !== false;
+  const aStockTaxRate = holdOverOneYear ? 0 : 0.20;
+  const mode = options.mode === "principal" ? "principal" : "target";
+  const aFunds = (snapshot && snapshot.aShare && snapshot.aShare.funds) || [];
+  const aFundCodes = new Set(aFunds.map((f) => normalizeCode(f && f.code)));
+  const aQuoteCodes = new Set(((snapshot && snapshot.aShare && snapshot.aShare.quotes) || []).map((q) => normalizeCode(q && q.code)));
+
+  const matchedLegs = [];
+  const seen = new Set();
+
+  for (const entry of Array.isArray(savedEntries) ? savedEntries : []) {
+    if (!entry) continue;
+    const market = String(entry.market || "").toLowerCase();
+    const clean = normalizeCode(entry.code || entry.id);
+    if (!clean || seen.has(`${market}:${clean}`)) continue;
+
+    if (market === "a" && (aFundCodes.has(clean) || aQuoteCodes.has(clean) || A_STOCK_FALLBACK[clean])) {
+      seen.add(`a:${clean}`);
+      const isEtf = aFundCodes.has(clean) || /^51\d{4}$/.test(clean);
+      const info = resolveAShareLeg(snapshot, clean, isEtf);
+      const weightVal = Number(entry.cost) > 0 && Number(entry.quantity) > 0 ? Number(entry.cost) * Number(entry.quantity) : 0;
+      matchedLegs.push({ market: "a", ...info, rawWeight: weightVal, w8Tax: 0 });
+    } else if (market === "us" && US_SLEEVE_META[clean]) {
+      seen.add(`us:${clean}`);
+      const info = resolveUsSleeve(snapshot, clean);
+      const weightVal = Number(entry.cost) > 0 && Number(entry.quantity) > 0 ? Number(entry.cost) * Number(entry.quantity) * 7.2 : 0;
+      matchedLegs.push({ market: "us", code: info.symbol, isEtf: true, ...info, rawWeight: weightVal });
+    }
+  }
+
+  const usingStarterFallback = matchedLegs.length === 0;
+  if (usingStarterFallback) {
+    for (const s of PERSONAL_STARTER_HOLDINGS) {
+      if (s.market === "a") {
+        const info = resolveAShareLeg(snapshot, s.code, s.isEtf);
+        matchedLegs.push({ market: "a", ...info, rawWeight: 0, w8Tax: 0 });
+      } else {
+        const info = resolveUsSleeve(snapshot, s.code);
+        matchedLegs.push({ market: "us", code: info.symbol, isEtf: true, ...info, rawWeight: 0 });
+      }
+    }
+  }
+
+  const totalRawWeight = matchedLegs.reduce((sum, l) => sum + (l.rawWeight > 0 ? l.rawWeight : 0), 0);
+  const weightedLegs = matchedLegs.map((leg) => ({
+    ...leg,
+    share: totalRawWeight > 0 && leg.rawWeight > 0
+      ? leg.rawWeight / totalRawWeight
+      : 1 / matchedLegs.length,
+  }));
+
+  let grossYieldPct = 0;
+  let netYieldLongPct = 0;
+  let netYieldShortPct = 0;
+  for (const leg of weightedLegs) {
+    const gross = leg.yieldPct;
+    const netLong = leg.market === "us" ? gross * (1 - leg.w8Tax) : gross;
+    const netShort = leg.market === "us" ? gross * (1 - leg.w8Tax) : (leg.isEtf ? gross : gross * 0.80);
+    grossYieldPct += leg.share * gross;
+    netYieldLongPct += leg.share * netLong;
+    netYieldShortPct += leg.share * netShort;
+  }
+
+  const activeNetYieldPct = Math.max(0.5, holdOverOneYear ? netYieldLongPct : netYieldShortPct);
+  const targetMonthly = Math.max(500, Math.min(200000, Number(options.targetMonthly) || 3000));
+  let principalCny;
+  let principalWan;
+  if (mode === "target") {
+    principalCny = Math.round((targetMonthly * 12) / (activeNetYieldPct / 100));
+    principalWan = Math.round((principalCny / 10000) * 10) / 10;
+  } else {
+    principalWan = Math.max(5, Math.min(10000, Number(options.principalWan) || 100));
+    principalCny = Math.round(principalWan * 10000);
+  }
+
+  const monthBuckets = Array.from({ length: 12 }, (_, idx) => ({
+    month: idx + 1,
+    label: `${idx + 1}月`,
+    shortLabel: `${idx + 1}`,
+    amountCny: 0,
+    items: [],
+  }));
+
+  let annualNetTotal = 0;
+  let aStockAnnualTaxIfShort = 0;
+  const sleevePalette = ["#102B48", "#C5A059", "#2B5B84", "#5E8C7A", "#8D7B68"];
+  const sleeves = weightedLegs.slice(0, 5).map((leg, idx) => {
+    const legCap = principalCny * leg.share;
+    const annualGross = legCap * (leg.yieldPct / 100);
+    const taxRate = leg.market === "us" ? leg.w8Tax : (leg.isEtf ? 0 : aStockTaxRate);
+    const annualNet = annualGross * (1 - taxRate);
+    annualNetTotal += annualNet;
+    if (leg.market === "a" && !leg.isEtf) aStockAnnualTaxIfShort += annualGross * 0.20;
+    const perPayout = annualNet / Math.max(1, leg.months.length);
+    for (const m of leg.months) {
+      const bucket = monthBuckets[m - 1];
+      bucket.amountCny += perPayout;
+      bucket.items.push({
+        code: leg.code,
+        name: leg.name,
+        market: leg.market,
+        amountCny: Math.round(perPayout),
+        amountText: `¥${formatInt(perPayout)}`,
+      });
+    }
+    const wtPct = Math.round(leg.share * 100);
+    return {
+      id: `${leg.market}_${leg.code}`,
+      title: leg.name,
+      anchorsText: `${leg.code} · 静态息率 ${leg.yieldPct.toFixed(2)}%`,
+      weight: wtPct,
+      capitalCny: Math.round(legCap),
+      capitalText: `${(legCap / 10000).toFixed(1).replace(/\.0$/, "")}万`,
+      yieldText: `税后 ${(leg.yieldPct * (1 - taxRate)).toFixed(2)}%`,
+      cashflowCny: Math.round(annualNet),
+      cashflowText: `年税后 ¥${formatInt(annualNet)}`,
+      color: sleevePalette[idx % sleevePalette.length],
+      url: `/pages/detail/index?market=${leg.market}&id=${encodeURIComponent(leg.isEtf && leg.market === "a" ? `${leg.code}.SH` : leg.code)}`,
+    };
+  });
+
+  // Include remaining legs if > 5 into monthly buckets
+  for (const leg of weightedLegs.slice(5)) {
+    const legCap = principalCny * leg.share;
+    const annualGross = legCap * (leg.yieldPct / 100);
+    const taxRate = leg.market === "us" ? leg.w8Tax : (leg.isEtf ? 0 : aStockTaxRate);
+    const annualNet = annualGross * (1 - taxRate);
+    annualNetTotal += annualNet;
+    if (leg.market === "a" && !leg.isEtf) aStockAnnualTaxIfShort += annualGross * 0.20;
+    const perPayout = annualNet / Math.max(1, leg.months.length);
+    for (const m of leg.months) {
+      const bucket = monthBuckets[m - 1];
+      bucket.amountCny += perPayout;
+      bucket.items.push({
+        code: leg.code,
+        name: leg.name,
+        market: leg.market,
+        amountCny: Math.round(perPayout),
+        amountText: `¥${formatInt(perPayout)}`,
+      });
+    }
+  }
+
+  const maxMonthAmt = Math.max(1, ...monthBuckets.map((b) => b.amountCny));
+  const months = monthBuckets.map((b) => {
+    const rounded = Math.round(b.amountCny);
+    const sortedItems = b.items.filter((it) => it.amountCny > 0).sort((x, y) => y.amountCny - x.amountCny);
+    const heightPct = rounded > 0 ? Math.max(12, Math.round((b.amountCny / maxMonthAmt) * 100)) : 4;
+    return {
+      month: b.month,
+      label: b.label,
+      shortLabel: b.shortLabel,
+      amountCny: rounded,
+      amountText: `¥${formatInt(rounded)}`,
+      heightPct,
+      hasPayout: rounded > 0,
+      topNames: sortedItems.slice(0, 3).map((it) => it.name).join(" + ") || "本月无固定派息",
+    };
+  });
+
+  const annualNetCny = Math.round(annualNetTotal);
+  const monthlyAvgNetCny = Math.round(annualNetCny / 12);
+  const activeMonthCount = months.filter((m) => m.hasPayout).length;
+  const peakMonth = months.reduce((best, cur) => (cur.amountCny > best.amountCny ? cur : best), months[0]);
+  const principalLabel = `${principalWan.toFixed(1).replace(/\.0$/, "")}万`;
+
+  return {
+    mode,
+    sourceMode: "mine",
+    usingStarterFallback,
+    matchedCount: matchedLegs.length,
+    strategy: "mine",
+    strategyLabel: usingStarterFallback ? "示例自选组合" : `我的自选(${matchedLegs.length}只)`,
+    strategyTag: "自选收息",
+    holdOverOneYear,
+    targetMonthly,
+    principalCny,
+    principalWan,
+    principalLabel,
+    grossYieldPct: Number(grossYieldPct.toFixed(2)),
+    netYieldPct: Number(activeNetYieldPct.toFixed(2)),
+    blendedYieldText: `${activeNetYieldPct.toFixed(2)}%`,
+    annualNetCny,
+    annualNetText: `¥${formatInt(annualNetCny)}`,
+    monthlyAvgNetCny,
+    monthlyAvgNetText: `¥${formatInt(monthlyAvgNetCny)}`,
+    taxSavingAnnualCny: Math.round(aStockAnnualTaxIfShort),
+    taxNote: holdOverOneYear
+      ? `自选收息口径：A股满1年 0%税，ETF 免个人红利税（比短持省约 ¥${formatInt(aStockAnnualTaxIfShort)}/年）`
+      : `当前按短持≤1月测算，若满1年可少交约 ¥${formatInt(aStockAnnualTaxIfShort)}/年`,
+    activeMonthCount,
+    peakMonthLabel: `${peakMonth.label}（${peakMonth.amountText}）`,
+    months,
+    sleeves,
+    summaryText: `按${usingStarterFallback ? "示例自选" : `我的 ${matchedLegs.length} 只自选收息标的`}测算：本金 ¥${principalLabel}，静态税后年领 ¥${formatInt(annualNetCny)}（月均 ¥${formatInt(monthlyAvgNetCny)}）`,
+  };
+}
+
 module.exports = {
   CASHFLOW_STRATEGIES,
   QMAS_12_CRITERIA,
   RENEWAL_COMPLIANCE_ITEMS,
   calcMonthlyCashflowPlan,
+  calcPersonalCashflowPlan,
   calcHkIpoBreakeven,
   calcOverseasPlan,
   buildSmartMoneyRadar,

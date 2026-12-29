@@ -4250,3 +4250,195 @@
   color: #94a3b8 !important;
   font-size: 22rpx !important;
 }
+
+/* ---------- 0.8.6 Simply Wall St 风格五维体检雪花图 ---------- */
+.snowflake-grade-pill {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.snowflake-grade-pill.tone-emerald {
+  background: #e7f6ee;
+  color: #137a4d;
+}
+
+.snowflake-grade-pill.tone-gold {
+  background: #faf2e2;
+  color: #9a6c22;
+}
+
+.snowflake-grade-pill.tone-crimson {
+  background: #fcedeb;
+  color: #b83d31;
+}
+
+.snowflake-card {
+  margin-top: 12rpx;
+  padding: 18rpx 18rpx 14rpx;
+  border: 1rpx solid #ebe5d9;
+  border-radius: 20rpx;
+  background: #fcfbf8;
+}
+
+.snowflake-main {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.snowflake-stage {
+  position: relative;
+  width: 210rpx;
+  height: 210rpx;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.snowflake-img {
+  width: 210rpx;
+  height: 210rpx;
+  display: block;
+}
+
+.snowflake-center-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.snowflake-center-num {
+  font-size: 30rpx;
+  font-weight: 820;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.snowflake-center-num.tone-emerald { color: #137a4d; }
+.snowflake-center-num.tone-gold { color: #9a6c22; }
+.snowflake-center-num.tone-crimson { color: #c94a3d; }
+
+.snowflake-center-sub {
+  margin-top: 2rpx;
+  color: #8a94a6;
+  font-size: 18rpx;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.snowflake-axes {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14rpx;
+}
+
+.snowflake-axis-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.snowflake-axis-label {
+  width: 56rpx;
+  flex: none;
+  color: #334155;
+  font-size: 24rpx;
+  font-weight: 680;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.snowflake-axis-track {
+  flex: 1;
+  min-width: 0;
+  height: 10rpx;
+  overflow: hidden;
+  border-radius: 999rpx;
+  background: #ede9e0;
+}
+
+.snowflake-axis-fill {
+  height: 100%;
+  border-radius: 999rpx;
+}
+
+.snowflake-axis-fill.tone-emerald { background: linear-gradient(90deg, #1ea66c 0%, #137a4d 100%); }
+.snowflake-axis-fill.tone-gold { background: linear-gradient(90deg, #dfbc76 0%, #c5a059 100%); }
+.snowflake-axis-fill.tone-crimson { background: linear-gradient(90deg, #e07266 0%, #c94a3d 100%); }
+
+.snowflake-axis-score {
+  width: 44rpx;
+  flex: none;
+  text-align: right;
+  font-size: 25rpx;
+  font-weight: 780;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.snowflake-axis-score.tone-emerald { color: #137a4d; }
+.snowflake-axis-score.tone-gold { color: #9a6c22; }
+.snowflake-axis-score.tone-crimson { color: #c94a3d; }
+
+.snowflake-foot {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 14rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx solid #efece6;
+}
+
+.snowflake-foot-dot {
+  width: 10rpx;
+  height: 10rpx;
+  flex: none;
+  border-radius: 999rpx;
+}
+
+.snowflake-foot-dot.tone-emerald { background: #137a4d; }
+.snowflake-foot-dot.tone-gold { background: #c5a059; }
+.snowflake-foot-dot.tone-crimson { background: #c94a3d; }
+
+.snowflake-foot-text {
+  flex: 1;
+  min-width: 0;
+  color: #475569;
+  font-size: 23rpx;
+  font-weight: 560;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 340px) {
+  .snowflake-main { gap: 14rpx; }
+  .snowflake-stage, .snowflake-img { width: 184rpx; height: 184rpx; }
+  .snowflake-axis-label { width: 52rpx; font-size: 22rpx; }
+  .snowflake-axis-score { width: 40rpx; font-size: 23rpx; }
+}
+
+@media (min-width: 700px) {
+  .snowflake-card { padding: 14px 18px 12px; border-radius: 14px; }
+  .snowflake-stage, .snowflake-img { width: 132px; height: 132px; }
+  .snowflake-center-num { font-size: 18px; }
+  .snowflake-center-sub { font-size: 11px; }
+  .snowflake-axis-label, .snowflake-axis-score { font-size: 13px; }
+  .snowflake-foot-text { font-size: 13px; }
+}

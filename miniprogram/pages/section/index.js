@@ -4223,11 +4223,110 @@ function buildGuruModule(snapshot) {
   let _trendPack = null;
   const ensureGuruTrendPack = () => {
     if (_trendPack) return _trendPack;
-    const trend = buildGuruTrend({ investors });
+    const trend = buildGuruTrend(investors, snapshot);
     const trendRows = guruTrendRowsFrom(trend, resolveStockLink);
     const trendTitle = trend.reportPeriod ? `报告期截至 ${trend.reportPeriod}` : "持仓变化";
     const trendHint = trend.reportPeriod ? `${trend.investorCount}家机构的部分持仓 · 与上季度比较，披露有滞后` : "";
     const trendEmptyText = trend.reportPeriod ? "这些样本暂无可展示的持仓变化" : "暂无同一报告期可比较的持仓资料";
+
+    const rawBoard = trend.quarterlyBoard || {
+      period: trend.reportPeriod || "",
+      investorCount: trend.investorCount || 0,
+      trackedCount: Array.isArray(snapshot.investors) ? snapshot.investors.length : 0,
+      totalCount: 0,
+      counts: { all: 0, newBuys: 0, adds: 0, trims: 0, sells: 0 },
+      newBuys: [],
+      adds: [],
+      trims: [],
+      sells: [],
+    };
+    const enrichBoardRow = (row) => {
+      if (!row) return null;
+      const fallbackLink = row.linkId ? { linkMarket: row.linkMarket, linkId: row.linkId } : resolveStockLink(row.code || row.symbol, row.stockName);
+      const dispName = tickerShortZh(row.code || row.symbol, row.stockName) || row.stockName || row.symbol;
+      const showCode = row.code && dispName.toUpperCase() !== row.code && !dispName.includes(row.code) ? row.code : "";
+      return {
+        ...row,
+        name: dispName,
+        stockName: dispName,
+        code: showCode,
+        linkMarket: fallbackLink.linkMarket || "",
+        linkId: fallbackLink.linkId || "",
+      };
+    };
+    const qNewBuys = (rawBoard.newBuys || []).map(enrichBoardRow).filter(Boolean);
+    const qAdds = (rawBoard.adds || []).map(enrichBoardRow).filter(Boolean);
+    const qTrims = (rawBoard.trims || []).map(enrichBoardRow).filter(Boolean);
+    const qSells = (rawBoard.sells || []).map(enrichBoardRow).filter(Boolean);
+    const quarterlyBoard = {
+      ...rawBoard,
+      newBuys: qNewBuys,
+      adds: qAdds,
+      trims: qTrims,
+      sells: qSells,
+    };
+
+    const pickBalancedAll = () => {
+      const picked = [];
+      const seenKey = new Set();
+      const take = (arr, limit) => {
+        let taken = 0;
+        for (const r of arr) {
+          if (taken >= limit) break;
+          if (!r || seenKey.has(r.key)) continue;
+          seenKey.add(r.key);
+          picked.push(r);
+          taken += 1;
+        }
+      };
+      take(qNewBuys, 2);
+      take(qAdds, 4);
+      take(qTrims, 3);
+      take(qSells, 3);
+      if (picked.length < 12) {
+        for (const pool of [qAdds, qTrims, qSells, qNewBuys]) {
+          for (const r of pool) {
+            if (picked.length >= 12) break;
+            if (!r || seenKey.has(r.key)) continue;
+            seenKey.add(r.key);
+            picked.push(r);
+          }
+        }
+      }
+      return picked;
+    };
+    const quarterlyAllRows = pickBalancedAll();
+    const quarterlyBuyRows = [...qNewBuys, ...qAdds].slice(0, 14);
+    const quarterlyCutRows = (() => {
+      const out = [];
+      const seen = new Set();
+      for (const r of qTrims.slice(0, 8)) { seen.add(r.key); out.push(r); }
+      for (const r of qSells.slice(0, 6)) { if (!seen.has(r.key)) { seen.add(r.key); out.push(r); } }
+      if (out.length < 14) {
+        for (const r of [...qTrims, ...qSells]) {
+          if (out.length >= 14) break;
+          if (!seen.has(r.key)) { seen.add(r.key); out.push(r); }
+        }
+      }
+      return out;
+    })();
+    const splitSyms = new Set((trend.split || []).map((r) => String(r && r.symbol || "").trim().toUpperCase()).filter(Boolean));
+    const quarterlySplitRows = [...qNewBuys, ...qAdds, ...qTrims, ...qSells]
+      .filter((r) => splitSyms.has(String(r.symbol || "").trim().toUpperCase()))
+      .sort((a, b) => String(a.symbol).localeCompare(String(b.symbol)) || (a.action === "new" || a.action === "add" ? -1 : 1))
+      .slice(0, 12);
+    const quarterlyPills = rawBoard.totalCount > 0
+      ? [
+          { id: "all", label: "全部", count: rawBoard.totalCount },
+          { id: "buy", label: "新进加仓", count: qNewBuys.length + qAdds.length },
+          { id: "cut", label: "减持清仓", count: qTrims.length + qSells.length },
+          { id: "split", label: "多空分歧", count: quarterlySplitRows.length },
+        ]
+      : [];
+    const quarterlySummary = rawBoard.totalCount > 0
+      ? `新进 ${qNewBuys.length} · 增持 ${qAdds.length} · 减持 ${qTrims.length} · 清仓 ${qSells.length}`
+      : "";
+
     let moveNew = 0;
     let moveAdd = 0;
     let moveCut = 0;
@@ -4253,7 +4352,23 @@ function buildGuruModule(snapshot) {
       centerMain: `${totalMoves}笔`,
       legend: actionSegs,
     } : null;
-    _trendPack = { trend, trendRows, trendTitle, trendHint, trendEmptyText, actionDonut };
+    _trendPack = {
+      trend,
+      trendRows,
+      quarterlyBoard,
+      quarterlyPills,
+      quarterlySummary,
+      quarterlyRowsByFilter: {
+        all: quarterlyAllRows,
+        buy: quarterlyBuyRows,
+        cut: quarterlyCutRows,
+        split: quarterlySplitRows,
+      },
+      trendTitle,
+      trendHint,
+      trendEmptyText,
+      actionDonut,
+    };
     return _trendPack;
   };
   const marketTag = { us: "美", hk: "港", a: "A" };
@@ -4627,6 +4742,10 @@ function buildGuruModule(snapshot) {
   }, {
     trend: () => ensureGuruTrendPack().trend,
     trendRows: () => ensureGuruTrendPack().trendRows,
+    quarterlyBoard: () => ensureGuruTrendPack().quarterlyBoard,
+    quarterlyPills: () => ensureGuruTrendPack().quarterlyPills,
+    quarterlySummary: () => ensureGuruTrendPack().quarterlySummary,
+    quarterlyRowsByFilter: () => ensureGuruTrendPack().quarterlyRowsByFilter,
     actionDonut: () => ensureGuruTrendPack().actionDonut,
     trendTitle: () => ensureGuruTrendPack().trendTitle,
     trendHint: () => ensureGuruTrendPack().trendHint,
@@ -4845,6 +4964,7 @@ const NEXT_LINKS = {
 const SCENE_ENTRIES = {
   a: { id: "scene_a_cashflow", text: "按目标月领反推配置与 12 月收息日历", url: "/pages/workspace/index?tab=today" },
   hk: { id: "scene_hk_ipo", text: "算一算融资打和点与 6 档杠杆盈亏", url: "/pages/workspace/index?tab=ipo" },
+  gold: { id: "scene_gold_stress", text: "测一测配 10%/20% 黄金能帮家庭少亏多少", url: "/pages/workspace/index?tab=overview&sub=stress" },
   guru: { id: "scene_guru_watch", text: "聪明钱 × 低估区交叉雷达", url: "/pages/workspace/index?tab=watch" },
 };
 
@@ -5022,6 +5142,10 @@ Page({
     // 机构持仓专属：模仿富途「明星机构持仓」，一进来直接看各家机构重仓，点铭牌秒切。
     guruSubTab: "holdings",
     guruTrendRows: [],
+    guruQuarterFilter: "all",
+    guruQuarterPills: [],
+    guruQuarterRows: [],
+    guruQuarterSummary: "",
     guruOverlapRows: [],
     guruActionDonut: null,
     guruSoldPills: [],
@@ -5420,8 +5544,13 @@ Page({
           guruIsLive: guruSelection.holdings.isLive,
         });
         if (this.data.guruSubTab === "trend") {
+          const qFilter = this.data.guruQuarterFilter || "all";
+          const qMap = guruModule.quarterlyRowsByFilter || {};
           Object.assign(patch, {
             guruTrendRows: guruModule.trendRows,
+            guruQuarterPills: guruModule.quarterlyPills || [],
+            guruQuarterRows: qMap[qFilter] || qMap.all || [],
+            guruQuarterSummary: guruModule.quarterlySummary || "",
             guruOverlapRows: guruModule.overlapRows || [],
             guruActionDonut: guruModule.actionDonut || null,
             guruTrendTitle: guruModule.trendTitle,
@@ -6100,9 +6229,14 @@ Page({
     if (!id || id === this.data.guruSubTab) return;
     const patch = { guruSubTab: id };
     const mod = this._guruModule;
-    if (id === "trend" && mod && !this.data.guruTrendRows.length) {
+    if (id === "trend" && mod && (!this.data.guruTrendRows.length || !this.data.guruQuarterRows.length)) {
+      const qFilter = this.data.guruQuarterFilter || "all";
+      const qMap = mod.quarterlyRowsByFilter || {};
       Object.assign(patch, {
         guruTrendRows: mod.trendRows,
+        guruQuarterPills: mod.quarterlyPills || [],
+        guruQuarterRows: qMap[qFilter] || qMap.all || [],
+        guruQuarterSummary: mod.quarterlySummary || "",
         guruOverlapRows: mod.overlapRows || [],
         guruActionDonut: mod.actionDonut || null,
         guruTrendTitle: mod.trendTitle,
@@ -6121,6 +6255,17 @@ Page({
     }
     this.setData(patch);
     track("section_tab", { market: "guru", tab: String(id) });
+  },
+  switchGuruQuarterFilter(event) {
+    const id = String((event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.id) || "");
+    if (!id || id === this.data.guruQuarterFilter) return;
+    const mod = this._guruModule;
+    const qMap = (mod && mod.quarterlyRowsByFilter) || {};
+    this.setData({
+      guruQuarterFilter: id,
+      guruQuarterRows: qMap[id] || [],
+    });
+    track("section_tab", { market: "guru", tab: `trend_${id}` });
   },
   applyGuruInstitution(id) {
     const selection = resolveGuruInstitution(this._guruModule, id);
@@ -6238,12 +6383,14 @@ Page({
       this._guruHoldingsRows,
       this.data.guruHoldingsRowsShown,
       this.data.guruOverlapRows,
+      this.data.guruQuarterRows,
       this.data.guruTrendRows,
     ];
     if (!market || !id) {
       const label = String(name || code || "该标的").trim();
       const rowHit = (this._guruHoldingsRows || []).find((r) => r && (r.name === label || (code && r.code === code)))
         || (this.data.guruOverlapRows || []).find((r) => r && (r.name === label || (code && r.code === code)))
+        || (this.data.guruQuarterRows || []).find((r) => r && (r.stockName === label || r.name === label || (code && r.code === code)))
         || (this.data.guruTrendRows || []).find((r) => r && (r.label === label || (code && r.code === code)));
       const ticker = String(code || (rowHit && rowHit.code) || "").trim();
       const holders = (this._guruModule && typeof this._guruModule.findHoldersSummary === "function")
@@ -6251,7 +6398,12 @@ Page({
         : [];
       const lines = [];
       if (ticker) lines.push({ key: "gh-code", text: `标的代码：${ticker}` });
-      if (rowHit && rowHit.weightText) {
+      if (rowHit && rowHit.investorShort && rowHit.actionLabel) {
+        lines.push({
+          key: "gh-qmove",
+          text: `${rowHit.investorShort}：${rowHit.actionLabel}${rowHit.changeText && rowHit.changeText !== rowHit.actionLabel ? ` ${rowHit.changeText}` : ""}${rowHit.weightText && rowHit.weightText !== "已清仓" ? ` · 仓位 ${rowHit.weightText}` : ""}`,
+        });
+      } else if (rowHit && rowHit.weightText) {
         lines.push({
           key: "gh-cur",
           text: `${this.data.guruInstitutionName || "当前机构"}：仓位 ${rowHit.weightText}${rowHit.holdMoneyChip ? ` · ${rowHit.holdMoneyChip}` : ""}${rowHit.moveText && rowHit.moveText !== "—" ? ` · ${rowHit.moveText}` : ""}`,
@@ -6523,6 +6675,13 @@ Page({
     if (!entry || !entry.url) return;
     track("path_open", { path: entry.id, from: `section_${this.data.market}` });
     openPage(entry.url);
+  },
+  openWorkspaceLink(event) {
+    const ds = (event.currentTarget && event.currentTarget.dataset) || {};
+    const url = String(ds.url || "");
+    if (!url) return;
+    track("path_open", { path: String(ds.id || "scene_workspace"), from: `section_${this.data.market}` });
+    openPage(url);
   },
   openNextLink() {
     const link = this.data.nextLink;

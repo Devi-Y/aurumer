@@ -299,7 +299,7 @@
   border: none;
 }
 
-/* 2×2 先试后买交互工具网格（flex 实现，避开双栏 grid 规则） */
+/* 2×3 先试后买交互工具网格 */
 .cp-tools-card,
 .cp-roi-card,
 .cp-compare-card,
@@ -341,7 +341,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 20rpx 18rpx;
+  padding: 18rpx 16rpx;
   border-radius: 18rpx;
   background: #FAF8F5;
   border: 1rpx solid #EFECE6;
@@ -375,14 +375,14 @@
 .cp-tt-title {
   margin-top: 4rpx;
   color: #102B48;
-  font-size: 27rpx;
+  font-size: 26rpx;
   font-weight: 800;
   line-height: 1.25;
 }
 
 .cp-tt-desc {
   color: #526378;
-  font-size: 22rpx;
+  font-size: 21rpx;
   line-height: 1.38;
 }
 
@@ -454,14 +454,14 @@
   flex: 1;
   min-width: 0;
   color: #1E293B;
-  font-size: 25rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 
 .cp-roi-val {
   flex-shrink: 0;
   color: #8C631E;
-  font-size: 25rpx;
+  font-size: 24rpx;
   font-weight: 820;
   font-variant-numeric: tabular-nums;
 }

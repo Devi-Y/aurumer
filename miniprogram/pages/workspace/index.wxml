@@ -6,32 +6,295 @@
       <view wx:if="{{!joinedGroup}}" class="ws-unlock-chip" bindtap="openVipUnlock" role="button" aria-role="button">{{consultOnlyMode ? '会员权益说明 ›' : '解锁年度会员 ›'}}</view>
       <view wx:elif="{{state.active && dailyCardText}}" class="ws-unlock-chip" bindtap="copyDailyCard" role="button" aria-role="button">复制今日简报</view>
     </view>
-    <text class="ws-hero-title">望岳会员工具舱</text>
-    <text class="ws-hero-sub">现金流反推 · 港股打新打和 · 香港身份税费 · 聪明钱雷达</text>
+    <text class="ws-hero-title">望岳私行工具舱</text>
+    <text class="ws-hero-sub">家庭总账 · 现金流复利 · 港股打新 · 跨境身份税 · 大佬雷达</text>
   </view>
 
-  <!-- 4等宽单行导航条（高度<=42px，390px屏零换行） -->
+  <!-- 5等宽单行主导航条（高度<=42px，390px屏零换行） -->
   <view class="ws-tab-bar">
+    <view class="ws-tab {{activeTab === 'overview' ? 'active' : ''}}" data-tab="overview" bindtap="switchTab" role="button" aria-role="button">
+      <text class="ws-tab-txt">总账</text>
+    </view>
     <view class="ws-tab {{activeTab === 'today' ? 'active' : ''}}" data-tab="today" bindtap="switchTab" role="button" aria-role="button">
       <text class="ws-tab-txt">现金流</text>
     </view>
     <view class="ws-tab {{activeTab === 'ipo' ? 'active' : ''}}" data-tab="ipo" bindtap="switchTab" role="button" aria-role="button">
-      <text class="ws-tab-txt">打新算账</text>
+      <text class="ws-tab-txt">打新</text>
     </view>
     <view class="ws-tab {{activeTab === 'overseas' ? 'active' : ''}}" data-tab="overseas" bindtap="switchTab" role="button" aria-role="button">
-      <text class="ws-tab-txt">身份税费</text>
+      <text class="ws-tab-txt">身份税</text>
     </view>
     <view class="ws-tab {{activeTab === 'watch' ? 'active' : ''}}" data-tab="watch" bindtap="switchTab" role="button" aria-role="button">
-      <text class="ws-tab-txt">大佬雷达</text>
+      <text class="ws-tab-txt">雷达</text>
     </view>
   </view>
 
-  <!-- ==================== Tab 1: 现金流（目标月领反推 + 12个月收息柱图） ==================== -->
-  <view wx:if="{{activeTab === 'today' && cfPlan}}" class="ws-section">
-    <view class="ws-card">
+  <!-- ==================== Tab 0: 总账 (家庭总账 #11 | 黄金压测 #15 | 一页内参 #23) ==================== -->
+  <view wx:if="{{activeTab === 'overview'}}" class="ws-section">
+    <view class="ws-sub-bar">
+      <view class="ws-sub-pill {{overviewSub === 'ledger' ? 'on' : ''}}" data-tab="overview" data-sub="ledger" bindtap="switchSubTab" role="button" aria-role="button">家庭总账</view>
+      <view class="ws-sub-pill {{overviewSub === 'stress' ? 'on' : ''}}" data-tab="overview" data-sub="stress" bindtap="switchSubTab" role="button" aria-role="button">黄金压测</view>
+      <view class="ws-sub-pill {{overviewSub === 'digest' ? 'on' : ''}}" data-tab="overview" data-sub="digest" bindtap="switchSubTab" role="button" aria-role="button">一页内参</view>
+    </view>
+
+    <!-- Sub 0.1: #11 家庭「股/债/金/现金」私行总账驾驶舱 + 再平衡 -->
+    <view wx:if="{{overviewSub === 'ledger' && familyLedger}}" class="ws-card">
+      <view class="ws-panel-head">
+        <text class="ws-panel-title">家庭资产总账与再平衡</text>
+        <text class="ws-status-tag is-{{familyLedger.healthTone}}">{{familyLedger.healthLabel}}</text>
+      </view>
+
+      <view class="ws-control-group">
+        <text class="ws-ctrl-label">目标配置模板</text>
+        <view class="ws-pill-row">
+          <view
+            wx:for="{{familyProfileOptions}}"
+            wx:key="id"
+            class="ws-pill {{familyProfile === item.id ? 'on' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="selectFamilyProfile"
+            role="button"
+            aria-role="button"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{familyLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+        <text class="ws-gu-txt">{{familyLockPrompt}}</text>
+      </view>
+
+      <!-- 私行总账环形仪表 -->
+      <view class="ws-donut-board">
+        <view class="ws-donut-wrap">
+          <image wx:if="{{familyDonutSrc}}" class="ws-donut-img" src="{{familyDonutSrc}}" mode="aspectFit" aria-hidden="true"></image>
+          <view class="ws-donut-center">
+            <text class="ws-dc-val">{{familyLedger.totalText}}</text>
+            <text class="ws-dc-lbl">总资产</text>
+          </view>
+        </view>
+        <view class="ws-cashflow-readout">
+          <text class="ws-cf-kicker">{{familyLedger.profileLabel}} · {{familyLedger.profileTag}}</text>
+          <text class="ws-ov-desc">{{familyLedger.profileDesc}}</text>
+          <text class="ws-cf-sub">{{familyLedger.goldGramsNote}}</text>
+        </view>
+      </view>
+
+      <!-- 四类资产实际 vs 目标偏离条 + 快捷增减 -->
+      <view class="ws-sleeves">
+        <view wx:for="{{familyLedger.sleeves}}" wx:key="key" class="ws-ledger-row">
+          <view class="ws-sl-head">
+            <view class="ws-sl-title-wrap">
+              <view class="ws-sl-dot" style="background: {{item.color}};"></view>
+              <text class="ws-sl-title">{{item.label}}</text>
+              <text class="ws-drift-pill is-{{item.statusTone}}">{{item.status}}</text>
+            </view>
+            <view class="ws-step-wrap">
+              <view class="ws-step-btn" data-key="{{item.key}}" data-delta="-5" bindtap="adjustFamilySleeve" role="button" aria-role="button">-5</view>
+              <input wx:if="{{joinedGroup}}" class="ws-step-input" type="digit" value="{{item.amountWan}}" data-key="{{item.key}}" bindblur="inputFamilySleeve" bindconfirm="inputFamilySleeve" />
+              <text wx:else class="ws-step-val" data-key="{{item.key}}" data-delta="5" bindtap="adjustFamilySleeve">{{item.amountText}}</text>
+              <text wx:if="{{joinedGroup}}" class="ws-step-unit">万</text>
+              <view class="ws-step-btn" data-key="{{item.key}}" data-delta="5" bindtap="adjustFamilySleeve" role="button" aria-role="button">+5</view>
+            </view>
+          </view>
+          <view class="ws-dual-bar-wrap">
+            <view class="ws-sl-bar-track">
+              <view class="ws-sl-bar-fill" style="width: {{item.actualBarPct}}%; background: {{item.color}};"></view>
+            </view>
+          </view>
+          <view class="ws-sl-foot">
+            <text class="ws-sl-anchors">实际 {{item.actualPctText}} · 目标 {{item.targetPctText}}</text>
+            <text class="ws-sl-cash">{{item.actionLabel}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 精确再平衡调仓建议清单 -->
+      <view class="ws-rebal-block">
+        <view class="ws-panel-head">
+          <text class="ws-panel-title">再平衡操作账单</text>
+          <text class="ws-panel-meta">{{familyLedger.actions.length ? ('共 ' + familyLedger.actions.length + ' 项偏离') : '配比贴合'}}</text>
+        </view>
+        <view wx:if="{{familyLedger.actions.length}}" class="ws-rebal-list">
+          <view wx:for="{{familyLedger.actions}}" wx:key="key" class="ws-rebal-row">
+            <text class="ws-rebal-tag is-{{item.tone}}">{{item.direction}}</text>
+            <text class="ws-rebal-name">{{item.label}}</text>
+            <text class="ws-rebal-sub">{{item.detail}}</text>
+            <text class="ws-rebal-amt is-{{item.tone}}">{{item.amountText}}</text>
+          </view>
+        </view>
+        <text wx:else class="ws-ov-caution">四类大类资产权重均贴合当前目标模板，暂无需额外再平衡操作。</text>
+      </view>
+
+      <view wx:if="{{!joinedGroup}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
+        <text class="ws-soft-hint-txt">{{consultOnlyMode ? iosLockCopy : '免费可试算默认 100万组合，年度会员解锁自定义保存与一键导出总账单 ›'}}</text>
+      </view>
+
+      <view class="ws-action-row">
+        <view class="ws-ghost-btn" bindtap="copyFamilyLedger" role="button" aria-role="button">{{joinedGroup ? '复制《家庭资产再平衡单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制再平衡单 (VIP)')}}</view>
+      </view>
+    </view>
+
+    <!-- Sub 0.2: #15 股债金定投回撤压力测试 -->
+    <view wx:if="{{overviewSub === 'stress' && goldStress}}" class="ws-card">
+      <view class="ws-panel-head">
+        <text class="ws-panel-title">股债金回撤压力测试</text>
+        <text class="ws-panel-meta">黄金减震器</text>
+      </view>
+
+      <view class="ws-control-group">
+        <text class="ws-ctrl-label">切换黄金配置比例</text>
+        <view class="ws-pill-row">
+          <view
+            wx:for="{{goldStressPctOptions}}"
+            wx:key="id"
+            class="ws-pill {{stressGoldPct === item.id ? 'on' : ''}}"
+            data-pct="{{item.id}}"
+            bindtap="selectStressGoldPct"
+            role="button"
+            aria-role="button"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="ws-control-group">
+        <text class="ws-ctrl-label">家庭资产测试规模</text>
+        <view class="ws-pill-row">
+          <view
+            wx:for="{{stressPrincipalOptions}}"
+            wx:key="id"
+            class="ws-pill {{stressPrincipalWan === item.id ? 'on' : ''}} {{(!joinedGroup && !item.free) ? 'locked' : ''}}"
+            data-wan="{{item.id}}"
+            bindtap="selectStressPrincipal"
+            role="button"
+            aria-role="button"
+          >
+            <text>{{item.label}}</text>
+            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{stressLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+        <text class="ws-gu-txt">{{stressLockPrompt}}</text>
+      </view>
+
+      <!-- 核心减震指标板 -->
+      <view class="ws-kpi-grid-3">
+        <view class="ws-kpi-cell">
+          <text class="ws-kpi-val is-navy">{{goldStress.maxDrawdownText}}</text>
+          <text class="ws-kpi-lbl">压力最大回撤</text>
+          <text class="ws-kpi-sub">{{goldStress.drawdownDropText}}</text>
+        </view>
+        <view class="ws-kpi-cell">
+          <text class="ws-kpi-val is-gold">{{goldStress.volText}}</text>
+          <text class="ws-kpi-lbl">年化波动率</text>
+          <text class="ws-kpi-sub">{{goldStress.volDropText}}</text>
+        </view>
+        <view class="ws-kpi-cell">
+          <text class="ws-kpi-val is-navy">{{goldStress.recoveryText}}</text>
+          <text class="ws-kpi-lbl">历史修复期</text>
+          <text class="ws-kpi-sub">{{goldStress.fasterRecoveryText}}</text>
+        </view>
+      </view>
+
+      <view class="ws-risk-strip is-warn">
+        <text class="ws-risk-txt">{{goldStress.principalText}}规模 · {{goldStress.savedLossText}}。{{goldStress.takeaway}}</text>
+      </view>
+
+      <!-- 0% / 10% / 20% 最大回撤可视化对照条 -->
+      <view class="ws-stress-compare">
+        <text class="ws-ctrl-label">三档黄金配比最大回撤对照（条越短抗跌越强）</text>
+        <view wx:for="{{goldStress.tiers}}" wx:key="goldPct" class="ws-stress-row {{item.active ? 'on' : ''}}">
+          <view class="ws-fc-head">
+            <text class="ws-fc-lbl">{{item.label}} · 极值 {{item.lossText}}</text>
+            <text class="ws-fc-val {{item.active ? 'is-gold' : 'is-navy'}}">{{item.maxDrawdownText}} · {{item.cushionText}}</text>
+          </view>
+          <view class="ws-sl-bar-track">
+            <view class="ws-sl-bar-fill" style="width: {{item.barPct}}%; background: {{item.active ? '#C5A059' : '#102B48'}};"></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 两次真实历史压测对照 -->
+      <view class="ws-stress-episodes">
+        <view wx:for="{{goldStress.episodes}}" wx:key="id" class="ws-kv-row">
+          <text class="ws-kv-k">{{item.title}}</text>
+          <text class="ws-kv-v ws-nowrap">无金 {{item.baseText}} → {{item.curText}} · {{item.diffText}}</text>
+        </view>
+      </view>
+
+      <text class="ws-ov-caution">{{goldStress.goldAnchorText}}。基于 2022 股债双杀及近年回撤历史波动静态演示，不构成收益保证。</text>
+    </view>
+
+    <!-- Sub 0.3: #23 《望岳家庭资产一页纸内参》 -->
+    <view wx:if="{{overviewSub === 'digest' && onePageDigest}}" class="ws-card">
+      <view class="ws-panel-head">
+        <text class="ws-panel-title">望岳家庭资产一页纸内参</text>
+        <text class="ws-panel-meta">{{onePageDigest.asOf}}</text>
+      </view>
+
+      <!-- ④ 全球温度计 4 宫格紧凑条 -->
+      <view class="ws-macro-strip">
+        <view wx:for="{{onePageDigest.macroCards}}" wx:key="label" class="ws-macro-cell">
+          <text class="ws-mc-lbl">{{item.label}}</text>
+          <text class="ws-mc-val">{{item.value}}</text>
+          <text class="ws-mc-sub is-{{item.tone}}">{{item.sub}}</text>
+        </view>
+      </view>
+
+      <!-- ①②③ 实时摘要块 -->
+      <view class="ws-digest-blocks">
+        <view wx:for="{{onePageDigest.blocks}}" wx:key="num" class="ws-digest-block">
+          <view class="ws-db-head">
+            <view class="ws-db-left">
+              <text class="ws-db-num">{{item.num}}</text>
+              <text class="ws-db-title">{{item.title}}</text>
+            </view>
+            <text class="ws-db-badge">{{item.badge}}</text>
+          </view>
+          <view wx:for="{{item.rows}}" wx:for-item="row" wx:key="title" class="ws-db-row">
+            <text class="ws-db-k">{{row.title}}</text>
+            <text class="ws-db-v">{{row.meta}}</text>
+          </view>
+          <text class="ws-db-foot">{{item.footnote}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{digestLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+        <text class="ws-gu-txt">{{digestLockPrompt}}</text>
+      </view>
+
+      <view class="ws-action-row">
+        <view class="ws-pri-btn" bindtap="copyOnePageDigest" role="button" aria-role="button">{{joinedGroup ? '复制一页内参发微信群' : (consultOnlyMode ? '会员权益说明 ›' : '复制一页内参发群 (VIP)')}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== Tab 1: 现金流 (月领反推 #9 | 10年复利 #10) ==================== -->
+  <view wx:if="{{activeTab === 'today'}}" class="ws-section">
+    <view class="ws-sub-bar">
+      <view class="ws-sub-pill {{todaySub === 'reverse' ? 'on' : ''}}" data-tab="today" data-sub="reverse" bindtap="switchSubTab" role="button" aria-role="button">月领反推</view>
+      <view class="ws-sub-pill {{todaySub === 'snowball' ? 'on' : ''}}" data-tab="today" data-sub="snowball" bindtap="switchSubTab" role="button" aria-role="button">10年复利</view>
+    </view>
+
+    <!-- Sub 1.1: 月领反推 + 自选持仓增强 (#9) -->
+    <view wx:if="{{todaySub === 'reverse' && cfPlan}}" class="ws-card">
       <view class="ws-seg-row">
         <view class="ws-seg {{cfMode === 'target' ? 'on' : ''}}" data-mode="target" bindtap="switchCfMode" role="button" aria-role="button">按目标月领反推</view>
         <view class="ws-seg {{cfMode === 'principal' ? 'on' : ''}}" data-mode="principal" bindtap="switchCfMode" role="button" aria-role="button">按投入本金正算</view>
+      </view>
+
+      <!-- #9 增强：模拟配比 vs 我的自选持仓 -->
+      <view class="ws-source-strip">
+        <text class="ws-src-lbl">测算口径</text>
+        <view class="ws-mini-pills">
+          <view class="ws-mpill {{cfSource === 'model' ? 'on' : ''}}" data-src="model" bindtap="switchCfSource" role="button" aria-role="button">模拟配比</view>
+          <view class="ws-mpill {{cfSource === 'mine' ? 'on' : ''}}" data-src="mine" bindtap="switchCfSource" role="button" aria-role="button">我的自选持仓</view>
+        </view>
+      </view>
+
+      <view wx:if="{{cfSource === 'mine' && cfPlan.usingStarterFallback}}" class="ws-soft-hint-row" data-tab="watch" data-sub="stars" bindtap="switchSubTab" role="button" aria-role="button">
+        <text class="ws-soft-hint-txt">暂未收藏收息标的，当前按示例自选试算 · 点此去「我的自选」添加 ›</text>
       </view>
 
       <view wx:if="{{cfMode === 'target'}}" class="ws-control-group">
@@ -70,7 +333,7 @@
         </view>
       </view>
 
-      <view class="ws-control-group">
+      <view wx:if="{{cfSource === 'model'}}" class="ws-control-group">
         <text class="ws-ctrl-label">收息策略模型</text>
         <view class="ws-pill-row">
           <view
@@ -147,11 +410,11 @@
           <text class="ws-md-items">{{cfActiveMonthDetail.topNames}}</text>
         </view>
         <view wx:if="{{!joinedGroup}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
-          <text class="ws-soft-hint-txt">{{consultOnlyMode ? '该功能面向年度会员开放，点此查看权益说明或使用开通码激活 ›' : '免费可查 1–3 月明细，年度会员解锁全部 12 个月逐月到账标的 ›'}}</text>
+          <text class="ws-soft-hint-txt">{{consultOnlyMode ? iosLockCopy : '免费可查 1–3 月明细，年度会员解锁全部 12 个月逐月到账标的 ›'}}</text>
         </view>
       </view>
 
-      <!-- 三类底仓配置明细（细线分隔） -->
+      <!-- 底仓配置明细 -->
       <view class="ws-sleeves">
         <view
           wx:for="{{cfPlan.sleeves}}"
@@ -181,14 +444,126 @@
       </view>
 
       <view class="ws-action-row">
-        <view class="ws-ghost-btn" bindtap="copyCashflowPlan" role="button" aria-role="button">{{joinedGroup ? '复制《家庭年度收息方案》' : '复制收息方案 (VIP)'}}</view>
+        <view class="ws-ghost-btn" bindtap="copyCashflowPlan" role="button" aria-role="button">{{joinedGroup ? '复制《家庭年度收息方案》' : (consultOnlyMode ? '会员权益说明 ›' : '复制收息方案 (VIP)')}}</view>
+      </view>
+    </view>
+
+    <!-- Sub 1.2: #10 红利再投「10 年滚雪球」模拟器 -->
+    <view wx:if="{{todaySub === 'snowball' && cfSnowball}}" class="ws-card">
+      <view class="ws-panel-head">
+        <text class="ws-panel-title">红利再投 · 10年滚雪球</text>
+        <text class="ws-panel-meta">A股均息 {{cfSnowball.liveAvgYieldText}}</text>
+      </view>
+
+      <view class="ws-control-group">
+        <text class="ws-ctrl-label">起始本金</text>
+        <view class="ws-pill-row">
+          <view
+            wx:for="{{snowballPrincipalOptions}}"
+            wx:key="id"
+            class="ws-pill {{sbPrincipalWan === item.id ? 'on' : ''}} {{(!joinedGroup && !item.free) ? 'locked' : ''}}"
+            data-wan="{{item.id}}"
+            bindtap="selectSnowballPrincipal"
+            role="button"
+            aria-role="button"
+          >
+            <text>{{item.label}}</text>
+            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="ws-control-group">
+        <text class="ws-ctrl-label">静态股息率（红利再投口径）</text>
+        <view class="ws-pill-row">
+          <view
+            wx:for="{{snowballYieldOptions}}"
+            wx:key="id"
+            class="ws-pill {{sbYieldPct === item.id ? 'on' : ''}}"
+            data-val="{{item.id}}"
+            bindtap="selectSnowballYield"
+            role="button"
+            aria-role="button"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="ws-control-group">
+        <text class="ws-ctrl-label">每年额外追加储蓄</text>
+        <view class="ws-pill-row">
+          <view
+            wx:for="{{snowballAddOptions}}"
+            wx:key="id"
+            class="ws-pill {{sbAnnualAddWan === item.id ? 'on' : ''}} {{(!joinedGroup && !item.free) ? 'locked' : ''}}"
+            data-val="{{item.id}}"
+            bindtap="selectSnowballAdd"
+            role="button"
+            aria-role="button"
+          >
+            <text>{{item.label}}</text>
+            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{sbLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+        <text class="ws-gu-txt">{{sbLockPrompt}}</text>
+      </view>
+
+      <!-- 核心月息跃升看板 -->
+      <view class="ws-be-hero">
+        <text class="ws-be-kicker">红利再投滚雪球 · 第1年 vs 第10年月均被动现金流</text>
+        <view class="ws-be-val-row">
+          <text class="ws-be-gain">{{cfSnowball.year1MonthlyText}} → {{cfSnowball.year10MonthlyText}}</text>
+          <text class="ws-be-px">{{cfSnowball.year10MultiplierText}}</text>
+        </view>
+        <text class="ws-be-cost">第10年末总资产 {{cfSnowball.year10TotalText}}（纯复利增量 {{cfSnowball.year10GainText}}）</text>
+        <text class="ws-be-break">对比「每年领息花掉」：第10年月息多领 {{cfSnowball.year10ExtraMonthlyText}} · 资产多出 {{cfSnowball.year10DiffWanText}}</text>
+      </view>
+
+      <!-- 双色堆叠条：投入本金 vs 红利复利 -->
+      <view class="ws-sb-chart">
+        <view class="ws-sb-legend">
+          <view class="ws-sbl-item"><view class="ws-sl-dot" style="background: #102B48;"></view><text>累计投入本金</text></view>
+          <view class="ws-sbl-item"><view class="ws-sl-dot" style="background: #C5A059;"></view><text>红利再投复利</text></view>
+        </view>
+
+        <view wx:for="{{cfSnowball.milestones}}" wx:key="year" class="ws-sb-row">
+          <view class="ws-fc-head">
+            <text class="ws-fc-lbl">{{item.label}} · 滚雪球 {{item.reinvestTotalText}}</text>
+            <text class="ws-fc-val is-gold">月领 {{item.reinvestMonthlyText}}</text>
+          </view>
+          <view class="ws-stack-track">
+            <view class="ws-stack-pri" style="width: {{item.principalBarPct}}%;"></view>
+            <view class="ws-stack-gain" style="width: {{item.compoundBarPct}}%;"></view>
+          </view>
+          <view class="ws-sl-foot">
+            <text class="ws-sl-anchors">本金 {{item.principalContribText}} · 复利 {{item.compoundGainText}}</text>
+            <text class="ws-sl-anchors">花掉月领 {{item.spendMonthlyText}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{!joinedGroup}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
+        <text class="ws-soft-hint-txt">{{consultOnlyMode ? iosLockCopy : '年度会员解锁 50万/300万档位、追加定投及第 15 年完整复利拆解 ›'}}</text>
+      </view>
+
+      <view class="ws-action-row">
+        <view class="ws-ghost-btn" bindtap="copySnowballPlan" role="button" aria-role="button">{{joinedGroup ? '复制《10年复利测算单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制复利测算 (VIP)')}}</view>
       </view>
     </view>
   </view>
 
-  <!-- ==================== Tab 2: 打新算账（港股 FINI 融资打和点 & 6档盈亏矩阵） ==================== -->
-  <view wx:if="{{activeTab === 'ipo' && ipoResult}}" class="ws-section">
-    <view class="ws-card">
+  <!-- ==================== Tab 2: 打新 (融资打和 | 我的账本 #2 | 避雷红黑榜 #3) ==================== -->
+  <view wx:if="{{activeTab === 'ipo'}}" class="ws-section">
+    <view class="ws-sub-bar">
+      <view class="ws-sub-pill {{ipoSub === 'calc' ? 'on' : ''}}" data-tab="ipo" data-sub="calc" bindtap="switchSubTab" role="button" aria-role="button">融资打和</view>
+      <view class="ws-sub-pill {{ipoSub === 'ledger' ? 'on' : ''}}" data-tab="ipo" data-sub="ledger" bindtap="switchSubTab" role="button" aria-role="button">我的账本</view>
+      <view class="ws-sub-pill {{ipoSub === 'audit' ? 'on' : ''}}" data-tab="ipo" data-sub="audit" bindtap="switchSubTab" role="button" aria-role="button">避雷红黑榜</view>
+    </view>
+
+    <!-- Sub 2.1: FINI 融资打和点 -->
+    <view wx:if="{{ipoSub === 'calc' && ipoResult}}" class="ws-card">
       <view class="ws-panel-head">
         <text class="ws-panel-title">选择实时港股新股</text>
         <text class="ws-panel-meta" bindtap="openSelectedIpoDetail" role="button" aria-role="button">查看招股详情 ›</text>
@@ -288,7 +663,6 @@
         <text class="ws-gu-txt">{{ipoLockPrompt}}</text>
       </view>
 
-      <!-- 核心打和仪表示数 -->
       <view class="ws-be-hero">
         <view class="ws-be-main">
           <text class="ws-be-kicker">中签 {{ipoResult.lotsWon}} 手打和涨幅（{{ipoResult.leverage === 1 ? '现金' : ipoResult.leverage + '倍融资'}}）</text>
@@ -301,7 +675,6 @@
         <text class="ws-be-break">{{ipoResult.breakdownText}}</text>
       </view>
 
-      <!-- 6 档盈亏情景矩阵 -->
       <view class="ws-matrix">
         <view class="ws-matrix-head">
           <text class="ws-mx-c1">首日/暗盘涨跌</text>
@@ -317,156 +690,429 @@
         </view>
       </view>
 
-      <!-- 历史样本冷静提示条 -->
       <view class="ws-risk-strip is-{{ipoResult.riskTone}}">
         <text class="ws-risk-txt">{{ipoResult.riskNote}}</text>
       </view>
     </view>
+
+    <!-- Sub 2.2: #2 个人打新实战记账本 + 年度战绩单 -->
+    <view wx:if="{{ipoSub === 'ledger' && ipoLedger}}" class="ws-card">
+      <view class="ws-panel-head">
+        <text class="ws-panel-title">个人打新实战账本</text>
+        <text class="ws-panel-meta">{{ipoLedgerLimitLabel}}</text>
+      </view>
+
+      <view class="ws-kpi-grid-3">
+        <view class="ws-kpi-cell">
+          <text class="ws-kpi-val is-{{ipoLedger.netTone}}">{{ipoLedger.totalNetHkdText}}</text>
+          <text class="ws-kpi-lbl">累计净盈亏</text>
+          <text class="ws-kpi-sub">约 {{ipoLedger.totalNetCnyText}}</text>
+        </view>
+        <view class="ws-kpi-cell">
+          <text class="ws-kpi-val is-navy">{{ipoLedger.winRateText}}</text>
+          <text class="ws-kpi-lbl">实战胜率</text>
+          <text class="ws-kpi-sub">{{ipoLedger.winCount}}/{{ipoLedger.totalCount}} 笔收正</text>
+        </view>
+        <view class="ws-kpi-cell">
+          <text class="ws-kpi-val is-gold">{{ipoLedger.totalFeeText}}</text>
+          <text class="ws-kpi-lbl">总手续费</text>
+          <text class="ws-kpi-sub">本机加密留档</text>
+        </view>
+      </view>
+
+      <view class="ws-inline-actions">
+        <view class="ws-pri-btn" bindtap="openIpoAddSheet" role="button" aria-role="button">+ 记一笔打新</view>
+        <view class="ws-ghost-btn" bindtap="copyIpoLedgerReport" role="button" aria-role="button">复制年度战绩单</view>
+      </view>
+
+      <view wx:if="{{ipoLedgerLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+        <text class="ws-gu-txt">{{ipoLedgerLockPrompt}}</text>
+      </view>
+
+      <view class="ws-radar-list">
+        <view wx:for="{{ipoLedger.entries}}" wx:key="id" class="ws-ledger-entry">
+          <view class="ws-ri-top">
+            <view class="ws-ri-left">
+              <text wx:if="{{item.isSample}}" class="ws-sample-tag">示例</text>
+              <text class="ws-ri-name">{{item.name}}</text>
+              <text wx:if="{{item.code}}" class="ws-ri-code">{{item.code}}.HK</text>
+            </view>
+            <view class="ws-ri-right">
+              <text class="ws-ri-price is-{{item.tone}}">{{item.netHkdText}}</text>
+              <text class="ws-ri-chg is-{{item.tone}}">{{item.sellChangeText}} · {{item.netCnyText}}</text>
+            </view>
+            <view wx:if="{{!item.isSample}}" class="ws-ri-del" data-id="{{item.id}}" bindtap="deleteIpoLedgerEntry" role="button" aria-label="删除记录">✕</view>
+          </view>
+          <text class="ws-node-sub">{{item.metaLine}} · {{item.date}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{!joinedGroup}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
+        <text class="ws-soft-hint-txt">{{consultOnlyMode ? iosLockCopy : '免费版可自定义记录 3 笔，年度会员解锁无限笔数与完整战绩汇总 ›'}}</text>
+      </view>
+    </view>
+
+    <!-- Sub 2.3: #3 招股书「30 秒避雷体检卡」& 保荐人红黑榜 -->
+    <view wx:if="{{ipoSub === 'audit' && ipoAudit}}" class="ws-section-inner">
+      <view class="ws-card">
+        <view class="ws-panel-head">
+          <text class="ws-panel-title">新股 30 秒体检红绿灯</text>
+          <text class="ws-panel-meta">{{ipoAudit.sampleCount}}只样本底座</text>
+        </view>
+
+        <scroll-view scroll-x="true" class="ws-ipo-scroll" show-scrollbar="{{false}}">
+          <view class="ws-ipo-chips">
+            <view
+              wx:for="{{ipoList}}"
+              wx:key="code"
+              class="ws-ipo-chip {{selectedIpoCode === item.code ? 'on' : ''}}"
+              data-code="{{item.code}}"
+              bindtap="selectIpoStock"
+              role="button"
+              aria-role="button"
+            >
+              <text class="ws-ic-name">{{item.shortName}}</text>
+              <text class="ws-ic-sub">{{item.code}}.HK</text>
+            </view>
+          </view>
+        </scroll-view>
+
+        <view wx:if="{{ipoAuditLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+          <text class="ws-gu-txt">{{ipoAuditLockPrompt}}</text>
+        </view>
+
+        <view wx:if="{{ipoAudit.auditCard}}" class="ws-audit-card">
+          <view class="ws-ov-badge-row">
+            <text class="ws-light-badge is-{{ipoAudit.auditCard.overallTone}}">{{ipoAudit.auditCard.overallLabel}}</text>
+            <text class="ws-ov-score">{{ipoAudit.auditCard.offerPriceText}} · {{ipoAudit.auditCard.listingDateText}}</text>
+          </view>
+
+          <view class="ws-audit-lights">
+            <view wx:for="{{ipoAudit.auditCard.checks}}" wx:key="id" class="ws-audit-row">
+              <view class="ws-light-dot is-{{item.light}}"></view>
+              <view class="ws-audit-body">
+                <view class="ws-fc-head">
+                  <text class="ws-sl-title">{{item.title}}</text>
+                  <text class="ws-light-txt is-{{item.light}}">{{item.badge}}</text>
+                </view>
+                <text class="ws-node-sub">{{item.detail}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 保荐人历史胜率红黑榜 -->
+      <view class="ws-card">
+        <view class="ws-panel-head">
+          <text class="ws-panel-title">保荐人胜率红黑榜</text>
+          <text class="ws-panel-meta">大盘均胜 {{ipoAudit.overallWinRatePct}}%</text>
+        </view>
+
+        <text class="ws-list-kicker is-green">红榜 · 历史首日胜率靠前</text>
+        <view wx:for="{{ipoAuditRedVisible}}" wx:key="name" class="ws-sponsor-row">
+          <text class="ws-sp-name">{{item.name}}</text>
+          <text class="ws-sp-meta">{{item.sampleText}}</text>
+          <text class="ws-sp-win is-green">胜率 {{item.winRateText}}</text>
+          <text class="ws-sp-avg">均 {{item.avgText}}</text>
+        </view>
+
+        <view class="ws-divider-gap"></view>
+
+        <text class="ws-list-kicker is-red">黑榜 · 历史破发率偏高（须审慎）</text>
+        <view wx:for="{{ipoAuditBlackVisible}}" wx:key="name" class="ws-sponsor-row">
+          <text class="ws-sp-name">{{item.name}}</text>
+          <text class="ws-sp-meta">{{item.sampleText}}</text>
+          <text class="ws-sp-win is-red">破发 {{item.breakRateText}}</text>
+          <text class="ws-sp-avg">均 {{item.avgText}}</text>
+        </view>
+
+        <view wx:if="{{ipoAuditHiddenSponsors > 0}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
+          <text class="ws-soft-hint-txt">{{consultOnlyMode ? iosLockCopy : ('其余 ' + ipoAuditHiddenSponsors + ' 家保荐人完整红黑榜与任意新股体检，解锁年度会员查看 ›')}}</text>
+        </view>
+
+        <text class="ws-ov-caution">{{ipoAudit.note}}</text>
+      </view>
+    </view>
   </view>
 
-  <!-- ==================== Tab 3: 身份税费（香港高才/优才适配 + 7年成本 + 跨境税费） ==================== -->
-  <view wx:if="{{activeTab === 'overseas' && overseas}}" class="ws-section">
-    <view class="ws-card">
-      <view class="ws-panel-head">
-        <text class="ws-panel-title">香港高才 / 优才 30 秒初筛</text>
-        <text class="ws-panel-meta">2025–2026官方口径</text>
-      </view>
+  <!-- ==================== Tab 3: 身份税 (高才优才 | 红利税差 #18 | 行前清单 #19) ==================== -->
+  <view wx:if="{{activeTab === 'overseas'}}" class="ws-section">
+    <view class="ws-sub-bar">
+      <view class="ws-sub-pill {{overseasSub === 'visa' ? 'on' : ''}}" data-tab="overseas" data-sub="visa" bindtap="switchSubTab" role="button" aria-role="button">高才优才</view>
+      <view class="ws-sub-pill {{overseasSub === 'taxdiff' ? 'on' : ''}}" data-tab="overseas" data-sub="taxdiff" bindtap="switchSubTab" role="button" aria-role="button">红利税差</view>
+      <view class="ws-sub-pill {{overseasSub === 'pretrip' ? 'on' : ''}}" data-tab="overseas" data-sub="pretrip" bindtap="switchSubTab" role="button" aria-role="button">行前清单</view>
+    </view>
 
-      <view class="ws-control-group">
-        <text class="ws-ctrl-label">年龄与家庭人数</text>
-        <view class="ws-pill-row">
-          <view wx:for="{{ageOptions}}" wx:key="id" class="ws-pill {{ovAgeBand === item.id ? 'on' : ''}}" data-field="ovAgeBand" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
-          <view wx:for="{{familyOptions}}" wx:key="id" class="ws-pill {{ovFamilySize === item.id ? 'on' : ''}}" data-field="ovFamilySize" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
+    <!-- Sub 3.1: 高才优才 + 7年成本 + 两址两单 -->
+    <view wx:if="{{overseasSub === 'visa' && overseas}}" class="ws-section-inner">
+      <view class="ws-card">
+        <view class="ws-panel-head">
+          <text class="ws-panel-title">香港高才 / 优才 30 秒初筛</text>
+          <text class="ws-panel-meta">2025–2026官方口径</text>
         </view>
-      </view>
 
-      <view class="ws-control-group">
-        <text class="ws-ctrl-label">最高学历背景</text>
-        <view class="ws-pill-row">
-          <view wx:for="{{degreeOptions}}" wx:key="id" class="ws-pill {{ovDegree === item.id ? 'on' : ''}}" data-field="ovDegree" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
-        </view>
-      </view>
-
-      <view class="ws-control-group">
-        <text class="ws-ctrl-label">申请前1年税前年薪（港元）</text>
-        <view class="ws-pill-row">
-          <view wx:for="{{incomeOptions}}" wx:key="id" class="ws-pill {{ovIncomeBand === item.id ? 'on' : ''}}" data-field="ovIncomeBand" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
-        </view>
-      </view>
-
-      <view class="ws-control-group">
-        <text class="ws-ctrl-label">预计续签路径</text>
-        <view class="ws-pill-row">
-          <view wx:for="{{renewalOptions}}" wx:key="id" class="ws-pill {{ovRenewalPath === item.id ? 'on' : ''}}" data-field="ovRenewalPath" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
-        </view>
-      </view>
-
-      <!-- 匹配结论 + 官费 vs 中介对照 -->
-      <view class="ws-ov-result">
-        <view class="ws-ov-badge-row">
-          <text class="ws-node-badge is-{{overseas.match.tone}}">{{overseas.match.badge}}</text>
-          <text class="ws-ov-score">优才自评 {{overseas.qmas.score}}/{{overseas.qmas.total}} 项（门槛6项）</text>
-        </view>
-        <text class="ws-ov-title">{{overseas.match.title}}</text>
-        <text class="ws-ov-desc">{{overseas.match.summary}}</text>
-      </view>
-
-      <view class="ws-fee-compare">
-        <view class="ws-fc-row">
-          <view class="ws-fc-head">
-            <text class="ws-fc-lbl">官方 DIY 7年行政费（{{ovFamilySize}}人）</text>
-            <text class="ws-fc-val is-navy">{{overseas.fees.family7yText}}</text>
-          </view>
-          <view class="ws-sl-bar-track">
-            <view class="ws-sl-bar-fill" style="width: {{overseas.fees.diyBarPct}}%; background: #102B48;"></view>
-          </view>
-          <text class="ws-fc-sub">两级制官费：申请费 HK$600 + 签发费 HK$1,300/人（首签共 {{overseas.fees.familyFirstText}}）</text>
-        </view>
-        <view class="ws-fc-row">
-          <view class="ws-fc-head">
-            <text class="ws-fc-lbl">市面常见中介报价参考</text>
-            <text class="ws-fc-val is-gold">{{overseas.fees.agencyRangeText}}</text>
-          </view>
-          <view class="ws-sl-bar-track">
-            <view class="ws-sl-bar-fill" style="width: 100%; background: #C5A059;"></view>
+        <view class="ws-control-group">
+          <text class="ws-ctrl-label">年龄与家庭人数</text>
+          <view class="ws-pill-row">
+            <view wx:for="{{ageOptions}}" wx:key="id" class="ws-pill {{ovAgeBand === item.id ? 'on' : ''}}" data-field="ovAgeBand" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
+            <view wx:for="{{familyOptions}}" wx:key="id" class="ws-pill {{ovFamilySize === item.id ? 'on' : ''}}" data-field="ovFamilySize" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
           </view>
         </view>
+
+        <view class="ws-control-group">
+          <text class="ws-ctrl-label">最高学历背景</text>
+          <view class="ws-pill-row">
+            <view wx:for="{{degreeOptions}}" wx:key="id" class="ws-pill {{ovDegree === item.id ? 'on' : ''}}" data-field="ovDegree" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
+          </view>
+        </view>
+
+        <view class="ws-control-group">
+          <text class="ws-ctrl-label">申请前1年税前年薪（港元）</text>
+          <view class="ws-pill-row">
+            <view wx:for="{{incomeOptions}}" wx:key="id" class="ws-pill {{ovIncomeBand === item.id ? 'on' : ''}}" data-field="ovIncomeBand" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
+          </view>
+        </view>
+
+        <view class="ws-control-group">
+          <text class="ws-ctrl-label">预计续签路径</text>
+          <view class="ws-pill-row">
+            <view wx:for="{{renewalOptions}}" wx:key="id" class="ws-pill {{ovRenewalPath === item.id ? 'on' : ''}}" data-field="ovRenewalPath" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
+          </view>
+        </view>
+
+        <view class="ws-ov-result">
+          <view class="ws-ov-badge-row">
+            <text class="ws-node-badge is-{{overseas.match.tone}}">{{overseas.match.badge}}</text>
+            <text class="ws-ov-score">优才自评 {{overseas.qmas.score}}/{{overseas.qmas.total}} 项（门槛6项）</text>
+          </view>
+          <text class="ws-ov-title">{{overseas.match.title}}</text>
+          <text class="ws-ov-desc">{{overseas.match.summary}}</text>
+        </view>
+
+        <view class="ws-fee-compare">
+          <view class="ws-fc-row">
+            <view class="ws-fc-head">
+              <text class="ws-fc-lbl">官方 DIY 7年行政费（{{ovFamilySize}}人）</text>
+              <text class="ws-fc-val is-navy">{{overseas.fees.family7yText}}</text>
+            </view>
+            <view class="ws-sl-bar-track">
+              <view class="ws-sl-bar-fill" style="width: {{overseas.fees.diyBarPct}}%; background: #102B48;"></view>
+            </view>
+            <text class="ws-fc-sub">两级制官费：申请费 HK$600 + 签发费 HK$1,300/人（首签共 {{overseas.fees.familyFirstText}}）</text>
+          </view>
+          <view class="ws-fc-row">
+            <view class="ws-fc-head">
+              <text class="ws-fc-lbl">市面常见中介报价参考</text>
+              <text class="ws-fc-val is-gold">{{overseas.fees.agencyRangeText}}</text>
+            </view>
+            <view class="ws-sl-bar-track">
+              <view class="ws-sl-bar-fill" style="width: 100%; background: #C5A059;"></view>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{ovLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+          <text class="ws-gu-txt">{{ovLockPrompt}}</text>
+        </view>
       </view>
 
-      <view wx:if="{{ovLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
-        <text class="ws-gu-txt">{{ovLockPrompt}}</text>
+      <view class="ws-card">
+        <view class="ws-panel-head">
+          <text class="ws-panel-title">香港优才 12 项准则自评</text>
+          <text class="ws-panel-meta">已达 {{overseas.qmas.score}}/12 项</text>
+        </view>
+        <view
+          wx:for="{{ovQmasVisible}}"
+          wx:key="id"
+          class="ws-qmas-row"
+          data-id="{{item.id}}"
+          bindtap="toggleQmasItem"
+          role="button"
+          aria-role="button"
+        >
+          <text class="ws-qmas-grp">{{item.group}}</text>
+          <text class="ws-qmas-lbl">{{item.label}}</text>
+          <text class="ws-check-pill {{item.checked ? 'on' : ''}}">{{item.checked ? '符合 ✓' : '未选'}}</text>
+        </view>
+        <view wx:if="{{ovQmasHiddenCount > 0}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
+          <text class="ws-soft-hint-txt">{{consultOnlyMode ? iosLockCopy : ('其余 ' + ovQmasHiddenCount + ' 项优才细则与完整评分表，解锁年度会员可逐项自评 ›')}}</text>
+        </view>
+      </view>
+
+      <view class="ws-card">
+        <view class="ws-panel-head">
+          <text class="ws-panel-title">7年续签账单（{{overseas.renewal.label}}）</text>
+          <text class="ws-panel-meta">{{overseas.renewal.riskLevel}}</text>
+        </view>
+        <view wx:for="{{overseas.renewal.rows}}" wx:key="label" class="ws-kv-row">
+          <text class="ws-kv-k">{{item.label}}</text>
+          <text class="ws-kv-v">{{item.value}}</text>
+        </view>
+        <text class="ws-ov-caution">{{overseas.renewal.totalRangeText}}。{{overseas.renewal.caution}}</text>
+
+        <view class="ws-divider-gap"></view>
+
+        <view class="ws-panel-head">
+          <text class="ws-panel-title">「两址两单」续签核验清单</text>
+          <text class="ws-panel-meta">已核 {{overseas.checkedComplianceCount}}/{{overseas.checklist.length}}</text>
+        </view>
+        <view wx:for="{{ovChecklistVisible}}" wx:key="id" class="ws-node-row">
+          <view class="ws-node-main">
+            <view class="ws-node-tags">
+              <text class="ws-node-badge is-gold">{{item.tag}}</text>
+              <text class="ws-node-title-inline">{{item.title}}</text>
+            </view>
+            <text class="ws-node-sub">{{item.detail}}</text>
+          </view>
+          <view class="ws-check-pill {{item.checked ? 'on' : ''}}" data-id="{{item.id}}" bindtap="toggleComplianceCheck" role="button" aria-role="button">{{item.checked ? '已备齐 ✓' : '待准备'}}</view>
+        </view>
+        <view wx:if="{{ovChecklistHiddenCount > 0}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
+          <text class="ws-soft-hint-txt">{{consultOnlyMode ? iosLockCopy : ('其余 ' + ovChecklistHiddenCount + ' 项续签凭证清单，解锁年度会员本机留档 ›')}}</text>
+        </view>
       </view>
     </view>
 
-    <!-- 优才 12 项新政交互自评 -->
-    <view class="ws-card">
-      <view class="ws-panel-head">
-        <text class="ws-panel-title">香港优才 12 项准则自评</text>
-        <text class="ws-panel-meta">已达 {{overseas.qmas.score}}/12 项</text>
+    <!-- Sub 3.2: #18 港股通 20% vs 境外户 0-10% 红利税差 & CRS 183天自查器 -->
+    <view wx:if="{{overseasSub === 'taxdiff' && taxDiff}}" class="ws-section-inner">
+      <view class="ws-card">
+        <view class="ws-panel-head">
+          <text class="ws-panel-title">跨境红利税差测算</text>
+          <text class="ws-panel-meta">公开税率对照</text>
+        </view>
+
+        <view class="ws-control-group">
+          <text class="ws-ctrl-label">高息持仓规模</text>
+          <view class="ws-pill-row">
+            <view
+              wx:for="{{taxDiffHoldingOptions}}"
+              wx:key="id"
+              class="ws-pill {{tdHoldingWan === item.id ? 'on' : ''}} {{(!joinedGroup && !item.free) ? 'locked' : ''}}"
+              data-wan="{{item.id}}"
+              bindtap="selectTaxDiffHolding"
+              role="button"
+              aria-role="button"
+            >
+              <text>{{item.label}}</text>
+              <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="ws-control-group">
+          <text class="ws-ctrl-label">标的税制口径</text>
+          <view class="ws-pill-row">
+            <view
+              wx:for="{{taxDiffTypeOptions}}"
+              wx:key="id"
+              class="ws-pill {{tdStockType === item.id ? 'on' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="selectTaxDiffType"
+              role="button"
+              aria-role="button"
+            >{{item.label}}</view>
+          </view>
+        </view>
+
+        <view class="ws-control-group">
+          <text class="ws-ctrl-label">参考股息率</text>
+          <view class="ws-pill-row">
+            <view
+              wx:for="{{taxDiffYieldOptions}}"
+              wx:key="id"
+              class="ws-pill {{tdYieldPct === item.id ? 'on' : ''}} {{(!joinedGroup && !item.free) ? 'locked' : ''}}"
+              data-val="{{item.id}}"
+              bindtap="selectTaxDiffYield"
+              role="button"
+              aria-role="button"
+            >
+              <text>{{item.label}}</text>
+              <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{tdLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+          <text class="ws-gu-txt">{{tdLockPrompt}}</text>
+        </view>
+
+        <!-- 1年 & 10年税差对比主示数 -->
+        <view class="ws-be-hero">
+          <text class="ws-be-kicker">{{taxDiff.holdingText}} × {{taxDiff.yieldText}} 股息（年税前 {{taxDiff.annualGrossText}}）</text>
+          <view class="ws-be-val-row">
+            <text class="ws-be-gain">10年差 {{taxDiff.saved10yText}}</text>
+            <text class="ws-be-px">1年差 {{taxDiff.saved1yText}}</text>
+          </view>
+          <text class="ws-be-break">{{taxDiff.ruleSummary}}</text>
+        </view>
+
+        <!-- 并排双条税负对比 -->
+        <view class="ws-fee-compare">
+          <view class="ws-fc-row">
+            <view class="ws-fc-head">
+              <text class="ws-fc-lbl">{{taxDiff.highLabel}}（税率 {{taxDiff.highRatePct}}%）</text>
+              <text class="ws-fc-val is-gold">{{taxDiff.highTaxAnnualText}}</text>
+            </view>
+            <view class="ws-sl-bar-track">
+              <view class="ws-sl-bar-fill" style="width: {{taxDiff.highBarPct}}%; background: #C5A059;"></view>
+            </view>
+          </view>
+          <view class="ws-fc-row">
+            <view class="ws-fc-head">
+              <text class="ws-fc-lbl">{{taxDiff.lowLabel}}（税率 {{taxDiff.lowRatePct}}%）</text>
+              <text class="ws-fc-val is-navy">{{taxDiff.lowTaxAnnualText}}</text>
+            </view>
+            <view class="ws-sl-bar-track">
+              <view class="ws-sl-bar-fill" style="width: {{taxDiff.lowBarPct}}%; background: #102B48;"></view>
+            </view>
+          </view>
+        </view>
+
+        <view class="ws-action-row">
+          <view class="ws-ghost-btn" bindtap="copyTaxDiffReport" role="button" aria-role="button">{{joinedGroup ? '复制《红利税差对照单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制税差对照单 (VIP)')}}</view>
+        </view>
       </view>
-      <view
-        wx:for="{{ovQmasVisible}}"
-        wx:key="id"
-        class="ws-qmas-row"
-        data-id="{{item.id}}"
-        bindtap="toggleQmasItem"
-        role="button"
-        aria-role="button"
-      >
-        <text class="ws-qmas-grp">{{item.group}}</text>
-        <text class="ws-qmas-lbl">{{item.label}}</text>
-        <text class="ws-check-pill {{item.checked ? 'on' : ''}}">{{item.checked ? '符合 ✓' : '未选'}}</text>
-      </view>
-      <view wx:if="{{ovQmasHiddenCount > 0}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
-        <text class="ws-soft-hint-txt">{{consultOnlyMode ? '该功能面向年度会员开放，点此查看权益说明或使用开通码激活 ›' : ('其余 ' + ovQmasHiddenCount + ' 项优才细则与完整评分表，解锁年度会员可逐项自评 ›')}}</text>
+
+      <!-- CRS 183 天税务居民 4 问自查 -->
+      <view class="ws-card">
+        <view class="ws-panel-head">
+          <text class="ws-panel-title">CRS 与 183 天税务居民自查</text>
+          <text class="ws-panel-meta">4项常识核对</text>
+        </view>
+        <view
+          wx:for="{{taxDiff.crs.items}}"
+          wx:key="id"
+          class="ws-qmas-row"
+          data-id="{{item.id}}"
+          bindtap="toggleCrsQuestion"
+          role="button"
+          aria-role="button"
+        >
+          <text class="ws-qmas-grp">{{item.tag}}</text>
+          <text class="ws-qmas-lbl">{{item.label}}</text>
+          <text class="ws-check-pill {{item.checked ? 'on' : ''}}">{{item.checked ? '是 ✓' : '否'}}</text>
+        </view>
+        <view class="ws-ov-result">
+          <text class="ws-node-badge is-{{taxDiff.crs.tone}}">{{taxDiff.crs.headline}}</text>
+          <text class="ws-ov-desc">{{taxDiff.crs.summary}}</text>
+        </view>
       </view>
     </view>
 
-    <!-- 7年续签拆解 & 跨境股息税对比 -->
-    <view class="ws-card">
+    <!-- Sub 3.3: #19 香港/新加坡开卡与跨境行前材料核对清单 -->
+    <view wx:if="{{overseasSub === 'pretrip' && pretrip}}" class="ws-card">
       <view class="ws-panel-head">
-        <text class="ws-panel-title">7年续签账单（{{overseas.renewal.label}}）</text>
-        <text class="ws-panel-meta">{{overseas.renewal.riskLevel}}</text>
+        <text class="ws-panel-title">香港 / 新加坡行前材料核对</text>
+        <text class="ws-panel-meta">{{pretrip.progressText}}</text>
       </view>
-      <view wx:for="{{overseas.renewal.rows}}" wx:key="label" class="ws-kv-row">
-        <text class="ws-kv-k">{{item.label}}</text>
-        <text class="ws-kv-v">{{item.value}}</text>
-      </view>
-      <text class="ws-ov-caution">{{overseas.renewal.totalRangeText}}。{{overseas.renewal.caution}}</text>
 
-      <view class="ws-divider-gap"></view>
-
-      <view class="ws-panel-head">
-        <text class="ws-panel-title">跨境投资税费对照</text>
-        <view class="ws-mini-pills">
-          <view
-            wx:for="{{taxCapitalOptions}}"
-            wx:key="id"
-            class="ws-mpill {{ovInvestWan === item.id ? 'on' : ''}}"
-            data-field="ovInvestWan"
-            data-val="{{item.id}}"
-            bindtap="selectOvField"
-            role="button"
-            aria-role="button"
-          >{{item.label}}</view>
+      <view class="ws-progress-wrap">
+        <view class="ws-sl-bar-track">
+          <view class="ws-sl-bar-fill" style="width: {{pretrip.pct}}%; background: #102B48;"></view>
         </view>
       </view>
-      <view wx:for="{{overseas.tax.rows}}" wx:key="id" class="ws-tax-cmp-row">
-        <view class="ws-tc-top">
-          <text class="ws-tc-mkt">{{item.market}}</text>
-          <text class="ws-tc-val">{{item.estTaxText}}</text>
-        </view>
-        <text class="ws-tc-sub">{{item.capGains}} · {{item.dividendRule}} · {{item.tip}}</text>
-      </view>
-    </view>
 
-    <!-- 「两址两单」续签合规核验清单 -->
-    <view class="ws-card">
-      <view class="ws-panel-head">
-        <text class="ws-panel-title">「两址两单」续签核验清单</text>
-        <text class="ws-panel-meta">已核 {{overseas.checkedComplianceCount}}/{{overseas.checklist.length}}</text>
-      </view>
-      <view wx:for="{{ovChecklistVisible}}" wx:key="id" class="ws-node-row">
+      <view wx:for="{{pretrip.items}}" wx:key="id" class="ws-node-row">
         <view class="ws-node-main">
           <view class="ws-node-tags">
             <text class="ws-node-badge is-gold">{{item.tag}}</text>
@@ -474,22 +1120,34 @@
           </view>
           <text class="ws-node-sub">{{item.detail}}</text>
         </view>
-        <view class="ws-check-pill {{item.checked ? 'on' : ''}}" data-id="{{item.id}}" bindtap="toggleComplianceCheck" role="button" aria-role="button">{{item.checked ? '已备齐 ✓' : '待准备'}}</view>
+        <view class="ws-check-pill {{item.checked ? 'on' : ''}}" data-id="{{item.id}}" bindtap="togglePretripItem" role="button" aria-role="button">{{item.checked ? '已备齐 ✓' : '待准备'}}</view>
       </view>
-      <view wx:if="{{ovChecklistHiddenCount > 0}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
-        <text class="ws-soft-hint-txt">{{consultOnlyMode ? '该功能面向年度会员开放，点此查看权益说明或使用开通码激活 ›' : ('其余 ' + ovChecklistHiddenCount + ' 项续签核心凭证核验清单，解锁年度会员可本机打勾留档 ›')}}</text>
+
+      <view wx:if="{{pretripLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+        <text class="ws-gu-txt">{{pretripLockPrompt}}</text>
       </view>
+
+      <view class="ws-action-row">
+        <view class="ws-ghost-btn" bindtap="copyPretripList" role="button" aria-role="button">{{joinedGroup ? '复制行前材料清单' : (consultOnlyMode ? '会员权益说明 ›' : '复制清单备忘 (VIP)')}}</view>
+      </view>
+      <text class="ws-ov-caution">纯公开基础行前资料清单，具体要求请以各持牌机构官网公告为准。</text>
     </view>
   </view>
 
-  <!-- ==================== Tab 4: 大佬雷达（聪明钱×低估区交叉雷达 + 我的自选雷达） ==================== -->
+  <!-- ==================== Tab 4: 雷达 (低估交叉 | 季报对比单 #7 | 我的自选) ==================== -->
   <view wx:if="{{activeTab === 'watch'}}" class="ws-section">
+    <view class="ws-sub-bar">
+      <view class="ws-sub-pill {{watchSub === 'radar' ? 'on' : ''}}" data-tab="watch" data-sub="radar" bindtap="switchSubTab" role="button" aria-role="button">低估交叉</view>
+      <view class="ws-sub-pill {{watchSub === 'diff' ? 'on' : ''}}" data-tab="watch" data-sub="diff" bindtap="switchSubTab" role="button" aria-role="button">季报对比单</view>
+      <view class="ws-sub-pill {{watchSub === 'stars' ? 'on' : ''}}" data-tab="watch" data-sub="stars" bindtap="switchSubTab" role="button" aria-role="button">我的自选</view>
+    </view>
+
     <view wx:if="{{incomingCandidate}}" class="ws-gold-unlock is-add" bindtap="addIncomingCandidate" role="button" aria-role="button">
       <text class="ws-gu-txt">+ 将「{{incomingCandidate.name}}」一键加入自选雷达 ›</text>
     </view>
 
-    <!-- Section A: 聪明钱 × 低估区交叉雷达 -->
-    <view wx:if="{{smartRadar}}" class="ws-card">
+    <!-- Sub 4.1: 聪明钱 × 低估区交叉雷达 -->
+    <view wx:if="{{watchSub === 'radar' && smartRadar}}" class="ws-card">
       <view class="ws-panel-head">
         <text class="ws-panel-title">聪明钱 × 低估区交叉雷达</text>
         <text class="ws-panel-meta">{{smartRadar.totalGurus}}家机构交集</text>
@@ -529,7 +1187,6 @@
           role="button"
           aria-role="button"
         >
-          <!-- 第1行：标的 + 现价/涨跌 + 52周水位胶囊 -->
           <view class="ws-ri-top">
             <view class="ws-ri-left">
               <text class="ws-mkt-tag">{{item.marketBadge}}</text>
@@ -542,7 +1199,6 @@
             </view>
           </view>
 
-          <!-- 第2行：大佬正股共识 + 显式期权避坑警示 -->
           <view class="ws-guru-line">
             <text wx:if="{{item.zoneBadge}}" class="ws-zone-pill is-{{item.zoneTone}}">{{item.zoneBadge}}</text>
             <text class="ws-guru-summary">{{item.guruSummary}}</text>
@@ -552,7 +1208,6 @@
             <text class="ws-opt-detail">{{item.optionDetail}}</text>
           </view>
 
-          <!-- 第3行：52周位置条 + 一键加自选 -->
           <view class="ws-smart-foot">
             <view wx:if="{{item.pct52w !== null}}" class="ws-smart-bar-wrap">
               <view class="ws-range-bar">
@@ -587,12 +1242,74 @@
       </view>
 
       <view wx:if="{{smartRadarHiddenCount > 0}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
-        <text class="ws-soft-hint-txt">{{consultOnlyMode ? '该功能面向年度会员开放，点此查看权益说明或使用开通码激活 ›' : ('还有 ' + smartRadarHiddenCount + ' 只大佬交叉标的及「低位区/增持」筛选 · 解锁年度会员查看全部 ›')}}</text>
+        <text class="ws-soft-hint-txt">{{consultOnlyMode ? iosLockCopy : ('还有 ' + smartRadarHiddenCount + ' 只大佬交叉标的及高级筛选 · 解锁年度会员查看全部 ›')}}</text>
       </view>
     </view>
 
-    <!-- Section B: 我的自选雷达 -->
-    <view class="ws-card">
+    <!-- Sub 4.2: #7 15家大佬季报变动「一页抄作业对比单」 -->
+    <view wx:if="{{watchSub === 'diff' && guruDiff}}" class="ws-card">
+      <view class="ws-panel-head">
+        <text class="ws-panel-title">15家大佬季报变动对比单</text>
+        <text class="ws-panel-meta">共 {{guruDiff.counts.total}} 笔变动</text>
+      </view>
+
+      <view class="ws-pill-row ws-filter-row">
+        <view
+          wx:for="{{guruQuadrantOptions}}"
+          wx:key="id"
+          class="ws-pill {{guruQuadrant === item.id ? 'on' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="selectGuruQuadrant"
+          role="button"
+          aria-role="button"
+        >{{item.label}} {{guruDiff.counts[item.id]}}</view>
+      </view>
+
+      <view wx:if="{{guruDiffLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+        <text class="ws-gu-txt">{{guruDiffLockPrompt}}</text>
+      </view>
+
+      <view class="ws-radar-list">
+        <view
+          wx:for="{{guruDiffRows}}"
+          wx:key="key"
+          class="ws-diff-row"
+          data-market="{{item.market}}"
+          data-id="{{item.detailId}}"
+          data-guru-id="{{item.guruId}}"
+          data-can-open="{{item.canOpenDetail}}"
+          bindtap="openGuruDiffRow"
+          hover-class="ws-tap"
+          role="button"
+          aria-role="button"
+        >
+          <view class="ws-diff-left">
+            <view class="ws-diff-head">
+              <text class="ws-guru-chip">{{item.guruName}}</text>
+              <text class="ws-ri-name">{{item.name}}</text>
+              <text wx:if="{{item.code && item.code !== item.name}}" class="ws-ri-code">{{item.code}}</text>
+              <text wx:if="{{item.putCall}}" class="ws-opt-badge {{item.putCall === 'Put' ? 'is-put' : 'is-call'}}">{{item.putCall}}</text>
+            </view>
+            <text class="ws-node-sub">{{item.marketBadge}} · 仓位 {{item.weightText}}{{item.reportDate ? (' · 季报 ' + item.reportDate) : ''}}</text>
+          </view>
+          <view class="ws-diff-right">
+            <text class="ws-diff-chg is-{{item.quadrant}}">{{item.changeLabel}}</text>
+            <text class="ws-diff-arrow">›</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{guruDiffHiddenCount > 0}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
+        <text class="ws-soft-hint-txt">{{consultOnlyMode ? iosLockCopy : ('当前分类还有 ' + guruDiffHiddenCount + ' 笔大佬变动记录，解锁年度会员查看全榜 ›')}}</text>
+      </view>
+
+      <view class="ws-action-row">
+        <view class="ws-ghost-btn" bindtap="copyGuruDiffBoard" role="button" aria-role="button">{{joinedGroup ? '复制本季大佬变动单' : (consultOnlyMode ? '会员权益说明 ›' : '复制本季变动单 (VIP)')}}</view>
+      </view>
+    </view>
+
+    <!-- Sub 4.3: 我的自选雷达 -->
+    <view wx:if="{{watchSub === 'stars' && watch}}" class="ws-card">
       <view class="ws-panel-head">
         <text class="ws-panel-title">{{watch.usingSamples ? '我的自选雷达（示例）' : '我的自选雷达'}}</text>
         <text class="ws-panel-meta">{{watch.limitLabel}}</text>
@@ -613,6 +1330,10 @@
         >
           <text>{{item.active ? '✓ ' : '+ '}}{{item.name}}</text>
         </view>
+      </view>
+
+      <view wx:if="{{radarLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+        <text class="ws-gu-txt">{{radarLockPrompt}}</text>
       </view>
 
       <view class="ws-radar-list">
@@ -679,7 +1400,78 @@
     <view class="page-nav-button" bindtap="goHome" hover-class="ws-tap" aria-role="button" aria-label="回到首页">回到首页</view>
   </view>
 
-  <!-- 机构公开持仓摘要抽屉（未纳入深研K线池的雷达标的，零突兀跳转） -->
+  <!-- 记一笔港股打新底部抽屉 -->
+  <view wx:if="{{ipoAddSheetOpen}}" class="ws-sheet-mask" bindtap="closeIpoAddSheet">
+    <view class="ws-sheet-panel" catchtap="noop">
+      <view class="ws-sheet-head">
+        <text class="ws-sheet-title">记一笔港股打新流水</text>
+        <text class="ws-sheet-close" bindtap="closeIpoAddSheet" role="button" aria-role="button" aria-label="关闭">✕</text>
+      </view>
+
+      <view wx:if="{{ipoFormPresets.length}}" class="ws-control-group">
+        <text class="ws-ctrl-label">快捷点选实时/近期新股</text>
+        <scroll-view scroll-x="true" class="ws-ipo-scroll" show-scrollbar="{{false}}">
+          <view class="ws-ipo-chips">
+            <view
+              wx:for="{{ipoFormPresets}}"
+              wx:key="code"
+              class="ws-ipo-chip {{ipoForm.code === item.code ? 'on' : ''}}"
+              data-code="{{item.code}}"
+              bindtap="pickIpoFormPreset"
+              role="button"
+              aria-role="button"
+            >
+              <text class="ws-ic-name">{{item.name}}</text>
+              <text class="ws-ic-sub">{{item.code}}.HK</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <view class="ws-form-row">
+        <text class="ws-form-lbl">新股名称</text>
+        <input class="ws-form-input" value="{{ipoForm.name}}" placeholder="如 瑶芯微" data-field="name" bindinput="onIpoFormInput" />
+      </view>
+      <view class="ws-form-pair">
+        <view class="ws-form-half">
+          <text class="ws-form-lbl">招股价 (HK$)</text>
+          <input class="ws-form-input" type="digit" value="{{ipoForm.offerPrice}}" data-field="offerPrice" bindinput="onIpoFormInput" />
+        </view>
+        <view class="ws-form-half">
+          <text class="ws-form-lbl">每手股数</text>
+          <input class="ws-form-input" type="number" value="{{ipoForm.boardLotShares}}" data-field="boardLotShares" bindinput="onIpoFormInput" />
+        </view>
+      </view>
+
+      <view class="ws-control-group">
+        <text class="ws-ctrl-label">中签手数</text>
+        <view class="ws-pill-row">
+          <view wx:for="{{ipoFormLotsOptions}}" wx:key="*this" class="ws-pill {{ipoForm.lotsWon === item ? 'on' : ''}}" data-field="lotsWon" data-val="{{item}}" bindtap="pickIpoFormOption" role="button" aria-role="button">{{item}}手</view>
+        </view>
+      </view>
+
+      <view class="ws-control-group">
+        <text class="ws-ctrl-label">申购总费用（港元）</text>
+        <view class="ws-pill-row">
+          <view wx:for="{{ipoFormFeeOptions}}" wx:key="*this" class="ws-pill {{ipoForm.feeHkd === item ? 'on' : ''}}" data-field="feeHkd" data-val="{{item}}" bindtap="pickIpoFormOption" role="button" aria-role="button">HK${{item}}</view>
+        </view>
+      </view>
+
+      <view class="ws-control-group">
+        <text class="ws-ctrl-label">卖出涨跌幅（%）</text>
+        <view class="ws-pill-row">
+          <view wx:for="{{ipoFormChgOptions}}" wx:key="*this" class="ws-pill {{ipoForm.sellChangePct === item ? 'on' : ''}}" data-field="sellChangePct" data-val="{{item}}" bindtap="pickIpoFormOption" role="button" aria-role="button">{{item > 0 ? '+' : ''}}{{item}}%</view>
+        </view>
+      </view>
+
+      <view class="ws-sheet-actions">
+        <view class="ws-sheet-btn-sec" bindtap="closeIpoAddSheet" role="button" aria-role="button">取消</view>
+        <view class="ws-sheet-btn-pri" bindtap="saveIpoLedgerEntry" role="button" aria-role="button">保存到账本</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 机构公开持仓摘要抽屉 -->
   <view wx:if="{{radarSheet}}" class="ws-sheet-mask" bindtap="closeRadarSheet">
     <view class="ws-sheet-panel" catchtap="noop">
       <view class="ws-sheet-head">

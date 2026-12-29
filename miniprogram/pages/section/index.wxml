@@ -1521,6 +1521,25 @@
       <text wx:if="{{goldActionCard && goldActionCard.shortTip}}" class="gold-short-tip">{{goldActionCard.shortTip}}</text>
     </view>
 
+    <!-- #14 黄金 4 渠道买法比价器轻巧直达条 -->
+    <view
+      class="gold-chan-entry gold-flat-card"
+      bindtap="openGoldChannelCompare"
+      hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+      role="button"
+      aria-role="button"
+      aria-label="黄金 4 渠道买法比价，ETF、积存金、金条、金饰立算省多少"
+    >
+      <view class="gold-chan-entry-body">
+        <view class="gold-chan-entry-head">
+          <text class="gold-chan-entry-dot" aria-hidden="true"></text>
+          <text class="gold-chan-entry-title">黄金 4 渠道买法比价</text>
+        </view>
+        <text class="gold-chan-entry-sub">ETF / 积存金 / 金条 / 金饰立算省多少</text>
+      </view>
+      <text class="gold-chan-entry-arrow" aria-hidden="true">›</text>
+    </view>
+
     <!-- 极简K线卡：无冗长均线表头、无按住滑动文字提示 -->
     <view class="gold-panel gold-flat-card">
       <view class="gold-row-sub">
@@ -1703,13 +1722,13 @@
         <view
           wx:for="{{guruOverlapRows}}"
           wx:key="key"
-          class="guru-overlap-row"
+          class="guru-overlap-row {{item.linkId ? 'is-linked' : 'is-plain'}}"
           data-market="{{item.linkMarket}}"
           data-id="{{item.linkId}}"
           data-name="{{item.name}}"
           data-code="{{item.code}}"
           bindtap="openGuruStock"
-          hover-class="tap-active"
+          hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
           aria-role="button"
         >
           <view class="guru-hold-top">
@@ -1717,7 +1736,10 @@
               <text class="guru-hold-name">{{item.name}}</text>
               <text wx:if="{{item.code}}" class="code-pill">{{item.code}}</text>
             </view>
-            <text class="guru-overlap-count">{{item.count}}家持有</text>
+            <view class="guru-overlap-right">
+              <text class="guru-overlap-count">{{item.count}}家持有</text>
+              <text class="guru-row-chevron {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
+            </view>
           </view>
           <view class="guru-hold-track">
             <view class="guru-hold-fill" style="width: {{item.barWidth}}%;"></view>
@@ -1747,13 +1769,13 @@
         <view
           wx:for="{{guruQuarterRows}}"
           wx:key="key"
-          class="guru-q-row"
+          class="guru-q-row {{item.linkId ? 'is-linked' : 'is-plain'}}"
           data-market="{{item.linkMarket}}"
           data-id="{{item.linkId}}"
           data-name="{{item.stockName}}"
           data-code="{{item.code || item.symbol}}"
           bindtap="openGuruStock"
-          hover-class="tap-active"
+          hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
           aria-role="button"
         >
           <view class="guru-q-left">
@@ -1779,13 +1801,13 @@
         <view
           wx:for="{{guruTrendRows}}"
           wx:key="key"
-          class="guru-direction"
+          class="guru-direction {{item.linkId ? 'is-linked' : 'is-plain'}}"
           data-market="{{item.linkMarket}}"
           data-id="{{item.linkId}}"
           data-name="{{item.label}}"
           data-code="{{item.code}}"
           bindtap="openGuruStock"
-          hover-class="tap-active"
+          hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
           aria-role="button"
         >
           <view class="guru-dir-top">
@@ -1793,7 +1815,10 @@
               <text class="guru-hold-name">{{item.label}}</text>
               <text wx:if="{{item.code}}" class="code-pill">{{item.code}}</text>
             </view>
-            <text class="a-badge tone-{{item.tone}}">{{item.badge}}</text>
+            <view class="guru-dir-right">
+              <text class="a-badge tone-{{item.tone}}">{{item.badge}}</text>
+              <text class="guru-row-chevron {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
+            </view>
           </view>
           <view class="guru-tug-track" aria-hidden="true">
             <view wx:if="{{item.addWidth > 0}}" class="guru-tug-add" style="width: {{item.addWidth}}%;"></view>
@@ -1880,13 +1905,13 @@
           <view
             wx:for="{{guruHoldingsRowsShown}}"
             wx:key="name"
-            class="guru-hold guru-hold-clean"
+            class="guru-hold guru-hold-clean {{item.linkId ? 'is-linked' : 'is-plain'}}"
             data-market="{{item.linkMarket}}"
             data-id="{{item.linkId}}"
             data-name="{{item.name}}"
             data-code="{{item.code}}"
             bindtap="openGuruStock"
-            hover-class="tap-active"
+            hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
             aria-role="button"
           >
             <view class="guru-hold-row-main">
@@ -1925,12 +1950,14 @@
             <text
               wx:for="{{guruSoldPills}}"
               wx:key="key"
-              class="guru-sold-pill"
+              class="guru-sold-pill {{item.linkId ? 'is-linked' : 'is-plain'}}"
               data-market="{{item.linkMarket}}"
               data-id="{{item.linkId}}"
               data-name="{{item.name}}"
+              data-code="{{item.code}}"
               bindtap="openGuruStock"
-            >{{item.name}}</text>
+              hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
+            >{{item.name}}{{item.linkId ? ' ›' : ''}}</text>
           </view>
         </view>
         <view
@@ -2003,13 +2030,13 @@
             <view
               wx:for="{{guruHistoryHoldings}}"
               wx:key="name"
-              class="guru-hold"
+              class="guru-hold {{item.linkId ? 'is-linked' : 'is-plain'}}"
               data-market="{{item.linkMarket}}"
               data-id="{{item.linkId}}"
               data-name="{{item.name}}"
               data-code="{{item.code}}"
               bindtap="openGuruStock"
-              hover-class="tap-active"
+              hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
               aria-role="button"
             >
             <view class="guru-hold-top">

@@ -419,12 +419,12 @@
         <view wx:if="{{view.market == 'guru' && view.overviewHoldings && view.overviewHoldings.length}}" class="section-card det-guru-top-card">
           <view class="ref-plan-head">
             <text class="block-title">前五大重仓</text>
-            <text class="collapsed-hint">点击查看持仓详情</text>
+            <text class="collapsed-hint">{{view.hasLinkedHoldings ? '带 › 可看个股详情' : '公开重仓一览'}}</text>
           </view>
           <view
             wx:for="{{view.overviewHoldings}}"
             wx:key="name"
-            class="det-gh-row"
+            class="det-gh-row {{item.linkId ? 'is-linked' : 'is-plain'}}"
             data-market="{{item.linkMarket}}"
             data-id="{{item.linkId}}"
             data-name="{{item.shortName || item.name}}"
@@ -433,7 +433,7 @@
             data-money="{{item.holdMoneyText}}"
             data-move="{{item.moveText || item.moveBadge}}"
             bindtap="openHoldingStock"
-            hover-class="tap-active"
+            hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
             aria-role="button"
           >
             <view class="det-gh-top">
@@ -442,7 +442,10 @@
                 <text wx:if="{{item.code}}" class="det-gh-code">{{item.code}}</text>
                 <text wx:if="{{item.moveBadge}}" class="det-gh-move tone-{{item.moveTone}}">{{item.moveBadge}}</text>
               </view>
-              <text class="det-gh-val">{{item.holdMoneyText ? item.holdMoneyText + ' · ' : ''}}{{item.weightPctText}} ›</text>
+              <view class="det-gh-right">
+                <text class="det-gh-val">{{item.holdMoneyText ? item.holdMoneyText + ' · ' : ''}}{{item.weightPctText}}</text>
+                <text class="det-gh-arrow {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
+              </view>
             </view>
             <view class="det-gh-track" aria-hidden="true">
               <view class="det-gh-fill" style="width: {{item.weightBar}}%;"></view>
@@ -738,7 +741,7 @@
           <view
             wx:for="{{view.holdings}}"
             wx:key="name"
-            class="fact-row"
+            class="fact-row {{item.linkId ? 'is-linked' : 'is-plain'}}"
             data-market="{{item.linkMarket}}"
             data-id="{{item.linkId}}"
             data-name="{{item.shortName || item.name}}"
@@ -747,11 +750,11 @@
             data-money="{{item.holdMoneyText}}"
             data-move="{{item.moveText || item.moveBadge}}"
             bindtap="openHoldingStock"
-            hover-class="tap-active"
+            hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
             aria-role="button"
           >
             <text>{{item.name}}</text>
-            <text>{{item.value}} ›</text>
+            <text class="det-hold-val">{{item.value}}<text wx:if="{{item.linkId}}" class="det-hold-arrow"> ›</text></text>
           </view>
         </view>
         <view wx:if="{{view.soldList && view.soldList.length}}" class="section-card detail-sold-card">
@@ -760,16 +763,16 @@
             <text
               wx:for="{{view.soldList}}"
               wx:key="key"
-              class="detail-sold-pill"
+              class="detail-sold-pill {{item.linkId ? 'is-linked' : 'is-plain'}}"
               data-market="{{item.linkMarket}}"
               data-id="{{item.linkId}}"
               data-name="{{item.shortName || item.name}}"
               data-code="{{item.code}}"
               data-sold="1"
               bindtap="openHoldingStock"
-              hover-class="tap-active"
+              hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
               aria-role="button"
-            >{{item.name}}</text>
+            >{{item.name}}{{item.linkId ? ' ›' : ''}}</text>
           </view>
         </view>
         <view wx:if="{{!activeCharts.length && !view.holdings.length}}" class="module-empty">当前没有可展示的持仓明细。</view>

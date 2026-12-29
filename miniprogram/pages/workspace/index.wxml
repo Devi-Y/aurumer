@@ -29,10 +29,11 @@
     </view>
   </view>
 
-  <!-- ==================== Tab 0: 总账 (家庭总账 #11 | 黄金压测 #15 | 一页内参 #23) ==================== -->
+  <!-- ==================== Tab 0: 总账 (家庭总账 #11 | 金道比价 #14 | 黄金压测 #15 | 一页内参 #23) ==================== -->
   <view wx:if="{{activeTab === 'overview'}}" class="ws-section">
-    <view class="ws-sub-bar">
+    <view class="ws-sub-bar is-4">
       <view class="ws-sub-pill {{overviewSub === 'ledger' ? 'on' : ''}}" data-tab="overview" data-sub="ledger" bindtap="switchSubTab" role="button" aria-role="button">家庭总账</view>
+      <view class="ws-sub-pill {{overviewSub === 'goldchan' ? 'on' : ''}}" data-tab="overview" data-sub="goldchan" bindtap="switchSubTab" role="button" aria-role="button">金道比价</view>
       <view class="ws-sub-pill {{overviewSub === 'stress' ? 'on' : ''}}" data-tab="overview" data-sub="stress" bindtap="switchSubTab" role="button" aria-role="button">黄金压测</view>
       <view class="ws-sub-pill {{overviewSub === 'digest' ? 'on' : ''}}" data-tab="overview" data-sub="digest" bindtap="switchSubTab" role="button" aria-role="button">一页内参</view>
     </view>
@@ -131,6 +132,88 @@
 
       <view class="ws-action-row">
         <view class="ws-ghost-btn" bindtap="copyFamilyLedger" role="button" aria-role="button">{{joinedGroup ? '复制《家庭资产再平衡单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制再平衡单 (VIP)')}}</view>
+      </view>
+    </view>
+
+    <!-- Sub 0.1b: #14 黄金 4 渠道买法比价器 -->
+    <view wx:if="{{overviewSub === 'goldchan' && goldChan}}" class="ws-card">
+      <view class="ws-panel-head">
+        <text class="ws-panel-title">黄金 4 渠道买法比价器</text>
+        <text class="ws-panel-meta">沪金 {{goldChan.spotPriceText}}</text>
+      </view>
+
+      <view class="ws-control-group">
+        <text class="ws-ctrl-label">计划买金预算（10万免费试算）</text>
+        <view class="ws-pill-row">
+          <view
+            wx:for="{{goldChanBudgetOptions}}"
+            wx:key="id"
+            class="ws-pill {{goldChanBudgetWan === item.id ? 'on' : ''}} {{(!joinedGroup && !item.free) ? 'locked' : ''}}"
+            data-wan="{{item.id}}"
+            bindtap="selectGoldChanBudget"
+            role="button"
+            aria-role="button"
+          >
+            <text>{{item.label}}</text>
+            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="ws-control-group">
+        <text class="ws-ctrl-label">预计持有周期（影响 ETF 0.60%/年管理托管费）</text>
+        <view class="ws-pill-row">
+          <view
+            wx:for="{{goldChanHorizonOptions}}"
+            wx:key="id"
+            class="ws-pill {{goldChanYears === item.id ? 'on' : ''}}"
+            data-years="{{item.id}}"
+            bindtap="selectGoldChanYears"
+            role="button"
+            aria-role="button"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{goldChanLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+        <text class="ws-gu-txt">{{goldChanLockPrompt}}</text>
+      </view>
+
+      <!-- 醒目核心结论横幅 -->
+      <view class="ws-gc-hero">
+        <text class="ws-gc-kicker">实算对比结论 · {{goldChan.budgetText}} × {{goldChan.horizonText}}</text>
+        <text class="ws-gc-headline">{{goldChan.headline}}</text>
+        <text class="ws-gc-sub">{{goldChan.subConclusion}}</text>
+      </view>
+
+      <!-- 4 渠道横向比价明细卡片 -->
+      <view class="ws-gc-list">
+        <view wx:for="{{goldChan.channels}}" wx:key="id" class="ws-gc-row {{item.isBest ? 'is-best' : ''}}">
+          <view class="ws-gc-head">
+            <view class="ws-gc-name-wrap">
+              <text class="ws-gc-name">{{item.name}}</text>
+              <text class="ws-gc-tag is-{{item.tone}}">{{item.tag}}</text>
+            </view>
+            <text class="ws-gc-grams">实得 {{item.gramsText}}</text>
+          </view>
+
+          <view class="ws-gc-bar-track">
+            <view class="ws-gc-bar-net is-{{item.tone}}" style="width: {{item.barPct}}%;"></view>
+            <view wx:if="{{item.lossTailPct > 0}}" class="ws-gc-bar-loss" style="width: {{item.lossTailPct}}%;"></view>
+          </view>
+
+          <view class="ws-gc-metrics">
+            <text class="ws-gc-net">净剩 <text class="ws-gc-net-num">{{item.netText}}</text></text>
+            <text class="ws-gc-fric is-{{item.tone}}">隐形摩擦 -{{item.frictionText}} ({{item.frictionPctText}})</text>
+          </view>
+          <text class="ws-gc-detail">{{item.feeDetail}}</text>
+        </view>
+      </view>
+
+      <text class="ws-ov-caution">{{goldChan.anchorNote}}。静态测算买卖点差、工费与管理费，不含金价本身涨跌波动。</text>
+
+      <view class="ws-action-row">
+        <view class="ws-ghost-btn" bindtap="copyGoldChanCompare" role="button" aria-role="button">{{joinedGroup ? '复制《黄金 4 渠道比价单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制黄金比价单 (VIP)')}}</view>
       </view>
     </view>
 
@@ -264,8 +347,9 @@
         <text class="ws-gu-txt">{{digestLockPrompt}}</text>
       </view>
 
-      <view class="ws-action-row">
-        <view class="ws-pri-btn" bindtap="copyOnePageDigest" role="button" aria-role="button">{{joinedGroup ? '复制一页内参发微信群' : (consultOnlyMode ? '会员权益说明 ›' : '复制一页内参发群 (VIP)')}}</view>
+      <view class="ws-inline-actions">
+        <view class="ws-pri-btn" bindtap="generateDigestPoster" role="button" aria-role="button">{{posterBusy ? '正在生成长图...' : '生成内参长图'}}</view>
+        <view class="ws-ghost-btn" bindtap="copyOnePageDigest" role="button" aria-role="button">{{joinedGroup ? '复制文字版' : (consultOnlyMode ? '权益说明 ›' : '复制文字 (VIP)')}}</view>
       </view>
     </view>
   </view>
@@ -293,8 +377,74 @@
         </view>
       </view>
 
-      <view wx:if="{{cfSource === 'mine' && cfPlan.usingStarterFallback}}" class="ws-soft-hint-row" data-tab="watch" data-sub="stars" bindtap="switchSubTab" role="button" aria-role="button">
-        <text class="ws-soft-hint-txt">暂未收藏收息标的，当前按示例自选试算 · 点此去「我的自选」添加 ›</text>
+      <!-- #9 增强：我的持仓模式下内联一键录入真实收息持仓 -->
+      <view wx:if="{{cfSource === 'mine'}}" class="ws-cf-inline-box">
+        <view class="ws-cf-inline-head">
+          <view class="ws-cf-inline-info">
+            <text class="ws-cf-inline-title">我的真实收息持仓</text>
+            <text class="ws-cf-inline-meta">{{cfLocalHoldings.length ? ('已录 ' + cfLocalHoldings.length + ' 笔 · 合计 ' + cfLocalTotalText) : '录入后即刻按真实金额重算 12 个月收息'}}</text>
+          </view>
+          <view class="ws-cf-add-btn" bindtap="toggleCfHoldingsForm" role="button" aria-role="button">{{cfHoldingsOpen ? '收起表单' : '+ 录一笔真实持仓'}}</view>
+        </view>
+
+        <!-- 可折叠真实持仓录入表单 -->
+        <view wx:if="{{cfHoldingsOpen}}" class="ws-cf-form">
+          <text class="ws-ctrl-label">1. 一键选股（3 只红利 ETF + 20 只 A 股收息池）</text>
+          <scroll-view scroll-x="true" class="ws-ipo-scroll" show-scrollbar="{{false}}">
+            <view class="ws-ipo-chips">
+              <view
+                wx:for="{{cfHoldingCandidates}}"
+                wx:key="code"
+                class="ws-ipo-chip {{cfHoldingSelectedCode === item.code ? 'on' : ''}}"
+                data-code="{{item.code}}"
+                bindtap="selectCfHoldingStock"
+                role="button"
+                aria-role="button"
+              >
+                <text class="ws-ic-name">{{item.name}}</text>
+                <text class="ws-ic-sub">{{item.code}} · 息 {{item.yieldText}}</text>
+              </view>
+            </view>
+          </scroll-view>
+
+          <view class="ws-control-group">
+            <text class="ws-ctrl-label">2. 选/填持仓金额（万元）</text>
+            <view class="ws-pill-row">
+              <view
+                wx:for="{{cfHoldingAmtOptions}}"
+                wx:key="*this"
+                class="ws-pill {{cfHoldingAmountWan === ('' + item) ? 'on' : ''}}"
+                data-wan="{{item}}"
+                bindtap="selectCfHoldingAmt"
+                role="button"
+                aria-role="button"
+              >{{item}}万</view>
+            </view>
+            <view class="ws-cf-amt-row">
+              <input class="ws-form-input ws-cf-amt-input" type="digit" value="{{cfHoldingAmountWan}}" placeholder="自定义金额（万元）" bindinput="inputCfHoldingAmt" />
+              <text class="ws-cf-amt-unit">万元</text>
+              <view class="ws-cf-save-btn" bindtap="saveCfLocalHolding" role="button" aria-role="button">保存并刷新</view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 已录入真实持仓列表（支持逐条删除） -->
+        <view wx:if="{{cfLocalHoldings.length}}" class="ws-cf-hlist">
+          <view wx:for="{{cfLocalHoldings}}" wx:key="id" class="ws-cf-hrow">
+            <view class="ws-cf-hleft">
+              <text class="ws-ri-name">{{item.name}}</text>
+              <text class="ws-ri-code">{{item.code}} · 息 {{item.yieldText}}</text>
+            </view>
+            <view class="ws-cf-hright">
+              <text class="ws-cf-hamt">{{item.amountText}}</text>
+              <text wx:if="{{item.estAnnualText}}" class="ws-cf-hsub">{{item.estAnnualText}}</text>
+            </view>
+            <view class="ws-ri-del" data-id="{{item.id}}" bindtap="deleteCfLocalHolding" role="button" aria-label="删除持仓">✕</view>
+          </view>
+        </view>
+        <view wx:elif="{{cfPlan.usingStarterFallback && !cfHoldingsOpen}}" class="ws-soft-hint-row" bindtap="toggleCfHoldingsForm" role="button" aria-role="button">
+          <text class="ws-soft-hint-txt">暂未录入真实持仓，当前按示例试算 · 点上方「+ 录一笔真实持仓」立即定制 ›</text>
+        </view>
       </view>
 
       <view wx:if="{{cfMode === 'target'}}" class="ws-control-group">
@@ -315,7 +465,7 @@
         </view>
       </view>
 
-      <view wx:else class="ws-control-group">
+      <view wx:elif="{{!(cfSource === 'mine' && cfLocalHoldings.length)}}" class="ws-control-group">
         <text class="ws-ctrl-label">计划投入本金</text>
         <view class="ws-pill-row">
           <view
@@ -693,6 +843,77 @@
       <view class="ws-risk-strip is-{{ipoResult.riskTone}}">
         <text class="ws-risk-txt">{{ipoResult.riskNote}}</text>
       </view>
+
+      <!-- #1 增强：现金 1 手 vs 10 倍融资期望收益对照 -->
+      <view wx:if="{{ipoResult.cashVs10x}}" class="ws-ipo-cmp-block">
+        <view class="ws-panel-head">
+          <text class="ws-panel-title">现金 1 手 vs 10 倍融资期望对照</text>
+          <text class="ws-panel-meta">{{ipoResult.cashVs10x.tierLabel}} · {{ipoResult.cashVs10x.sampleCount}}只</text>
+        </view>
+
+        <view class="ws-cmp-grid">
+          <view class="ws-cmp-card">
+            <view class="ws-cmp-top">
+              <text class="ws-cmp-title">{{ipoResult.cashVs10x.cash.title}}</text>
+              <text class="ws-cmp-tag">{{ipoResult.cashVs10x.cash.tag}}</text>
+            </view>
+            <view class="ws-cmp-kv">
+              <text class="ws-cmp-k">需备本金</text>
+              <text class="ws-cmp-v">{{ipoResult.cashVs10x.cash.ownCapitalText}}</text>
+            </view>
+            <view class="ws-cmp-kv">
+              <text class="ws-cmp-k">打和线</text>
+              <text class="ws-cmp-v">{{ipoResult.cashVs10x.cash.breakevenText}}</text>
+            </view>
+            <view class="ws-cmp-kv">
+              <text class="ws-cmp-k">参考中签率</text>
+              <text class="ws-cmp-v">{{ipoResult.cashVs10x.cash.winProbText}}</text>
+            </view>
+            <view class="ws-cmp-kv">
+              <text class="ws-cmp-k">中签后规费</text>
+              <text class="ws-cmp-v">{{ipoResult.cashVs10x.cash.feeText}}</text>
+            </view>
+            <view class="ws-cmp-foot">
+              <text class="ws-cmp-flbl">期望净赚</text>
+              <text class="ws-cmp-fval is-{{ipoResult.cashVs10x.cash.tone}}">{{ipoResult.cashVs10x.cash.expectedNetHkdText}}</text>
+              <text class="ws-cmp-feff">资金效率 {{ipoResult.cashVs10x.cash.capitalEfficiencyText}}</text>
+            </view>
+          </view>
+
+          <view class="ws-cmp-card is-gold">
+            <view class="ws-cmp-top">
+              <text class="ws-cmp-title">{{ipoResult.cashVs10x.margin10x.title}}</text>
+              <text class="ws-cmp-tag is-gold">{{ipoResult.cashVs10x.margin10x.tag}}</text>
+            </view>
+            <view class="ws-cmp-kv">
+              <text class="ws-cmp-k">自有本金</text>
+              <text class="ws-cmp-v">{{ipoResult.cashVs10x.margin10x.ownCapitalText}}</text>
+            </view>
+            <view class="ws-cmp-kv">
+              <text class="ws-cmp-k">打和线</text>
+              <text class="ws-cmp-v is-warn">{{ipoResult.cashVs10x.margin10x.breakevenText}}</text>
+            </view>
+            <view class="ws-cmp-kv">
+              <text class="ws-cmp-k">估算中签</text>
+              <text class="ws-cmp-v">{{ipoResult.cashVs10x.margin10x.expectedLotsText}}</text>
+            </view>
+            <view class="ws-cmp-kv">
+              <text class="ws-cmp-k">借资成本</text>
+              <text class="ws-cmp-v">{{ipoResult.cashVs10x.margin10x.marginCostText}}</text>
+            </view>
+            <view class="ws-cmp-foot">
+              <text class="ws-cmp-flbl">期望净赚</text>
+              <text class="ws-cmp-fval is-{{ipoResult.cashVs10x.margin10x.tone}}">{{ipoResult.cashVs10x.margin10x.expectedNetHkdText}}</text>
+              <text class="ws-cmp-feff">资金效率 {{ipoResult.cashVs10x.margin10x.capitalEfficiencyText}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="ws-cmp-verdict">
+          <text class="ws-cmp-verdict-txt">{{ipoResult.cashVs10x.verdict}}</text>
+        </view>
+        <text class="ws-ov-caution">{{ipoResult.cashVs10x.footnote}}</text>
+      </view>
     </view>
 
     <!-- Sub 2.2: #2 个人打新实战记账本 + 年度战绩单 -->
@@ -722,7 +943,10 @@
 
       <view class="ws-inline-actions">
         <view class="ws-pri-btn" bindtap="openIpoAddSheet" role="button" aria-role="button">+ 记一笔打新</view>
-        <view class="ws-ghost-btn" bindtap="copyIpoLedgerReport" role="button" aria-role="button">复制年度战绩单</view>
+        <view class="ws-gold-btn" bindtap="generateIpoPoster" role="button" aria-role="button">{{posterBusy ? '正在生成...' : '生成战绩长图'}}</view>
+      </view>
+      <view class="ws-action-row-compact">
+        <view class="ws-ghost-btn" bindtap="copyIpoLedgerReport" role="button" aria-role="button">复制年度战绩单（文字版）</view>
       </view>
 
       <view wx:if="{{ipoLedgerLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
@@ -915,6 +1139,85 @@
         <view wx:if="{{ovLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
           <text class="ws-gu-txt">{{ovLockPrompt}}</text>
         </view>
+      </view>
+
+      <!-- #17 增强：香港高才/优才 7 年续签与永居倒计时 -->
+      <view wx:if="{{overseas.countdown}}" class="ws-card">
+        <view class="ws-panel-head">
+          <text class="ws-panel-title">7年续签与永居倒计时</text>
+          <text class="ws-panel-meta">{{overseas.countdown.trackLabel}} · {{overseas.countdown.patternLabel}}</text>
+        </view>
+
+        <view class="ws-control-group">
+          <text class="ws-ctrl-label">续签模式（官方 3+3+2 / 2+3+3 节奏）</text>
+          <view class="ws-pill-row">
+            <view
+              wx:for="{{ovTrackOptions}}"
+              wx:key="id"
+              class="ws-pill {{ovCountdownTrack === item.id ? 'on' : ''}}"
+              data-track="{{item.id}}"
+              bindtap="selectOvCountdownTrack"
+              role="button"
+              aria-role="button"
+            >{{item.label}}</view>
+          </view>
+        </view>
+
+        <view class="ws-control-group">
+          <view class="ws-cd-ym-head">
+            <text class="ws-ctrl-label ws-cd-ym-lbl">获批 / 激活年月</text>
+            <picker mode="date" fields="month" value="{{ovApprovalYm}}" start="2018-01" end="2032-12" bindchange="onOvApprovalYmChange">
+              <view class="ws-cd-picker-pill">{{ovApprovalYm}} 修改 ›</view>
+            </picker>
+          </view>
+          <view class="ws-pill-row">
+            <view
+              wx:for="{{ovApprovalPresets}}"
+              wx:key="*this"
+              class="ws-pill {{ovApprovalYm === item ? 'on' : ''}}"
+              data-ym="{{item}}"
+              bindtap="onOvApprovalYmChange"
+              role="button"
+              aria-role="button"
+            >{{item}}</view>
+          </view>
+        </view>
+
+        <!-- 双倒计时指标卡 -->
+        <view class="ws-cd-kpi-grid">
+          <view class="ws-cd-kpi is-navy">
+            <text class="ws-cd-klbl">距{{overseas.countdown.nextNodeTitle}}窗口（前4周）</text>
+            <text class="ws-cd-kval">{{overseas.countdown.daysToNextWindowText}}</text>
+            <text class="ws-cd-ksub">{{overseas.countdown.windowStatusText}}</text>
+          </view>
+          <view class="ws-cd-kpi is-gold">
+            <text class="ws-cd-klbl">距满 7 年申永居</text>
+            <text class="ws-cd-kval is-gold">{{overseas.countdown.daysToPrText}}</text>
+            <text class="ws-cd-ksub">预计 {{overseas.countdown.prDateText}} 满 7 年</text>
+          </view>
+        </view>
+
+        <!-- 7年进度条 + 4节点时间轴 -->
+        <view class="ws-cd-progress">
+          <view class="ws-fc-head">
+            <text class="ws-fc-lbl">7 年通常居住进度</text>
+            <text class="ws-fc-val is-navy">{{overseas.countdown.progressLabel}}</text>
+          </view>
+          <view class="ws-sl-bar-track">
+            <view class="ws-sl-bar-fill" style="width: {{overseas.countdown.progressPct}}%; background: #C5A059;"></view>
+          </view>
+        </view>
+
+        <view class="ws-cd-timeline">
+          <view wx:for="{{overseas.countdown.nodes}}" wx:key="step" class="ws-cd-node is-{{item.status}}">
+            <view class="ws-cd-dot is-{{item.status}}"></view>
+            <text class="ws-cd-ntitle">{{item.title}}</text>
+            <text class="ws-cd-ndate">{{item.dateText}}</text>
+            <text class="ws-cd-ntag is-{{item.status}}">{{item.statusLabel}}</text>
+          </view>
+        </view>
+
+        <text class="ws-ov-caution">{{overseas.countdown.tip}}</text>
       </view>
 
       <view class="ws-card">
@@ -1518,4 +1821,7 @@
       </view>
     </view>
   </view>
+
+  <!-- #2 & #23 高清私行海报长图离屏 Canvas（严格 wx:if 按需挂载，杜绝常驻显存占用与死锁） -->
+  <canvas wx:if="{{posterCanvasActive}}" id="ws-poster-canvas" type="2d" class="ws-poster-canvas"></canvas>
 </view>

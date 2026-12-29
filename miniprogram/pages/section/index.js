@@ -3924,6 +3924,42 @@ function guruHoldingName(holding) {
 // 「机构持仓」跟随原型的「共同方向/机构持仓」两个视图，数据全部来自
 // smartMoneyItems（今日答案同一份 profiles）和 buildGuruTrend（未来持仓
 // 趋势同一份季度加减仓聚合），不新起一套计算。
+const SECTION_STOCK_ALIAS_RULES = [
+  { market: "us", id: "TSM", pattern: /\bTSMC?\b|TAIWAN\s+SEMICONDUCTOR|台积电/i },
+  { market: "us", id: "NFLX", pattern: /\bNFLX\b|NETFLIX|奈飞/i },
+  { market: "us", id: "GOOGL", pattern: /\bGOOG[L]?\b|ALPHABET|谷歌/i },
+  { market: "us", id: "AAPL", pattern: /\bAAPL\b|APPLE\s+INC|苹果/i },
+  { market: "us", id: "MSFT", pattern: /\bMSFT\b|MICROSOFT|微软/i },
+  { market: "us", id: "AMZN", pattern: /\bAMZN\b|AMAZON\.?COM|亚马逊/i },
+  { market: "us", id: "NVDA", pattern: /\bNVDA\b|NVIDIA|英伟达/i },
+  { market: "us", id: "META", pattern: /\bMETA\b|META\s+PLATFORMS/i },
+  { market: "us", id: "TSLA", pattern: /\bTSLA\b|TESLA|特斯拉/i },
+  { market: "us", id: "BRK.B", pattern: /\bBRK\.?[AB]\b|BERKSHIRE\s+HATHAWAY|伯克希尔/i },
+  { market: "us", id: "JPM", pattern: /\bJPM\b|JPMORGAN\s+CHASE|摩根大通/i },
+  { market: "a", id: "600941", pattern: /\b600941\b|\b0941\b|CHINA\s+MOBILE|中国移动/i },
+  { market: "a", id: "600036", pattern: /\b600036\b|\b3968\b|CHINA\s+MERCHANTS\s+BANK|招商银行/i },
+  { market: "guru-stock", id: "0700.HK", pattern: /\b0?700\b|TENCENT\s+HOLDINGS|腾讯控股/i, exclude: /MUSIC|音乐|\bTME\b/i },
+  { market: "guru-stock", id: "BABA", pattern: /\bBABA\b|\b9988\b|ALIBABA|阿里巴巴/i },
+  { market: "guru-stock", id: "PDD", pattern: /\bPDD\b|PINDUODUO|PDD\s+HOLDINGS|拼多多/i },
+  { market: "guru-stock", id: "MU", pattern: /\bMU\b|MICRON\s+TECH|美光科技/i },
+  { market: "guru-stock", id: "BAC", pattern: /\bBAC\b|BANK\s+OF\s+AMER|美国银行/i },
+  { market: "guru-stock", id: "300750.SZ", pattern: /\b300750\b|\bCATL\b|CONTEMPORARY\s+AMPEREX|宁德时代/i },
+  { market: "guru-stock", id: "2318.HK", pattern: /\b2318\b|PING\s*AN\s+INSUR|中国平安/i },
+  { market: "guru-stock", id: "AXP", pattern: /\bAXP\b|AMERICAN\s+EXPRESS|美国运通/i },
+  { market: "guru-stock", id: "KO", pattern: /\bKO\b|COCA[\s-]*COLA|可口可乐/i },
+  { market: "guru-stock", id: "600519.SH", pattern: /\b600519\b|KWEICHOW\s+MOUTAI|MOUTAI|贵州茅台/i },
+  { market: "guru-stock", id: "0981.HK", pattern: /\b0?981\b|\b688981\b|\bSMIC\b|SEMICONDUCTOR\s+MANUFACTURING\s+INT|中芯国际/i },
+  { market: "guru-stock", id: "3690.HK", pattern: /\b3690\b|MEITUAN|美团/i },
+];
+
+const SECTION_HK_ENGLISH_ALIASES = [
+  [/ZHONGJI\s+INNOLIGHT/i, "中际旭创"],
+  [/DONGSHAN\s+PRES?ISION/i, "东山精密"],
+  [/LUXSHARE/i, "立讯精密"],
+  [/NEXCHIP/i, "晶合集成"],
+  [/THREE[\s-]*CIRCLE/i, "三环集团"],
+];
+
 function buildStockLinkResolver(snapshot) {
   const usSet = new Set(((snapshot && snapshot.us && snapshot.us.stocks) || []).map((s) => String(s.symbol || "").toUpperCase()));
   for (const sl of (snapshot && snapshot.us && snapshot.us.sleeveQuotes) || []) {
@@ -3947,8 +3983,23 @@ function buildStockLinkResolver(snapshot) {
     const clean = String((f && f.code) || "").replace(/\.(SH|SZ)$/i, "").toUpperCase();
     if (clean) aCodeSet.add(clean);
   }
+  const hkCodeMap = new Map();
+  const hkNameMap = new Map();
+  for (const hk of allItems(snapshot, "hk") || []) {
+    if (!hk || !hk.id) continue;
+    const idStr = String(hk.id).trim();
+    const rawC = String(hk.code || hk.id || "").trim().toUpperCase().replace(/\.HK$/i, "");
+    const noZero = rawC.replace(/^0+/, "");
+    if (rawC) hkCodeMap.set(rawC, idStr);
+    if (noZero && /^\d+$/.test(noZero)) hkCodeMap.set(noZero, idStr);
+    const fullNm = String(hk.name || "").trim();
+    const shortNm = shortCompanyName(fullNm, fullNm, 12).trim();
+    if (fullNm && fullNm.length >= 2) hkNameMap.set(fullNm.toUpperCase(), idStr);
+    if (shortNm && shortNm.length >= 2) hkNameMap.set(shortNm.toUpperCase(), idStr);
+  }
   return (rawTicker, displayName) => {
-    const sym = String(rawTicker || "").trim().toUpperCase().replace(/\.(SH|SZ|US)$/i, "");
+    const rawStr = String(rawTicker || "").trim();
+    const sym = rawStr.toUpperCase().replace(/\.(SH|SZ|US)$/i, "");
     if (sym && usSet.has(sym)) return { linkMarket: "us", linkId: sym };
     if (sym === "GOOG" && usSet.has("GOOGL")) return { linkMarket: "us", linkId: "GOOGL" };
     if (sym === "SPY" || sym === "IVV") {
@@ -3960,6 +4011,35 @@ function buildStockLinkResolver(snapshot) {
     if (cleanDisp && aNameMap.has(cleanDisp)) return { linkMarket: "a", linkId: aNameMap.get(cleanDisp) };
     const gqHit = findGuruQuote(snapshot, rawTicker, cleanDisp || displayName);
     if (gqHit && gqHit.key) return { linkMarket: "guru-stock", linkId: gqHit.key };
+
+    const probe = `${rawStr} ${cleanDisp}`.trim();
+    for (const rule of SECTION_STOCK_ALIAS_RULES) {
+      if (rule.exclude && rule.exclude.test(probe)) continue;
+      if (!rule.pattern.test(probe)) continue;
+      if (rule.market === "us" && usSet.has(rule.id)) return { linkMarket: "us", linkId: rule.id };
+      if (rule.market === "a" && aCodeSet.has(rule.id)) return { linkMarket: "a", linkId: rule.id };
+      if (rule.market === "guru-stock") {
+        const aliasGq = findGuruQuote(snapshot, rule.id, "");
+        if (aliasGq && aliasGq.key) return { linkMarket: "guru-stock", linkId: aliasGq.key };
+      }
+    }
+
+    const hkCodeCand = rawStr.toUpperCase().replace(/\.HK$/i, "");
+    const hkNoZero = hkCodeCand.replace(/^0+/, "");
+    if ((/\.HK$/i.test(rawStr) || /^\d{4,5}$/.test(hkCodeCand)) && hkNoZero) {
+      const hkId = hkCodeMap.get(hkCodeCand) || hkCodeMap.get(hkNoZero);
+      if (hkId) return { linkMarket: "hk", linkId: hkId };
+    }
+    if (cleanDisp && cleanDisp.length >= 2) {
+      const hkByNm = hkNameMap.get(cleanDisp.toUpperCase());
+      if (hkByNm) return { linkMarket: "hk", linkId: hkByNm };
+    }
+    for (const [pat, zhTarget] of SECTION_HK_ENGLISH_ALIASES) {
+      if (pat.test(probe)) {
+        const hkByAlias = hkNameMap.get(zhTarget.toUpperCase());
+        if (hkByAlias) return { linkMarket: "hk", linkId: hkByAlias };
+      }
+    }
     return { linkMarket: "", linkId: "" };
   };
 }
@@ -4580,6 +4660,7 @@ function buildGuruModule(snapshot) {
       return {
         key: `sold-${idx}-${rawT || disp}`,
         name: disp,
+        code: rawT,
         ...lnk,
       };
     });
@@ -4738,6 +4819,7 @@ function buildGuruModule(snapshot) {
     institutionList,
     holdingsByInstitution,
     findHoldersSummary,
+    resolveStockLink,
     defaultId,
   }, {
     trend: () => ensureGuruTrendPack().trend,
@@ -6319,7 +6401,10 @@ Page({
   },
   openCurrentGuruDetail() {
     const id = this.data.guruInstitutionId;
-    if (!id) return;
+    if (!id) {
+      wx.showToast({ title: "暂无可查看的机构详情", icon: "none" });
+      return;
+    }
     this.openDetail(id, "section_guru");
   },
   onSectionKlineTouch(event) {
@@ -6378,7 +6463,23 @@ Page({
     }, 2400);
   },
   openGuruStock(event) {
-    const { market, id, name, code } = event.currentTarget.dataset;
+    const ds = (event && event.currentTarget && event.currentTarget.dataset) || {};
+    const { market, id, name, code } = ds;
+    let targetMarket = String(market || "").trim();
+    let targetId = String(id || "").trim();
+    const label = String(name || code || "").trim();
+    const isOption = /看涨|看跌|\b(PUT|CALL)\b/i.test(label);
+    if ((!targetMarket || !targetId) && !isOption && this._guruModule && typeof this._guruModule.resolveStockLink === "function") {
+      const resolved = this._guruModule.resolveStockLink(code, label);
+      if (resolved && resolved.linkMarket && resolved.linkId) {
+        targetMarket = resolved.linkMarket;
+        targetId = resolved.linkId;
+      }
+    }
+    if (!targetMarket || !targetId) {
+      wx.showToast({ title: "该海外标的暂未收录深度K线", icon: "none" });
+      return;
+    }
     const guruPools = [
       this._guruHoldingsRows,
       this.data.guruHoldingsRowsShown,
@@ -6386,63 +6487,12 @@ Page({
       this.data.guruQuarterRows,
       this.data.guruTrendRows,
     ];
-    if (!market || !id) {
-      const label = String(name || code || "该标的").trim();
-      const rowHit = (this._guruHoldingsRows || []).find((r) => r && (r.name === label || (code && r.code === code)))
-        || (this.data.guruOverlapRows || []).find((r) => r && (r.name === label || (code && r.code === code)))
-        || (this.data.guruQuarterRows || []).find((r) => r && (r.stockName === label || r.name === label || (code && r.code === code)))
-        || (this.data.guruTrendRows || []).find((r) => r && (r.label === label || (code && r.code === code)));
-      const ticker = String(code || (rowHit && rowHit.code) || "").trim();
-      const holders = (this._guruModule && typeof this._guruModule.findHoldersSummary === "function")
-        ? this._guruModule.findHoldersSummary(ticker, label)
-        : [];
-      const lines = [];
-      if (ticker) lines.push({ key: "gh-code", text: `标的代码：${ticker}` });
-      if (rowHit && rowHit.investorShort && rowHit.actionLabel) {
-        lines.push({
-          key: "gh-qmove",
-          text: `${rowHit.investorShort}：${rowHit.actionLabel}${rowHit.changeText && rowHit.changeText !== rowHit.actionLabel ? ` ${rowHit.changeText}` : ""}${rowHit.weightText && rowHit.weightText !== "已清仓" ? ` · 仓位 ${rowHit.weightText}` : ""}`,
-        });
-      } else if (rowHit && rowHit.weightText) {
-        lines.push({
-          key: "gh-cur",
-          text: `${this.data.guruInstitutionName || "当前机构"}：仓位 ${rowHit.weightText}${rowHit.holdMoneyChip ? ` · ${rowHit.holdMoneyChip}` : ""}${rowHit.moveText && rowHit.moveText !== "—" ? ` · ${rowHit.moveText}` : ""}`,
-        });
-      }
-      if (rowHit && rowHit.badge && !rowHit.weightText) {
-        lines.push({ key: "gh-trend", text: `本季共同动向：${rowHit.badge}` });
-      }
-      if (rowHit && rowHit.holdersText && !holders.length) {
-        lines.push({ key: "gh-ov", text: `共同持有机构（${rowHit.count}家）：${rowHit.holdersText}` });
-      }
-      if (holders.length) {
-        lines.push({ key: "gh-gap1", blank: true });
-        lines.push({ key: "gh-hdr", text: `已收录持有该标的的机构（${holders.length}家）：` });
-        holders.slice(0, 8).forEach((h, idx) => {
-          lines.push({
-            key: `gh-h-${idx}`,
-            sub: true,
-            text: `• ${h.guruName}：占比 ${h.weightText}${h.valueText ? ` · ${h.valueText}` : ""}${h.changeLabel ? ` · ${h.changeLabel}` : ""}`,
-          });
-        });
-      }
-      lines.push({ key: "gh-gap2", blank: true });
-      lines.push({ key: "gh-note", sub: true, text: "该标的暂未接入独立行情 K 线，以上为各家机构最新公开报告披露的持仓汇总（披露存在滞后，仅供学习研究）。" });
-      this.setData({
-        answerSheet: {
-          title: ticker && ticker !== label ? `${label} · ${ticker}` : `${label} · 持仓概要`,
-          lines,
-          confirmLabel: "知道了",
-        },
-      });
-      return;
-    }
     for (const pool of guruPools) {
-      const hit = Array.isArray(pool) ? pool.find((r) => r && String(r.linkId || r.id) === String(id)) : null;
+      const hit = Array.isArray(pool) ? pool.find((r) => r && String(r.linkId || r.id) === targetId) : null;
       if (hit) {
         setDetailSeed({
-          market,
-          id,
+          market: targetMarket,
+          id: targetId,
           title: hit.name || hit.label || "",
           code: hit.ticker || hit.code || "",
           heroFigure: hit.livePriceChip || hit.shareText || hit.valueText || "",
@@ -6453,8 +6503,8 @@ Page({
         break;
       }
     }
-    track("detail_open", { market: String(market), from: "section_guru_holding" });
-    openPage(`/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}`);
+    track("detail_open", { market: targetMarket, from: "section_guru_holding" });
+    openPage(`/pages/detail/index?market=${encodeURIComponent(targetMarket)}&id=${encodeURIComponent(targetId)}`);
   },
   toggleGuruMore() {
     const next = !this.data.guruMoreOpen;
@@ -6675,6 +6725,10 @@ Page({
     if (!entry || !entry.url) return;
     track("path_open", { path: entry.id, from: `section_${this.data.market}` });
     openPage(entry.url);
+  },
+  openGoldChannelCompare() {
+    track("path_open", { path: "scene_gold_chan_compare", from: "section_gold" });
+    openPage("/pages/workspace/index?tab=overview&sub=goldchan");
   },
   openWorkspaceLink(event) {
     const ds = (event.currentTarget && event.currentTarget.dataset) || {};

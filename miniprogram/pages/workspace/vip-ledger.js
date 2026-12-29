@@ -4,6 +4,7 @@
  * 望岳 0.8.6 私行家庭资产总账与 9 大会员交互工具纯数学引擎（零 wx 依赖、可单元测试）。
  * 覆盖：
  *   #11 家庭「股/债/金/现金」私行总账驾驶舱 + 再平衡 (calcFamilyLedger)
+ *   #14 黄金 4 渠道买法比价器 (calcGoldChannelCompare)
  *   #15 股债金定投回撤压力测试 0%/10%/20% 黄金 (calcGoldStressTest)
  *   #23 《望岳家庭资产一页纸内参》实时生成 (buildFamilyOnePageDigest)
  *   #10 红利再投「10 年滚雪球」模拟器 (calcDividendSnowball)
@@ -328,6 +329,205 @@ function calcGoldStressTest(goldPctInput = 10, principalWanInput = 100, snapshot
     goldAnchorText: `实时参考：上海金 Au99.99 ¥${domPrice.toFixed(2)}/克（${domChg >= 0 ? "+" : ""}${domChg.toFixed(2)}%）`,
     tiers,
     episodes,
+  };
+}
+
+/* ============================================================================
+ * #14 黄金 4 渠道买法比价器（黄金ETF 518880 / 银行积存金 / 银行金条 / 品牌金饰）
+ * ============================================================================ */
+
+const GOLD_CHANNEL_BUDGETS = [1, 5, 10, 30];
+const GOLD_CHANNEL_HORIZONS = [1, 3, 5];
+
+function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snapshot = null) {
+  const rawBudget = Number(budgetWanInput);
+  const budgetWan = Number.isFinite(rawBudget) && rawBudget > 0
+    ? Math.max(0.5, Math.min(5000, Math.round(rawBudget * 10) / 10))
+    : 10;
+  const rawYears = Number(horizonYearsInput);
+  const horizonYears = Number.isFinite(rawYears) && rawYears > 0
+    ? Math.max(1, Math.min(30, Math.round(rawYears)))
+    : 3;
+
+  const budgetCny = Math.round(budgetWan * 10000);
+  const goldQuotes = (snapshot && snapshot.gold && snapshot.gold.quotes) || {};
+  const domQuote = goldQuotes.domestic || {};
+  const etfQuote = goldQuotes.etf518880 || {};
+
+  const spotPrice = Number.isFinite(Number(domQuote.price)) && Number(domQuote.price) > 100
+    ? Number(domQuote.price)
+    : 778.9;
+  const spotChangePct = Number.isFinite(Number(domQuote.changePercent))
+    ? Number(domQuote.changePercent)
+    : 0;
+  const etf518880Price = Number.isFinite(Number(etfQuote.price)) && Number(etfQuote.price) > 0
+    ? Number(etfQuote.price)
+    : 7.386;
+  const etf518880ChangePct = Number.isFinite(Number(etfQuote.changePercent))
+    ? Number(etfQuote.changePercent)
+    : 0;
+  const etf518880Name = String(etfQuote.name || "华安黄金ETF");
+  const etfEstShares = Math.round(budgetCny / etf518880Price);
+
+  // 1) 黄金ETF (518880)：0 溢价 + 0.60%/年管理托管费（直接摊薄每份含金量） + 买卖约 0.02% 极低佣金
+  const etfFrictionCny = Math.round(budgetCny * (0.006 * horizonYears + 0.0002));
+  const etfNetCny = Math.max(0, budgetCny - etfFrictionCny);
+  const etfGrams = etfNetCny / spotPrice;
+
+  // 2) 银行积存金：买卖点差合计约 ¥4/克（买 +¥2/克、卖 -¥2/克，0 年费）
+  const accBuyPrice = spotPrice + 2;
+  const accSellPrice = Math.max(1, spotPrice - 2);
+  const accGrams = budgetCny / accBuyPrice;
+  const accNetCny = Math.round(accGrams * accSellPrice);
+  const accFrictionCny = Math.max(0, budgetCny - accNetCny);
+
+  // 3) 银行投资金条：买入工费约 ¥15/克 + 回购折价约 ¥3/克
+  const barBuyPrice = spotPrice + 15;
+  const barSellPrice = Math.max(1, spotPrice - 3);
+  const barGrams = budgetCny / barBuyPrice;
+  const barNetCny = Math.round(barGrams * barSellPrice);
+  const barFrictionCny = Math.max(0, budgetCny - barNetCny);
+
+  // 4) 品牌首饰金：零售溢价工费约 ¥190/克 + 回收折损约 ¥12/克
+  const jewBuyPrice = spotPrice + 190;
+  const jewSellPrice = Math.max(1, spotPrice - 12);
+  const jewGrams = budgetCny / jewBuyPrice;
+  const jewNetCny = Math.round(jewGrams * jewSellPrice);
+  const jewFrictionCny = Math.max(0, budgetCny - jewNetCny);
+
+  const rawChannels = [
+    {
+      id: "etf",
+      name: "黄金ETF (518880)",
+      shortName: "黄金ETF",
+      tag: "0溢价 · T+0流动",
+      unitBuyPrice: spotPrice,
+      unitBuyPriceText: `锚价 ¥${spotPrice.toFixed(1)}/克 · 518880 ¥${etf518880Price.toFixed(3)}`,
+      grams: etfGrams,
+      frictionCny: etfFrictionCny,
+      netCny: etfNetCny,
+      feeDetail: `0溢价 · 0.60%/年管理托管费×${horizonYears}年 · 0.02%佣金(约${formatInt(etfEstShares)}份)`,
+      tone: "etf",
+    },
+    {
+      id: "bank_acc",
+      name: "银行积存金",
+      shortName: "银行积存金",
+      tag: "低点差 · 0年费",
+      unitBuyPrice: accBuyPrice,
+      unitBuyPriceText: `约 ¥${accBuyPrice.toFixed(1)}/克（点差±¥2）`,
+      grams: accGrams,
+      frictionCny: accFrictionCny,
+      netCny: accNetCny,
+      feeDetail: "银行买卖合计约 ¥4/克点差，长期持有无年度管理费，支持按克定投",
+      tone: "good",
+    },
+    {
+      id: "bank_bar",
+      name: "银行投资金条",
+      shortName: "银行金条",
+      tag: "实物持有 · 稳健",
+      unitBuyPrice: barBuyPrice,
+      unitBuyPriceText: `约 ¥${barBuyPrice.toFixed(1)}/克（工费+¥15）`,
+      grams: barGrams,
+      frictionCny: barFrictionCny,
+      netCny: barNetCny,
+      feeDetail: "买入工费约 ¥15/克 + 银行回购折价约 ¥3/克（须保留原包装与证书）",
+      tone: "mid",
+    },
+    {
+      id: "jewelry",
+      name: "品牌首饰金",
+      shortName: "品牌金饰",
+      tag: "佩戴消费 · 高溢价",
+      unitBuyPrice: jewBuyPrice,
+      unitBuyPriceText: `约 ¥${jewBuyPrice.toFixed(1)}/克（溢价+¥190）`,
+      grams: jewGrams,
+      frictionCny: jewFrictionCny,
+      netCny: jewNetCny,
+      feeDetail: "品牌零售溢价及工费约 ¥190/克 + 二手回收折损约 ¥12/克，偏消费非配置",
+      tone: "warn",
+    },
+  ];
+
+  const maxFriction = Math.max(1, ...rawChannels.map((c) => c.frictionCny));
+  const bestChannel = rawChannels.reduce((best, cur) => (cur.frictionCny < best.frictionCny ? cur : best), rawChannels[0]);
+
+  const channels = rawChannels.map((c) => {
+    const gramsNum = Math.round(c.grams * 100) / 100;
+    const frictionPct = Math.round((c.frictionCny / Math.max(1, budgetCny)) * 1000) / 10;
+    const netRatioPct = Math.round((c.netCny / Math.max(1, budgetCny)) * 1000) / 10;
+    const barPct = Math.max(18, Math.min(100, Math.round((c.netCny / Math.max(1, budgetCny)) * 100)));
+    const frictionBarPct = Math.max(4, Math.min(100, Math.round((c.frictionCny / maxFriction) * 100)));
+    return {
+      id: c.id,
+      name: c.name,
+      shortName: c.shortName,
+      tag: c.tag,
+      unitBuyPrice: Math.round(c.unitBuyPrice * 10) / 10,
+      unitBuyPriceText: c.unitBuyPriceText,
+      grams: gramsNum,
+      gramsText: `${gramsNum.toFixed(1)} 克`,
+      frictionCny: c.frictionCny,
+      frictionText: `¥${formatInt(c.frictionCny)}`,
+      frictionPct,
+      frictionPctText: `${frictionPct.toFixed(1)}%`,
+      netCny: c.netCny,
+      netText: `¥${formatInt(c.netCny)}`,
+      netRatioPct,
+      barPct,
+      lossTailPct: Math.max(0, 100 - barPct),
+      frictionBarPct,
+      feeDetail: c.feeDetail,
+      isBest: c.id === bestChannel.id,
+      tone: c.tone,
+    };
+  });
+
+  const etfSaveVsJewelryCny = Math.max(0, jewFrictionCny - etfFrictionCny);
+  const extraGramsVsJewelry = Math.max(0, Math.round((etfGrams - jewGrams) * 10) / 10);
+  const budgetNumText = budgetWan.toFixed(1).replace(/\.0+$/, "");
+  const budgetLabel = `${budgetNumText}万`;
+  const headline = `买 ${budgetNumText} 万选黄金 ETF 比买品牌金饰立省约 ¥${formatInt(etfSaveVsJewelryCny)}`;
+  const subConclusion = horizonYears >= 3
+    ? `同预算下黄金 ETF 多得约 ${extraGramsVsJewelry.toFixed(1)} 克纯金；长持 ${horizonYears} 年场景下，银行积存金（无年费）与黄金 ETF（T+0 场内高流动）均为低摩擦优选。`
+    : `同预算下黄金 ETF 实得约 ${etfGrams.toFixed(1)} 克，比品牌金饰多得 ${extraGramsVsJewelry.toFixed(1)} 克纯金，流动性更优。`;
+
+  const copyText = [
+    `【望岳 · 黄金 4 渠道买法比价单（${budgetLabel} · 持有 ${horizonYears} 年）】`,
+    headline,
+    `参考锚价：上海金 Au99.99 ¥${spotPrice.toFixed(2)}/克 · 518880 ${etf518880Name} ¥${etf518880Price.toFixed(3)}`,
+    ...channels.map((c) => `- ${c.name}：实得 ${c.gramsText} · 摩擦 ${c.frictionText}(${c.frictionPctText}) · 净剩 ${c.netText}`),
+    "注：按当前金价水平静态测算买卖点差/工费/管理费摩擦，不含金价本身涨跌，不构成投资建议。",
+  ].join("\n");
+
+  return {
+    budgetWan,
+    budgetCny,
+    budgetText: `¥${budgetLabel}`,
+    horizonYears,
+    horizonText: `${horizonYears}年`,
+    spotPrice,
+    spotPriceText: `¥${spotPrice.toFixed(2)}/克`,
+    spotChangePct,
+    spotChangeText: `${spotChangePct >= 0 ? "+" : ""}${spotChangePct.toFixed(2)}%`,
+    etf518880Price,
+    etf518880PriceText: `¥${etf518880Price.toFixed(3)}`,
+    etf518880ChangePct,
+    etf518880ChangeText: `${etf518880ChangePct >= 0 ? "+" : ""}${etf518880ChangePct.toFixed(2)}%`,
+    etf518880Name,
+    etfEstShares,
+    etfSaveVsJewelryCny,
+    etfSaveVsJewelryText: `¥${formatInt(etfSaveVsJewelryCny)}`,
+    extraGramsVsJewelry,
+    extraGramsText: `+${extraGramsVsJewelry.toFixed(1)} 克`,
+    bestChannelId: bestChannel.id,
+    bestChannelName: bestChannel.name,
+    headline,
+    subConclusion,
+    anchorNote: `实时锚价：上海金 Au99.99 ¥${spotPrice.toFixed(2)}/克（${spotChangePct >= 0 ? "+" : ""}${spotChangePct.toFixed(2)}%）· 518880 ¥${etf518880Price.toFixed(3)}`,
+    channels,
+    copyText,
   };
 }
 
@@ -1445,11 +1645,14 @@ module.exports = {
   FAMILY_PROFILES,
   FAMILY_SLEEVE_META,
   GOLD_STRESS_TIERS,
+  GOLD_CHANNEL_BUDGETS,
+  GOLD_CHANNEL_HORIZONS,
   TAX_STOCK_TYPES,
   CRS_183_QUESTIONS,
   PRETRIP_ITEMS,
   calcFamilyLedger,
   calcGoldStressTest,
+  calcGoldChannelCompare,
   buildFamilyOnePageDigest,
   calcDividendSnowball,
   buildSampleIpoLedger,

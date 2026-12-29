@@ -94,7 +94,7 @@
     },
     "pages/me/index": {
       "network": "all",
-      "packages": ["community", "communityTerms", "legal", "qrPay"]
+      "packages": ["workspace", "community"]
     },
     "pages/community/index": {
       "network": "all",

@@ -994,26 +994,111 @@ function investorHoldings(snapshot, symbol) {
     .filter(Boolean);
 }
 
+const HK_LOOKUP_CACHE = typeof WeakMap === "function" ? new WeakMap() : null;
+
+const DETAIL_STOCK_ALIAS_RULES = [
+  { market: "us", id: "TSM", pattern: /\bTSMC?\b|TAIWAN\s+SEMICONDUCTOR|台积电/i },
+  { market: "us", id: "NFLX", pattern: /\bNFLX\b|NETFLIX|奈飞/i },
+  { market: "us", id: "GOOGL", pattern: /\bGOOG[L]?\b|ALPHABET|谷歌/i },
+  { market: "us", id: "AAPL", pattern: /\bAAPL\b|APPLE\s+INC|苹果/i },
+  { market: "us", id: "MSFT", pattern: /\bMSFT\b|MICROSOFT|微软/i },
+  { market: "us", id: "AMZN", pattern: /\bAMZN\b|AMAZON\.?COM|亚马逊/i },
+  { market: "us", id: "NVDA", pattern: /\bNVDA\b|NVIDIA|英伟达/i },
+  { market: "us", id: "META", pattern: /\bMETA\b|META\s+PLATFORMS/i },
+  { market: "us", id: "TSLA", pattern: /\bTSLA\b|TESLA|特斯拉/i },
+  { market: "us", id: "BRK.B", pattern: /\bBRK\.?[AB]\b|BERKSHIRE\s+HATHAWAY|伯克希尔/i },
+  { market: "us", id: "JPM", pattern: /\bJPM\b|JPMORGAN\s+CHASE|摩根大通/i },
+  { market: "a", id: "600941", pattern: /\b600941\b|\b0941\b|CHINA\s+MOBILE|中国移动/i },
+  { market: "a", id: "600036", pattern: /\b600036\b|\b3968\b|CHINA\s+MERCHANTS\s+BANK|招商银行/i },
+  { market: "guru-stock", id: "0700.HK", pattern: /\b0?700\b|TENCENT\s+HOLDINGS|腾讯控股/i, exclude: /MUSIC|音乐|\bTME\b/i },
+  { market: "guru-stock", id: "BABA", pattern: /\bBABA\b|\b9988\b|ALIBABA|阿里巴巴/i },
+  { market: "guru-stock", id: "PDD", pattern: /\bPDD\b|PINDUODUO|PDD\s+HOLDINGS|拼多多/i },
+  { market: "guru-stock", id: "MU", pattern: /\bMU\b|MICRON\s+TECH|美光科技/i },
+  { market: "guru-stock", id: "BAC", pattern: /\bBAC\b|BANK\s+OF\s+AMER|美国银行/i },
+  { market: "guru-stock", id: "300750.SZ", pattern: /\b300750\b|\bCATL\b|CONTEMPORARY\s+AMPEREX|宁德时代/i },
+  { market: "guru-stock", id: "2318.HK", pattern: /\b2318\b|PING\s*AN\s+INSUR|中国平安/i },
+  { market: "guru-stock", id: "AXP", pattern: /\bAXP\b|AMERICAN\s+EXPRESS|美国运通/i },
+  { market: "guru-stock", id: "KO", pattern: /\bKO\b|COCA[\s-]*COLA|可口可乐/i },
+  { market: "guru-stock", id: "600519.SH", pattern: /\b600519\b|KWEICHOW\s+MOUTAI|MOUTAI|贵州茅台/i },
+  { market: "guru-stock", id: "0981.HK", pattern: /\b0?981\b|\b688981\b|\bSMIC\b|SEMICONDUCTOR\s+MANUFACTURING\s+INT|中芯国际/i },
+  { market: "guru-stock", id: "3690.HK", pattern: /\b3690\b|MEITUAN|美团/i },
+];
+
+const HK_ENGLISH_NAME_ALIASES = [
+  [/ZHONGJI\s+INNOLIGHT/i, "中际旭创"],
+  [/DONGSHAN\s+PRES?ISION/i, "东山精密"],
+  [/LUXSHARE/i, "立讯精密"],
+  [/NEXCHIP/i, "晶合集成"],
+  [/THREE[\s-]*CIRCLE/i, "三环集团"],
+];
+
+function getHkStockLookup(snapshot) {
+  if (!snapshot) return { byCode: new Map(), byName: new Map() };
+  if (HK_LOOKUP_CACHE && HK_LOOKUP_CACHE.has(snapshot)) return HK_LOOKUP_CACHE.get(snapshot);
+  const byCode = new Map();
+  const byName = new Map();
+  const hkItems = allItems(snapshot, "hk") || [];
+  for (const it of hkItems) {
+    if (!it || !it.id) continue;
+    const idStr = String(it.id).trim();
+    const rawCode = String(it.code || it.id || "").trim().toUpperCase().replace(/\.HK$/i, "");
+    const noZero = rawCode.replace(/^0+/, "");
+    if (rawCode) byCode.set(rawCode, idStr);
+    if (noZero && /^\d+$/.test(noZero)) byCode.set(noZero, idStr);
+    const fullName = String(it.name || "").trim();
+    const shortNm = shortCompanyName(fullName, fullName, 12).trim();
+    if (fullName && fullName.length >= 2) byName.set(fullName.toUpperCase(), idStr);
+    if (shortNm && shortNm.length >= 2) byName.set(shortNm.toUpperCase(), idStr);
+  }
+  const res = { byCode, byName };
+  if (HK_LOOKUP_CACHE) HK_LOOKUP_CACHE.set(snapshot, res);
+  return res;
+}
+
+function matchGuruHoldingToTarget(holding, targetSym, targetName) {
+  if (!holding) return false;
+  const targetClean = String(targetSym || "").trim().toUpperCase();
+  const targetStripped = targetClean.replace(/\.(HK|SH|SZ|US)$/i, "");
+  const targetNoZero = targetStripped.replace(/^0+/, "");
+  const targetNameClean = String(targetName || "").replace(/（.*?）|\(.*?\)|看跌|看涨/g, "").trim().toLowerCase();
+  const targetShort = tickerShortZh(targetSym, targetName).replace(/（.*?）|\(.*?\)|看跌|看涨/g, "").trim().toLowerCase();
+
+  const hRawTick = String(holding.ticker || holding.code || "").trim();
+  const hTickUpper = hRawTick.toUpperCase();
+  const hStripped = hTickUpper.replace(/\.(HK|SH|SZ|US)$/i, "");
+  const hNoZero = hStripped.replace(/^0+/, "");
+  const hIssuer = String(holding.issuer || holding.name || "").trim();
+  const hProbe = `${hRawTick} ${hIssuer}`;
+  const hZh = tickerShortZh(hRawTick, hIssuer).replace(/（.*?）|\(.*?\)|看跌|看涨/g, "").trim().toLowerCase();
+  const hRawLower = hIssuer.toLowerCase();
+
+  for (const rule of DETAIL_STOCK_ALIAS_RULES) {
+    const targetIsRule = targetClean === rule.id
+      || (rule.id === "BABA" && targetClean === "9988.HK")
+      || (rule.market === "guru-stock" && targetStripped && targetStripped === rule.id.replace(/\.(HK|SH|SZ|US)$/i, ""));
+    if (targetIsRule) {
+      if (rule.exclude && rule.exclude.test(hProbe)) return false;
+      if (rule.pattern.test(hProbe) || (hZh && rule.pattern.test(hZh))) return true;
+    }
+  }
+  if (targetClean === "0700.HK" && /MUSIC|音乐|\bTME\b/i.test(hProbe)) return false;
+
+  return Boolean(
+    (targetStripped && hStripped && (hStripped === targetStripped || (targetNoZero && /^\d+$/.test(targetNoZero) && hNoZero === targetNoZero)))
+    || (targetNameClean && (hZh === targetNameClean || hRawLower === targetNameClean))
+    || (targetShort && targetShort.length >= 2 && (hZh === targetShort || (targetNameClean && hZh.includes(targetShort) && targetShort === targetNameClean)))
+  );
+}
+
 function findAllGuruHolders(snapshot, rawTicker, rawName) {
   if (!snapshot) return [];
-  const cleanTick = String(rawTicker || "").trim().toUpperCase().replace(/\.(HK|SH|SZ|US)$/i, "");
-  const cleanTickNoZero = cleanTick.replace(/^0+/, "");
-  const cleanName = String(rawName || "").replace(/（.*?）|\(.*?\)|看跌|看涨/g, "").trim().toLowerCase();
-  const shortAlias = tickerShortZh(rawTicker, rawName).replace(/（.*?）|\(.*?\)|看跌|看涨/g, "").trim().toLowerCase();
   const guruProfiles = allItems(snapshot, "guru").filter((it) => it && it.group !== "overlap");
   const out = [];
   for (const prof of guruProfiles) {
     const holds = Array.isArray(prof.raw?.holdings) ? prof.raw.holdings : [];
     for (const h of holds) {
       if (!h) continue;
-      const hTick = String(h.ticker || h.code || "").trim().toUpperCase().replace(/\.(HK|SH|SZ|US)$/i, "");
-      const hTickNoZero = hTick.replace(/^0+/, "");
-      const hZh = tickerShortZh(h.ticker, h.issuer || h.name).replace(/（.*?）|\(.*?\)|看跌|看涨/g, "").trim().toLowerCase();
-      const hRawName = String(h.issuer || h.name || "").trim().toLowerCase();
-      const matched = (cleanTick && hTick && (hTick === cleanTick || (cleanTickNoZero && /^\d+$/.test(cleanTickNoZero) && hTickNoZero === cleanTickNoZero)))
-        || (cleanName && (hZh === cleanName || hRawName === cleanName))
-        || (shortAlias && shortAlias.length >= 2 && (hZh === shortAlias || (cleanName && hZh.includes(shortAlias) && shortAlias === cleanName)));
-      if (matched) {
+      if (matchGuruHoldingToTarget(h, rawTicker, rawName)) {
         const w = hasNumber(h.weight) ? Number(h.weight) : null;
         const valText = formatPortfolioMoney(h.value, prof.group === "a" ? "¥" : "$");
         out.push({
@@ -1036,35 +1121,82 @@ function findAllGuruHolders(snapshot, rawTicker, rawName) {
 
 function resolveDetailStockLink(snapshot, rawTicker, rawName) {
   if (!snapshot) return { linkMarket: "", linkId: "" };
-  const sym = String(rawTicker || "").trim().toUpperCase().replace(/\.(SH|SZ|US)$/i, "");
+  const rawTickStr = String(rawTicker || "").trim();
+  const sym = rawTickStr.toUpperCase().replace(/\.(SH|SZ|US)$/i, "");
+  const cleanName = String(rawName || "").replace(/（.*?）|\(.*?\)|看跌|看涨/g, "").trim();
+  const probe = `${rawTickStr} ${cleanName}`.trim();
+
   const usStocks = (snapshot.us && snapshot.us.stocks) || [];
-  if (sym && usStocks.some((s) => String(s.symbol || "").toUpperCase() === sym)) {
-    return { linkMarket: "us", linkId: sym };
-  }
   const usSleeves = (snapshot.us && snapshot.us.sleeveQuotes) || [];
-  if (sym && usSleeves.some((s) => String(s.symbol || "").toUpperCase() === sym)) {
-    return { linkMarket: "us", linkId: sym };
+  const hasUs = (code) => {
+    const u = String(code || "").toUpperCase();
+    return usStocks.some((s) => String(s.symbol || "").toUpperCase() === u)
+      || usSleeves.some((s) => String(s.symbol || "").toUpperCase() === u);
+  };
+  if (sym && hasUs(sym)) return { linkMarket: "us", linkId: sym };
+  if (sym === "GOOG" && hasUs("GOOGL")) return { linkMarket: "us", linkId: "GOOGL" };
+  if ((sym === "SPY" || sym === "IVV") && hasUs("VOO")) return { linkMarket: "us", linkId: "VOO" };
+  if (cleanName) {
+    for (const s of [...usStocks, ...usSleeves]) {
+      const sSym = String((s && s.symbol) || "").toUpperCase();
+      if (!sSym) continue;
+      const zh = tickerShortZh(sSym, sSym);
+      if (zh && zh === cleanName) return { linkMarket: "us", linkId: sSym };
+    }
   }
-  if (sym === "GOOG" && usStocks.some((s) => String(s.symbol || "").toUpperCase() === "GOOGL")) {
-    return { linkMarket: "us", linkId: "GOOGL" };
-  }
-  if ((sym === "SPY" || sym === "IVV") && usSleeves.some((s) => String(s.symbol || "").toUpperCase() === "VOO")) {
-    return { linkMarket: "us", linkId: "VOO" };
-  }
+
   const aQuotes = (snapshot.aShare && snapshot.aShare.quotes) || [];
-  for (const q of aQuotes) {
-    const cleanCode = String((q && q.code) || "").replace(/\.(SH|SZ)$/i, "").toUpperCase();
-    if (sym && cleanCode === sym) return { linkMarket: "a", linkId: cleanCode };
-    if (rawName && q && q.name && String(rawName).includes(q.name)) return { linkMarket: "a", linkId: cleanCode };
-  }
   const aFunds = (snapshot.aShare && snapshot.aShare.funds) || [];
-  for (const f of aFunds) {
-    const cleanCode = String((f && f.code) || "").replace(/\.(SH|SZ)$/i, "").toUpperCase();
-    if (sym && cleanCode === sym) return { linkMarket: "a", linkId: cleanCode };
-  }
-  const gqHit = findGuruQuote(snapshot, rawTicker, rawName);
+  const findA = (code, nm) => {
+    for (const q of aQuotes) {
+      const cleanCode = String((q && q.code) || "").replace(/\.(SH|SZ)$/i, "").toUpperCase();
+      if (code && cleanCode === code) return cleanCode;
+      if (nm && q && q.name && (nm === q.name || nm.includes(q.name))) return cleanCode;
+    }
+    for (const f of aFunds) {
+      const cleanCode = String((f && f.code) || "").replace(/\.(SH|SZ)$/i, "").toUpperCase();
+      if (code && cleanCode === code) return cleanCode;
+    }
+    return "";
+  };
+  const aHit = findA(sym, cleanName);
+  if (aHit) return { linkMarket: "a", linkId: aHit };
+
+  const gqHit = findGuruQuote(snapshot, rawTicker, cleanName || rawName);
   if (gqHit && gqHit.key) {
     return { linkMarket: "guru-stock", linkId: gqHit.key };
+  }
+
+  for (const rule of DETAIL_STOCK_ALIAS_RULES) {
+    if (rule.exclude && rule.exclude.test(probe)) continue;
+    if (!rule.pattern.test(probe)) continue;
+    if (rule.market === "us" && hasUs(rule.id)) return { linkMarket: "us", linkId: rule.id };
+    if (rule.market === "a") {
+      const aliasA = findA(rule.id, "");
+      if (aliasA) return { linkMarket: "a", linkId: aliasA };
+    }
+    if (rule.market === "guru-stock") {
+      const aliasGq = findGuruQuote(snapshot, rule.id, "");
+      if (aliasGq && aliasGq.key) return { linkMarket: "guru-stock", linkId: aliasGq.key };
+    }
+  }
+
+  const hkLookup = getHkStockLookup(snapshot);
+  const hkCodeCand = rawTickStr.toUpperCase().replace(/\.HK$/i, "");
+  const hkNoZero = hkCodeCand.replace(/^0+/, "");
+  if ((/\.HK$/i.test(rawTickStr) || /^\d{4,5}$/.test(hkCodeCand)) && hkNoZero) {
+    const hkId = hkLookup.byCode.get(hkCodeCand) || hkLookup.byCode.get(hkNoZero);
+    if (hkId) return { linkMarket: "hk", linkId: hkId };
+  }
+  if (cleanName && cleanName.length >= 2) {
+    const hkByName = hkLookup.byName.get(cleanName.toUpperCase());
+    if (hkByName) return { linkMarket: "hk", linkId: hkByName };
+  }
+  for (const [pat, zhTarget] of HK_ENGLISH_NAME_ALIASES) {
+    if (pat.test(probe)) {
+      const hkByAlias = hkLookup.byName.get(zhTarget.toUpperCase());
+      if (hkByAlias) return { linkMarket: "hk", linkId: hkByAlias };
+    }
   }
   return { linkMarket: "", linkId: "" };
 }
@@ -1601,7 +1733,7 @@ function snowToneFor(score) {
   return "crimson";
 }
 
-function buildSnowflakeVisual(rawAxes, title = "五维体检雪花图") {
+function buildSnowflakeVisual(rawAxes, title = "五维体检雪花图", options = {}) {
   const dims = (Array.isArray(rawAxes) ? rawAxes : []).slice(0, 5).map((d) => {
     const score = clampSnowScore(d && d.score, 50);
     return {
@@ -1613,13 +1745,26 @@ function buildSnowflakeVisual(rawAxes, title = "五维体检雪花图") {
   if (dims.length < 5) return null;
   const avgScore = Math.round(dims.reduce((s, d) => s + d.score, 0) / 5);
   const tone = snowToneFor(avgScore);
-  const gradeLabel = avgScore >= 70 ? "体检良好" : (avgScore >= 50 ? "均衡观察" : "重点留意");
+  const isMarketMode = options && options.mode === "market";
+  const gradeLabel = isMarketMode
+    ? (avgScore >= 70 ? "走势占优" : (avgScore >= 50 ? "均衡观察" : "偏弱留意"))
+    : (avgScore >= 70 ? "体检良好" : (avgScore >= 50 ? "均衡观察" : "重点留意"));
   const ranked = [...dims].sort((a, b) => b.score - a.score);
   const best = ranked[0];
   const second = ranked[1];
   const worst = ranked[ranked.length - 1];
   let takeaway = "";
-  if (avgScore >= 75 && worst.score >= 60) {
+  if (isMarketMode) {
+    if (avgScore >= 75 && worst.score >= 60) {
+      takeaway = `五维行情共识均衡，${best.label}项最突出`;
+    } else if (avgScore >= 70) {
+      takeaway = `${best.label}与${second.label}占优，留意${worst.label}偏弱`;
+    } else if (avgScore >= 50) {
+      takeaway = `${best.label}具支撑，${worst.label}相对偏弱`;
+    } else {
+      takeaway = `${worst.label}偏弱，仅反映量价与机构共识`;
+    }
+  } else if (avgScore >= 75 && worst.score >= 60) {
     takeaway = `五维均衡扎实，${best.label}项最亮眼`;
   } else if (avgScore >= 70) {
     takeaway = `${best.label}${second.label}突出，留意${worst.label}偏弱`;
@@ -1639,6 +1784,139 @@ function buildSnowflakeVisual(rawAxes, title = "五维体检雪花图") {
     takeaway,
     dims,
   });
+}
+
+function buildGuruQuoteSnowflake({ raw, investors }) {
+  const quote = raw || {};
+  const klines = Array.isArray(quote.klines) ? quote.klines : [];
+  const rawCloses = klines.length
+    ? klines.map((bar) => (Array.isArray(bar) ? Number(bar[3]) : Number(bar && bar.close)))
+    : (Array.isArray(quote.history) ? quote.history.map((v) => Number(v && typeof v === "object" ? v.close : v)) : []);
+  const closes = rawCloses.filter((v) => Number.isFinite(v) && v > 0);
+  const price = hasNumber(quote.price) && Number(quote.price) > 0
+    ? Number(quote.price)
+    : (closes.length ? closes[closes.length - 1] : null);
+
+  // 1) 位置：当前价在真实 52 周高低区间中的便宜度
+  const hi52 = hasNumber(quote.high52w) && Number(quote.high52w) > 0
+    ? Number(quote.high52w)
+    : (closes.length ? Math.max(...closes) : null);
+  const lo52 = hasNumber(quote.low52w) && Number(quote.low52w) > 0
+    ? Number(quote.low52w)
+    : (closes.length ? Math.min(...closes) : null);
+  const pos52 = (price != null && hi52 != null && lo52 != null && hi52 > lo52)
+    ? Math.max(0, Math.min(1, (price - lo52) / (hi52 - lo52)))
+    : 0.5;
+  const posScore = clampSnowScore(20 + (1 - pos52) * 72, 50);
+
+  // 2) 动能：45 日真实 K 线收价趋势与 MA20 相对位置
+  let ma20Sub = null;
+  let trend45Sub = null;
+  if (closes.length >= 5 && price != null) {
+    const maSlice = closes.slice(-Math.min(20, closes.length));
+    const ma20 = maSlice.reduce((s, v) => s + v, 0) / maSlice.length;
+    if (ma20 > 0) {
+      const ma20GapPct = ((price - ma20) / ma20) * 100;
+      ma20Sub = 54 + Math.max(-22, Math.min(22, ma20GapPct)) * 1.9;
+    }
+    const firstClose = closes[0];
+    if (firstClose > 0) {
+      const ret45Pct = ((price - firstClose) / firstClose) * 100;
+      trend45Sub = 54 + Math.max(-35, Math.min(35, ret45Pct)) * 1.1;
+    }
+  }
+  const momentumScore = blendSnowScores([[ma20Sub, 0.58], [trend45Sub, 0.42]], 50);
+
+  // 3) 稳健：45 日真实日振幅 / 波动率低波得分
+  const amps = klines
+    .map((bar) => {
+      const hi = Array.isArray(bar) ? Number(bar[1]) : Number(bar && bar.high);
+      const lo = Array.isArray(bar) ? Number(bar[2]) : Number(bar && bar.low);
+      return (Number.isFinite(hi) && Number.isFinite(lo) && lo > 0 && hi >= lo) ? ((hi - lo) / lo) * 100 : null;
+    })
+    .filter((v) => v != null && Number.isFinite(v));
+  const avgAmp = amps.length ? (amps.reduce((s, v) => s + v, 0) / amps.length) : null;
+  let dailyVol = null;
+  if (closes.length >= 5) {
+    const rets = [];
+    for (let i = 1; i < closes.length; i += 1) {
+      if (closes[i - 1] > 0) rets.push(((closes[i] - closes[i - 1]) / closes[i - 1]) * 100);
+    }
+    if (rets.length >= 3) {
+      const meanR = rets.reduce((s, v) => s + v, 0) / rets.length;
+      const variance = rets.reduce((s, v) => s + ((v - meanR) ** 2), 0) / rets.length;
+      dailyVol = Math.sqrt(Math.max(0, variance));
+    }
+  }
+  const ampSub = avgAmp != null ? (96 - Math.max(0, avgAmp - 0.8) * 15) : null;
+  const volSub = dailyVol != null ? (95 - Math.max(0, dailyVol - 0.5) * 19) : null;
+  const steadyScore = blendSnowScores([[ampSub, 0.55], [volSub, 0.45]], 52);
+
+  // 4) 共识：真实统计 15 家 investors 中持有 / 加仓家数及合计权重
+  const sym = String(quote.symbol || quote.code || "").trim().toUpperCase();
+  const stockName = String(quote.name || "").trim();
+  const invList = Array.isArray(investors) ? investors : [];
+  let holderCount = 0;
+  let addCount = 0;
+  let cutCount = 0;
+  let totalWeight = 0;
+  for (const inv of invList) {
+    const holds = Array.isArray(inv && inv.holdings) ? inv.holdings : [];
+    let matchedHolding = null;
+    for (const h of holds) {
+      if (!h || h.putCall) continue;
+      if (matchGuruHoldingToTarget(h, sym, stockName)) {
+        matchedHolding = h;
+        break;
+      }
+    }
+    if (matchedHolding) {
+      holderCount += 1;
+      if (hasNumber(matchedHolding.weight) && Number(matchedHolding.weight) > 0) {
+        totalWeight += Number(matchedHolding.weight);
+      }
+      const chgProbe = `${matchedHolding.changeType || ""} ${matchedHolding.changeLabel || ""}`;
+      if (/\b(up|new)\b|新进|新建|增持|加仓/i.test(chgProbe)) addCount += 1;
+      else if (/\bdown\b|减持|减仓/i.test(chgProbe)) cutCount += 1;
+    }
+  }
+  let consensusScore;
+  if (holderCount <= 0) {
+    consensusScore = 28;
+  } else {
+    const cntSub = 36 + Math.min(4, holderCount) * 13;
+    const wtSub = 34 + Math.min(58, totalWeight * 1.4);
+    const actAdj = addCount * 7 - cutCount * 4;
+    consensusScore = clampSnowScore(blendSnowScores([[cntSub, 0.55], [wtSub, 0.45]], 50) + actAdj, 50);
+  }
+
+  // 5) 强弱：近 20 日涨跌幅与近 20 日区间相对强弱
+  let ret20Sub = null;
+  let pos20Sub = null;
+  if (closes.length >= 5 && price != null) {
+    const baseIdx = Math.max(0, closes.length - 21);
+    const base20 = closes[baseIdx];
+    if (base20 > 0) {
+      const ret20Pct = ((price - base20) / base20) * 100;
+      ret20Sub = 54 + Math.max(-25, Math.min(25, ret20Pct)) * 1.65;
+    }
+    const recent20 = closes.slice(-Math.min(20, closes.length));
+    const lo20 = Math.min(...recent20);
+    const hi20 = Math.max(...recent20);
+    if (hi20 > lo20) {
+      const pos20 = Math.max(0, Math.min(1, (price - lo20) / (hi20 - lo20)));
+      pos20Sub = 24 + pos20 * 66;
+    }
+  }
+  const strengthScore = blendSnowScores([[ret20Sub, 0.72], [pos20Sub, 0.28]], 50);
+
+  return buildSnowflakeVisual([
+    { label: "位置", score: posScore },
+    { label: "动能", score: momentumScore },
+    { label: "稳健", score: steadyScore },
+    { label: "共识", score: consensusScore },
+    { label: "强弱", score: strengthScore },
+  ], "五维行情与共识雪花图", { mode: "market" });
 }
 
 function buildUsSnowflake({ raw, fund, isUsBank, cleanGm, fcfValue, cashValue, pricePosition }) {
@@ -2798,7 +3076,14 @@ function buildGuruStockView(base, item, snapshot) {
       })
     : null;
 
-  base.overviewCharts = [guruWeightBars || posGauge || lineChart].filter(Boolean);
+  const guruSnowflake = buildGuruQuoteSnowflake({
+    raw,
+    investors: Array.isArray(snapshot && snapshot.investors) ? snapshot.investors : [],
+  });
+  base.snowflake = guruSnowflake;
+  base.hasPentagon = Boolean(guruSnowflake);
+
+  base.overviewCharts = [guruSnowflake, guruWeightBars || posGauge || lineChart].filter(Boolean).slice(0, 2);
   base.trendCharts = [lineChart, posGauge].filter(Boolean);
   base.evidenceCharts = [guruWeightBars, metricTilesVisual(base.metrics.slice(0, 4), "核心报价与持仓概览")].filter(Boolean);
   base.facts = compactFacts([
@@ -4682,7 +4967,11 @@ function buildScreenKeyStats(base, item, snapshot) {
     push(out, "持仓机构", base.holdings && base.holdings.length ? `${base.holdings.length} 家重仓` : "");
     push(out, "报价日涨跌", hasNumber(raw.changePercent) ? formatPercent(raw.changePercent) : "");
     if (hasNumber(raw.low52w) && hasNumber(raw.high52w)) {
-      push(out, "区间高低", `${pfx}${Number(raw.low52w).toFixed(1)}–${pfx}${Number(raw.high52w).toFixed(1)}`);
+      const fmt52 = (v) => {
+        const n = Number(v);
+        return n >= 100 ? String(Math.round(n)) : n.toFixed(1).replace(/\.0$/, "");
+      };
+      push(out, "区间高低", `${pfx}${fmt52(raw.low52w)}–${fmt52(raw.high52w)}`);
     }
     push(out, "昨收参考", hasNumber(raw.previousClose) ? `${pfx}${Number(raw.previousClose).toFixed(2)}` : "");
     push(out, "数据日期", dayText(raw.asOf));
@@ -5842,36 +6131,34 @@ Page({
   },
   openGuruInvestor(event) {
     const id = String(event.currentTarget.dataset.id || "");
-    if (!id) return;
+    if (!id) {
+      wx.showToast({ title: "暂未收录该机构详情", icon: "none" });
+      return;
+    }
     if (this.data.holdingSheet) this.setData({ holdingSheet: null });
     track("detail_open", { market: "guru", from: "us_detail_guru" });
     openPage(`/pages/detail/index?market=guru&id=${encodeURIComponent(id)}`);
   },
   openHoldingStock(event) {
     const ds = (event && event.currentTarget && event.currentTarget.dataset) || {};
-    const { market, id, name, code, weight, money: holdMoney, move, sold } = ds;
-    if (market && id) {
-      track("detail_open", { market: String(market), from: "guru_detail_holding" });
-      openPage(`/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}`);
+    const { market, id, name, code } = ds;
+    let targetMarket = String(market || "").trim();
+    let targetId = String(id || "").trim();
+    const label = String(name || code || "").trim();
+    const isOption = /看涨|看跌|\b(PUT|CALL)\b/i.test(label);
+    if ((!targetMarket || !targetId) && !isOption && this._latestSnapshot) {
+      const resolved = resolveDetailStockLink(this._latestSnapshot, code, label);
+      if (resolved && resolved.linkMarket && resolved.linkId) {
+        targetMarket = resolved.linkMarket;
+        targetId = resolved.linkId;
+      }
+    }
+    if (targetMarket && targetId) {
+      track("detail_open", { market: targetMarket, from: "guru_detail_holding" });
+      openPage(`/pages/detail/index?market=${encodeURIComponent(targetMarket)}&id=${encodeURIComponent(targetId)}`);
       return;
     }
-    const label = String(name || code || "持仓标的").trim();
-    const ticker = String(code || "").trim().toUpperCase();
-    const holders = findAllGuruHolders(this._latestSnapshot, ticker, label);
-    const curGuru = (this._fullView && this._fullView.title) || (this.data.view && this.data.view.title) || "当前机构";
-    const isSold = String(sold) === "1" || sold === true;
-    this.setData({
-      holdingSheet: {
-        title: label,
-        code: ticker && label.toUpperCase() !== ticker && !label.includes(ticker) ? ticker : "",
-        curGuru,
-        isSold,
-        weightText: weight ? String(weight) : "",
-        moneyText: holdMoney ? String(holdMoney) : "",
-        moveText: move ? String(move) : (isSold ? "本期披露清仓退出" : ""),
-        holders: holders.slice(0, 8),
-      },
-    });
+    wx.showToast({ title: "该海外标的暂未收录深度K线", icon: "none" });
   },
   closeHoldingSheet() {
     this.setData({ holdingSheet: null });

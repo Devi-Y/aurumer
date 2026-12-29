@@ -3234,6 +3234,16 @@
   font-weight: 680;
 }
 
+.detail-sold-pill.is-linked {
+  border: 1rpx solid rgba(159, 45, 32, 0.22);
+}
+
+.detail-sold-pill.is-plain {
+  background: #f4f2ee;
+  color: #6b7280;
+  font-weight: 560;
+}
+
 .dualline-chart-box {
   margin-top: 12rpx;
   padding: 14rpx 14rpx 10rpx;
@@ -3722,12 +3732,48 @@
 }
 .det-gh-move.tone-up { background: #fdecea; color: #d9483b; }
 .det-gh-move.tone-down { background: #e8f6ef; color: #198f5e; }
+.det-gh-right {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  flex-shrink: 0;
+}
 .det-gh-val {
   font-size: 24rpx;
   font-weight: 600;
   color: #133a63;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.det-gh-arrow {
+  display: inline-block;
+  width: 22rpx;
+  text-align: right;
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 1;
+  color: #133a63;
+}
+.det-gh-arrow.is-placeholder {
+  visibility: hidden;
+}
+.det-gh-row.is-plain .det-gh-name {
+  color: #475569;
+  font-weight: 540;
+}
+.det-gh-row.is-plain .det-gh-val {
+  color: #64748b;
+  font-weight: 540;
+}
+.det-gh-row.is-plain .det-gh-fill {
+  background: #cbd5e1;
+}
+.fact-row.is-plain text {
+  color: #64748b;
+}
+.det-hold-arrow {
+  color: #133a63;
+  font-weight: 700;
 }
 .det-gh-track {
   margin-top: 8rpx;

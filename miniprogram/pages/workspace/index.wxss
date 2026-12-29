@@ -133,6 +133,17 @@
   font-weight: 820;
 }
 
+.ws-sub-bar.is-4 {
+  gap: 4rpx;
+}
+
+.ws-sub-bar.is-4 .ws-sub-pill {
+  font-size: 22rpx;
+  padding: 0 4rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .ws-section,
 .ws-section-inner {
   margin-top: 14rpx;
@@ -2110,9 +2121,595 @@
 @media (max-width: 340px) {
   .workspace-shell { padding-left: 14rpx; padding-right: 14rpx; }
   .ws-tab { font-size: 21rpx; }
+  .ws-sub-bar.is-4 .ws-sub-pill { font-size: 20rpx; }
   .ws-donut-board { flex-direction: column; align-items: flex-start; }
   .ws-cf-annual { font-size: 38rpx; }
   .ws-be-gain { font-size: 34rpx; }
+}
+
+/* ==================== 0.8.7 新增模块样式（零通配符/零裸伪类） ==================== */
+
+/* #14 黄金 4 渠道买法比价器 */
+.ws-gc-hero {
+  margin-top: 16rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(142deg, #0C2038 0%, #102B48 65%, #1B3D64 100%);
+  border: 1rpx solid rgba(197, 160, 89, 0.42);
+}
+
+.ws-gc-kicker {
+  display: block;
+  color: #F3DDA8;
+  font-size: 20rpx;
+  font-weight: 720;
+}
+
+.ws-gc-headline {
+  display: block;
+  margin-top: 8rpx;
+  color: #FFFDF9;
+  font-size: 29rpx;
+  font-weight: 840;
+  line-height: 1.38;
+}
+
+.ws-gc-sub {
+  display: block;
+  margin-top: 8rpx;
+  color: rgba(235, 241, 250, 0.82);
+  font-size: 21rpx;
+  line-height: 1.48;
+}
+
+.ws-gc-list {
+  margin-top: 16rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.ws-gc-row {
+  padding: 18rpx 18rpx;
+  border-radius: 16rpx;
+  background: #FAF8F5;
+  border: 1rpx solid #EFECE6;
+}
+
+.ws-gc-row.is-best {
+  background: #FFFDF8;
+  border-color: rgba(197, 160, 89, 0.55);
+}
+
+.ws-gc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+}
+
+.ws-gc-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+  flex: 1;
+}
+
+.ws-gc-name {
+  color: #102B48;
+  font-size: 25rpx;
+  font-weight: 820;
+  white-space: nowrap;
+}
+
+.ws-gc-tag {
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  font-size: 19rpx;
+  font-weight: 740;
+  white-space: nowrap;
+}
+
+.ws-gc-tag.is-etf { background: #EDF2F8; color: #102B48; }
+.ws-gc-tag.is-good { background: #ECFDF5; color: #15803D; }
+.ws-gc-tag.is-mid { background: #F6EFE0; color: #8C631E; }
+.ws-gc-tag.is-warn { background: #FEF2F2; color: #B91C1C; }
+
+.ws-gc-grams {
+  color: #102B48;
+  font-size: 23rpx;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ws-gc-bar-track {
+  margin-top: 12rpx;
+  height: 14rpx;
+  border-radius: 999rpx;
+  background: #EFECE6;
+  display: flex;
+  overflow: hidden;
+}
+
+.ws-gc-bar-net {
+  height: 100%;
+  background: #102B48;
+}
+
+.ws-gc-bar-net.is-etf { background: #102B48; }
+.ws-gc-bar-net.is-good { background: #1E5A4C; }
+.ws-gc-bar-net.is-mid { background: #C5A059; }
+.ws-gc-bar-net.is-warn { background: #94A3B8; }
+
+.ws-gc-bar-loss {
+  height: 100%;
+  background: #DC6B5E;
+}
+
+.ws-gc-metrics {
+  margin-top: 10rpx;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8rpx;
+}
+
+.ws-gc-net {
+  color: #475569;
+  font-size: 22rpx;
+}
+
+.ws-gc-net-num {
+  color: #102B48;
+  font-weight: 820;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-gc-fric {
+  font-size: 22rpx;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+  color: #8C631E;
+}
+
+.ws-gc-fric.is-warn { color: #B91C1C; }
+.ws-gc-fric.is-good { color: #15803D; }
+
+.ws-gc-detail {
+  display: block;
+  margin-top: 6rpx;
+  color: #64748B;
+  font-size: 20rpx;
+  line-height: 1.45;
+}
+
+/* #1 增强：现金 1 手 vs 10 倍融资期望对照 */
+.ws-ipo-cmp-block {
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid #EFECE6;
+}
+
+.ws-cmp-grid {
+  margin-top: 12rpx;
+  display: flex;
+  gap: 12rpx;
+}
+
+.ws-cmp-card {
+  flex: 1;
+  min-width: 0;
+  padding: 16rpx 16rpx 14rpx;
+  border-radius: 16rpx;
+  background: #FAF8F5;
+  border: 1rpx solid #EFECE6;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.ws-cmp-card.is-gold {
+  background: #FFFDF8;
+  border-color: rgba(197, 160, 89, 0.5);
+}
+
+.ws-cmp-top {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  padding-bottom: 8rpx;
+  border-bottom: 1rpx solid #EFECE6;
+}
+
+.ws-cmp-title {
+  color: #102B48;
+  font-size: 25rpx;
+  font-weight: 840;
+}
+
+.ws-cmp-tag {
+  align-self: flex-start;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  background: #EDF2F8;
+  color: #102B48;
+  font-size: 19rpx;
+  font-weight: 720;
+}
+
+.ws-cmp-tag.is-gold {
+  background: #F6EFE0;
+  color: #8C631E;
+}
+
+.ws-cmp-kv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6rpx;
+}
+
+.ws-cmp-k {
+  color: #64748B;
+  font-size: 20rpx;
+}
+
+.ws-cmp-v {
+  color: #1E293B;
+  font-size: 21rpx;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ws-cmp-v.is-warn { color: #B45309; }
+
+.ws-cmp-foot {
+  margin-top: 4rpx;
+  padding-top: 10rpx;
+  border-top: 1rpx dashed #E3DCCD;
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+}
+
+.ws-cmp-flbl {
+  color: #64748B;
+  font-size: 20rpx;
+}
+
+.ws-cmp-fval {
+  color: #102B48;
+  font-size: 30rpx;
+  font-weight: 860;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-cmp-fval.is-up { color: #C83A2B; }
+.ws-cmp-fval.is-down { color: #15803D; }
+
+.ws-cmp-feff {
+  color: #64748B;
+  font-size: 20rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-cmp-verdict {
+  margin-top: 12rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 14rpx;
+  background: #FAF8F5;
+  border-left: 6rpx solid #C5A059;
+}
+
+.ws-cmp-verdict-txt {
+  color: #102B48;
+  font-size: 22rpx;
+  font-weight: 740;
+  line-height: 1.5;
+}
+
+/* #9 增强：现金流页内一键录入真实收息持仓 */
+.ws-cf-inline-box {
+  margin-top: 14rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 16rpx;
+  background: #FAF8F5;
+  border: 1rpx solid #EAE3D5;
+}
+
+.ws-cf-inline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+}
+
+.ws-cf-inline-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3rpx;
+}
+
+.ws-cf-inline-title {
+  color: #102B48;
+  font-size: 24rpx;
+  font-weight: 820;
+}
+
+.ws-cf-inline-meta {
+  color: #64748B;
+  font-size: 20rpx;
+}
+
+.ws-cf-add-btn {
+  flex-shrink: 0;
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  background: #102B48;
+  color: #F6E2B5;
+  font-size: 21rpx;
+  font-weight: 780;
+  white-space: nowrap;
+}
+
+.ws-cf-form {
+  margin-top: 14rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #E7E0D2;
+}
+
+.ws-cf-amt-row {
+  margin-top: 10rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.ws-cf-amt-input {
+  flex: 1;
+  min-width: 0;
+  background: #FFFFFF;
+}
+
+.ws-cf-amt-unit {
+  color: #475569;
+  font-size: 22rpx;
+  font-weight: 720;
+  flex-shrink: 0;
+}
+
+.ws-cf-save-btn {
+  flex-shrink: 0;
+  height: 68rpx;
+  line-height: 68rpx;
+  padding: 0 24rpx;
+  border-radius: 12rpx;
+  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
+  color: #102B48;
+  font-size: 23rpx;
+  font-weight: 820;
+}
+
+.ws-cf-hlist {
+  margin-top: 12rpx;
+  border-top: 1rpx solid #E7E0D2;
+}
+
+.ws-cf-hrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #EFECE6;
+}
+
+.ws-cf-hrow:last-child {
+  border-bottom: none;
+  padding-bottom: 2rpx;
+}
+
+.ws-cf-hleft {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+}
+
+.ws-cf-hright {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2rpx;
+  flex-shrink: 0;
+}
+
+.ws-cf-hamt {
+  color: #102B48;
+  font-size: 24rpx;
+  font-weight: 820;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-cf-hsub {
+  color: #8C631E;
+  font-size: 20rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+/* #17 增强：7 年续签与永居倒计时 */
+.ws-cd-ym-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+}
+
+.ws-cd-ym-lbl {
+  margin-bottom: 0;
+}
+
+.ws-cd-picker-pill {
+  padding: 5rpx 16rpx;
+  border-radius: 999rpx;
+  background: #F6EFE0;
+  color: #8C631E;
+  font-size: 21rpx;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-cd-kpi-grid {
+  margin-top: 16rpx;
+  display: flex;
+  gap: 12rpx;
+}
+
+.ws-cd-kpi {
+  flex: 1;
+  min-width: 0;
+  padding: 18rpx 16rpx;
+  border-radius: 16rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.ws-cd-kpi.is-navy {
+  background: #102B48;
+}
+
+.ws-cd-kpi.is-gold {
+  background: #FAF8F5;
+  border: 1rpx solid rgba(197, 160, 89, 0.5);
+}
+
+.ws-cd-klbl {
+  color: rgba(246, 226, 181, 0.86);
+  font-size: 20rpx;
+  font-weight: 700;
+}
+
+.ws-cd-kpi.is-gold .ws-cd-klbl {
+  color: #8C631E;
+}
+
+.ws-cd-kval {
+  color: #FFFDF9;
+  font-size: 36rpx;
+  font-weight: 860;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.ws-cd-kval.is-gold {
+  color: #102B48;
+}
+
+.ws-cd-ksub {
+  color: rgba(235, 241, 250, 0.78);
+  font-size: 19rpx;
+  line-height: 1.35;
+}
+
+.ws-cd-kpi.is-gold .ws-cd-ksub {
+  color: #64748B;
+}
+
+.ws-cd-progress {
+  margin-top: 16rpx;
+}
+
+.ws-cd-timeline {
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #EFECE6;
+  display: flex;
+  gap: 6rpx;
+}
+
+.ws-cd-node {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5rpx;
+  text-align: center;
+}
+
+.ws-cd-dot {
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  background: #CBD5E1;
+  border: 4rpx solid #EFECE6;
+}
+
+.ws-cd-dot.is-done {
+  background: #102B48;
+  border-color: #D7E2EE;
+}
+
+.ws-cd-dot.is-next {
+  background: #C5A059;
+  border-color: #F6EFE0;
+}
+
+.ws-cd-ntitle {
+  color: #102B48;
+  font-size: 21rpx;
+  font-weight: 780;
+}
+
+.ws-cd-ndate {
+  color: #64748B;
+  font-size: 19rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-cd-ntag {
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  font-size: 18rpx;
+  font-weight: 740;
+  background: #F1F5F9;
+  color: #64748B;
+}
+
+.ws-cd-ntag.is-done { background: #EDF2F8; color: #102B48; }
+.ws-cd-ntag.is-next { background: #F6EFE0; color: #8C631E; }
+
+/* #2 & #23 海报按钮与离屏 Canvas */
+.ws-gold-btn {
+  flex: 1;
+  height: 76rpx;
+  line-height: 76rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
+  color: #102B48;
+  font-size: 25rpx;
+  font-weight: 820;
+  text-align: center;
+}
+
+.ws-action-row-compact {
+  margin-top: 10rpx;
+}
+
+.ws-poster-canvas {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 375px;
+  height: 720px;
+  pointer-events: none;
 }
 
 @media (min-width: 700px) {

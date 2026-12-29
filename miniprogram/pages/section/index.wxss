@@ -9251,9 +9251,113 @@
   line-height: 1;
 }
 
+/* --- 7. 0.8.7 黄金 4 渠道比价直达条 & 名人重仓可点/纯展示视觉区分 --- */
+.gold-chan-entry.gold-flat-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 16rpx !important;
+  padding: 20rpx 24rpx !important;
+  background: linear-gradient(135deg, #fdfbf6 0%, #ffffff 68%) !important;
+  border: 1rpx solid rgba(197, 160, 89, 0.28) !important;
+}
+
+.gold-chan-entry-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.gold-chan-entry-head {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.gold-chan-entry-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: #c5a059;
+  flex: none;
+}
+
+.gold-chan-entry-title {
+  color: #133a63;
+  font-size: 27rpx;
+  font-weight: 740;
+  line-height: 1.3;
+}
+
+.gold-chan-entry-sub {
+  color: #6b7684;
+  font-size: 23rpx;
+  font-weight: 540;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gold-chan-entry-arrow {
+  flex: none;
+  color: #c5a059;
+  font-size: 34rpx;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.guru-overlap-right,
+.guru-dir-right {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  flex: none;
+}
+
+.guru-hold.is-linked .guru-row-chevron,
+.guru-q-row.is-linked .guru-row-chevron,
+.guru-overlap-row.is-linked .guru-row-chevron,
+.guru-direction.is-linked .guru-row-chevron {
+  color: #133a63;
+}
+
+.guru-hold.is-plain .guru-hold-name,
+.guru-q-row.is-plain .guru-hold-name,
+.guru-overlap-row.is-plain .guru-hold-name,
+.guru-direction.is-plain .guru-hold-name {
+  color: #52606d;
+  font-weight: 580;
+}
+
+.guru-hold.is-plain .guru-hold-weight {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.guru-hold.is-plain .guru-hold-fill {
+  background: #cbd5e1 !important;
+}
+
+.guru-sold-pill.is-linked {
+  color: #133a63;
+  border: 1rpx solid rgba(19, 58, 99, 0.16);
+}
+
+.guru-sold-pill.is-plain {
+  background: #f5f3ef;
+  color: #7c8798;
+  font-weight: 520;
+}
+
 @media (max-width: 340px) {
   .guru-q-pill { font-size: 21rpx; padding: 9rpx 4rpx; }
   .guru-q-summary { display: none; }
+  .gold-chan-entry-title { font-size: 25rpx; }
+  .gold-chan-entry-sub { font-size: 21rpx; }
 }
 
 @media (min-width: 700px) {
@@ -9261,4 +9365,7 @@
   .guru-q-badge { font-size: 11px; }
   .guru-q-who, .guru-q-wt { font-size: 12px; }
   .guru-q-chg, .inline-vip-link-text { font-size: 14px; }
+  .gold-chan-entry.gold-flat-card { padding: 14px 18px !important; }
+  .gold-chan-entry-title { font-size: 15px; }
+  .gold-chan-entry-sub { font-size: 13px; }
 }

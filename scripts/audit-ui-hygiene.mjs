@@ -552,6 +552,136 @@ for (const file of assetSvgFiles) {
       }
     }
   }
+
+  // Workspace offscreen poster <canvas> must be strictly gated by wx:if and protected by timeout + onFail cleanup
+  const wsWxml = path.join(miniDir, "pages", "workspace", "index.wxml");
+  const wsJs = path.join(miniDir, "pages", "workspace", "index.js");
+  if (fs.existsSync(wsWxml)) {
+    const raw = fs.readFileSync(wsWxml, "utf8");
+    const clean = stripWxmlComments(raw);
+    const tagRe = /<\/?([a-zA-Z][\w:-]*)(\s[^>]*?)?\/?>/g;
+    const stack = [];
+    let canvasCount = 0;
+    let m;
+    while ((m = tagRe.exec(clean)) !== null) {
+      const fullTag = m[0];
+      const tagName = m[1].toLowerCase();
+      const isClose = fullTag.startsWith("</");
+      const isSelfClose = fullTag.endsWith("/>");
+      if (isClose) {
+        for (let k = stack.length - 1; k >= 0; k -= 1) {
+          if (stack[k].tagName === tagName) {
+            stack.splice(k);
+            break;
+          }
+        }
+        continue;
+      }
+      const wxIfMatch = /\bwx:(?:if|elif)\s*=\s*["']([^"']+)["']/.exec(fullTag);
+      const wxIfExpr = wxIfMatch ? wxIfMatch[1] : "";
+      if (tagName === "canvas") {
+        canvasCount += 1;
+        const canvasLine = clean.slice(0, m.index).split("\n").length;
+        const selfGated = Boolean(wxIfExpr);
+        const ancestorGated = stack.some((anc) => anc.wxIfExpr && /poster|canvas/i.test(anc.wxIfExpr));
+        if (!selfGated && !ancestorGated) {
+          fail(
+            wsWxml,
+            canvasLine,
+            "ungated-workspace-canvas",
+            "workspace 离屏海报 <canvas> 必须严格受 wx:if（如 wx:if=\"{{posterCanvasActive}}\"）按需挂载，禁止常驻离屏原生 Canvas",
+          );
+        }
+      }
+      if (!isSelfClose) {
+        stack.push({ tagName, wxIfExpr });
+      }
+    }
+    if (canvasCount === 0) {
+      fail(wsWxml, null, "missing-workspace-poster-canvas", "pages/workspace/index.wxml 缺少按需挂载的离屏海报 <canvas>");
+    }
+  }
+  if (fs.existsSync(wsJs)) {
+    const rawWsJs = fs.readFileSync(wsJs, "utf8");
+    const cleanWsJs = stripJs(rawWsJs, { stripStrings: false });
+    const hasTimeoutGuard = /\bsetTimeout\s*\(/.test(cleanWsJs) && /\bclearTimeout\s*\(/.test(cleanWsJs);
+    const hasCanvasReset = /posterCanvasActive\s*:\s*false/.test(cleanWsJs) && /posterBusy\s*:\s*false/.test(cleanWsJs);
+    const hasFailHandler = /\bonFail\b/.test(cleanWsJs);
+    if (!hasTimeoutGuard || !hasCanvasReset || !hasFailHandler) {
+      fail(
+        wsJs,
+        null,
+        "workspace-poster-timeout-guard",
+        `workspace 离屏海报绘制缺少完整防死锁超时保护 (setTimeout/clearTimeout=${hasTimeoutGuard}, reset=${hasCanvasReset}, onFail=${hasFailHandler})`,
+      );
+    }
+  }
+}
+
+// =========================================================================
+// 8. Main package bloat guard, QR asset compression budget & preloadRule hygiene
+// =========================================================================
+{
+  const appJsonPath = path.join(miniDir, "app.json");
+  const appJson = JSON.parse(fs.readFileSync(appJsonPath, "utf8"));
+  const subRoots = new Set((appJson.subpackages || appJson.subPackages || []).map((s) => String(s.root || "").replace(/\/+$/, "")));
+  const mePreload = appJson.preloadRule?.["pages/me/index"]?.packages || [];
+  if (!mePreload.includes("workspace") || mePreload.includes("legal") || mePreload.includes("communityTerms")) {
+    fail(
+      appJsonPath,
+      null,
+      "me-preload-hygiene",
+      `pages/me/index preloadRule 应优先预载 workspace 与 community 并移除低频 legal/communityTerms (实际: ${JSON.stringify(mePreload)})`,
+    );
+  }
+
+  const MAIN_PKG_BUDGET_BYTES = 1650 * 1024;
+  const ignoreMainRel = new Set(["data/live-snapshot.js", "package.json", "project.config.json", "README.md"]);
+  let mainPkgBytes = 0;
+  function sumMainPkg(dir, rel = "") {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (ent.name === ".DS_Store" || ent.name === "node_modules") continue;
+      const r = rel ? `${rel}/${ent.name}` : ent.name;
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) {
+        if (subRoots.has(r)) continue;
+        sumMainPkg(full, r);
+      } else {
+        if (ignoreMainRel.has(r) || /live-snapshot\.js$/.test(r)) continue;
+        mainPkgBytes += fs.statSync(full).size;
+      }
+    }
+  }
+  sumMainPkg(miniDir);
+  if (mainPkgBytes > MAIN_PKG_BUDGET_BYTES) {
+    fail(
+      appJsonPath,
+      null,
+      "main-pkg-bloat",
+      `主包总体积 ${(mainPkgBytes / 1024).toFixed(1)} KiB 超出 0.8.7 门禁上限 ${(MAIN_PKG_BUDGET_BYTES / 1024).toFixed(0)} KiB，请核查是否引入大资源或未分包代码`,
+    );
+  }
+
+  const qrChecks = [
+    ["assets/offers/community-wechat.jpg", 45 * 1024],
+    ["assets/offers/a-open-account.png", 20 * 1024],
+  ];
+  for (const [rel, maxBytes] of qrChecks) {
+    const abs = path.join(miniDir, rel);
+    if (!fs.existsSync(abs)) {
+      fail(abs, null, "qr-asset-missing", `缺少二维码资源 ${rel}`);
+    } else {
+      const sz = fs.statSync(abs).size;
+      if (sz > maxBytes) {
+        fail(
+          abs,
+          null,
+          "qr-asset-bloat",
+          `二维码资源 ${rel} 体积 ${(sz / 1024).toFixed(1)} KiB 超过压缩预算 ${(maxBytes / 1024).toFixed(0)} KiB`,
+        );
+      }
+    }
+  }
 }
 
 if (failures.length > 0) {

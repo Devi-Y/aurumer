@@ -1,7 +1,7 @@
 "use strict";
 
 const { openPage, goHome, consumeTabQuery } = require("../../utils/nav");
-const { listHoldings, removeHolding } = require("../../utils/local-holdings");
+const { listHoldings, upsertHolding, removeHolding } = require("../../utils/local-holdings");
 const { listQuickStars, toggleQuickStar } = require("../../utils/quick-stars");
 const { track } = require("../../utils/analytics");
 const { loadSnapshot } = require("../../data/store");
@@ -23,6 +23,7 @@ const {
   FAMILY_DEFAULT_ALLOC,
   calcFamilyLedger,
   calcGoldStressTest,
+  calcGoldChannelCompare,
   buildFamilyOnePageDigest,
   calcDividendSnowball,
   calcIpoLedgerSummary,
@@ -31,6 +32,10 @@ const {
   buildPretripChecklist,
   buildGuruQuarterlyBoard,
 } = require("./vip-ledger");
+const {
+  drawOnePageDigestPoster,
+  drawIpoScorecardPoster,
+} = require("./vip-poster");
 const communityService = require("../../services/community");
 let RUNTIME = {};
 try { RUNTIME = require("../../config/runtime"); } catch (_) { RUNTIME = {}; }
@@ -44,6 +49,7 @@ const FAMILY_LEDGER_STORAGE_KEY = "wangyue_family_ledger_v1";
 const IPO_LEDGER_STORAGE_KEY = "wangyue_ipo_ledger_v1";
 const PRETRIP_STORAGE_KEY = "wangyue_pretrip_checks_v1";
 const CRS_STORAGE_KEY = "wangyue_crs_checks_v1";
+const OVERSEAS_COUNTDOWN_STORAGE_KEY = "wangyue_overseas_countdown_v1";
 
 const FREE_WATCH_LIMIT = 3;
 const FREE_RADAR_PREVIEW = 2;
@@ -64,6 +70,35 @@ const GOLD_STRESS_PCT_OPTIONS = [
   { id: 0, label: "0% 黄金" },
   { id: 10, label: "10% 黄金" },
   { id: 20, label: "20% 黄金" },
+];
+
+const GOLD_CHAN_BUDGET_OPTIONS = [
+  { id: 1, label: "1万", free: false },
+  { id: 5, label: "5万", free: false },
+  { id: 10, label: "10万", free: true },
+  { id: 30, label: "30万", free: false },
+];
+
+const GOLD_CHAN_HORIZON_OPTIONS = [
+  { id: 1, label: "持有 1 年" },
+  { id: 3, label: "持有 3 年" },
+  { id: 5, label: "持有 5 年" },
+];
+
+const CF_HOLDING_AMT_OPTIONS = [1, 5, 10, 20];
+
+const OV_TRACK_OPTIONS = [
+  { id: "tt_a", label: "高才A 3+3+2" },
+  { id: "tt_bc", label: "高才BC 2+3+3" },
+  { id: "qmas", label: "优才 3+3+2" },
+];
+
+const OV_APPROVAL_PRESETS = ["2025-06", "2026-01", "2026-06", "2026-12"];
+
+const DIVIDEND_ETF_FALLBACK = [
+  { code: "515180", name: "红利ETF", price: 1.39, yieldPct: 4.39 },
+  { code: "512890", name: "红利低波ETF", price: 1.259, yieldPct: 4.44 },
+  { code: "510880", name: "上证红利ETF", price: 3.492, yieldPct: 4.10 },
 ];
 
 const STRESS_PRINCIPAL_OPTIONS = [
@@ -284,6 +319,7 @@ function deleteWorkspace() {
       wx.removeStorageSync(IPO_LEDGER_STORAGE_KEY);
       wx.removeStorageSync(PRETRIP_STORAGE_KEY);
       wx.removeStorageSync(CRS_STORAGE_KEY);
+      wx.removeStorageSync(OVERSEAS_COUNTDOWN_STORAGE_KEY);
     }
   } catch (_) {}
 }
@@ -304,7 +340,7 @@ function formatSignedPct(val) {
 
 function normalizeTab(rawTab) {
   const t = String(rawTab || "").trim().toLowerCase();
-  if (t === "overview" || t === "ledger" || t === "family" || t === "stress" || t === "digest") return "overview";
+  if (t === "overview" || t === "ledger" || t === "family" || t === "goldchan" || t === "goldchannel" || t === "stress" || t === "digest") return "overview";
   if (t === "ipo" || t === "hk" || t === "audit") return "ipo";
   if (t === "overseas" || t === "identity" || t === "tax" || t === "taxdiff" || t === "pretrip" || t === "review" || t === "nodes" || t === "milestones") return "overseas";
   if (t === "watch" || t === "radar" || t === "guru" || t === "diff") return "watch";
@@ -315,6 +351,7 @@ function normalizeSub(tab, rawSub, rawTabHint = "") {
   const s = String(rawSub || "").trim().toLowerCase();
   const h = String(rawTabHint || "").trim().toLowerCase();
   if (tab === "overview") {
+    if (s === "goldchan" || s === "channel" || s === "goldchannel" || s === "compare" || h === "goldchan" || h === "goldchannel") return "goldchan";
     if (s === "stress" || s === "gold" || h === "stress") return "stress";
     if (s === "digest" || s === "brief" || s === "weekly" || h === "digest") return "digest";
     return "ledger";
@@ -514,21 +551,10 @@ function collectSavedWatchEntries() {
   const holdings = listHoldings();
   const seen = new Set();
   const merged = [];
-  for (const s of stars) {
-    const k = `${s.market}:${normalizeCode(s.code || s.id)}`;
-    if (seen.has(k)) continue;
-    seen.add(k);
-    merged.push({
-      market: s.market,
-      id: s.id,
-      code: s.code || s.id,
-      name: s.name,
-      isStar: true,
-    });
-  }
+  // 真实持仓优先保留，确保 cost/quantity/holdingId 不被同代码自选覆盖丢失
   for (const h of holdings) {
     if (!h || !h.name) continue;
-    const mkt = h.market && h.market !== "other" ? h.market : "us";
+    const mkt = h.market && h.market !== "other" ? h.market : "a";
     const k = `${mkt}:${normalizeCode(h.code || h.name)}`;
     if (seen.has(k)) continue;
     seen.add(k);
@@ -543,7 +569,105 @@ function collectSavedWatchEntries() {
       isStar: false,
     });
   }
+  for (const s of stars) {
+    const k = `${s.market}:${normalizeCode(s.code || s.id)}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    merged.push({
+      market: s.market,
+      id: s.id,
+      code: s.code || s.id,
+      name: s.name,
+      isStar: true,
+    });
+  }
   return merged;
+}
+
+function buildDividendHoldingCandidates(snapshot) {
+  const funds = (snapshot && snapshot.aShare && snapshot.aShare.funds) || [];
+  const quotes = (snapshot && snapshot.aShare && snapshot.aShare.quotes) || [];
+  const list = [];
+  const seen = new Set();
+
+  for (const fb of DIVIDEND_ETF_FALLBACK) {
+    const hit = funds.find((f) => normalizeCode(f && f.code) === fb.code);
+    const price = hit && Number(hit.currentPrice) > 0 ? Number(hit.currentPrice) : fb.price;
+    const yieldPct = hit && Number(hit.dividendYield) > 0 ? Number(hit.dividendYield) : fb.yieldPct;
+    seen.add(fb.code);
+    list.push({
+      code: fb.code,
+      name: (hit && hit.shortName) || fb.name,
+      isEtf: true,
+      tag: "红利ETF",
+      price: Number(price.toFixed(3)),
+      yieldPct: Number(yieldPct.toFixed(2)),
+      yieldText: `${yieldPct.toFixed(2)}%`,
+    });
+  }
+
+  for (const q of quotes) {
+    if (!q || !q.code) continue;
+    const code = normalizeCode(q.code);
+    if (!code || seen.has(code)) continue;
+    seen.add(code);
+    const price = Number(q.currentPrice) > 0 ? Number(q.currentPrice) : 10;
+    const yieldPct = Number(q.currentDividendYield) > 0 ? Number(q.currentDividendYield) : 4.0;
+    list.push({
+      code,
+      name: shortCompanyName(q.name, code, 6),
+      isEtf: false,
+      tag: "收息股",
+      price: Number(price.toFixed(2)),
+      yieldPct: Number(yieldPct.toFixed(2)),
+      yieldText: `${yieldPct.toFixed(2)}%`,
+    });
+  }
+  return list;
+}
+
+function buildLocalDividendHoldingsView(snapshot) {
+  const raw = listHoldings();
+  const candidates = buildDividendHoldingCandidates(snapshot);
+  const candByCode = new Map(candidates.map((c) => [c.code, c]));
+  const items = [];
+  let totalCny = 0;
+
+  for (const h of raw) {
+    if (!h || !h.id) continue;
+    const market = String(h.market || "a").toLowerCase();
+    const cleanCode = normalizeCode(h.code || h.name);
+    const cand = candByCode.get(cleanCode);
+    if (market !== "a" && market !== "us" && !cand) continue;
+    const amountCny = Number(h.cost) > 0 && Number(h.quantity) > 0
+      ? Math.round(Number(h.cost) * Number(h.quantity))
+      : 0;
+    totalCny += amountCny;
+    const amountWan = Math.round((amountCny / 10000) * 100) / 100;
+    const yieldPct = cand ? cand.yieldPct : 4.0;
+    const estAnnualCny = Math.round(amountCny * (yieldPct / 100));
+    items.push({
+      id: h.id,
+      market: cand ? "a" : market,
+      code: cleanCode,
+      name: h.name || (cand && cand.name) || cleanCode,
+      cost: h.cost,
+      quantity: h.quantity,
+      amountCny,
+      amountText: amountCny >= 10000
+        ? `¥${Number(amountWan.toFixed(1))}万`
+        : (amountCny > 0 ? `¥${amountCny}` : "未设金额"),
+      yieldText: `${yieldPct.toFixed(2)}%`,
+      estAnnualText: estAnnualCny > 0 ? `年息约 ¥${String(estAnnualCny).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}` : "",
+    });
+  }
+  const totalWan = Math.round((totalCny / 10000) * 100) / 100;
+  return {
+    items,
+    totalCny,
+    totalWan,
+    totalText: totalCny >= 10000 ? `¥${Number(totalWan.toFixed(1))}万` : (totalCny > 0 ? `¥${totalCny}` : "¥0"),
+  };
 }
 
 function buildWatchSection(snapshot, joinedGroup) {
@@ -717,12 +841,19 @@ Page({
     state: { active: false },
     dailyCardText: "",
 
-    // Tab 0: 总账 (overview: ledger #11 | stress #15 | digest #23)
+    // Tab 0: 总账 (overview: ledger #11 | goldchan #14 | stress #15 | digest #23)
     familyProfileOptions: FAMILY_PROFILE_OPTIONS,
     familyProfile: "balanced",
     familyLedger: null,
     familyDonutSrc: "",
     familyLockPrompt: "",
+
+    goldChanBudgetOptions: GOLD_CHAN_BUDGET_OPTIONS,
+    goldChanHorizonOptions: GOLD_CHAN_HORIZON_OPTIONS,
+    goldChanBudgetWan: 10,
+    goldChanYears: 3,
+    goldChan: null,
+    goldChanLockPrompt: "",
 
     goldStressPctOptions: GOLD_STRESS_PCT_OPTIONS,
     stressPrincipalOptions: STRESS_PRINCIPAL_OPTIONS,
@@ -749,6 +880,13 @@ Page({
     cfPlan: null,
     cfDonutSrc: "",
     cfActiveMonthDetail: null,
+    cfHoldingsOpen: false,
+    cfHoldingAmtOptions: CF_HOLDING_AMT_OPTIONS,
+    cfHoldingCandidates: [],
+    cfHoldingSelectedCode: "",
+    cfHoldingAmountWan: "10",
+    cfLocalHoldings: [],
+    cfLocalTotalText: "",
 
     snowballPrincipalOptions: SNOWBALL_PRINCIPAL_OPTIONS,
     snowballYieldOptions: SNOWBALL_YIELD_OPTIONS,
@@ -806,12 +944,16 @@ Page({
     familyOptions: FAMILY_OPTIONS,
     renewalOptions: RENEWAL_OPTIONS,
     taxCapitalOptions: TAX_CAPITAL_OPTIONS,
+    ovTrackOptions: OV_TRACK_OPTIONS,
+    ovApprovalPresets: OV_APPROVAL_PRESETS,
     ovAgeBand: "le50",
     ovDegree: "top100_bachelor",
     ovIncomeBand: "100_250",
     ovFamilySize: 3,
     ovRenewalPath: "employed",
     ovInvestWan: 100,
+    ovCountdownTrack: "tt_bc",
+    ovApprovalYm: "2026-06",
     ovLockPrompt: "",
     overseas: null,
     ovQmasVisible: [],
@@ -852,6 +994,10 @@ Page({
     incomingCandidate: null,
     watch: null,
 
+    // 离屏高清私行海报 Canvas 严格按需挂载门控
+    posterCanvasActive: false,
+    posterBusy: false,
+
     disclaimer: WORKSPACE_DISCLAIMER,
   },
 
@@ -887,6 +1033,13 @@ Page({
     this._ipoLedgerRecords = Array.isArray(savedIpoRecs) ? savedIpoRecs : [];
     this._pretripMap = safeGetStorage(PRETRIP_STORAGE_KEY, {}) || {};
     this._crsMap = safeGetStorage(CRS_STORAGE_KEY, { q_cn_183: true, q_tin_ready: true }) || { q_cn_183: true, q_tin_ready: true };
+    const savedCountdown = safeGetStorage(OVERSEAS_COUNTDOWN_STORAGE_KEY, null);
+    const savedApprovalYm = savedCountdown && typeof savedCountdown.approvalYm === "string" && /^\d{4}-\d{2}/.test(savedCountdown.approvalYm)
+      ? savedCountdown.approvalYm.slice(0, 7)
+      : "2026-06";
+    const savedCountdownTrack = savedCountdown && ["tt_a", "tt_bc", "qmas"].includes(savedCountdown.countdownTrack)
+      ? savedCountdown.countdownTrack
+      : "tt_bc";
     this._requestedIpoCode = requestedIpoCode;
     this._viewBuilt = {};
     this._copyTexts = {};
@@ -896,6 +1049,7 @@ Page({
     this._ipoRawList = [];
     this._lastSnapshotKey = "";
     this._marketSynced = {};
+    this._posterLock = false;
 
     const subKeyMap = {
       overview: "overviewSub",
@@ -912,6 +1066,8 @@ Page({
       activeTab,
       [subKeyMap[activeTab]]: activeSub,
       familyProfile: savedProfile,
+      ovApprovalYm: savedApprovalYm,
+      ovCountdownTrack: savedCountdownTrack,
       joinedGroup,
       statusBadge: joinedGroup ? "✓ 年度会员 · 私行工具舱已解锁" : "私行工具舱 · 可免费试算",
       state: { active: joinedGroup },
@@ -988,6 +1144,9 @@ Page({
       } else if (targetTab === "watch") {
         loadOpts.market = "guru";
         this._marketSynced.guru = true;
+      } else if (targetTab === "overview" && targetSub === "goldchan") {
+        loadOpts.market = "gold";
+        this._marketSynced.gold = true;
       } else if (targetTab === "overview" && targetSub === "digest") {
         loadOpts.market = "hk";
         this._marketSynced.hk = true;
@@ -1013,7 +1172,12 @@ Page({
         this._viewBuilt = {};
         deliveredSync = true;
         const overrides = pendingMeta
-          ? { joinedGroup: pendingMeta.joinedGroup, familyProfile: pendingMeta.familyProfile }
+          ? {
+              joinedGroup: pendingMeta.joinedGroup,
+              familyProfile: pendingMeta.familyProfile,
+              ovApprovalYm: pendingMeta.ovApprovalYm,
+              ovCountdownTrack: pendingMeta.ovCountdownTrack,
+            }
           : {};
         const viewPatch = this.buildViewPatch(activeTab, activeSub, snapshot, overrides);
         this._viewBuilt[viewKey] = true;
@@ -1035,6 +1199,8 @@ Page({
       const viewPatch = this.buildViewPatch(activeTab, activeSub, this._snapshot || null, {
         joinedGroup: pendingMeta.joinedGroup,
         familyProfile: pendingMeta.familyProfile,
+        ovApprovalYm: pendingMeta.ovApprovalYm,
+        ovCountdownTrack: pendingMeta.ovCountdownTrack,
       });
       this._viewBuilt = { [`${activeTab}:${activeSub}`]: true };
       this.setData({ ...pendingMeta, ...viewPatch });
@@ -1074,6 +1240,19 @@ Page({
     };
   },
 
+  buildGoldChanPatch(snapshot, overrides = {}) {
+    const budgetWan = overrides.goldChanBudgetWan !== undefined ? overrides.goldChanBudgetWan : this.data.goldChanBudgetWan;
+    const years = overrides.goldChanYears !== undefined ? overrides.goldChanYears : this.data.goldChanYears;
+    const res = calcGoldChannelCompare(budgetWan, years, snapshot);
+    this._copyTexts.goldChan = res.copyText;
+    const { copyText: _drop, ...lean } = res;
+    return {
+      goldChanBudgetWan: res.budgetWan,
+      goldChanYears: res.horizonYears,
+      goldChan: lean,
+    };
+  },
+
   buildGoldStressPatch(snapshot, overrides = {}) {
     const goldPct = overrides.stressGoldPct !== undefined ? overrides.stressGoldPct : this.data.stressGoldPct;
     const principalWan = overrides.stressPrincipalWan !== undefined ? overrides.stressPrincipalWan : this.data.stressPrincipalWan;
@@ -1103,12 +1282,40 @@ Page({
     let selectedMonth = overrides.selectedMonth !== undefined ? overrides.selectedMonth : this.data.selectedMonth;
     if (!joined && selectedMonth > FREE_MONTH_LIMIT) selectedMonth = 1;
 
+    let localHoldingsPatch = {};
+    let personalEntries = null;
+    let useActualPrincipal = Boolean(overrides.useActualPrincipal);
+    if (cfSource === "mine") {
+      const localView = buildLocalDividendHoldingsView(snapshot);
+      localHoldingsPatch = {
+        cfLocalHoldings: localView.items,
+        cfLocalTotalText: localView.totalText,
+      };
+      const hasRecordedAmt = localView.items.some((x) => x.amountCny > 0);
+      if (hasRecordedAmt) {
+        personalEntries = localView.items;
+        if (overrides.useActualPrincipal === undefined && mode === "principal" && overrides.selectedPrincipalWan === undefined) {
+          useActualPrincipal = true;
+        }
+      } else {
+        personalEntries = collectSavedWatchEntries();
+      }
+      if (this.data.cfHoldingsOpen || overrides.cfHoldingsOpen) {
+        const candidates = buildDividendHoldingCandidates(snapshot);
+        localHoldingsPatch.cfHoldingCandidates = candidates;
+        if (!this.data.cfHoldingSelectedCode && candidates.length) {
+          localHoldingsPatch.cfHoldingSelectedCode = candidates[0].code;
+        }
+      }
+    }
+
     const rawPlan = cfSource === "mine"
-      ? calcPersonalCashflowPlan(snapshot, collectSavedWatchEntries(), {
+      ? calcPersonalCashflowPlan(snapshot, personalEntries || [], {
           mode,
           targetMonthly,
           principalWan,
           holdOverOneYear,
+          useActualPrincipal,
         })
       : calcMonthlyCashflowPlan(snapshot, {
           mode,
@@ -1145,6 +1352,7 @@ Page({
       cfDonutSrc,
       cfActiveMonthDetail,
       dailyCardText,
+      ...localHoldingsPatch,
     };
   },
 
@@ -1267,6 +1475,8 @@ Page({
     const familySize = overrides.ovFamilySize !== undefined ? overrides.ovFamilySize : this.data.ovFamilySize;
     const renewalPath = overrides.ovRenewalPath !== undefined ? overrides.ovRenewalPath : this.data.ovRenewalPath;
     const investWan = overrides.ovInvestWan !== undefined ? overrides.ovInvestWan : this.data.ovInvestWan;
+    const approvalYm = overrides.ovApprovalYm !== undefined ? overrides.ovApprovalYm : this.data.ovApprovalYm;
+    const countdownTrack = overrides.ovCountdownTrack !== undefined ? overrides.ovCountdownTrack : this.data.ovCountdownTrack;
 
     const overseas = calcOverseasPlan({
       ageBand,
@@ -1275,6 +1485,8 @@ Page({
       familySize,
       renewalPath,
       investWan,
+      approvalYm,
+      countdownTrack,
       hkdToCny: getHkdToCny(snapshot),
       qmasChecks: this._qmasMap || {},
       complianceChecks: this._checkedMap || {},
@@ -1291,6 +1503,8 @@ Page({
       ovFamilySize: familySize,
       ovRenewalPath: renewalPath,
       ovInvestWan: investWan,
+      ovApprovalYm: overseas.countdown.approvalYm,
+      ovCountdownTrack: overseas.countdown.track,
       overseas,
       ovQmasVisible,
       ovQmasHiddenCount: Math.max(0, qmasAll.length - ovQmasVisible.length),
@@ -1398,6 +1612,7 @@ Page({
     const t = normalizeTab(tab);
     const s = normalizeSub(t, sub);
     if (t === "overview") {
+      if (s === "goldchan") return this.buildGoldChanPatch(snapshot, overrides);
       if (s === "stress") return this.buildGoldStressPatch(snapshot, overrides);
       if (s === "digest") return this.buildOnePageDigestPatch(snapshot);
       return this.buildFamilyLedgerPatch(snapshot, overrides);
@@ -1464,6 +1679,7 @@ Page({
       };
       if (isPaid) {
         patch.familyLockPrompt = "";
+        patch.goldChanLockPrompt = "";
         patch.stressLockPrompt = "";
         patch.digestLockPrompt = "";
         patch.cfLockPrompt = "";
@@ -1525,7 +1741,13 @@ Page({
     } else {
       this.setData({ activeTab: tab });
     }
-    const syncMarket = tab === "ipo" ? "hk" : (tab === "watch" ? "guru" : (tab === "overview" && sub === "digest" ? "hk" : ""));
+    const syncMarket = tab === "ipo"
+      ? "hk"
+      : (tab === "watch"
+        ? "guru"
+        : (tab === "overview" && sub === "goldchan"
+          ? "gold"
+          : (tab === "overview" && sub === "digest" ? "hk" : "")));
     this.ensureMarketSynced(syncMarket, tab, sub);
   },
 
@@ -1550,7 +1772,9 @@ Page({
     } else {
       this.setData({ activeTab: tab, [field]: sub });
     }
-    const syncMarket = (tab === "overview" && sub === "digest") ? "hk" : (tab === "watch" ? "guru" : (tab === "ipo" ? "hk" : ""));
+    const syncMarket = (tab === "overview" && sub === "goldchan")
+      ? "gold"
+      : ((tab === "overview" && sub === "digest") ? "hk" : (tab === "watch" ? "guru" : (tab === "ipo" ? "hk" : "")));
     this.ensureMarketSynced(syncMarket, tab, sub);
   },
 
@@ -1622,6 +1846,45 @@ Page({
     });
   },
 
+  selectGoldChanBudget(e) {
+    const wan = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.wan);
+    const opt = GOLD_CHAN_BUDGET_OPTIONS.find((x) => x.id === wan);
+    if (!opt) return;
+    if (!this.data.joinedGroup && !opt.free) {
+      this.setData({
+        goldChanLockPrompt: this.lockText(`${opt.label}档位黄金 4 渠道精算属年度会员权益 · 解锁年度会员 ›`),
+      });
+      return;
+    }
+    const patch = this.buildGoldChanPatch(this._snapshot, { goldChanBudgetWan: opt.id });
+    this.setData({ ...patch, goldChanLockPrompt: "" });
+  },
+
+  selectGoldChanYears(e) {
+    const years = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.years);
+    if (![1, 3, 5].includes(years)) return;
+    const patch = this.buildGoldChanPatch(this._snapshot, { goldChanYears: years });
+    this.setData({ ...patch, goldChanLockPrompt: "" });
+  },
+
+  copyGoldChanCompare() {
+    if (!this.data.joinedGroup) {
+      this.setData({
+        goldChanLockPrompt: this.lockText("一键复制《黄金 4 渠道买法比价单》属年度会员权益 · 解锁年度会员 ›"),
+      });
+      return;
+    }
+    const text = this._copyTexts.goldChan;
+    if (!text || typeof wx === "undefined" || typeof wx.setClipboardData !== "function") return;
+    wx.setClipboardData({
+      data: text,
+      success: () => {
+        track("workspace_export", { kind: "gold_channel_compare" });
+        if (typeof wx.showToast === "function") wx.showToast({ title: "黄金比价单已复制", icon: "none" });
+      },
+    });
+  },
+
   selectStressGoldPct(e) {
     const pct = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.pct);
     if (![0, 10, 20].includes(pct)) return;
@@ -1666,8 +1929,116 @@ Page({
   switchCfSource(e) {
     const src = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.src) || "model");
     if (src === this.data.cfSource) return;
-    const patch = this.buildCashflowPatch(this._snapshot, { cfSource: src });
+    const overrides = { cfSource: src };
+    if (src === "mine") {
+      const localView = buildLocalDividendHoldingsView(this._snapshot);
+      if (localView.items.some((x) => x.amountCny > 0)) {
+        overrides.cfMode = "principal";
+        overrides.useActualPrincipal = true;
+      }
+      this.ensureMarketSynced("a", "today", "reverse");
+    }
+    const patch = this.buildCashflowPatch(this._snapshot, overrides);
     this.setData({ ...patch, cfLockPrompt: "" });
+  },
+
+  toggleCfHoldingsForm() {
+    const nextOpen = !this.data.cfHoldingsOpen;
+    if (!nextOpen) {
+      this.setData({ cfHoldingsOpen: false });
+      return;
+    }
+    this.ensureMarketSynced("a", "today", "reverse");
+    const candidates = buildDividendHoldingCandidates(this._snapshot);
+    const selectedCode = this.data.cfHoldingSelectedCode && candidates.some((c) => c.code === this.data.cfHoldingSelectedCode)
+      ? this.data.cfHoldingSelectedCode
+      : (candidates[0] ? candidates[0].code : "");
+    this.setData({
+      cfHoldingsOpen: true,
+      cfHoldingCandidates: candidates,
+      cfHoldingSelectedCode: selectedCode,
+    });
+  },
+
+  selectCfHoldingStock(e) {
+    const code = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.code) || "");
+    if (!code) return;
+    this.setData({ cfHoldingSelectedCode: code });
+  },
+
+  selectCfHoldingAmt(e) {
+    const wan = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.wan);
+    if (!(wan > 0)) return;
+    this.setData({ cfHoldingAmountWan: String(wan) });
+  },
+
+  inputCfHoldingAmt(e) {
+    const val = e && e.detail ? String(e.detail.value || "") : "";
+    this.setData({ cfHoldingAmountWan: val });
+  },
+
+  saveCfLocalHolding() {
+    const candidates = (this.data.cfHoldingCandidates && this.data.cfHoldingCandidates.length)
+      ? this.data.cfHoldingCandidates
+      : buildDividendHoldingCandidates(this._snapshot);
+    const code = this.data.cfHoldingSelectedCode || (candidates[0] && candidates[0].code) || "";
+    const cand = candidates.find((c) => c.code === code);
+    if (!cand) {
+      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+        wx.showToast({ title: "请先选择一只收息标的", icon: "none" });
+      }
+      return;
+    }
+    const amountWan = Number(this.data.cfHoldingAmountWan);
+    if (!Number.isFinite(amountWan) || amountWan <= 0 || amountWan > 5000) {
+      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+        wx.showToast({ title: "请输入有效的持仓金额（万元）", icon: "none" });
+      }
+      return;
+    }
+    const amountCny = Math.round(amountWan * 10000);
+    const unitPrice = cand.price > 0 ? cand.price : 10;
+    const quantity = Math.max(1, Math.round((amountCny / unitPrice) * 100) / 100);
+    upsertHolding({
+      name: cand.name,
+      code: cand.code,
+      market: "a",
+      cost: unitPrice,
+      quantity,
+      note: `收息持仓 ${amountWan}万`,
+    });
+    track("workspace_save", { kind: "cashflow_holding", code: cand.code });
+    this._viewBuilt["watch:stars"] = false;
+    this._viewBuilt["watch:radar"] = false;
+    const patch = this.buildCashflowPatch(this._snapshot, {
+      cfSource: "mine",
+      cfMode: "principal",
+      useActualPrincipal: true,
+    });
+    this.setData({
+      ...patch,
+      cfHoldingsOpen: false,
+      cfLockPrompt: "",
+    });
+    if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+      wx.showToast({ title: `已录入 ${cand.name} ${amountWan}万`, icon: "none" });
+    }
+  },
+
+  deleteCfLocalHolding(e) {
+    const id = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || "");
+    if (!id) return;
+    removeHolding(id);
+    this._viewBuilt["watch:stars"] = false;
+    this._viewBuilt["watch:radar"] = false;
+    const patch = this.buildCashflowPatch(this._snapshot, {
+      cfSource: "mine",
+      useActualPrincipal: true,
+    });
+    this.setData({ ...patch, cfLockPrompt: "" });
+    if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+      wx.showToast({ title: "已移除该笔持仓", icon: "none" });
+    }
   },
 
   switchCfMode(e) {
@@ -2033,7 +2404,33 @@ Page({
     });
   },
 
-  /* ==================== Tab 3: 身份税交互 (visa, #18 taxdiff, #19 pretrip) ==================== */
+  /* ==================== Tab 3: 身份税交互 (visa, #17 countdown, #18 taxdiff, #19 pretrip) ==================== */
+
+  selectOvCountdownTrack(e) {
+    const trackKey = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.track) || "tt_bc");
+    if (!["tt_a", "tt_bc", "qmas"].includes(trackKey)) return;
+    safeSetStorage(OVERSEAS_COUNTDOWN_STORAGE_KEY, {
+      approvalYm: this.data.ovApprovalYm || "2026-06",
+      countdownTrack: trackKey,
+    });
+    const patch = this.buildOverseasPatch(this._snapshot, { ovCountdownTrack: trackKey });
+    this.setData(patch);
+  },
+
+  onOvApprovalYmChange(e) {
+    const raw = (e && e.detail && e.detail.value)
+      || (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.ym)
+      || "";
+    const m = /^(\d{4})-(\d{1,2})/.exec(String(raw).trim());
+    if (!m) return;
+    const ym = `${m[1]}-${String(Number(m[2])).padStart(2, "0")}`;
+    safeSetStorage(OVERSEAS_COUNTDOWN_STORAGE_KEY, {
+      approvalYm: ym,
+      countdownTrack: this.data.ovCountdownTrack || "tt_bc",
+    });
+    const patch = this.buildOverseasPatch(this._snapshot, { ovApprovalYm: ym });
+    this.setData(patch);
+  },
 
   selectOvField(e) {
     const ds = (e && e.currentTarget && e.currentTarget.dataset) || {};
@@ -2433,6 +2830,144 @@ Page({
     });
   },
 
+  /* ==================== #2 & #23 高清私行海报长图生成器（4.5s 超时 + onFail 永不死锁） ==================== */
+
+  resolvePosterCanvas(canvasId, attempt, onReady, onFail) {
+    const failOut = () => {
+      if (typeof onFail === "function") onFail();
+    };
+    if (!canvasId || typeof wx === "undefined" || !wx || typeof wx.createSelectorQuery !== "function") {
+      failOut();
+      return;
+    }
+    try {
+      wx.createSelectorQuery()
+        .in(this)
+        .select(`#${canvasId}`)
+        .fields({ node: true, size: true })
+        .exec((res) => {
+          const hit = res && res[0];
+          if (!hit || !hit.node || !(hit.width > 0) || !(hit.height > 0)) {
+            if (attempt < 15 && typeof setTimeout === "function") {
+              setTimeout(() => this.resolvePosterCanvas(canvasId, attempt + 1, onReady, onFail), 40);
+            } else {
+              failOut();
+            }
+            return;
+          }
+          const canvas = hit.node;
+          const winDpr = (wx.getWindowInfo && wx.getWindowInfo().pixelRatio) || 2;
+          const dpr = Math.max(2, Math.min(3, Number(winDpr) || 2));
+          canvas.width = Math.round(hit.width * dpr);
+          canvas.height = Math.round(hit.height * dpr);
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            failOut();
+            return;
+          }
+          ctx.scale(dpr, dpr);
+          onReady(canvas, ctx, hit.width, hit.height);
+        });
+    } catch (_) {
+      failOut();
+    }
+  },
+
+  renderWorkspacePoster(kind, drawFn, payload, loadingTitle) {
+    if (this.data.posterBusy || this._posterLock) return;
+    this._posterLock = true;
+    let finished = false;
+    let safetyTimer = null;
+
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      this._posterLock = false;
+      if (safetyTimer) {
+        clearTimeout(safetyTimer);
+        safetyTimer = null;
+      }
+      if (typeof wx !== "undefined" && typeof wx.hideLoading === "function") {
+        wx.hideLoading();
+      }
+      this.setData({ posterCanvasActive: false, posterBusy: false });
+    };
+
+    const onFail = (msg) => {
+      done();
+      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+        wx.showToast({ title: msg || "画布暂未就绪，可点击复制文字版", icon: "none" });
+      }
+    };
+
+    if (typeof wx !== "undefined" && typeof wx.showLoading === "function") {
+      wx.showLoading({ title: loadingTitle || "正在生成私行长图..." });
+    }
+    if (typeof setTimeout === "function") {
+      safetyTimer = setTimeout(() => onFail("长图生成超时，可先使用复制文字"), 4500);
+    }
+
+    this.setData({ posterCanvasActive: true, posterBusy: true }, () => {
+      this.resolvePosterCanvas(
+        "ws-poster-canvas",
+        0,
+        (canvas, ctx, w, h) => {
+          if (finished) return;
+          try {
+            drawFn(canvas, ctx, w, h, payload);
+          } catch (_) {
+            onFail("长图绘制失败，可先复制文字版");
+            return;
+          }
+          if (typeof wx === "undefined" || typeof wx.canvasToTempFilePath !== "function") {
+            done();
+            return;
+          }
+          wx.canvasToTempFilePath({
+            canvas,
+            destWidth: Math.round(w * 2),
+            destHeight: Math.round(h * 2),
+            fileType: "png",
+            quality: 1,
+            success: (res) => {
+              done();
+              const tempPath = res && res.tempFilePath;
+              if (!tempPath) return;
+              track("workspace_export", { kind: `poster_${kind}` });
+              if (typeof wx.previewImage === "function") {
+                wx.previewImage({
+                  current: tempPath,
+                  urls: [tempPath],
+                  fail: () => {
+                    if (typeof wx.saveImageToPhotosAlbum === "function") {
+                      wx.saveImageToPhotosAlbum({
+                        filePath: tempPath,
+                        success: () => wx.showToast({ title: "长图已保存到相册", icon: "none" }),
+                        fail: () => wx.showToast({ title: "请授权相册或使用复制文字", icon: "none" }),
+                      });
+                    }
+                  },
+                });
+              }
+            },
+            fail: () => onFail("长图导出失败，可先复制文字版"),
+          });
+        },
+        () => onFail(),
+      );
+    });
+  },
+
+  generateDigestPoster() {
+    const payload = this.data.onePageDigest || buildFamilyOnePageDigest(this._snapshot);
+    this.renderWorkspacePoster("digest", drawOnePageDigestPoster, payload, "正在生成内参长图...");
+  },
+
+  generateIpoPoster() {
+    const payload = this.data.ipoLedger || calcIpoLedgerSummary(this._ipoLedgerRecords || [], this._snapshot, getHkdToCny(this._snapshot));
+    this.renderWorkspacePoster("ipo_scorecard", drawIpoScorecardPoster, payload, "正在生成战绩长图...");
+  },
+
   deleteAllRecords() {
     const runClear = () => {
       deleteWorkspace();
@@ -2446,9 +2981,15 @@ Page({
       this.refreshViews();
       this.setData({
         familyLockPrompt: "",
+        goldChanLockPrompt: "",
         radarLockPrompt: "",
         ovLockPrompt: "",
         ipoLedgerLockPrompt: "",
+        ovApprovalYm: "2026-06",
+        ovCountdownTrack: "tt_bc",
+        cfHoldingsOpen: false,
+        cfLocalHoldings: [],
+        cfLocalTotalText: "",
         radarSheet: null,
         ipoAddSheetOpen: false,
       });

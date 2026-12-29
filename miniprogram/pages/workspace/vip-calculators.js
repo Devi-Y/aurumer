@@ -123,7 +123,8 @@ const US_SLEEVE_META = {
 
 const A_STOCK_FALLBACK = {
   "515180": { name: "红利ETF", fallbackYield: 4.39, fallbackPrice: 1.39, months: [1, 7] },
-  "512890": { name: "红利低波ETF", fallbackYield: 4.30, fallbackPrice: 1.259, months: [1, 7] },
+  "512890": { name: "红利低波ETF", fallbackYield: 4.44, fallbackPrice: 1.259, months: [1, 7] },
+  "510880": { name: "上证红利ETF", fallbackYield: 4.10, fallbackPrice: 3.492, months: [1, 7] },
   "600900": { name: "长江电力", fallbackYield: 3.22, fallbackPrice: 31.02, months: [2, 7] },
   "600036": { name: "招商银行", fallbackYield: 4.85, fallbackPrice: 41.20, months: [1, 7] },
   "600941": { name: "中国移动", fallbackYield: 4.48, fallbackPrice: 104.94, months: [6, 9] },
@@ -469,25 +470,61 @@ function calcMonthlyCashflowPlan(snapshot, options = {}) {
  * 工具 2：港股打新融资打和点 & 杠杆盈亏模拟器（港交所 FINI 精确规则）
  * ============================================================================ */
 
+// 基于 106 只真实历史港股新股样本的分档中位数兜底（当单测未传 historyStats 时保持同口径真实统计）
+const HK_HISTORY_TIER_FALLBACK = {
+  all: { sampleCount: 106, oneLotRatePct: 5.0, firstMedianPct: 10.91 },
+  hot: { sampleCount: 46, oneLotRatePct: 3.0, firstMedianPct: 57.55 },
+  mid: { sampleCount: 31, oneLotRatePct: 6.0, firstMedianPct: 4.17 },
+  cool: { sampleCount: 19, oneLotRatePct: 30.0, firstMedianPct: -0.97 },
+};
+
 function extractHkHistorySummary(historyStats) {
   if (!historyStats) return null;
   if (Array.isArray(historyStats)) {
-    const hot = historyStats.filter((x) => Number(x && x.publicOversubscription) >= HK_HOT_OVERSUBSCRIPTION);
-    const cool = historyStats.filter((x) => x && x.publicOversubscription !== null && x.publicOversubscription !== undefined && Number(x.publicOversubscription) < HK_HOT_OVERSUBSCRIPTION);
+    const overOf = (x) => (x && x.publicOversubscription !== null && x.publicOversubscription !== undefined ? Number(x.publicOversubscription) : NaN);
+    const hot = historyStats.filter((x) => overOf(x) >= HK_HOT_OVERSUBSCRIPTION);
+    const mid = historyStats.filter((x) => overOf(x) >= 100 && overOf(x) < HK_HOT_OVERSUBSCRIPTION);
+    const coolLow = historyStats.filter((x) => Number.isFinite(overOf(x)) && overOf(x) < 100);
+    const cool = historyStats.filter((x) => Number.isFinite(overOf(x)) && overOf(x) < HK_HOT_OVERSUBSCRIPTION);
     const firstOf = (arr) => arr
-      .map((x) => Number(x && ((x.historicalReview && x.historicalReview.firstDayChange) ?? x.firstDayChange)))
+      .map((x) => {
+        const raw = x && ((x.historicalReview && x.historicalReview.firstDayChange) ?? x.firstDayChange);
+        return raw === null || raw === undefined ? NaN : Number(raw);
+      })
       .filter(Number.isFinite);
     const greyOf = (arr) => arr
-      .map((x) => Number(x && ((x.historicalReview && x.historicalReview.greyMarketChange) ?? x.greyMarketChange)))
+      .map((x) => {
+        const raw = x && ((x.historicalReview && x.historicalReview.greyMarketChange) ?? x.greyMarketChange);
+        return raw === null || raw === undefined ? NaN : Number(raw);
+      })
       .filter(Number.isFinite);
+    const rateOf = (arr) => arr
+      .map((x) => (x && x.oneLotRate !== null && x.oneLotRate !== undefined ? Number(x.oneLotRate) : NaN))
+      .filter((v) => Number.isFinite(v) && v > 0 && v <= 100);
+    const allFirst = firstOf(historyStats);
+    const allRates = rateOf(historyStats);
     const hotFirst = firstOf(hot);
+    const hotRates = rateOf(hot);
+    const midFirst = firstOf(mid);
+    const midRates = rateOf(mid);
+    const coolLowFirst = firstOf(coolLow);
+    const coolLowRates = rateOf(coolLow);
     const coolFirst = firstOf(cool);
     const coolGrey = greyOf(cool);
     return {
       sampleCount: historyStats.length,
+      allFirstMedian: medianOf(allFirst),
+      allOneLotRateMedian: medianOf(allRates),
       hotCount: hotFirst.length,
       hotFirstMedian: medianOf(hotFirst),
+      hotOneLotRateMedian: medianOf(hotRates),
       hotPositive: hotFirst.filter((v) => v > 0).length,
+      midCount: midFirst.length,
+      midFirstMedian: medianOf(midFirst),
+      midOneLotRateMedian: medianOf(midRates),
+      coolLowCount: coolLowFirst.length,
+      coolLowFirstMedian: medianOf(coolLowFirst),
+      coolLowOneLotRateMedian: medianOf(coolLowRates),
       coolCount: coolFirst.length,
       coolFirstMedian: medianOf(coolFirst),
       coolGreyMedian: medianOf(coolGrey),
@@ -499,9 +536,18 @@ function extractHkHistorySummary(historyStats) {
     const cool = historyStats.cool || {};
     return {
       sampleCount: Number(historyStats.sampleCount || 0),
+      allFirstMedian: Number.isFinite(Number(historyStats.allFirstMedian)) ? Number(historyStats.allFirstMedian) : null,
+      allOneLotRateMedian: Number.isFinite(Number(historyStats.allOneLotRateMedian)) ? Number(historyStats.allOneLotRateMedian) : null,
       hotCount: Number((hot.firstDay && hot.firstDay.n) || hot.n || 0),
       hotFirstMedian: hot.firstDay && Number.isFinite(hot.firstDay.p50) ? Number(hot.firstDay.p50) : null,
+      hotOneLotRateMedian: Number.isFinite(Number(hot.oneLotRateP50)) ? Number(hot.oneLotRateP50) : null,
       hotPositive: Number((hot.firstDay && hot.firstDay.positive) || 0),
+      midCount: 0,
+      midFirstMedian: null,
+      midOneLotRateMedian: null,
+      coolLowCount: 0,
+      coolLowFirstMedian: null,
+      coolLowOneLotRateMedian: null,
       coolCount: Number((cool.firstDay && cool.firstDay.n) || cool.n || 0),
       coolFirstMedian: cool.firstDay && Number.isFinite(cool.firstDay.p50) ? Number(cool.firstDay.p50) : null,
       coolGreyMedian: cool.grey && Number.isFinite(cool.grey.p50) ? Number(cool.grey.p50) : null,
@@ -509,6 +555,157 @@ function extractHkHistorySummary(historyStats) {
     };
   }
   return null;
+}
+
+function buildCashVs10xComparison({
+  ipo,
+  oneLotValueHkd,
+  buyFeeRate,
+  sellFeeRate,
+  marginRatePct,
+  marginDays,
+  ownCapitalInput,
+  brokerApplyFeeInput,
+  hkdToCny,
+  hist,
+}) {
+  const overNum = ipo && ipo.publicOversubscription !== null && ipo.publicOversubscription !== undefined
+    ? Number(ipo.publicOversubscription)
+    : NaN;
+  let tierKey = "all";
+  let tierLabel = "全样本";
+  let sampleCount = HK_HISTORY_TIER_FALLBACK.all.sampleCount;
+  let oneLotRatePct = HK_HISTORY_TIER_FALLBACK.all.oneLotRatePct;
+  let medianFirstDayPct = HK_HISTORY_TIER_FALLBACK.all.firstMedianPct;
+
+  if (Number.isFinite(overNum) && overNum >= HK_HOT_OVERSUBSCRIPTION) {
+    tierKey = "hot";
+    tierLabel = "千倍热门档";
+    sampleCount = (hist && hist.hotCount > 0) ? hist.hotCount : HK_HISTORY_TIER_FALLBACK.hot.sampleCount;
+    oneLotRatePct = (hist && Number.isFinite(hist.hotOneLotRateMedian)) ? hist.hotOneLotRateMedian : HK_HISTORY_TIER_FALLBACK.hot.oneLotRatePct;
+    medianFirstDayPct = (hist && Number.isFinite(hist.hotFirstMedian)) ? hist.hotFirstMedian : HK_HISTORY_TIER_FALLBACK.hot.firstMedianPct;
+  } else if (Number.isFinite(overNum) && overNum >= 100) {
+    tierKey = "mid";
+    tierLabel = "百倍温热档";
+    sampleCount = (hist && hist.midCount > 0) ? hist.midCount : HK_HISTORY_TIER_FALLBACK.mid.sampleCount;
+    oneLotRatePct = (hist && Number.isFinite(hist.midOneLotRateMedian)) ? hist.midOneLotRateMedian : HK_HISTORY_TIER_FALLBACK.mid.oneLotRatePct;
+    medianFirstDayPct = (hist && Number.isFinite(hist.midFirstMedian)) ? hist.midFirstMedian : HK_HISTORY_TIER_FALLBACK.mid.firstMedianPct;
+  } else if (Number.isFinite(overNum) && overNum > 0 && overNum < 100) {
+    tierKey = "cool";
+    tierLabel = "百倍以下冷门档";
+    sampleCount = (hist && hist.coolLowCount > 0) ? hist.coolLowCount : HK_HISTORY_TIER_FALLBACK.cool.sampleCount;
+    oneLotRatePct = (hist && Number.isFinite(hist.coolLowOneLotRateMedian)) ? hist.coolLowOneLotRateMedian : HK_HISTORY_TIER_FALLBACK.cool.oneLotRatePct;
+    medianFirstDayPct = (hist && Number.isFinite(hist.coolLowFirstMedian)) ? hist.coolLowFirstMedian : HK_HISTORY_TIER_FALLBACK.cool.firstMedianPct;
+  } else if (hist && hist.sampleCount > 0) {
+    sampleCount = hist.sampleCount;
+    if (Number.isFinite(hist.allOneLotRateMedian)) oneLotRatePct = hist.allOneLotRateMedian;
+    if (Number.isFinite(hist.allFirstMedian)) medianFirstDayPct = hist.allFirstMedian;
+  }
+
+  const safeOneLot = Math.max(100, Number(oneLotValueHkd) || 3240);
+  const pCash = Math.max(0.005, Math.min(1, oneLotRatePct / 100));
+  const gainRatio = medianFirstDayPct / 100;
+
+  // 左卡：现金 1 手（0 融资成本，按中签概率计算期望收益）
+  const cashOwnHkd = Math.round(safeOneLot);
+  const cashBuyFee = safeOneLot * buyFeeRate;
+  const cashSellFee = safeOneLot * Math.max(0.1, 1 + gainRatio) * sellFeeRate;
+  const cashFeeIfWin = Math.round(cashBuyFee + cashSellFee);
+  const cashBreakevenRatio = ((1 + buyFeeRate) / (1 - sellFeeRate)) - 1;
+  const cashBreakevenPct = Number((cashBreakevenRatio * 100).toFixed(2));
+  const netIfWin1Lot = safeOneLot * gainRatio - cashBuyFee - cashSellFee;
+  const cashExpectedNetHkd = Math.round(pCash * netIfWin1Lot);
+  const cashExpectedNetCny = Math.round(cashExpectedNetHkd * hkdToCny);
+  const cashEfficiencyPct = Number(((cashExpectedNetHkd / Math.max(1, cashOwnHkd)) * 100).toFixed(2));
+
+  // 右卡：10 倍融资（按甲组红鞋递减边际中签模型估算期望中签手数）
+  const own10xHkd = Math.round(Math.max(safeOneLot, Number(ownCapitalInput) || 10000));
+  const subscribed10xHkd = own10xHkd * 10;
+  const borrowed10xHkd = Math.max(0, subscribed10xHkd - own10xHkd);
+  const subscribedLots = Math.max(1, subscribed10xHkd / safeOneLot);
+  const expectedLots10x = Math.min(
+    subscribedLots,
+    Math.max(pCash, pCash * Math.pow(subscribedLots, 0.58)),
+  );
+  const interest10xHkd = borrowed10xHkd * (marginRatePct / 100) * (marginDays / 365);
+  const broker10xHkd = brokerApplyFeeInput !== undefined && brokerApplyFeeInput !== null
+    ? Math.max(0, Number(brokerApplyFeeInput) || 0)
+    : (marginRatePct === 0 ? 0 : 100);
+  const marginCost10xHkd = Math.round(interest10xHkd + broker10xHkd);
+  const fixedCost10x1Lot = cashBuyFee + interest10xHkd + broker10xHkd;
+  const marginBreakevenRatio = ((1 + fixedCost10x1Lot / safeOneLot) / (1 - sellFeeRate)) - 1;
+  const marginBreakevenPct = Number((marginBreakevenRatio * 100).toFixed(2));
+  const marginExpectedNetHkd = Math.round(expectedLots10x * netIfWin1Lot - (interest10xHkd + broker10xHkd));
+  const marginExpectedNetCny = Math.round(marginExpectedNetHkd * hkdToCny);
+  const marginEfficiencyPct = Number(((marginExpectedNetHkd / Math.max(1, own10xHkd)) * 100).toFixed(2));
+
+  const breakevenDiffPct = Math.max(0, Number((marginBreakevenPct - cashBreakevenPct).toFixed(2)));
+  const fmtGain = `${medianFirstDayPct >= 0 ? "+" : ""}${medianFirstDayPct.toFixed(1)}%`;
+
+  let verdict = "";
+  if (marginExpectedNetHkd > cashExpectedNetHkd && marginExpectedNetHkd > 0) {
+    verdict = `按${tierLabel}历史中位数（首日 ${fmtGain} / 一手中签 ${oneLotRatePct.toFixed(1)}%），10倍融资放大期望收益至 ${formatSignedInt(marginExpectedNetHkd, "HK$")}，但单手中签打和线提高 ${breakevenDiffPct.toFixed(2)}%。`;
+  } else if (marginExpectedNetHkd <= 0 && cashExpectedNetHkd >= 0) {
+    verdict = `按${tierLabel}历史中位数（首日 ${fmtGain}），10倍融资借资成本 HK$${formatInt(marginCost10xHkd)} 拉高打和线 ${breakevenDiffPct.toFixed(2)}%，现金 1 手零借资摩擦更稳健。`;
+  } else {
+    verdict = `按${tierLabel}历史中位数（首日 ${fmtGain}），10倍融资打和线提高 ${breakevenDiffPct.toFixed(2)}%，破发风险下建议严控杠杆或审慎观望。`;
+  }
+
+  return {
+    tierKey,
+    tierLabel,
+    sampleCount,
+    oneLotRatePct: Number(oneLotRatePct.toFixed(1)),
+    oneLotRateText: `${oneLotRatePct.toFixed(1)}%`,
+    medianFirstDayPct: Number(medianFirstDayPct.toFixed(2)),
+    medianFirstDayText: fmtGain,
+    breakevenDiffPct,
+    breakevenDiffText: `+${breakevenDiffPct.toFixed(2)}%`,
+    cash: {
+      title: "现金 1 手",
+      tag: "零借资 · 低打和",
+      ownCapitalHkd: cashOwnHkd,
+      ownCapitalText: `HK$${formatInt(cashOwnHkd)}`,
+      feeHkd: cashFeeIfWin,
+      feeText: `HK$${formatInt(cashFeeIfWin)}`,
+      breakevenPct: cashBreakevenPct,
+      breakevenText: `+${cashBreakevenPct.toFixed(2)}%`,
+      winProbPct: Number((pCash * 100).toFixed(1)),
+      winProbText: `${(pCash * 100).toFixed(1)}%`,
+      expectedNetHkd: cashExpectedNetHkd,
+      expectedNetCny: cashExpectedNetCny,
+      expectedNetHkdText: formatSignedInt(cashExpectedNetHkd, "HK$"),
+      expectedNetCnyText: formatSignedInt(cashExpectedNetCny, "¥"),
+      capitalEfficiencyPct: cashEfficiencyPct,
+      capitalEfficiencyText: `${cashEfficiencyPct >= 0 ? "+" : ""}${cashEfficiencyPct.toFixed(2)}%`,
+      tone: cashExpectedNetHkd > 0 ? "up" : (cashExpectedNetHkd < 0 ? "down" : "flat"),
+    },
+    margin10x: {
+      title: "10 倍融资",
+      tag: `利率 ${marginRatePct.toFixed(2)}% · ${marginDays}天`,
+      ownCapitalHkd: own10xHkd,
+      ownCapitalText: `HK$${formatInt(own10xHkd)}`,
+      subscribedHkd: subscribed10xHkd,
+      borrowedHkd: borrowed10xHkd,
+      marginCostHkd: marginCost10xHkd,
+      marginCostText: `HK$${formatInt(marginCost10xHkd)}`,
+      interestHkd: Math.round(interest10xHkd),
+      brokerFeeHkd: Math.round(broker10xHkd),
+      breakevenPct: marginBreakevenPct,
+      breakevenText: `+${marginBreakevenPct.toFixed(2)}%`,
+      expectedLots: Number(expectedLots10x.toFixed(2)),
+      expectedLotsText: expectedLots10x < 1 ? `约 ${Math.round(expectedLots10x * 100)}% 中1手` : `约 ${expectedLots10x.toFixed(1)} 手`,
+      expectedNetHkd: marginExpectedNetHkd,
+      expectedNetCny: marginExpectedNetCny,
+      expectedNetHkdText: formatSignedInt(marginExpectedNetHkd, "HK$"),
+      expectedNetCnyText: formatSignedInt(marginExpectedNetCny, "¥"),
+      capitalEfficiencyPct: marginEfficiencyPct,
+      capitalEfficiencyText: `${marginEfficiencyPct >= 0 ? "+" : ""}${marginEfficiencyPct.toFixed(2)}%`,
+      tone: marginExpectedNetHkd > 0 ? "up" : (marginExpectedNetHkd < 0 ? "down" : "flat"),
+    },
+    verdict,
+    footnote: `基于 ${sampleCount} 只历史港股新股真实中签率与首日涨幅中位数静态测算，不代表单只新股未来表现。`,
+  };
 }
 
 function calcHkIpoBreakeven(ipo = {}, options = {}) {
@@ -607,6 +804,21 @@ function calcHkIpoBreakeven(ipo = {}, options = {}) {
     }
   }
 
+  const marginRateForCompare = options.ratePct === undefined ? 3.88 : Math.max(0, Math.min(20, Number(options.ratePct)));
+  const marginDaysForCompare = options.financingDays === undefined ? 3 : Math.max(1, Math.min(14, Number(options.financingDays) || 3));
+  const cashVs10x = buildCashVs10xComparison({
+    ipo,
+    oneLotValueHkd,
+    buyFeeRate,
+    sellFeeRate,
+    marginRatePct: marginRateForCompare,
+    marginDays: marginDaysForCompare,
+    ownCapitalInput: options.ownCapitalHkd,
+    brokerApplyFeeInput: options.brokerApplyFeeHkd,
+    hkdToCny,
+    hist,
+  });
+
   return {
     code: normalizeCode(ipo.code || ipo.stockCode || "CUSTOM"),
     name: ipo.name || "自定义新股",
@@ -637,6 +849,7 @@ function calcHkIpoBreakeven(ipo = {}, options = {}) {
     totalFrictionText: `HK$${formatInt(totalFrictionHkd)}（约 ¥${formatInt(totalFrictionCny)}）`,
     breakdownText: `规费 HK$${Math.round(buyStatutoryFeeHkd)} · 利息 HK$${Math.round(interestHkd)} · 申购费 HK$${Math.round(brokerApplyFeeHkd)} · 卖出费 HK$${Math.round(sellFeeAtBreakevenHkd)}`,
     scenarios,
+    cashVs10x,
     riskTone,
     riskNote,
   };
@@ -669,6 +882,158 @@ const RENEWAL_COMPLIANCE_ITEMS = [
   { id: "doc_stay", tag: "居住", title: "通常居住与出入境记录", detail: "定期赴港往来记录及在港生活联系凭证" },
   { id: "doc_renew", tag: "窗口", title: "期满前4周至3月递交续签", detail: "提前核对逗留期限，避免断签重计7年" },
 ];
+
+const OVERSEAS_COUNTDOWN_TRACKS = {
+  tt_a: {
+    id: "tt_a",
+    label: "高才 A 类",
+    shortLabel: "高才A 3+3+2",
+    pattern: "3+3+2",
+    offsets: [0, 3, 6, 7],
+    titles: ["获批激活", "首次续签", "二次续签", "满7年永居"],
+  },
+  tt_bc: {
+    id: "tt_bc",
+    label: "高才 B/C 类",
+    shortLabel: "高才BC 2+3+3",
+    pattern: "2+3+3",
+    offsets: [0, 2, 5, 7],
+    titles: ["获批激活", "首次续签", "二次续签", "满7年永居"],
+  },
+  qmas: {
+    id: "qmas",
+    label: "优才计划",
+    shortLabel: "优才 3+3+2",
+    pattern: "3+3+2",
+    offsets: [0, 3, 6, 7],
+    titles: ["获批激活", "首次续签", "二次续签", "满7年永居"],
+  },
+};
+
+function pad2(n) {
+  return String(Math.max(0, Math.floor(Number(n) || 0))).padStart(2, "0");
+}
+
+function fmtUtcDate(ms) {
+  const d = new Date(ms);
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+}
+
+function fmtUtcYm(ms) {
+  const d = new Date(ms);
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}`;
+}
+
+function calcOverseasCountdown(approvalYmInput, trackInput, nowInput = null) {
+  const trackKey = OVERSEAS_COUNTDOWN_TRACKS[trackInput] ? trackInput : "tt_bc";
+  const track = OVERSEAS_COUNTDOWN_TRACKS[trackKey];
+  const ymMatch = /^(\d{4})-(\d{1,2})/.exec(String(approvalYmInput || "").trim());
+  let startYear = 2026;
+  let startMonth = 6;
+  if (ymMatch) {
+    const yy = Number(ymMatch[1]);
+    const mm = Number(ymMatch[2]);
+    if (yy >= 2015 && yy <= 2035 && mm >= 1 && mm <= 12) {
+      startYear = yy;
+      startMonth = mm;
+    }
+  }
+  const approvalYm = `${startYear}-${pad2(startMonth)}`;
+
+  const nowObj = nowInput ? new Date(nowInput) : new Date();
+  const safeNow = Number.isFinite(nowObj.getTime()) ? nowObj : new Date();
+  const todayMs = Date.UTC(safeNow.getFullYear(), safeNow.getMonth(), safeNow.getDate());
+  const DAY_MS = 86400000;
+  const WINDOW_ADVANCE_DAYS = 28; // 到期前 4 周递交续签窗口
+
+  const startMs = Date.UTC(startYear, startMonth - 1, 1);
+  const prMs = Date.UTC(startYear + 7, startMonth - 1, 1);
+  const total7yDays = Math.max(1, Math.round((prMs - startMs) / DAY_MS));
+  const rawElapsedDays = Math.floor((todayMs - startMs) / DAY_MS);
+  const elapsedDays = Math.max(0, Math.min(total7yDays, rawElapsedDays));
+  const progressPct = Math.max(0, Math.min(100, Math.round((elapsedDays / total7yDays) * 100)));
+
+  // 找下一个未到期的续签或永居节点
+  const milestoneDates = track.offsets.map((off) => Date.UTC(startYear + off, startMonth - 1, 1));
+  let nextIdx = -1;
+  for (let i = 1; i < milestoneDates.length; i += 1) {
+    if (milestoneDates[i] >= todayMs) {
+      nextIdx = i;
+      break;
+    }
+  }
+
+  const nodes = track.offsets.map((off, idx) => {
+    const ms = milestoneDates[idx];
+    const windowMs = idx === 0 ? ms : (ms - WINDOW_ADVANCE_DAYS * DAY_MS);
+    let status = "upcoming";
+    let statusLabel = idx === 0 ? "待激活" : `第${off}年`;
+    if (todayMs >= ms) {
+      status = "done";
+      statusLabel = idx === 0 ? "已起算" : "已过节点";
+    } else if (idx === nextIdx) {
+      status = "next";
+      statusLabel = todayMs >= windowMs ? "可递交" : "下一节点";
+    }
+    return {
+      step: idx + 1,
+      yearOffset: off,
+      title: track.titles[idx],
+      dateText: fmtUtcYm(ms),
+      fullDateText: fmtUtcDate(ms),
+      windowDateText: fmtUtcDate(windowMs),
+      status,
+      statusLabel,
+    };
+  });
+
+  const targetNode = nextIdx >= 1 ? nodes[nextIdx] : nodes[nodes.length - 1];
+  const targetMs = nextIdx >= 1 ? milestoneDates[nextIdx] : prMs;
+  const targetWindowMs = targetMs - WINDOW_ADVANCE_DAYS * DAY_MS;
+  const rawDaysToWindow = Math.ceil((targetWindowMs - todayMs) / DAY_MS);
+  const rawDaysToExpiry = Math.ceil((targetMs - todayMs) / DAY_MS);
+  const rawDaysToPr = Math.ceil((prMs - todayMs) / DAY_MS);
+
+  const daysToNextWindow = Math.max(0, rawDaysToWindow);
+  const daysToPr = Math.max(0, rawDaysToPr);
+  const windowOpen = rawDaysToWindow <= 0 && rawDaysToExpiry > 0;
+  const prReached = rawDaysToPr <= 0;
+
+  let windowStatusText = `窗口 ${fmtUtcDate(targetWindowMs)} 开启`;
+  if (prReached) {
+    windowStatusText = "已满 7 年，可核验通常居住后申永居";
+  } else if (windowOpen) {
+    windowStatusText = `已进入${targetNode.title}前 4 周递交窗（距到期 ${Math.max(0, rawDaysToExpiry)} 天）`;
+  } else if (rawElapsedDays < 0) {
+    windowStatusText = `预计 ${approvalYm} 激活 · 窗口 ${fmtUtcDate(targetWindowMs)}`;
+  }
+
+  return {
+    approvalYm,
+    track: track.id,
+    trackLabel: track.label,
+    patternLabel: track.pattern,
+    nextNodeTitle: targetNode.title,
+    nextNodeDateText: targetNode.dateText,
+    nextWindowDateText: fmtUtcDate(targetWindowMs),
+    daysToNextWindow,
+    daysToNextWindowText: prReached ? "已满7年" : (windowOpen ? "窗口已开" : `${formatInt(daysToNextWindow)} 天`),
+    windowOpen,
+    windowStatusText,
+    prDateText: fmtUtcYm(prMs),
+    prFullDateText: fmtUtcDate(prMs),
+    daysToPr,
+    daysToPrText: prReached ? "已达7年" : `${formatInt(daysToPr)} 天`,
+    prReached,
+    elapsedDays,
+    progressPct,
+    progressLabel: prReached
+      ? "7 年周期已满（100%）"
+      : (rawElapsedDays < 0 ? `距激活还有 ${formatInt(Math.abs(rawElapsedDays))} 天（0%）` : `已满 ${formatInt(elapsedDays)} 天 · 进度 ${progressPct}%`),
+    nodes,
+    tip: "香港入境处一般于逗留期限届满前 4 周开放续签递交，请提前备齐两址两单，避免断签重计 7 年。",
+  };
+}
 
 function calcOverseasPlan(options = {}) {
   const ageBand = options.ageBand === "gt50" ? "gt50" : "le50";
@@ -840,8 +1205,24 @@ function calcOverseasPlan(options = {}) {
   }));
   const checkedComplianceCount = checklist.filter((x) => x.checked).length;
 
+  const defaultTrack = matchCode === "ttps_a" ? "tt_a" : (matchCode === "qmas" ? "qmas" : "tt_bc");
+  const countdown = calcOverseasCountdown(
+    options.approvalYm || "2026-06",
+    options.countdownTrack || defaultTrack,
+    options.nowDate || null,
+  );
+
   return {
-    inputs: { ageBand, degree, incomeBand, familySize, renewalPath, investWan },
+    inputs: {
+      ageBand,
+      degree,
+      incomeBand,
+      familySize,
+      renewalPath,
+      investWan,
+      approvalYm: countdown.approvalYm,
+      countdownTrack: countdown.track,
+    },
     match: {
       code: matchCode,
       title: matchTitle,
@@ -850,6 +1231,7 @@ function calcOverseasPlan(options = {}) {
       summary: matchSummary,
       firstVisaYears,
     },
+    countdown,
     qmas: {
       score: qmasScore,
       threshold: 6,
@@ -1388,12 +1770,18 @@ function calcPersonalCashflowPlan(snapshot, savedEntries = [], options = {}) {
       seen.add(`a:${clean}`);
       const isEtf = aFundCodes.has(clean) || /^51\d{4}$/.test(clean);
       const info = resolveAShareLeg(snapshot, clean, isEtf);
-      const weightVal = Number(entry.cost) > 0 && Number(entry.quantity) > 0 ? Number(entry.cost) * Number(entry.quantity) : 0;
+      const directAmt = Number(entry.amountCny) > 0 ? Number(entry.amountCny) : 0;
+      const weightVal = directAmt > 0
+        ? directAmt
+        : (Number(entry.cost) > 0 && Number(entry.quantity) > 0 ? Number(entry.cost) * Number(entry.quantity) : 0);
       matchedLegs.push({ market: "a", ...info, rawWeight: weightVal, w8Tax: 0 });
     } else if (market === "us" && US_SLEEVE_META[clean]) {
       seen.add(`us:${clean}`);
       const info = resolveUsSleeve(snapshot, clean);
-      const weightVal = Number(entry.cost) > 0 && Number(entry.quantity) > 0 ? Number(entry.cost) * Number(entry.quantity) * 7.2 : 0;
+      const directAmt = Number(entry.amountCny) > 0 ? Number(entry.amountCny) : 0;
+      const weightVal = directAmt > 0
+        ? directAmt
+        : (Number(entry.cost) > 0 && Number(entry.quantity) > 0 ? Number(entry.cost) * Number(entry.quantity) * 7.2 : 0);
       matchedLegs.push({ market: "us", code: info.symbol, isEtf: true, ...info, rawWeight: weightVal });
     }
   }
@@ -1438,8 +1826,11 @@ function calcPersonalCashflowPlan(snapshot, savedEntries = [], options = {}) {
   if (mode === "target") {
     principalCny = Math.round((targetMonthly * 12) / (activeNetYieldPct / 100));
     principalWan = Math.round((principalCny / 10000) * 10) / 10;
+  } else if (options.useActualPrincipal && totalRawWeight >= 1000) {
+    principalCny = Math.round(totalRawWeight);
+    principalWan = Math.round((principalCny / 10000) * 100) / 100;
   } else {
-    principalWan = Math.max(5, Math.min(10000, Number(options.principalWan) || 100));
+    principalWan = Math.max(0.5, Math.min(10000, Number(options.principalWan) || 100));
     principalCny = Math.round(principalWan * 10000);
   }
 
@@ -1555,9 +1946,11 @@ function calcPersonalCashflowPlan(snapshot, savedEntries = [], options = {}) {
     monthlyAvgNetCny,
     monthlyAvgNetText: `¥${formatInt(monthlyAvgNetCny)}`,
     taxSavingAnnualCny: Math.round(aStockAnnualTaxIfShort),
-    taxNote: holdOverOneYear
-      ? `自选收息口径：A股满1年 0%税，ETF 免个人红利税（比短持省约 ¥${formatInt(aStockAnnualTaxIfShort)}/年）`
-      : `当前按短持≤1月测算，若满1年可少交约 ¥${formatInt(aStockAnnualTaxIfShort)}/年`,
+    taxNote: Math.round(aStockAnnualTaxIfShort) <= 0
+      ? "自选收息口径：ETF 分红免个人红利税，A股个股持满1年 0% 税"
+      : (holdOverOneYear
+        ? `自选收息口径：A股满1年 0%税，ETF 免个人红利税（比短持省约 ¥${formatInt(aStockAnnualTaxIfShort)}/年）`
+        : `当前按短持≤1月测算，若满1年可少交约 ¥${formatInt(aStockAnnualTaxIfShort)}/年`),
     activeMonthCount,
     peakMonthLabel: `${peakMonth.label}（${peakMonth.amountText}）`,
     months,
@@ -1570,10 +1963,12 @@ module.exports = {
   CASHFLOW_STRATEGIES,
   QMAS_12_CRITERIA,
   RENEWAL_COMPLIANCE_ITEMS,
+  OVERSEAS_COUNTDOWN_TRACKS,
   calcMonthlyCashflowPlan,
   calcPersonalCashflowPlan,
   calcHkIpoBreakeven,
   calcOverseasPlan,
+  calcOverseasCountdown,
   buildSmartMoneyRadar,
   findGuruQuote,
 };

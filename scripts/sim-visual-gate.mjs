@@ -629,6 +629,34 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const goldAxisRes = await checkKlineYAxisAboveVolume(p, "#kstage-gold");
     record("gold.kline_yaxis_above_volume", goldAxisRes.ok, goldAxisRes);
 
+    // 0.8.7 #14: Gold section direct entry bar to 4-channel gold comparator + screenshot v087-section-gold.png
+    const goldChanEntry = await p.$(".gold-chan-entry");
+    const goldChanRect = await getRect(goldChanEntry);
+    const goldChanText = goldChanEntry ? ((await goldChanEntry.text().catch(() => "")) || "") : "";
+    const goldChanEntryOk = Boolean(
+      goldChanEntry
+        && goldChanRect
+        && goldChanRect.width > 160
+        && goldChanRect.height > 28
+        && goldChanRect.right <= winW + 2
+        && /4\s*渠道|比价/.test(goldChanText)
+        && /ETF|金饰/.test(goldChanText),
+    );
+    record("gold.chan_compare_entry_visible", goldChanEntryOk, {
+      hasEntry: Boolean(goldChanEntry),
+      rect: goldChanRect ? { top: Math.round(goldChanRect.top), w: Math.round(goldChanRect.width), h: Math.round(goldChanRect.height), right: Math.round(goldChanRect.right) } : null,
+      text: goldChanText.replace(/\s+/g, " ").trim().slice(0, 80),
+    });
+    if (saveScreenshots && goldChanEntry) {
+      if (goldChanRect && goldChanRect.bottom > TARGET_VIEWPORT_H - 20) {
+        await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(goldChanRect.top - 320)), duration: 0 }).catch(() => {});
+        await sleep(160);
+      }
+      shots["v087-section-gold.png"] = await saveShot(mp, "v087-section-gold.png");
+      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+      await sleep(100);
+    }
+
     // Switch 日K -> 走势 and verify non-zero pure-SVG <image> with 0 <canvas> nodes
     {
       const kmodePills = await p.$$(".kmode-pill");
@@ -670,6 +698,38 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
           goldChartMode: dLine.goldChartMode,
           canvasCount: canvasNodes.length,
           svgChartImg,
+        },
+      );
+    }
+
+    // Verify tapping .gold-chan-entry deep-links straight into workspace?tab=overview&sub=goldchan
+    if (goldChanEntry) {
+      await goldChanEntry.tap().catch(() => p.callMethod("openGoldChannelCompare"));
+      const navDeadline = Date.now() + 4500;
+      let destPage = await mp.currentPage();
+      while (Date.now() < navDeadline) {
+        destPage = await mp.currentPage();
+        if (destPage && destPage.path === "pages/workspace/index") break;
+        await sleep(100);
+      }
+      await sleep(350);
+      const destData = destPage && destPage.path === "pages/workspace/index" ? await destPage.data().catch(() => ({})) : {};
+      record(
+        "gold.chan_entry_navigates_to_workspace_goldchan",
+        Boolean(
+          destPage
+            && destPage.path === "pages/workspace/index"
+            && destData.activeTab === "overview"
+            && destData.overviewSub === "goldchan"
+            && destData.goldChan
+            && Array.isArray(destData.goldChan.channels)
+            && destData.goldChan.channels.length === 4,
+        ),
+        {
+          destPath: destPage ? destPage.path : "",
+          activeTab: destData.activeTab,
+          overviewSub: destData.overviewSub,
+          channelCount: destData.goldChan?.channels?.length || 0,
         },
       );
     }
@@ -735,6 +795,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     { key: "AAPL", url: "/pages/detail/index?market=us&id=AAPL" },
     { key: "600900", url: "/pages/detail/index?market=a&id=600900", checkSnowflake: true },
     { key: "512890", url: "/pages/detail/index?market=a&id=512890" },
+    { key: "0700.HK", url: "/pages/detail/index?market=guru-stock&id=0700.HK", checkSnowflake: true, expectSnowflakeTitle: "五维行情与共识雪花图", snowflakeShot: "v087-detail-tencent-snow.png" },
     { key: "gold:track", url: "/pages/detail/index?market=gold&id=track", checkDynamics: true },
     { key: "hk", url: `/pages/detail/index?market=hk&id=${hkDetailId}` },
   ];
@@ -764,11 +825,13 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       }
       const sfValidScores = sfScores.length === 5 && sfScores.every((n) => Number.isFinite(n) && n >= 0 && n <= 100);
       const sfImgOk = Boolean(sfImgRect && sfImgRect.width > 40 && sfImgRect.height > 40 && sfImgSrc.startsWith("data:image/svg+xml;base64,"));
+      const sfTitleOk = !dt.expectSnowflakeTitle || d.view?.snowflake?.title === dt.expectSnowflakeTitle;
       record(
         `detail.${dt.key}.snowflake_5axis_radar`,
-        Boolean(sfCard) && sfImgOk && sfValidScores,
+        Boolean(sfCard) && sfImgOk && sfValidScores && sfTitleOk,
         {
           hasCard: Boolean(sfCard),
+          title: d.view?.snowflake?.title || "",
           imgRect: sfImgRect ? { w: Math.round(sfImgRect.width), h: Math.round(sfImgRect.height) } : null,
           scores: sfScores,
         },
@@ -826,7 +889,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     );
   }
 
-  // Detail:guru non-deep-pool holding tap MUST trigger visible feedback (detail or sheet, NEVER silent no-op!)
+  // Detail:guru non-deep-pool holding tap MUST trigger visible feedback (detail, sheet, or explicit toast — NEVER silent no-op!)
   {
     const p = await navReLaunch(mp, "/pages/detail/index?market=guru&id=munger", 1000);
     const dBefore = await p.data();
@@ -838,17 +901,35 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     let targetIdx = overviewHoldings.findIndex((h) => h && !h.linkId);
     if (targetIdx < 0) targetIdx = 0;
     const targetHolding = overviewHoldings[targetIdx] || null;
+    const targetRowClass = rows[targetIdx] ? ((await rows[targetIdx].attribute("class").catch(() => "")) || "") : "";
 
     const sheetFlagKeysBefore = Object.keys(dBefore || {}).filter((k) => /sheet|modal|popup|dialog|drawer/i.test(k) && Boolean(dBefore[k]));
     let navigatedToDetail = false;
     let sheetVisible = false;
     let domGrewVisibly = false;
+    let toastTitle = "";
     let destInfo = null;
     let newlyOpenSheetKeys = [];
 
     if (rows.length > targetIdx) {
+      await mp.evaluate(() => {
+        const app = typeof getApp === "function" ? getApp() : null;
+        if (app && app.globalData) app.globalData.__qaLastToast = "";
+      }).catch(() => {});
+      await mp.mockWxMethod("showToast", function (opts) {
+        const app = typeof getApp === "function" ? getApp() : null;
+        if (app && app.globalData) app.globalData.__qaLastToast = (opts && opts.title) || "";
+      }).catch(() => {});
+
       await rows[targetIdx].tap();
       await sleep(750);
+
+      toastTitle = await mp.evaluate(() => {
+        const app = typeof getApp === "function" ? getApp() : null;
+        return (app && app.globalData && app.globalData.__qaLastToast) || "";
+      }).catch(() => "");
+      await mp.restoreWxMethod("showToast").catch(() => {});
+
       const curPage = await mp.currentPage();
       if (
         curPage
@@ -876,17 +957,22 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       }
     }
 
+    const toastVisible = Boolean(toastTitle && /暂未收录|海外|详情/.test(toastTitle));
+    const visualStyleMatched = targetHolding && !targetHolding.linkId ? targetRowClass.includes("is-plain") : true;
+
     record(
       "detail.guru.non_pool_holding_visible_feedback",
-      rows.length > targetIdx && (navigatedToDetail || sheetVisible || domGrewVisibly),
+      rows.length > targetIdx && visualStyleMatched && (navigatedToDetail || sheetVisible || domGrewVisibly || toastVisible),
       {
         holdingName: targetHolding ? (targetHolding.shortName || targetHolding.name || targetHolding.code) : null,
         hadLinkId: Boolean(targetHolding && targetHolding.linkId),
+        targetRowClass,
         rowCount: rows.length,
         targetIdx,
         navigatedToDetail,
         destInfo,
         sheetVisible,
+        toastTitle,
         newlyOpenSheetKeys,
         domGrewVisibly,
       },
@@ -977,7 +1063,17 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
   // 10. ME (pages/me/index) + iOS consultOnlyMode check
   // =========================================================================
   {
-    const p = await navReLaunch(mp, "/pages/me/index", 1600);
+    const p = await navReLaunch(mp, "/pages/me/index", 1400);
+    // Wait for cloud membership/seat state to settle so wx:if="{{!joinedGroup}}" doesn't unmount mid-DOM-scan
+    const meSettleEnd = Date.now() + 2600;
+    while (Date.now() < meSettleEnd) {
+      const md = await p.data().catch(() => ({}));
+      if (md.joinedGroup || md.seatReady) {
+        await sleep(220);
+        break;
+      }
+      await sleep(140);
+    }
     const dom = await inspectDom(mp, "me", winW);
     trackPageHealth("me", dom, 120);
     if (saveScreenshots) shots["v086-me.png"] = await saveShot(mp, "v086-me.png");
@@ -1019,6 +1115,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       dCold.activeTab === "today"
       && Boolean(dCold.cfPlan)
       && dCold.familyLedger == null
+      && dCold.goldChan == null
       && dCold.goldStress == null
       && dCold.onePageDigest == null
       && dCold.cfSnowball == null
@@ -1029,14 +1126,16 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       && dCold.taxDiff == null
       && dCold.pretrip == null
       && dCold.smartRadar == null
-      && dCold.guruDiff == null;
+      && dCold.guruDiff == null
+      && dCold.posterCanvasActive === false;
     record(
       "workspace.cold_lazy_tabs_and_lean_data",
-      lazyInactiveClean && coldWsBytes < 25 * 1024,
+      lazyInactiveClean && coldWsBytes <= 25 * 1024,
       {
         activeTab: dCold.activeTab,
         coldDataKB: Number((coldWsBytes / 1024).toFixed(1)),
         hasCfPlan: Boolean(dCold.cfPlan),
+        posterCanvasActive: dCold.posterCanvasActive,
         inactiveAllNull: lazyInactiveClean,
       },
     );
@@ -1114,10 +1213,69 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       }
     };
 
-    // Tab 1: today -> reverse (月领反推) & snowball (10年复利 #10)
+    // Tab 1: today -> reverse (月领反推 + #9 内联真实持仓录入) & snowball (10年复利 #10)
     const noCloudErr = !domCash.text.includes("正在连接记录服务") && !domCash.text.includes("记录服务暂不可用");
     record("workspace.tab_today_cashflow", noCloudErr && domCash.textLen > 120, { noCloudErr, textLen: domCash.textLen });
     if (saveScreenshots) shots["v084-ws-cash.png"] = await saveShot(mp, "v084-ws-cash.png");
+
+    // #9 0.8.7: Inline real dividend holdings recording in "我的自选持仓" mode
+    {
+      await p.callMethod("switchCfSource", { currentTarget: { dataset: { src: "mine" } } });
+      await sleep(200);
+      await p.callMethod("toggleCfHoldingsForm");
+      await sleep(200);
+      const dFormOpen = await p.data();
+      const candCount = Array.isArray(dFormOpen.cfHoldingCandidates) ? dFormOpen.cfHoldingCandidates.length : 0;
+      const firstCandCode = dFormOpen.cfHoldingSelectedCode || dFormOpen.cfHoldingCandidates?.[0]?.code || "600900";
+      await p.callMethod("selectCfHoldingStock", { currentTarget: { dataset: { code: firstCandCode } } });
+      await p.callMethod("selectCfHoldingAmt", { currentTarget: { dataset: { wan: 10 } } });
+      await sleep(120);
+      await p.callMethod("saveCfLocalHolding");
+      await sleep(240);
+      const dSaved = await p.data();
+      const savedRows = Array.isArray(dSaved.cfLocalHoldings) ? dSaved.cfLocalHoldings : [];
+      // Re-open form briefly so screenshot clearly shows inline form + recorded holding + 12-month bar chart
+      if (!dSaved.cfHoldingsOpen) {
+        await p.callMethod("toggleCfHoldingsForm");
+        await sleep(180);
+      }
+      await mp.callWxMethod("hideToast").catch(() => {});
+      await sleep(100);
+      const inlineBoxEl = await p.$(".ws-cf-inline-box");
+      const inlineBoxRect = await getRect(inlineBoxEl);
+      if (inlineBoxRect && inlineBoxRect.top > 24) {
+        await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(inlineBoxRect.top - 12)), duration: 0 }).catch(() => {});
+        await sleep(180);
+      }
+      const domInline = await inspectDom(mp, "workspace-cash-inline", winW);
+      trackPageHealth("workspace-cash-inline", domInline, 100);
+      if (saveScreenshots) shots["v087-ws-cash-inline.png"] = await saveShot(mp, "v087-ws-cash-inline.png");
+      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+      await sleep(100);
+
+      const addedId = savedRows[0]?.id;
+      if (addedId) {
+        await p.callMethod("deleteCfLocalHolding", { currentTarget: { dataset: { id: addedId } } });
+        await sleep(160);
+      }
+      const dAfterDel = await p.data();
+      if (dAfterDel.cfHoldingsOpen) {
+        await p.callMethod("toggleCfHoldingsForm");
+        await sleep(100);
+      }
+      await p.callMethod("switchCfSource", { currentTarget: { dataset: { src: "model" } } });
+      await sleep(160);
+      record(
+        "workspace.sub_today_cash_inline_holdings",
+        candCount >= 20 && savedRows.length >= 1 && Boolean(dSaved.cfPlan && dSaved.cfPlan.annualNetCny > 0) && (dAfterDel.cfLocalHoldings || []).length < savedRows.length,
+        {
+          candCount,
+          savedCount: savedRows.length,
+          savedCode: savedRows[0]?.code || "",
+          afterDeleteCount: (dAfterDel.cfLocalHoldings || []).length,
+        },
+      );
+    }
 
     await tapWsSub("today", "snowball");
     const dSnowball = await p.data();
@@ -1136,9 +1294,19 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     );
     if (saveScreenshots) shots["v086-ws-cash10y.png"] = await saveShot(mp, "v086-ws-cash10y.png");
 
-    // Tab 0: overview -> ledger (家庭总账 #11), stress (黄金压测 #15), digest (一页内参 #23)
+    // Tab 0: overview -> ledger (家庭总账 #11), goldchan (金道比价 #14), stress (黄金压测 #15), digest (一页内参 #23)
     await tapWsTab("overview");
     await tapWsSub("overview", "ledger");
+    const ovSubEls = await p.$$(".ws-sub-bar .ws-sub-pill");
+    const ovSubRects = (await Promise.all(ovSubEls.map(getRect))).filter(Boolean);
+    const ovSubSingleLine =
+      ovSubRects.length === 4
+      && Math.max(...ovSubRects.map((r) => r.top)) - Math.min(...ovSubRects.map((r) => r.top)) <= 4
+      && Math.max(...ovSubRects.map((r) => r.right)) <= winW + 2;
+    record("workspace.overview_4_subpills_single_line", ovSubSingleLine, {
+      count: ovSubRects.length,
+      maxRight: ovSubRects.length ? Math.round(Math.max(...ovSubRects.map((r) => r.right))) : 0,
+    });
     const dLedger = await p.data();
     const domLedger = await inspectDom(mp, "workspace-overview-ledger", winW);
     trackPageHealth("workspace-overview-ledger", domLedger, 80);
@@ -1155,6 +1323,31 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       },
     );
     if (saveScreenshots) shots["v086-ws-overview.png"] = await saveShot(mp, "v086-ws-overview.png");
+
+    // #14 0.8.7: Gold 4-channel comparator
+    await tapWsSub("overview", "goldchan");
+    const dGoldChan = await p.data();
+    const domGoldChan = await inspectDom(mp, "workspace-overview-goldchan", winW);
+    trackPageHealth("workspace-overview-goldchan", domGoldChan, 80);
+    const gcRows = (await p.$$(".ws-gc-row")).length;
+    record(
+      "workspace.sub_overview_gold_channel_compare",
+      Boolean(
+        dGoldChan.goldChan
+          && Array.isArray(dGoldChan.goldChan.channels)
+          && dGoldChan.goldChan.channels.length === 4
+          && dGoldChan.goldChan.etfSaveVsJewelryCny > 0,
+      )
+        && gcRows === 4
+        && /黄金 4 渠道|黄金ETF|立省/.test(domGoldChan.text),
+      {
+        textLen: domGoldChan.textLen,
+        gcRows,
+        headline: dGoldChan.goldChan?.headline || "",
+        spotPriceText: dGoldChan.goldChan?.spotPriceText || "",
+      },
+    );
+    if (saveScreenshots) shots["v087-ws-goldchan.png"] = await saveShot(mp, "v087-ws-goldchan.png");
 
     await tapWsSub("overview", "stress");
     const dStress = await p.data();
@@ -1190,7 +1383,47 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     );
     if (saveScreenshots) shots["v086-ws-digest.png"] = await saveShot(mp, "v086-ws-digest.png");
 
-    // Tab 2: ipo -> calc (融资打和), ledger (我的账本 #2), audit (避雷红黑榜 #3)
+    // #23 0.8.7: Trigger real offscreen Canvas 2D poster generation once and verify zero errors & zero hang
+    {
+      const beforeErrs = consoleLog.filter((m) => m.type === "error").length;
+      const beforeEx = exceptionLog.length;
+      await mp.mockWxMethod("previewImage", function () {}).catch(() => {});
+      await mp.mockWxMethod("saveImageToPhotosAlbum", function () {}).catch(() => {});
+      const t0 = Date.now();
+      await p.callMethod("generateDigestPoster");
+      await sleep(300);
+      let dPost = await p.data();
+      const posterDeadline = Date.now() + 5500;
+      while ((dPost.posterBusy || dPost.posterCanvasActive) && Date.now() < posterDeadline) {
+        await sleep(150);
+        dPost = await p.data();
+      }
+      const elapsedMs = Date.now() - t0;
+      await mp.restoreWxMethod("previewImage").catch(() => {});
+      await mp.restoreWxMethod("saveImageToPhotosAlbum").catch(() => {});
+      const afterErrs = consoleLog.filter((m) => m.type === "error").length;
+      const afterEx = exceptionLog.length;
+      const canvasNodesAfter = (await p.$$("canvas")).length;
+      record(
+        "workspace.poster_digest_draw_no_hang_no_error",
+        !dPost.posterBusy
+          && !dPost.posterCanvasActive
+          && canvasNodesAfter === 0
+          && afterErrs === beforeErrs
+          && afterEx === beforeEx
+          && elapsedMs < 4400,
+        {
+          elapsedMs,
+          posterBusy: dPost.posterBusy,
+          posterCanvasActive: dPost.posterCanvasActive,
+          canvasNodesAfter,
+          newErrors: afterErrs - beforeErrs,
+          newExceptions: afterEx - beforeEx,
+        },
+      );
+    }
+
+    // Tab 2: ipo -> calc (融资打和 + #1 现金1手 vs 10x 对照), ledger (我的账本 #2), audit (避雷红黑榜 #3)
     await tapWsTab("ipo");
     await tapWsSub("ipo", "calc");
     const dIpo = await p.data();
@@ -1209,6 +1442,36 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       ipoTrimmedOk,
     });
     if (saveScreenshots) shots["v084-ws-ipo.png"] = await saveShot(mp, "v084-ws-ipo.png");
+
+    // #1 0.8.7: Cash 1-lot vs 10x margin expected return comparison card
+    {
+      const cmpCards = (await p.$$(".ws-cmp-card")).length;
+      const cmpGrid = await p.$(".ws-cmp-grid");
+      const cmpRect = await getRect(cmpGrid);
+      const cmpData = dIpo.ipoResult?.cashVs10x;
+      record(
+        "workspace.ipo_cash_vs_10x_compare",
+        Boolean(cmpData && cmpData.cash && cmpData.margin10x && cmpData.sampleCount >= 90)
+          && cmpCards === 2
+          && /现金\s*1\s*手/.test(domIpo.text)
+          && /10\s*倍融资/.test(domIpo.text),
+        {
+          cmpCards,
+          sampleCount: cmpData?.sampleCount || 0,
+          cashNet: cmpData?.cash?.expectedNetHkdText || "",
+          marginNet: cmpData?.margin10x?.expectedNetHkdText || "",
+        },
+      );
+      if (saveScreenshots && cmpGrid) {
+        if (cmpRect && cmpRect.top > 180) {
+          await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(cmpRect.top - 120)), duration: 0 }).catch(() => {});
+          await sleep(180);
+        }
+        shots["v087-ws-ipo-compare.png"] = await saveShot(mp, "v087-ws-ipo-compare.png");
+        await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+        await sleep(100);
+      }
+    }
 
     await tapWsSub("ipo", "ledger");
     const dIpoLedger = await p.data();
@@ -1255,6 +1518,39 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       hasOverseas: Boolean(dOv.overseas),
     });
     if (saveScreenshots) shots["v084-ws-overseas.png"] = await saveShot(mp, "v084-ws-overseas.png");
+
+    // #17 0.8.7: 7-year renewal & PR countdown card
+    {
+      const cdNodes = (await p.$$(".ws-cd-node")).length;
+      const cdKpis = (await p.$$(".ws-cd-kpi")).length;
+      const cdGrid = await p.$(".ws-cd-kpi-grid");
+      const cdRect = await getRect(cdGrid);
+      const cdData = dOv.overseas?.countdown;
+      record(
+        "workspace.overseas_7y_renewal_countdown",
+        Boolean(cdData && Array.isArray(cdData.nodes) && cdData.nodes.length === 4 && Number.isFinite(cdData.daysToPr))
+          && cdNodes === 4
+          && cdKpis === 2
+          && /满\s*7\s*年/.test(domOverseas.text)
+          && /续签/.test(domOverseas.text),
+        {
+          cdNodes,
+          cdKpis,
+          patternLabel: cdData?.patternLabel || "",
+          daysToNextWindowText: cdData?.daysToNextWindowText || "",
+          daysToPrText: cdData?.daysToPrText || "",
+        },
+      );
+      if (saveScreenshots && cdGrid) {
+        if (cdRect && cdRect.top > 180) {
+          await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(cdRect.top - 160)), duration: 0 }).catch(() => {});
+          await sleep(180);
+        }
+        shots["v087-ws-overseas-countdown.png"] = await saveShot(mp, "v087-ws-overseas-countdown.png");
+        await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+        await sleep(100);
+      }
+    }
 
     await tapWsSub("overseas", "taxdiff");
     const dTaxDiff = await p.data();

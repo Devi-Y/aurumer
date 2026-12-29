@@ -1,3 +1,5 @@
+"use strict";
+
 const OFFERS = require("../../config/offers");
 const COMMUNITY = require("../../config/community");
 let RUNTIME = {};
@@ -7,29 +9,16 @@ try { ({ getDisplayMode } = require("../../utils/display-mode")); } catch (_) {}
 const { track } = require("../../utils/analytics");
 const { goHome, openPage } = require("../../utils/nav");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
+const { meUiIcons } = require("../../utils/svg-charts");
 const communityService = require("../../services/community");
 const communityAdmin = require("../../services/community-admin");
 const { displayBeijing } = require("../../utils/community-admin");
 
 const OFFER_ID = "paid-group";
 const VIP_CACHE_KEY = "wangchao_community_vip_v1";
-
-const DEFAULT_PILLARS = [
-  { no: "01", tag: "股票与打新", title: "投好港美股票", desc: "打新暗盘节点 · 美股与15家大佬调仓" },
-  { no: "02", tag: "身份与合规", title: "配好海外身份", desc: "高才优才续签核验 · 渠道避坑清单" },
-  { no: "03", tag: "稳健收息", title: "守好家庭现金流", desc: "现金流沙盘 · 主理人365天1v1答疑" },
-];
-
-const DEFAULT_COMPARE = [
-  { label: "五大市场看板", free: "免费查阅", vip: "免费查阅 ✓" },
-  { label: "现金流沙盘", free: "1档 / 3自选", vip: "全档 / 无限 ✓" },
-  { label: "港股打新提醒", free: "自助查表", vip: "招股/暗盘提醒 ✓" },
-  { label: "海外身份避坑", free: "基础政策", vip: "续签核验清单 ✓" },
-  { label: "合规渠道互助", free: "公开指引", vip: "群友实测避坑 ✓" },
-  { label: "主理人1v1", free: "—", vip: "全年365天答疑 ✓" },
-];
-
 const LADDER_CACHE_KEY = "wangchao_community_ladder_v1";
+const COLD_START_THRESHOLD = 20;
+const ICONS = meUiIcons();
 
 function stepPriceCny(paidCount = 0) {
   const base = Number(COMMUNITY.priceCny) || 298;
@@ -42,6 +31,7 @@ function stepPriceCny(paidCount = 0) {
 function buildLadderView(paidCount) {
   const hasCount = Number.isInteger(paidCount) && paidCount >= 0;
   const n = hasCount ? paidCount : 0;
+  const step = Number(COMMUNITY.stepPriceCny) || 100;
   const priceCny = stepPriceCny(n);
   const nextPriceCny = stepPriceCny(n + 1);
   const seatNumber = n + 1;
@@ -49,28 +39,40 @@ function buildLadderView(paidCount) {
     ? (COMMUNITY.founderTagText || "第1位入群享0.1折创始地板价")
     : (priceCny >= (COMMUNITY.originalPriceCny || 29800)
       ? "已恢复标准年费"
-      : `当前第${seatNumber}位创始席位 · 下一席立涨至 ¥${nextPriceCny}`);
+      : `当前第${seatNumber}席创始名额 · 下一席立涨 ¥${step}`);
   const displaySeatBadge = hasCount
-    ? `当前第${seatNumber}位创始席位 ¥${priceCny}/年 · 下一席立涨至 ¥${nextPriceCny}`
+    ? (n >= COLD_START_THRESHOLD
+      ? `已有 ${n} 个家庭加入 · 当前第 ${seatNumber} 席 ¥${priceCny}/年`
+      : `当前第 ${seatNumber} 席创始名额 · 下一席立涨 ¥${step}`)
     : "正在同步实时席位…";
+  const seatMainText = !hasCount
+    ? "实时席位同步中"
+    : (n >= COLD_START_THRESHOLD
+      ? `已有 ${n} 个家庭加入 · 第 ${seatNumber} 席`
+      : `当前第 ${seatNumber} 席创始名额 · 下一席立涨 ¥${step}`);
+  const seatSubText = !hasCount || n < COLD_START_THRESHOLD
+    ? (COMMUNITY.dataCoverageText || "覆盖 106只港股 · 50只美A核心 · 15家顶级机构")
+    : `每增1人 +¥${step} · 365天不自动续费`;
+  const dailyCostLine = `折合 ¥${(priceCny / 365).toFixed(2)}/天 · 365天不自动续费 · 7天无理由全退`;
+
   let ladderSteps;
   if (n === 0) {
     ladderSteps = [
-      { seat: "第1位", price: `¥${stepPriceCny(0)}`, state: "now" },
-      { seat: "第2位", price: `¥${stepPriceCny(1)}`, state: "next" },
-      { seat: "第3位", price: `¥${stepPriceCny(2)}`, state: "next" },
+      { seat: "第1席", price: `¥${stepPriceCny(0)}`, state: "now" },
+      { seat: "第2席", price: `¥${stepPriceCny(1)}`, state: "next" },
+      { seat: "第3席", price: `¥${stepPriceCny(2)}`, state: "next" },
     ];
   } else if (n === 1) {
     ladderSteps = [
-      { seat: "第1位", price: `¥${stepPriceCny(0)}✓`, state: "sold" },
-      { seat: "第2位", price: `¥${priceCny}`, state: "now" },
-      { seat: "第3位", price: `¥${nextPriceCny}`, state: "next" },
+      { seat: "第1席", price: `¥${stepPriceCny(0)}✓`, state: "sold" },
+      { seat: "第2席", price: `¥${priceCny}`, state: "now" },
+      { seat: "第3席", price: `¥${nextPriceCny}`, state: "next" },
     ];
   } else {
     ladderSteps = [
-      { seat: `前${n}位`, price: "已售✓", state: "sold" },
-      { seat: `第${seatNumber}位`, price: `¥${priceCny}`, state: "now" },
-      { seat: `第${seatNumber + 1}位`, price: `¥${nextPriceCny}`, state: "next" },
+      { seat: `前${n}席`, price: "已定✓", state: "sold" },
+      { seat: `第${seatNumber}席`, price: `¥${priceCny}`, state: "now" },
+      { seat: `第${seatNumber + 1}席`, price: `¥${nextPriceCny}`, state: "next" },
     ];
   }
   return {
@@ -81,8 +83,11 @@ function buildLadderView(paidCount) {
     nextPriceCny,
     priceLabel: `${priceCny} 元 / ${COMMUNITY.termLabel}`,
     dailyCostText: n === 0 ? (COMMUNITY.dailyCostText || "每天仅 ¥0.82") : `每天约 ¥${(priceCny / 365).toFixed(2)}`,
+    dailyCostLine,
     seatBadge,
     displaySeatBadge,
+    seatMainText,
+    seatSubText,
     ladderSteps,
   };
 }
@@ -118,6 +123,10 @@ function hasDirectPayGateway() {
 
 const initIos = Boolean(communityService.isIosPlatform && communityService.isIosPlatform());
 const initialLadder = buildLadderView(null);
+const trustItems = (COMMUNITY.trustItems || []).map((t) => ({
+  ...t,
+  icon: ICONS[t.iconKey] || "",
+}));
 
 Page({
   data: {
@@ -126,9 +135,14 @@ Page({
     paymentEnabled: true,
     consultOnlyMode: initIos,
     heroTitle: COMMUNITY.title || "望岳 · 全球资产与家庭现金流会员",
-    heroSubtitle: "港美打新 · 海外身份 · 家庭现金流全年陪伴",
-    pillars: DEFAULT_PILLARS,
-    compareRows: DEFAULT_COMPARE,
+    heroSubtitle: COMMUNITY.subtitle || "4大交互决策工具 · 海外身份成本核验 · 主理人365天1v1答疑",
+    dataCoverageText: COMMUNITY.dataCoverageText || "覆盖 106只港股 · 50只美A核心 · 15家顶级机构",
+    toolPreviews: COMMUNITY.toolPreviews || [],
+    roiRows: COMMUNITY.roiRows || [],
+    roiFootnote: COMMUNITY.roiFootnote || "注：以上为市面公开收费与规则成本对照，不含收益承诺。",
+    pillars: COMMUNITY.pillars || [],
+    compareRows: COMMUNITY.compareRows || [],
+    trustItems,
     join: null,
     originalPriceCny: COMMUNITY.originalPriceCny || 29800,
     originalPriceText: COMMUNITY.originalPriceText || "¥29,800",
@@ -280,7 +294,7 @@ Page({
     return new Promise((resolve) => {
       wx.showModal({
         title: "确认当前席位年费",
-        content: `实时核对当前为第 ${this.data.seatNumber} 位创始席位，实付年费 ¥${this.data.priceCny}/年（下一席立涨至 ¥${this.data.nextPriceCny}），确认继续微信支付？`,
+        content: `实时核对当前为第 ${this.data.seatNumber} 席创始名额，实付年费 ¥${this.data.priceCny}/年（下一席立涨至 ¥${this.data.nextPriceCny}），确认继续微信支付？`,
         confirmText: "确认支付",
         cancelText: "暂不支付",
         success: (res) => resolve(Boolean(res && res.confirm)),

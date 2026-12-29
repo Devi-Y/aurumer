@@ -1,4 +1,4 @@
-/* 望岳 0.8.2 会员专属 · 家庭现金流沙盘与盯盘舱（深海蓝 #10233E × 暖象牙 #FAF8F5 × 香槟金 #C5A059） */
+/* 望岳 0.8.4 会员工具舱（深海蓝 #102B48 × 暖象牙 #FAF8F5 × 香槟金 #C5A059 · 私行静奢极简） */
 
 .workspace-shell {
   min-height: 100vh;
@@ -10,11 +10,10 @@
 .workspace-status-card {
   box-sizing: border-box;
   width: 100%;
-  padding: 28rpx 28rpx 26rpx;
-  border-radius: 26rpx;
-  background: linear-gradient(142deg, #0D1E36 0%, #10233E 58%, #18365E 100%);
+  padding: 28rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(142deg, #0C2038 0%, #102B48 60%, #1A3C63 100%);
   border: 1rpx solid rgba(197, 160, 89, 0.35);
-  box-shadow: 0 12rpx 32rpx rgba(16, 35, 62, 0.16);
 }
 
 .ws-hero-top {
@@ -35,67 +34,73 @@
 }
 
 .ws-vip-pill.is-vip {
-  background: linear-gradient(135deg, #D5AE67 0%, #B88D40 100%);
+  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
   border-color: transparent;
-  color: #10233E;
+  color: #102B48;
 }
 
 .ws-unlock-chip {
   padding: 6rpx 18rpx;
   border-radius: 999rpx;
   background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
-  color: #10233E;
+  color: #102B48;
   font-size: 22rpx;
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .ws-hero-title {
   display: block;
-  margin-top: 16rpx;
+  margin-top: 14rpx;
   color: #FFFDF9;
   font-size: 36rpx;
   font-weight: 820;
-  letter-spacing: 0.5rpx;
+  letter-spacing: 0.4rpx;
 }
 
 .ws-hero-sub {
   display: block;
-  margin-top: 8rpx;
+  margin-top: 6rpx;
   color: rgba(235, 241, 250, 0.82);
   font-size: 23rpx;
   line-height: 1.4;
 }
 
+/* 单行 4 Tab 导航条（高度<=42px，390px 零换行） */
 .ws-tab-bar {
   display: flex;
-  margin-top: 18rpx;
-  padding: 8rpx;
-  border-radius: 24rpx;
+  margin-top: 16rpx;
+  padding: 6rpx;
+  height: 76rpx;
+  box-sizing: border-box;
+  border-radius: 22rpx;
   background: #ffffff;
-  border: 1rpx solid rgba(16, 35, 62, 0.06);
-  gap: 8rpx;
+  border: 1rpx solid #EFECE6;
+  gap: 6rpx;
 }
 
 .ws-tab {
   flex: 1;
-  min-height: 70rpx;
-  border-radius: 18rpx;
+  min-width: 0;
+  height: 62rpx;
+  border-radius: 16rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #475569;
-  font-size: 26rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 
 .ws-tab.active {
-  background: #10233E;
+  background: #102B48;
   color: #F6E2B5;
-  box-shadow: 0 4rpx 12rpx rgba(16, 35, 62, 0.14);
 }
 
 .ws-tab-txt {
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ws-section {
@@ -108,15 +113,45 @@
 .ws-card {
   box-sizing: border-box;
   width: 100%;
-  padding: 24rpx;
+  padding: 28rpx;
   border-radius: 24rpx;
   background: #ffffff;
-  border: 1rpx solid rgba(16, 35, 62, 0.06);
-  box-shadow: 0 6rpx 22rpx rgba(16, 35, 62, 0.04);
+  border: 1rpx solid #EFECE6;
 }
 
-.ws-control-group + .ws-control-group {
-  margin-top: 16rpx;
+.ws-seg-row {
+  display: flex;
+  padding: 6rpx;
+  border-radius: 18rpx;
+  background: #FAF8F5;
+  border: 1rpx solid #EFECE6;
+  gap: 6rpx;
+  margin-bottom: 18rpx;
+}
+
+.ws-seg {
+  flex: 1;
+  height: 60rpx;
+  border-radius: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #526378;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.ws-seg.on {
+  background: #102B48;
+  color: #F6E2B5;
+}
+
+.ws-control-group {
+  margin-top: 14rpx;
+}
+
+.ws-control-group:first-child {
+  margin-top: 0;
 }
 
 .ws-ctrl-label {
@@ -129,28 +164,35 @@
 
 .ws-pill-row {
   display: flex;
-  gap: 10rpx;
+  flex-wrap: nowrap;
+  gap: 8rpx;
+}
+
+.ws-filter-row {
+  margin-bottom: 8rpx;
 }
 
 .ws-pill {
   flex: 1;
-  min-height: 64rpx;
-  padding: 0 8rpx;
-  border-radius: 16rpx;
-  background: #F6F4EF;
-  border: 1rpx solid #E7E2D8;
+  min-width: 0;
+  min-height: 62rpx;
+  padding: 0 6rpx;
+  border-radius: 14rpx;
+  background: #FAF8F5;
+  border: 1rpx solid #EFECE6;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6rpx;
+  gap: 4rpx;
   color: #1E293B;
-  font-size: 25rpx;
-  font-weight: 740;
+  font-size: 23rpx;
+  font-weight: 720;
+  white-space: nowrap;
 }
 
 .ws-pill.on {
-  background: #10233E;
-  border-color: #10233E;
+  background: #102B48;
+  border-color: #102B48;
   color: #F6E2B5;
 }
 
@@ -159,20 +201,61 @@
 }
 
 .ws-pill-vip {
-  padding: 2rpx 8rpx;
+  padding: 1rpx 6rpx;
   border-radius: 6rpx;
   background: rgba(197, 160, 89, 0.22);
   color: #8C631E;
-  font-size: 18rpx;
+  font-size: 17rpx;
   font-weight: 800;
 }
 
-.ws-gold-unlock {
+.ws-tax-bar {
   margin-top: 16rpx;
+  padding: 16rpx 0;
+  border-top: 1rpx solid #EFECE6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.ws-tax-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.ws-tax-tag {
+  align-self: flex-start;
+  padding: 3rpx 12rpx;
+  border-radius: 8rpx;
+  background: #F6EFE0;
+  color: #8C631E;
+  font-size: 21rpx;
+  font-weight: 760;
+}
+
+.ws-tax-desc {
+  color: #475569;
+  font-size: 22rpx;
+  line-height: 1.4;
+}
+
+.ws-tax-switch {
+  flex-shrink: 0;
+  color: #102B48;
+  font-size: 23rpx;
+  font-weight: 760;
+}
+
+.ws-gold-unlock {
+  margin-top: 14rpx;
   padding: 16rpx 20rpx;
-  border-radius: 18rpx;
-  background: linear-gradient(135deg, #FDF8EE 0%, #F7ECDA 100%);
-  border: 1.5rpx solid rgba(197, 160, 89, 0.55);
+  border-radius: 16rpx;
+  background: #FDF8EE;
+  border: 1rpx solid rgba(197, 160, 89, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -184,17 +267,16 @@
 
 .ws-gu-txt {
   color: #7C5313;
-  font-size: 24rpx;
-  font-weight: 800;
+  font-size: 23rpx;
+  font-weight: 760;
   text-align: center;
+  line-height: 1.45;
 }
 
 .ws-donut-board {
-  margin-top: 22rpx;
-  padding: 20rpx;
-  border-radius: 20rpx;
-  background: #FAF8F5;
-  border: 1rpx solid #ECE7DC;
+  margin-top: 16rpx;
+  padding: 22rpx 0 18rpx;
+  border-top: 1rpx solid #EFECE6;
   display: flex;
   align-items: center;
   gap: 22rpx;
@@ -202,20 +284,23 @@
 
 .ws-donut-wrap {
   position: relative;
-  width: 168rpx;
-  height: 168rpx;
+  width: 160rpx;
+  height: 160rpx;
   flex-shrink: 0;
 }
 
 .ws-donut-img {
-  width: 168rpx;
-  height: 168rpx;
+  width: 160rpx;
+  height: 160rpx;
   display: block;
 }
 
 .ws-donut-center {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -224,8 +309,8 @@
 }
 
 .ws-dc-val {
-  color: #10233E;
-  font-size: 26rpx;
+  color: #102B48;
+  font-size: 25rpx;
   font-weight: 840;
   font-variant-numeric: tabular-nums;
 }
@@ -245,7 +330,7 @@
   display: block;
   color: #8C631E;
   font-size: 23rpx;
-  font-weight: 760;
+  font-weight: 740;
 }
 
 .ws-cf-annual-row {
@@ -256,7 +341,7 @@
 }
 
 .ws-cf-annual {
-  color: #10233E;
+  color: #102B48;
   font-size: 46rpx;
   font-weight: 860;
   font-variant-numeric: tabular-nums;
@@ -265,7 +350,7 @@
 
 .ws-cf-unit {
   color: #475569;
-  font-size: 24rpx;
+  font-size: 23rpx;
   font-weight: 700;
 }
 
@@ -274,22 +359,123 @@
   margin-top: 8rpx;
   color: #475569;
   font-size: 23rpx;
-  font-weight: 620;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.ws-sleeves {
-  margin-top: 18rpx;
+/* 1-12 月柱状图 */
+.ws-month-block {
+  padding-top: 20rpx;
+  border-top: 1rpx solid #EFECE6;
+}
+
+.ws-month-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6rpx;
+  margin-top: 10rpx;
+  padding: 6rpx 0 4rpx;
+}
+
+.ws-mbar-col {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 14rpx;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.ws-mbar-track {
+  width: 100%;
+  max-width: 28rpx;
+  height: 112rpx;
+  border-radius: 8rpx;
+  background: #F4F1EA;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.ws-mbar-fill {
+  width: 100%;
+  border-radius: 8rpx 8rpx 0 0;
+  background: #C5A059;
+}
+
+.ws-mbar-col.on .ws-mbar-fill {
+  background: #102B48;
+}
+
+.ws-mbar-col.is-dim .ws-mbar-fill {
+  opacity: 0.45;
+}
+
+.ws-mbar-lbl {
+  color: #64748B;
+  font-size: 20rpx;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-mbar-col.on .ws-mbar-lbl {
+  color: #102B48;
+  font-weight: 840;
+}
+
+.ws-month-detail {
+  margin-top: 12rpx;
+  padding: 12rpx 0 4rpx;
+  border-top: 1rpx solid #EFECE6;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.ws-md-head {
+  color: #102B48;
+  font-size: 25rpx;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-md-items {
+  color: #526378;
+  font-size: 22rpx;
+  line-height: 1.45;
+}
+
+.ws-soft-hint-row {
+  margin-top: 14rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 14rpx;
+  background: #FAF8F5;
+  border: 1rpx solid rgba(197, 160, 89, 0.36);
+}
+
+.ws-soft-hint-txt {
+  display: block;
+  color: #8C631E;
+  font-size: 22rpx;
+  font-weight: 720;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* 三类资产底仓明细（无套娃，1rpx 细线） */
+.ws-sleeves {
+  margin-top: 18rpx;
+  border-top: 1rpx solid #EFECE6;
 }
 
 .ws-sleeve-row {
-  padding: 16rpx 18rpx;
-  border-radius: 18rpx;
-  background: #FAF9F6;
-  border: 1rpx solid #EFECE4;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #EFECE6;
+}
+
+.ws-sleeve-row:last-child {
+  border-bottom: none;
+  padding-bottom: 4rpx;
 }
 
 .ws-sl-head {
@@ -306,30 +492,30 @@
 }
 
 .ws-sl-dot {
-  width: 16rpx;
-  height: 16rpx;
+  width: 14rpx;
+  height: 14rpx;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .ws-sl-title {
-  color: #10233E;
+  color: #102B48;
   font-size: 26rpx;
   font-weight: 780;
 }
 
 .ws-sl-weight {
-  color: #10233E;
-  font-size: 25rpx;
+  color: #102B48;
+  font-size: 24rpx;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .ws-sl-bar-track {
   margin-top: 10rpx;
-  height: 12rpx;
+  height: 10rpx;
   border-radius: 999rpx;
-  background: #EAE6DD;
+  background: #EFECE6;
   overflow: hidden;
 }
 
@@ -359,47 +545,435 @@
   font-variant-numeric: tabular-nums;
 }
 
-.ws-card-footnote {
-  display: block;
+.ws-action-row {
   margin-top: 16rpx;
-  color: #94A3B8;
-  font-size: 21rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #EFECE6;
+}
+
+.ws-ghost-btn {
+  height: 76rpx;
+  line-height: 76rpx;
+  border-radius: 16rpx;
+  background: #FAF8F5;
+  border: 1rpx solid #E3DCCD;
+  color: #102B48;
+  font-size: 25rpx;
+  font-weight: 760;
   text-align: center;
 }
 
-/* Tab 2: 自选雷达 */
-.ws-panel-head {
+/* ==================== Tab 2: 打新算账 ==================== */
+.ws-ipo-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.ws-ipo-chips {
+  display: inline-flex;
+  gap: 10rpx;
+  padding: 2rpx 0 6rpx;
+}
+
+.ws-ipo-chip {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 12rpx 18rpx;
+  border-radius: 16rpx;
+  background: #FAF8F5;
+  border: 1rpx solid #EFECE6;
+  min-width: 148rpx;
+}
+
+.ws-ipo-chip.on {
+  background: #102B48;
+  border-color: #102B48;
+}
+
+.ws-ic-name {
+  color: #102B48;
+  font-size: 24rpx;
+  font-weight: 780;
+}
+
+.ws-ic-sub {
+  margin-top: 2rpx;
+  color: #64748B;
+  font-size: 20rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-ipo-chip.on .ws-ic-name {
+  color: #F6E2B5;
+}
+
+.ws-ipo-chip.on .ws-ic-sub {
+  color: rgba(246, 226, 181, 0.76);
+}
+
+.ws-ipo-meta-line {
+  margin-top: 12rpx;
+  padding-bottom: 14rpx;
+  border-bottom: 1rpx solid #EFECE6;
+}
+
+.ws-im-txt {
+  color: #526378;
+  font-size: 22rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-be-hero {
+  margin-top: 18rpx;
+  padding: 20rpx 0 18rpx;
+  border-top: 1rpx solid #EFECE6;
+  border-bottom: 1rpx solid #EFECE6;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.ws-be-kicker {
+  color: #8C631E;
+  font-size: 22rpx;
+  font-weight: 740;
+}
+
+.ws-be-val-row {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-top: 4rpx;
+}
+
+.ws-be-gain {
+  color: #102B48;
+  font-size: 48rpx;
+  font-weight: 860;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.ws-be-px {
+  color: #102B48;
+  font-size: 26rpx;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-be-cost {
+  color: #334155;
+  font-size: 24rpx;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-be-break {
+  color: #64748B;
+  font-size: 21rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-matrix {
+  margin-top: 14rpx;
+}
+
+.ws-matrix-head,
+.ws-matrix-row {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #EFECE6;
+}
+
+.ws-matrix-head {
+  color: #64748B;
+  font-size: 21rpx;
+  font-weight: 720;
+}
+
+.ws-matrix-row:last-child {
+  border-bottom: none;
+}
+
+.ws-matrix-row.is-be {
+  background: #FAF8F5;
+  padding-left: 8rpx;
+  padding-right: 8rpx;
+  border-radius: 10rpx;
+}
+
+.ws-mx-c1 { width: 32%; }
+.ws-mx-c2 { width: 22%; text-align: right; }
+.ws-mx-c3 { width: 24%; text-align: right; }
+.ws-mx-c4 { width: 22%; text-align: right; }
+
+.ws-mx-lbl {
+  color: #102B48;
+  font-size: 23rpx;
+  font-weight: 740;
+}
+
+.ws-mx-num {
+  color: #334155;
+  font-size: 23rpx;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-mx-num.is-up { color: #C83A2B; }
+.ws-mx-num.is-down { color: #15803D; }
+.ws-mx-num.is-be { color: #8C631E; font-weight: 820; }
+
+.ws-risk-strip {
+  margin-top: 14rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 14rpx;
+  background: #FAF8F5;
+  border-left: 6rpx solid #102B48;
+}
+
+.ws-risk-strip.is-warn {
+  background: #FFF9EE;
+  border-left-color: #C5A059;
+}
+
+.ws-risk-txt {
+  color: #334155;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+/* ==================== Tab 3: 身份税费 ==================== */
+.ws-ov-result {
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid #EFECE6;
+}
+
+.ws-ov-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+}
+
+.ws-ov-score {
+  color: #64748B;
+  font-size: 22rpx;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-ov-title {
+  display: block;
+  margin-top: 10rpx;
+  color: #102B48;
+  font-size: 30rpx;
+  font-weight: 820;
+}
+
+.ws-ov-desc {
+  display: block;
+  margin-top: 6rpx;
+  color: #526378;
+  font-size: 23rpx;
+  line-height: 1.5;
+}
+
+.ws-fee-compare {
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #EFECE6;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.ws-fc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10rpx;
+}
+
+.ws-fc-lbl {
+  color: #334155;
+  font-size: 23rpx;
+  font-weight: 720;
+}
+
+.ws-fc-val {
+  font-size: 24rpx;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-fc-val.is-navy { color: #102B48; }
+.ws-fc-val.is-gold { color: #8C631E; }
+
+.ws-fc-sub {
+  display: block;
+  margin-top: 6rpx;
+  color: #64748B;
+  font-size: 21rpx;
+}
+
+.ws-qmas-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 16rpx 0;
+  border-top: 1rpx solid #EFECE6;
+}
+
+.ws-qmas-grp {
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  background: #FAF8F5;
+  color: #8C631E;
+  font-size: 20rpx;
+  font-weight: 740;
+  flex-shrink: 0;
+}
+
+.ws-qmas-lbl {
+  flex: 1;
+  min-width: 0;
+  color: #1E293B;
+  font-size: 24rpx;
+  font-weight: 660;
+}
+
+.ws-kv-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14rpx;
+  padding: 14rpx 0;
+  border-top: 1rpx solid #EFECE6;
+}
+
+.ws-kv-k {
+  color: #64748B;
+  font-size: 23rpx;
+  flex-shrink: 0;
+}
+
+.ws-kv-v {
+  color: #102B48;
+  font-size: 23rpx;
+  font-weight: 740;
+  text-align: right;
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-ov-caution {
+  display: block;
+  margin-top: 10rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx solid #EFECE6;
+  color: #64748B;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.ws-divider-gap {
+  height: 1rpx;
+  margin: 22rpx 0;
+  background: #EFECE6;
+}
+
+.ws-mini-pills {
+  display: flex;
+  gap: 8rpx;
+}
+
+.ws-mpill {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: #FAF8F5;
+  border: 1rpx solid #EFECE6;
+  color: #475569;
+  font-size: 21rpx;
+  font-weight: 700;
+}
+
+.ws-mpill.on {
+  background: #102B48;
+  border-color: #102B48;
+  color: #F6E2B5;
+}
+
+.ws-tax-cmp-row {
+  padding: 14rpx 0;
+  border-top: 1rpx solid #EFECE6;
+}
+
+.ws-tc-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10rpx;
+}
+
+.ws-tc-mkt {
+  color: #102B48;
+  font-size: 24rpx;
+  font-weight: 780;
+}
+
+.ws-tc-val {
+  color: #8C631E;
+  font-size: 23rpx;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-tc-sub {
+  display: block;
+  margin-top: 4rpx;
+  color: #64748B;
+  font-size: 21rpx;
+  line-height: 1.45;
+}
+
+/* ==================== Tab 4: 大佬雷达 & 自选 ==================== */
+.ws-panel-head {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12rpx;
   margin-bottom: 14rpx;
 }
 
 .ws-panel-title {
-  color: #10233E;
+  color: #102B48;
   font-size: 28rpx;
   font-weight: 820;
 }
 
 .ws-panel-meta {
   color: #8C631E;
-  font-size: 23rpx;
-  font-weight: 700;
+  font-size: 22rpx;
+  font-weight: 720;
+  white-space: nowrap;
 }
 
 .ws-chip-cloud {
   display: flex;
   flex-wrap: wrap;
   gap: 10rpx;
-  padding-bottom: 14rpx;
-  border-bottom: 1rpx solid #F1EFEA;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #EFECE6;
 }
 
 .ws-qchip {
   padding: 8rpx 18rpx;
   border-radius: 999rpx;
-  background: #F6F4EF;
+  background: #FAF8F5;
   border: 1rpx solid #E5E0D5;
   color: #334155;
   font-size: 23rpx;
@@ -407,29 +981,29 @@
 }
 
 .ws-qchip.on {
-  background: #10233E;
-  border-color: #10233E;
+  background: #102B48;
+  border-color: #102B48;
   color: #F6E2B5;
 }
 
 .ws-radar-list {
-  margin-top: 14rpx;
-  display: flex;
-  flex-direction: column;
-  gap: 14rpx;
+  margin-top: 0;
 }
 
 .ws-radar-item {
-  padding: 18rpx 20rpx;
-  border-radius: 20rpx;
-  background: #FAF8F5;
-  border: 1rpx solid #EDE8DF;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #EFECE6;
+}
+
+.ws-radar-item:last-child {
+  border-bottom: none;
+  padding-bottom: 4rpx;
 }
 
 .ws-ri-top {
   display: flex;
   align-items: center;
-  gap: 14rpx;
+  gap: 12rpx;
 }
 
 .ws-ri-left {
@@ -437,44 +1011,43 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10rpx;
-}
-
-.ws-ri-tags {
-  display: flex;
-  align-items: center;
-  gap: 6rpx;
+  gap: 8rpx;
 }
 
 .ws-mkt-tag {
-  padding: 3rpx 10rpx;
-  border-radius: 8rpx;
-  background: #E8EEF6;
-  color: #10233E;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  background: #EDF2F8;
+  color: #102B48;
   font-size: 20rpx;
   font-weight: 760;
+  flex-shrink: 0;
 }
 
 .ws-sample-tag {
-  padding: 3rpx 10rpx;
-  border-radius: 8rpx;
-  background: #F5EBDA;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  background: #F6EFE0;
   color: #8C631E;
   font-size: 20rpx;
   font-weight: 760;
+  flex-shrink: 0;
 }
 
 .ws-ri-name {
-  color: #10233E;
-  font-size: 28rpx;
+  color: #102B48;
+  font-size: 27rpx;
   font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ws-ri-code {
   color: #64748B;
-  font-size: 22rpx;
+  font-size: 21rpx;
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .ws-ri-right {
@@ -484,8 +1057,8 @@
 
 .ws-ri-price {
   display: block;
-  color: #10233E;
-  font-size: 29rpx;
+  color: #102B48;
+  font-size: 27rpx;
   font-weight: 840;
   font-variant-numeric: tabular-nums;
 }
@@ -493,7 +1066,7 @@
 .ws-ri-chg {
   display: block;
   margin-top: 2rpx;
-  font-size: 22rpx;
+  font-size: 21rpx;
   font-weight: 740;
   font-variant-numeric: tabular-nums;
 }
@@ -503,25 +1076,114 @@
 .ws-ri-chg.is-flat { color: #64748B; }
 
 .ws-ri-del {
-  width: 44rpx;
-  height: 44rpx;
+  width: 42rpx;
+  height: 42rpx;
   border-radius: 50%;
-  background: #EFECE4;
+  background: #F4F1EA;
   color: #64748B;
-  font-size: 22rpx;
+  font-size: 21rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
+.ws-guru-line {
+  margin-top: 10rpx;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.ws-zone-pill {
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  font-size: 20rpx;
+  font-weight: 760;
+  flex-shrink: 0;
+}
+
+.ws-zone-pill.is-low { background: #ECFDF5; color: #15803D; }
+.ws-zone-pill.is-high { background: #FEF3C7; color: #B45309; }
+.ws-zone-pill.is-mid { background: #F1F5F9; color: #475569; }
+.ws-zone-pill.is-gold { background: #F6EFE0; color: #8C631E; }
+
+.ws-guru-summary {
+  color: #334155;
+  font-size: 22rpx;
+  font-weight: 680;
+}
+
+.ws-opt-warn-row {
+  margin-top: 8rpx;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.ws-opt-badge {
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  font-size: 20rpx;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.ws-opt-badge.is-put {
+  background: #FEF2F2;
+  color: #B91C1C;
+  border: 1rpx solid #FECACA;
+}
+
+.ws-opt-badge.is-call {
+  background: #FFFBEB;
+  color: #B45309;
+  border: 1rpx solid #FDE68A;
+}
+
+.ws-opt-detail {
+  color: #64748B;
+  font-size: 21rpx;
+}
+
+.ws-smart-foot {
+  margin-top: 12rpx;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.ws-smart-bar-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-star-btn {
+  flex-shrink: 0;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: #FAF8F5;
+  border: 1rpx solid #D8CEBC;
+  color: #102B48;
+  font-size: 22rpx;
+  font-weight: 760;
+}
+
+.ws-star-btn.on {
+  background: #102B48;
+  border-color: #102B48;
+  color: #F6E2B5;
+}
+
 .ws-range-wrap {
-  margin-top: 16rpx;
+  margin-top: 14rpx;
 }
 
 .ws-range-bar {
   position: relative;
-  height: 12rpx;
+  height: 10rpx;
   border-radius: 999rpx;
   background: linear-gradient(90deg, #D1FAE5 0%, #E2E8F0 45%, #FDE68A 80%, #FECACA 100%);
 }
@@ -529,45 +1191,44 @@
 .ws-range-dot {
   position: absolute;
   top: 50%;
-  width: 22rpx;
-  height: 22rpx;
-  margin-top: -11rpx;
-  margin-left: -11rpx;
+  width: 20rpx;
+  height: 20rpx;
+  margin-top: -10rpx;
+  margin-left: -10rpx;
   border-radius: 50%;
-  background: #10233E;
-  border: 4rpx solid #FFFFFF;
-  box-shadow: 0 2rpx 8rpx rgba(16, 35, 62, 0.28);
+  background: #102B48;
+  border: 3rpx solid #FFFFFF;
 }
 
 .ws-range-dot.is-low { background: #15803D; }
 .ws-range-dot.is-high { background: #C5A059; }
 
 .ws-range-labels {
-  margin-top: 10rpx;
+  margin-top: 8rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
   color: #64748B;
-  font-size: 21rpx;
+  font-size: 20rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .ws-range-pos {
   font-weight: 760;
-  color: #10233E;
+  color: #102B48;
 }
 
 .ws-range-pos.is-low { color: #15803D; }
 .ws-range-pos.is-high { color: #B45309; }
 
-/* Tab 3: 关键节点 */
+/* 核验行 */
 .ws-node-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14rpx;
-  padding: 16rpx 0;
-  border-top: 1rpx solid #F1EFEA;
+  padding: 18rpx 0;
+  border-top: 1rpx solid #EFECE6;
 }
 
 .ws-node-main {
@@ -578,70 +1239,49 @@
 .ws-node-tags {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10rpx;
+  gap: 8rpx;
 }
 
 .ws-node-badge {
   padding: 3rpx 12rpx;
   border-radius: 8rpx;
-  font-size: 21rpx;
+  font-size: 20rpx;
   font-weight: 760;
+  flex-shrink: 0;
 }
 
-.ws-node-badge.is-gold {
-  background: #F7ECDA;
-  color: #8C631E;
-}
+.ws-node-badge.is-gold { background: #F6EFE0; color: #8C631E; }
+.ws-node-badge.is-navy { background: #EDF2F8; color: #102B48; }
+.ws-node-badge.is-muted { background: #F1F5F9; color: #475569; }
 
-.ws-node-badge.is-navy {
-  background: #E8EEF6;
-  color: #10233E;
-}
-
-.ws-node-date {
-  color: #64748B;
-  font-size: 22rpx;
-  font-weight: 660;
-  font-variant-numeric: tabular-nums;
-}
-
-.ws-node-title {
-  display: block;
-  margin-top: 6rpx;
-  color: #10233E;
-  font-size: 27rpx;
+.ws-node-title-inline {
+  color: #102B48;
+  font-size: 25rpx;
   font-weight: 780;
 }
 
 .ws-node-sub {
   display: block;
-  margin-top: 4rpx;
+  margin-top: 6rpx;
   color: #64748B;
-  font-size: 23rpx;
+  font-size: 22rpx;
   line-height: 1.45;
-}
-
-.ws-node-arrow {
-  color: #94A3B8;
-  font-size: 32rpx;
-  flex-shrink: 0;
 }
 
 .ws-check-pill {
   flex-shrink: 0;
-  padding: 8rpx 18rpx;
+  padding: 7rpx 16rpx;
   border-radius: 999rpx;
-  background: #F6F4EF;
+  background: #FAF8F5;
   border: 1rpx solid #E2DDD2;
   color: #475569;
-  font-size: 22rpx;
+  font-size: 21rpx;
   font-weight: 720;
 }
 
 .ws-check-pill.on {
-  background: #10233E;
-  border-color: #10233E;
+  background: #102B48;
+  border-color: #102B48;
   color: #F6E2B5;
 }
 
@@ -692,7 +1332,7 @@
   padding: 18rpx 12rpx;
   border-radius: 18rpx;
   background: #ffffff;
-  border: 1rpx solid rgba(16, 35, 62, 0.06);
+  border: 1rpx solid #EFECE6;
   color: #334155;
   font-size: 25rpx;
   font-weight: 680;
@@ -701,8 +1341,10 @@
 
 @media (max-width: 340px) {
   .workspace-shell { padding-left: 14rpx; padding-right: 14rpx; }
+  .ws-tab { font-size: 22rpx; }
   .ws-donut-board { flex-direction: column; align-items: flex-start; }
   .ws-cf-annual { font-size: 40rpx; }
+  .ws-be-gain { font-size: 40rpx; }
 }
 
 @media (min-width: 700px) {
@@ -712,100 +1354,4 @@
     margin-left: auto;
     margin-right: auto;
   }
-}
-
-/* ==========================================================================
-   0.8.3 Apple Simplicity × Private Bank Order — 去套娃 · 细线呼吸 · 单行清晰
-   ========================================================================== */
-.ws-card {
-  padding: 28rpx;
-  border-radius: 24rpx;
-}
-
-/* 沙盘内环图与资产配置行去嵌套灰框，改 1rpx 细线分隔 */
-.ws-donut-board {
-  margin-top: 24rpx;
-  padding: 24rpx 0 20rpx;
-  border: none;
-  border-top: 1rpx solid #eef1f6;
-  border-radius: 0;
-  background: transparent;
-}
-
-.ws-sleeves {
-  margin-top: 0;
-  gap: 0;
-  border-top: 1rpx solid #eef1f6;
-}
-
-.ws-sleeve-row {
-  padding: 22rpx 0;
-  border: none;
-  border-bottom: 1rpx solid #f1f3f6;
-  border-radius: 0;
-  background: transparent;
-}
-
-.ws-sleeve-row:last-child {
-  border-bottom: none;
-  padding-bottom: 4rpx;
-}
-
-.ws-card-footnote {
-  margin-top: 20rpx;
-  padding-top: 14rpx;
-  border-top: 1rpx solid #f1f3f6;
-  color: #94a3b8;
-  font-size: 22rpx;
-}
-
-/* 自选雷达去嵌套圆角框，改清爽细线行 */
-.ws-chip-cloud {
-  padding-bottom: 18rpx;
-  border-bottom: 1rpx solid #eef1f6;
-}
-
-.ws-radar-list {
-  margin-top: 0;
-  gap: 0;
-}
-
-.ws-radar-item {
-  padding: 22rpx 0;
-  border: none;
-  border-bottom: 1rpx solid #eef1f6;
-  border-radius: 0;
-  background: transparent;
-}
-
-.ws-radar-item:last-child {
-  border-bottom: none;
-  padding-bottom: 4rpx;
-}
-
-.ws-ri-left {
-  flex-wrap: nowrap;
-}
-
-.ws-ri-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* 关键节点单行紧凑清晰 */
-.ws-node-row {
-  padding: 20rpx 0;
-  border-top: 1rpx solid #eef1f6;
-}
-
-.ws-node-row:last-child {
-  padding-bottom: 4rpx;
-}
-
-.ws-node-title,
-.ws-node-sub {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }

@@ -1,3 +1,5 @@
+"use strict";
+
 const community = require("../../services/community");
 const COMMUNITY = require("../../config/community");
 const OFFERS = require("../../config/offers");
@@ -14,63 +16,63 @@ const { meUiIcons } = require("../../utils/svg-charts");
 const ICONS = meUiIcons();
 const LADDER_CACHE_KEY = "wangchao_community_ladder_v1";
 const VIP_CACHE_KEY = "wangchao_community_vip_v1";
+const COLD_START_THRESHOLD = 20;
 
 const HERO_MOUNTAINS_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 400" preserveAspectRatio="none">'
-  + '<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10233E"/><stop offset="58%" stop-color="#17365E"/><stop offset="100%" stop-color="#10233E"/></linearGradient>'
+  + '<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#102B48"/><stop offset="58%" stop-color="#173A63"/><stop offset="100%" stop-color="#102B48"/></linearGradient>'
   + '<linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#284E80" stop-opacity="0.52"/><stop offset="100%" stop-color="#112542" stop-opacity="0.95"/></linearGradient></defs>'
   + '<rect width="750" height="400" fill="url(#s)"/>'
   + '<path d="M0 282L150 176l112 72 158-108 145 96 185-80v244H0z" fill="url(#m)"/>'
-  + '<path d="M0 322L210 214l140 68 185-92 215 98v112H0z" fill="#10233E" fill-opacity="0.9"/>'
+  + '<path d="M0 322L210 214l140 68 185-92 215 98v112H0z" fill="#102B48" fill-opacity="0.9"/>'
   + '</svg>',
 );
 
-const VIP_PERKS = [
-  {
-    id: "workspace",
-    iconKey: "perkShield",
-    highlight: true,
-    badge: "会员专属",
-    title: "家庭现金流沙盘与盯盘舱",
-    sub: "现金流沙盘 · 雷达 · 节点",
-    url: "/pages/workspace/index",
-  },
-  {
-    id: "hk",
-    iconKey: "perkRank",
-    title: "港股打新",
-    sub: "招股日程 · 暗盘与保荐人胜率",
-    url: "/pages/section/index?market=hk",
-  },
-  {
-    id: "us",
-    iconKey: "perkCompare",
-    title: "美股指数",
-    sub: "指数K线 · 宽基ETF与七雄",
-    url: "/pages/section/index?market=us",
-  },
-  {
-    id: "a",
-    iconKey: "perkShield",
-    title: "A股收息",
-    sub: "稳分红试算 · 除息日历与区间",
-    url: "/pages/section/index?market=a",
-  },
-  {
-    id: "overseas",
-    iconKey: "perkGlobe",
-    title: "海外身份与渠道",
-    sub: "高才优才续签 · 持牌机构查验",
-    url: "/pages/guide/index?topic=info",
-  },
-  {
-    id: "guru",
-    iconKey: "perkClub",
-    title: "名人持仓",
-    sub: "15家顶级机构季度重仓与调仓",
-    url: "/pages/section/index?market=guru",
-  },
-];
+const VIP_PERKS = Array.isArray(COMMUNITY.mePerks) && COMMUNITY.mePerks.length
+  ? COMMUNITY.mePerks
+  : [
+    {
+      id: "cashflow",
+      iconKey: "perkShield",
+      highlight: true,
+      kind: "tool",
+      title: "目标月领现金流沙盘",
+      sub: "12个月收息柱图 · 税后本金反推",
+      url: "/pages/workspace/index?tab=today",
+    },
+    {
+      id: "ipo",
+      iconKey: "perkRank",
+      kind: "tool",
+      title: "港股打新融资打和器",
+      sub: "FINI利息 · 规费 · 6档杠杆盈亏",
+      url: "/pages/workspace/index?tab=ipo",
+    },
+    {
+      id: "overseas",
+      iconKey: "perkGlobe",
+      kind: "tool",
+      title: "香港高才优才成本测算",
+      sub: "12项新政自评 · 7年账单与税费",
+      url: "/pages/workspace/index?tab=overseas",
+    },
+    {
+      id: "radar",
+      iconKey: "perkCompare",
+      kind: "tool",
+      title: "聪明钱×低估交叉雷达",
+      sub: "15家机构重仓交集 · 无限自选",
+      url: "/pages/workspace/index?tab=watch",
+    },
+    {
+      id: "club",
+      iconKey: "perkClub",
+      kind: "club",
+      title: "会员群与主理人1v1答疑",
+      sub: "招股暗盘提醒 · 365天实操互助",
+      url: "/pages/community/index",
+    },
+  ];
 
 function stepPriceCny(paidCount = 0) {
   const base = Number(COMMUNITY.priceCny) || 298;
@@ -87,32 +89,63 @@ function formatCodeText(raw) {
   return `#${clean.slice(-6)}`;
 }
 
+function computeExpiryProgress(fulfillment) {
+  const endsMs = fulfillment && fulfillment.endsAt ? Date.parse(fulfillment.endsAt) : NaN;
+  if (!Number.isFinite(endsMs)) {
+    return { remainingDays: null, expiryProgressPct: 100 };
+  }
+  const termDays = Math.max(1, Number(COMMUNITY.termDays) || 365);
+  const startsMs = fulfillment && fulfillment.startsAt ? Date.parse(fulfillment.startsAt) : NaN;
+  const totalDays = Number.isFinite(startsMs) && endsMs > startsMs
+    ? Math.max(1, Math.round((endsMs - startsMs) / 86400000))
+    : termDays;
+  const remainingDays = Math.max(0, Math.ceil((endsMs - Date.now()) / 86400000));
+  const expiryProgressPct = Math.max(4, Math.min(100, Math.round((remainingDays / totalDays) * 100)));
+  return { remainingDays, expiryProgressPct };
+}
+
 function buildLadderState(paidCount) {
   const hasCount = Number.isInteger(paidCount) && paidCount >= 0;
   const n = hasCount ? paidCount : 0;
+  const step = Number(COMMUNITY.stepPriceCny) || 100;
   const priceCny = stepPriceCny(n);
   const nextPriceCny = stepPriceCny(n + 1);
   const seatNumber = n + 1;
+  const coverage = COMMUNITY.dataCoverageText || "覆盖 106只港股 · 50只美A核心 · 15家顶级机构";
+
   let ladderSteps;
   if (n === 0) {
     ladderSteps = [
-      { seat: "第1位", price: `¥${stepPriceCny(0)}`, state: "now" },
-      { seat: "第2位", price: `¥${stepPriceCny(1)}`, state: "next" },
-      { seat: "第3位", price: `¥${stepPriceCny(2)}`, state: "next" },
+      { seat: "第1席", price: `¥${stepPriceCny(0)}`, state: "now" },
+      { seat: "第2席", price: `¥${stepPriceCny(1)}`, state: "next" },
+      { seat: "第3席", price: `¥${stepPriceCny(2)}`, state: "next" },
     ];
   } else if (n === 1) {
     ladderSteps = [
-      { seat: "第1位", price: `¥${stepPriceCny(0)}✓`, state: "sold" },
-      { seat: "第2位", price: `¥${priceCny}`, state: "now" },
-      { seat: "第3位", price: `¥${nextPriceCny}`, state: "next" },
+      { seat: "第1席", price: `¥${stepPriceCny(0)}✓`, state: "sold" },
+      { seat: "第2席", price: `¥${priceCny}`, state: "now" },
+      { seat: "第3席", price: `¥${nextPriceCny}`, state: "next" },
     ];
   } else {
     ladderSteps = [
-      { seat: `前${n}位`, price: "已售✓", state: "sold" },
-      { seat: `第${seatNumber}位`, price: `¥${priceCny}`, state: "now" },
-      { seat: `第${seatNumber + 1}位`, price: `¥${nextPriceCny}`, state: "next" },
+      { seat: `前${n}席`, price: "已定✓", state: "sold" },
+      { seat: `第${seatNumber}席`, price: `¥${priceCny}`, state: "now" },
+      { seat: `第${seatNumber + 1}席`, price: `¥${nextPriceCny}`, state: "next" },
     ];
   }
+
+  const seatTagText = !hasCount
+    ? "席位核对中…"
+    : (n >= COLD_START_THRESHOLD
+      ? `已有 ${n} 个家庭加入 · 当前第 ${seatNumber} 席`
+      : `当前第 ${seatNumber} 席创始名额 · 下一席立涨 ¥${step}`);
+  const seatSubText = !hasCount || n < COLD_START_THRESHOLD
+    ? coverage
+    : `每增1人 +¥${step} · 365天不自动续费`;
+  const seatPillText = !hasCount
+    ? "同步中"
+    : (n >= COLD_START_THRESHOLD ? `已有${n}个家庭加入` : `第${seatNumber}席创始名额`);
+
   return {
     seatReady: hasCount,
     joinedCount: hasCount ? n : null,
@@ -120,7 +153,9 @@ function buildLadderState(paidCount) {
     priceCny,
     nextPriceCny,
     perDayText: (priceCny / 365).toFixed(2),
-    seatTagText: hasCount ? `当前第${seatNumber}位创始席位 · 下一席立涨至¥${nextPriceCny}` : "席位核对中…",
+    seatTagText,
+    seatSubText,
+    seatPillText,
     ladderSteps,
   };
 }
@@ -195,6 +230,8 @@ Page({
     checking: false,
     joinedGroup: false,
     joinedExpiry: "",
+    remainingDays: null,
+    expiryProgressPct: 100,
     orderId: "",
     qrReady: Boolean(COMMUNITY.wechatQrImage),
     qrImage: COMMUNITY.wechatQrImage || "",
@@ -385,6 +422,9 @@ Page({
       const expiry = isPaid && rawOrder.fulfillment && rawOrder.fulfillment.endsAt
         ? displayBeijing(rawOrder.fulfillment.endsAt)
         : "";
+      const expProg = isPaid
+        ? computeExpiryProgress(rawOrder && rawOrder.fulfillment)
+        : { remainingDays: null, expiryProgressPct: 100 };
       const checkoutReady = Boolean(!consultOnlyMode && COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage && state.checkoutReady);
       if (state.profile || state.visitorCode) {
         this.applyRemoteProfile(state.profile || null, state.visitorCode);
@@ -397,6 +437,8 @@ Page({
         checking: false,
         joinedGroup: isPaid,
         joinedExpiry: expiry,
+        remainingDays: expProg.remainingDays,
+        expiryProgressPct: expProg.expiryProgressPct,
         orderId: (rawOrder && rawOrder.orderId) || "",
       });
       if (isPaid && openAfterPaid) {
@@ -752,8 +794,12 @@ Page({
   },
 
   openPerkEntry(e) {
-    const url = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.url;
-    if (url) openPage(url);
+    const ds = (e && e.currentTarget && e.currentTarget.dataset) || {};
+    if (ds.kind === "club" && this.data.joinedGroup && this.data.qrReady) {
+      this.openPaidQr();
+      return;
+    }
+    if (ds.url) openPage(ds.url);
   },
 
   openLegal() {

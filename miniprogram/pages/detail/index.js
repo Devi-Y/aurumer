@@ -3595,6 +3595,11 @@ function buildDetailReferencePlan(base, item, snapshot) {
     const sig = buildStrategySignal(item);
     const plan = fresh ? raw.pricePlan : null;
     const price = Number(raw.price);
+    const fmtUsRuler = (v) => {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return money(v);
+      return n >= 100 ? `$${Number(n.toFixed(1))}` : money(n);
+    };
     if (!fresh || !plan || !(price > 0) || !(plan.buy > 0) || !(plan.stop > 0) || !Array.isArray(plan.sell) || !plan.sell.length) {
       const closes = (Array.isArray(raw.history) ? raw.history : [])
         .map((v) => (v && typeof v === "object" ? Number(v.close) : Number(v)))
@@ -3615,21 +3620,31 @@ function buildDetailReferencePlan(base, item, snapshot) {
         ruler: hasHist ? {
           dotPct: histPos,
           tone: "settled",
-          leftLabel: `区间低 ${money(loRef)}`,
-          midLabel: `收盘 ${money(price)}`,
-          rightLabel: `区间高 ${money(hiRef)}`,
+          leftLabel: `区间低 ${fmtUsRuler(loRef)}`,
+          midLabel: `收盘 ${fmtUsRuler(price)}`,
+          rightLabel: `区间高 ${fmtUsRuler(hiRef)}`,
         } : null,
         rows: [],
       };
     }
     const noBuy = sig && sig.label === "风险升高";
+    const usPe = hasNumber(raw.fund && raw.fund.pe) ? Number(raw.fund.pe) : null;
+    const usDd52 = hasNumber(raw.drawdown52w) ? Number(raw.drawdown52w) : null;
+    const usMa200 = hasNumber(raw.ma200) ? Number(raw.ma200) : null;
+    const highPeNearHigh = usPe != null && usPe > 32 && usDd52 != null && usDd52 > -8 && usMa200 != null && price > usMa200;
     let verdictBadge = "价格适中 · 等低位";
     let verdictTone = "caution";
     if (price <= plan.stop) { verdictBadge = "跌破警戒 · 先观望"; verdictTone = "avoid"; }
     else if (price >= plan.sell[0]) { verdictBadge = "偏贵 · 分批止盈区"; verdictTone = "caution"; }
-    else if (!noBuy && price <= plan.buy) { verdictBadge = "偏便宜 · 可关注"; verdictTone = "worth"; }
+    else if (!noBuy && price <= plan.buy) {
+      if (highPeNearHigh) { verdictBadge = "估值不低 · 等回调"; verdictTone = "caution"; }
+      else { verdictBadge = "偏便宜 · 可关注"; verdictTone = "worth"; }
+    }
     else if (noBuy || (sig && sig.tone === "bad")) { verdictBadge = "风险偏高 · 暂不追"; verdictTone = "avoid"; }
-    else if (sig && sig.tone === "good") { verdictBadge = "偏便宜 · 可分批看"; verdictTone = "worth"; }
+    else if (sig && sig.tone === "good") {
+      if (highPeNearHigh) { verdictBadge = "估值不低 · 等回调"; verdictTone = "caution"; }
+      else { verdictBadge = "偏便宜 · 可分批看"; verdictTone = "worth"; }
+    }
     const gap = (lv) => {
       const pct = ((lv - price) / price) * 100;
       return `${pct >= 0 ? "+" : "−"}${Math.abs(pct).toFixed(1)}%`;
@@ -3639,6 +3654,11 @@ function buildDetailReferencePlan(base, item, snapshot) {
       const n = Number(v);
       if (!Number.isFinite(n)) return money(v);
       return sells.length > 1 && n >= 100 ? `$${n.toFixed(1)}` : money(n);
+    };
+    const fmtRuler = (v) => {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return money(v);
+      return n >= 100 ? `$${Number(n.toFixed(1))}` : money(n);
     };
     const spanLo = Math.min(plan.stop, price * 0.96);
     const spanHi = Math.max(sells[0], price * 1.04);
@@ -3660,21 +3680,21 @@ function buildDetailReferencePlan(base, item, snapshot) {
       ruler: !noBuy ? {
         dotPct,
         tone: verdictTone,
-        leftLabel: `低吸 ${money(plan.buy)}`,
-        midLabel: `现价 ${money(price)}`,
-        rightLabel: `止盈 ${fmtSell(sells[0])}`,
+        leftLabel: `低吸 ${fmtRuler(plan.buy)}`,
+        midLabel: `现价 ${fmtRuler(price)}`,
+        rightLabel: `止盈 ${fmtRuler(sells[0])}`,
       } : (hi52Ref > lo52Ref ? {
         dotPct: pos52Ref,
         tone: verdictTone,
-        leftLabel: `52周低 ${money(lo52Ref)}`,
-        midLabel: `现价 ${money(price)} (${pos52Ref}%位)`,
-        rightLabel: `52周高 ${money(hi52Ref)}`,
+        leftLabel: `52周低 ${fmtRuler(lo52Ref)}`,
+        midLabel: `现价 ${fmtRuler(price)} (${pos52Ref}%)`,
+        rightLabel: `52周高 ${fmtRuler(hi52Ref)}`,
       } : {
         dotPct,
         tone: verdictTone,
-        leftLabel: `防守 ${money(plan.stop)}`,
-        midLabel: `现价 ${money(price)}`,
-        rightLabel: `止盈 ${fmtSell(sells[0])}`,
+        leftLabel: `防守 ${fmtRuler(plan.stop)}`,
+        midLabel: `现价 ${fmtRuler(price)}`,
+        rightLabel: `止盈 ${fmtRuler(sells[0])}`,
       }),
       rows: [
         noBuy
@@ -3840,20 +3860,30 @@ function buildDetailReferencePlan(base, item, snapshot) {
     const domP = Number((domClose && domClose.price) || (raw.quotes && raw.quotes.domestic && raw.quotes.domestic.price));
     const domLo = Number(gPlan.domesticWatch && (gPlan.domesticWatch.high ?? gPlan.domesticWatch.low));
     const domHi = Number(gPlan.domesticUpper && (gPlan.domesticUpper.low ?? gPlan.domesticUpper.high));
+    const gScore = hasNumber(raw.answer && raw.answer.score) ? Number(raw.answer.score) : null;
+    const gActionRaw = String((raw.answer && raw.answer.action) || "");
+    const goldCautious = (gScore != null && gScore < 55) || /等待|观望/.test(gActionRaw);
+    const rawGoldTone = domP <= domLo ? "worth" : (domP >= domHi ? "avoid" : "caution");
+    const unifiedGoldTone = rawGoldTone === "worth" && goldCautious ? "caution" : rawGoldTone;
     const goldRuler = (domP > 0 && domLo > 0 && domHi > domLo)
       ? {
           dotPct: Math.max(5, Math.min(95, Math.round(((domP - domLo * 0.97) / (domHi * 1.03 - domLo * 0.97)) * 100))),
-          tone: domP <= domLo ? "worth" : (domP >= domHi ? "avoid" : "caution"),
+          tone: unifiedGoldTone,
           leftLabel: `低吸 ≤¥${domLo.toFixed(0)}`,
           midLabel: `沪金 ¥${domP.toFixed(0)}/克`,
           rightLabel: `偏贵 ≥¥${domHi.toFixed(0)}`,
         }
       : null;
+    const goldVerdictBadge = goldRuler
+      ? (rawGoldTone === "worth"
+        ? (goldCautious ? "低位观察 · 等待企稳" : "靠近低位关注区")
+        : (rawGoldTone === "avoid" ? "偏贵区 · 注意分批" : "对照高低区间"))
+      : "对照高低区间";
     return {
       stale: false,
       title: "黄金高低参考标尺",
-      verdictBadge: goldRuler && goldRuler.tone === "worth" ? "靠近低位关注区" : "对照高低区间",
-      verdictTone: goldRuler ? goldRuler.tone : "caution",
+      verdictBadge: goldVerdictBadge,
+      verdictTone: goldRuler ? unifiedGoldTone : "caution",
       summary: "",
       ruler: goldRuler,
       rows: [

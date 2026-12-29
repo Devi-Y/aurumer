@@ -715,7 +715,7 @@ const offers = offersModule.exports;
     assert(!source.includes("trackContact") && !source.includes("contact_open"), `${page}不应记录客服接触为转化`);
     assert(template.includes("disclosure}}"), `${page}的复制按钮旁边没写推广关系或收费说明`);
     assert(template.includes('bindtap="goBack"') && template.includes('bindtap="goHome"'), `${page}缺少返回和回首页`);
-    assert(!template.includes("接着看") && !source.includes("openNext") && !source.includes("workspace"), `${page}不应再有「接着看」或按关注数引流的模块`);
+    assert(!template.includes("接着看") && !source.includes("openNext") && (page === "二级页" || !source.includes("workspace")), `${page}不应再有「接着看」或按关注数引流的模块`);
   }
   assert(
     guideSource.includes('mode: "image"') && guideSource.includes("image: offer.image") && guideTemplate.includes('src="{{offer.image}}"') && guideTemplate.includes('show-menu-by-longpress="{{true}}"') && guideTemplate.includes("offer.mode === 'image'"),

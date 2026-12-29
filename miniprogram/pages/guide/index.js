@@ -265,6 +265,10 @@ Page({
   goHome() {
     goHome();
   },
+  openOverseasTool() {
+    track("path_open", { path: "workspace_overseas", from: `guide_${this.data.topic}` });
+    openPage("/pages/workspace/index?tab=overseas");
+  },
   openLegal() {
     openPage("/pages/legal/index");
   },

@@ -398,6 +398,48 @@ function monthDensitySvg(counts12, { width = 360, height = 84, activeMonth = 0 }
 }
 
 /**
+ * 9b. 深海蓝私行现金流主卡与沙盘通用 12 个月收息节奏微柱图 (miniMonthBarsSvg)
+ * 紧凑呈现全年 1-12 月派息分布，有派息月份以香槟金高亮，空月以柔和底轨示意。
+ */
+function miniMonthBarsSvg(monthCounts, {
+  width = 216,
+  height = 60,
+  activeColor = "#E0B879",
+  peakColor = "#F3D39B",
+  emptyColor = "rgba(255,255,255,0.18)",
+  baselineColor = "rgba(255,255,255,0.16)",
+} = {}) {
+  const counts = Array.from({ length: 12 }, (_, i) => Math.max(0, Number(monthCounts && monthCounts[i]) || 0));
+  const maxC = Math.max(1, ...counts);
+  const padX = 2;
+  const padTop = 6;
+  const padBottom = 6;
+  const plotW = width - padX * 2;
+  const plotH = Math.max(16, height - padTop - padBottom);
+  const slotW = plotW / 12;
+  const barW = Math.max(6, Math.min(12, slotW * 0.56));
+
+  const bars = counts.map((c, idx) => {
+    const x = padX + slotW * idx + (slotW - barW) / 2;
+    if (c <= 0) {
+      const eh = 5;
+      const ey = padTop + plotH - eh;
+      return `<rect x="${f1(x)}" y="${f1(ey)}" width="${f1(barW)}" height="${eh}" rx="2.5" fill="${emptyColor}"/>`;
+    }
+    const h = Math.max(10, (c / maxC) * plotH);
+    const y = padTop + plotH - h;
+    const fill = c >= maxC && maxC >= 2 ? peakColor : activeColor;
+    return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(barW)}" height="${f1(h)}" rx="2.5" fill="${fill}"/>`;
+  }).join("");
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
+    + `<line x1="${padX}" y1="${padTop + plotH}" x2="${width - padX}" y2="${padTop + plotH}" stroke="${baselineColor}" stroke-width="1"/>`
+    + bars
+    + "</svg>";
+  return toDataUri(svg);
+}
+
+/**
  * 10. 同起点收益率双曲线叠加走势对比图 (dualLineSvg)
  * 对标富途牛牛、东方财富、IBKR「个股 vs 基准指数/ETF」同起点累计涨跌幅叠加曲线图。
  */
@@ -664,7 +706,11 @@ function stepTradingDateBack(isoDay, tradeSteps) {
   return new Date(ts).toISOString().slice(5, 10);
 }
 
+const KLINE_PAD_LEFT = 10;
+const KLINE_PAD_RIGHT = 76;
+
 function buildKlineInteractive(rawBars, {
+  width = 640,
   maxBars = 42,
   endDate = "",
   isWeekly = false,
@@ -673,6 +719,7 @@ function buildKlineInteractive(rawBars, {
   prefix = "",
   digits = null,
   formatPrice = null,
+  padRight = KLINE_PAD_RIGHT,
 } = {}) {
   const all = normalizeKlineBars(rawBars);
   if (all.length < 3) return null;
@@ -739,7 +786,11 @@ function buildKlineInteractive(rawBars, {
   }
   const cleanEndMatch = String(inferredEnd || "").match(/(\d{4}-\d{2}-\d{2})/);
   const baseIso = cleanEndMatch ? cleanEndMatch[1] : "";
-  const slotW = 620 / bars.length;
+  const vbW = Number(width) > 100 ? Number(width) : 640;
+  const padL = KLINE_PAD_LEFT;
+  const padR = Number.isFinite(Number(padRight)) && Number(padRight) >= 10 ? Number(padRight) : KLINE_PAD_RIGHT;
+  const plotW = Math.max(120, vbW - padL - padR);
+  const slotW = plotW / bars.length;
 
   const points = bars.map((b, i) => {
     const [o, h, l, c] = b;
@@ -749,7 +800,7 @@ function buildKlineInteractive(rawBars, {
     const dateText = baseIso
       ? stepTradingDateBack(baseIso, stepsBack)
       : (isWeekly ? `近${bars.length - i}周` : `近${bars.length - i}日`);
-    const xPct = Number((((10 + slotW * (i + 0.5)) / 640) * 100).toFixed(1));
+    const xPct = Number((((padL + slotW * (i + 0.5)) / vbW) * 100).toFixed(1));
     return {
       idx: i,
       index: i,
@@ -783,7 +834,9 @@ function pickKlinePoint(points, touchX, rectLeft = 16, rectWidth = 310) {
   if (!Array.isArray(points) || !points.length || !Number.isFinite(Number(touchX))) return null;
   const w = Number(rectWidth) > 40 ? Number(rectWidth) : 310;
   const left = Number.isFinite(Number(rectLeft)) ? Number(rectLeft) : 16;
-  const ratio = Math.max(0, Math.min(0.9999, (Number(touchX) - left) / w));
+  const plotStart = left + (w * KLINE_PAD_LEFT) / 640;
+  const plotSpan = Math.max(20, (w * (640 - KLINE_PAD_LEFT - KLINE_PAD_RIGHT)) / 640);
+  const ratio = Math.max(0, Math.min(0.9999, (Number(touchX) - plotStart) / plotSpan));
   const idx = Math.max(0, Math.min(points.length - 1, Math.floor(ratio * points.length)));
   const pt = points[idx];
   return pt ? { active: true, ...pt } : null;
@@ -822,6 +875,7 @@ function klineSvg(rawBars, {
   maxBars = 40,
   buyPrice = null,
   sellPrice = null,
+  padRight = KLINE_PAD_RIGHT,
 } = {}) {
   const all = normalizeKlineBars(rawBars);
   if (all.length < 3) return "";
@@ -874,34 +928,36 @@ function klineSvg(rawBars, {
     ? bars.map((b) => b[4])
     : bars.map((b) => Math.max(0.0002, (b[1] - b[2]) / Math.max(b[0], 1e-6)));
   const hasVol = effectiveVols.some((v) => v > 0);
-  const padX = 10;
+  const padLeft = KLINE_PAD_LEFT;
+  const padR = Number.isFinite(Number(padRight)) && Number(padRight) >= 10 ? Number(padRight) : KLINE_PAD_RIGHT;
+  const rightEdge = width - padR;
   const padTop = 12;
   const priceBottom = hasVol ? Math.round(height * 0.75) : (height - 10);
   const priceH = Math.max(60, priceBottom - padTop);
   const volTop = priceBottom + 8;
   const volBottom = height - 6;
   const volH = Math.max(18, volBottom - volTop);
-  const plotW = width - padX * 2;
+  const plotW = Math.max(120, rightEdge - padLeft);
   const slotW = plotW / bars.length;
   const bodyW = Math.max(3.2, Math.min(18, slotW * 0.64));
   const yAt = (v) => padTop + (1 - (v - lo) / span) * priceH;
 
-  const gridD = [0.25, 0.5, 0.75].map((r) => `M${padX} ${f1(padTop + priceH * r)}H${width - padX}`).join("");
+  const gridD = [0.25, 0.5, 0.75].map((r) => `M${padLeft} ${f1(padTop + priceH * r)}H${rightEdge}`).join("");
   const grid = `<path d="${gridD}" stroke="#EAEFF5" stroke-width="1" fill="none"/>`;
 
   let refLines = "";
   if (buy !== null && sell !== null && sell > buy) {
     const yS = yAt(sell);
     const yB = yAt(buy);
-    refLines += `<rect x="${padX}" y="${f1(yS)}" width="${plotW}" height="${f1(Math.max(2, yB - yS))}" fill="#C89B5E" fill-opacity="0.06" rx="2"/>`;
+    refLines += `<rect x="${padLeft}" y="${f1(yS)}" width="${plotW}" height="${f1(Math.max(2, yB - yS))}" fill="#C89B5E" fill-opacity="0.06" rx="2"/>`;
   }
   if (buy !== null) {
     const yB = f1(yAt(buy));
-    refLines += `<line x1="${padX}" y1="${yB}" x2="${width - padX}" y2="${yB}" stroke="#198F5E" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.72"/>`;
+    refLines += `<line x1="${padLeft}" y1="${yB}" x2="${rightEdge}" y2="${yB}" stroke="#198F5E" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.72"/>`;
   }
   if (sell !== null) {
     const yS = f1(yAt(sell));
-    refLines += `<line x1="${padX}" y1="${yS}" x2="${width - padX}" y2="${yS}" stroke="#B88644" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.75"/>`;
+    refLines += `<line x1="${padLeft}" y1="${yS}" x2="${rightEdge}" y2="${yS}" stroke="#B88644" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.75"/>`;
   }
 
   const maxVol = hasVol ? Math.max(1e-6, ...effectiveVols) : 1;
@@ -917,8 +973,8 @@ function klineSvg(rawBars, {
     const [o, h, l, c] = b;
     const v = effectiveVols[i];
     const isUp = c >= o;
-    const cx = f1(padX + slotW * (i + 0.5));
-    const xL = f1(padX + slotW * (i + 0.5) - bodyW / 2);
+    const cx = f1(padLeft + slotW * (i + 0.5));
+    const xL = f1(padLeft + slotW * (i + 0.5) - bodyW / 2);
     const yH = f1(yAt(h));
     const yL = f1(yAt(l));
     const yO = yAt(o);
@@ -955,7 +1011,7 @@ function klineSvg(rawBars, {
   const buildMaPath = (arr) => {
     let d = "";
     arr.forEach((val, i) => {
-      const cx = f1(padX + slotW * (i + 0.5));
+      const cx = f1(padLeft + slotW * (i + 0.5));
       const cy = f1(yAt(val));
       d += i === 0 ? `M${cx},${cy}` : `L${cx},${cy}`;
     });
@@ -964,15 +1020,15 @@ function klineSvg(rawBars, {
   const ma20Path = `<path d="${buildMaPath(ma20)}" fill="none" stroke="#133A63" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.88"/>`;
   const ma5Path = `<path d="${buildMaPath(ma5)}" fill="none" stroke="#C89B5E" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
 
-  const hiX = f1(padX + slotW * (hiIdx + 0.5));
+  const hiX = f1(padLeft + slotW * (hiIdx + 0.5));
   const hiY = f1(yAt(bars[hiIdx][1]));
-  const loX = f1(padX + slotW * (loIdx + 0.5));
+  const loX = f1(padLeft + slotW * (loIdx + 0.5));
   const loY = f1(yAt(bars[loIdx][2]));
   const pins = `<circle cx="${hiX}" cy="${hiY}" r="3.2" fill="#FFFFFF" stroke="#D9483B" stroke-width="1.8"/>`
     + `<circle cx="${loX}" cy="${loY}" r="3.2" fill="#FFFFFF" stroke="#133A63" stroke-width="1.8"/>`;
 
   const volSep = hasVol
-    ? `<line x1="${padX}" y1="${priceBottom + 4}" x2="${width - padX}" y2="${priceBottom + 4}" stroke="#E5EAF1" stroke-width="1"/>`
+    ? `<line x1="${padLeft}" y1="${priceBottom + 4}" x2="${rightEdge}" y2="${priceBottom + 4}" stroke="#E5EAF1" stroke-width="1"/>`
     : "";
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
@@ -1105,6 +1161,7 @@ module.exports = {
   ipoTrackSvg,
   pentagonSvg,
   monthDensitySvg,
+  miniMonthBarsSvg,
   dualLineSvg,
   brandCrestSvg,
   homeHeroArtSvg,

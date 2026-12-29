@@ -106,6 +106,22 @@
     </view>
   </view>
 
+  <!-- 海外指引专属场景工具直达：30秒测香港高才/优才资格与 7 年总花费 -->
+  <view
+    wx:if="{{topic === 'info'}}"
+    class="guide-scene-entry"
+    bindtap="openOverseasTool"
+    hover-class="tap-active"
+    hover-start-time="0"
+    hover-stay-time="60"
+    role="button"
+    aria-role="button"
+    aria-label="30秒测香港高才/优才资格与7年总花费"
+  >
+    <text class="guide-scene-text">30秒测香港高才/优才资格与 7 年总花费</text>
+    <text class="guide-scene-arrow">›</text>
+  </view>
+
   <!-- 准备清单、税费细则与官方监管查验默认折叠收起，保持一屏清爽不冗长 -->
   <view wx:if="{{sections.length}}" class="guide-fold-wrap">
     <view

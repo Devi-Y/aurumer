@@ -186,18 +186,203 @@ async function fetchTencentUsExactQuotes(symbols) {
   }
 }
 
-async function fetchTencentFundQfqHistory(code = "sh515180") {
+async function fetchTencentFundQfqHistory(code = "sh515180", count = 250) {
   try {
-    const resp = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${code},day,,,90,qfq`, { signal: AbortSignal.timeout(10_000) });
+    const resp = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${code},day,,,${count},qfq`, { signal: AbortSignal.timeout(10_000) });
     const payload = await resp.json();
     const bars = payload?.data?.[code]?.qfqday || payload?.data?.[code]?.day || [];
     return bars
-      .map((b) => ({ date: String(b[0] || ""), close: Number(Number(b[2]).toFixed(3)) }))
-      .filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b.date) && Number.isFinite(b.close) && b.close > 0);
+      .map((b) => {
+        const date = String(b[0] || "");
+        const cl = Number(b[2]);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(cl) || cl <= 0) return null;
+        const c = Number(cl.toFixed(3));
+        const o = Number.isFinite(Number(b[1])) && Number(b[1]) > 0 ? Number(Number(b[1]).toFixed(3)) : c;
+        const h = Math.max(o, c, Number.isFinite(Number(b[3])) && Number(b[3]) > 0 ? Number(Number(b[3]).toFixed(3)) : c);
+        const l = Math.min(o, c, Number.isFinite(Number(b[4])) && Number(b[4]) > 0 ? Number(Number(b[4]).toFixed(3)) : c);
+        const v = Number.isFinite(Number(b[5])) && Number(b[5]) > 0 ? Number(b[5]) : 0;
+        return { date, open: o, high: h, low: l, close: c, volume: v };
+      })
+      .filter(Boolean);
   } catch {
     return [];
   }
 }
+
+function toCompactFundKlines(bars, maxCount = 75, alignPrice = null, digits = 3) {
+  const valid = (Array.isArray(bars) ? bars : []).filter((b) => b && Number.isFinite(Number(b.close)) && Number(b.close) > 0);
+  if (valid.length < 5) return [];
+  const slice = valid.slice(-maxCount);
+  const factor = 10 ** digits;
+  const maxVol = Math.max(0, ...slice.map((b) => Number(b.volume) || 0));
+  const out = slice.map((b) => {
+    const c = Math.round(Number(b.close) * factor) / factor;
+    const o = Number.isFinite(Number(b.open)) && Number(b.open) > 0 ? Math.round(Number(b.open) * factor) / factor : c;
+    const h = Math.max(o, c, Number.isFinite(Number(b.high)) && Number(b.high) > 0 ? Math.round(Number(b.high) * factor) / factor : c);
+    const l = Math.min(o, c, Number.isFinite(Number(b.low)) && Number(b.low) > 0 ? Math.round(Number(b.low) * factor) / factor : c);
+    const vPct = maxVol > 0 && Number(b.volume) > 0 ? Math.max(2, Math.min(100, Math.round((Number(b.volume) / maxVol) * 100))) : 0;
+    return [o, h, l, c, vPct];
+  });
+  const px = Number(alignPrice);
+  if (Number.isFinite(px) && px > 0 && out.length) {
+    const last = out[out.length - 1];
+    if (Math.abs(px - last[3]) / Math.max(last[3], 1e-6) < 0.04) {
+      const aligned = Math.round(px * factor) / factor;
+      last[3] = aligned;
+      last[1] = Math.max(last[1], last[0], aligned);
+      last[2] = Math.min(last[2], last[0], aligned);
+    }
+  }
+  return out;
+}
+
+function toWeeklyFundKlines(bars, maxWeeks = 28, alignPrice = null, digits = 3) {
+  const valid = (Array.isArray(bars) ? bars : []).filter((b) => b && Number.isFinite(Number(b.close)) && Number(b.close) > 0);
+  if (valid.length < 15) return [];
+  const weeks = [];
+  for (let end = valid.length; end > 0; end -= 5) {
+    const chunk = valid.slice(Math.max(0, end - 5), end);
+    if (!chunk.length) continue;
+    const o = Number(chunk[0].open) > 0 ? Number(chunk[0].open) : Number(chunk[0].close);
+    const c = Number(chunk[chunk.length - 1].close);
+    let h = Math.max(o, c);
+    let l = Math.min(o, c);
+    let vol = 0;
+    for (const d of chunk) {
+      h = Math.max(h, Number(d.high) || Number(d.close));
+      l = Math.min(l, Number(d.low) || Number(d.close));
+      vol += Number(d.volume) || 0;
+    }
+    weeks.push({ date: chunk[chunk.length - 1].date, open: o, high: h, low: l, close: c, volume: vol });
+  }
+  weeks.reverse();
+  return toCompactFundKlines(weeks, maxWeeks, alignPrice, digits);
+}
+
+async function fetchEastmoneyFundAnnualDividend(digits) {
+  try {
+    const resp = await fetch(`https://fundf10.eastmoney.com/fhsp_${digits}.html`, {
+      headers: { "user-agent": "Mozilla/5.0 (compatible; AurumRepair/1.0)" },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!resp.ok) return null;
+    const html = await resp.text();
+    const tableM = html.match(/<table[^>]*cfxq[\s\S]*?<\/table>/i);
+    if (!tableM) return null;
+    const cutoffIso = new Date(Date.now() - 370 * 86400_000).toISOString().slice(0, 10);
+    let totalPerUnit = 0;
+    let count = 0;
+    for (const m of tableM[0].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+      const cells = [...m[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)]
+        .map((c) => c[1].replace(/<[^>]+>/g, "").trim());
+      if (cells.length < 4) continue;
+      const exDate = cells[2];
+      const divMatch = cells[3].match(/每\s*10\s*份派现金\s*([\d.]+)\s*元/) || cells[3].match(/每份派现金\s*([\d.]+)\s*元/);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(exDate) || exDate < cutoffIso || !divMatch) continue;
+      const rawAmt = Number(divMatch[1]);
+      if (!Number.isFinite(rawAmt) || rawAmt <= 0) continue;
+      totalPerUnit += /每\s*10\s*份/.test(cells[3]) ? rawAmt / 10 : rawAmt;
+      count += 1;
+    }
+    return count > 0 && totalPerUnit > 0 ? Number(totalPerUnit.toFixed(4)) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchDanjuanIndexValuationMap() {
+  try {
+    const resp = await fetch("https://danjuanfunds.com/djapi/index_eva/dj", {
+      headers: { "user-agent": "Mozilla/5.0 (compatible; AurumRepair/1.0)" },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!resp.ok) return new Map();
+    const json = await resp.json();
+    const map = new Map();
+    for (const item of json?.data?.items || []) {
+      const code = String(item?.index_code || "").trim().toUpperCase();
+      const y = Number(item?.yeild ?? item?.yield);
+      if (!code || !Number.isFinite(y) || y <= 0) continue;
+      map.set(code, {
+        code,
+        yieldPct: y < 1 ? Number((y * 100).toFixed(2)) : Number(y.toFixed(2)),
+      });
+    }
+    return map;
+  } catch {
+    return new Map();
+  }
+}
+
+async function fetchYahooScalarIndex(cfg) {
+  try {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(cfg.symbol)}?interval=1d&range=1mo`;
+    const resp = await fetch(url, {
+      headers: { "user-agent": "Mozilla/5.0 (compatible; AurumRepair/1.0)" },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!resp.ok) return null;
+    const json = await resp.json();
+    const res0 = json?.chart?.result?.[0] || {};
+    const meta = res0.meta || {};
+    const tsList = Array.isArray(res0.timestamp) ? res0.timestamp : [];
+    const closes = (res0.indicators?.quote?.[0]?.close || []).map(Number).filter((v) => Number.isFinite(v) && v > 0);
+    const priceRaw = Number(meta.regularMarketPrice) || closes[closes.length - 1];
+    const prevRaw = closes.length >= 2 ? closes[closes.length - 2] : Number(meta.regularMarketPreviousClose ?? meta.previousClose);
+    if (!Number.isFinite(priceRaw) || priceRaw <= 0) return null;
+    const factor = 10 ** (cfg.digits ?? 2);
+    const price = Math.round(priceRaw * factor) / factor;
+    const prev = Number.isFinite(prevRaw) && prevRaw > 0 ? Math.round(prevRaw * factor) / factor : null;
+    const change = prev ? Math.round((priceRaw - prevRaw) * factor) / factor : 0;
+    const changePercent = prev ? Number((((priceRaw - prevRaw) / prevRaw) * 100).toFixed(2)) : 0;
+    const lastTs = tsList.length ? Number(tsList[tsList.length - 1]) * 1000 : (Number(meta.regularMarketTime) * 1000 || Date.now());
+    return {
+      key: cfg.key,
+      market: cfg.market,
+      name: cfg.name,
+      shortName: cfg.shortName,
+      code: cfg.code,
+      digits: cfg.digits ?? 2,
+      price,
+      change,
+      changePercent,
+      asOf: new Date(lastTs).toISOString().slice(0, 10),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchTencentRawQuotes(codes) {
+  try {
+    const resp = await fetch(`https://qt.gtimg.cn/q=${codes.join(",")}`, { signal: AbortSignal.timeout(8000) });
+    const text = new TextDecoder("gb18030").decode(await resp.arrayBuffer());
+    const map = new Map();
+    for (const line of text.split(/;\s*/)) {
+      const m = line.match(/v_([^=]+)="([^"]+)"/);
+      if (m) map.set(m[1].trim(), m[2].split("~"));
+    }
+    return map;
+  } catch {
+    return new Map();
+  }
+}
+
+function parseTencentBeijingIso(rawStamp, fallbackIso) {
+  const s = String(rawStamp || "").trim();
+  const m = s.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/);
+  if (m) {
+    const ts = Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}+08:00`);
+    if (Number.isFinite(ts) && ts <= Date.now() + 300_000) return new Date(ts).toISOString();
+  }
+  return fallbackIso;
+}
+
+const REPAIR_DIVIDEND_ETF_SPECS = [
+  { code: "515180.SH", digits: "515180", tcKey: "sh515180", name: "易方达中证红利ETF", shortName: "红利ETF", trackingIndex: "中证红利指数", trackingIndexCode: "000922", trackingIndexEvalCode: "SH000922", fundManager: "易方达基金", expenseRatio: "管理费 0.15% · 托管费 0.05%" },
+  { code: "512890.SH", digits: "512890", tcKey: "sh512890", name: "华泰柏瑞中证红利低波ETF", shortName: "红利低波ETF", trackingIndex: "中证红利低波动指数", trackingIndexCode: "H30269", trackingIndexEvalCode: "CSIH30269", fundManager: "华泰柏瑞基金", expenseRatio: "管理费 0.50% · 托管费 0.10%" },
+  { code: "510880.SH", digits: "510880", tcKey: "sh510880", name: "华泰柏瑞上证红利ETF", shortName: "上证红利ETF", trackingIndex: "上证红利指数", trackingIndexCode: "000015", trackingIndexEvalCode: "SH000015", fundManager: "华泰柏瑞基金", expenseRatio: "管理费 0.50% · 托管费 0.10%" },
+];
 
 async function fetchEastmoneyMutualFundScale(fundCode) {
   try {
@@ -232,25 +417,87 @@ export async function repairAndEnrichSnapshotFile(filePath) {
     if (v) Object.assign(q, v);
     if (q.dataStatus === "live" && q.fallbackReason) delete q.fallbackReason;
   }
-  for (const fund of snap.aShare?.funds || []) {
-    if (fund.dataStatus === "live" && fund.fallbackReason) delete fund.fallbackReason;
-    if (String(fund.code || "").startsWith("515180")) {
-      const qfqRows = await fetchTencentFundQfqHistory("sh515180");
-      if (qfqRows.length >= 20) {
+  const [tcExtraMap, danjuanMap, vixIdx, us10yIdx] = await Promise.all([
+    fetchTencentRawQuotes(["sh515180", "sh512890", "sh510880", "sh518880"]),
+    fetchDanjuanIndexValuationMap(),
+    fetchYahooScalarIndex({ key: "vix", market: "macro", symbol: "^VIX", name: "VIX恐慌指数", shortName: "VIX", code: "^VIX", digits: 2 }),
+    fetchYahooScalarIndex({ key: "us10y", market: "macro", symbol: "^TNX", name: "10年美债收益率", shortName: "10Y美债", code: "^TNX", digits: 2 }),
+  ]);
+
+  if (snap.aShare) {
+    if (!Array.isArray(snap.aShare.funds)) snap.aShare.funds = [];
+    for (const spec of REPAIR_DIVIDEND_ETF_SPECS) {
+      let fund = snap.aShare.funds.find((f) => String(f?.code || "").replace(/\.(SH|SZ)$/i, "") === spec.digits);
+      if (!fund) {
+        fund = {
+          code: spec.code,
+          name: spec.name,
+          shortName: spec.shortName,
+          assetType: "fund",
+          fundType: "ETF",
+          trackingIndex: spec.trackingIndex,
+          fundManager: spec.fundManager,
+          expenseRatio: spec.expenseRatio,
+        };
+        snap.aShare.funds.push(fund);
+      }
+      if (fund.dataStatus === "live" && fund.fallbackReason) delete fund.fallbackReason;
+      const tf = tcExtraMap.get(spec.tcKey);
+      if (tf && Number(tf[3]) > 0) {
+        fund.currentPrice = Number(Number(tf[3]).toFixed(3));
+        if (Number.isFinite(Number(tf[32]))) fund.changePercent = Number(Number(tf[32]).toFixed(2));
+        fund.dataStatus = "live";
+      }
+      const qfqBars = await fetchTencentFundQfqHistory(spec.tcKey, 250);
+      if (qfqBars.length >= 20) {
         if (Number.isFinite(Number(fund.currentPrice)) && fund.currentPrice > 0) {
-          qfqRows[qfqRows.length - 1].close = Number(Number(fund.currentPrice).toFixed(3));
+          qfqBars[qfqBars.length - 1] = { ...qfqBars[qfqBars.length - 1], close: Number(Number(fund.currentPrice).toFixed(3)) };
         }
-        fund.history = qfqRows;
+        fund.history = qfqBars.map((b) => ({ date: b.date, close: b.close }));
+        fund.asOf = qfqBars[qfqBars.length - 1].date;
+        const kl = toCompactFundKlines(qfqBars, 75, fund.currentPrice, 3);
+        if (kl.length >= 10) fund.klines = kl;
+        const wkl = toWeeklyFundKlines(qfqBars, 28, fund.currentPrice, 3);
+        if (wkl.length >= 6) fund.weekKlines = wkl;
       }
-      if (Array.isArray(fund.distributions) && fund.distributions.length && Number(fund.currentPrice) > 0) {
-        const cutoffYear = String(Number(new Date().toISOString().slice(0, 4)) - 1);
-        const recentSum = fund.distributions
-          .filter((d) => String(d.exDate || d.date || "") >= `${cutoffYear}-01-01`)
-          .reduce((s, d) => s + (Number(d.perUnit || d.amount || 0) || 0), 0);
-        if (recentSum > 0) {
-          fund.dividendYield = Number(((recentSum / Number(fund.currentPrice)) * 100).toFixed(2));
+      const curPx = Number(fund.currentPrice);
+      if (curPx > 0) {
+        const emAnnualDiv = await fetchEastmoneyFundAnnualDividend(spec.digits);
+        const idxEval = danjuanMap.get(spec.trackingIndexEvalCode);
+        if (emAnnualDiv && emAnnualDiv > 0) {
+          fund.annualDividend = emAnnualDiv;
+          fund.dividendYield = Number(((emAnnualDiv / curPx) * 100).toFixed(2));
+          fund.dividendYieldBasis = "cash_distribution";
+          fund.dividendYieldSource = "近12个月实派现金分红";
+        } else if (Number(fund.annualDividend) > 0 && Number(fund.dividendYield) > 0) {
+          fund.dividendYield = Number(((Number(fund.annualDividend) / curPx) * 100).toFixed(2));
+        } else if (idxEval?.yieldPct > 0) {
+          fund.dividendYield = Number(idxEval.yieldPct.toFixed(2));
+          fund.annualDividend = Number((curPx * (fund.dividendYield / 100)).toFixed(4));
+          fund.dividendYieldBasis = "index_reinvest";
+          fund.dividendYieldSource = `${spec.trackingIndex}(${spec.trackingIndexCode})股息率（基金分红滚入净值）`;
         }
       }
+    }
+  }
+
+  if (snap.globalMarkets && typeof snap.globalMarkets === "object") {
+    if (!snap.globalMarkets.indices || typeof snap.globalMarkets.indices !== "object") snap.globalMarkets.indices = {};
+    if (vixIdx && Number(vixIdx.price) > 0) snap.globalMarkets.indices.vix = vixIdx;
+    if (us10yIdx && Number(us10yIdx.price) > 0) snap.globalMarkets.indices.us10y = us10yIdx;
+  }
+
+  if (snap.gold && snap.gold.quotes) {
+    const tfGoldEtf = tcExtraMap.get("sh518880");
+    if (tfGoldEtf && Number(tfGoldEtf[3]) > 0) {
+      const todayIso = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+      snap.gold.quotes.etf518880 = {
+        code: "518880",
+        name: "华安黄金ETF",
+        price: Number(Number(tfGoldEtf[3]).toFixed(3)),
+        changePercent: Number.isFinite(Number(tfGoldEtf[32])) ? Number(Number(tfGoldEtf[32]).toFixed(2)) : null,
+        asOf: parseTencentBeijingIso(tfGoldEtf[30], `${todayIso}T07:15:00.000Z`),
+      };
     }
   }
 
@@ -823,6 +1070,84 @@ export async function repairAndEnrichSnapshotFile(filePath) {
       const scaleRows = await fetchEastmoneyMutualFundScale(fCode);
       if (scaleRows.length >= 2) inv.history = scaleRows;
     }
+    if (inv && Array.isArray(inv.history) && inv.history.length && Number(inv.history[0]?.portfolioValue) > 0) {
+      inv.portfolioValue = Number(inv.history[0].portfolioValue);
+      inv.portfolioValueCurrency = "CNY";
+    }
+  }
+
+  // Enrich AUM for the 3 HK funds when portfolioValue is missing
+  const missingHkIds = ["fidelity-china-special", "value-partners-classic", "jpm-china-growth"].filter((id) => {
+    const inv = (snap.investors || []).find((x) => x && x.id === id);
+    return inv && !(Number(inv.portfolioValue) > 0);
+  });
+  if (missingHkIds.length) {
+    let gbpUsd = 1.27;
+    const fxIdx = await fetchYahooScalarIndex({ key: "gbpusd", market: "fx", symbol: "GBPUSD=X", name: "GBP/USD", shortName: "GBP/USD", code: "GBP/USD", digits: 4 });
+    if (fxIdx && Number(fxIdx.price) > 0.8 && Number(fxIdx.price) < 2.0) gbpUsd = Number(fxIdx.price);
+    const headers = {
+      "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+      "Accept-Language": "en-GB,en;q=0.9",
+    };
+    let pdfParseFn = null;
+    try {
+      const srcPkg = path.resolve(root, "..", "01_源仓（权威）", "package.json");
+      pdfParseFn = createRequire(srcPkg)("pdf-parse");
+    } catch {}
+    await Promise.allSettled([
+      (async () => {
+        if (!missingHkIds.includes("fidelity-china-special") || !pdfParseFn) return;
+        const r = await fetch("https://www.fidelityinternational.com/FILPS/Documents/en/current/ret.en.gb.GB00B62Z3C74.pdf", { headers, signal: AbortSignal.timeout(12_000) });
+        if (!r.ok) return;
+        const { text } = await pdfParseFn(Buffer.from(await r.arrayBuffer()));
+        const m = text.match(/Total\s+Net\s+Assets\s*(?:\(TNA\))?\s*:?\s*£\s*([\d,.]+)\s*(bn|m|million|billion)/i);
+        const inv = (snap.investors || []).find((x) => x.id === "fidelity-china-special");
+        if (m && inv) {
+          const gbp = Number(m[1].replace(/,/g, "")) * (/^b/i.test(m[2]) ? 1e9 : 1e6);
+          if (gbp > 1e6) {
+            inv.portfolioValue = Math.round(gbp * gbpUsd);
+            inv.portfolioValueCurrency = "USD";
+            inv.fundSizeOriginal = `£${m[1]}${/^b/i.test(m[2]) ? "bn" : "m"}`;
+          }
+        }
+      })(),
+      (async () => {
+        if (!missingHkIds.includes("value-partners-classic") || !pdfParseFn) return;
+        const now = new Date();
+        for (let back = 0; back < 4; back += 1) {
+          const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1));
+          const url = `https://www.valuepartners-group.com/ftp/files/reports/vpaf/001_fact_sheet/eng/vpaf_fact_sheet_${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-01_en.pdf`;
+          const r = await fetch(url, { headers, signal: AbortSignal.timeout(12_000) });
+          if (!r.ok) continue;
+          const { text } = await pdfParseFn(Buffer.from(await r.arrayBuffer()));
+          const m = text.match(/Fund\s+size\s*:?\s*(?:USD|US\$)\s*([\d,.]+)\s*(billion|million|bn|m)/i);
+          const inv = (snap.investors || []).find((x) => x.id === "value-partners-classic");
+          if (m && inv) {
+            const usd = Number(m[1].replace(/,/g, "")) * (/^b/i.test(m[2]) ? 1e9 : 1e6);
+            if (usd > 1e6) {
+              inv.portfolioValue = Math.round(usd);
+              inv.portfolioValueCurrency = "USD";
+              inv.fundSizeOriginal = `USD ${m[1]}${/^b/i.test(m[2]) ? "bn" : "m"}`;
+            }
+          }
+          break;
+        }
+      })(),
+      (async () => {
+        if (!missingHkIds.includes("jpm-china-growth")) return;
+        const r = await fetch("https://www.fidelity.co.uk/factsheet-data/factsheet/GB0003435012-jpmorgan-china-growth-income-plc/key-statistics/", { headers, signal: AbortSignal.timeout(12_000) });
+        if (!r.ok) return;
+        const html = await r.text();
+        const m = html.match(/"totalAssets"\s*:\s*"?([\d.]+)"?/) || html.match(/"marketCapitalisation"\s*:\s*"?([\d.]+)"?/);
+        const gbp = m ? Number(m[1]) : NaN;
+        const inv = (snap.investors || []).find((x) => x.id === "jpm-china-growth");
+        if (Number.isFinite(gbp) && gbp > 1e6 && inv) {
+          inv.portfolioValue = Math.round(gbp * gbpUsd);
+          inv.portfolioValueCurrency = "USD";
+          inv.fundSizeOriginal = `£${(gbp / 1e6).toFixed(1)}m`;
+        }
+      })(),
+    ]);
   }
 
   await writeFile(filePath, `${JSON.stringify(snap, null, 2)}\n`);

@@ -106,10 +106,39 @@ function slimForMiniProgram(data) {
   return next;
 }
 
+function normalizeHkCodeKey(raw) {
+  const clean = String(raw || "").trim().toUpperCase().replace(/\.HK$/i, "");
+  return clean.replace(/^0+/, "") || clean;
+}
+
+function isSettledHkHistoryItem(h, todayCn) {
+  if (!h || typeof h !== "object") return false;
+  const ld = String(h.listingDate || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ld) || ld > todayCn) return false;
+  const rev = h.historicalReview || {};
+  const hasChange = (rev.firstDayChange !== null && rev.firstDayChange !== undefined && Number.isFinite(Number(rev.firstDayChange)))
+    || (h.firstDayChange !== null && h.firstDayChange !== undefined && Number.isFinite(Number(h.firstDayChange)));
+  const hasClose = (rev.firstDayClose !== null && rev.firstDayClose !== undefined && Number.isFinite(Number(rev.firstDayClose)))
+    || (h.firstDayClose !== null && h.firstDayClose !== undefined && Number.isFinite(Number(h.firstDayClose)));
+  return hasChange || hasClose;
+}
+
 function buildHomeBootPayload(snap) {
   const subs = {};
   const todayCn = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
-  const listings = (snap?.hk?.listings || []).filter((l) => !(l && l.withdrawn));
+  const settledHkCodes = new Set(
+    (snap?.hk?.history || [])
+      .filter((h) => isSettledHkHistoryItem(h, todayCn))
+      .map((h) => normalizeHkCodeKey(h.code || h.stockCode || h.id))
+      .filter(Boolean),
+  );
+  const listings = (snap?.hk?.listings || []).filter((l) => {
+    if (!l || l.withdrawn) return false;
+    const ld = String(l.listingDate || "").slice(0, 10);
+    const codeKey = normalizeHkCodeKey(l.code || l.rawCode || l.stockCode);
+    if (codeKey && settledHkCodes.has(codeKey) && /^\d{4}-\d{2}-\d{2}$/.test(ld) && ld <= todayCn) return false;
+    return true;
+  });
   const hkDates = listings.map((l) => [
     String((l && (l.offerDeadline || l.offerEnd)) || "").slice(0, 10),
     String((l && l.listingDate) || "").slice(0, 10),

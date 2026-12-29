@@ -72,49 +72,115 @@
         </view>
       </view>
 
-      <!-- 在招/待招新股扁平白卡（无套娃框、无多余时间轴） -->
+      <!-- 今日/近期已上市新股首日战绩高亮条（自动与待上市去重） -->
+      <view wx:if="{{hkTodayListed.length}}" class="hk-today-strip">
+        <view class="hk-today-head">
+          <text class="hk-today-title">今日/近期上市首日战绩</text>
+          <text class="hk-today-sub">已挂牌收盘</text>
+        </view>
+        <view
+          wx:for="{{hkTodayListed}}"
+          wx:key="id"
+          class="hk-today-row"
+          data-id="{{item.id}}"
+          bindtap="openHkDetail"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          aria-role="button"
+        >
+          <view class="hk-today-left">
+            <text class="hk-today-name">{{item.name}}</text>
+            <text class="hk-today-meta">{{item.code}} · {{item.dateTag}}</text>
+          </view>
+          <view class="hk-today-right">
+            <text class="hk-today-fd is-{{item.firstDayTone}}">首日 {{item.firstDayText}}</text>
+            <text wx:if="{{item.pnlText}}" class="hk-today-pnl is-{{item.pnlTone}}">{{item.pnlText}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 在招/待上市新股卡片（待上市采用紧凑半高卡，首屏可同看多只） -->
       <view class="hk-stock-list" wx:if="{{hkApplyShown.length}}">
         <view
           wx:for="{{hkApplyShown}}"
           wx:key="id"
-          class="hk-stock-row hk-ipo-flat"
+          class="hk-stock-row hk-ipo-flat {{item.pendingList ? 'hk-ipo-compact' : ''}}"
           data-id="{{item.id}}"
           bindtap="openHkDetail"
           hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
           aria-role="button"
           aria-label="{{item.name}}，{{item.code}}，{{item.badgeText}}，{{item.deadlineLabel}}"
         >
-          <view class="hk-row-between">
-            <view class="hk-row-name-wrap">
-              <text class="hk-stock-name">{{item.name}}</text>
-              <text class="hk-stock-subline">{{item.code}} · {{item.applyWindowText || item.deadlineLabel}}</text>
-            </view>
-            <text class="hk-badge tone-{{item.tone}}">{{item.statusLabel}}</text>
-          </view>
-
-          <view class="hk-stat-table">
-            <view wx:for="{{item.stats}}" wx:for-item="stat" wx:key="label" class="hk-stat-cell">
-              <text class="hk-stat-tile-k">{{stat.label}}</text>
-              <text class="hk-stat-tile-v">{{stat.value}}</text>
-            </view>
-          </view>
-
-          <view wx:if="{{item.decisionScore || (item.shortChips && item.shortChips.length)}}" class="hk-flat-dec">
-            <view wx:if="{{item.decisionScore}}" class="hk-score-meter" aria-hidden="true">
-              <text class="hk-score-k">五维评分</text>
-              <view class="hk-score-track"><view class="hk-score-fill tone-{{item.tone}}" style="width: {{item.decisionScore}}%;"></view></view>
-              <text class="hk-score-v">{{item.decisionScore}}分</text>
-            </view>
-            <view wx:if="{{item.shortChips && item.shortChips.length}}" class="hk-kv-strip">
-              <view wx:for="{{item.shortChips}}" wx:for-item="chip" wx:key="key" class="hk-kv-col tone-{{chip.tone}}">
-                <text class="hk-dec-chip-k">{{chip.label}}</text>
-                <text class="hk-dec-chip-v">{{chip.value}}</text>
+          <block wx:if="{{item.pendingList}}">
+            <view class="hk-row-between hk-cmp-head">
+              <view class="hk-cmp-title-wrap">
+                <text class="hk-stock-name">{{item.name}}</text>
+                <text class="hk-cmp-code">{{item.code}}</text>
+              </view>
+              <view class="hk-cmp-head-right">
+                <text class="hk-badge tone-{{item.tone}}">{{item.statusLabel}}</text>
+                <text class="hk-cmp-more">详情 ›</text>
               </view>
             </view>
-          </view>
-          <view class="hk-cta-bar {{item.isPrimaryCta ? 'is-primary' : ''}}" aria-hidden="true">
-            <text class="hk-cta-text">查看详情</text>
-          </view>
+
+            <view wx:if="{{item.compactPills && item.compactPills.length}}" class="hk-cmp-pills">
+              <text wx:for="{{item.compactPills}}" wx:for-item="pill" wx:key="*this" class="hk-cmp-pill">{{pill}}</text>
+              <text class="hk-cmp-window">{{item.applyWindowText}}</text>
+            </view>
+
+            <view class="hk-cmp-stat-row">
+              <view wx:for="{{item.compactStats}}" wx:for-item="stat" wx:key="label" class="hk-cmp-stat-col">
+                <text class="hk-cmp-stat-k">{{stat.label}}</text>
+                <text class="hk-cmp-stat-v">{{stat.value}}</text>
+              </view>
+            </view>
+
+            <view wx:if="{{item.decisionScore || item.breakevenText}}" class="hk-cmp-score-line">
+              <view wx:if="{{item.decisionScore}}" class="hk-score-meter is-compact" aria-hidden="true">
+                <text class="hk-score-k">评分</text>
+                <view class="hk-score-track"><view class="hk-score-fill tone-{{item.tone}}" style="width: {{item.decisionScore}}%;"></view></view>
+                <text class="hk-score-v">{{item.decisionScore}}分</text>
+              </view>
+              <text class="hk-cmp-be">{{item.breakevenText || '已截止 · 盯暗盘'}}</text>
+            </view>
+          </block>
+
+          <block wx:else>
+            <view class="hk-row-between">
+              <view class="hk-row-name-wrap">
+                <text class="hk-stock-name">{{item.name}}</text>
+                <text class="hk-stock-subline">{{item.code}} · {{item.applyWindowText || item.deadlineLabel}}</text>
+              </view>
+              <text class="hk-badge tone-{{item.tone}}">{{item.statusLabel}}</text>
+            </view>
+
+            <view wx:if="{{item.compactPills && item.compactPills.length}}" class="hk-cmp-pills">
+              <text wx:for="{{item.compactPills}}" wx:for-item="pill" wx:key="*this" class="hk-cmp-pill">{{pill}}</text>
+            </view>
+
+            <view class="hk-stat-table">
+              <view wx:for="{{item.stats}}" wx:for-item="stat" wx:key="label" class="hk-stat-cell">
+                <text class="hk-stat-tile-k">{{stat.label}}</text>
+                <text class="hk-stat-tile-v">{{stat.value}}</text>
+              </view>
+            </view>
+
+            <view wx:if="{{item.decisionScore || (item.shortChips && item.shortChips.length)}}" class="hk-flat-dec">
+              <view wx:if="{{item.decisionScore}}" class="hk-score-meter" aria-hidden="true">
+                <text class="hk-score-k">五维评分</text>
+                <view class="hk-score-track"><view class="hk-score-fill tone-{{item.tone}}" style="width: {{item.decisionScore}}%;"></view></view>
+                <text class="hk-score-v">{{item.decisionScore}}分</text>
+              </view>
+              <view wx:if="{{item.shortChips && item.shortChips.length}}" class="hk-kv-strip">
+                <view wx:for="{{item.shortChips}}" wx:for-item="chip" wx:key="key" class="hk-kv-col tone-{{chip.tone}}">
+                  <text class="hk-dec-chip-k">{{chip.label}}</text>
+                  <text class="hk-dec-chip-v">{{chip.value}}</text>
+                </view>
+              </view>
+            </view>
+            <view class="hk-cta-bar {{item.isPrimaryCta ? 'is-primary' : ''}}" aria-hidden="true">
+              <text class="hk-cta-text">查看详情</text>
+            </view>
+          </block>
         </view>
         <view
           wx:if="{{hkStaleApplyCount > 0}}"
@@ -510,6 +576,9 @@
         </view>
         <image wx:else class="us-idx-area-img" src="{{usIndexBoard.chartSrc}}" mode="scaleToFill" aria-hidden="true"></image>
       </block>
+      <view wx:if="{{usIndexBoard.macroStripText}}" class="us-macro-hairline">
+        <text class="us-macro-hairline-text">{{usIndexBoard.macroStripText}}</text>
+      </view>
     </view>
 
     <view class="us-tabs">
@@ -805,6 +874,25 @@
 
     <block wx:if="{{usSubTab === 'etf' && usEtfList.length}}">
       <view class="us-etf-panel">
+        <view wx:if="{{usEtfTriCompare.length}}" class="us-etf-tri-strip">
+          <view
+            wx:for="{{usEtfTriCompare}}"
+            wx:key="symbol"
+            class="us-etf-tri-col"
+            data-id="{{item.symbol}}"
+            bindtap="openUsDetail"
+            hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+            role="button"
+            aria-role="button"
+          >
+            <view class="us-etf-tri-top">
+              <text class="us-etf-tri-sym">{{item.symbol}}</text>
+              <text class="us-etf-tri-sub">{{item.sub}}</text>
+            </view>
+            <text class="us-etf-tri-val is-{{item.mainTone}}">{{item.mainMetric}}</text>
+            <text class="us-etf-tri-fee">{{item.feeText}}</text>
+          </view>
+        </view>
         <view class="guru-conc-head">
           <text class="guru-conc-title">美股 6 大宽基与月派高息 ETF</text>
           <text class="guru-conc-sum">费率 · 息率 · 52周高低位置</text>
@@ -875,11 +963,12 @@
           aria-label="{{item.name}}，{{item.code}}，{{item.verdictBadge}}，{{item.priceText}}，{{item.changeText}}"
         >
           <view class="us-row-name-col">
-            <text class="us-stock-name">{{item.name}}</text>
+            <view class="us-name-verdict-line">
+              <text class="us-stock-name">{{item.name}}</text>
+              <text wx:if="{{item.shortVerdict}}" class="us-zone-pill tone-{{item.verdictTone}}">{{item.shortVerdict}}</text>
+            </view>
             <view class="plain-sub-row">
-              <text class="plain-sub-meta">{{item.code}}</text>
-              <text class="plain-dot">·</text>
-              <text class="plain-verdict tone-{{item.verdictTone}}">{{item.shortVerdict}}</text>
+              <text class="plain-sub-meta">{{item.rowSubPrefix || item.code}}</text>
             </view>
           </view>
           <image wx:if="{{item.hasSpark}}" class="us-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
@@ -915,11 +1004,12 @@
           aria-label="{{item.name}}，{{item.code}}，{{item.verdictBadge}}，{{item.asOfText}}，历史价格 {{item.priceText}}，报价日涨跌 {{item.changeText}}，{{item.eventDate}} {{item.event}}"
         >
           <view class="us-row-name-col">
-            <text class="us-stock-name">{{item.name}}</text>
+            <view class="us-name-verdict-line">
+              <text class="us-stock-name">{{item.name}}</text>
+              <text wx:if="{{item.shortVerdict}}" class="us-zone-pill tone-{{item.verdictTone}}">{{item.shortVerdict}}</text>
+            </view>
             <view class="plain-sub-row">
-              <text class="plain-sub-meta">{{item.code}}</text>
-              <text class="plain-dot">·</text>
-              <text class="plain-verdict tone-{{item.verdictTone}}">{{item.shortVerdict}}</text>
+              <text class="plain-sub-meta">{{item.rowSubPrefix || item.code}}</text>
             </view>
           </view>
           <image wx:if="{{item.hasSpark}}" class="us-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
@@ -978,25 +1068,17 @@
     </block>
   </view>
 
-  <!-- A股收息：首屏即见稳分红榜，红利ETF独立子页签，行业环图仅放全部20只 -->
+  <!-- A股收息：3宽大主Tab + 深海蓝私行现金流主卡 + 3列决策股票行 + 3只红利ETF横比 -->
   <view wx:if="{{market === 'a'}}" class="page-card a-card">
-    <view class="a-tabs is-five-tabs">
+    <view class="a-tabs is-three-tabs">
       <view
-        class="a-tab {{aSubTab === 'stable' ? 'is-active' : ''}}"
-        data-id="stable"
+        class="a-tab {{aSubTab === 'picks' ? 'is-active' : ''}}"
+        data-id="picks"
         bindtap="switchASubTab"
         hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
         aria-role="button"
-        aria-selected="{{aSubTab === 'stable'}}"
-      >稳分红</view>
-      <view
-        class="a-tab {{aSubTab === 'yield' ? 'is-active' : ''}}"
-        data-id="yield"
-        bindtap="switchASubTab"
-        hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-        aria-role="button"
-        aria-selected="{{aSubTab === 'yield'}}"
-      >高股息</view>
+        aria-selected="{{aSubTab === 'picks'}}"
+      >收息选股</view>
       <view
         class="a-tab {{aSubTab === 'etf' ? 'is-active' : ''}}"
         data-id="etf"
@@ -1013,67 +1095,170 @@
         aria-role="button"
         aria-selected="{{aSubTab === 'calendar'}}"
       >派息月历</view>
-      <view
-        class="a-tab {{aSubTab === 'all' ? 'is-active' : ''}}"
-        data-id="all"
-        bindtap="switchASubTab"
-        hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-        aria-role="button"
-        aria-selected="{{aSubTab === 'all'}}"
-      >全部20只</view>
     </view>
 
-    <!-- 扁平收息本金白卡：投入本金 + 3格关键数据 + 1行国债利差注脚 -->
-    <view wx:if="{{aSubTab !== 'heatmap' && aSubTab !== 'etf'}}" class="a-xiji-board a-flat-card">
-      <view class="a-calc-strip">
-        <text class="a-calc-label">投入本金</text>
-        <view class="a-calc-pills">
-          <text class="a-calc-pill {{aPrincipalWan === 1 ? 'is-active' : ''}}" data-wan="1" bindtap="selectAPrincipal" aria-role="button">1万</text>
-          <text class="a-calc-pill {{aPrincipalWan === 5 ? 'is-active' : ''}}" data-wan="5" bindtap="selectAPrincipal" aria-role="button">5万</text>
-          <text class="a-calc-pill {{aPrincipalWan === 10 ? 'is-active' : ''}}" data-wan="10" bindtap="selectAPrincipal" aria-role="button">10万</text>
-          <text class="a-calc-pill {{aPrincipalWan === 50 ? 'is-active' : ''}}" data-wan="50" bindtap="selectAPrincipal" aria-role="button">50万</text>
-        </view>
-      </view>
-      <view wx:if="{{aSubTab !== 'calendar' && aCashHero}}" class="a-cash-hero-grid" aria-hidden="true">
-        <view class="a-cash-cell">
-          <text class="a-cash-v is-em">{{aCashHero.annualText}}</text>
-          <text class="a-cash-k">预计年领</text>
-        </view>
-        <view class="a-cash-cell">
-          <text class="a-cash-v">{{aCashHero.monthlyText}}</text>
-          <text class="a-cash-k">折合月均</text>
-        </view>
-        <view class="a-cash-cell">
-          <text class="a-cash-v">{{aCashHero.avgYieldText}}</text>
-          <text class="a-cash-k">组合均息</text>
-        </view>
-      </view>
-      <view wx:if="{{aSubTab !== 'calendar' && aCashHero && aCashHero.bondSpreadShort}}" class="a-bond-note" aria-hidden="true">
-        <text>{{aCashHero.bondSpreadShort}}</text>
-      </view>
-    </view>
-    <view wx:if="{{aSubTab === 'all' && aSectorDonut}}" class="a-sector-strip a-flat-card" aria-hidden="true">
-      <view class="a-sector-donut-wrap">
-        <image class="a-sector-donut-img" src="{{aSectorDonut.src}}" mode="aspectFit"></image>
-        <text class="a-sector-donut-center">{{aSectorDonut.centerMain}}</text>
-      </view>
-      <view class="a-sector-legend">
-        <view wx:for="{{aSectorDonut.legend}}" wx:key="key" class="a-sector-key is-rich">
-          <view class="a-sector-key-top">
-            <view class="a-sector-dot" style="background: {{item.color}};"></view>
-            <text class="a-sector-name">{{item.label}}</text>
-            <text class="a-sector-cnt">{{item.countText}}</text>
+    <block wx:if="{{aSubTab === 'picks'}}">
+      <!-- 深海蓝私行现金流主卡：投入本金 + 大号年领 & 12月微柱图 + 国债息差双进度条 + 近期除息/免税规则 -->
+      <view wx:if="{{aCashHero}}" class="a-pb-hero a-cash-hero">
+        <view class="a-pb-row1">
+          <text class="a-pb-lbl">投入本金</text>
+          <view class="a-pb-pills">
+            <text class="a-pb-pill {{aPrincipalWan === 1 ? 'is-active' : ''}}" data-wan="1" bindtap="selectAPrincipal" aria-role="button">1万</text>
+            <text class="a-pb-pill {{aPrincipalWan === 5 ? 'is-active' : ''}}" data-wan="5" bindtap="selectAPrincipal" aria-role="button">5万</text>
+            <text class="a-pb-pill {{aPrincipalWan === 10 ? 'is-active' : ''}}" data-wan="10" bindtap="selectAPrincipal" aria-role="button">10万</text>
+            <text class="a-pb-pill {{aPrincipalWan === 50 ? 'is-active' : ''}}" data-wan="50" bindtap="selectAPrincipal" aria-role="button">50万</text>
           </view>
-          <text wx:if="{{item.avgYieldText}}" class="a-sector-yield">{{item.avgYieldText}}</text>
+        </view>
+
+        <view class="a-pb-row2">
+          <view class="a-pb-cash-col">
+            <view class="a-pb-annual-line">
+              <text class="a-pb-annual">{{aCashHero.annualText}}</text>
+              <text class="a-pb-unit">/年</text>
+            </view>
+            <text class="a-pb-sub">月均 {{aCashHero.monthlyText}} · 均息 {{aCashHero.avgYieldText}}</text>
+          </view>
+          <view
+            wx:if="{{aCashHero.rhythmBars && aCashHero.rhythmBars.length}}"
+            class="a-pb-rhythm"
+            bindtap="jumpToACalendar"
+            hover-class="a-pb-rhythm-tap" hover-start-time="0" hover-stay-time="60"
+            role="button"
+            aria-role="button"
+            aria-label="查看12个月派息月历"
+          >
+            <view class="a-pb-rhythm-bars">
+              <view wx:for="{{aCashHero.rhythmBars}}" wx:key="month" class="a-pb-rbar-slot a-month-bar">
+                <view class="a-pb-rbar-fill {{item.active ? 'is-gold' : ''}}" style="height: {{item.heightPct}}%;"></view>
+              </view>
+            </view>
+            <view class="a-pb-rhythm-ticks">
+              <text>1</text>
+              <text>4</text>
+              <text>7</text>
+              <text>10</text>
+              <text class="is-gold-lbl">12月 ›</text>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{aCashHero.bondVisual}}" class="a-pb-row3">
+          <view class="a-pb-bond-bars">
+            <view class="a-pb-bbar-line">
+              <text class="a-pb-bbar-k">收息组合 {{aCashHero.avgYieldText}}</text>
+              <view class="a-pb-bbar-track">
+                <view class="a-pb-bbar-fill is-gold" style="width: {{aCashHero.bondVisual.equityPct}}%;"></view>
+              </view>
+            </view>
+            <view class="a-pb-bbar-line">
+              <text class="a-pb-bbar-k is-muted">10年国债 {{aCashHero.bondVisual.bondYieldText}}</text>
+              <view class="a-pb-bbar-track">
+                <view class="a-pb-bbar-fill is-slate" style="width: {{aCashHero.bondVisual.bondPct}}%;"></view>
+              </view>
+            </view>
+          </view>
+          <view class="a-pb-bond-extra">
+            <text class="a-pb-extra-k">比国债多领</text>
+            <text class="a-pb-extra-v">{{aCashHero.bondVisual.extraBadge}}</text>
+          </view>
+        </view>
+
+        <view class="a-pb-row4">
+          <text class="a-pb-upcoming" bindtap="openAUpcomingStock">{{aUpcomingHero ? aUpcomingHero.text : '全年多月除息 · 点右上柱图查派息月历'}}</text>
+          <text class="a-pb-tax-btn" catchtap="openADividendTaxSheet" role="button" aria-role="button">免税规则 ⓘ</text>
         </view>
       </view>
-    </view>
+
+      <!-- 4个轻量筛选胶囊（单行居中，零折行） -->
+      <view class="a-pick-pills">
+        <text class="a-pick-pill a-sort-pill {{aPickFilter === 'stable' ? 'is-active' : ''}}" data-filter="stable" data-sort="stable" bindtap="switchAPickFilter" role="button" aria-role="button">稳分红</text>
+        <text class="a-pick-pill a-sort-pill {{aPickFilter === 'yield' ? 'is-active' : ''}}" data-filter="yield" data-sort="yield" bindtap="switchAPickFilter" role="button" aria-role="button">高股息</text>
+        <text class="a-pick-pill a-sort-pill {{aPickFilter === 'low' ? 'is-active' : ''}}" data-filter="low" data-sort="low" bindtap="switchAPickFilter" role="button" aria-role="button">低位优先</text>
+        <text class="a-pick-pill a-sort-pill {{aPickFilter === 'all' ? 'is-active' : ''}}" data-filter="all" data-sort="all" bindtap="switchAPickFilter" role="button" aria-role="button">全部20只</text>
+      </view>
+
+      <view wx:if="{{aPickFilter === 'all'}}" class="sort-bar a-all-sort-bar">
+        <text class="sort-pill {{aAllSort === 'default' ? 'is-active' : ''}}" data-sort="default" bindtap="sortAAll" aria-role="button">默认</text>
+        <text class="sort-pill {{aAllSort === 'yield' ? 'is-active' : ''}}" data-sort="yield" bindtap="sortAAll" aria-role="button">股息率高</text>
+        <text class="sort-pill {{aAllSort === 'stable' ? 'is-active' : ''}}" data-sort="stable" bindtap="sortAAll" aria-role="button">分红更稳</text>
+        <text class="sort-pill {{aAllSort === 'pb' ? 'is-active' : ''}}" data-sort="pb" bindtap="sortAAll" aria-role="button">市净率低</text>
+      </view>
+
+      <!-- 3列决策股票行：左（排名+名称+买点胶囊+代码月份+连派说明）/ 中（60日折线+5年稳派点阵）/ 右（股息率+动态年领+现价涨跌） -->
+      <view class="a-rows a-flat-card a-dec-list" wx:if="{{aPickList.length}}">
+        <view
+          wx:for="{{aPickList}}"
+          wx:key="id"
+          class="a-row a-dec-row"
+          data-id="{{item.id}}"
+          bindtap="openADetail"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          aria-role="button"
+          aria-label="{{item.name}}，{{item.actionTag}}，股息率{{item.yieldHeroText}}，{{item.cashShortText}}"
+        >
+          <view class="a-dec-left">
+            <view class="a-dec-l1">
+              <text class="a-rank {{item.rank <= 3 ? 'is-top' : ''}}">{{item.rank}}</text>
+              <text class="a-stock-name">{{item.name}}</text>
+              <text class="a-zone-pill tone-{{item.actionTone}}">{{item.actionTag}}</text>
+            </view>
+            <text class="a-dec-l2">{{item.codeShort}}{{item.payoutMonthsTag ? ' · ' + item.payoutMonthsTag : ''}}</text>
+            <text class="a-dec-l3 {{item.hasUpcomingEx ? 'is-upcoming' : ''}}">{{item.stabilityNote}}</text>
+          </view>
+
+          <view class="a-dec-mid" aria-hidden="true">
+            <image wx:if="{{item.cleanSparkSrc}}" class="a-dec-spark" src="{{item.cleanSparkSrc}}" mode="scaleToFill"></image>
+            <view wx:else class="a-dec-spark"></view>
+            <view wx:if="{{item.yearDots && item.yearDots.length}}" class="a-dec-dots">
+              <view wx:for="{{item.yearDots}}" wx:for-item="dot" wx:key="year" class="a-dec-dot is-{{dot.state}}"></view>
+            </view>
+          </view>
+
+          <view class="a-dec-right">
+            <text class="a-dec-yield">{{item.yieldHeroText}}</text>
+            <text wx:if="{{item.cashShortText}}" class="a-dec-cash">{{item.cashShortText}}</text>
+            <view class="a-dec-px-line">
+              <text class="a-dec-px">{{item.priceText}}</text>
+              <text wx:if="{{item.changeText}}" class="a-dec-chg is-{{item.changeTone}}">{{item.changeText}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view
+          wx:if="{{(aPickFilter === 'low' || aPickFilter === 'all') && aPickTotal > 8}}"
+          class="hk-sb-more"
+          bindtap="toggleAPicksExpand"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          aria-role="button"
+        >
+          <text>{{aShowAllPicks ? '收起列表 ▴' : '展开全部 ' + aPickTotal + ' 只收息股 ▾'}}</text>
+        </view>
+
+        <view class="a-etf-nudge" bindtap="jumpToAFundKline" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" role="button" aria-role="button">
+          <text class="a-etf-nudge-txt">不想选个股？对比 3 只红利ETF（年息最高 {{aEtfTopYieldText}}）</text>
+          <text class="a-etf-nudge-go">›</text>
+        </view>
+      </view>
+      <view class="a-empty" wx:elif="{{sectionReady}}"><text>分红数据暂不足以显示。</text></view>
+    </block>
 
     <block wx:if="{{aSubTab === 'calendar'}}">
+      <view class="a-xiji-board a-flat-card a-cal-principal-bar">
+        <view class="a-calc-strip">
+          <text class="a-calc-label">投入本金</text>
+          <view class="a-calc-pills">
+            <text class="a-calc-pill {{aPrincipalWan === 1 ? 'is-active' : ''}}" data-wan="1" bindtap="selectAPrincipal" aria-role="button">1万</text>
+            <text class="a-calc-pill {{aPrincipalWan === 5 ? 'is-active' : ''}}" data-wan="5" bindtap="selectAPrincipal" aria-role="button">5万</text>
+            <text class="a-calc-pill {{aPrincipalWan === 10 ? 'is-active' : ''}}" data-wan="10" bindtap="selectAPrincipal" aria-role="button">10万</text>
+            <text class="a-calc-pill {{aPrincipalWan === 50 ? 'is-active' : ''}}" data-wan="50" bindtap="selectAPrincipal" aria-role="button">50万</text>
+          </view>
+        </view>
+      </view>
+
       <view wx:if="{{aUpcomingDividends.length}}" class="a-upcoming-box">
         <view class="a-cal-list-head">
-          <text class="a-cal-head-title">待实施分红预案（{{aUpcomingDividends.length}}条）</text>
-          <text class="a-cal-head-sub">最新预案</text>
+          <text class="a-cal-head-title">即将除息与待实施预案（{{aUpcomingDividends.length}}条）</text>
+          <text class="a-cal-head-sub">最新节点</text>
         </view>
         <view
           wx:for="{{aUpcomingDividends}}"
@@ -1086,7 +1271,7 @@
           aria-role="button"
         >
           <view class="a-tl-date-col is-gold">
-            <text class="a-tl-day">预案</text>
+            <text class="a-tl-day">{{item.isFutureDated ? '除息' : '预案'}}</text>
             <text class="a-tl-mon">{{item.noticeShort}}</text>
           </view>
           <view class="a-tl-main">
@@ -1127,6 +1312,7 @@
             <text class="a-cal-x-tick {{aCalendarMonth === item.month ? 'is-on' : ''}}">{{item.month}}月</text>
           </view>
         </view>
+        <text class="a-cal-tip-note">A股年报3–4月披露、5–7月及9–12月集中除息，3–4月天然空窗；错峰搭配招行(1/7)+农行(5/10)+移动(6/9)+宁沪(7/12)可覆盖全年8个月领息。</text>
       </view>
       <view class="a-cal-list" wx:if="{{aCalendarRows.length}}">
         <view class="a-cal-list-head">
@@ -1173,195 +1359,96 @@
       </view>
     </block>
 
-    <block wx:if="{{aSubTab === 'heatmap'}}">
-      <view class="sort-bar">
-        <text class="sort-pill {{aHeatMode === 'yield' ? 'is-active' : ''}}" data-mode="yield" bindtap="switchAHeatMode" aria-role="button">按股息率</text>
-        <text class="sort-pill {{aHeatMode === 'change' ? 'is-active' : ''}}" data-mode="change" bindtap="switchAHeatMode" aria-role="button">按单日涨跌</text>
-      </view>
-      <view class="heatmap-grid" wx:if="{{aHeatmap.length}}">
-        <view
-          wx:for="{{aHeatmap}}"
-          wx:key="id"
-          class="heat-tile tone-{{item.tileTone}}"
-          data-id="{{item.id}}"
-          bindtap="openADetail"
-          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-          aria-role="button"
-        >
-          <text class="heat-tile-name">{{item.shortName}}</text>
-          <text class="heat-tile-val">{{item.valText}}</text>
-          <text class="heat-tile-sub">{{item.code}} · {{item.subText}}</text>
+    <block wx:if="{{aSubTab === 'etf'}}">
+      <!-- 顶部 3 只主力红利 ETF 横向对比白卡（点击联动切换下方交互式 K 线） -->
+      <view wx:if="{{aFunds.length}}" class="a-etf-cmp-card a-flat-card">
+        <view class="a-etf-cmp-head">
+          <text class="a-etf-cmp-title">3 只主力红利 ETF 横向对比</text>
+          <text class="a-etf-cmp-hint">点选切换下方K线</text>
         </view>
-      </view>
-    </block>
-
-    <view class="a-fund-card a-flat-card" wx:if="{{aSubTab === 'etf' && aFund}}" data-id="{{aFund.id}}" bindtap="openADetail" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="查看{{aFund.name}}">
-      <view wx:if="{{aFundTabs.length > 1}}" class="a-fund-switcher">
+        <view class="a-etf-cmp-th">
+          <text class="a-etf-c1">ETF / 定位</text>
+          <text class="a-etf-c2">年息率</text>
+          <text class="a-etf-c3">近1年</text>
+          <text class="a-etf-c4">费率 / 现价</text>
+        </view>
         <view
-          wx:for="{{aFundTabs}}"
+          wx:for="{{aFunds}}"
           wx:key="id"
-          class="a-fund-pill {{aFund.id === item.id ? 'is-active' : ''}}"
+          class="a-etf-cmp-row {{aFundId === item.id ? 'is-selected' : ''}}"
           data-id="{{item.id}}"
-          catchtap="switchAFund"
+          bindtap="switchAFund"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
           role="button"
           aria-role="button"
-        >{{item.code}} {{item.label}}</view>
-      </view>
-      <view class="a-row-between">
-        <view class="a-row-name-wrap">
-          <view class="code-name-line">
-            <text class="a-stock-name">{{aFund.name}}</text>
-            <text class="code-pill">{{aFund.code}}</text>
-          </view>
-        </view>
-        <text class="a-fund-detail-link">{{aFund.badgeText}} ›</text>
-      </view>
-      <view class="a-fund-kbar">
-        <view class="a-fund-figure is-inline">
-          <text class="a-fund-price">{{aFund.priceText}}</text>
-          <text class="a-fund-change is-{{aFund.changeTone}}">{{aFund.changeText}}</text>
-        </view>
-        <view wx:if="{{aFund.hasKline}}" class="kmode-pills">
-          <text class="kmode-pill {{aFundChartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" catchtap="switchAFundChartMode" role="button" aria-role="button">日K</text>
-          <text class="kmode-pill {{aFundChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" catchtap="switchAFundChartMode" role="button" aria-role="button">周K</text>
-          <text class="kmode-pill {{aFundChartMode === 'line' ? 'is-active' : ''}}" data-mode="line" catchtap="switchAFundChartMode" role="button" aria-role="button">走势</text>
-        </view>
-      </view>
-      <block wx:if="{{aFund.hasKline && aFundChartMode !== 'line'}}">
-        <view
-          id="kstage-afund"
-          class="kline-stage"
-          data-ktarget="afund"
-          catchtouchstart="onSectionKlineTouch"
-          catchtouchmove="onSectionKlineTouch"
-          catchtap="onSectionKlineTouch"
-          catchtouchend="onSectionKlineEnd"
-          catchtouchcancel="onSectionKlineEnd"
+          aria-selected="{{aFundId === item.id}}"
         >
-          <view wx:if="{{klineHover && klineHover.target === 'afund'}}" class="kline-hover-bar">
-            <text class="kline-hover-date">{{klineHover.dateText}}</text>
-            <text class="kline-hover-ohlc">开{{klineHover.openText}} 高{{klineHover.highText}} 低{{klineHover.lowText}} 收{{klineHover.closeText}}</text>
-            <text class="kline-hover-chg tone-{{klineHover.tone}}">{{klineHover.chgText}}</text>
+          <view class="a-etf-c1">
+            <view class="a-etf-name-line">
+              <text class="a-etf-name">{{item.pillLabel}}</text>
+              <text class="a-etf-code">{{item.code}}</text>
+            </view>
+            <text class="a-etf-pos">{{item.positioning}}</text>
           </view>
-          <image class="a-fund-kline-img" src="{{aFundChartMode === 'weekK' ? aFund.weekKSrc : aFund.dayKSrc}}" mode="scaleToFill" aria-hidden="true"></image>
-          <view wx:if="{{klineHover && klineHover.target === 'afund'}}" class="kline-crosshair" style="left: {{klineHover.xPct}}%;" aria-hidden="true"></view>
-          <view wx:if="{{(aFundChartMode === 'weekK' ? aFund.weekKAxis : aFund.dayKAxis)}}" class="kline-y-axis" aria-hidden="true">
-            <text wx:for="{{aFundChartMode === 'weekK' ? aFund.weekKAxis.yTicks : aFund.dayKAxis.yTicks}}" wx:key="index" class="kline-y-tick">{{item}}</text>
-          </view>
-          <view wx:if="{{(aFundChartMode === 'weekK' ? aFund.weekKAxis : aFund.dayKAxis)}}" class="kline-x-axis" aria-hidden="true">
-            <text>{{aFundChartMode === 'weekK' ? aFund.weekKAxis.startDate : aFund.dayKAxis.startDate}}</text>
-            <text>{{aFundChartMode === 'weekK' ? aFund.weekKAxis.endDate : aFund.dayKAxis.endDate}}</text>
+          <text class="a-etf-c2 a-etf-yield">{{item.divYieldText}}</text>
+          <text class="a-etf-c3 is-{{item.ret1yTone}}">{{item.ret1yText}}</text>
+          <view class="a-etf-c4">
+            <text class="a-etf-fee {{item.isLowestFee ? 'is-low-fee' : ''}}">费 {{item.feeText}}</text>
+            <text class="a-etf-px">{{item.priceText}} <text class="is-{{item.changeTone}}">{{item.changeText}}</text></text>
           </view>
         </view>
-      </block>
-      <image wx:elif="{{aFund.hasSpark}}" class="a-fund-spark" src="{{aFund.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
-    </view>
+      </view>
 
-    <block wx:if="{{aSubTab === 'all'}}">
-      <view class="sort-bar">
-        <text class="sort-pill {{aAllSort === 'default' ? 'is-active' : ''}}" data-sort="default" bindtap="sortAAll" aria-role="button">默认</text>
-        <text class="sort-pill {{aAllSort === 'yield' ? 'is-active' : ''}}" data-sort="yield" bindtap="sortAAll" aria-role="button">股息率高</text>
-        <text class="sort-pill {{aAllSort === 'stable' ? 'is-active' : ''}}" data-sort="stable" bindtap="sortAAll" aria-role="button">分红更稳</text>
-        <text class="sort-pill {{aAllSort === 'pb' ? 'is-active' : ''}}" data-sort="pb" bindtap="sortAAll" aria-role="button">市净率低</text>
-      </view>
-      <view class="a-rows a-flat-card" wx:if="{{aAllShown.length}}">
-        <view
-          wx:for="{{aAllShown}}"
-          wx:key="id"
-          class="a-row is-clean-a-row"
-          data-id="{{item.id}}"
-          bindtap="openADetail"
-          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-          aria-role="button"
-          aria-label="{{item.name}}，{{item.code}}，历史报价{{item.priceText}}"
-        >
-          <view class="a-row-top">
-            <view class="a-row-main">
-              <view class="a-name-line">
-                <text class="a-stock-name">{{item.name}}</text>
-                <text wx:if="{{item.payoutMonthsTag}}" class="a-pay-month">{{item.payoutMonthsTag}}</text>
-              </view>
-              <text class="a-sub-line">{{item.codeShort}}{{item.cashShortText ? ' · ' + item.cashShortText : ''}}</text>
-            </view>
-            <view class="a-xiji-right">
-              <text class="a-xiji-yield">{{item.yieldHeroText}}</text>
-              <text wx:if="{{item.priceText}}" class="a-xiji-cash">{{item.priceText}}</text>
+      <view class="a-fund-card a-flat-card" wx:if="{{aFund}}" data-id="{{aFund.id}}" bindtap="openADetail" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="查看{{aFund.name}}">
+        <view class="a-row-between">
+          <view class="a-row-name-wrap">
+            <view class="code-name-line">
+              <text class="a-stock-name">{{aFund.name}}</text>
+              <text class="code-pill">{{aFund.code}}</text>
             </view>
           </view>
+          <text class="a-fund-detail-link">详情 ›</text>
         </view>
-        <view
-          wx:if="{{aAllTotal > 8}}"
-          class="hk-sb-more"
-          bindtap="toggleAAllPool"
-          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-          aria-role="button"
-        >
-          <text>{{aShowAllPool ? '收起列表 ▴' : '展开全部 ' + aAllTotal + ' 只收息股 ▾'}}</text>
-        </view>
-      </view>
-      <view class="a-empty" wx:elif="{{sectionReady}}"><text>分红数据暂不足以显示。</text></view>
-    </block>
-
-    <block wx:if="{{aSubTab === 'stable'}}">
-      <view class="a-rows a-flat-card" wx:if="{{aStableList.length}}">
-        <view
-          wx:for="{{aStableList}}"
-          wx:key="id"
-          class="a-row is-clean-a-row"
-          data-id="{{item.id}}"
-          bindtap="openADetail"
-          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-          aria-role="button"
-          aria-label="{{item.name}}，{{item.code}}，第{{item.rank}}名，股息率{{item.yieldHeroText}}"
-        >
-          <view class="a-row-top">
-            <text class="a-rank {{item.rank <= 3 ? 'is-top' : ''}}">{{item.rank}}</text>
-            <view class="a-row-main">
-              <view class="a-name-line">
-                <text class="a-stock-name">{{item.name}}</text>
-                <text wx:if="{{item.payoutMonthsTag}}" class="a-pay-month">{{item.payoutMonthsTag}}</text>
-              </view>
-              <text class="a-sub-line">{{item.codeShort}}{{item.cashShortText ? ' · ' + item.cashShortText : ''}}</text>
-            </view>
-            <view class="a-xiji-right">
-              <text class="a-xiji-yield">{{item.yieldHeroText}}</text>
-              <text wx:if="{{item.priceText}}" class="a-xiji-cash">{{item.priceText}}</text>
-            </view>
+        <view class="a-fund-kbar">
+          <view class="a-fund-figure is-inline">
+            <text class="a-fund-price">{{aFund.priceText}}</text>
+            <text class="a-fund-change is-{{aFund.changeTone}}">{{aFund.changeText}}</text>
+          </view>
+          <view wx:if="{{aFund.hasKline}}" class="kmode-pills">
+            <text class="kmode-pill {{aFundChartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" catchtap="switchAFundChartMode" role="button" aria-role="button">日K</text>
+            <text class="kmode-pill {{aFundChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" catchtap="switchAFundChartMode" role="button" aria-role="button">周K</text>
+            <text class="kmode-pill {{aFundChartMode === 'line' ? 'is-active' : ''}}" data-mode="line" catchtap="switchAFundChartMode" role="button" aria-role="button">走势</text>
           </view>
         </view>
-      </view>
-      <view class="a-empty" wx:elif="{{sectionReady}}"><text>分红稳定性榜单暂不足以显示。</text></view>
-    </block>
-
-    <block wx:if="{{aSubTab === 'yield'}}">
-      <view class="a-rows a-flat-card" wx:if="{{aYieldList.length}}">
-        <view
-          wx:for="{{aYieldList}}"
-          wx:key="id"
-          class="a-row is-clean-a-row"
-          data-id="{{item.id}}"
-          bindtap="openADetail"
-          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-          aria-role="button"
-          aria-label="{{item.name}}，{{item.code}}，第{{item.rank}}名，{{item.metricLabel}}{{item.metricText}}{{item.metricUnit}}"
-        >
-          <view class="a-row-top">
-            <text class="a-rank {{item.rank <= 3 ? 'is-top' : ''}}">{{item.rank}}</text>
-            <view class="a-row-main">
-              <view class="a-name-line">
-                <text class="a-stock-name">{{item.name}}</text>
-                <text wx:if="{{item.payoutMonthsTag}}" class="a-pay-month">{{item.payoutMonthsTag}}</text>
-              </view>
-              <text class="a-sub-line">{{item.codeShort}}{{item.cashShortText ? ' · ' + item.cashShortText : ''}}</text>
+        <block wx:if="{{aFund.hasKline && aFundChartMode !== 'line'}}">
+          <view
+            id="kstage-afund"
+            class="kline-stage"
+            data-ktarget="afund"
+            catchtouchstart="onSectionKlineTouch"
+            catchtouchmove="onSectionKlineTouch"
+            catchtap="onSectionKlineTouch"
+            catchtouchend="onSectionKlineEnd"
+            catchtouchcancel="onSectionKlineEnd"
+          >
+            <view wx:if="{{klineHover && klineHover.target === 'afund'}}" class="kline-hover-bar">
+              <text class="kline-hover-date">{{klineHover.dateText}}</text>
+              <text class="kline-hover-ohlc">开{{klineHover.openText}} 高{{klineHover.highText}} 低{{klineHover.lowText}} 收{{klineHover.closeText}}</text>
+              <text class="kline-hover-chg tone-{{klineHover.tone}}">{{klineHover.chgText}}</text>
             </view>
-            <view class="a-xiji-right">
-              <text class="a-xiji-yield">{{item.yieldHeroText}}</text>
-              <text wx:if="{{item.priceText}}" class="a-xiji-cash">{{item.priceText}}</text>
+            <image class="a-fund-kline-img" src="{{aFundChartMode === 'weekK' ? aFund.weekKSrc : aFund.dayKSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+            <view wx:if="{{klineHover && klineHover.target === 'afund'}}" class="kline-crosshair" style="left: {{klineHover.xPct}}%;" aria-hidden="true"></view>
+            <view wx:if="{{(aFundChartMode === 'weekK' ? aFund.weekKAxis : aFund.dayKAxis)}}" class="kline-y-axis" aria-hidden="true">
+              <text wx:for="{{aFundChartMode === 'weekK' ? aFund.weekKAxis.yTicks : aFund.dayKAxis.yTicks}}" wx:key="index" class="kline-y-tick">{{item}}</text>
+            </view>
+            <view wx:if="{{(aFundChartMode === 'weekK' ? aFund.weekKAxis : aFund.dayKAxis)}}" class="kline-x-axis" aria-hidden="true">
+              <text>{{aFundChartMode === 'weekK' ? aFund.weekKAxis.startDate : aFund.dayKAxis.startDate}}</text>
+              <text>{{aFundChartMode === 'weekK' ? aFund.weekKAxis.endDate : aFund.dayKAxis.endDate}}</text>
             </view>
           </view>
-        </view>
+        </block>
+        <image wx:elif="{{aFund.hasSpark}}" class="a-fund-spark" src="{{aFund.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
       </view>
-      <view class="a-empty" wx:elif="{{sectionReady}}"><text>分红收益性榜单暂不足以显示。</text></view>
     </block>
   </view>
 
@@ -1476,18 +1563,34 @@
       </block>
     </view>
 
-    <!-- 底部统一细线白卡：国际折算 / 国内溢价 + 折叠专业宏观指标 -->
+    <!-- 底部统一细线白卡：2×2 细线格（国际折算 / 国内折溢价 / 黄金ETF 518880 / 白银金银比）+ 折叠专业宏观指标 -->
     <view wx:if="{{goldParityCard || goldMacroItems.length}}" class="gold-parity-card gold-flat-card">
-      <view wx:if="{{goldParityCard}}" class="gold-parity-row">
-        <view class="gold-parity-col">
-          <text class="gold-parity-k">{{goldParityCard.convertedLabel}}</text>
-          <text class="gold-parity-v">{{goldParityCard.convertedValue}}</text>
+      <block wx:if="{{goldParityCard}}">
+        <view class="gold-parity-row">
+          <view class="gold-parity-col">
+            <text class="gold-parity-k">{{goldParityCard.convertedLabel}}</text>
+            <text class="gold-parity-v">{{goldParityCard.convertedValue}}</text>
+            <text wx:if="{{goldParityCard.convertedSub}}" class="gold-parity-sub">{{goldParityCard.convertedSub}}</text>
+          </view>
+          <view class="gold-parity-col">
+            <text class="gold-parity-k">{{goldParityCard.spreadLabel}}</text>
+            <text class="gold-parity-v is-{{goldParityCard.spreadTone}}">{{goldParityCard.spreadValue}}</text>
+            <text class="gold-parity-sub">上海金对照国际折算</text>
+          </view>
         </view>
-        <view class="gold-parity-col">
-          <text class="gold-parity-k">{{goldParityCard.spreadLabel}}</text>
-          <text class="gold-parity-v is-{{goldParityCard.spreadTone}}">{{goldParityCard.spreadValue}}</text>
+        <view class="gold-parity-row is-second-row">
+          <view class="gold-parity-col">
+            <text class="gold-parity-k">{{goldParityCard.etfLabel}}</text>
+            <text class="gold-parity-v is-{{goldParityCard.etfTone}}">{{goldParityCard.etfValue}}</text>
+            <text wx:if="{{goldParityCard.etfSub}}" class="gold-parity-sub">{{goldParityCard.etfSub}}</text>
+          </view>
+          <view class="gold-parity-col">
+            <text class="gold-parity-k">{{goldParityCard.silverLabel}}</text>
+            <text class="gold-parity-v">{{goldParityCard.silverValue}}</text>
+            <text wx:if="{{goldParityCard.silverSub}}" class="gold-parity-sub">{{goldParityCard.silverSub}}</text>
+          </view>
         </view>
-      </view>
+      </block>
       <view wx:if="{{goldMacroItems.length}}" class="gold-macro-toggle" bindtap="toggleGoldMacro" role="button" aria-role="button">
         <text>{{goldMacroOpen ? '收起专业宏观指标 ▴' : '专业宏观指标 (' + goldMacroItems.length + '项) ▾'}}</text>
       </view>
@@ -1628,26 +1731,26 @@
 
     <block wx:if="{{guruSubTab === 'holdings'}}">
       <block wx:if="{{guruInstitutionList.length}}">
-        <!-- 横向大佬切换胶囊：一点秒切，零干扰标签 -->
+        <!-- 横向大佬切换胶囊：精简简称，一屏露 4.5-5 家，停更沉底 -->
         <scroll-view class="guru-pills" scroll-x="true" enable-flex="true" show-scrollbar="false" enhanced="true">
           <view class="guru-pills-inner">
             <view
               wx:for="{{guruInstitutionList}}"
               wx:key="id"
-              class="guru-pill {{guruInstitutionId === item.id ? 'is-active' : ''}} {{item.discontinuedTag ? 'is-discontinued' : ''}}"
+              class="guru-pill is-short-pill {{guruInstitutionId === item.id ? 'is-active' : ''}} {{item.discontinuedTag ? 'is-discontinued' : ''}}"
               data-id="{{item.id}}"
               bindtap="tapGuruPill"
               hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
               aria-role="button"
               aria-selected="{{guruInstitutionId === item.id}}"
             >
-              <text class="guru-pill-name">{{item.name}}</text>
-              <text wx:if="{{item.discontinuedTag}}" class="guru-pill-stop">{{item.discontinuedTag}}</text>
+              <text wx:if="{{item.marketBadge}}" class="guru-pill-mkt">{{item.marketBadge}}</text>
+              <text class="guru-pill-name">{{item.pillName || item.name}}</text>
             </view>
           </view>
         </scroll-view>
 
-        <!-- 视觉焦点 1：单行标题 + 纯净环形图与前5列表（去除底部多余行业色条） -->
+        <!-- 视觉焦点 1：行业赛道集中度环图 + 本季调仓画像（告别前5股名重复） -->
         <view wx:if="{{guruConcentration}}" class="guru-conc-box guru-flat-card" aria-hidden="true">
           <view class="guru-conc-head is-single-line">
             <view class="guru-conc-left">
@@ -1661,10 +1764,10 @@
               <image class="guru-conc-donut-img" src="{{guruConcentration.donutSrc}}" mode="aspectFit"></image>
               <view class="guru-conc-donut-center">
                 <text class="guru-conc-donut-v">{{guruConcentration.centerMain}}</text>
-                <text class="guru-conc-donut-k">前5</text>
+                <text class="guru-conc-donut-k">{{guruConcentration.centerSub || '前5占'}}</text>
               </view>
             </view>
-            <view class="guru-conc-legend">
+            <view class="guru-conc-legend is-sector-profile">
               <view wx:for="{{guruConcentration.legend}}" wx:key="key" class="guru-conc-key">
                 <view class="guru-conc-dot" style="background: {{item.color}};"></view>
                 <text class="guru-conc-name">{{item.name}}</text>
@@ -1672,10 +1775,14 @@
               </view>
             </view>
           </view>
+          <view wx:if="{{guruConcentration.activitySummary}}" class="guru-activity-strip">
+            <text class="guru-activity-text">{{guruConcentration.activitySummary}}</text>
+            <text wx:if="{{guruConcentration.topSumText}}" class="guru-activity-sub">{{guruConcentration.topSumText}}</text>
+          </view>
           <text wx:if="{{guruFilingNote}}" class="guru-filing-note">{{guruFilingNote}}</text>
         </view>
 
-        <!-- 视觉焦点 2：极简重仓列表（2行布局 + 4rpx 极细占比条） -->
+        <!-- 视觉焦点 2：极简重仓列表（2行布局 + 固定占位箭头 + 4rpx 极细占比条） -->
         <view class="guru-holds guru-flat-card" wx:if="{{guruHoldingsRowsShown.length}}">
           <view class="guru-holds-head">
             <text>{{guruHoldingsHint}}</text>
@@ -1698,12 +1805,12 @@
                   <text class="guru-hold-name">{{item.name}}</text>
                   <text wx:if="{{item.code}}" class="code-pill">{{item.code}}</text>
                 </view>
-                <text wx:if="{{item.holdMoneyChip}}" class="guru-hold-money">{{item.holdMoneyChip}}</text>
+                <text wx:if="{{item.subMetaLine || item.holdMoneyChip}}" class="guru-hold-money">{{item.subMetaLine || item.holdMoneyChip}}</text>
               </view>
               <view class="guru-hold-right">
                 <text wx:if="{{item.moveShort}}" class="guru-delta-pill is-{{item.moveDir}}">{{item.moveShort}}</text>
                 <text class="guru-hold-weight">{{item.weightText}}</text>
-                <text wx:if="{{item.linkId}}" class="guru-row-chevron">›</text>
+                <text class="guru-row-chevron {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
               </view>
             </view>
             <view class="guru-hold-track is-thin">
@@ -1763,8 +1870,8 @@
               aria-role="button"
               aria-selected="{{guruInstitutionId === item.id}}"
             >
-              <text wx:if="{{item.tag}}" class="guru-pill-tag">{{item.tag}}</text>
-              <text class="guru-pill-name">{{item.name}}</text>
+              <text wx:if="{{item.marketBadge}}" class="guru-pill-mkt">{{item.marketBadge}}</text>
+              <text class="guru-pill-name">{{item.pillName || item.name}}</text>
             </view>
           </view>
         </scroll-view>
@@ -1890,6 +1997,19 @@
         <text class="source-link-action">复制链接</text>
       </view>
     </view>
+  </view>
+
+  <view
+    wx:if="{{sceneEntry}}"
+    class="scene-entry-bar"
+    bindtap="openSceneEntry"
+    hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+    role="button"
+    aria-role="button"
+    aria-label="{{sceneEntry.text}}"
+  >
+    <text class="scene-entry-text">{{sceneEntry.text}}</text>
+    <text class="scene-entry-arrow">›</text>
   </view>
 
   <view

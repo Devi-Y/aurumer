@@ -197,20 +197,45 @@ function buildHotPicks(snapshot) {
   });
 }
 
+function normalizeHkCodeForMatch(raw) {
+  return String(raw || "")
+    .trim()
+    .replace(/^hk-(?:history-)?/i, "")
+    .replace(/\.HK$/i, "")
+    .replace(/^0+/, "")
+    .toUpperCase();
+}
+
 // 首页五个研究格子的实时小字：只用快照里已有的真实数字，缺数就保留默认文案，不编。
 function buildLiveSubs(snapshot) {
   const subs = {};
   if (!snapshot || typeof snapshot !== "object") return subs;
-  const todayCn = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  const nowBj = new Date(Date.now() + 8 * 3600000);
+  const todayCn = nowBj.toISOString().slice(0, 10);
+  const bjHour = nowBj.getUTCHours();
+  const settledHkCodes = new Set();
+  for (const h of (snapshot.hk && snapshot.hk.history) || []) {
+    if (!h) continue;
+    const fd = h.firstDayChange ?? (h.historicalReview && h.historicalReview.firstDayChange);
+    if (fd !== null && fd !== undefined && fd !== "" && Number.isFinite(Number(fd))) {
+      const codeKey = normalizeHkCodeForMatch(h.stockCode || h.code || h.id);
+      if (codeKey) settledHkCodes.add(codeKey);
+    }
+  }
   const listings = (snapshot.hk && snapshot.hk.listings) || [];
   const openCount = listings.filter((l) => {
     const d = String((l && (l.offerDeadline || l.offerEnd)) || "").slice(0, 10);
     return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= todayCn && !(l && l.withdrawn);
   }).length;
   const pendingCount = listings.filter((l) => {
-    const d = String((l && (l.offerDeadline || l.offerEnd)) || "").slice(0, 10);
-    const ld = String((l && l.listingDate) || "").slice(0, 10);
-    return /^\d{4}-\d{2}-\d{2}$/.test(ld) && ld >= todayCn && (!d || d < todayCn) && !(l && l.withdrawn);
+    if (!l || l.withdrawn) return false;
+    const codeKey = normalizeHkCodeForMatch(l.rawCode || l.code || l.id);
+    if (codeKey && settledHkCodes.has(codeKey)) return false;
+    const d = String((l.offerDeadline || l.offerEnd) || "").slice(0, 10);
+    const ld = String(l.listingDate || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ld)) return false;
+    const stillPendingDate = ld > todayCn || (ld === todayCn && bjHour < 16);
+    return stillPendingDate && (!d || d < todayCn);
   }).length;
   if (openCount) subs.hk = `招股中 ${openCount} 只`;
   else if (pendingCount) subs.hk = `待上市 ${pendingCount} 只`;
@@ -238,9 +263,17 @@ function entriesFromHomeBoot(boot) {
   if (!boot || typeof boot !== "object") return GRID_ENTRIES;
   const subs = { ...(boot.subs || {}) };
   if (Array.isArray(boot.hkDates)) {
-    const todayCn = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+    const nowBj = new Date(Date.now() + 8 * 3600000);
+    const todayCn = nowBj.toISOString().slice(0, 10);
+    const bjHour = nowBj.getUTCHours();
     const openCount = boot.hkDates.filter((pair) => Array.isArray(pair) && /^\d{4}-\d{2}-\d{2}$/.test(pair[0]) && pair[0] >= todayCn).length;
-    const pendingCount = boot.hkDates.filter((pair) => Array.isArray(pair) && /^\d{4}-\d{2}-\d{2}$/.test(pair[1]) && pair[1] >= todayCn && (!pair[0] || pair[0] < todayCn)).length;
+    const pendingCount = boot.hkDates.filter((pair) => {
+      if (!Array.isArray(pair) || pair[2]) return false;
+      const ld = String(pair[1] || "");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ld)) return false;
+      const stillPendingDate = ld > todayCn || (ld === todayCn && bjHour < 16);
+      return stillPendingDate && (!pair[0] || pair[0] < todayCn);
+    }).length;
     if (openCount) subs.hk = `招股中 ${openCount} 只`;
     else if (pendingCount) subs.hk = `待上市 ${pendingCount} 只`;
     else delete subs.hk;

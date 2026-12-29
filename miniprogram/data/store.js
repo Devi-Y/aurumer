@@ -331,7 +331,8 @@ function backfillGlobalMarketsField(globalMarkets, rawBundledGlobal) {
   ) {
     const srcIdx = nextGlobal.indices;
     const bIdx = rawBundledGlobal.indices;
-    const needsFill = Object.keys(srcIdx).some((k) => {
+    const missingMacroKeys = ["vix", "us10y"].filter((k) => !srcIdx[k] && bIdx[k]);
+    const needsFill = missingMacroKeys.length > 0 || Object.keys(srcIdx).some((k) => {
       const it = srcIdx[k];
       const b = bIdx[k];
       if (!it || !b) return false;
@@ -342,6 +343,7 @@ function backfillGlobalMarketsField(globalMarkets, rawBundledGlobal) {
     });
     if (needsFill) {
       const patchedIndices = { ...srcIdx };
+      for (const mk of missingMacroKeys) patchedIndices[mk] = bIdx[mk];
       for (const k of Object.keys(srcIdx)) {
         const it = srcIdx[k];
         const b = bIdx[k];
@@ -467,6 +469,8 @@ function backfillAShareField(aShare, rawBundledA) {
       || !Array.isArray(f.weekKlines)
       || !f.weekKlines.length
       || f.expenseRatio == null
+      || f.dividendYield == null
+      || f.annualDividend == null
       || f.high52w == null
       || f.low52w == null
     ))
@@ -491,6 +495,19 @@ function backfillAShareField(aShare, rawBundledA) {
         patched = { ...patched, expenseRatio: b.expenseRatio };
         fundsChanged = true;
       }
+      if (patched.dividendYield == null && b.dividendYield != null) {
+        patched = {
+          ...patched,
+          dividendYield: b.dividendYield,
+          ...(patched.dividendYieldBasis == null && b.dividendYieldBasis != null ? { dividendYieldBasis: b.dividendYieldBasis } : {}),
+          ...(patched.dividendYieldSource == null && b.dividendYieldSource != null ? { dividendYieldSource: b.dividendYieldSource } : {}),
+        };
+        fundsChanged = true;
+      }
+      if (patched.annualDividend == null && b.annualDividend != null) {
+        patched = { ...patched, annualDividend: b.annualDividend };
+        fundsChanged = true;
+      }
       if ((patched.high52w == null || patched.low52w == null) && b.high52w != null && b.low52w != null) {
         patched = { ...patched, high52w: b.high52w, low52w: b.low52w };
         fundsChanged = true;
@@ -512,6 +529,12 @@ function backfillGoldField(gold, rawBundledGold) {
       indicators: Array.isArray(nextGold.indicators) && nextGold.indicators.some((x) => x && x.id === "goldSilverRatio")
         ? nextGold.indicators
         : (rawBundledGold.indicators || nextGold.indicators),
+    };
+  }
+  if (nextGold.quotes && !nextGold.quotes.etf518880 && rawBundledGold?.quotes?.etf518880) {
+    nextGold = {
+      ...nextGold,
+      quotes: { ...nextGold.quotes, etf518880: rawBundledGold.quotes.etf518880 },
     };
   }
   if (!nextGold.klines && rawBundledGold?.klines) {
@@ -580,19 +603,73 @@ function prepareSnapshot(snapshot) {
   if (next && next.gold) {
     next.gold = backfillGoldField(next.gold, rawBundledGold);
   }
+  if (next && Array.isArray(next.investors)) {
+    const rawBundledInvestors = readRawField(bundledSnapshot, "guru", "investors");
+    const bInvMap = new Map(
+      (Array.isArray(rawBundledInvestors) ? rawBundledInvestors : [])
+        .filter((x) => x && x.id)
+        .map((x) => [x.id, x]),
+    );
+    let invChanged = false;
+    const nextInvestors = next.investors.map((inv) => {
+      if (!inv || Number(inv.portfolioValue) > 0) return inv;
+      if (Array.isArray(inv.history) && inv.history.length && Number(inv.history[0]?.portfolioValue) > 0) {
+        invChanged = true;
+        return { ...inv, portfolioValue: Number(inv.history[0].portfolioValue) };
+      }
+      const b = bInvMap.get(inv.id);
+      if (b && Number(b.portfolioValue) > 0) {
+        invChanged = true;
+        return {
+          ...inv,
+          portfolioValue: Number(b.portfolioValue),
+          ...(b.portfolioValueCurrency ? { portfolioValueCurrency: b.portfolioValueCurrency } : {}),
+          ...(b.fundSizeOriginal ? { fundSizeOriginal: b.fundSizeOriginal } : {}),
+        };
+      }
+      return inv;
+    });
+    if (invChanged) next.investors = nextInvestors;
+  }
   preparedRef = snapshot;
   preparedMinute = minute;
   preparedValue = next;
   return next;
 }
 
+function normalizeHkCodeKey(raw) {
+  const clean = String(raw || "").trim().toUpperCase().replace(/\.HK$/i, "");
+  return clean.replace(/^0+/, "") || clean;
+}
+
+function isSettledHkHistoryItem(h, todayCn) {
+  if (!h || typeof h !== "object") return false;
+  const ld = String(h.listingDate || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ld) || ld > todayCn) return false;
+  const rev = h.historicalReview || {};
+  const hasChange = (rev.firstDayChange !== null && rev.firstDayChange !== undefined && Number.isFinite(Number(rev.firstDayChange)))
+    || (h.firstDayChange !== null && h.firstDayChange !== undefined && Number.isFinite(Number(h.firstDayChange)));
+  const hasClose = (rev.firstDayClose !== null && rev.firstDayClose !== undefined && Number.isFinite(Number(rev.firstDayClose)))
+    || (h.firstDayClose !== null && h.firstDayClose !== undefined && Number.isFinite(Number(h.firstDayClose)));
+  return hasChange || hasClose;
+}
+
 function buildBootSummaryFromSnapshot(snapshot, source, warning) {
   const subs = {};
   const todayCn = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  const settledHkCodes = new Set(
+    (snapshot?.hk?.history || [])
+      .filter((h) => isSettledHkHistoryItem(h, todayCn))
+      .map((h) => normalizeHkCodeKey(h.code || h.stockCode || h.id))
+      .filter(Boolean),
+  );
   const hkDates = [];
   for (const l of (snapshot?.hk?.listings || [])) {
     if (!l || l.withdrawn) continue;
-    hkDates.push([String(l.offerDeadline || l.offerEnd || "").slice(0, 10), String(l.listingDate || "").slice(0, 10)]);
+    const ld = String(l.listingDate || "").slice(0, 10);
+    const codeKey = normalizeHkCodeKey(l.code || l.rawCode || l.stockCode);
+    if (codeKey && settledHkCodes.has(codeKey) && /^\d{4}-\d{2}-\d{2}$/.test(ld) && ld <= todayCn) continue;
+    hkDates.push([String(l.offerDeadline || l.offerEnd || "").slice(0, 10), ld]);
   }
   const openCount = hkDates.filter(([d]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= todayCn).length;
   const pendingCount = hkDates.filter(([d, ld]) => /^\d{4}-\d{2}-\d{2}$/.test(ld) && ld >= todayCn && (!d || d < todayCn)).length;

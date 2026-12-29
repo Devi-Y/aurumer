@@ -205,10 +205,12 @@ Page({
   onLoad(options) {
     const market = MARKET_META[options.market] ? options.market : "hk";
     const defaultGroup = market === "a" ? "prime" : market === "gold" ? "track" : market === "us" ? "seven" : "worth";
-    this.data.displayMode = getDisplayMode();
-    this.data.market = market;
-    this.data.group = options.group || defaultGroup;
-    this.data.meta = MARKET_META[market];
+    this.setData({
+      displayMode: getDisplayMode(),
+      market,
+      group: options.group || defaultGroup,
+      meta: MARKET_META[market],
+    });
     this.refresh();
   },
   onShow() {
@@ -426,8 +428,10 @@ Page({
     const id = String(event.currentTarget.dataset.id || "");
     if (!id || id === this.data.group) return;
     track("list_group_switch", { market: String(this.data.market || ""), group: id });
-    this.data.group = id;
-    this.data.showAllItems = false;
+    this.setData({
+      group: id,
+      showAllItems: false,
+    });
     this.refresh();
     wx.pageScrollTo({ scrollTop: 0, duration: 150 });
   },

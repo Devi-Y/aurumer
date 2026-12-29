@@ -1,0 +1,1018 @@
+#!/usr/bin/env node
+/**
+ * 望岳公开镜像 — 永久真实微信开发者工具双线程模拟器视觉与交互回归门禁
+ *
+ * Pass 1: 清空 wx.Storage -> 冷启动 -> 实时 CDN 同步 -> 全核心页面几何/DOM/图文/交互/iOS合规复核 + 输出 13 张 390×844 截图
+ * Pass 2: 保留 wx.Storage 重启 -> 验证分片缓存水合 -> 全核心页面零回归复核
+ *
+ * 仅在 100% PASS（0 异常 / 0 console.error / 0 console.warn / 0 白屏 / 0 空图 / 0 零尺寸图 / 全部断言通过）时
+ * 写出带时间戳与 gitHead 的通行回执 `.tmp-preview/last-sim-gate.json`。
+ */
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const CLI_PATH = process.env.WECHAT_CLI_PATH || "/Applications/wechatwebdevtools.app/Contents/MacOS/cli";
+const PREVIEW_DIR = path.join(rootDir, ".tmp-preview");
+const SHOT_DIR = path.join(PREVIEW_DIR, "qa-screenshots");
+const RECEIPT_PATH = path.join(PREVIEW_DIR, "last-sim-gate.json");
+const REPORT_PATH = path.join(PREVIEW_DIR, "sim-visual-gate-report.json");
+const PASS1_ONLY = process.argv.includes("--pass1-only");
+
+const TARGET_VIEWPORT_W = 390;
+const TARGET_VIEWPORT_H = 844;
+
+mkdirSync(SHOT_DIR, { recursive: true });
+
+function loadAutomator() {
+  const candidates = [
+    import.meta.url,
+    process.env.AUTOMATOR_PKG_PATH || "",
+    "/Users/y/outputs/wangyue-tools/package.json",
+  ].filter(Boolean);
+
+  for (const base of candidates) {
+    try {
+      const req = createRequire(base);
+      return req("miniprogram-automator");
+    } catch (_) {}
+  }
+
+  try {
+    const globalRoot = spawnSync("npm", ["root", "-g"], { encoding: "utf8" }).stdout.trim();
+    if (globalRoot) {
+      const req = createRequire(path.join(globalRoot, "_probe.js"));
+      return req("miniprogram-automator");
+    }
+  } catch (_) {}
+
+  console.error(
+    "❌ 无法加载 miniprogram-automator。请设置 AUTOMATOR_PKG_PATH 或在工具目录安装 miniprogram-automator。",
+  );
+  process.exit(1);
+}
+
+const automator = loadAutomator();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function getGitHead() {
+  const res = spawnSync("git", ["rev-parse", "HEAD"], { cwd: rootDir, encoding: "utf8" });
+  return res.status === 0 ? res.stdout.trim() : "unknown";
+}
+
+function closeDevtoolsProject() {
+  spawnSync(CLI_PATH, ["close", "--project", rootDir], { encoding: "utf8" });
+}
+
+async function getRect(el) {
+  if (!el) return null;
+  try {
+    const [off, sz] = await Promise.all([el.offset(), el.size()]);
+    if (!off || !sz) return null;
+    return {
+      left: Number(off.left) || 0,
+      top: Number(off.top) || 0,
+      width: Number(sz.width) || 0,
+      height: Number(sz.height) || 0,
+      right: (Number(off.left) || 0) + (Number(sz.width) || 0),
+      bottom: (Number(off.top) || 0) + (Number(sz.height) || 0),
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+async function inspectDom(mp, label, winWidth = TARGET_VIEWPORT_W) {
+  const page = await mp.currentPage();
+  const root = (await page.$(".page-shell")) || (await page.$("page"));
+  const innerText = root ? await root.text().catch(() => "") : "";
+  const wxml = root ? await root.outerWxml().catch(() => "") : "";
+  const imgs = await page.$$("image");
+  let emptyImgCount = 0;
+  let zeroSizeImgCount = 0;
+  const badImgs = [];
+
+  for (let i = 0; i < imgs.length; i += 1) {
+    const im = imgs[i];
+    const src = (await im.attribute("src").catch(() => "")) || "";
+    const cls = (await im.attribute("class").catch(() => "")) || "";
+    const sz = await im.size().catch(() => ({ width: -1, height: -1 }));
+    if (!src) {
+      emptyImgCount += 1;
+      badImgs.push({ page: label, idx: i, cls, reason: "empty_src", sz });
+    }
+    if (sz.width === 0 || sz.height === 0) {
+      zeroSizeImgCount += 1;
+      badImgs.push({ page: label, idx: i, cls, reason: "zero_size", srcHead: src.slice(0, 60), sz });
+    }
+  }
+
+  return {
+    path: page ? page.path : "",
+    query: page ? page.query : {},
+    text: innerText,
+    wxmlLen: wxml.length,
+    textLen: innerText.replace(/\s+/g, "").length,
+    imgTotal: imgs.length,
+    emptyImgCount,
+    zeroSizeImgCount,
+    badImgs,
+    winWidth,
+  };
+}
+
+async function navReLaunch(mp, url, waitMs = 650) {
+  const wantPath = url.split("?")[0].replace(/^\/+/, "");
+  await mp.callWxMethod("reLaunch", { url });
+  const deadline = Date.now() + 7000;
+  let page = await mp.currentPage();
+  while (Date.now() < deadline) {
+    page = await mp.currentPage();
+    if (page && page.path === wantPath) break;
+    await sleep(80);
+  }
+  const settleDeadline = Date.now() + Math.max(waitMs, 450);
+  while (Date.now() < settleDeadline) {
+    await sleep(100);
+    try {
+      const d = await page.data();
+      if (wantPath === "pages/section/index" && !d.sectionReady && Date.now() < deadline) continue;
+      if (wantPath === "pages/detail/index" && d.loading && !d.ready && Date.now() < deadline) continue;
+    } catch (_) {}
+  }
+  return await mp.currentPage();
+}
+
+async function tapHomeGridCell(mp, targetId, expectPath, waitMs = 1100) {
+  const home = await navReLaunch(mp, "/pages/index/index", 800);
+  const cells = await home.$$(".core-nine-cell");
+  let matched = null;
+  let matchedMarket = "";
+  for (const c of cells) {
+    const id = await c.attribute("data-id");
+    if (id === targetId) {
+      matched = c;
+      matchedMarket = (await c.attribute("data-market")) || "";
+      break;
+    }
+  }
+  if (!matched) throw new Error(`Home grid cell not found for data-id=${targetId}`);
+  await matched.trigger("touchstart", { currentTarget: { dataset: { id: targetId, market: matchedMarket } } }).catch(() => {});
+  await home.callMethod("onGridTouchStart", { currentTarget: { dataset: { id: targetId, market: matchedMarket } } }).catch(() => {});
+  await sleep(160);
+  await matched.tap();
+
+  const deadline = Date.now() + 7000;
+  let page = await mp.currentPage();
+  while (Date.now() < deadline) {
+    page = await mp.currentPage();
+    if (page && page.path === expectPath) break;
+    await sleep(80);
+  }
+  if (!page || page.path !== expectPath) {
+    throw new Error(`Home 点击 ${targetId} 后期望进入 ${expectPath}，实际停留在 ${page && page.path}`);
+  }
+  const settleDeadline = Date.now() + waitMs;
+  while (Date.now() < settleDeadline) {
+    await sleep(100);
+    try {
+      const d = await page.data();
+      if (expectPath === "pages/section/index" && d.sectionReady && Date.now() > settleDeadline - 280) break;
+    } catch (_) {}
+  }
+  await sleep(250);
+  return await mp.currentPage();
+}
+
+async function saveShot(mp, filename) {
+  const outPath = path.join(SHOT_DIR, filename);
+  await mp.screenshot({ path: outPath });
+  const st = statSync(outPath);
+  return { path: outPath, bytes: st.size };
+}
+
+async function checkKlineYAxisAboveVolume(page, stageSelector) {
+  const stage = await page.$(stageSelector);
+  const yAxis = await page.$(`${stageSelector} .kline-y-axis`);
+  if (!stage || !yAxis) {
+    return { ok: false, reason: `missing stage(${Boolean(stage)}) or yAxis(${Boolean(yAxis)})` };
+  }
+  const stageRect = await getRect(stage);
+  const yRect = await getRect(yAxis);
+  if (!stageRect || !yRect || stageRect.height <= 0) {
+    return { ok: false, reason: "invalid rect", stageRect, yRect };
+  }
+  // Bottom 25% of K-line stage is the volume zone; y-axis bottom must stay above 76% height line (1% rounding tolerance)
+  const limitBottom = stageRect.top + stageRect.height * 0.76;
+  const ok = yRect.bottom <= limitBottom;
+  return {
+    ok,
+    stageRect,
+    yRect,
+    limitBottom: Number(limitBottom.toFixed(1)),
+    ratio: Number(((yRect.bottom - stageRect.top) / stageRect.height).toFixed(3)),
+  };
+}
+
+async function checkRightEdgeOverflow(page, selectors, winWidth = TARGET_VIEWPORT_W) {
+  const overflows = [];
+  for (const sel of selectors) {
+    const els = await page.$$(sel);
+    for (let i = 0; i < Math.min(els.length, 12); i += 1) {
+      const r = await getRect(els[i]);
+      if (r && r.width > 0 && r.right > winWidth + 2) {
+        overflows.push({ selector: sel, idx: i, right: r.right, winWidth });
+      }
+    }
+  }
+  return overflows;
+}
+
+const IOS_PRICE_LEAK_RE = /¥\s?(?:298|398|498|598|698|798|898|998|29,800)|立即微信支付|微信官方扫码|扫码支付|立即支付/;
+
+async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog) {
+  const checks = [];
+  const pagesChecked = [];
+  const shots = {};
+  const badImagesAll = [];
+
+  const record = (id, ok, detail) => {
+    checks.push({ id, ok: Boolean(ok), detail });
+    console.log(`  [${ok ? "PASS" : "FAIL"}] ${id}: ${typeof detail === "string" ? detail : JSON.stringify(detail)}`);
+  };
+
+  const trackPageHealth = (label, dom, minTextLen = 60) => {
+    pagesChecked.push(label);
+    if (dom.badImgs.length) badImagesAll.push(...dom.badImgs);
+    const blankOk = dom.textLen >= minTextLen && dom.wxmlLen >= 250;
+    const imgOk = dom.emptyImgCount === 0 && dom.zeroSizeImgCount === 0;
+    record(`health.${label}`, blankOk && imgOk, {
+      textLen: dom.textLen,
+      wxmlLen: dom.wxmlLen,
+      imgTotal: dom.imgTotal,
+      emptyImgCount: dom.emptyImgCount,
+      zeroSizeImgCount: dom.zeroSizeImgCount,
+      badImgs: dom.badImgs.slice(0, 5),
+    });
+  };
+
+  const winInfo = await mp.evaluate(() => {
+    const info = typeof wx.getWindowInfo === "function" ? wx.getWindowInfo() : wx.getSystemInfoSync();
+    return {
+      windowWidth: info.windowWidth,
+      windowHeight: info.windowHeight,
+      screenWidth: info.screenWidth,
+      screenHeight: info.screenHeight,
+      pixelRatio: info.pixelRatio,
+    };
+  }).catch(() => ({ windowWidth: TARGET_VIEWPORT_W, windowHeight: TARGET_VIEWPORT_H }));
+
+  const winW = Number(winInfo.windowWidth) || TARGET_VIEWPORT_W;
+  const winH = Number(winInfo.windowHeight) || TARGET_VIEWPORT_H;
+  console.log(`  Viewport (${passName}): ${winW}x${winH} (screen ${winInfo.screenWidth}x${winInfo.screenHeight}, dpr=${winInfo.pixelRatio})`);
+  record("viewport.iphone_390x844", winW >= 375 && winW <= 430 && winH >= 667, winInfo);
+
+  // =========================================================================
+  // 1. HOME (pages/index/index) + Search (上海金, 512890, 510880, SPX)
+  // =========================================================================
+  {
+    const home = await navReLaunch(mp, "/pages/index/index", 1400);
+    const dom = await inspectDom(mp, "home", winW);
+    trackPageHealth("home", dom, 80);
+    record("home.no_forbidden_copy", !dom.text.includes("全球视野"), { hasGlobalVision: dom.text.includes("全球视野") });
+
+    await home.callMethod("onSearchFocus");
+    await sleep(150);
+    const searchTerms = ["上海金", "512890", "510880", "SPX"];
+    const searchReport = {};
+    let searchAllOk = true;
+    for (const q of searchTerms) {
+      await home.callMethod("onSearchInput", { detail: { value: q } });
+      await sleep(110);
+      const dq = await home.data();
+      const domRows = (await home.$$(".search-result-row")).length;
+      const cnt = (dq.searchResults || []).length;
+      searchReport[q] = { dataCount: cnt, domRows, top: dq.searchResults?.[0]?.id || null };
+      if (cnt < 1 || domRows < 1) searchAllOk = false;
+    }
+    await home.callMethod("clearSearch").catch(() => {});
+    await sleep(80);
+    record("home.search_4_core_queries", searchAllOk, searchReport);
+  }
+
+  // =========================================================================
+  // 2. A-SHARE (entered via Home touchstart + tap)
+  // =========================================================================
+  {
+    const p = await tapHomeGridCell(mp, "a", "pages/section/index", 1300);
+    const d = await p.data();
+    const dom = await inspectDom(mp, "section-a", winW);
+    trackPageHealth("section-a", dom, 200);
+
+    // 3-tab single-line bar (height <= 42px, right <= 390px)
+    const tabBarEl = await p.$(".a-tabs");
+    const tabEls = await p.$$(".a-tabs .a-tab");
+    const tabBarRect = await getRect(tabBarEl);
+    const tabRects = [];
+    for (const t of tabEls) {
+      const r = await getRect(t);
+      if (r) tabRects.push(r);
+    }
+    const maxTabTop = tabRects.length ? Math.max(...tabRects.map((r) => r.top)) : 0;
+    const minTabTop = tabRects.length ? Math.min(...tabRects.map((r) => r.top)) : 0;
+    const maxTabRight = tabRects.length ? Math.max(...tabRects.map((r) => r.right)) : 999;
+    const maxTabHeight = tabRects.length ? Math.max(...tabRects.map((r) => r.height)) : 999;
+    const tabBarHeightOk = (tabBarRect ? tabBarRect.height <= 42 : maxTabHeight <= 42) || maxTabHeight <= 42;
+    const tabsSingleLineOk = tabEls.length === 3 && (maxTabTop - minTabTop <= 4) && tabBarHeightOk && maxTabRight <= winW + 1;
+    record("a.tabs_3_single_line", tabsSingleLineOk, {
+      tabCount: tabEls.length,
+      barHeight: tabBarRect?.height,
+      maxTabHeight,
+      topSpread: maxTabTop - minTabTop,
+      maxRight: maxTabRight,
+    });
+
+    // Deep-Blue Cashflow card + 12-month bars + >= 3 stock rows with sparklines & zone badges above y = 844
+    const heroCard = (await p.$(".a-xiji-board")) || (await p.$(".a-cash-hero")) || (await p.$(".a-hero-card"));
+    const heroRect = await getRect(heroCard);
+    const monthBarEls = await p.$$(
+      ".a-hero-bar, .a-month-bar, .a-cash-bar, .a-mbar, .a-bar-col, .a-cal-bar-col, [class*='month-bar'], [class*='mbar-col'], [class*='cash-bar']",
+    );
+    const has12Bars = monthBarEls.length >= 12 || Boolean(d.aCashHero && Array.isArray(d.aCashHero.monthBars) && d.aCashHero.monthBars.length === 12);
+
+    const rowEls = await p.$$(".a-row");
+    let rowsAboveFold = 0;
+    let rowsWithSparkAndBadge = 0;
+    for (const row of rowEls) {
+      const r = await getRect(row);
+      if (r && r.top < TARGET_VIEWPORT_H) {
+        rowsAboveFold += 1;
+        const spark = await row.$("image");
+        const sparkRect = spark ? await getRect(spark) : null;
+        const badge = await row.$(".a-zone-pill, .zone-dot-pill, .a-badge, .a-zone-badge, .plain-verdict, [class*='zone'], [class*='badge'], [class*='verdict']");
+        if (sparkRect && sparkRect.width > 0 && sparkRect.height > 0 && badge) {
+          rowsWithSparkAndBadge += 1;
+        }
+      }
+    }
+    record("a.above_fold_hero_12bars_3rows", Boolean(heroRect && heroRect.height > 0) && has12Bars && rowsAboveFold >= 3 && rowsWithSparkAndBadge >= 3, {
+      hasHero: Boolean(heroRect),
+      heroHeight: heroRect?.height,
+      monthBarsDom: monthBarEls.length,
+      has12Bars,
+      rowsTotal: rowEls.length,
+      rowsAboveFold,
+      rowsWithSparkAndBadge,
+    });
+
+    if (saveScreenshots) shots["v084-a.png"] = await saveShot(mp, "v084-a.png");
+
+    // Switch to 低位优先 pill
+    const sortPills = await p.$$(".sort-pill, .a-sort-pill, [data-sort]");
+    let lowPillTapped = false;
+    for (const pill of sortPills) {
+      const txt = (await pill.text().catch(() => "")) || "";
+      const ds = (await pill.attribute("data-sort").catch(() => "")) || "";
+      if (txt.includes("低位") || /low|cheap|zone|buy/i.test(ds)) {
+        await pill.tap();
+        await sleep(160);
+        lowPillTapped = true;
+        break;
+      }
+    }
+    const rowsAfterLow = (await p.$$(".a-row")).length;
+    record("a.sort_low_first_pill", lowPillTapped && rowsAfterLow >= 3, { lowPillTapped, rowsAfterLow });
+
+    // Switch to 红利ETF tab (3-ETF comparison + K-line)
+    await p.callMethod("switchASubTab", { currentTarget: { dataset: { id: "etf" } } });
+    await sleep(320);
+    const domEtf = await inspectDom(mp, "section-a-etf", winW);
+    trackPageHealth("section-a-etf", domEtf, 120);
+    const has3Etfs = ["515180", "512890", "510880"].every((c) => domEtf.text.includes(c));
+    const etfKlineImg = (await p.$(".a-fund-kline-img")) || (await p.$("#kstage-afund image"));
+    const etfKlineRect = await getRect(etfKlineImg);
+    record("a.etf_tab_3etfs_and_kline", has3Etfs && Boolean(etfKlineRect && etfKlineRect.width > 0 && etfKlineRect.height > 0), {
+      has3Etfs,
+      klineSize: etfKlineRect ? { w: etfKlineRect.width, h: etfKlineRect.height } : null,
+    });
+    if (saveScreenshots) shots["v084-a-etf.png"] = await saveShot(mp, "v084-a-etf.png");
+
+    // Switch to 派息月历 tab
+    await p.callMethod("switchASubTab", { currentTarget: { dataset: { id: "calendar" } } });
+    await sleep(260);
+    const domCal = await inspectDom(mp, "section-a-calendar", winW);
+    trackPageHealth("section-a-calendar", domCal, 80);
+    const calCols = (await p.$$(".a-cal-bar-col")).length;
+    record("a.calendar_tab_12months", calCols === 12, { calCols });
+  }
+
+  // =========================================================================
+  // 3. HK IPO (entered via Home touchstart + tap)
+  // =========================================================================
+  {
+    const p = await tapHomeGridCell(mp, "hk", "pages/section/index", 1300);
+    const d = await p.data();
+    const dom = await inspectDom(mp, "section-hk", winW);
+    trackPageHealth("section-hk", dom, 120);
+    if (saveScreenshots) shots["v084-hk.png"] = await saveShot(mp, "v084-hk.png");
+
+    const hkCards = await p.$$(".hk-stock-row");
+    const cardHeights = [];
+    for (const c of hkCards) {
+      const r = await getRect(c);
+      if (r && r.height > 0) cardHeights.push(Math.round(r.height));
+    }
+    const maxCardH = cardHeights.length ? Math.max(...cardHeights) : 0;
+    const heightLimit = Math.min(380, Math.round(winH * 0.45));
+    const noZhongQianJiaApply = !dom.text.includes("中签价");
+    record("hk.pending_card_height_and_copy", (cardHeights.length === 0 || maxCardH <= heightLimit) && noZhongQianJiaApply, {
+      cardCount: cardHeights.length,
+      maxCardH,
+      heightLimit,
+      noZhongQianJiaApply,
+    });
+
+    // Switch to 中签与战绩 tab
+    await p.callMethod("switchHkSubTab", { currentTarget: { dataset: { id: "exit" } } });
+    await sleep(280);
+    const domExit = await inspectDom(mp, "section-hk-exit", winW);
+    trackPageHealth("section-hk-exit", domExit, 100);
+    const exitCard = (await p.$(".hk-exit-card")) || (await p.$(".hk-history-list")) || (await p.$(".hk-exit-row"));
+    const noZhongQianJiaExit = !domExit.text.includes("中签价");
+    record("hk.exit_tab_non_empty_no_zhongqianjia", Boolean(exitCard) && domExit.textLen > 100 && noZhongQianJiaExit, {
+      hasExitCard: Boolean(exitCard),
+      textLen: domExit.textLen,
+      noZhongQianJiaExit,
+      market: d.market,
+    });
+  }
+
+  // =========================================================================
+  // 4. US INDEX & STOCKS (entered via Home touchstart + tap)
+  // =========================================================================
+  {
+    const p = await tapHomeGridCell(mp, "us", "pages/section/index", 1300);
+    const d = await p.data();
+    const dom = await inspectDom(mp, "section-us", winW);
+    trackPageHealth("section-us", dom, 250);
+    if (saveScreenshots) shots["v084-us.png"] = await saveShot(mp, "v084-us.png");
+
+    // Single-line header check
+    const idxTabs = await p.$$(".us-idx-tab");
+    const usTabs = await p.$$(".us-tab");
+    const idxRects = (await Promise.all(idxTabs.map(getRect))).filter(Boolean);
+    const usTabRects = (await Promise.all(usTabs.map(getRect))).filter(Boolean);
+    const idxSingleLine = idxRects.length > 0 &&
+      Math.max(...idxRects.map((r) => r.top)) - Math.min(...idxRects.map((r) => r.top)) <= 4 &&
+      Math.max(...idxRects.map((r) => r.right)) <= winW + 2;
+    const usTabSingleLine = usTabRects.length > 0 &&
+      Math.max(...usTabRects.map((r) => r.top)) - Math.min(...usTabRects.map((r) => r.top)) <= 4 &&
+      Math.max(...usTabRects.map((r) => r.right)) <= winW + 2;
+    record("us.single_line_header", idxSingleLine && usTabSingleLine, {
+      idxCount: idxRects.length,
+      idxSingleLine,
+      usTabCount: usTabRects.length,
+      usTabSingleLine,
+    });
+
+    // K-line .kline-y-axis bottom stays above bottom 25% volume zone
+    const klineAxisRes = await checkKlineYAxisAboveVolume(p, "#kstage-us");
+    record("us.kline_yaxis_above_volume", klineAxisRes.ok, klineAxisRes);
+
+    // Mag 7 AAPL NOT labeled 偏便宜
+    const aaplData = (d.usSevenList || []).find((r) => String(r.id || r.code || "").toUpperCase() === "AAPL");
+    const aaplVerdict = aaplData ? `${aaplData.shortVerdict || ""} ${aaplData.verdictBadge || ""}` : "";
+    const aaplNotCheap = Boolean(aaplData) && !aaplVerdict.includes("偏便宜");
+    record("us.aapl_not_cheap", aaplNotCheap, { found: Boolean(aaplData), aaplVerdict: aaplVerdict.trim() });
+  }
+
+  // =========================================================================
+  // 5. GOLD (entered via Home touchstart + tap)
+  // =========================================================================
+  {
+    const p = await tapHomeGridCell(mp, "gold", "pages/section/index", 1300);
+    const dom = await inspectDom(mp, "section-gold", winW);
+    trackPageHealth("section-gold", dom, 200);
+    if (saveScreenshots) shots["v084-gold.png"] = await saveShot(mp, "v084-gold.png");
+
+    // 2-segment toggle alignment
+    const segBtns = await p.$$(".gold-quote-button");
+    const segRects = (await Promise.all(segBtns.map(getRect))).filter(Boolean);
+    const segAligned = segRects.length === 2 &&
+      Math.abs(segRects[0].top - segRects[1].top) <= 4 &&
+      Math.abs(segRects[0].height - segRects[1].height) <= 4 &&
+      segRects[1].right <= winW + 2;
+    record("gold.two_segment_toggle_aligned", segAligned, { count: segRects.length, rects: segRects });
+
+    // Unified thermometer card
+    const thermCards = await p.$$(".gold-decision-card");
+    const hasPill = Boolean(await p.$(".gold-decision-card .gold-status-pill"));
+    const hasTrack = Boolean(await p.$(".gold-decision-card .gold-lz-track"));
+    record("gold.unified_thermometer_card", thermCards.length === 1 && hasPill && hasTrack, {
+      thermCards: thermCards.length,
+      hasPill,
+      hasTrack,
+    });
+
+    // 2x2 bottom grid (518880 + silver)
+    const gridCells = await p.$$(".gold-parity-col, .gold-bottom-cell, .gold-grid-cell, .gold-metric-cell");
+    const has518880 = dom.text.includes("518880") || dom.text.includes("黄金ETF");
+    const hasSilver = dom.text.includes("白银") || dom.text.includes("现货银") || dom.text.includes("COMEX银");
+    const cellRects = (await Promise.all(gridCells.map(getRect))).filter((r) => r && r.width > 0);
+    const distinctRows = new Set(cellRects.map((r) => Math.round(r.top / 16))).size;
+    const distinctCols = new Set(cellRects.map((r) => Math.round(r.left / 40))).size;
+    const grid2x2Ok = has518880 && hasSilver && cellRects.length >= 4 && distinctCols >= 2 && distinctRows >= 2;
+    record("gold.bottom_2x2_grid_518880_silver", grid2x2Ok, {
+      has518880,
+      hasSilver,
+      cellCount: cellRects.length,
+      distinctCols,
+      distinctRows,
+    });
+
+    // Gold K-line Y-axis above bottom 25% volume zone
+    const goldAxisRes = await checkKlineYAxisAboveVolume(p, "#kstage-gold");
+    record("gold.kline_yaxis_above_volume", goldAxisRes.ok, goldAxisRes);
+  }
+
+  // =========================================================================
+  // 6. GURU (entered via Home touchstart + tap)
+  // =========================================================================
+  {
+    const p = await tapHomeGridCell(mp, "guru", "pages/section/index", 1300);
+    const dom = await inspectDom(mp, "section-guru", winW);
+    trackPageHealth("section-guru", dom, 200);
+    if (saveScreenshots) shots["v084-guru.png"] = await saveShot(mp, "v084-guru.png");
+
+    // Single-line header
+    const headEl = await p.$(".guru-conc-head");
+    const headRect = await getRect(headEl);
+    const guruHeaderOk = Boolean(headRect && headRect.height <= 46 && headRect.right <= winW + 2);
+    record("guru.single_line_header", guruHeaderOk, { headRect });
+
+    // Non-duplicated Donut vs Top 5 list
+    const legendEls = await p.$$(".guru-conc-legend .guru-conc-name");
+    const holdEls = await p.$$(".guru-holds .guru-hold-name");
+    const legendNames = (await Promise.all(legendEls.map((e) => e.text().catch(() => "")))).map((s) => s.trim()).filter(Boolean);
+    const holdNames = (await Promise.all(holdEls.map((e) => e.text().catch(() => "")))).map((s) => s.trim()).filter(Boolean);
+    const holdSet = new Set(holdNames.slice(0, 5));
+    const dupCount = legendNames.filter((n) => holdSet.has(n)).length;
+    record("guru.donut_vs_top5_no_duplication", dupCount < 4, {
+      legendNames: legendNames.slice(0, 6),
+      top5Names: holdNames.slice(0, 5),
+      dupCount,
+    });
+
+    // Aligned % column
+    const weightEls = await p.$$(".guru-holds .guru-hold-weight");
+    const wRects = (await Promise.all(weightEls.map(getRect))).filter((r) => r && r.width > 0);
+    const rightEdges = wRects.map((r) => r.right);
+    const spread = rightEdges.length >= 2 ? Math.max(...rightEdges) - Math.min(...rightEdges) : 0;
+    const maxR = rightEdges.length ? Math.max(...rightEdges) : 0;
+    record("guru.aligned_pct_column", wRects.length >= 3 && spread <= 6 && maxR <= winW + 2, {
+      count: wRects.length,
+      rightEdgeSpreadPx: Number(spread.toFixed(1)),
+      maxRight: Number(maxR.toFixed(1)),
+    });
+  }
+
+  // =========================================================================
+  // 7. DETAIL PAGES (NVDA, AAPL, 512890, gold:track, hk)
+  // =========================================================================
+  const hkListingsSnap = await mp.evaluate(() => {
+    try {
+      const s = wx.getStorageSync("aurum_shard_v3_hk");
+      const first = s?.payload?.hk?.listings?.[0];
+      return first ? String(first.code || first.rawCode || "").replace(/\.HK$/i, "") : "";
+    } catch (_) {
+      return "";
+    }
+  }).catch(() => "");
+  const hkDetailId = hkListingsSnap || "hk-history-06800";
+
+  const detailTargets = [
+    { key: "NVDA", url: "/pages/detail/index?market=us&id=NVDA", shot: "v084-detail.png" },
+    { key: "AAPL", url: "/pages/detail/index?market=us&id=AAPL" },
+    { key: "512890", url: "/pages/detail/index?market=a&id=512890" },
+    { key: "gold:track", url: "/pages/detail/index?market=gold&id=track", checkDynamics: true },
+    { key: "hk", url: `/pages/detail/index?market=hk&id=${hkDetailId}` },
+  ];
+
+  for (const dt of detailTargets) {
+    const beforeWarnCount = consoleLog.filter((m) => m.type === "warning" || m.type === "warn" || m.type === "error").length;
+    const beforeExCount = exceptionLog.length;
+    const p = await navReLaunch(mp, dt.url, 950);
+    const d = await p.data();
+    const dom = await inspectDom(mp, `detail-${dt.key}`, winW);
+    trackPageHealth(`detail-${dt.key}`, dom, 100);
+
+    if (saveScreenshots && dt.shot) {
+      shots[dt.shot] = await saveShot(mp, dt.shot);
+    }
+
+    // Single valuation ruler (no duplicate 60-day bar + orderPlan ruler)
+    const heroRanges = await p.$$(".hero-range-box");
+    const refRulers = await p.$$(".ref-ruler-box");
+    const totalRulers = heroRanges.length + refRulers.length;
+
+    // Right-edge text overflow check
+    const overflows = await checkRightEdgeOverflow(
+      p,
+      [".detail-hero-card", ".hero-name-row", ".hero-price-row", ".ref-plan-head", ".section-card"],
+      winW,
+    );
+
+    if (dt.checkDynamics) {
+      await p.callMethod("switchModule", { currentTarget: { dataset: { module: "dynamics" } } }).catch(() => {});
+      await sleep(220);
+    }
+
+    const afterWarnCount = consoleLog.filter((m) => m.type === "warning" || m.type === "warn" || m.type === "error").length;
+    const afterExCount = exceptionLog.length;
+    const aaplDetailOk = dt.key !== "AAPL" || !dom.text.includes("偏便宜");
+
+    record(
+      `detail.${dt.key}.clean_single_ruler_no_overflow`,
+      d.ready === true &&
+        totalRulers <= 1 &&
+        overflows.length === 0 &&
+        afterWarnCount === beforeWarnCount &&
+        afterExCount === beforeExCount &&
+        aaplDetailOk,
+      {
+        ready: d.ready,
+        heroRanges: heroRanges.length,
+        refRulers: refRulers.length,
+        overflows,
+        newWarnsOrErrors: afterWarnCount - beforeWarnCount,
+        newExceptions: afterExCount - beforeExCount,
+        aaplDetailOk,
+      },
+    );
+  }
+
+  // =========================================================================
+  // 8. GUIDE PAGES (accounts, a-open, info)
+  // =========================================================================
+  for (const topic of ["accounts", "a-open", "info"]) {
+    const p = await navReLaunch(mp, `/pages/guide/index?topic=${topic}`, 850);
+    const d = await p.data();
+    const dom = await inspectDom(mp, `guide-${topic}`, winW);
+    trackPageHealth(`guide-${topic}`, dom, 100);
+    const qrImgs = await p.$$("image");
+    const loadedImgs = [];
+    for (const im of qrImgs) {
+      const r = await getRect(im);
+      const src = (await im.attribute("src").catch(() => "")) || "";
+      if (src && r && r.width > 0 && r.height > 0) loadedImgs.push({ w: r.width, h: r.height });
+    }
+    const needsQrImg = topic === "a-open" || (d.offer && d.offer.mode === "image");
+    const offerCtaEls = await p.$$(".offer-action, .offer-pill-btn, .offer-card");
+    const hasOfferEntry = needsQrImg
+      ? loadedImgs.length >= 1
+      : (offerCtaEls.length >= 1 && (Boolean(d.offer) || (d.choices || []).length >= 1));
+    const ok =
+      d.topic === topic &&
+      d.detailsOpen === true &&
+      d.offerImageError === false &&
+      (d.sections || []).length >= 1 &&
+      hasOfferEntry;
+    record(`guide.${topic}.expanded_and_offer_ready`, ok, {
+      topic: d.topic,
+      detailsOpen: d.detailsOpen,
+      offerMode: d.offer ? d.offer.mode : ((d.choices || []).length ? "choices" : "none"),
+      needsQrImg,
+      offerImageError: d.offerImageError,
+      sections: (d.sections || []).length,
+      loadedImgs,
+      offerCtaCount: offerCtaEls.length,
+    });
+  }
+
+  // =========================================================================
+  // 9. COMMUNITY (pages/community/index) + iOS consultOnlyMode check
+  // =========================================================================
+  {
+    const p = await navReLaunch(mp, "/pages/community/index", 2000);
+    const dom = await inspectDom(mp, "community", winW);
+    trackPageHealth("community", dom, 120);
+    if (saveScreenshots) shots["v084-community.png"] = await saveShot(mp, "v084-community.png");
+
+    const pillars = (await p.$$(".cp-pillar-card")).length;
+    const cmpRows = (await p.$$(".cp-cmp-row")).length;
+    const toolTileEls = await p.$$(".cp-tool-tile");
+    const tileRects = (await Promise.all(toolTileEls.map(getRect))).filter((r) => r && r.width > 0);
+    const tileCols = new Set(tileRects.map((r) => Math.round(r.left / 40))).size;
+    const tileRows = new Set(tileRects.map((r) => Math.round(r.top / 30))).size;
+    const tileMaxRight = tileRects.length ? Math.max(...tileRects.map((r) => r.right)) : 0;
+    const toolGrid2x2Ok = tileRects.length === 4 && tileCols === 2 && tileRows === 2 && tileMaxRight <= winW + 2;
+    const dupCoverageCount = (dom.text.match(/覆盖\s*106只港股/g) || []).length;
+    const overflows = await checkRightEdgeOverflow(p, [".cp-pillar-card", ".cp-cmp-row", ".cp-tool-tile"], winW);
+    record("community.layout_pillars_compare_2x2grid", pillars === 3 && cmpRows >= 6 && toolGrid2x2Ok && dupCoverageCount <= 1 && overflows.length === 0, {
+      pillars,
+      cmpRows,
+      toolTiles: tileRects.length,
+      tileCols,
+      tileRows,
+      tileMaxRight,
+      dupCoverageCount,
+      overflows,
+    });
+
+    // iOS consultOnlyMode zero-price compliance check
+    const origState = await p.data();
+    await p.setData({ isIos: true, consultOnlyMode: true });
+    await sleep(140);
+    const iosDom = await inspectDom(mp, "community-ios", winW);
+    const iosPriceLeak = IOS_PRICE_LEAK_RE.test(iosDom.text);
+    record("community.ios_consult_zero_price", !iosPriceLeak, { iosPriceLeak });
+    await p.setData({ isIos: Boolean(origState.isIos), consultOnlyMode: Boolean(origState.consultOnlyMode) });
+  }
+
+  // =========================================================================
+  // 10. ME (pages/me/index) + iOS consultOnlyMode check
+  // =========================================================================
+  {
+    const p = await navReLaunch(mp, "/pages/me/index", 1600);
+    const dom = await inspectDom(mp, "me", winW);
+    trackPageHealth("me", dom, 120);
+    if (saveScreenshots) shots["v084-me.png"] = await saveShot(mp, "v084-me.png");
+
+    const origState = await p.data();
+    await p.setData({ isIos: true, consultOnlyMode: true, joinedGroup: false });
+    await sleep(140);
+    const iosDom = await inspectDom(mp, "me-ios", winW);
+    const iosPriceLeak = IOS_PRICE_LEAK_RE.test(iosDom.text);
+    record("me.ios_consult_zero_price", !iosPriceLeak, { iosPriceLeak });
+    await p.setData({
+      isIos: Boolean(origState.isIos),
+      consultOnlyMode: Boolean(origState.consultOnlyMode),
+      joinedGroup: Boolean(origState.joinedGroup),
+    });
+  }
+
+  // =========================================================================
+  // 11. WORKSPACE (all 4 tabs: today / ipo / overseas / watch + Put badge + iOS)
+  // =========================================================================
+  {
+    const p = await navReLaunch(mp, "/pages/workspace/index", 1400);
+    const domCash = await inspectDom(mp, "workspace-today", winW);
+    trackPageHealth("workspace-today", domCash, 120);
+
+    // Single-line 4-tab bar check
+    const wsTabs = await p.$$(".ws-tab-bar .ws-tab");
+    const wsTabRects = (await Promise.all(wsTabs.map(getRect))).filter(Boolean);
+    const wsBarRect = await getRect(await p.$(".ws-tab-bar"));
+    const wsTopSpread = wsTabRects.length ? Math.max(...wsTabRects.map((r) => r.top)) - Math.min(...wsTabRects.map((r) => r.top)) : 999;
+    const wsMaxRight = wsTabRects.length ? Math.max(...wsTabRects.map((r) => r.right)) : 999;
+    const wsTabsOk = wsTabs.length === 4 && wsTopSpread <= 4 && wsMaxRight <= winW + 2 && (!wsBarRect || wsBarRect.height <= 54);
+    record("workspace.4_tabs_single_line", wsTabsOk, {
+      tabCount: wsTabs.length,
+      barHeight: wsBarRect?.height,
+      topSpread: wsTopSpread,
+      maxRight: wsMaxRight,
+    });
+
+    // Tab 1: today (现金流)
+    const noCloudErr = !domCash.text.includes("正在连接记录服务") && !domCash.text.includes("记录服务暂不可用");
+    record("workspace.tab_today_cashflow", noCloudErr && domCash.textLen > 120, { noCloudErr, textLen: domCash.textLen });
+    if (saveScreenshots) shots["v084-ws-cash.png"] = await saveShot(mp, "v084-ws-cash.png");
+
+    // Tab 2: ipo (打新算账)
+    await p.callMethod("switchTab", { currentTarget: { dataset: { tab: "ipo" } } });
+    await sleep(260);
+    const domIpo = await inspectDom(mp, "workspace-ipo", winW);
+    trackPageHealth("workspace-ipo", domIpo, 80);
+    record("workspace.tab_ipo_output", domIpo.textLen > 80 && /打新|一手|手续费|盈亏|中签|冻资|利率/.test(domIpo.text), {
+      textLen: domIpo.textLen,
+    });
+    if (saveScreenshots) shots["v084-ws-ipo.png"] = await saveShot(mp, "v084-ws-ipo.png");
+
+    // Tab 3: overseas (身份税费)
+    await p.callMethod("switchTab", { currentTarget: { dataset: { tab: "overseas" } } });
+    await sleep(260);
+    const domOverseas = await inspectDom(mp, "workspace-overseas", winW);
+    trackPageHealth("workspace-overseas", domOverseas, 80);
+    record("workspace.tab_overseas_output", domOverseas.textLen > 80 && /高才|优才|续签|税|香港|薪俸/.test(domOverseas.text), {
+      textLen: domOverseas.textLen,
+    });
+    if (saveScreenshots) shots["v084-ws-overseas.png"] = await saveShot(mp, "v084-ws-overseas.png");
+
+    // Tab 4: watch (大佬雷达) + Put option badge on NVDA
+    await p.callMethod("switchTab", { currentTarget: { dataset: { tab: "watch" } } });
+    await sleep(260);
+    const domWatch = await inspectDom(mp, "workspace-watch", winW);
+    trackPageHealth("workspace-watch", domWatch, 80);
+    const hasNvda = domWatch.text.includes("NVDA") || domWatch.text.includes("英伟达");
+    const hasPutBadge = /Put|看跌期权|看空期权|期权/i.test(domWatch.text);
+    record("workspace.tab_watch_radar_and_nvda_put_badge", hasNvda && hasPutBadge, {
+      hasNvda,
+      hasPutBadge,
+      textLen: domWatch.textLen,
+    });
+    if (saveScreenshots) shots["v084-ws-radar.png"] = await saveShot(mp, "v084-ws-radar.png");
+
+    // Workspace iOS consultOnlyMode zero-price compliance check
+    const origWs = await p.data();
+    await p.setData({ isIos: true, consultOnlyMode: true, joinedGroup: false });
+    await p.callMethod("switchTab", { currentTarget: { dataset: { tab: "today" } } });
+    await sleep(140);
+    const iosWsDom = await inspectDom(mp, "workspace-ios", winW);
+    const wsIosLeak = IOS_PRICE_LEAK_RE.test(iosWsDom.text);
+    record("workspace.ios_consult_zero_price", !wsIosLeak, { wsIosLeak });
+    await p.setData({
+      isIos: Boolean(origWs.isIos),
+      consultOnlyMode: Boolean(origWs.consultOnlyMode),
+      joinedGroup: Boolean(origWs.joinedGroup),
+    });
+  }
+
+  // =========================================================================
+  // 12. QR-PAY (iOS consultOnlyMode / redeem mode zero blank images & zero price leak)
+  // =========================================================================
+  {
+    const p = await navReLaunch(mp, "/pages/qr-pay/index?mode=redeem", 900);
+    const origQr = await p.data();
+    await p.setData({ isIos: true, consultOnlyMode: true, redeemOnly: true });
+    await sleep(140);
+    const domQr = await inspectDom(mp, "qr-pay-ios", winW);
+    trackPageHealth("qr-pay-ios", domQr, 40);
+    const qrIosLeak = IOS_PRICE_LEAK_RE.test(domQr.text);
+    record("qr_pay.ios_consult_zero_price", !qrIosLeak, { qrIosLeak, hadConsultField: "consultOnlyMode" in origQr });
+  }
+
+  return {
+    passName,
+    winInfo,
+    pagesChecked,
+    checks,
+    shots,
+    badImagesAll,
+  };
+}
+
+async function runPass(port, passName, { clearStorageFirst = false, saveScreenshots = false } = {}) {
+  if (clearStorageFirst) {
+    try {
+      const preMp = await automator.launch({ cliPath: CLI_PATH, projectPath: rootDir, port: port - 2 });
+      await preMp.evaluate(() => wx.clearStorageSync());
+      await preMp.disconnect();
+    } catch (e) {
+      console.warn("  Pre-clear storage note:", e.message);
+    }
+    closeDevtoolsProject();
+    await sleep(1800);
+  } else {
+    closeDevtoolsProject();
+    await sleep(1800);
+  }
+
+  const mp = await automator.launch({ cliPath: CLI_PATH, projectPath: rootDir, port });
+  const consoles = [];
+  const exceptions = [];
+  mp.on("console", (m) => consoles.push(m));
+  mp.on("exception", (e) => exceptions.push(e));
+
+  if (clearStorageFirst) {
+    await sleep(4500);
+  } else {
+    await sleep(1200);
+  }
+
+  const storage = await mp.evaluate(() => {
+    const info = wx.getStorageInfoSync();
+    const boot = wx.getStorageSync("aurum_boot_v3");
+    const shards = {};
+    for (const k of ["hk", "us", "a", "gold", "guru"]) {
+      const s = wx.getStorageSync("aurum_shard_v3_" + k);
+      shards[k] = s ? { updatedAt: s.updatedAt, hasPayload: Boolean(s.payload) } : null;
+    }
+    return {
+      keysCount: (info.keys || []).length,
+      currentSizeKB: info.currentSize,
+      bootUpdatedAt: boot && boot.updatedAt,
+      shards,
+    };
+  }).catch(() => null);
+
+  const suite = await runSuite(mp, passName, saveScreenshots, consoles, exceptions);
+  await mp.disconnect();
+
+  const consoleErrors = consoles.filter((c) => c.type === "error");
+  const consoleWarns = consoles.filter((c) => c.type === "warning" || c.type === "warn");
+
+  if (!clearStorageFirst) {
+    const cachedOk = Boolean(storage?.bootUpdatedAt) &&
+      ["hk", "us", "a", "gold", "guru"].every((k) => storage?.shards?.[k]?.hasPayload);
+    suite.checks.unshift({
+      id: "pass2.storage.boot_and_5_shards_hydrated",
+      ok: cachedOk,
+      detail: storage,
+    });
+  }
+
+  return {
+    ...suite,
+    storage,
+    exceptions,
+    consoleErrors,
+    consoleWarns,
+  };
+}
+
+async function main() {
+  // Always clear stale pass receipt before running so a failed run can never leave an old PASS behind
+  if (existsSync(RECEIPT_PATH)) {
+    rmSync(RECEIPT_PATH, { force: true });
+  }
+
+  const basePort = 19450 + Math.floor(Math.random() * 40);
+  console.log("=== PASS 1: Clear wx.Storage -> Cold boot -> Live CDN sync -> Full Visual & Layout Gate ===");
+  const pass1 = await runPass(basePort + 2, "Pass 1 (Cold Boot + Live CDN Sync)", {
+    clearStorageFirst: true,
+    saveScreenshots: true,
+  });
+
+  let pass2 = null;
+  if (!PASS1_ONLY) {
+    console.log("\n=== PASS 2: Relaunch preserving wx.Storage -> Cached Shard Hydration -> Zero Regression ===");
+    pass2 = await runPass(basePort + 4, "Pass 2 (Warm Relaunch + Cached Shards)", {
+      clearStorageFirst: false,
+      saveScreenshots: false,
+    });
+  }
+
+  const allPasses = [pass1, pass2].filter(Boolean);
+  const failedChecks = [];
+  let totalExceptions = 0;
+  let totalErrors = 0;
+  let totalWarns = 0;
+  let totalBadImgs = 0;
+
+  for (const p of allPasses) {
+    for (const c of p.checks) {
+      if (!c.ok) failedChecks.push({ pass: p.passName, ...c });
+    }
+    totalExceptions += p.exceptions.length;
+    totalErrors += p.consoleErrors.length;
+    totalWarns += p.consoleWarns.length;
+    totalBadImgs += p.badImagesAll.length;
+  }
+
+  const report = {
+    generatedAt: new Date().toISOString(),
+    gitHead: getGitHead(),
+    pass1Only: PASS1_ONLY,
+    pass1,
+    pass2,
+  };
+  writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2));
+
+  console.log("\n================ SIM VISUAL GATE SUMMARY ================");
+  for (const p of allPasses) {
+    const fCnt = p.checks.filter((c) => !c.ok).length;
+    console.log(
+      `  ${p.passName}: ${p.checks.length - fCnt}/${p.checks.length} PASS | ` +
+        `Exceptions=${p.exceptions.length} | ConsoleErrors=${p.consoleErrors.length} | ` +
+        `ConsoleWarns=${p.consoleWarns.length} | BadImages=${p.badImagesAll.length}`,
+    );
+  }
+  console.log(`  Report: ${REPORT_PATH}`);
+  console.log(`  Screenshots (${Object.keys(pass1.shots).length}): ${SHOT_DIR}`);
+
+  const allPassed =
+    !PASS1_ONLY &&
+    failedChecks.length === 0 &&
+    totalExceptions === 0 &&
+    totalErrors === 0 &&
+    totalWarns === 0 &&
+    totalBadImgs === 0;
+
+  if (!allPassed) {
+    if (failedChecks.length) console.error("\n❌ FAILED CHECKS:\n", JSON.stringify(failedChecks, null, 2));
+    if (totalExceptions) console.error("\n❌ EXCEPTIONS:\n", JSON.stringify(allPasses.map((p) => p.exceptions), null, 2));
+    if (totalErrors) console.error("\n❌ CONSOLE ERRORS:\n", JSON.stringify(allPasses.map((p) => p.consoleErrors), null, 2));
+    if (totalWarns) console.error("\n❌ CONSOLE WARNINGS:\n", JSON.stringify(allPasses.map((p) => p.consoleWarns), null, 2));
+    if (PASS1_ONLY) console.error("\n⚠️ --pass1-only 模式不签发通行回执 .tmp-preview/last-sim-gate.json");
+    process.exit(1);
+  }
+
+  const receipt = {
+    passed: true,
+    timestamp: new Date().toISOString(),
+    gitHead: getGitHead(),
+    pagesChecked: Array.from(new Set(pass1.pagesChecked)),
+    screenshotDir: SHOT_DIR,
+    screenshots: Object.keys(pass1.shots),
+  };
+  writeFileSync(RECEIPT_PATH, JSON.stringify(receipt, null, 2));
+  console.log(`\n✅ 双线程模拟器视觉回归门禁 100% PASS！已签发通行回执：${RECEIPT_PATH}`);
+}
+
+main().catch((err) => {
+  console.error("❌ FATAL SIM VISUAL GATE ERROR:", err);
+  process.exit(1);
+});

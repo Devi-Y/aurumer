@@ -67,6 +67,7 @@ function writeBase64Png(orderId, dataUrl) {
 Page({
   data: {
     displayMode: getDisplayMode(),
+    consultOnlyMode: false,
     redeemOnly: false,
     seatReady: false,
     seatNumber: 1,
@@ -97,6 +98,7 @@ Page({
     const vText = formatCodeText(community.getVisitorCode ? community.getVisitorCode() : "");
     this.setData({
       displayMode: getDisplayMode(),
+      consultOnlyMode: isIos,
       redeemOnly: forceRedeem,
       seatReady: hasCount,
       seatNumber: hasCount ? joinedCount + 1 : 1,
@@ -146,7 +148,7 @@ Page({
   },
 
   reloadOrder() {
-    if (this.data.redeemOnly) return;
+    if (this.data.redeemOnly || this.data.consultOnlyMode) return;
     this.createOrder();
   },
 
@@ -239,7 +241,7 @@ Page({
 
   schedulePoll() {
     this.clearPoll();
-    if (this._unloaded || this.data.paidDone || !this.data.orderId || this.data.redeemOnly) return;
+    if (this._unloaded || this.data.paidDone || !this.data.orderId || this.data.redeemOnly || this.data.consultOnlyMode) return;
     if ((this._pollTries || 0) >= 120) return;
     this._pollTimer = setTimeout(() => this.pollOnce(false), 2500);
   },

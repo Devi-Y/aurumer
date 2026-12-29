@@ -1,22 +1,22 @@
-/* 望岳 0.8.1 我的页面：1:1 对标问岳「深海远山流金头图 × 五大权益 × 锁价阶梯卡 × 底部微信登录抽屉」 */
+/* 望岳 0.8.4 我的页面（深海蓝 #102B48 × 暖象牙 #FAF8F5 × 香槟金 #C5A059 · 私行静奢极简） */
 
 .me-shell {
   min-height: 100vh;
   box-sizing: border-box;
   padding: 0 24rpx calc(156rpx + env(safe-area-inset-bottom));
-  background: #f7f6f2;
+  background: #FAF8F5;
   overflow-x: hidden;
 }
 
 .muted {
-  color: #7a8ba3;
+  color: #7A8BA3;
 }
 
 .me-hero {
   position: relative;
   margin: 0 -24rpx;
   padding: 28rpx 30rpx 74rpx;
-  background: #10233e;
+  background: #102B48;
   overflow: hidden;
 }
 
@@ -65,7 +65,7 @@
   font-size: 44rpx;
   font-weight: 800;
   letter-spacing: 4rpx;
-  color: #f7dfb0;
+  color: #F7DFB0;
   text-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.32);
 }
 
@@ -83,20 +83,23 @@
   margin-top: -52rpx;
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
+  gap: 18rpx;
 }
 
 .page-card {
-  border-radius: 28rpx;
+  border-radius: 24rpx;
   background: #ffffff;
-  border: 1rpx solid rgba(15, 36, 66, 0.05);
-  box-shadow: 0 12rpx 36rpx rgba(15, 36, 66, 0.06);
+  border: 1rpx solid #EFECE6;
 }
 
+/* 已开通会员有效期香槟金进度卡 */
 .mem-active-card {
   padding: 26rpx 28rpx;
-  background: linear-gradient(180deg, #fffdf8 0%, #fdf6e7 100%);
-  border: 1.5rpx solid #e6c78b;
+  background: linear-gradient(180deg, #FFFDF8 0%, #FBF4E4 100%);
+  border: 1rpx solid rgba(197, 160, 89, 0.48);
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
 }
 
 .mem-progress-head {
@@ -109,90 +112,50 @@
 .mem-progress-title {
   flex: 1;
   min-width: 0;
-  color: #0f2442;
-  font-size: 27rpx;
-  font-weight: 800;
+  color: #102B48;
+  font-size: 28rpx;
+  font-weight: 820;
 }
 
 .mem-progress-meta {
   flex-shrink: 0;
   white-space: nowrap;
-  color: #b57d2c;
+  color: #8C631E;
   font-size: 24rpx;
-  font-weight: 740;
-}
-
-.cd-banner {
-  display: flex;
-  padding: 20rpx 24rpx;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14rpx;
-  border-radius: 24rpx;
-  background: #faf7f0;
-  border: 1rpx solid rgba(200, 155, 94, 0.34);
-}
-
-.cd-left {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4rpx;
-}
-
-.cd-top {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8rpx;
-}
-
-.cd-label {
-  color: #7c4a12;
-  font-size: 26rpx;
-  font-weight: 820;
-}
-
-.cd-sep {
-  color: #d5ba8a;
-  font-size: 24rpx;
-}
-
-.cd-time-inline {
-  color: #b45309;
-  font-size: 25rpx;
-  font-weight: 800;
+  font-weight: 760;
   font-variant-numeric: tabular-nums;
 }
 
-.cd-note {
-  color: #8a5416;
-  font-size: 24rpx;
-  font-weight: 600;
-}
-
-.cd-action {
-  flex-shrink: 0;
-  padding: 10rpx 22rpx;
+.mem-progress-track {
+  height: 10rpx;
   border-radius: 999rpx;
-  background: #133a63;
-  color: #ffffff;
-  font-size: 24rpx;
-  font-weight: 800;
+  background: #EFECE6;
+  overflow: hidden;
 }
 
-/* 5 项金标纯白核心权益卡 */
+.mem-progress-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #DFBE7F 0%, #C5A059 100%);
+}
+
+.mem-progress-sub {
+  color: #64748B;
+  font-size: 22rpx;
+  font-weight: 560;
+}
+
+/* 5 项专属会员工具与陪伴入口卡 */
 .vip-perks-card {
-  padding: 12rpx 28rpx;
+  padding: 10rpx 28rpx;
 }
 
 .vp-row {
   display: flex;
   align-items: center;
-  gap: 18rpx;
-  padding: 15rpx 0;
-  border-bottom: 1rpx solid #f2f5fa;
+  gap: 20rpx;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #EFECE6;
 }
 
 .vp-row:last-child {
@@ -200,19 +163,25 @@
 }
 
 .vp-ic-box {
-  width: 74rpx;
-  height: 74rpx;
-  border-radius: 20rpx;
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 18rpx;
   flex-shrink: 0;
-  background: #fdf5e6;
+  background: #FAF8F5;
+  border: 1rpx solid #EFECE6;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.vp-ic-box.is-gold {
+  background: #102B48;
+  border-color: #102B48;
+}
+
 .vp-ic {
-  width: 42rpx;
-  height: 42rpx;
+  width: 40rpx;
+  height: 40rpx;
 }
 
 .vp-txt {
@@ -223,106 +192,119 @@
   gap: 5rpx;
 }
 
-.vp-row.is-gold {
-  margin: 4rpx -14rpx 6rpx;
-  padding: 16rpx 14rpx;
-  border-radius: 20rpx;
-  background: linear-gradient(135deg, #FDF8EC 0%, #F7EDD7 100%);
-  border: 1rpx solid rgba(197, 160, 89, 0.42);
-}
-
-.vp-ic-box.is-gold {
-  background: #10233E;
-}
-
 .vp-title-row {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 10rpx;
-}
-
-.vp-vip-tag {
-  padding: 2rpx 10rpx;
-  border-radius: 8rpx;
-  background: linear-gradient(135deg, #D59E47, #B87F27);
-  color: #ffffff;
-  font-size: 20rpx;
-  font-weight: 800;
-}
-
-.vpc-detail-link {
-  font-size: 23rpx;
-  font-weight: 740;
-  color: #8a5e1d;
 }
 
 .vp-title {
   font-size: 28rpx;
-  font-weight: 800;
-  color: #13294b;
+  font-weight: 780;
+  color: #102B48;
   line-height: 1.25;
 }
 
+.vp-status-pill {
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 760;
+  flex-shrink: 0;
+}
+
+.vp-status-pill.is-try {
+  background: #F6EFE0;
+  color: #8C631E;
+}
+
+.vp-status-pill.is-unlocked {
+  background: #ECFDF5;
+  color: #15803D;
+}
+
 .vp-sub {
-  font-size: 24rpx;
+  font-size: 23rpx;
   font-weight: 500;
-  color: #7a8ba3;
+  color: #64748B;
   line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .vp-go {
   flex-shrink: 0;
-  color: #b4c0d0;
+  color: #B4C0D0;
   font-size: 32rpx;
 }
 
-/* 暖金描边「年度陪伴会员群 (推荐)」价格卡 */
+/* 暖金细线价格卡 */
 .vip-price-card {
   position: relative;
-  margin-top: 20rpx;
-  padding: 40rpx 26rpx 22rpx;
-  border-radius: 26rpx;
-  background: linear-gradient(180deg, #ffffff 0%, #fcf9f2 100%);
-  border: 1.5rpx solid rgba(200, 155, 94, 0.42);
-  box-shadow: 0 10rpx 28rpx rgba(15, 36, 66, 0.05);
+  padding: 28rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(197, 160, 89, 0.42);
 }
 
 .consult-mode-card {
   display: flex;
   flex-direction: column;
   gap: 14rpx;
+  padding-top: 38rpx;
 }
 
 .consult-mode-title {
-  font-size: 30rpx;
+  font-size: 29rpx;
   font-weight: 800;
-  color: #13294b;
+  color: #102B48;
 }
 
 .consult-mode-desc {
-  font-size: 25rpx;
+  font-size: 24rpx;
   color: #475569;
   line-height: 1.55;
 }
 
 .vpc-badge {
   position: absolute;
-  top: -20rpx;
+  top: -18rpx;
   left: 26rpx;
-  padding: 6rpx 22rpx;
+  padding: 6rpx 20rpx;
   border-radius: 12rpx 12rpx 12rpx 4rpx;
-  background: linear-gradient(135deg, #dca750, #be852e);
-  color: #ffffff;
-  font-size: 24rpx;
+  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
+  color: #102B48;
+  font-size: 22rpx;
   font-weight: 800;
+}
+
+.vpc-head-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14rpx;
+  padding-bottom: 12rpx;
+  border-bottom: 1rpx solid #EFECE6;
+}
+
+.vpc-kicker {
+  color: #8C631E;
+  font-size: 23rpx;
+  font-weight: 760;
+}
+
+.vpc-detail-link {
+  font-size: 23rpx;
+  font-weight: 740;
+  color: #8C631E;
 }
 
 .vpc-body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  gap: 14rpx;
 }
 
 .vpc-left {
@@ -337,29 +319,37 @@
 
 .vpc-price {
   font-size: 54rpx;
-  font-weight: 840;
-  color: #13294b;
+  font-weight: 860;
+  color: #102B48;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
 
 .vpc-price.is-pending {
-  font-size: 36rpx;
+  font-size: 34rpx;
   color: #475569;
 }
 
 .vpc-unit {
-  font-size: 27rpx;
+  font-size: 26rpx;
   font-weight: 700;
-  color: #13294b;
+  color: #102B48;
 }
 
 .vpc-sub {
   display: block;
   margin-top: 10rpx;
-  font-size: 24rpx;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: #102B48;
+}
+
+.vpc-sub-meta {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 21rpx;
   font-weight: 560;
-  color: #7c6e56;
+  color: #8C631E;
 }
 
 .vpc-right {
@@ -371,25 +361,25 @@
 }
 
 .vpc-save-pill {
-  padding: 8rpx 20rpx;
+  padding: 8rpx 18rpx;
   border-radius: 999rpx;
-  background: linear-gradient(135deg, #d59e47, #bc832d);
-  color: #ffffff;
-  font-size: 24rpx;
+  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
+  color: #102B48;
+  font-size: 22rpx;
   font-weight: 800;
 }
 
-.vpc-next-note {
-  font-size: 24rpx;
-  font-weight: 700;
-  color: #8a5e1d;
+.vpc-day-cost {
+  font-size: 21rpx;
+  font-weight: 660;
+  color: #64748B;
   font-variant-numeric: tabular-nums;
 }
 
 .me-step-track {
-  margin-top: 16rpx;
-  padding-top: 14rpx;
-  border-top: 1rpx dashed rgba(200, 155, 94, 0.35);
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #EFECE6;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -397,8 +387,8 @@
 }
 
 .me-step-arrow {
-  color: #c89b5e;
-  font-size: 24rpx;
+  color: #C5A059;
+  font-size: 22rpx;
 }
 
 .me-step-node {
@@ -406,8 +396,7 @@
   min-width: 0;
   padding: 10rpx 6rpx;
   border-radius: 12rpx;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1rpx solid rgba(200, 155, 94, 0.24);
+  background: #FAF8F5;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -415,8 +404,7 @@
 }
 
 .me-step-node.is-now {
-  background: #133a63;
-  border-color: #133a63;
+  background: #102B48;
 }
 
 .me-step-node.is-sold {
@@ -424,18 +412,21 @@
 }
 
 .me-step-seat {
-  font-size: 24rpx;
-  color: #64748b;
+  font-size: 22rpx;
+  color: #64748B;
 }
 
 .me-step-val {
-  font-size: 24rpx;
+  font-size: 23rpx;
   font-weight: 780;
-  color: #0f2442;
+  color: #102B48;
   font-variant-numeric: tabular-nums;
 }
 
-.me-step-node.is-now .me-step-seat,
+.me-step-node.is-now .me-step-seat {
+  color: #F5DFBB;
+}
+
 .me-step-node.is-now .me-step-val {
   color: #ffffff;
 }
@@ -446,31 +437,37 @@
   line-height: 92rpx;
   border-radius: 999rpx;
   text-align: center;
-  background: linear-gradient(180deg, #1e4270 0%, #132c4e 100%);
+  background: linear-gradient(180deg, #173B63 0%, #102B48 100%);
   color: #ffffff;
   font-size: 30rpx;
   font-weight: 800;
   letter-spacing: 1rpx;
-  box-shadow: 0 12rpx 28rpx rgba(20, 45, 79, 0.22);
 }
 
 .alt-pay-bar {
-  margin: 6rpx 0 4rpx;
+  margin: 4rpx 0;
   padding: 18rpx 22rpx;
   min-height: 80rpx;
   box-sizing: border-box;
-  border-radius: 20rpx;
-  background: #ffffff;
-  border: 1rpx solid rgba(200, 155, 94, 0.34);
+  border-radius: 18rpx;
+  background: #FAF8F5;
+  border: 1rpx solid rgba(197, 160, 89, 0.36);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.alt-pay-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx 0 4rpx;
+}
+
 .alt-pay-txt {
   font-size: 24rpx;
   font-weight: 700;
-  color: #8a5e1d;
+  color: #8C631E;
   text-align: center;
 }
 
@@ -488,23 +485,25 @@
 }
 
 .me-sub-dot {
-  color: #cbd5e1;
+  color: #CBD5E1;
   font-size: 24rpx;
 }
 
 .vip-trust-row {
-  margin-top: 6rpx;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  margin-top: 4rpx;
+  padding: 6rpx 0;
+  display: flex;
+  align-items: stretch;
 }
 
 .vt-col {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6rpx;
   padding: 4rpx 8rpx;
-  border-right: 1rpx solid rgba(19, 41, 75, 0.08);
+  border-right: 1rpx solid #EFECE6;
 }
 
 .vt-col:last-child {
@@ -512,20 +511,14 @@
 }
 
 .vt-ic {
-  width: 38rpx;
-  height: 38rpx;
-  margin-bottom: 2rpx;
+  width: 36rpx;
+  height: 36rpx;
 }
 
 .vt-title {
-  font-size: 24rpx;
-  font-weight: 800;
-  color: #13294b;
-}
-
-.vt-sub {
-  font-size: 24rpx;
-  color: #7a8ba3;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #526378;
 }
 
 .me-legal-row {
@@ -534,13 +527,13 @@
 }
 
 .me-legal-link {
-  color: #64748b;
-  font-size: 24rpx;
+  color: #64748B;
+  font-size: 23rpx;
 }
 
 /* 底部微信身份认证卡 */
 .me-bottom-account-wrap {
-  margin-top: 12rpx;
+  margin-top: 8rpx;
   margin-bottom: 12rpx;
   padding-bottom: 56rpx;
 }
@@ -551,9 +544,8 @@
   gap: 18rpx;
   padding: 20rpx 22rpx;
   border-radius: 24rpx;
-  background: linear-gradient(135deg, #132948 0%, #1a355b 100%);
-  border: 1rpx solid rgba(246, 220, 170, 0.28);
-  box-shadow: 0 8rpx 24rpx rgba(16, 35, 62, 0.14);
+  background: linear-gradient(135deg, #102B48 0%, #193D66 100%);
+  border: 1rpx solid rgba(197, 160, 89, 0.34);
 }
 
 button.wx-avatar-btn,
@@ -568,7 +560,7 @@ button.wx-avatar-btn:not([size='mini']) {
   padding: 3rpx !important;
   margin: 0 !important;
   box-sizing: border-box;
-  background: linear-gradient(135deg, #f5d99b, #b8812d);
+  background: linear-gradient(135deg, #F5D99B, #C5A059);
   line-height: 1;
 }
 
@@ -587,11 +579,11 @@ button.wx-avatar-btn:not([size='mini']) {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: linear-gradient(145deg, #1a365e, #0f223d);
+  background: linear-gradient(145deg, #1A365E, #102B48);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #f6dcaa;
+  color: #F6DCAA;
   font-size: 32rpx;
   font-weight: 800;
 }
@@ -612,9 +604,9 @@ button.wx-avatar-btn:not([size='mini']) {
 }
 
 .wx-title {
-  font-size: 30rpx;
+  font-size: 29rpx;
   font-weight: 800;
-  color: #f8e3b8;
+  color: #F8E3B8;
   line-height: 1.25;
   overflow: hidden;
   white-space: nowrap;
@@ -626,42 +618,42 @@ button.wx-avatar-btn:not([size='mini']) {
   border-radius: 999rpx;
   background: rgba(255, 255, 255, 0.14);
   border: 1rpx solid rgba(246, 220, 170, 0.32);
-  color: #f6dcaa;
-  font-size: 24rpx;
+  color: #F6DCAA;
+  font-size: 22rpx;
   font-weight: 700;
 }
 
 .wx-role-badge.vip {
-  background: linear-gradient(135deg, #e2ae58, #bc832d);
-  color: #10233e;
+  background: linear-gradient(135deg, #DFBE7F, #C5A059);
+  color: #102B48;
   border-color: transparent;
   font-weight: 800;
 }
 
 .wx-sub {
-  font-size: 24rpx;
+  font-size: 23rpx;
   color: rgba(226, 236, 250, 0.86);
   line-height: 1.38;
 }
 
 .wx-cta-pill {
   flex-shrink: 0;
-  height: 62rpx;
-  padding: 0 24rpx;
+  height: 60rpx;
+  padding: 0 22rpx;
   border-radius: 999rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #ecc070 0%, #c68d36 100%);
-  color: #10233e;
-  font-size: 24rpx;
+  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
+  color: #102B48;
+  font-size: 23rpx;
   font-weight: 800;
 }
 
 .wx-edit-pill {
   flex-shrink: 0;
-  height: 58rpx;
-  padding: 0 22rpx;
+  height: 56rpx;
+  padding: 0 20rpx;
   border-radius: 999rpx;
   display: flex;
   align-items: center;
@@ -669,11 +661,11 @@ button.wx-avatar-btn:not([size='mini']) {
   background: rgba(255, 255, 255, 0.16);
   border: 1rpx solid rgba(255, 255, 255, 0.32);
   color: #ffffff;
-  font-size: 24rpx;
+  font-size: 23rpx;
   font-weight: 700;
 }
 
-/* 1:1 问岳同款底部遮罩抽屉面板（.ps-mask > .ps-panel） */
+/* 底部遮罩抽屉面板（.ps-mask > .ps-panel） */
 .ps-mask {
   position: fixed;
   top: 0;
@@ -692,7 +684,6 @@ button.wx-avatar-btn:not([size='mini']) {
   padding: 34rpx 32rpx calc(40rpx + env(safe-area-inset-bottom));
   border-radius: 36rpx 36rpx 0 0;
   background: #ffffff;
-  box-shadow: 0 -16rpx 48rpx rgba(15, 36, 66, 0.2);
 }
 
 .ps-head {
@@ -704,7 +695,7 @@ button.wx-avatar-btn:not([size='mini']) {
 .ps-title {
   font-size: 32rpx;
   font-weight: 800;
-  color: #13294b;
+  color: #102B48;
 }
 
 .ps-close {
@@ -714,7 +705,7 @@ button.wx-avatar-btn:not([size='mini']) {
   align-items: center;
   justify-content: flex-end;
   font-size: 32rpx;
-  color: #94a3b8;
+  color: #94A3B8;
 }
 
 .ps-desc {
@@ -723,18 +714,20 @@ button.wx-avatar-btn:not([size='mini']) {
   margin-bottom: 22rpx;
   font-size: 24rpx;
   line-height: 1.45;
-  color: #64748b;
+  color: #64748B;
 }
 
 button.ps-avatar-card,
 button.ps-avatar-card:not([size='mini']) {
   width: 100% !important;
-  margin: 0 0 20rpx !important;
-  padding: 20rpx 24rpx !important;
+  margin: 0 !important;
+  padding: 22rpx 0 !important;
   box-sizing: border-box;
-  border-radius: 24rpx;
-  background: #f8fafc;
-  border: 2rpx solid #e2e8f0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-top: 1rpx solid #EFECE6;
+  border-bottom: 1rpx solid #EFECE6;
   display: flex;
   align-items: center;
   gap: 20rpx;
@@ -752,7 +745,7 @@ button.ps-avatar-card:not([size='mini']) {
   border-radius: 50%;
   flex-shrink: 0;
   overflow: hidden;
-  background: linear-gradient(135deg, #1a365e, #0f223d);
+  background: linear-gradient(135deg, #1A365E, #102B48);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -765,7 +758,7 @@ button.ps-avatar-card:not([size='mini']) {
 }
 
 .ps-av-placeholder {
-  color: #f6dcaa;
+  color: #F6DCAA;
   font-size: 32rpx;
   font-weight: 800;
 }
@@ -782,36 +775,34 @@ button.ps-avatar-card:not([size='mini']) {
   display: block;
   font-size: 26rpx;
   font-weight: 800;
-  color: #13294b;
+  color: #102B48;
 }
 
 .ps-row-sub {
   display: block;
   font-size: 24rpx;
-  color: #64748b;
+  color: #64748B;
 }
 
 .ps-row-pill {
   flex-shrink: 0;
   padding: 10rpx 22rpx;
   border-radius: 999rpx;
-  background: linear-gradient(135deg, #ecc070, #c68d36);
-  color: #10233e;
+  background: linear-gradient(135deg, #DFBE7F, #C5A059);
+  color: #102B48;
   font-size: 24rpx;
   font-weight: 800;
 }
 
 .ps-row-pill.ok {
-  background: #ecfdf5;
-  color: #059669;
+  background: #ECFDF5;
+  color: #15803D;
 }
 
 .ps-field-card {
-  margin-bottom: 20rpx;
-  padding: 20rpx 24rpx;
-  border-radius: 24rpx;
-  background: #f8fafc;
-  border: 2rpx solid #e2e8f0;
+  margin-bottom: 0;
+  padding: 22rpx 0 12rpx;
+  border-bottom: 1rpx solid #EFECE6;
 }
 
 .ps-nick-in,
@@ -822,26 +813,25 @@ button.ps-avatar-card:not([size='mini']) {
   margin-top: 8rpx;
   font-size: 28rpx;
   font-weight: 700;
-  color: #13294b;
+  color: #102B48;
 }
 
 .ps-ph {
-  color: #94a3b8;
+  color: #94A3B8;
   font-size: 26rpx;
   font-weight: 500;
 }
 
 .ps-save-btn {
-  margin-top: 10rpx;
+  margin-top: 26rpx;
   height: 94rpx;
   line-height: 94rpx;
   border-radius: 999rpx;
   text-align: center;
-  background: linear-gradient(180deg, #1e4270 0%, #142d4f 100%);
+  background: linear-gradient(180deg, #173B63 0%, #102B48 100%);
   color: #ffffff;
   font-size: 30rpx;
   font-weight: 800;
-  box-shadow: 0 12rpx 28rpx rgba(20, 45, 79, 0.22);
 }
 
 .ps-logout-row {
@@ -850,7 +840,7 @@ button.ps-avatar-card:not([size='mini']) {
 }
 
 .ps-logout-btn {
-  color: #94a3b8;
+  color: #94A3B8;
   font-size: 24rpx;
   padding: 8rpx 20rpx;
 }
@@ -882,7 +872,7 @@ button.ps-avatar-card:not([size='mini']) {
 }
 
 .qr-title {
-  color: #0f2442;
+  color: #102B48;
   font-size: 30rpx;
   font-weight: 800;
 }
@@ -893,7 +883,7 @@ button.ps-avatar-card:not([size='mini']) {
 }
 
 .qr-hint {
-  color: #64748b;
+  color: #64748B;
   font-size: 24rpx;
 }
 
@@ -901,8 +891,8 @@ button.ps-avatar-card:not([size='mini']) {
   margin-top: 6rpx;
   padding: 12rpx 44rpx;
   border-radius: 999rpx;
-  background: #eef3f8;
-  color: #133a63;
+  background: #EDF2F8;
+  color: #102B48;
   font-size: 25rpx;
   font-weight: 740;
 }
@@ -914,7 +904,7 @@ button.ps-avatar-card:not([size='mini']) {
   bottom: 0;
   z-index: 20;
   background: #ffffff;
-  border-top: 1rpx solid rgba(15, 36, 66, 0.06);
+  border-top: 1rpx solid #EFECE6;
   padding: 12rpx 48rpx calc(12rpx + env(safe-area-inset-bottom));
 }
 
@@ -941,11 +931,11 @@ button.ps-avatar-card:not([size='mini']) {
 .hd-txt {
   font-size: 24rpx;
   font-weight: 600;
-  color: #64748b;
+  color: #64748B;
 }
 
 .hd-item.on .hd-txt {
-  color: #133a63;
+  color: #102B48;
   font-weight: 800;
 }
 
@@ -974,129 +964,4 @@ button.ps-avatar-card:not([size='mini']) {
   .me-hero {
     border-radius: 0 0 28px 28px;
   }
-}
-
-/* ==========================================================================
-   0.8.3 Apple Simplicity × Private Bank Order — 去套娃 · 宽裕呼吸感
-   ========================================================================== */
-.vip-perks-card {
-  padding: 10rpx 28rpx;
-}
-
-.vp-row {
-  padding: 22rpx 0;
-  gap: 20rpx;
-  border-bottom: 1rpx solid #eef1f6;
-}
-
-.vp-row.is-gold {
-  margin: 0;
-  padding: 22rpx 0;
-  border-radius: 0;
-  background: transparent;
-  border: none;
-  border-bottom: 1rpx solid #eef1f6;
-}
-
-.vp-ic-box {
-  width: 68rpx;
-  height: 68rpx;
-  border-radius: 18rpx;
-}
-
-.vp-title {
-  font-size: 28rpx;
-  font-weight: 780;
-  color: #10233e;
-}
-
-.vp-sub {
-  font-size: 24rpx;
-  color: #64748b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.vip-price-card {
-  margin-top: 4rpx;
-  padding: 26rpx 28rpx 24rpx;
-  border-radius: 24rpx;
-  background: #ffffff;
-  border: 1rpx solid rgba(197, 160, 89, 0.32);
-  box-shadow: 0 8rpx 24rpx rgba(16, 35, 62, 0.04);
-}
-
-.vpc-head-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14rpx;
-  padding-bottom: 12rpx;
-  border-bottom: 1rpx solid #eef1f6;
-}
-
-.vpc-kicker {
-  color: #8c5a20;
-  font-size: 23rpx;
-  font-weight: 760;
-  letter-spacing: 0.5rpx;
-}
-
-.me-step-track {
-  margin-top: 18rpx;
-  padding-top: 16rpx;
-  border-top: 1rpx solid #f1f3f6;
-}
-
-.me-step-node {
-  border: none;
-  background: #f7f6f2;
-}
-
-.me-step-node.is-now {
-  background: #10233e;
-}
-
-.alt-pay-line {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8rpx 0 4rpx;
-}
-
-.vip-trust-row {
-  margin-top: 4rpx;
-  padding: 6rpx 0;
-}
-
-.vt-title {
-  font-size: 22rpx;
-  font-weight: 660;
-  color: #64748b;
-}
-
-/* 抽屉表单去重边框，改清爽细线 */
-button.ps-avatar-card,
-button.ps-avatar-card:not([size='mini']) {
-  margin: 0 !important;
-  padding: 22rpx 0 !important;
-  border-radius: 0;
-  border: none;
-  border-top: 1rpx solid #eef1f6;
-  border-bottom: 1rpx solid #eef1f6;
-  background: transparent;
-}
-
-.ps-field-card {
-  margin-bottom: 0;
-  padding: 22rpx 0 12rpx;
-  border-radius: 0;
-  border: none;
-  border-bottom: 1rpx solid #eef1f6;
-  background: transparent;
-}
-
-.ps-save-btn {
-  margin-top: 26rpx;
 }

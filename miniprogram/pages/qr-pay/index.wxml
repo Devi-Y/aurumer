@@ -1,10 +1,10 @@
 <view class="page-shell qr-pay-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
   <view class="qp-hero">
-    <text class="qp-hero-title">{{redeemOnly ? '开通码激活 · 主理人协助' : '微信官方扫码 · 自动核验开通'}}</text>
-    <text class="qp-hero-sub">{{redeemOnly ? '输入开通码即刻激活，或添加主理人微信交流' : '保存官方付款码至微信扫一扫支付，秒级自动开通'}}</text>
+    <text class="qp-hero-title">{{(redeemOnly || consultOnlyMode) ? '开通码激活 · 主理人协助' : '微信官方扫码 · 自动核验开通'}}</text>
+    <text class="qp-hero-sub">{{(redeemOnly || consultOnlyMode) ? '输入开通码即刻激活，或添加主理人微信交流' : '保存官方付款码至微信扫一扫支付，秒级自动开通'}}</text>
   </view>
 
-  <view wx:if="{{!redeemOnly}}" class="page-card qp-main-card">
+  <view wx:if="{{!redeemOnly && !consultOnlyMode}}" class="page-card qp-main-card">
     <view class="qp-plan-head">
       <text class="qp-plan-name">全球资产与家庭现金流会员（{{seatReady ? ('第' + seatNumber + '位席位') : '席位核对中…'}}）</text>
       <text class="qp-plan-term">365天</text>

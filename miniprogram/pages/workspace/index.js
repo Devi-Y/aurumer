@@ -11,6 +11,12 @@ const { WORKSPACE_DISCLAIMER } = require("../../utils/disclaimer");
 const { donutSvg } = require("../../utils/svg-charts");
 const { buildHomeDigest } = require("../../utils/daily-answers");
 const { buildDailyCard } = require("../../utils/daily-card");
+const {
+  calcMonthlyCashflowPlan,
+  calcHkIpoBreakeven,
+  calcOverseasPlan,
+  buildSmartMoneyRadar,
+} = require("../../utils/vip-calculators");
 const communityService = require("../../services/community");
 let RUNTIME = {};
 try { RUNTIME = require("../../config/runtime"); } catch (_) { RUNTIME = {}; }
@@ -19,43 +25,102 @@ try { ({ getDisplayMode } = require("../../utils/display-mode")); } catch (_) {}
 
 const VIP_CACHE_KEY = "wangchao_community_vip_v1";
 const MILESTONE_STORAGE_KEY = "aurum_milestone_checks_v1";
+const QMAS_STORAGE_KEY = "aurum_qmas_checks_v1";
 const FREE_WATCH_LIMIT = 3;
+const FREE_RADAR_PREVIEW = 2;
+const FREE_MONTH_LIMIT = 3;
+const IOS_LOCK_COPY = "该功能面向年度会员开放，点此查看权益说明或使用开通码激活 ›";
 
-const CAPITAL_TIERS = [
-  { id: 50, label: "50万", amountWan: 50, free: false },
-  { id: 100, label: "100万", amountWan: 100, free: true },
-  { id: 300, label: "300万", amountWan: 300, free: false },
-  { id: 500, label: "500万", amountWan: 500, free: false },
+const TARGET_MONTHLY_TIERS = [
+  { id: 2000, label: "¥2,000", free: false },
+  { id: 3000, label: "¥3,000", free: true },
+  { id: 5000, label: "¥5,000", free: false },
+  { id: 10000, label: "¥10,000", free: false },
+  { id: 20000, label: "¥20,000", free: false },
 ];
 
-const ALLOCATION_MODELS = [
-  {
-    id: "steady",
-    label: "稳健收息",
-    tag: "防守优先",
-    free: false,
-    weights: { usd: 50, a: 35, gold: 15 },
-    usdMix: { sgov: 0.75, schd: 0.25 },
-    aMix: { etf: 0.65, cjdl: 0.35 },
-  },
-  {
-    id: "balanced",
-    label: "均衡攻守",
-    tag: "经典配置",
-    free: true,
-    weights: { usd: 40, a: 40, gold: 20 },
-    usdMix: { sgov: 0.5, schd: 0.5 },
-    aMix: { etf: 0.5, cjdl: 0.5 },
-  },
-  {
-    id: "growth",
-    label: "全球增长",
-    tag: "红利增强",
-    free: false,
-    weights: { usd: 45, a: 30, gold: 25 },
-    usdMix: { sgov: 0.3, schd: 0.7 },
-    aMix: { etf: 0.4, cjdl: 0.6 },
-  },
+const PRINCIPAL_TIERS = [
+  { id: 50, label: "50万", free: false },
+  { id: 100, label: "100万", free: true },
+  { id: 300, label: "300万", free: false },
+  { id: 500, label: "500万", free: false },
+];
+
+const STRATEGY_OPTIONS = [
+  { id: "steady", label: "稳健低波", free: false },
+  { id: "balanced", label: "均衡攻守", free: true },
+  { id: "smooth", label: "月月收息", free: false },
+];
+
+const IPO_LEVERAGE_OPTIONS = [
+  { id: 1, label: "现金1手", free: true },
+  { id: 5, label: "5倍融资", free: false },
+  { id: 10, label: "10倍融资", free: false },
+  { id: 20, label: "20倍融资", free: false },
+];
+
+const IPO_OWN_CAP_OPTIONS = [
+  { id: 10000, label: "HK$1万" },
+  { id: 20000, label: "HK$2万" },
+  { id: 50000, label: "HK$5万" },
+  { id: 100000, label: "HK$10万" },
+];
+
+const IPO_RATE_OPTIONS = [
+  { id: 0, label: "0% FINI" },
+  { id: 3.88, label: "3.88%" },
+  { id: 5.5, label: "5.50%" },
+];
+
+const IPO_LOTS_OPTIONS = [
+  { id: 1, label: "中1手", free: true },
+  { id: 2, label: "中2手", free: false },
+  { id: 5, label: "中5手", free: false },
+];
+
+const AGE_OPTIONS = [
+  { id: "le50", label: "≤50岁" },
+  { id: "gt50", label: ">50岁" },
+];
+
+const DEGREE_OPTIONS = [
+  { id: "top100_master", label: "百强硕博" },
+  { id: "top100_bachelor", label: "百强本科" },
+  { id: "other_bachelor", label: "其他本科" },
+  { id: "below", label: "非本科" },
+];
+
+const INCOME_OPTIONS = [
+  { id: "lt50", label: "<50万" },
+  { id: "50_100", label: "50–100万" },
+  { id: "100_250", label: "100–250万" },
+  { id: "ge250", label: "≥250万" },
+];
+
+const FAMILY_OPTIONS = [
+  { id: 1, label: "1人" },
+  { id: 2, label: "2人" },
+  { id: 3, label: "3人" },
+  { id: 4, label: "4人" },
+];
+
+const RENEWAL_OPTIONS = [
+  { id: "employed", label: "在港受雇" },
+  { id: "self_employed", label: "赴港自雇" },
+  { id: "explore", label: "先评估" },
+];
+
+const TAX_CAPITAL_OPTIONS = [
+  { id: 50, label: "50万", free: false },
+  { id: 100, label: "100万", free: true },
+  { id: 300, label: "300万", free: false },
+];
+
+const RADAR_FILTER_OPTIONS = [
+  { id: "all", label: "全部交叉", free: true },
+  { id: "consensus", label: "≥2家共识", free: false },
+  { id: "low", label: "低位≤35%", free: false },
+  { id: "added", label: "季报增持", free: false },
 ];
 
 const STARTER_BENCHMARKS = [
@@ -65,41 +130,14 @@ const STARTER_BENCHMARKS = [
 ];
 
 const QUICK_PICK_POOL = [
+  { market: "us", id: "GOOGL", code: "GOOGL", name: "谷歌" },
   { market: "us", id: "NVDA", code: "NVDA", name: "英伟达" },
   { market: "a", id: "512890.SH", code: "512890", name: "红利低波ETF" },
   { market: "gold", id: "track", code: "Au99.99", name: "上海金 Au99.99" },
   { market: "us", id: "SGOV", code: "SGOV", name: "美元短债ETF" },
   { market: "us", id: "SCHD", code: "SCHD", name: "美股红利ETF" },
   { market: "a", id: "600900.SH", code: "600900", name: "长江电力" },
-  { market: "us", id: "VOO", code: "VOO", name: "标普500ETF" },
   { market: "us", id: "AAPL", code: "AAPL", name: "苹果" },
-];
-
-const OVERSEAS_MILESTONES = [
-  {
-    id: "hk-visa-renew",
-    window: "期满前 4 周",
-    title: "香港高才 / 优才续签递交",
-    detail: "备聘用合同、IR56B税单或运营凭证",
-    tag: "身份续签",
-    url: "/pages/guide/index?topic=info",
-  },
-  {
-    id: "hk-tax-bir60",
-    window: "每年 4–5 月",
-    title: "香港个人报税（BIR60）",
-    detail: "备薪俸税单与强积金供款凭证",
-    tag: "税务合规",
-    url: "/pages/guide/index?topic=info",
-  },
-  {
-    id: "hk-pr-7y",
-    window: "每满 12 月复核",
-    title: "7年永居通常居住核验",
-    detail: "留存出入境、住址及同名账户结单",
-    tag: "永居核验",
-    url: "/pages/guide/index?topic=info",
-  },
 ];
 
 const US_CN_NAMES = {
@@ -120,6 +158,9 @@ const US_CN_NAMES = {
   SGOV: "美元短债ETF",
   JEPQ: "纳指备兑ETF",
   O: "Realty Income",
+  UBER: "优步",
+  COIN: "Coinbase",
+  NFLX: "奈飞",
 };
 
 function safeGetStorage(key, fallback) {
@@ -148,19 +189,9 @@ function deleteWorkspace() {
       wx.removeStorageSync("aurum_quick_stars_v1");
       wx.removeStorageSync("aurum_local_holdings_v1");
       wx.removeStorageSync(MILESTONE_STORAGE_KEY);
+      wx.removeStorageSync(QMAS_STORAGE_KEY);
     }
   } catch (_) {}
-}
-
-function formatCnyInt(n) {
-  const num = Math.round(Number(n) || 0);
-  return String(num).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
-
-function formatSignedPct(val) {
-  const n = Number(val);
-  if (!Number.isFinite(n)) return "0.00%";
-  return `${n >= 0 ? "+" : ""}${n.toFixed(2)}%`;
 }
 
 function normalizeCode(raw) {
@@ -171,130 +202,31 @@ function normalizeCode(raw) {
     .replace(/\.(SH|SZ)$/i, "");
 }
 
-function prevWeekdayText(isoDate) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || "").trim());
-  if (!m) return "";
-  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
-  if (Number.isNaN(dt.getTime())) return "";
-  dt.setUTCDate(dt.getUTCDate() - 1);
-  while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6) {
-    dt.setUTCDate(dt.getUTCDate() - 1);
-  }
-  const pad = (v) => String(v).padStart(2, "0");
-  return `${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
+function formatSignedPct(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return "0.00%";
+  return `${n >= 0 ? "+" : ""}${n.toFixed(2)}%`;
 }
 
-function extractLiveAnchors(snapshot) {
-  const usSleeves = (snapshot && snapshot.us && snapshot.us.sleeveQuotes) || [];
-  const aFunds = (snapshot && snapshot.aShare && snapshot.aShare.funds) || [];
-  const aQuotes = (snapshot && snapshot.aShare && snapshot.aShare.quotes) || [];
-  const goldDom = (snapshot && snapshot.gold && snapshot.gold.quotes && snapshot.gold.quotes.domestic) || {};
-
-  const sgov = usSleeves.find((x) => x && x.symbol === "SGOV") || {};
-  const schd = usSleeves.find((x) => x && x.symbol === "SCHD") || {};
-  const f512890 = aFunds.find((x) => normalizeCode(x && x.code) === "512890") || {};
-  const f515180 = aFunds.find((x) => normalizeCode(x && x.code) === "515180") || {};
-  const cjdl = aQuotes.find((x) => normalizeCode(x && x.code) === "600900") || {};
-
-  const sgovYield = Number.isFinite(Number(sgov.dividendYield)) ? Number(sgov.dividendYield) : 3.66;
-  const schdYield = Number.isFinite(Number(schd.dividendYield)) ? Number(schd.dividendYield) : 3.04;
-  const etfYield = Number.isFinite(Number(f512890.dividendYield))
-    ? Number(f512890.dividendYield)
-    : (Number.isFinite(Number(f515180.dividendYield)) ? Number(f515180.dividendYield) : 4.38);
-  const cjdlYield = Number.isFinite(Number(cjdl.currentDividendYield)) ? Number(cjdl.currentDividendYield) : 3.21;
-
-  const sgovPrice = Number.isFinite(Number(sgov.price)) ? `$${Number(sgov.price).toFixed(2)}` : "$100.37";
-  const schdPrice = Number.isFinite(Number(schd.price)) ? `$${Number(schd.price).toFixed(2)}` : "$34.82";
-  const etfPrice = Number.isFinite(Number(f512890.currentPrice)) ? `¥${Number(f512890.currentPrice).toFixed(3)}` : "¥1.254";
-  const cjdlPrice = Number.isFinite(Number(cjdl.currentPrice)) ? `¥${Number(cjdl.currentPrice).toFixed(2)}` : "¥31.12";
-  const goldPrice = Number.isFinite(Number(goldDom.price)) ? `¥${Number(goldDom.price).toFixed(2)}/克` : "¥775.94/克";
-
-  return {
-    sgovYield,
-    schdYield,
-    etfYield,
-    cjdlYield,
-    sgovPrice,
-    schdPrice,
-    etfPrice,
-    cjdlPrice,
-    goldPrice,
-  };
+function normalizeTab(rawTab) {
+  const t = String(rawTab || "").trim().toLowerCase();
+  if (t === "ipo" || t === "hk") return "ipo";
+  if (t === "overseas" || t === "identity" || t === "tax" || t === "review" || t === "nodes" || t === "milestones") return "overseas";
+  if (t === "watch" || t === "radar" || t === "guru") return "watch";
+  return "today";
 }
 
-function buildSandboxView(snapshot, capitalWan, modelId) {
-  const tier = CAPITAL_TIERS.find((t) => t.id === Number(capitalWan)) || CAPITAL_TIERS[1];
-  const model = ALLOCATION_MODELS.find((m) => m.id === modelId) || ALLOCATION_MODELS[1];
-  const anchors = extractLiveAnchors(snapshot);
-
-  const usdYield = anchors.sgovYield * model.usdMix.sgov + anchors.schdYield * model.usdMix.schd;
-  const aYield = anchors.etfYield * model.aMix.etf + anchors.cjdlYield * model.aMix.cjdl;
-  const goldYield = 0;
-
-  const totalCny = tier.amountWan * 10000;
-  const usdAmt = Math.round(totalCny * (model.weights.usd / 100));
-  const aAmt = Math.round(totalCny * (model.weights.a / 100));
-  const goldAmt = Math.round(totalCny * (model.weights.gold / 100));
-
-  const usdAnnual = Math.round(usdAmt * (usdYield / 100));
-  const aAnnual = Math.round(aAmt * (aYield / 100));
-  const totalAnnual = usdAnnual + aAnnual;
-  const monthlyAvg = Math.round(totalAnnual / 12);
-  const blendedYield = ((totalAnnual / totalCny) * 100).toFixed(2);
-
-  const sleeves = [
-    {
-      id: "usd",
-      title: "美元短债 · 红利",
-      anchorsText: `SGOV ${anchors.sgovPrice} · SCHD ${anchors.schdPrice}`,
-      weight: model.weights.usd,
-      capitalText: `${(usdAmt / 10000).toFixed(1).replace(/\.0$/, "")}万`,
-      yieldText: `息率 ${usdYield.toFixed(2)}%`,
-      cashflowText: `年收息约 ¥${formatCnyInt(usdAnnual)}`,
-      color: "#10233E",
-      url: "/pages/detail/index?market=us&id=SGOV",
-    },
-    {
-      id: "a",
-      title: "A股高息 · 低波",
-      anchorsText: `512890 ${anchors.etfPrice} · 长江电力 ${anchors.cjdlPrice}`,
-      weight: model.weights.a,
-      capitalText: `${(aAmt / 10000).toFixed(1).replace(/\.0$/, "")}万`,
-      yieldText: `息率 ${aYield.toFixed(2)}%`,
-      cashflowText: `年收息约 ¥${formatCnyInt(aAnnual)}`,
-      color: "#C5A059",
-      url: "/pages/detail/index?market=a&id=600900",
-    },
-    {
-      id: "gold",
-      title: "黄金防守压舱",
-      anchorsText: `上海金 Au99.99 ${anchors.goldPrice}`,
-      weight: model.weights.gold,
-      capitalText: `${(goldAmt / 10000).toFixed(1).replace(/\.0$/, "")}万`,
-      yieldText: "零息抗波动",
-      cashflowText: "对冲汇率与回撤",
-      color: "#5E8C7A",
-      url: "/pages/detail/index?market=gold&id=track",
-    },
-  ];
-
-  const donutSrc = donutSvg(
-    sleeves.map((s) => ({ value: s.weight, color: s.color })),
-    { size: 176, strokeWidth: 28, trackColor: "#ECE8DF", innerFill: "#FFFFFF" },
+function hasStatusGateway() {
+  const hasHttp = Boolean(
+    RUNTIME
+      && typeof RUNTIME.paymentApiUrl === "string"
+      && /^https:\/\/[a-z0-9.-]+/i.test(RUNTIME.paymentApiUrl.trim())
+      && typeof wx !== "undefined"
+      && wx
+      && typeof wx.request === "function",
   );
-
-  return {
-    capitalId: tier.id,
-    capitalLabel: tier.label,
-    modelId: model.id,
-    modelLabel: model.label,
-    modelTag: model.tag,
-    donutSrc,
-    annualCashflowText: `¥${formatCnyInt(totalAnnual)}`,
-    monthlyCashflowText: `¥${formatCnyInt(monthlyAvg)}`,
-    blendedYieldText: `${blendedYield}%`,
-    sleeves,
-  };
+  const hasCloud = Boolean(typeof wx !== "undefined" && wx && wx.cloud && typeof wx.cloud.callFunction === "function");
+  return hasHttp || hasCloud;
 }
 
 function historyBounds(historyArr, fallbackPrice) {
@@ -308,7 +240,7 @@ function historyBounds(historyArr, fallbackPrice) {
   return { low: p * 0.88, high: p * 1.12 };
 }
 
-function resolveRadarQuote(entry, snapshot) {
+function resolveWatchQuote(entry, snapshot) {
   const market = String(entry.market || "us");
   const norm = normalizeCode(entry.code || entry.id);
   const usStocks = (snapshot && snapshot.us && snapshot.us.stocks) || [];
@@ -336,13 +268,13 @@ function resolveRadarQuote(entry, snapshot) {
     title = "上海金 Au99.99";
     codeLabel = "Au99.99";
     detailId = "track";
-    price = Number(goldDom.price) || 775.94;
+    price = Number(goldDom.price) || 778.90;
     changePct = Number(goldDom.changePercent) || 0;
     priceText = `¥${price.toFixed(2)}/克`;
     low = Number(goldPlan.domesticWatch && goldPlan.domesticWatch.low) || Math.round(price * 0.94);
     high = Number(goldPlan.domesticUpper && goldPlan.domesticUpper.high) || Math.round(price * 1.08);
-    lowLabel = `低位区 ¥${Math.round(low)}`;
-    highLabel = `高位区 ¥${Math.round(high)}`;
+    lowLabel = `低位 ¥${Math.round(low)}`;
+    highLabel = `高位 ¥${Math.round(high)}`;
   } else if (market === "a") {
     const fund = aFunds.find((f) => normalizeCode(f.code) === norm);
     const quote = aQuotes.find((q) => normalizeCode(q.code) === norm);
@@ -351,14 +283,14 @@ function resolveRadarQuote(entry, snapshot) {
       title = fund.shortName || shortCompanyName(fund.name, "红利ETF", 8);
       codeLabel = norm;
       detailId = fund.code || `${norm}.SH`;
-      price = Number(fund.currentPrice) || 1.254;
+      price = Number(fund.currentPrice) || 1.259;
       changePct = Number(fund.changePercent) || 0;
       priceText = `¥${price.toFixed(3)}`;
       const b = historyBounds(fund.history, price);
       low = Number(fund.low52w) > 0 ? Number(fund.low52w) : b.low;
       high = Number(fund.high52w) > 0 ? Number(fund.high52w) : b.high;
-      lowLabel = `区间低 ¥${low.toFixed(3)}`;
-      highLabel = `区间高 ¥${high.toFixed(3)}`;
+      lowLabel = `低 ¥${low.toFixed(3)}`;
+      highLabel = `高 ¥${high.toFixed(3)}`;
     } else if (quote) {
       marketBadge = "A股收息";
       title = shortCompanyName(quote.name, norm, 8);
@@ -371,8 +303,8 @@ function resolveRadarQuote(entry, snapshot) {
       const b = historyBounds(quote.history, price);
       low = plan && plan.addPrice > 0 ? plan.addPrice : (Number(quote.low52w) > 0 ? Number(quote.low52w) : b.low);
       high = plan && plan.trimPrice > 0 ? plan.trimPrice : (Number(quote.high52w) > 0 ? Number(quote.high52w) : b.high);
-      lowLabel = `${plan ? "低接参考" : "区间低"} ¥${low.toFixed(2)}`;
-      highLabel = `${plan ? "兑现参考" : "区间高"} ¥${high.toFixed(2)}`;
+      lowLabel = `${plan ? "低接" : "52周低"} ¥${low.toFixed(2)}`;
+      highLabel = `${plan ? "兑现" : "52周高"} ¥${high.toFixed(2)}`;
     }
   } else if (market === "hk") {
     marketBadge = "港股打新";
@@ -381,14 +313,12 @@ function resolveRadarQuote(entry, snapshot) {
     title = hk ? shortCompanyName(hk.name, rawCode, 8) : (entry.name || rawCode);
     codeLabel = `${rawCode}.HK`;
     detailId = `hk-${rawCode}`;
-    const offerNum = hk ? parseFloat(String(hk.offerPrice || "0")) : 0;
-    price = offerNum || 10;
+    price = hk ? parseFloat(String(hk.offerPrice || "0")) || 10 : 10;
     priceText = hk && hk.offerPrice ? String(hk.offerPrice) : `HK$${price.toFixed(2)}`;
-    changePct = 0;
     low = price * 0.9;
     high = price * 1.25;
-    lowLabel = hk && hk.entryFee ? `一手 HK$${Math.round(Number(hk.entryFee))}` : "招股价下沿";
-    highLabel = hk && hk.listingDate ? `上市 ${hk.listingDate.slice(5)}` : "首日观察区";
+    lowLabel = hk && hk.entryFee ? `一手 HK$${Math.round(Number(hk.entryFee))}` : "招股价";
+    highLabel = hk && hk.listingDate ? `上市 ${hk.listingDate.slice(5)}` : "观察区";
   } else {
     marketBadge = "美股";
     const stock = usStocks.find((s) => normalizeCode(s.symbol) === norm);
@@ -407,8 +337,8 @@ function resolveRadarQuote(entry, snapshot) {
       high = plan && Array.isArray(plan.sell) && plan.sell[0] > 0
         ? Number(plan.sell[0])
         : (Number(hit.high52w) > 0 ? Number(hit.high52w) : b.high);
-      lowLabel = `${plan ? "低位参考" : "52周低"} $${low.toFixed(2)}`;
-      highLabel = `${plan ? "高位参考" : "52周高"} $${high.toFixed(2)}`;
+      lowLabel = `${plan ? "低位" : "52周低"} $${low.toFixed(2)}`;
+      highLabel = `${plan ? "高位" : "52周高"} $${high.toFixed(2)}`;
     }
   }
 
@@ -416,8 +346,8 @@ function resolveRadarQuote(entry, snapshot) {
     const base = price > 0 ? price : 100;
     low = base * 0.9;
     high = base * 1.1;
-    if (!lowLabel) lowLabel = `低位 ${low.toFixed(1)}`;
-    if (!highLabel) highLabel = `高位 ${high.toFixed(1)}`;
+    if (!lowLabel) lowLabel = `低 ${low.toFixed(1)}`;
+    if (!highLabel) highLabel = `高 ${high.toFixed(1)}`;
   }
 
   const rawPct = Math.round(((price - low) / Math.max(high - low, 1e-6)) * 100);
@@ -426,10 +356,10 @@ function resolveRadarQuote(entry, snapshot) {
   let zoneText = "区间中枢";
   let zoneTone = "mid";
   if (posPct <= 30) {
-    zoneText = "近低位观察区";
+    zoneText = "低位观察区";
     zoneTone = "low";
   } else if (posPct >= 75) {
-    zoneText = "近高位风险区";
+    zoneText = "高位风险区";
     zoneTone = "high";
   }
 
@@ -443,7 +373,7 @@ function resolveRadarQuote(entry, snapshot) {
     isSample: Boolean(entry.isSample),
     holdingId: entry.holdingId || "",
     priceText,
-    changeText: market === "hk" ? ((entry.verdictText) || "待上市") : formatSignedPct(changePct),
+    changeText: market === "hk" ? "招股跟踪" : formatSignedPct(changePct),
     changeTone: market === "hk" ? "flat" : (changePct > 0 ? "up" : (changePct < 0 ? "down" : "flat")),
     lowLabel,
     highLabel,
@@ -489,21 +419,21 @@ function collectSavedWatchEntries() {
   return merged;
 }
 
-function buildRadarView(snapshot, joinedGroup) {
+function buildWatchSection(snapshot, joinedGroup) {
   const saved = collectSavedWatchEntries();
   const usingSamples = saved.length === 0;
   const sourceEntries = usingSamples
     ? STARTER_BENCHMARKS.map((b) => ({ ...b, isSample: true }))
     : saved;
 
-  const items = sourceEntries.map((entry) => resolveRadarQuote(entry, snapshot));
-  const savedCodes = new Set(saved.map((s) => `${s.market}:${normalizeCode(s.code || s.id)}`));
+  const items = sourceEntries.map((entry) => resolveWatchQuote(entry, snapshot));
+  const savedKeySet = new Set(saved.map((s) => `${s.market}:${normalizeCode(s.code || s.id)}`));
   const quickChips = QUICK_PICK_POOL.map((chip) => {
     const k = `${chip.market}:${normalizeCode(chip.code || chip.id)}`;
     return {
       ...chip,
       chipKey: k,
-      active: savedCodes.has(k),
+      active: savedKeySet.has(k),
     };
   });
 
@@ -511,144 +441,128 @@ function buildRadarView(snapshot, joinedGroup) {
     items,
     usingSamples,
     savedCount: saved.length,
+    savedKeySet,
     limitLabel: joinedGroup ? `已选 ${saved.length} 只 · 会员无限` : `免费 ${saved.length}/${FREE_WATCH_LIMIT} 只`,
     quickChips,
   };
 }
 
-function buildMilestonesView(snapshot, checkedMap = {}) {
-  const hkListings = (snapshot && snapshot.hk && snapshot.hk.listings) || [];
-  const activeHk = hkListings
-    .filter((item) => item && item.listingDate && (!item.publicAnswer || item.publicAnswer.verdict !== "申购已结束"))
-    .slice(0, 6);
-  const hkSource = activeHk.length ? activeHk : hkListings.slice(0, 4);
-  const hkNodes = hkSource.map((item) => {
-    const cleanCode = normalizeCode(item.code);
-    const darkDate = item.darkPoolDate ? item.darkPoolDate.slice(5) : prevWeekdayText(item.listingDate);
-    const listDate = item.listingDate ? item.listingDate.slice(5) : "待定";
-    const fee = Number.isFinite(Number(item.entryFee)) ? `一手 HK$${Math.round(Number(item.entryFee))}` : (item.offerPrice || "");
-    const verdict = (item.publicAnswer && item.publicAnswer.verdict) || "招股跟踪";
+function buildIpoPickerList(snapshot) {
+  const listings = (snapshot && snapshot.hk && snapshot.hk.listings) || [];
+  if (!listings.length) {
+    return [{
+      code: "03671",
+      shortName: "优艾智合",
+      name: "优艾智合机器人",
+      offerPrice: "16.20 港元",
+      boardLotShares: 200,
+      entryFee: 3272.68,
+      listingDate: "",
+      verdict: "参考样本",
+    }];
+  }
+  return listings.slice(0, 6).map((item) => {
+    const cleanCode = normalizeCode(item.code || item.stockCode);
     return {
-      id: `hk-${cleanCode}`,
-      code: `${cleanCode}.HK`,
-      title: shortCompanyName(item.name, cleanCode, 9),
-      dateBadge: `暗盘 ${darkDate || "前一日"} · 上市 ${listDate}`,
-      sub: `${item.offerPrice || "招股价待定"}${fee ? " · " + fee : ""}`,
-      verdict,
-      tone: verdict === "值得打" ? "gold" : "navy",
-      url: `/pages/detail/index?market=hk&id=hk-${cleanCode}`,
+      ...item,
+      code: cleanCode,
+      shortName: shortCompanyName(item.name, cleanCode, 6),
+      verdict: (item.publicAnswer && item.publicAnswer.verdict) || "招股中",
     };
   });
+}
 
-  const aFunds = (snapshot && snapshot.aShare && snapshot.aShare.funds) || [];
-  const aQuotes = (snapshot && snapshot.aShare && snapshot.aShare.quotes) || [];
-  const aFundamentals = (snapshot && snapshot.aShare && snapshot.aShare.fundamentals) || [];
-  const usSleeves = (snapshot && snapshot.us && snapshot.us.sleeveQuotes) || [];
+function buildWeeklyReview(overseasView) {
+  return {
+    count: overseasView && overseasView.checklist ? overseasView.checklist.length : 0,
+    rows: (overseasView && overseasView.checklist) || [],
+  };
+}
 
-  const divNodes = [];
-  for (const fundRow of aFundamentals) {
-    const plans = Array.isArray(fundRow && fundRow.upcomingDividends) ? fundRow.upcomingDividends : [];
-    if (!plans.length) continue;
-    const clean = normalizeCode(fundRow.code || fundRow.symbol);
-    const qMatch = aQuotes.find((q) => normalizeCode(q.code) === clean);
-    const plan = plans[0];
-    divNodes.push({
-      id: `div-${clean}`,
-      badge: plan.exDividendDate ? `除息 ${plan.exDividendDate}` : (plan.progress || "待实施分红预案"),
-      title: `${qMatch ? shortCompanyName(qMatch.name, clean, 8) : clean}（${clean}）`,
-      detail: `${plan.plan || `10派${plan.perTenSharesRmb}元`} · 报告期 ${plan.reportBasis || "最新期"}`,
-      url: `/pages/detail/index?market=a&id=${clean}`,
-    });
+function getHkdToCny(snapshot) {
+  const usdCny = Number(snapshot && snapshot.gold && snapshot.gold.quotes && snapshot.gold.quotes.usdCny && snapshot.gold.quotes.usdCny.price);
+  if (Number.isFinite(usdCny) && usdCny > 5 && usdCny < 9) {
+    return Number((usdCny / 7.78).toFixed(4));
   }
-
-  const sgov = usSleeves.find((x) => x && x.symbol === "SGOV");
-  const schd = usSleeves.find((x) => x && x.symbol === "SCHD");
-  const f515180 = aFunds.find((x) => normalizeCode(x && x.code) === "515180");
-  divNodes.push(
-    {
-      id: "div-sgov",
-      badge: "每月除息",
-      title: "SGOV 美元短债 ETF",
-      detail: `现价 $${sgov && sgov.price ? Number(sgov.price).toFixed(2) : "100.37"} · 年化 ${sgov && sgov.dividendYield ? Number(sgov.dividendYield).toFixed(2) : "3.66"}%`,
-      url: "/pages/detail/index?market=us&id=SGOV",
-    },
-    {
-      id: "div-schd",
-      badge: "季末派息",
-      title: "SCHD 美股红利 ETF",
-      detail: `现价 $${schd && schd.price ? Number(schd.price).toFixed(2) : "34.82"} · 年化 ${schd && schd.dividendYield ? Number(schd.dividendYield).toFixed(2) : "3.04"}%`,
-      url: "/pages/detail/index?market=us&id=SCHD",
-    },
-    {
-      id: "div-515180",
-      badge: "6–7月除息季",
-      title: "515180 红利ETF",
-      detail: `现息率 ${f515180 && f515180.dividendYield ? Number(f515180.dividendYield).toFixed(2) : "4.38"}% · 高息龙头跟踪`,
-      url: "/pages/detail/index?market=a&id=515180.SH",
-    },
-  );
-
-  const overseasNodes = OVERSEAS_MILESTONES.map((m) => ({
-    ...m,
-    checked: Boolean(checkedMap && checkedMap[m.id]),
-  }));
-
-  return {
-    hkNodes,
-    divNodes,
-    overseasNodes,
-    totalCount: hkNodes.length + divNodes.length + overseasNodes.length,
-  };
+  return 0.92;
 }
 
-function normalizeTab(rawTab) {
-  const t = String(rawTab || "").trim().toLowerCase();
-  if (t === "watch" || t === "radar") return "watch";
-  if (t === "review" || t === "nodes" || t === "milestones") return "review";
-  return "today";
-}
-
-function hasStatusGateway() {
-  const hasHttp = Boolean(
-    RUNTIME
-      && typeof RUNTIME.paymentApiUrl === "string"
-      && /^https:\/\/[a-z0-9.-]+/i.test(RUNTIME.paymentApiUrl.trim())
-      && typeof wx !== "undefined"
-      && wx
-      && typeof wx.request === "function",
-  );
-  const hasCloud = Boolean(typeof wx !== "undefined" && wx && wx.cloud && typeof wx.cloud.callFunction === "function");
-  return hasHttp || hasCloud;
-}
-
-function buildWeeklyReview(milestones) {
-  return {
-    count: milestones ? milestones.totalCount : 0,
-    rows: (milestones && milestones.overseasNodes) || [],
-  };
-}
+const initIos = Boolean(communityService && communityService.isIosPlatform && communityService.isIosPlatform());
 
 Page({
   data: {
     displayMode: getDisplayMode(),
     activeTab: "today",
+    isIos: initIos,
+    paymentEnabled: true,
+    consultOnlyMode: initIos,
     joinedGroup: false,
     verificationPending: false,
-    statusBadge: "会员专属 · 免费体验版",
-    state: {
-      active: false,
-    },
+    statusBadge: "会员工具舱 · 可免费试算",
+    state: { active: false },
     dailyCardText: "",
-    capitalTiers: CAPITAL_TIERS,
-    allocationModels: ALLOCATION_MODELS,
-    selectedCapital: 100,
-    selectedModel: "balanced",
-    sandboxLockPrompt: "",
+
+    // Tab 1: 现金流
+    cfMode: "target",
+    targetMonthlyTiers: TARGET_MONTHLY_TIERS,
+    principalTiers: PRINCIPAL_TIERS,
+    strategyOptions: STRATEGY_OPTIONS,
+    selectedTargetMonthly: 3000,
+    selectedPrincipalWan: 100,
+    selectedStrategy: "balanced",
+    holdOverOneYear: true,
+    selectedMonth: 1,
+    cfLockPrompt: "",
+    cfPlan: null,
+    cfDonutSrc: "",
+    cfActiveMonthDetail: null,
+
+    // Tab 2: 打新算账
+    ipoList: [],
+    selectedIpoCode: "",
+    ipoLeverageOptions: IPO_LEVERAGE_OPTIONS,
+    ipoOwnCapOptions: IPO_OWN_CAP_OPTIONS,
+    ipoRateOptions: IPO_RATE_OPTIONS,
+    ipoLotsOptions: IPO_LOTS_OPTIONS,
+    ipoLeverage: 1,
+    ipoOwnCapitalHkd: 10000,
+    ipoRatePct: 3.88,
+    ipoFinancingDays: 3,
+    ipoLotsWon: 1,
+    ipoWaiveOnePct: false,
+    ipoLockPrompt: "",
+    ipoResult: null,
+
+    // Tab 3: 身份税费
+    ageOptions: AGE_OPTIONS,
+    degreeOptions: DEGREE_OPTIONS,
+    incomeOptions: INCOME_OPTIONS,
+    familyOptions: FAMILY_OPTIONS,
+    renewalOptions: RENEWAL_OPTIONS,
+    taxCapitalOptions: TAX_CAPITAL_OPTIONS,
+    ovAgeBand: "le50",
+    ovDegree: "top100_bachelor",
+    ovIncomeBand: "100_250",
+    ovFamilySize: 3,
+    ovRenewalPath: "employed",
+    ovInvestWan: 100,
+    ovLockPrompt: "",
+    overseas: null,
+    ovQmasVisible: [],
+    ovQmasHiddenCount: 0,
+    ovChecklistVisible: [],
+    ovChecklistHiddenCount: 0,
+
+    // Tab 4: 大佬雷达 + 自选
+    radarFilterOptions: RADAR_FILTER_OPTIONS,
+    radarFilter: "all",
+    smartRadar: null,
+    smartRadarVisible: [],
+    smartRadarHiddenCount: 0,
     radarLockPrompt: "",
     incomingCandidate: null,
-    sandbox: buildSandboxView(null, 100, "balanced"),
-    radar: buildRadarView(null, false),
-    milestones: buildMilestonesView(null, {}),
+    watch: { items: [], usingSamples: true, savedCount: 0, limitLabel: "免费 0/3 只", quickChips: [] },
+
     disclaimer: WORKSPACE_DISCLAIMER,
   },
 
@@ -657,9 +571,12 @@ Page({
     const merged = { ...queued, ...options };
     const cachedVip = safeGetStorage(VIP_CACHE_KEY, null);
     const joinedGroup = Boolean(cachedVip && cachedVip.paid);
+    const isIos = Boolean(communityService && communityService.isIosPlatform && communityService.isIosPlatform());
     const tab = normalizeTab(merged.tab || merged.focus);
+    const requestedIpoCode = merged.code && tab === "ipo" ? normalizeCode(merged.code) : "";
+
     let incomingCandidate = null;
-    if (merged.name || merged.code) {
+    if (tab !== "ipo" && (merged.name || merged.code)) {
       const mkt = String(merged.market || "us");
       const code = String(merged.code || merged.id || "").trim();
       const name = String(merged.name || code || "").trim();
@@ -667,15 +584,22 @@ Page({
         incomingCandidate = { market: mkt, id: code || name, code, name };
       }
     }
+
     this._checkedMap = safeGetStorage(MILESTONE_STORAGE_KEY, {}) || {};
+    this._qmasMap = safeGetStorage(QMAS_STORAGE_KEY, {}) || {};
+    this._requestedIpoCode = requestedIpoCode;
+
     this.setData({
       displayMode: getDisplayMode(),
+      isIos,
+      consultOnlyMode: Boolean(isIos || !this.data.paymentEnabled),
       activeTab: incomingCandidate ? "watch" : tab,
       joinedGroup,
-      statusBadge: joinedGroup ? "✓ 年度会员 · 全功能已解锁" : "会员专属 · 免费体验版",
+      statusBadge: joinedGroup ? "✓ 年度会员 · 4大工具已解锁" : "会员工具舱 · 可免费试算",
       state: { active: joinedGroup },
       incomingCandidate,
     });
+    this.refreshViews();
     track("workspace_open", { tab: incomingCandidate ? "watch" : tab });
     this.hydrateAll(false);
     this.syncVipStatus();
@@ -719,13 +643,160 @@ Page({
 
   markInboxRead() {},
 
+  lockText(androidCopy) {
+    if (this.data.consultOnlyMode) return IOS_LOCK_COPY;
+    return androidCopy;
+  },
+
+  buildCashflowPatch(snapshot, overrides = {}) {
+    const joined = overrides.joinedGroup !== undefined ? overrides.joinedGroup : this.data.joinedGroup;
+    const mode = overrides.cfMode !== undefined ? overrides.cfMode : this.data.cfMode;
+    const targetMonthly = overrides.selectedTargetMonthly !== undefined ? overrides.selectedTargetMonthly : this.data.selectedTargetMonthly;
+    const principalWan = overrides.selectedPrincipalWan !== undefined ? overrides.selectedPrincipalWan : this.data.selectedPrincipalWan;
+    const strategy = overrides.selectedStrategy !== undefined ? overrides.selectedStrategy : this.data.selectedStrategy;
+    const holdOverOneYear = overrides.holdOverOneYear !== undefined ? overrides.holdOverOneYear : this.data.holdOverOneYear;
+    let selectedMonth = overrides.selectedMonth !== undefined ? overrides.selectedMonth : this.data.selectedMonth;
+    if (!joined && selectedMonth > FREE_MONTH_LIMIT) selectedMonth = 1;
+
+    const cfPlan = calcMonthlyCashflowPlan(snapshot, {
+      mode,
+      targetMonthly,
+      principalWan,
+      strategy,
+      holdOverOneYear,
+    });
+    const cfDonutSrc = donutSvg(
+      cfPlan.sleeves.map((s) => ({ value: s.weight, color: s.color })),
+      { size: 168, strokeWidth: 26, trackColor: "#EFECE6", innerFill: "#FFFFFF" },
+    );
+    const cfActiveMonthDetail = cfPlan.months.find((m) => m.month === selectedMonth) || cfPlan.months[0];
+    return {
+      cfMode: mode,
+      selectedTargetMonthly: targetMonthly,
+      selectedPrincipalWan: principalWan,
+      selectedStrategy: strategy,
+      holdOverOneYear,
+      selectedMonth,
+      cfPlan,
+      cfDonutSrc,
+      cfActiveMonthDetail,
+    };
+  },
+
+  buildIpoPatch(snapshot, overrides = {}) {
+    const ipoList = buildIpoPickerList(snapshot);
+    let selectedIpoCode = overrides.selectedIpoCode !== undefined ? overrides.selectedIpoCode : this.data.selectedIpoCode;
+    if (this._requestedIpoCode && ipoList.some((x) => x.code === this._requestedIpoCode)) {
+      selectedIpoCode = this._requestedIpoCode;
+      this._requestedIpoCode = "";
+    }
+    if (!selectedIpoCode || !ipoList.some((x) => x.code === selectedIpoCode)) {
+      selectedIpoCode = ipoList[0].code;
+    }
+    const currentIpo = ipoList.find((x) => x.code === selectedIpoCode) || ipoList[0];
+    const leverage = overrides.ipoLeverage !== undefined ? overrides.ipoLeverage : this.data.ipoLeverage;
+    const ownCapitalHkd = overrides.ipoOwnCapitalHkd !== undefined ? overrides.ipoOwnCapitalHkd : this.data.ipoOwnCapitalHkd;
+    const ratePct = overrides.ipoRatePct !== undefined ? overrides.ipoRatePct : this.data.ipoRatePct;
+    const financingDays = overrides.ipoFinancingDays !== undefined ? overrides.ipoFinancingDays : this.data.ipoFinancingDays;
+    const lotsWon = overrides.ipoLotsWon !== undefined ? overrides.ipoLotsWon : this.data.ipoLotsWon;
+    const waiveOnePct = overrides.ipoWaiveOnePct !== undefined ? overrides.ipoWaiveOnePct : this.data.ipoWaiveOnePct;
+
+    const ipoResult = calcHkIpoBreakeven(currentIpo, {
+      leverage,
+      ownCapitalHkd,
+      ratePct,
+      financingDays,
+      lotsWon,
+      waiveOnePctFee: waiveOnePct,
+      hkdToCny: getHkdToCny(snapshot),
+      historyStats: (snapshot && snapshot.hk && snapshot.hk.history) || null,
+    });
+    return {
+      ipoList,
+      selectedIpoCode,
+      ipoLeverage: leverage,
+      ipoOwnCapitalHkd: ownCapitalHkd,
+      ipoRatePct: ratePct,
+      ipoFinancingDays: financingDays,
+      ipoLotsWon: lotsWon,
+      ipoWaiveOnePct: waiveOnePct,
+      ipoResult,
+    };
+  },
+
+  buildOverseasPatch(snapshot, overrides = {}) {
+    const joined = overrides.joinedGroup !== undefined ? overrides.joinedGroup : this.data.joinedGroup;
+    const ageBand = overrides.ovAgeBand !== undefined ? overrides.ovAgeBand : this.data.ovAgeBand;
+    const degree = overrides.ovDegree !== undefined ? overrides.ovDegree : this.data.ovDegree;
+    const incomeBand = overrides.ovIncomeBand !== undefined ? overrides.ovIncomeBand : this.data.ovIncomeBand;
+    const familySize = overrides.ovFamilySize !== undefined ? overrides.ovFamilySize : this.data.ovFamilySize;
+    const renewalPath = overrides.ovRenewalPath !== undefined ? overrides.ovRenewalPath : this.data.ovRenewalPath;
+    const investWan = overrides.ovInvestWan !== undefined ? overrides.ovInvestWan : this.data.ovInvestWan;
+
+    const overseas = calcOverseasPlan({
+      ageBand,
+      degree,
+      incomeBand,
+      familySize,
+      renewalPath,
+      investWan,
+      hkdToCny: getHkdToCny(snapshot),
+      qmasChecks: this._qmasMap || {},
+      complianceChecks: this._checkedMap || {},
+    });
+    buildWeeklyReview(overseas);
+    const qmasAll = overseas.qmas.items || [];
+    const checkAll = overseas.checklist || [];
+    const ovQmasVisible = joined ? qmasAll : qmasAll.slice(0, 4);
+    const ovChecklistVisible = joined ? checkAll : checkAll.slice(0, 2);
+    return {
+      ovAgeBand: ageBand,
+      ovDegree: degree,
+      ovIncomeBand: incomeBand,
+      ovFamilySize: familySize,
+      ovRenewalPath: renewalPath,
+      ovInvestWan: investWan,
+      overseas,
+      ovQmasVisible,
+      ovQmasHiddenCount: Math.max(0, qmasAll.length - ovQmasVisible.length),
+      ovChecklistVisible,
+      ovChecklistHiddenCount: Math.max(0, checkAll.length - ovChecklistVisible.length),
+    };
+  },
+
+  buildWatchAndRadarPatch(snapshot, overrides = {}) {
+    const joined = overrides.joinedGroup !== undefined ? overrides.joinedGroup : this.data.joinedGroup;
+    const filter = overrides.radarFilter !== undefined ? overrides.radarFilter : this.data.radarFilter;
+    const watch = buildWatchSection(snapshot, joined);
+    const smartRadar = buildSmartMoneyRadar(snapshot, { filter });
+    const watchedSet = watch.savedKeySet;
+    const enrichedItems = (smartRadar.items || []).map((item) => {
+      const k = `${item.market}:${normalizeCode(item.code)}`;
+      return { ...item, watched: watchedSet.has(k) };
+    });
+    const smartRadarVisible = joined ? enrichedItems : enrichedItems.slice(0, FREE_RADAR_PREVIEW);
+    const smartRadarHiddenCount = Math.max(0, enrichedItems.length - smartRadarVisible.length);
+    return {
+      radarFilter: filter,
+      smartRadar,
+      smartRadarVisible,
+      smartRadarHiddenCount,
+      watch: {
+        items: watch.items,
+        usingSamples: watch.usingSamples,
+        savedCount: watch.savedCount,
+        limitLabel: watch.limitLabel,
+        quickChips: watch.quickChips,
+      },
+    };
+  },
+
   refreshViews() {
     const snapshot = this._snapshot || null;
-    const joinedGroup = Boolean(this.data.joinedGroup);
-    const sandbox = buildSandboxView(snapshot, this.data.selectedCapital, this.data.selectedModel);
-    const radar = buildRadarView(snapshot, joinedGroup);
-    const milestones = buildMilestonesView(snapshot, this._checkedMap);
-    buildWeeklyReview(milestones);
+    const cfPatch = this.buildCashflowPatch(snapshot);
+    const ipoPatch = this.buildIpoPatch(snapshot);
+    const ovPatch = this.buildOverseasPatch(snapshot);
+    const radarPatch = this.buildWatchAndRadarPatch(snapshot);
 
     let dailyCardText = "";
     if (snapshot) {
@@ -738,9 +809,10 @@ Page({
     }
 
     this.setData({
-      sandbox,
-      radar,
-      milestones,
+      ...cfPatch,
+      ...ipoPatch,
+      ...ovPatch,
+      ...radarPatch,
       dailyCardText,
     });
   },
@@ -749,20 +821,26 @@ Page({
     if (!hasStatusGateway() || !communityService || typeof communityService.status !== "function") return;
     communityService.status().then((st) => {
       if (!st) return;
+      const paymentEnabled = st.paymentEnabled !== false;
+      const consultOnlyMode = Boolean(this.data.isIos || !paymentEnabled);
       const pending = Boolean(st.verificationPending);
       const isPaid = Boolean(st.order && st.order.paid && !pending);
       safeSetStorage(VIP_CACHE_KEY, { paid: isPaid, at: Date.now() });
       const badge = pending
         ? "权益核验中（只读）"
-        : (isPaid ? "✓ 年度会员 · 全功能已解锁" : "会员专属 · 免费体验版");
+        : (isPaid ? "✓ 年度会员 · 4大工具已解锁" : "会员工具舱 · 可免费试算");
       const patch = {
+        paymentEnabled,
+        consultOnlyMode,
         joinedGroup: isPaid,
         verificationPending: pending,
         statusBadge: badge,
         state: { active: isPaid },
       };
       if (isPaid) {
-        patch.sandboxLockPrompt = "";
+        patch.cfLockPrompt = "";
+        patch.ipoLockPrompt = "";
+        patch.ovLockPrompt = "";
         patch.radarLockPrompt = "";
       }
       this.setData(patch);
@@ -776,40 +854,230 @@ Page({
     this.setData({ activeTab: tab });
   },
 
-  selectCapital(e) {
-    const cap = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.cap);
-    const tier = CAPITAL_TIERS.find((t) => t.id === cap);
+  /* ---- Tab 1: 现金流交互 ---- */
+  switchCfMode(e) {
+    const mode = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.mode) || "target");
+    if (mode === this.data.cfMode) return;
+    const patch = this.buildCashflowPatch(this._snapshot, { cfMode: mode });
+    this.setData({ ...patch, cfLockPrompt: "" });
+  },
+
+  selectTargetMonthly(e) {
+    const amt = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.amt);
+    const tier = TARGET_MONTHLY_TIERS.find((t) => t.id === amt);
     if (!tier) return;
     if (!this.data.joinedGroup && !tier.free) {
       this.setData({
-        sandboxLockPrompt: `${tier.label}本金档位属年度会员专属沙盘 · 立即解锁 ›`,
+        cfLockPrompt: this.lockText(`月领 ${tier.label} 档位与自定义目标属年度会员权益 · 解锁年度会员 ›`),
       });
       return;
     }
-    const sandbox = buildSandboxView(this._snapshot, tier.id, this.data.selectedModel);
-    this.setData({
-      selectedCapital: tier.id,
-      sandboxLockPrompt: "",
-      sandbox,
+    const patch = this.buildCashflowPatch(this._snapshot, { selectedTargetMonthly: tier.id });
+    this.setData({ ...patch, cfLockPrompt: "" });
+  },
+
+  selectPrincipal(e) {
+    const wan = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.wan);
+    const tier = PRINCIPAL_TIERS.find((t) => t.id === wan);
+    if (!tier) return;
+    if (!this.data.joinedGroup && !tier.free) {
+      this.setData({
+        cfLockPrompt: this.lockText(`${tier.label}本金档位属年度会员权益 · 解锁年度会员 ›`),
+      });
+      return;
+    }
+    const patch = this.buildCashflowPatch(this._snapshot, { selectedPrincipalWan: tier.id });
+    this.setData({ ...patch, cfLockPrompt: "" });
+  },
+
+  selectStrategy(e) {
+    const id = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || "");
+    const opt = STRATEGY_OPTIONS.find((s) => s.id === id);
+    if (!opt) return;
+    if (!this.data.joinedGroup && !opt.free) {
+      this.setData({
+        cfLockPrompt: this.lockText(`「${opt.label}」错峰配置模型属年度会员权益 · 解锁年度会员 ›`),
+      });
+      return;
+    }
+    const patch = this.buildCashflowPatch(this._snapshot, { selectedStrategy: opt.id });
+    this.setData({ ...patch, cfLockPrompt: "" });
+  },
+
+  toggleHoldTax() {
+    const next = !this.data.holdOverOneYear;
+    const patch = this.buildCashflowPatch(this._snapshot, { holdOverOneYear: next });
+    this.setData(patch);
+  },
+
+  selectCashflowMonth(e) {
+    const m = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.month);
+    if (!(m >= 1 && m <= 12)) return;
+    if (!this.data.joinedGroup && m > FREE_MONTH_LIMIT) {
+      this.setData({
+        cfLockPrompt: this.lockText(`4–12 月逐月到账标的明细属年度会员权益 · 解锁年度会员 ›`),
+      });
+      return;
+    }
+    const cfActiveMonthDetail = (this.data.cfPlan && this.data.cfPlan.months || []).find((x) => x.month === m) || null;
+    this.setData({ selectedMonth: m, cfActiveMonthDetail, cfLockPrompt: "" });
+  },
+
+  copyCashflowPlan() {
+    if (!this.data.joinedGroup) {
+      this.setData({
+        cfLockPrompt: this.lockText("一键复制《家庭年度收息方案》属年度会员权益 · 解锁年度会员 ›"),
+      });
+      return;
+    }
+    const p = this.data.cfPlan;
+    if (!p || typeof wx === "undefined" || typeof wx.setClipboardData !== "function") return;
+    const lines = [
+      "【望岳 · 家庭年度收息方案测算】",
+      p.summaryText,
+      `策略：${p.strategyLabel} · 税负口径：${p.holdOverOneYear ? "A股满1年 0%税" : "短持≤1月 20%税"}`,
+      ...p.sleeves.map((s) => `- ${s.title} (${s.weight}% / ${s.capitalText})：${s.cashflowText}`),
+      "1–12月收息分布：" + p.months.map((m) => `${m.month}月${m.amountText}`).join(" · "),
+      "注：基于公开报价静态测算，不构成投资建议。",
+    ].join("\n");
+    wx.setClipboardData({
+      data: lines,
+      success: () => {
+        track("workspace_export", { kind: "cashflow" });
+        if (typeof wx.showToast === "function") wx.showToast({ title: "收息方案已复制", icon: "none" });
+      },
     });
   },
 
-  selectModel(e) {
-    const modelId = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.model) || "");
-    const model = ALLOCATION_MODELS.find((m) => m.id === modelId);
-    if (!model) return;
-    if (!this.data.joinedGroup && !model.free) {
+  /* ---- Tab 2: 打新算账交互 ---- */
+  selectIpoStock(e) {
+    const code = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.code) || "");
+    if (!code) return;
+    const patch = this.buildIpoPatch(this._snapshot, { selectedIpoCode: code });
+    this.setData({ ...patch, ipoLockPrompt: "" });
+  },
+
+  selectIpoLeverage(e) {
+    const lev = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.lev);
+    const opt = IPO_LEVERAGE_OPTIONS.find((x) => x.id === lev);
+    if (!opt) return;
+    if (!this.data.joinedGroup && !opt.free) {
       this.setData({
-        sandboxLockPrompt: `「${model.label}」模型属年度会员专属沙盘 · 立即解锁 ›`,
+        ipoLockPrompt: this.lockText(`${opt.label}杠杆盈亏矩阵属年度会员权益 · 解锁年度会员 ›`),
       });
       return;
     }
-    const sandbox = buildSandboxView(this._snapshot, this.data.selectedCapital, model.id);
-    this.setData({
-      selectedModel: model.id,
-      sandboxLockPrompt: "",
-      sandbox,
-    });
+    const patch = this.buildIpoPatch(this._snapshot, { ipoLeverage: opt.id });
+    this.setData({ ...patch, ipoLockPrompt: "" });
+  },
+
+  selectIpoOwnCap(e) {
+    if (!this.data.joinedGroup) {
+      this.setData({ ipoLockPrompt: this.lockText("融资自有本金自定义属年度会员权益 · 解锁年度会员 ›") });
+      return;
+    }
+    const cap = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.cap);
+    if (!(cap > 0)) return;
+    const patch = this.buildIpoPatch(this._snapshot, { ipoOwnCapitalHkd: cap });
+    this.setData({ ...patch, ipoLockPrompt: "" });
+  },
+
+  selectIpoRate(e) {
+    if (!this.data.joinedGroup) {
+      this.setData({ ipoLockPrompt: this.lockText("融资利率与计息天数调节属年度会员权益 · 解锁年度会员 ›") });
+      return;
+    }
+    const rate = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.rate);
+    if (!Number.isFinite(rate)) return;
+    const patch = this.buildIpoPatch(this._snapshot, { ipoRatePct: rate });
+    this.setData({ ...patch, ipoLockPrompt: "" });
+  },
+
+  selectIpoLots(e) {
+    const lots = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.lots);
+    const opt = IPO_LOTS_OPTIONS.find((x) => x.id === lots);
+    if (!opt) return;
+    if (!this.data.joinedGroup && !opt.free) {
+      this.setData({ ipoLockPrompt: this.lockText("多手中签盈亏矩阵属年度会员权益 · 解锁年度会员 ›") });
+      return;
+    }
+    const patch = this.buildIpoPatch(this._snapshot, { ipoLotsWon: opt.id });
+    this.setData({ ...patch, ipoLockPrompt: "" });
+  },
+
+  toggleIpoWaive() {
+    const next = !this.data.ipoWaiveOnePct;
+    const patch = this.buildIpoPatch(this._snapshot, { ipoWaiveOnePct: next });
+    this.setData(patch);
+  },
+
+  openSelectedIpoDetail() {
+    const code = this.data.selectedIpoCode;
+    if (!code) return;
+    track("detail_open", { market: "hk", id: `hk-${code}` });
+    openPage(`/pages/detail/index?market=hk&id=hk-${encodeURIComponent(code)}`);
+  },
+
+  /* ---- Tab 3: 身份税费交互 ---- */
+  selectOvField(e) {
+    const ds = (e && e.currentTarget && e.currentTarget.dataset) || {};
+    const field = String(ds.field || "");
+    const rawVal = ds.val;
+    if (!field) return;
+    const val = field === "ovFamilySize" || field === "ovInvestWan" ? Number(rawVal) : String(rawVal || "");
+    if (field === "ovInvestWan" && !this.data.joinedGroup && val !== 100) {
+      this.setData({
+        ovLockPrompt: this.lockText("多档家庭资金跨境税费测算属年度会员权益 · 解锁年度会员 ›"),
+      });
+      return;
+    }
+    const patch = this.buildOverseasPatch(this._snapshot, { [field]: val });
+    this.setData({ ...patch, ovLockPrompt: "" });
+  },
+
+  toggleQmasItem(e) {
+    const id = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || "");
+    if (!id) return;
+    if (!this.data.joinedGroup) {
+      this.setData({
+        ovLockPrompt: this.lockText("香港优才 12 项新政完整自评属年度会员权益 · 解锁年度会员 ›"),
+      });
+      return;
+    }
+    const curItems = (this.data.overseas && this.data.overseas.qmas && this.data.overseas.qmas.items) || [];
+    const hit = curItems.find((x) => x.id === id);
+    const nextMap = { ...(this._qmasMap || {}) };
+    nextMap[id] = hit ? !hit.checked : true;
+    this._qmasMap = nextMap;
+    safeSetStorage(QMAS_STORAGE_KEY, nextMap);
+    const patch = this.buildOverseasPatch(this._snapshot);
+    this.setData({ ...patch, ovLockPrompt: "" });
+  },
+
+  toggleComplianceCheck(e) {
+    const id = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || "");
+    if (!id) return;
+    const nextMap = { ...(this._checkedMap || {}) };
+    nextMap[id] = !nextMap[id];
+    this._checkedMap = nextMap;
+    safeSetStorage(MILESTONE_STORAGE_KEY, nextMap);
+    const patch = this.buildOverseasPatch(this._snapshot);
+    this.setData(patch);
+  },
+
+  /* ---- Tab 4: 大佬雷达 & 自选交互 ---- */
+  selectRadarFilter(e) {
+    const id = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || "all");
+    const opt = RADAR_FILTER_OPTIONS.find((x) => x.id === id);
+    if (!opt) return;
+    if (!this.data.joinedGroup && !opt.free) {
+      this.setData({
+        radarLockPrompt: this.lockText(`「${opt.label}」高级交叉筛选属年度会员权益 · 解锁年度会员 ›`),
+      });
+      return;
+    }
+    const patch = this.buildWatchAndRadarPatch(this._snapshot, { radarFilter: opt.id });
+    this.setData({ ...patch, radarLockPrompt: "" });
   },
 
   toggleQuickChip(e) {
@@ -826,19 +1094,19 @@ Page({
 
     if (!exists && !this.data.joinedGroup && currentSaved.length >= FREE_WATCH_LIMIT) {
       this.setData({
-        radarLockPrompt: `免费版支持 ${FREE_WATCH_LIMIT} 只自选雷达，年度会员解锁无限自选 · 立即解锁 ›`,
+        radarLockPrompt: this.lockText(`免费版支持 ${FREE_WATCH_LIMIT} 只自选雷达，年度会员解锁无限自选 ›`),
       });
       if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-        wx.showToast({ title: "年度会员可解锁无限自选", icon: "none" });
+        wx.showToast({ title: this.data.consultOnlyMode ? "免费自选已达上限" : "年度会员解锁无限自选", icon: "none" });
       }
       return;
     }
 
     toggleQuickStar({ market, id, code, name });
     track("workspace_save", { kind: "watch" });
-    const radar = buildRadarView(this._snapshot, this.data.joinedGroup);
+    const patch = this.buildWatchAndRadarPatch(this._snapshot);
     this.setData({
-      radar,
+      ...patch,
       radarLockPrompt: "",
       incomingCandidate: null,
     });
@@ -847,19 +1115,13 @@ Page({
   addIncomingCandidate() {
     const cand = this.data.incomingCandidate;
     if (!cand) return;
-    this.toggleQuickChip({
-      currentTarget: {
-        dataset: cand,
-      },
-    });
+    this.toggleQuickChip({ currentTarget: { dataset: cand } });
   },
 
   removeRadarItem(e) {
     const ds = (e && e.currentTarget && e.currentTarget.dataset) || {};
     if (ds.sample) return;
-    if (ds.holdingId) {
-      removeHolding(ds.holdingId);
-    }
+    if (ds.holdingId) removeHolding(ds.holdingId);
     if (ds.market && ds.id) {
       const stars = listQuickStars();
       const targetNorm = normalizeCode(ds.code || ds.id);
@@ -868,19 +1130,18 @@ Page({
         toggleQuickStar({ market: hit.market, id: hit.id, code: hit.code, name: hit.name });
       }
     }
-    const radar = buildRadarView(this._snapshot, this.data.joinedGroup);
-    this.setData({ radar, radarLockPrompt: "" });
+    const patch = this.buildWatchAndRadarPatch(this._snapshot);
+    this.setData({ ...patch, radarLockPrompt: "" });
   },
 
-  toggleMilestoneCheck(e) {
-    const id = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || "");
-    if (!id) return;
-    const nextMap = { ...(this._checkedMap || {}) };
-    nextMap[id] = !nextMap[id];
-    this._checkedMap = nextMap;
-    safeSetStorage(MILESTONE_STORAGE_KEY, nextMap);
-    const milestones = buildMilestonesView(this._snapshot, nextMap);
-    this.setData({ milestones });
+  openSmartRadarDetail(e) {
+    const ds = (e && e.currentTarget && e.currentTarget.dataset) || {};
+    if (!ds.canOpen) {
+      openPage("/pages/section/index?market=guru");
+      return;
+    }
+    track("detail_open", { market: String(ds.market || "us"), id: String(ds.id || "") });
+    openPage(`/pages/detail/index?market=${encodeURIComponent(ds.market)}&id=${encodeURIComponent(ds.id)}`);
   },
 
   openTargetUrl(e) {
@@ -915,20 +1176,24 @@ Page({
 
   exportRecords() {
     if (typeof wx === "undefined" || typeof wx.setClipboardData !== "function") return;
-    const sb = this.data.sandbox;
-    const radarLines = (this.data.radar.items || []).map(
-      (r) => `- [${r.marketBadge}] ${r.name} (${r.code})：${r.priceText} (${r.changeText}) · ${r.zoneText} (${r.posPct}%)`,
+    const cf = this.data.cfPlan;
+    const ipo = this.data.ipoResult;
+    const ov = this.data.overseas;
+    const watchLines = (this.data.watch.items || []).map(
+      (r) => `- [${r.marketBadge}] ${r.name} (${r.code})：${r.priceText} (${r.changeText}) · ${r.zoneText}`,
     );
     const text = [
-      "【望岳 · 家庭现金流沙盘与自选盯盘导出】",
-      `当前沙盘：${sb.capitalLabel}本金 · ${sb.modelLabel}（预计年被动现金流 ${sb.annualCashflowText}，月均 ${sb.monthlyCashflowText}，静态息率 ${sb.blendedYieldText}）`,
+      "【望岳 · 会员工具舱测算与自选导出】",
+      cf ? `现金流：${cf.summaryText}` : "",
+      ipo ? `港股打新：${ipo.name} (${ipo.code}) ${ipo.leverage}倍 打和 ${ipo.breakevenGainText}（${ipo.breakevenPriceText}）` : "",
+      ov ? `身份税费：${ov.match.title} · 官方7年行政费 ${ov.fees.family7yText}` : "",
       "自选雷达：",
-      ...(radarLines.length ? radarLines : ["- 暂无自定义自选"]),
-    ].join("\n");
+      ...(watchLines.length ? watchLines : ["- 暂无自定义自选"]),
+    ].filter(Boolean).join("\n");
     wx.setClipboardData({
       data: text,
       success: () => {
-        track("workspace_export", { count: radarLines.length });
+        track("workspace_export", { count: watchLines.length });
         if (typeof wx.showToast === "function") wx.showToast({ title: "记录已复制", icon: "none" });
       },
     });
@@ -938,9 +1203,9 @@ Page({
     const runClear = () => {
       deleteWorkspace();
       this._checkedMap = {};
-      const radar = buildRadarView(this._snapshot, this.data.joinedGroup);
-      const milestones = buildMilestonesView(this._snapshot, {});
-      this.setData({ radar, milestones, radarLockPrompt: "" });
+      this._qmasMap = {};
+      this.refreshViews();
+      this.setData({ radarLockPrompt: "", ovLockPrompt: "" });
       if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
         wx.showToast({ title: "本机记录已清空", icon: "none" });
       }
@@ -948,7 +1213,7 @@ Page({
     if (typeof wx !== "undefined" && typeof wx.showModal === "function") {
       wx.showModal({
         title: "清空本机自选与标记",
-        content: "确认清空本机保存的自选雷达与节点核对标记？",
+        content: "确认清空本机保存的自选雷达、优才自评与核验清单进度？",
         confirmText: "确认清空",
         confirmColor: "#b42318",
         success: (res) => {

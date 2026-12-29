@@ -3576,14 +3576,23 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8rpx;
   margin-top: 10rpx;
-  font-size: 24rpx;
+  padding: 0 2rpx;
+  box-sizing: border-box;
+  font-size: 22rpx;
   color: #64748b;
   font-variant-numeric: tabular-nums;
 }
-.ref-ruler-labels .is-low { color: #198f5e; font-weight: 600; }
-.ref-ruler-labels .is-now { color: #133a63; font-weight: 700; }
-.ref-ruler-labels .is-high { color: #b45309; font-weight: 600; }
+.ref-ruler-labels text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ref-ruler-labels .is-low { color: #198f5e; font-weight: 600; text-align: left; }
+.ref-ruler-labels .is-now { color: #133a63; font-weight: 700; text-align: center; flex-shrink: 0; }
+.ref-ruler-labels .is-high { color: #b45309; font-weight: 600; text-align: right; }
 
 .det-guru-top-card {
   margin-top: 12rpx;

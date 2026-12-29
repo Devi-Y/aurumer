@@ -1,4 +1,5 @@
 <view class="page-shell community-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
+  <!-- 首屏极简收银台卡（冷启动 <20人 用数据资产实力替代人数展示；iOS consultOnlyMode 零价格零支付） -->
   <view class="page-card community-pay-hero">
     <view class="cp-kicker-row">
       <text class="cp-kicker">望岳 · 年度会员</text>
@@ -7,6 +8,7 @@
 
     <text class="community-title">{{heroTitle}}</text>
     <text class="community-subtitle">{{heroSubtitle}}</text>
+    <text wx:if="{{consultOnlyMode}}" class="cp-coverage-line">{{dataCoverageText}}</text>
 
     <block wx:if="{{!consultOnlyMode}}">
       <view class="cp-price-block">
@@ -20,10 +22,11 @@
             <text class="cp-price-pending">席位核对中…</text>
           </view>
           <view class="cp-seat-meta">
-            <text class="cp-seat-main">{{seatReady ? ('第' + seatNumber + '位 · 已加入' + joinedCount + '人') : '实时席位同步中'}}</text>
-            <text class="cp-seat-sub">每增1人 +¥{{stepPriceCny}} · 365天不自动续费</text>
+            <text class="cp-seat-main">{{seatMainText}}</text>
+            <text class="cp-seat-sub">{{seatSubText}}</text>
           </view>
         </view>
+        <text wx:if="{{seatReady}}" class="cp-daily-anchor">{{dailyCostLine}}</text>
         <view wx:if="{{seatReady}}" class="cp-step-track" aria-hidden="true">
           <block wx:for="{{ladderSteps}}" wx:key="seat">
             <text wx:if="{{index > 0}}" class="cp-step-arrow">→</text>
@@ -85,10 +88,35 @@
     </block>
   </view>
 
-  <!-- 三大核心价值支柱（独立纯白卡片 + 细线分隔，零套娃） -->
-  <view class="page-card cp-pillars-card">
+  <!-- 2×2 先试后买交互工具直达矩阵（直接点进对应 Tab 试算） -->
+  <view class="page-card cp-tools-card">
+    <view class="cp-sec-head">
+      <text class="cp-sec-title">4大交互决策工具</text>
+      <text class="cp-sec-sub">均支持先试算后解锁</text>
+    </view>
+    <view class="cp-tool-grid">
+      <view
+        wx:for="{{toolPreviews}}"
+        wx:key="id"
+        class="cp-tool-tile"
+        data-url="{{item.url}}"
+        bindtap="openPreview"
+        hover-class="tap-active"
+        hover-start-time="0"
+        hover-stay-time="60"
+        role="button"
+        aria-role="button"
+      >
+        <view class="cp-tt-top">
+          <text class="cp-tt-tag">{{item.tag}}</text>
+          <text class="cp-tt-go">试算 ›</text>
+        </view>
+        <text class="cp-tt-title">{{item.title}}</text>
+        <text class="cp-tt-desc">{{item.desc}}</text>
+      </view>
+    </view>
     <view class="cp-pillars">
-      <view wx:for="{{pillars}}" wx:key="no" class="cp-pillar-row">
+      <view wx:for="{{pillars}}" wx:key="no" class="cp-pillar-card">
         <text class="cp-pillar-no">{{item.no}}</text>
         <view class="cp-pillar-copy">
           <text class="cp-pillar-title">{{item.title}}</text>
@@ -96,33 +124,45 @@
         </view>
       </view>
     </view>
-    <view
-      class="cp-preview-row"
-      data-url="/pages/workspace/index"
-      bindtap="openPreview"
-      hover-class="tap-active"
-      hover-start-time="0"
-      hover-stay-time="60"
-      role="button"
-      aria-role="button"
-    >
-      <text class="cp-pv-badge">先试后买</text>
-      <text class="cp-pv-txt">体验家庭现金流沙盘与自选盯盘舱</text>
-      <text class="cp-pv-arrow">›</text>
-    </view>
   </view>
 
-  <!-- 普通访客 vs 年度会员 6行细线对比表 -->
+  <!-- 「算一笔明白账」3行合规 ROI 参照卡（客观规则成本对照，不含收益承诺；iOS 端自动隐藏） -->
+  <view wx:if="{{!consultOnlyMode}}" class="page-card cp-roi-card">
+    <view class="cp-sec-head">
+      <text class="cp-sec-title">算一笔明白账</text>
+      <text class="cp-sec-sub">公开规则与服务对照</text>
+    </view>
+    <view class="cp-roi-list">
+      <view wx:for="{{roiRows}}" wx:key="id" class="cp-roi-row">
+        <text class="cp-roi-lbl">{{item.label}}</text>
+        <text class="cp-roi-val">{{item.value}}</text>
+      </view>
+    </view>
+    <text class="cp-roi-note">{{roiFootnote}}</text>
+  </view>
+
+  <!-- 普通访客 vs 望岳年度会员 6行细线对比表 -->
   <view class="page-card cp-compare-card">
     <view class="cp-cmp-head">
       <text class="cp-cmp-col-label">权益对比</text>
       <text class="cp-cmp-col-free">普通访客</text>
-      <text class="cp-cmp-col-vip">年度会员</text>
+      <text class="cp-cmp-col-vip">望岳年度会员</text>
     </view>
     <view wx:for="{{compareRows}}" wx:key="label" class="cp-cmp-row">
       <text class="cp-cmp-label">{{item.label}}</text>
       <text class="cp-cmp-free">{{item.free}}</text>
       <text class="cp-cmp-vip">{{item.vip}}</text>
+    </view>
+  </view>
+
+  <!-- 静奢三栏信任与保障条 -->
+  <view class="page-card cp-trust-card">
+    <view class="cp-trust-row">
+      <view wx:for="{{trustItems}}" wx:key="id" class="cp-trust-col">
+        <image wx:if="{{item.icon}}" class="cp-trust-ic" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image>
+        <text class="cp-trust-title">{{consultOnlyMode ? item.consultTitle : item.title}}</text>
+        <text class="cp-trust-sub">{{consultOnlyMode ? item.consultSub : item.sub}}</text>
+      </view>
     </view>
   </view>
 

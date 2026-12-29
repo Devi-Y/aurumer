@@ -268,8 +268,8 @@
         </view>
       </view>
 
-      <!-- 可视化高低区间尺（美股/A股/黄金）或 4 步进度条（港股新股） -->
-      <view wx:if="{{view.heroRange}}" class="hero-range-box" aria-hidden="true">
+      <!-- 可视化高低区间尺：仅当下方无参考买卖标尺时展示，避免首屏出现两根方向冲突标尺 -->
+      <view wx:if="{{view.heroRange && !(view.overview && view.overview.orderPlan && view.overview.orderPlan.ruler)}}" class="hero-range-box" aria-hidden="true">
         <view class="meter-track">
           <view class="meter-fill" style="width: {{view.heroRange.percent}}%;"></view>
           <view class="meter-dot" style="left: {{view.heroRange.percent}}%;"></view>

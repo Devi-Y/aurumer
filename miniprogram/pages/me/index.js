@@ -11,15 +11,15 @@ const { readQuickProfile, writeQuickProfile } = require("../../utils/footprints"
 const { displayBeijing } = require("../../utils/community-admin");
 const { openPage, goHome } = require("../../utils/nav");
 const { track } = require("../../utils/analytics");
-const { meUiIcons } = require("../../utils/svg-charts");
+const { meUiIcons, toDataUri } = require("../../utils/svg-charts");
 
 const ICONS = meUiIcons();
 const LADDER_CACHE_KEY = "wangchao_community_ladder_v1";
 const VIP_CACHE_KEY = "wangchao_community_vip_v1";
 const COLD_START_THRESHOLD = 20;
 
-const HERO_MOUNTAINS_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 400" preserveAspectRatio="none">'
+const HERO_MOUNTAINS_SVG = toDataUri(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="750" height="400" viewBox="0 0 750 400" preserveAspectRatio="none">'
   + '<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#102B48"/><stop offset="58%" stop-color="#173A63"/><stop offset="100%" stop-color="#102B48"/></linearGradient>'
   + '<linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#284E80" stop-opacity="0.52"/><stop offset="100%" stop-color="#112542" stop-opacity="0.95"/></linearGradient></defs>'
   + '<rect width="750" height="400" fill="url(#s)"/>'

@@ -13,8 +13,8 @@ App({
     wx.cloud.init({
       env: runtime.cloudEnv,
     });
-    // 首屏与首次点击让出主线程与网络通道，1.2 秒后静默校验云端增量版本（无更新仅返回 160B unchanged）。
-    setTimeout(() => prefetchSnapshot(), 1200);
+    // 首屏与首次点击让出主线程与网络通道，1.2 秒后静默校验轻量 boot 摘要（515B，不拉取全量 629KB 包）。
+    setTimeout(() => prefetchSnapshot({ bootOnly: true }), 1200);
   },
   onShow(options) {
     setLaunch(options);

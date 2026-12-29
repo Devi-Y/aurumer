@@ -49,17 +49,25 @@ test("home search index formats ETF price and opens the fund while the A-share t
   const snapshot = { aShare: { funds: [fund], quotes: [] } };
   let page;
   const targets = [];
-  const { buildSearchIndex } = pageFunctions("miniprogram/pages/index/index.js", ["buildSearchIndex"], {
-    Page(definition) { page = definition; page.setData = (patch) => Object.assign(page.data, patch); },
-    wx: { navigateTo({ url }) { targets.push(url); } },
-  });
-  const row = buildSearchIndex(snapshot).find((item) => item.id === "515180");
-  assert.ok(row);
-  assert.equal(row.figure, "¥1.900");
-  assert.equal(findItem(snapshot, "a", row.id).raw.assetType, "fund");
-  page.openSearchResult({ currentTarget: { dataset: { market: row.market, id: row.id } } });
-  page.openGridEntry({ currentTarget: { dataset: { id: "a" } } });
-  assert.deepEqual(targets, ["/pages/detail/index?market=a&id=515180", "/pages/section/index?market=a"]);
+  const prevWx = globalThis.wx;
+  const mockWx = { navigateTo({ url }) { targets.push(url); } };
+  globalThis.wx = mockWx;
+  try {
+    const { buildSearchIndex } = pageFunctions("miniprogram/pages/index/index.js", ["buildSearchIndex"], {
+      Page(definition) { page = definition; page.setData = (patch) => Object.assign(page.data, patch); },
+      wx: mockWx,
+    });
+    const row = buildSearchIndex(snapshot).find((item) => item.id === "515180");
+    assert.ok(row);
+    assert.equal(row.figure, "¥1.900");
+    assert.equal(findItem(snapshot, "a", row.id).raw.assetType, "fund");
+    page.openSearchResult({ currentTarget: { dataset: { market: row.market, id: row.id } } });
+    page.openGridEntry({ currentTarget: { dataset: { id: "a" } } });
+    assert.deepEqual(targets, ["/pages/detail/index?market=a&id=515180", "/pages/section/index?market=a"]);
+  } finally {
+    if (prevWx === undefined) delete globalThis.wx;
+    else globalThis.wx = prevWx;
+  }
 });
 
 test("home hot picks interleave US, A-share and HK items with sparklines", () => {

@@ -1321,6 +1321,177 @@
   opacity: 0.85;
 }
 
+.ws-load-more-btn {
+  margin-top: 14rpx;
+  height: 70rpx;
+  line-height: 70rpx;
+  border-radius: 14rpx;
+  background: #FAF8F5;
+  border: 1rpx solid #E5E0D5;
+  text-align: center;
+}
+
+.ws-load-more-txt {
+  color: #102B48;
+  font-size: 23rpx;
+  font-weight: 740;
+}
+
+/* 机构公开持仓摘要抽屉 */
+.ws-sheet-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 900;
+  background: rgba(12, 32, 56, 0.56);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.ws-sheet-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 820px;
+  padding: 28rpx 28rpx calc(34rpx + env(safe-area-inset-bottom));
+  border-radius: 28rpx 28rpx 0 0;
+  background: #FFFFFF;
+}
+
+.ws-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.ws-sheet-title-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.ws-sheet-title {
+  color: #102B48;
+  font-size: 32rpx;
+  font-weight: 840;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws-sheet-code {
+  color: #64748B;
+  font-size: 22rpx;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.ws-sheet-close {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  background: #FAF8F5;
+  color: #475569;
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ws-sheet-summary {
+  margin-top: 14rpx;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.ws-sheet-meta {
+  color: #526378;
+  font-size: 22rpx;
+  font-weight: 680;
+}
+
+.ws-sheet-opt {
+  margin-top: 12rpx;
+}
+
+.ws-sheet-holders {
+  margin-top: 16rpx;
+  border-top: 1rpx solid #EFECE6;
+}
+
+.ws-sheet-holder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #EFECE6;
+}
+
+.ws-sh-name {
+  flex: 1;
+  min-width: 0;
+  color: #102B48;
+  font-size: 26rpx;
+  font-weight: 780;
+}
+
+.ws-sh-chg {
+  color: #64748B;
+  font-size: 22rpx;
+}
+
+.ws-sh-wt {
+  color: #8C631E;
+  font-size: 24rpx;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-sheet-note {
+  display: block;
+  margin-top: 16rpx;
+  color: #64748B;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.ws-sheet-actions {
+  margin-top: 20rpx;
+  display: flex;
+  gap: 12rpx;
+}
+
+.ws-sheet-btn-sec,
+.ws-sheet-btn-pri {
+  flex: 1;
+  height: 76rpx;
+  line-height: 76rpx;
+  border-radius: 16rpx;
+  font-size: 25rpx;
+  font-weight: 760;
+  text-align: center;
+}
+
+.ws-sheet-btn-sec {
+  background: #FAF8F5;
+  border: 1rpx solid #E5E0D5;
+  color: #102B48;
+}
+
+.ws-sheet-btn-pri {
+  background: #102B48;
+  color: #F6E2B5;
+}
+
 .page-nav {
   display: flex;
   gap: 14rpx;

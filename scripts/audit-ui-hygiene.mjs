@@ -255,12 +255,15 @@ for (const file of wxssFiles) {
 }
 
 // =========================================================================
-// 2. Scan ALL miniprogram/pages/**/*.js for direct `this.data.<key> =` mutations
+// 2. Scan ALL miniprogram/pages/**/*.js for:
+//    - Direct `this.data.<key> =` mutations
+//    - Raw `wx.navigateTo(` calls (must use `openPage` from `utils/nav.js` for 10-stack safety)
 // =========================================================================
 const DIRECT_DATA_MUTATION_RE =
   /\bthis\.data(?:\.[A-Za-z_$][\w$]*|\s*\[[^\]]+\])(?:\.[A-Za-z_$][\w$]*|\s*\[[^\]]+\])*\s*(?:(?:[+\-*/%&|^]|<<|>>|>>>|\?\?|&&|\|\|)?=(?!=)|\+\+|--)/;
 const PREFIX_DATA_MUTATION_RE =
   /(?:\+\+|--)\s*this\.data(?:\.[A-Za-z_$][\w$]*|\s*\[[^\]]+\])/;
+const RAW_WX_NAVIGATE_TO_RE = /\bwx\s*\.\s*navigateTo\s*\(/;
 
 const pageJsFiles = walkFiles(path.join(miniDir, "pages"), /\.js$/i);
 for (const file of pageJsFiles) {
@@ -277,6 +280,14 @@ for (const file of pageJsFiles) {
         i + 1,
         "direct-this-data-mutation",
         `禁止直接修改 this.data 属性（会导致双线程视图空白/不同步），请改用 this.setData 或实例私有字段: ${origLines[i].trim()}`,
+      );
+    }
+    if (RAW_WX_NAVIGATE_TO_RE.test(lineStr)) {
+      fail(
+        file,
+        i + 1,
+        "raw-wx-navigate-to",
+        `禁止在页面 JS 中直接调用 wx.navigateTo（满 10 层页面栈后会静默失效），请改用 utils/nav.js 的 openPage(): ${origLines[i].trim()}`,
       );
     }
   }
@@ -307,14 +318,16 @@ const FORBIDDEN_TOKEN_EXEMPTIONS = {
   "近期公司事件待核验": new Set(["miniprogram/utils/us-event-facts.js"]),
 };
 
-const allTextFiles = walkFiles(miniDir, /\.(js|wxml|wxss|json)$/i);
+const SVG_UTF8_DATA_URI_RE = /data:image\/svg\+xml\s*;\s*(?:charset\s*=\s*)?utf-?8\s*,/i;
+
+const allTextFiles = walkFiles(miniDir, /\.(js|wxml|wxss|json|wxs)$/i);
 for (const file of allTextFiles) {
   filesScanned += 1;
   const relPosix = path.relative(rootDir, file).replace(/\\/g, "/");
   const raw = fs.readFileSync(file, "utf8");
   const ext = path.extname(file).toLowerCase();
   let stripped = raw;
-  if (ext === ".js") stripped = stripJs(raw, { stripStrings: false });
+  if (ext === ".js" || ext === ".wxs") stripped = stripJs(raw, { stripStrings: false });
   else if (ext === ".wxml") stripped = stripWxmlComments(raw);
   else if (ext === ".wxss") stripped = stripWxssComments(raw);
 
@@ -324,6 +337,15 @@ for (const file of allTextFiles) {
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
     if (!line.trim()) continue;
+
+    if (SVG_UTF8_DATA_URI_RE.test(line)) {
+      fail(
+        file,
+        i + 1,
+        "svg-utf8-data-uri",
+        `禁止使用 data:image/svg+xml;utf8,（真机兼容脆弱），请改用 Base64（utils/svg-charts.js 的 toDataUri）: ${origLines[i].trim().slice(0, 120)}`,
+      );
+    }
 
     for (const token of FORBIDDEN_EXACT_STRINGS) {
       if (line.includes(token)) {
@@ -435,6 +457,103 @@ for (const pageBase of CONSULT_MODE_PAGES) {
   }
 }
 
+// =========================================================================
+// 6. Verify every miniprogram/assets/**/*.svg has explicit width & height
+// =========================================================================
+const assetSvgDir = path.join(miniDir, "assets");
+const assetSvgFiles = fs.existsSync(assetSvgDir) ? walkFiles(assetSvgDir, /\.svg$/i) : [];
+for (const file of assetSvgFiles) {
+  filesScanned += 1;
+  const raw = fs.readFileSync(file, "utf8");
+  const clean = stripWxmlComments(raw);
+  const svgTagMatch = /<svg\b[^>]*>/i.exec(clean);
+  if (!svgTagMatch) {
+    fail(file, 1, "svg-missing-dimensions", "静态 SVG 文件缺少有效的 <svg> 根标签");
+    continue;
+  }
+  const svgLine = clean.slice(0, svgTagMatch.index).split("\n").length;
+  const tag = svgTagMatch[0];
+  const hasWidth = /\bwidth\s*=\s*["'][^"']+["']/i.test(tag);
+  const hasHeight = /\bheight\s*=\s*["'][^"']+["']/i.test(tag);
+  if (!hasWidth || !hasHeight) {
+    const missing = [!hasWidth ? "width" : "", !hasHeight ? "height" : ""].filter(Boolean).join(" & ");
+    fail(
+      file,
+      svgLine,
+      "svg-missing-dimensions",
+      `静态 SVG 根节点 <svg> 缺少显式 ${missing} 属性（Android 真机易栅格化异常）`,
+    );
+  }
+}
+
+// =========================================================================
+// 7. Canvas hygiene:
+//    - ZERO <canvas in miniprogram/pages/section/index.wxml (gold 走势 must stay pure SVG)
+//    - share-poster-canvas in miniprogram/pages/detail/index.wxml must be gated by wx:if
+// =========================================================================
+{
+  const sectionWxml = path.join(miniDir, "pages", "section", "index.wxml");
+  if (fs.existsSync(sectionWxml)) {
+    const raw = fs.readFileSync(sectionWxml, "utf8");
+    const clean = stripWxmlComments(raw);
+    const lines = clean.split("\n");
+    const origLines = raw.split("\n");
+    for (let i = 0; i < lines.length; i += 1) {
+      if (/<canvas\b/i.test(lines[i])) {
+        fail(
+          sectionWxml,
+          i + 1,
+          "section-forbidden-canvas",
+          `禁止在 pages/section/index.wxml 中使用 <canvas>（黄金走势等图表必须保持纯 SVG，杜绝真机白屏）: ${origLines[i].trim().slice(0, 120)}`,
+        );
+      }
+    }
+  }
+
+  const detailWxml = path.join(miniDir, "pages", "detail", "index.wxml");
+  if (fs.existsSync(detailWxml)) {
+    const raw = fs.readFileSync(detailWxml, "utf8");
+    const clean = stripWxmlComments(raw);
+    const tagRe = /<\/?([a-zA-Z][\w:-]*)(\s[^>]*?)?\/?>/g;
+    const stack = [];
+    let m;
+    while ((m = tagRe.exec(clean)) !== null) {
+      const fullTag = m[0];
+      const tagName = m[1].toLowerCase();
+      const isClose = fullTag.startsWith("</");
+      const isSelfClose = fullTag.endsWith("/>");
+      if (isClose) {
+        for (let k = stack.length - 1; k >= 0; k -= 1) {
+          if (stack[k].tagName === tagName) {
+            stack.splice(k);
+            break;
+          }
+        }
+        continue;
+      }
+      const wxIfMatch = /\bwx:(?:if|elif)\s*=\s*["']([^"']+)["']/.exec(fullTag);
+      const wxIfExpr = wxIfMatch ? wxIfMatch[1] : "";
+      if (tagName === "canvas" && /\bid\s*=\s*["']share-poster-canvas["']/.test(fullTag)) {
+        const canvasLine = clean.slice(0, m.index).split("\n").length;
+        const parent = stack.length > 0 ? stack[stack.length - 1] : null;
+        const selfGated = Boolean(wxIfExpr);
+        const parentPosterGated = Boolean(parent && parent.wxIfExpr && /poster/i.test(parent.wxIfExpr));
+        if (!selfGated && !parentPosterGated) {
+          fail(
+            detailWxml,
+            canvasLine,
+            "ungated-poster-canvas",
+            "share-poster-canvas 必须受 wx:if（如 wx:if=\"{{posterBusy}}\"）按需挂载，禁止常驻离屏原生 Canvas 占用显存与导致死锁",
+          );
+        }
+      }
+      if (!isSelfClose) {
+        stack.push({ tagName, wxIfExpr });
+      }
+    }
+  }
+}
+
 if (failures.length > 0) {
   console.error(`\n❌ UI 卫生与合规红线自动复核失败：共 ${failures.length} 处问题`);
   failures.forEach((msg, idx) => {
@@ -446,5 +565,5 @@ if (failures.length > 0) {
 console.log(
   `✅ UI 卫生、WXSS 编译器兼容与合规红线复核通过：` +
     `已扫描 ${wxssFiles.length} 个 WXSS · ${pageJsFiles.length} 个页面 JS · ${allTextFiles.length} 个小程序源文件 · ` +
-    `4 页 iOS consultOnlyMode 门控 · community 单一配置源`,
+    `${assetSvgFiles.length} 个静态 SVG · 4 页 iOS consultOnlyMode 门控 · community 单一配置源 · 零裸navigateTo/零utf8-SVG/零section-canvas`,
 );

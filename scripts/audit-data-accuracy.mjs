@@ -784,14 +784,14 @@ for (const [market, id] of sampleTargets) {
   }
 }
 
-// Optional pure calculator check (if utils/vip-calculators.js exists)
-const vipCalcPath = path.join(miniDir, "utils", "vip-calculators.js");
+// Pure calculator check (pages/workspace/vip-calculators.js)
+const vipCalcPath = path.join(miniDir, "pages", "workspace", "vip-calculators.js");
 if (fs.existsSync(vipCalcPath)) {
   try {
     const vipCalc = loadFresh(vipCalcPath);
-    check(Boolean(vipCalc && typeof vipCalc === "object" && Object.keys(vipCalc).length > 0), "[miniprogram/utils/vip-calculators.js] 必须导出纯计算函数");
+    check(Boolean(vipCalc && typeof vipCalc === "object" && Object.keys(vipCalc).length > 0), "[miniprogram/pages/workspace/vip-calculators.js] 必须导出纯计算函数");
   } catch (err) {
-    check(false, `[miniprogram/utils/vip-calculators.js] 加载失败: ${err.message}`);
+    check(false, `[miniprogram/pages/workspace/vip-calculators.js] 加载失败: ${err.message}`);
   }
 }
 

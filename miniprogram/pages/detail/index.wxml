@@ -71,7 +71,17 @@
     </view>
 
     <view wx:if="{{item.kind == 'scatter'}}" class="scatter-chart-wrap">
-      <canvas type="2d" id="{{item.canvasId}}" class="scatter-chart-canvas"></canvas>
+      <image wx:if="{{item.src}}" class="scatter-chart-img" src="{{item.src}}" mode="aspectFit" aria-hidden="true"></image>
+      <view wx:if="{{item.legend && item.legend.length}}" class="scatter-legend">
+        <view wx:for="{{item.legend}}" wx:for-item="pt" wx:key="label" class="scatter-legend-item">
+          <view class="scatter-dot is-{{pt.tone}}"></view>
+          <text class="scatter-legend-txt">{{pt.label}}（{{pt.coordsText}}）</text>
+        </view>
+      </view>
+      <view wx:if="{{item.xLabel || item.yLabel}}" class="scatter-axes-note">
+        <text wx:if="{{item.xLabel}}">横轴：{{item.xLabel}}</text>
+        <text wx:if="{{item.yLabel}}">纵轴：{{item.yLabel}}</text>
+      </view>
     </view>
 
     <view wx:if="{{item.kind == 'tiles'}}" class="tile-chart">
@@ -336,7 +346,7 @@
     <view class="module-panel">
       <!-- 模块规范标识：先看答案 价格与位置 数据与质量 研究图表 已披露资料 风险提醒 -->
       <!-- 对标 Robinhood × 富途 × 息记：首屏只留参考区间 + 四格核心指标 + 1张代表主图，告别跨标签重复长页 -->
-      <view wx:if="{{activeModule == 'overview' && (view.market == 'us' || view.market == 'a' || view.market == 'hk' || view.market == 'guru' || view.market == 'gold')}}" class="module-content">
+      <view wx:if="{{activeModule == 'overview' && (view.market == 'us' || view.market == 'a' || view.market == 'hk' || view.market == 'guru' || view.market == 'guru-stock' || view.market == 'gold')}}" class="module-content">
         <view wx:if="{{view.overview.orderPlan}}" class="section-card ref-plan-card {{view.market == 'hk' ? 'is-hk-plan' : ''}}">
           <view class="ref-plan-head">
             <text class="block-title">{{view.overview.orderPlan.title}}</text>
@@ -383,7 +393,7 @@
         <view wx:if="{{view.market == 'guru' && view.overviewHoldings && view.overviewHoldings.length}}" class="section-card det-guru-top-card">
           <view class="ref-plan-head">
             <text class="block-title">前五大重仓</text>
-            <text class="collapsed-hint">点击看个股</text>
+            <text class="collapsed-hint">点击查看持仓详情</text>
           </view>
           <view
             wx:for="{{view.overviewHoldings}}"
@@ -391,9 +401,14 @@
             class="det-gh-row"
             data-market="{{item.linkMarket}}"
             data-id="{{item.linkId}}"
+            data-name="{{item.shortName || item.name}}"
+            data-code="{{item.code}}"
+            data-weight="{{item.weightPctText}}"
+            data-money="{{item.holdMoneyText}}"
+            data-move="{{item.moveText || item.moveBadge}}"
             bindtap="openHoldingStock"
-            hover-class="{{item.linkId ? 'tap-active' : ''}}"
-            aria-role="{{item.linkId ? 'button' : ''}}"
+            hover-class="tap-active"
+            aria-role="button"
           >
             <view class="det-gh-top">
               <view class="det-gh-name-wrap">
@@ -401,7 +416,7 @@
                 <text wx:if="{{item.code}}" class="det-gh-code">{{item.code}}</text>
                 <text wx:if="{{item.moveBadge}}" class="det-gh-move tone-{{item.moveTone}}">{{item.moveBadge}}</text>
               </view>
-              <text class="det-gh-val">{{item.holdMoneyText ? item.holdMoneyText + ' · ' : ''}}{{item.weightPctText}}{{item.linkId ? ' ›' : ''}}</text>
+              <text class="det-gh-val">{{item.holdMoneyText ? item.holdMoneyText + ' · ' : ''}}{{item.weightPctText}} ›</text>
             </view>
             <view class="det-gh-track" aria-hidden="true">
               <view class="det-gh-fill" style="width: {{item.weightBar}}%;"></view>
@@ -421,7 +436,7 @@
           </view>
         </view>
 
-        <view wx:if="{{view.market == 'us' && view.holdings && view.holdings.length}}" class="guru-inline-strip">
+        <view wx:if="{{(view.market == 'us' || view.market == 'guru-stock') && view.holdings && view.holdings.length}}" class="guru-inline-strip">
           <text class="guru-inline-label">大师持仓：</text>
           <text
             wx:for="{{view.holdings}}"
@@ -434,7 +449,7 @@
         </view>
       </view>
 
-      <view wx:if="{{activeModule == 'trend' && (view.market == 'us' || view.market == 'a' || view.market == 'gold')}}" class="module-content">
+      <view wx:if="{{activeModule == 'trend' && (view.market == 'us' || view.market == 'a' || view.market == 'gold' || view.market == 'guru-stock')}}" class="module-content">
         <text class="module-title">价格与位置</text>
         <view wx:if="{{view.overview.periodReturns && view.overview.periodReturns.length}}" class="period-strip">
           <view wx:for="{{view.overview.periodReturns}}" wx:key="label" class="period-cell tone-{{item.tone}}">
@@ -700,12 +715,17 @@
             class="fact-row"
             data-market="{{item.linkMarket}}"
             data-id="{{item.linkId}}"
+            data-name="{{item.shortName || item.name}}"
+            data-code="{{item.code}}"
+            data-weight="{{item.weightPctText}}"
+            data-money="{{item.holdMoneyText}}"
+            data-move="{{item.moveText || item.moveBadge}}"
             bindtap="openHoldingStock"
-            hover-class="{{item.linkId ? 'tap-active' : ''}}"
-            aria-role="{{item.linkId ? 'button' : ''}}"
+            hover-class="tap-active"
+            aria-role="button"
           >
             <text>{{item.name}}</text>
-            <text>{{item.value}}{{item.linkId ? ' ›' : ''}}</text>
+            <text>{{item.value}} ›</text>
           </view>
         </view>
         <view wx:if="{{view.soldList && view.soldList.length}}" class="section-card detail-sold-card">
@@ -717,7 +737,12 @@
               class="detail-sold-pill"
               data-market="{{item.linkMarket}}"
               data-id="{{item.linkId}}"
+              data-name="{{item.shortName || item.name}}"
+              data-code="{{item.code}}"
+              data-sold="1"
               bindtap="openHoldingStock"
+              hover-class="tap-active"
+              aria-role="button"
             >{{item.name}}</text>
           </view>
         </view>
@@ -726,7 +751,7 @@
 
       <!-- 依据：合并原「数据与质量」「研究图表」「已披露资料」「风险提醒」四个
            旧标签的内容，美股/A股/港股新股/机构持仓/黄金共用同一个 tab，不再分多页翻。 -->
-      <view wx:if="{{activeModule == 'evidence' && (view.market == 'us' || view.market == 'a' || view.market == 'hk' || view.market == 'guru' || view.market == 'gold')}}" class="module-content">
+      <view wx:if="{{activeModule == 'evidence' && (view.market == 'us' || view.market == 'a' || view.market == 'hk' || view.market == 'guru' || view.market == 'guru-stock' || view.market == 'gold')}}" class="module-content">
         <text class="module-title">依据</text>
         <block wx:if="{{activeChartsShown.length}}">
           <template wx:for="{{activeChartsShown}}" wx:key="title" is="chart-visual" data="{{item: item}}" />
@@ -873,8 +898,8 @@
       <text class="share-lite-link" bindtap="copyShareCard" aria-role="button">复制文字摘要</text>
     </view>
 
-    <!-- 离屏高清研报海报画布（375×540 逻辑像素 × 设备 DPR）。 -->
-    <canvas type="2d" id="share-poster-canvas" class="share-poster-canvas"></canvas>
+    <!-- 离屏高清研报海报画布：仅在点击生成长图时按需挂载，避免常驻占显存。 -->
+    <canvas wx:if="{{posterBusy}}" type="2d" id="share-poster-canvas" class="share-poster-canvas"></canvas>
 
     <!-- 看完详情还没有对应市场账户：一键进入开户引导闭环 -->
     <view
@@ -917,15 +942,45 @@
   </view>
 
   <view wx:if="{{!ready && loading}}" class="empty">
-    <image src="/assets/home/today.svg" mode="aspectFit" aria-hidden="true"></image>
+    <image class="empty-icon" src="/assets/home/today.svg" mode="aspectFit" aria-hidden="true"></image>
     <text class="empty-title">正在加载资料</text>
     <text class="empty-sub">请稍候</text>
   </view>
 
   <view wx:elif="{{!ready}}" class="empty">
-    <image src="/assets/home/today.svg" mode="aspectFit" aria-hidden="true"></image>
+    <image class="empty-icon" src="/assets/home/today.svg" mode="aspectFit" aria-hidden="true"></image>
     <text class="empty-title">{{loadError || '资料暂不可用'}}</text>
     <text class="empty-sub">可下拉刷新，或返回列表重试</text>
+  </view>
+
+  <view wx:if="{{holdingSheet}}" class="snapshot-mask" bindtap="closeHoldingSheet" catchtouchmove="true">
+    <view class="snapshot-sheet" catchtap="noop">
+      <view class="snapshot-head">
+        <text class="snapshot-title">{{holdingSheet.title}}{{holdingSheet.code ? ' · ' + holdingSheet.code : ''}}</text>
+        <view class="holding-sheet-close" bindtap="closeHoldingSheet" role="button" aria-role="button">关闭</view>
+      </view>
+      <view class="holding-sheet-summary">
+        <text wx:if="{{holdingSheet.curGuru}}" class="holding-sheet-meta">披露机构：{{holdingSheet.curGuru}}</text>
+        <text wx:if="{{holdingSheet.weightText}}" class="holding-sheet-meta">组合占比：{{holdingSheet.weightText}}{{holdingSheet.moneyText ? ' · ' + holdingSheet.moneyText : ''}}</text>
+        <text wx:if="{{holdingSheet.moveText}}" class="holding-sheet-meta">本期动向：{{holdingSheet.moveText}}</text>
+      </view>
+      <view wx:if="{{holdingSheet.holders && holdingSheet.holders.length}}" class="holding-sheet-holders">
+        <text class="holding-sheet-sec-title">已收录持有该标的的机构（{{holdingSheet.holders.length}}家）</text>
+        <view
+          wx:for="{{holdingSheet.holders}}"
+          wx:key="investorId"
+          class="holding-sheet-guru-row"
+          data-id="{{item.investorId}}"
+          bindtap="openGuruInvestor"
+          hover-class="tap-active"
+          aria-role="button"
+        >
+          <text class="holding-sheet-guru-name">{{item.shortName}}</text>
+          <text class="holding-sheet-guru-val">{{item.weightText}}{{item.valueText ? ' · ' + item.valueText : ''}} ›</text>
+        </view>
+      </view>
+      <text class="snapshot-sub">该标的暂未接入独立行情 K 线，以上为各家机构最新公开定期报告披露的持仓汇总（披露存在滞后，仅供学习对照）。</text>
+    </view>
   </view>
 
   <view class="page-nav">

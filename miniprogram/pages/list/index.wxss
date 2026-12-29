@@ -478,7 +478,8 @@
   text-align: center;
 }
 
-.empty image { width: 66rpx; height: 66rpx; margin-bottom: 8rpx; }
+.empty image,
+.empty-icon { width: 66rpx; height: 66rpx; margin-bottom: 8rpx; }
 .empty-title { color: #212429; font-size: 29rpx; font-weight: 760; }
 
 .page-note {

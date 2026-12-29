@@ -519,6 +519,8 @@
           wx:for="{{smartRadarVisible}}"
           wx:key="key"
           class="ws-radar-item"
+          data-key="{{item.key}}"
+          data-code="{{item.code}}"
           data-market="{{item.market}}"
           data-id="{{item.detailId}}"
           data-can-open="{{item.canOpenDetail}}"
@@ -578,6 +580,10 @@
             >{{item.watched ? '✓ 已自选' : '+ 自选'}}</view>
           </view>
         </view>
+      </view>
+
+      <view wx:if="{{smartRadarHasMore}}" class="ws-load-more-btn" bindtap="loadMoreRadar" role="button" aria-role="button">
+        <text class="ws-load-more-txt">加载更多（剩余 {{smartRadarMoreCount}} 只）</text>
       </view>
 
       <view wx:if="{{smartRadarHiddenCount > 0}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
@@ -671,5 +677,53 @@
   <view class="page-nav">
     <view class="page-nav-button" bindtap="goBack" hover-class="ws-tap" aria-role="button" aria-label="返回上一页">‹ 上一页</view>
     <view class="page-nav-button" bindtap="goHome" hover-class="ws-tap" aria-role="button" aria-label="回到首页">回到首页</view>
+  </view>
+
+  <!-- 机构公开持仓摘要抽屉（未纳入深研K线池的雷达标的，零突兀跳转） -->
+  <view wx:if="{{radarSheet}}" class="ws-sheet-mask" bindtap="closeRadarSheet">
+    <view class="ws-sheet-panel" catchtap="noop">
+      <view class="ws-sheet-head">
+        <view class="ws-sheet-title-wrap">
+          <text class="ws-mkt-tag">{{radarSheet.marketBadge}}</text>
+          <text class="ws-sheet-title">{{radarSheet.name}}</text>
+          <text class="ws-sheet-code">{{radarSheet.code}}</text>
+        </view>
+        <text class="ws-sheet-close" bindtap="closeRadarSheet" role="button" aria-role="button" aria-label="关闭">✕</text>
+      </view>
+
+      <view class="ws-sheet-summary">
+        <text wx:if="{{radarSheet.zoneBadge}}" class="ws-zone-pill is-{{radarSheet.zoneTone}}">{{radarSheet.zoneBadge}}</text>
+        <text wx:if="{{radarSheet.totalLongWeightText}}" class="ws-sheet-meta">{{radarSheet.totalLongWeightText}}</text>
+      </view>
+
+      <view wx:if="{{radarSheet.optionWarning}}" class="ws-opt-warn-row ws-sheet-opt">
+        <text class="ws-opt-badge is-put">{{radarSheet.optionWarning}}</text>
+        <text class="ws-opt-detail">{{radarSheet.optionDetail}}</text>
+      </view>
+
+      <view wx:if="{{radarSheet.longHolders && radarSheet.longHolders.length}}" class="ws-sheet-holders">
+        <view
+          wx:for="{{radarSheet.longHolders}}"
+          wx:key="id"
+          class="ws-sheet-holder-row"
+          data-id="{{item.id}}"
+          bindtap="openRadarSheetGuru"
+          hover-class="ws-tap"
+          role="button"
+          aria-role="button"
+        >
+          <text class="ws-sh-name">{{item.shortName}}</text>
+          <text class="ws-sh-chg">{{item.changeLabel}}</text>
+          <text class="ws-sh-wt">{{item.weightText}} ›</text>
+        </view>
+      </view>
+
+      <text class="ws-sheet-note">该标的暂未纳入深研K线池，以上为 13F / 季报最新公开重仓明细；点选上方机构可查看完整组合。</text>
+
+      <view class="ws-sheet-actions">
+        <view class="ws-sheet-btn-sec" bindtap="openGuruSectionFromSheet" role="button" aria-role="button">名人持仓栏目 ›</view>
+        <view class="ws-sheet-btn-pri" bindtap="closeRadarSheet" role="button" aria-role="button">知道了</view>
+      </view>
+    </view>
   </view>
 </view>

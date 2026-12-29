@@ -482,10 +482,10 @@ Page({
     setDataIfChanged(this, initPatch);
     if (typeof wx !== "undefined" && wx && typeof wx.canIUse === "function" && typeof setTimeout === "function") {
       setTimeout(() => {
-        this.refreshAnswers();
-      }, 180);
+        this.refreshAnswers(undefined, false, true);
+      }, 1200);
     } else {
-      this.refreshAnswers();
+      this.refreshAnswers(undefined, false, true);
     }
   },
   onShow() {
@@ -512,9 +512,9 @@ Page({
     }
   },
   onPullDownRefresh() {
-    this.refreshAnswers(() => wx.stopPullDownRefresh(), true);
+    this.refreshAnswers(() => wx.stopPullDownRefresh(), true, false);
   },
-  refreshAnswers(done, force = false) {
+  refreshAnswers(done, force = false, bootOnly = false) {
     loadSnapshot(
       (data, source, meta = {}) => {
         const kind = meta.kind || "aging";
@@ -539,7 +539,7 @@ Page({
         if (Object.keys(patch).length) setDataIfChanged(this, patch);
       },
       done,
-      { force },
+      { force, bootOnly: Boolean(bootOnly && !force) },
     );
   },
   ensureSearchIndex() {
@@ -630,7 +630,7 @@ Page({
       track("search_submit", { q: String(q), market: String(top.market), id: String(top.id), title: String(top.name || "") });
       setDetailSeed({ market: top.market, id: top.id, title: top.name, code: top.code, heroFigure: top.figure });
       this.setData({ searchQuery: "", searchResults: [], searchFocused: false });
-      wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(top.market)}&id=${encodeURIComponent(top.id)}` });
+      openPage(`/pages/detail/index?market=${encodeURIComponent(top.market)}&id=${encodeURIComponent(top.id)}`);
     } else if (String(q).trim().length >= 2) {
       track("search_miss", { q: String(q).trim() });
     }
@@ -642,7 +642,7 @@ Page({
       track("search_submit", { q: String(name || q || id), market: String(market), id: String(id), title: String(name || "") });
       setDetailSeed({ market, id, title: name || id, code: market === "us" ? id : "" });
       this.setData({ searchFocused: false });
-      wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}` });
+      openPage(`/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}`);
       return;
     }
     this.runSearch(q || name || "");
@@ -672,7 +672,7 @@ Page({
       heroFigure: (hit && hit.figure) || "",
     });
     this.setData({ searchQuery: "", searchResults: [], searchFocused: false });
-    wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}` });
+    openPage(`/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}`);
   },
   onGridTouchStart(event) {
     const market = event && event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.market;
@@ -691,7 +691,7 @@ Page({
     }
     if (entry.action === "section") {
       track("section_open", { market: String(entry.id), from: "grid" });
-      wx.navigateTo({ url: `/pages/section/index?market=${entry.id}` });
+      openPage(`/pages/section/index?market=${entry.id}`);
     }
   },
   openMe() {

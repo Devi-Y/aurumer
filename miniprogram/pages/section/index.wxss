@@ -1994,7 +1994,8 @@
   margin-top: 16rpx;
 }
 
-.gold-chart-canvas {
+.gold-chart-canvas,
+.gold-chart-img {
   display: block;
   width: 100%;
   height: 200rpx;
@@ -3603,7 +3604,8 @@
   }
   .us-spark { flex: 0 0 88px; width: 88px; height: 36px; }
   .a-mini-spark { flex: 0 0 68px; width: 68px; height: 32px; }
-  .gold-chart-canvas { height: 156px; }
+  .gold-chart-canvas,
+  .gold-chart-img { height: 156px; }
 }
 
 @media (min-width: 700px) {
@@ -3670,7 +3672,8 @@
   .gold-quote-price { font-size: 28px; }
   .gold-quote-label, .gold-compare-v { font-size: 15px; }
   .gold-quote-unit, .gold-watch-range, .gold-compare-k, .gold-compare-sub, .gold-spread-pill, .gold-ret-k, .gold-ret-v { font-size: 13px; }
-  .gold-chart-canvas { height: 180px; }
+  .gold-chart-canvas,
+  .gold-chart-img { height: 180px; }
   .guru-conc-donut-wrap, .guru-conc-donut-img { width: 96px; height: 96px; }
   .guru-conc-donut-v { font-size: 16px; }
   .guru-conc-donut-k, .guru-conc-title, .guru-conc-sum, .guru-conc-name, .guru-conc-pct { font-size: 13px; }
@@ -4135,7 +4138,8 @@
   margin-top: 10rpx;
 }
 
-.gold-chart-canvas {
+.gold-chart-canvas,
+.gold-chart-img {
   height: 160rpx;
 }
 
@@ -5364,6 +5368,15 @@
   align-items: baseline;
   gap: 16rpx;
   flex-wrap: wrap;
+}
+
+.us-idx-detail-cue {
+  flex: none;
+  color: #3b6e9c;
+  font-size: 24rpx;
+  font-weight: 640;
+  padding: 6rpx 10rpx;
+  white-space: nowrap;
 }
 
 .us-idx-big-price {

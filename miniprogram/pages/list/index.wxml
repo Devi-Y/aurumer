@@ -149,7 +149,7 @@
   </view>
 
   <view wx:else class="page-card empty">
-    <image src="{{meta.icon}}" mode="aspectFit" aria-hidden="true"></image>
+    <image class="empty-icon" src="{{meta.icon}}" mode="aspectFit" aria-hidden="true"></image>
     <text class="empty-title">暂无资料</text>
   </view>
 

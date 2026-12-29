@@ -8,7 +8,7 @@ const { RESEARCH_DISCLAIMER, RISK_LABEL } = require("../../utils/disclaimer");
 const { loadSnapshot, snapshotVersionKey, getBundledSnapshot } = require("../../data/store");
 const { plainLabel, simpleHighlights } = require("../../utils/plain-reading");
 const { freshnessBanner } = require("../../utils/freshness-ui");
-const { allItems, allAShareStockItems, findItem, money, INVESTOR_NAMES, formatRange, shortCompanyName, shortOrgList, normalizeHkAction, usHeatDriver, tickerZhLabel, tickerShortZh, usPoolItems, usSleeveItems, usIndexItems } = require("../../utils/answers");
+const { allItems, allAShareStockItems, findItem, findGuruQuote, money, INVESTOR_NAMES, formatRange, shortCompanyName, shortOrgList, normalizeHkAction, usHeatDriver, tickerZhLabel, tickerShortZh, usPoolItems, usSleeveItems, usIndexItems } = require("../../utils/answers");
 const { scoreForItem } = require("../../utils/strategy-score");
 const { buildStrategySignal } = require("../../utils/strategy-signals");
 const { buildHkExitPlan, buildHkExitBands, HK_HOT_OVERSUBSCRIPTION } = require("../../utils/hk-exit-plan");
@@ -35,6 +35,7 @@ const { poolRankVisual } = require("../../utils/pool-rank");
 const { sparklineSvg, sampleSeries } = require("../../utils/sparkline");
 const {
   PALETTE,
+  toDataUri,
   donutSvg,
   gaugeSvg,
   groupedBarsSvg,
@@ -47,6 +48,22 @@ const {
   buildKlineInteractive,
   pickKlinePoint,
 } = require("../../utils/svg-charts");
+
+const LOCAL_B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+function svgDataUri(svg) {
+  if (typeof toDataUri === "function") return toDataUri(svg);
+  const str = String(svg || "");
+  let out = "";
+  for (let i = 0; i < str.length; i += 3) {
+    const n = ((str.charCodeAt(i) & 255) << 16)
+      | (((i + 1 < str.length ? str.charCodeAt(i + 1) : 0) & 255) << 8)
+      | ((i + 2 < str.length ? str.charCodeAt(i + 2) : 0) & 255);
+    out += LOCAL_B64[(n >> 18) & 63] + LOCAL_B64[(n >> 12) & 63]
+      + (i + 1 < str.length ? LOCAL_B64[(n >> 6) & 63] : "=")
+      + (i + 2 < str.length ? LOCAL_B64[n & 63] : "=");
+  }
+  return `data:image/svg+xml;base64,${out}`;
+}
 
 function buildDualLineCompareVisual(selfSeries, benchSeries, { title, selfName, benchName }) {
   const cleanA = (Array.isArray(selfSeries) ? selfSeries : []).map(Number).filter((v) => Number.isFinite(v) && v > 0);
@@ -104,6 +121,7 @@ const DETAIL_META = {
   a: { label: "A股收息", icon: "/assets/home/a.svg", tone: "a" },
   gold: { label: "黄金追踪", icon: "/assets/home/gold.svg", tone: "gold" },
   guru: { label: "聪明钱跟踪", icon: "/assets/home/guru.svg", tone: "guru" },
+  "guru-stock": { label: "机构重仓股", icon: "/assets/home/guru.svg", tone: "guru" },
 };
 
 function hasNumber(value) {
@@ -377,88 +395,6 @@ function priceVisual(history, title, formatter = (value) => Number(value).toFixe
   }, hint || "曲线越靠上价格越高；只看历史，不预测明天。");
 }
 
-// 借鉴 Simply Wall St 雪花雷达图：N 边形多层同心网 + 柔和蓝色多边形 + 发光顶点 + 指标分值。
-function paintRadarChart(ctx, width, height, axes) {
-  ctx.clearRect(0, 0, width, height);
-  const n = axes.length;
-  const cx = width / 2;
-  const cy = height / 2 + 4;
-  const labelPad = 36;
-  const radius = Math.max(24, Math.min(width, height) / 2 - labelPad);
-  const angleAt = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
-  const pointAt = (i, r) => {
-    const angle = angleAt(i);
-    return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
-  };
-
-  [1, 0.75, 0.5, 0.25].forEach((f, idx) => {
-    ctx.beginPath();
-    for (let i = 0; i <= n; i++) {
-      const [x, y] = pointAt(i % n, radius * f);
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.fillStyle = idx % 2 === 0 ? "rgba(241, 245, 252, 0.55)" : "rgba(255, 255, 255, 0.85)";
-    ctx.fill();
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  });
-  for (let i = 0; i < n; i++) {
-    const [x, y] = pointAt(i, radius);
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(x, y);
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.stroke();
-  }
-
-  ctx.beginPath();
-  axes.forEach((axis, i) => {
-    const val = Math.max(8, Math.min(100, Number(axis.value) || 0));
-    const [x, y] = pointAt(i, radius * (val / 100));
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  });
-  ctx.closePath();
-  const grad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
-  grad.addColorStop(0, "rgba(29, 95, 209, 0.34)");
-  grad.addColorStop(1, "rgba(56, 189, 248, 0.18)");
-  ctx.fillStyle = grad;
-  ctx.fill();
-  ctx.strokeStyle = "#1d5fd1";
-  ctx.lineWidth = 2;
-  ctx.lineJoin = "round";
-  ctx.stroke();
-
-  axes.forEach((axis, i) => {
-    const val = Math.max(8, Math.min(100, Number(axis.value) || 0));
-    const [dotX, dotY] = pointAt(i, radius * (val / 100));
-    ctx.beginPath();
-    ctx.arc(dotX, dotY, 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(29, 95, 209, 0.18)";
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(dotX, dotY, 2.8, 0, Math.PI * 2);
-    ctx.fillStyle = "#1d5fd1";
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-  });
-
-  ctx.font = "600 11px -apple-system, sans-serif";
-  axes.forEach((axis, i) => {
-    const angle = angleAt(i);
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    const [lx, ly] = pointAt(i, radius + 14);
-    ctx.fillStyle = "#334155";
-    ctx.textAlign = Math.abs(cos) < 0.35 ? "center" : (cos > 0 ? "left" : "right");
-    ctx.textBaseline = Math.abs(sin) < 0.35 ? "middle" : (sin > 0 ? "top" : "bottom");
-    ctx.fillText(axis.label, lx, ly);
-  });
-}
-
 // 借鉴韭圈儿×Claude 高颜值研报卡片：把结构化结论、体检条、依据与风险画成可保存转发的高清海报图。
 function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -627,72 +563,6 @@ function paintSharePoster(ctx, width, height, view, dataAsOf) {
   ctx.textAlign = "center";
   ctx.fillText("公开历史资料整理，不构成投资建议 · 微信搜「望岳」免费查阅", width / 2, height - 24);
   ctx.textAlign = "left";
-}
-
-// 散点图画法：零轴（0%）是暗盘/首日涨跌天然的破发分界线，画成虚线；点数
-// 少（通常只有"本股"和"样本均值"两个），标签直接贴着点摆，不用图例。
-function paintScatterChart(ctx, width, height, points, xLabel, yLabel) {
-  ctx.clearRect(0, 0, width, height);
-  const xs = points.map((p) => p.x);
-  const ys = points.map((p) => p.y);
-  const padTop = 14, padBottom = 22, padLeft = 8, padRight = 8;
-  const plotW = width - padLeft - padRight;
-  const plotH = height - padTop - padBottom;
-  const xMin = Math.min(0, ...xs);
-  const xMax = Math.max(0, ...xs);
-  const yMin = Math.min(0, ...ys);
-  const yMax = Math.max(0, ...ys);
-  const xPad = Math.max(xMax - xMin, 1e-6) * 0.25;
-  const yPad = Math.max(yMax - yMin, 1e-6) * 0.25;
-  const xLo = xMin - xPad, xHi = xMax + xPad;
-  const yLo = yMin - yPad, yHi = yMax + yPad;
-  const xAt = (v) => padLeft + ((v - xLo) / (xHi - xLo)) * plotW;
-  const yAt = (v) => padTop + (1 - (v - yLo) / (yHi - yLo)) * plotH;
-
-  ctx.strokeStyle = "#e3e6ec";
-  ctx.lineWidth = 1;
-  ctx.strokeRect(padLeft, padTop, plotW, plotH);
-
-  ctx.setLineDash([2, 2]);
-  if (xLo < 0 && xHi > 0) {
-    ctx.beginPath();
-    ctx.moveTo(xAt(0), padTop);
-    ctx.lineTo(xAt(0), padTop + plotH);
-    ctx.stroke();
-  }
-  if (yLo < 0 && yHi > 0) {
-    ctx.beginPath();
-    ctx.moveTo(padLeft, yAt(0));
-    ctx.lineTo(padLeft + plotW, yAt(0));
-    ctx.stroke();
-  }
-  ctx.setLineDash([]);
-
-  ctx.font = "10px sans-serif";
-  const pixelPoints = points.map((point) => ({ x: xAt(point.x), y: yAt(point.y) }));
-  points.forEach((point, i) => {
-    const { x, y } = pixelPoints[i];
-    ctx.beginPath();
-    ctx.arc(x, y, 4, 0, Math.PI * 2);
-    ctx.fillStyle = point.tone === "cohort" ? "#d99a12" : "#1d5fd1";
-    ctx.fill();
-    ctx.fillStyle = "#4c5057";
-    const alignRight = x > padLeft + plotW * 0.6;
-    ctx.textAlign = alignRight ? "right" : "left";
-    // "本股"和"样本均值"数值越接近，两个点在画布上就靠得越近——只按象限判断
-    // 上/下会让两条标签压在一起；离得近时改成按顺序错开到点的上方/下方。
-    const nearAnother = pixelPoints.some((other, j) => j !== i && Math.hypot(other.x - x, other.y - y) < 26);
-    const above = nearAnother ? i % 2 === 0 : y > padTop + plotH * 0.3;
-    ctx.textBaseline = above ? "bottom" : "top";
-    ctx.fillText(point.label, x + (alignRight ? -7 : 7), y + (above ? -6 : 6));
-  });
-
-  ctx.fillStyle = "#797d85";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "bottom";
-  ctx.fillText(xLabel, padLeft, height - 4);
-  ctx.textBaseline = "top";
-  ctx.fillText(yLabel, padLeft, 2);
 }
 
 function barVisual(rows, title, options = {}) {
@@ -902,48 +772,85 @@ function offerBandVisual(raw, offerPriceText) {
   return null;
 }
 
-/** 雷达图：把若干个已经统一到 0–100 量纲的百分比指标画成一个多边形轮廓——
- * 形状本身就是"哪个维度强、哪个维度弱"的答案，比逐条读数字更快建立整体
- * 印象。轴数不足三个时多边形退化成线，直接不画。 */
-function radarVisual(axes, title, hint) {
-  const usable = (axes || []).filter((axis) => axis && hasNumber(axis.value));
-  if (usable.length < 3) return null;
-  lineChartSeq += 1;
-  return withChartMeta({
-    kind: "radar",
-    canvasId: `radar-${lineChartSeq}`,
-    title,
-    axes: usable.map((axis) => ({
-      label: axis.label,
-      value: Math.max(0, Math.min(100, Number(axis.value))),
-    })),
-    stats: usable.map((axis) => ({
-      label: axis.label,
-      value: axis.valueText || `${Math.round(Number(axis.value))}`,
-    })),
-  }, hint);
+/** 纯 ASCII Base64 SVG 散点图：零原生 Canvas 依赖，真机 100% 锐利且无白屏风险。 */
+function buildScatterSvg(points) {
+  const w = 560;
+  const h = 220;
+  const padL = 28;
+  const padR = 28;
+  const padT = 22;
+  const padB = 24;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const xs = points.map((p) => Number(p.x));
+  const ys = points.map((p) => Number(p.y));
+  const xMin = Math.min(0, ...xs);
+  const xMax = Math.max(0, ...xs);
+  const yMin = Math.min(0, ...ys);
+  const yMax = Math.max(0, ...ys);
+  const xSpan = Math.max(xMax - xMin, 10);
+  const ySpan = Math.max(yMax - yMin, 10);
+  const xLo = xMin - xSpan * 0.22;
+  const xHi = xMax + xSpan * 0.22;
+  const yLo = yMin - ySpan * 0.22;
+  const yHi = yMax + ySpan * 0.22;
+  const f1 = (v) => String(Math.round(v * 10) / 10);
+  const xAt = (v) => padL + ((v - xLo) / Math.max(xHi - xLo, 1e-6)) * plotW;
+  const yAt = (v) => padT + (1 - (v - yLo) / Math.max(yHi - yLo, 1e-6)) * plotH;
+  const zeroX = xAt(0);
+  const zeroY = yAt(0);
+  const mapped = points.map((p) => ({
+    x: xAt(Number(p.x)),
+    y: yAt(Number(p.y)),
+    tone: p.tone || "self",
+  }));
+  const parts = [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`,
+    `<rect x="0" y="0" width="${w}" height="${h}" rx="12" fill="#F7F9FC"/>`,
+    `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>`,
+  ];
+  if (xLo < 0 && xHi > 0) {
+    parts.push(`<line x1="${f1(zeroX)}" y1="${padT}" x2="${f1(zeroX)}" y2="${padT + plotH}" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 4"/>`);
+  }
+  if (yLo < 0 && yHi > 0) {
+    parts.push(`<line x1="${padL}" y1="${f1(zeroY)}" x2="${padL + plotW}" y2="${f1(zeroY)}" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 4"/>`);
+  }
+  if (mapped.length === 2) {
+    parts.push(`<line x1="${f1(mapped[0].x)}" y1="${f1(mapped[0].y)}" x2="${f1(mapped[1].x)}" y2="${f1(mapped[1].y)}" stroke="#94A3B8" stroke-width="1.2" stroke-opacity="0.55" stroke-dasharray="3 3"/>`);
+  }
+  for (const pt of mapped) {
+    const fill = pt.tone === "cohort" ? "#C89B5E" : "#133A63";
+    parts.push(`<circle cx="${f1(pt.x)}" cy="${f1(pt.y)}" r="12" fill="${fill}" fill-opacity="0.16"/>`);
+    parts.push(`<circle cx="${f1(pt.x)}" cy="${f1(pt.y)}" r="6" fill="${fill}" stroke="#FFFFFF" stroke-width="2"/>`);
+  }
+  parts.push("</svg>");
+  return svgDataUri(parts.join(""));
 }
 
 /** 散点图：两个可比的点（通常是"本股"和"历史样本均值"）摆在同一个二维
- * 平面上，比两根分别站在各自柱状图里的柱子更容易看出相对位置和方向。
- * 目前只服务"两轴都是百分比涨跌"这一种场景，够用即可，不做成通用坐标系。 */
+ * 平面上，使用纯 SVG 渲染（中文图例与坐标说明在 WXML 侧呈现）。 */
 function scatterVisual(points, title, xLabel, yLabel, hint) {
   const usable = (points || []).filter((point) => point && hasNumber(point.x) && hasNumber(point.y));
   if (usable.length < 2) return null;
-  lineChartSeq += 1;
+  const cleanPoints = usable.map((point) => ({
+    label: point.label,
+    x: Number(point.x),
+    y: Number(point.y),
+    tone: point.tone || "self",
+  }));
+  const fmtSigned = (v) => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
   return withChartMeta({
     kind: "scatter",
-    canvasId: `scatter-${lineChartSeq}`,
+    src: buildScatterSvg(cleanPoints),
     title,
     xLabel,
     yLabel,
-    points: usable.map((point) => ({
-      label: point.label,
-      x: Number(point.x),
-      y: Number(point.y),
-      tone: point.tone || "self",
+    legend: cleanPoints.map((pt) => ({
+      label: pt.label,
+      tone: pt.tone,
+      coordsText: `暗盘 ${fmtSigned(pt.x)} / 首日 ${fmtSigned(pt.y)}`,
     })),
-    stats: usable.map((point) => ({
+    stats: cleanPoints.map((point) => ({
       label: point.label,
       value: `${point.x.toFixed(1)} / ${point.y.toFixed(1)}`,
     })),
@@ -974,33 +881,6 @@ function hkPerformanceCurveVisual(review) {
     highLabel: `最高 ${formatPercent(high)}`,
     stats: points.map((point) => ({ label: point.label, value: formatPercent(point.value) })),
   }, "以发行价为基准（0%）；曲线向上表示相对发行价上涨。");
-}
-
-/** 资料完整度 + 认购热度画像：把原来几个独立文字方块（解析度、基石占比、
- * 认购倍数……）收进一张雷达图——量纲都统一成 0–100，一眼能看出这只新股是
- * "资料全、热度高"还是"资料缺、冷门"的整体形状，不用逐条读数字。认购倍数
- * 按用户自己的 100 倍门槛归一（100 倍=满格），到边缘正好对应
- * buildPersonalIPORule 第五步的判断线。 */
-function hkQualityRadarVisual(raw, announce, prospectus) {
-  const parseRate = (info) => (
-    info && hasNumber(info.matchedFields) && hasNumber(info.totalFields) && Number(info.totalFields) > 0
-  ) ? (Number(info.matchedFields) / Number(info.totalFields)) * 100 : null;
-  const announceRate = parseRate(announce);
-  const prospectusRate = parseRate(prospectus);
-  const axes = [
-    announceRate != null ? { label: "公告解析", value: announceRate, valueText: `${announceRate.toFixed(0)}%` } : null,
-    prospectusRate != null ? { label: "招股书解析", value: prospectusRate, valueText: `${prospectusRate.toFixed(0)}%` } : null,
-    hasNumber(raw.cornerstonePercent)
-      ? { label: "基石占比", value: Number(raw.cornerstonePercent), valueText: `${Number(raw.cornerstonePercent).toFixed(1)}%` }
-      : null,
-    hasNumber(raw.oneLotRate)
-      ? { label: "一手中签", value: Number(raw.oneLotRate), valueText: `${Number(raw.oneLotRate).toFixed(1)}%` }
-      : null,
-    hasNumber(raw.publicOversubscription)
-      ? { label: "公开认购", value: Math.min(100, Number(raw.publicOversubscription)), valueText: `${Number(raw.publicOversubscription).toFixed(1)}倍` }
-      : null,
-  ].filter(Boolean);
-  return radarVisual(axes, "资料与认购画像", "五个维度都换算到 0–100；认购倍数按 100 倍封顶，够到边缘即达标。");
 }
 
 /** 本股 vs 历史样本：把 hkCohortVisual 里两个独立柱状平均值，换成"本股"和
@@ -1113,6 +993,46 @@ function investorHoldings(snapshot, symbol) {
     .filter(Boolean);
 }
 
+function findAllGuruHolders(snapshot, rawTicker, rawName) {
+  if (!snapshot) return [];
+  const cleanTick = String(rawTicker || "").trim().toUpperCase().replace(/\.(HK|SH|SZ|US)$/i, "");
+  const cleanTickNoZero = cleanTick.replace(/^0+/, "");
+  const cleanName = String(rawName || "").replace(/（.*?）|\(.*?\)|看跌|看涨/g, "").trim().toLowerCase();
+  const shortAlias = tickerShortZh(rawTicker, rawName).replace(/（.*?）|\(.*?\)|看跌|看涨/g, "").trim().toLowerCase();
+  const guruProfiles = allItems(snapshot, "guru").filter((it) => it && it.group !== "overlap");
+  const out = [];
+  for (const prof of guruProfiles) {
+    const holds = Array.isArray(prof.raw?.holdings) ? prof.raw.holdings : [];
+    for (const h of holds) {
+      if (!h) continue;
+      const hTick = String(h.ticker || h.code || "").trim().toUpperCase().replace(/\.(HK|SH|SZ|US)$/i, "");
+      const hTickNoZero = hTick.replace(/^0+/, "");
+      const hZh = tickerShortZh(h.ticker, h.issuer || h.name).replace(/（.*?）|\(.*?\)|看跌|看涨/g, "").trim().toLowerCase();
+      const hRawName = String(h.issuer || h.name || "").trim().toLowerCase();
+      const matched = (cleanTick && hTick && (hTick === cleanTick || (cleanTickNoZero && /^\d+$/.test(cleanTickNoZero) && hTickNoZero === cleanTickNoZero)))
+        || (cleanName && (hZh === cleanName || hRawName === cleanName))
+        || (shortAlias && shortAlias.length >= 2 && (hZh === shortAlias || (cleanName && hZh.includes(shortAlias) && shortAlias === cleanName)));
+      if (matched) {
+        const w = hasNumber(h.weight) ? Number(h.weight) : null;
+        const valText = formatPortfolioMoney(h.value, prof.group === "a" ? "¥" : "$");
+        out.push({
+          investorId: prof.id || "",
+          name: INVESTOR_NAMES[prof.id] || prof.name || prof.id,
+          shortName: (prof.raw?.profile?.name || prof.name || prof.id).split("/")[0].trim(),
+          weight: w,
+          weightText: w != null ? `${w.toFixed(1)}%` : "—",
+          valueText: valText,
+          changeLabel: String(h.changeLabel || "公开持有"),
+          putCall: h.putCall || null,
+          value: `${w != null ? `${w.toFixed(1)}%` : "—"}${instrumentSuffix(h.putCall)}${valText ? ` · ${valText}` : ""} · ${h.changeLabel || "公开持有"}`,
+        });
+        break;
+      }
+    }
+  }
+  return out.sort((a, b) => (b.weight ?? -1) - (a.weight ?? -1));
+}
+
 function resolveDetailStockLink(snapshot, rawTicker, rawName) {
   if (!snapshot) return { linkMarket: "", linkId: "" };
   const sym = String(rawTicker || "").trim().toUpperCase().replace(/\.(SH|SZ|US)$/i, "");
@@ -1120,14 +1040,30 @@ function resolveDetailStockLink(snapshot, rawTicker, rawName) {
   if (sym && usStocks.some((s) => String(s.symbol || "").toUpperCase() === sym)) {
     return { linkMarket: "us", linkId: sym };
   }
+  const usSleeves = (snapshot.us && snapshot.us.sleeveQuotes) || [];
+  if (sym && usSleeves.some((s) => String(s.symbol || "").toUpperCase() === sym)) {
+    return { linkMarket: "us", linkId: sym };
+  }
   if (sym === "GOOG" && usStocks.some((s) => String(s.symbol || "").toUpperCase() === "GOOGL")) {
     return { linkMarket: "us", linkId: "GOOGL" };
+  }
+  if ((sym === "SPY" || sym === "IVV") && usSleeves.some((s) => String(s.symbol || "").toUpperCase() === "VOO")) {
+    return { linkMarket: "us", linkId: "VOO" };
   }
   const aQuotes = (snapshot.aShare && snapshot.aShare.quotes) || [];
   for (const q of aQuotes) {
     const cleanCode = String((q && q.code) || "").replace(/\.(SH|SZ)$/i, "").toUpperCase();
     if (sym && cleanCode === sym) return { linkMarket: "a", linkId: cleanCode };
     if (rawName && q && q.name && String(rawName).includes(q.name)) return { linkMarket: "a", linkId: cleanCode };
+  }
+  const aFunds = (snapshot.aShare && snapshot.aShare.funds) || [];
+  for (const f of aFunds) {
+    const cleanCode = String((f && f.code) || "").replace(/\.(SH|SZ)$/i, "").toUpperCase();
+    if (sym && cleanCode === sym) return { linkMarket: "a", linkId: cleanCode };
+  }
+  const gqHit = findGuruQuote(snapshot, rawTicker, rawName);
+  if (gqHit && gqHit.key) {
+    return { linkMarket: "guru-stock", linkId: gqHit.key };
   }
   return { linkMarket: "", linkId: "" };
 }
@@ -2628,8 +2564,219 @@ function buildAShareView(base, item, snapshot) {
     : null;
 }
 
+function buildGuruStockView(base, item, snapshot) {
+  const raw = item.raw || {};
+  const sym = String(raw.symbol || item.code || item.id || "").toUpperCase();
+  const srcMkt = raw.sourceMarket || (/\.HK$/i.test(sym) ? "hk" : (/\.(SH|SZ)$/i.test(sym) ? "a" : "us"));
+  const pfx = raw.currencyPrefix || (raw.currency === "HKD" || srcMkt === "hk" ? "HK$" : (raw.currency === "CNY" || srcMkt === "a" ? "¥" : "$"));
+  const mktLabel = srcMkt === "hk" ? "港股" : (srcMkt === "a" ? "A股" : "美股");
+  const price = hasNumber(raw.price) ? Number(raw.price) : null;
+  const fmtPx = (v) => (hasNumber(v) ? `${pfx}${Number(v).toFixed(2)}` : "暂缺");
+  const closes = (Array.isArray(raw.history) && raw.history.length ? raw.history : (Array.isArray(raw.klines) ? raw.klines.map((b) => Number(b && b[3])) : []))
+    .map((v) => Number(v && typeof v === "object" ? v.close : v))
+    .filter((v) => Number.isFinite(v) && v > 0);
+  const range = historyStats(closes);
+  const hi52 = hasNumber(raw.high52w) ? Number(raw.high52w) : (range ? range.high : null);
+  const lo52 = hasNumber(raw.low52w) ? Number(raw.low52w) : (range ? range.low : null);
+  const pos52 = (price != null && hi52 != null && lo52 != null && hi52 > lo52)
+    ? Math.max(0, Math.min(100, Math.round(((price - lo52) / (hi52 - lo52)) * 100)))
+    : null;
+  const holders = findAllGuruHolders(snapshot, sym, item.name || raw.name);
+
+  base.title = item.name || raw.name || sym;
+  base.code = sym;
+  base.badge = `${mktLabel} · 机构重仓`;
+  base.score = "";
+  base.answer = [
+    price != null ? `最新参考价 ${fmtPx(price)}` : null,
+    hasNumber(raw.changePercent) ? `报价日 ${formatPercent(raw.changePercent)}` : null,
+    holders.length ? `已被 ${holders.length} 家追踪机构公开重仓持有` : "公开追踪机构重仓标的",
+  ].filter(Boolean).join(" · ");
+
+  base.metrics = compactFacts([
+    ["最新报价", fmtPx(price)],
+    ["报价日涨跌", hasNumber(raw.changePercent) ? formatPercent(raw.changePercent) : null],
+    ["交易市场", mktLabel],
+    ["追踪持仓机构", holders.length ? `${holders.length} 家` : "公开跟踪"],
+    lo52 != null ? ["区间最低", fmtPx(lo52)] : null,
+    hi52 != null ? ["区间最高", fmtPx(hi52)] : null,
+    ["数据日期", dayText(raw.asOf)],
+  ], 10);
+  base.highlights = [
+    { label: "报价", value: fmtPx(price) },
+    { label: "涨跌", value: hasNumber(raw.changePercent) ? formatPercent(raw.changePercent) : "—" },
+    { label: "持仓机构", value: holders.length ? `${holders.length}家` : "跟踪中" },
+    { label: "市场", value: mktLabel },
+  ];
+  base.holdings = holders;
+
+  const guruWeightBars = holders.length
+    ? barVisual(
+        holders.slice(0, 8).map((h) => ({
+          label: h.shortName,
+          value: h.weight != null ? h.weight : 1,
+          valueText: `${h.weightText}${h.changeLabel ? ` · ${h.changeLabel}` : ""}`,
+        })),
+        "多家机构持仓占比对照",
+        { hint: "展示各家机构最新公开报告披露的组合占比（披露存在滞后）。" },
+      )
+    : null;
+  const lineChart = range
+    ? priceVisual(closes, `近 ${range.count} 个交易日收盘走势`, fmtPx, dayText(raw.asOf) ? `截至 ${dayText(raw.asOf)}` : "", "区间涨跌")
+    : null;
+  const posGauge = (pos52 != null && lo52 != null && hi52 != null)
+    ? withChartMeta({
+        kind: "gauge",
+        title: "区间高低位置表盘",
+        src: gaugeSvg(pos52, { mode: "price" }),
+        badgeMain: `${pos52}% 分位`,
+        lowLabel: `低 ${fmtPx(lo52)}`,
+        midLabel: range ? `中位 ${fmtPx(range.median)}` : "",
+        highLabel: `高 ${fmtPx(hi52)}`,
+      })
+    : null;
+
+  base.overviewCharts = [guruWeightBars || posGauge || lineChart].filter(Boolean);
+  base.trendCharts = [lineChart, posGauge].filter(Boolean);
+  base.evidenceCharts = [guruWeightBars, metricTilesVisual(base.metrics.slice(0, 4), "核心报价与持仓概览")].filter(Boolean);
+  base.facts = compactFacts([
+    ["标的名称", base.title],
+    ["交易代码", sym],
+    ["交易市场", mktLabel],
+    ["计价币种", raw.currency || (srcMkt === "hk" ? "HKD" : (srcMkt === "a" ? "CNY" : "USD"))],
+    ["最新报价", fmtPx(price)],
+    ["昨收参考", hasNumber(raw.previousClose) ? fmtPx(raw.previousClose) : null],
+    ["区间最低", lo52 != null ? fmtPx(lo52) : null],
+    ["区间最高", hi52 != null ? fmtPx(hi52) : null],
+    ["数据日期", dayText(raw.asOf)],
+  ], 12);
+  base.analysis = [
+    { title: "多机构共识", body: holders.length ? `【望岳研究归纳】共 ${holders.length} 家顶级机构重仓：${holders.slice(0, 4).map((h) => `${h.shortName}(${h.weightText})`).join("、")}` : "【望岳研究归纳】公开机构重点关注蓝筹标的。" },
+    { title: "跟随边界", body: "机构季报与月报存在滞后，结合自身仓位与估值独立判断，不盲目照抄。" },
+  ];
+  base.actions = [];
+  base.riskItems = [
+    { title: "披露滞后风险", body: "机构公开持仓报告存在数周至一季度滞后，期间可能已调仓。" },
+    { title: "波动与汇率风险", body: "权益资产净值存在波动，跨境标的还需留意汇率变化。" },
+  ];
+  base.risk = base.riskItems.map((entry) => `${entry.title}：${entry.body}`).join(" ");
+  base.sourceNote = `公开行情与机构定期披露 · ${dayText(raw.asOf) || "最新批次"}`;
+}
+
 function buildGuruView(base, item, snapshot) {
   const raw = item.raw || {};
+  if (raw.overlap && Array.isArray(raw.overlap.holders)) {
+    const ov = raw.overlap;
+    const sym = String(ov.symbol || item.code || "").trim().toUpperCase();
+    const zhName = tickerShortZh(sym, ov.name) || ov.name || sym;
+    const holders = ov.holders.map((h) => {
+      const wNum = Number(String(h.weight || "").replace(/[^\d.-]/g, ""));
+      return {
+        investorId: h.id || "",
+        name: h.name || h.id,
+        shortName: String(h.name || h.id).split("/")[0].trim(),
+        market: h.market || "",
+        weightNum: Number.isFinite(wNum) && wNum > 0 ? wNum : null,
+        weightPctText: Number.isFinite(wNum) && wNum > 0 ? `${wNum.toFixed(1)}%` : (h.weight || "—"),
+        value: `${h.market ? `${h.market} · ` : ""}仓位 ${h.weight || "—"}`,
+        linkMarket: h.id ? "guru" : "",
+        linkId: h.id || "",
+      };
+    }).sort((a, b) => (b.weightNum ?? -1) - (a.weightNum ?? -1));
+    const topW = Math.max(10, ...holders.map((h) => h.weightNum || 0));
+    const enrichedHoldings = holders.map((h) => ({
+      ...h,
+      code: h.market || "",
+      weightBar: h.weightNum != null ? Math.max(10, Math.min(100, Math.round((h.weightNum / topW) * 100))) : 24,
+      holdMoneyText: "",
+      moveBadge: "",
+      moveTone: "flat",
+    }));
+    const stockLink = resolveDetailStockLink(snapshot, sym, zhName);
+    const quoteHit = findGuruQuote(snapshot, sym, zhName);
+    const livePxText = quoteHit && quoteHit.quote && Number.isFinite(Number(quoteHit.quote.price))
+      ? `${quoteHit.quote.currency === "HKD" ? "HK$" : (quoteHit.quote.currency === "CNY" ? "¥" : "$")}${Number(quoteHit.quote.price).toFixed(2)}`
+      : "";
+
+    base.title = zhName;
+    base.code = sym;
+    base.badge = `${holders.length} 家机构共同重仓`;
+    base.score = `${holders.length} 家重叠`;
+    base.rank = "";
+    base.answer = `${holders.length} 家追踪机构同时重仓 ${zhName}${livePxText ? `（最新价 ${livePxText}）` : ""}：${holders.slice(0, 4).map((h) => `${h.shortName} ${h.weightPctText}`).join("、")}。`;
+    base.metrics = compactFacts([
+      ["共同持有机构", `${holders.length} 家`],
+      ["最高单家占比", holders[0] ? `${holders[0].shortName} ${holders[0].weightPctText}` : null],
+      livePxText ? ["最新参考价", livePxText] : null,
+      ["标的代码", sym],
+    ], 8);
+    base.highlights = [
+      { label: "重叠机构", value: `${holders.length}家` },
+      { label: "最高仓位", value: holders[0] ? holders[0].weightPctText : "—" },
+      ...(livePxText ? [{ label: "参考价", value: livePxText }] : []),
+    ];
+    base.holdings = enrichedHoldings;
+    base.overviewHoldings = enrichedHoldings.slice(0, 6);
+    base.hasLinkedHoldings = enrichedHoldings.some((h) => Boolean(h.linkId));
+    base.soldList = [];
+
+    const overlapBars = barVisual(
+      holders.map((h) => ({
+        label: h.shortName.slice(0, 7),
+        value: h.weightNum != null ? h.weightNum : 1,
+        valueText: h.weightPctText,
+      })),
+      "多机构持仓占比对比",
+      { hint: "展示各家追踪机构最新公开报告披露的组合占比（点击下方机构可查看完整持仓）。" },
+    );
+    const validForDonut = holders.filter((h) => h.weightNum != null && h.weightNum > 0);
+    const overlapDonut = validForDonut.length >= 2
+      ? withChartMeta({
+          kind: "donut",
+          title: "共同重仓机构权重分布",
+          src: donutSvg(validForDonut.map((h, idx) => ({ value: h.weightNum, color: PALETTE[idx % PALETTE.length] }))),
+          centerMain: `${holders.length}家`,
+          centerSub: "共同持有",
+          legend: validForDonut.map((h, idx) => ({
+            label: h.shortName.slice(0, 7),
+            value: h.weightNum,
+            pctText: h.weightPctText,
+            color: PALETTE[idx % PALETTE.length],
+          })),
+        })
+      : null;
+
+    base.overviewCharts = [overlapBars || overlapDonut].filter(Boolean);
+    base.holdingsCharts = [overlapBars, overlapDonut].filter(Boolean);
+    base.evidenceCharts = [
+      overlapBars,
+      metricTilesVisual([
+        ["重叠机构数", `${holders.length}家`],
+        ["涉及市场", [...new Set(holders.map((h) => h.market).filter(Boolean))].join(" / ") || "多市场"],
+        ...(livePxText ? [["最新参考价", livePxText]] : []),
+        ...(stockLink.linkId ? [["个股行情", "可查看完整K线"]] : []),
+      ], "重叠持仓摘要"),
+    ].filter(Boolean);
+    base.facts = compactFacts([
+      ["标的名称", zhName],
+      ["标的代码", sym],
+      ["共同持有家数", `${holders.length} 家`],
+      ...holders.map((h) => [h.shortName, `${h.weightPctText}${h.market ? `（${h.market}）` : ""}`]),
+    ], 14);
+    base.analysis = [
+      { title: "为什么值得对照", body: `【望岳研究归纳】不同风格机构交叉重仓同一家公司，通常意味着其商业模式与现金流受到多方认可。` },
+      { title: "跟随边界", body: "应该避免机械抄作业：各家机构买入成本、持仓周期与对冲头寸不同，披露均存在滞后。" },
+    ];
+    base.actions = [];
+    base.riskItems = [
+      { title: "披露滞后", body: "公开持仓为季度或月度历史快照，不代表当前实时仓位。" },
+      { title: "只含多头", body: "公开申报不含空头与衍生品对冲头寸。" },
+    ];
+    base.risk = base.riskItems.map((entry) => `${entry.title}：${entry.body}`).join(" ");
+    base.pageHelp = "";
+    base.sourceNote = "公开事实整理 · 各机构最新 13F 及定期报告";
+    return;
+  }
   const profile = raw.profile || {};
   const annual = annualRank(profile);
   const holdings = raw.holdings || [];
@@ -2717,11 +2864,13 @@ function buildGuruView(base, item, snapshot) {
       holdMoneyText: holdMoney,
       moveBadge: isRealMove ? rawChg : "",
       moveTone: chgTone,
+      moveText: rawChg,
       value: `${holdMoney ? `${holdMoney} · ` : ""}${formatNumber(holding.weight, "%")} · ${rawChg}`,
       ...link,
     };
   });
   base.overviewHoldings = base.holdings.slice(0, 5);
+  base.hasLinkedHoldings = base.holdings.some((h) => Boolean(h.linkId));
   base.soldList = (Array.isArray(sold) ? sold : []).slice(0, 8).map((s, idx) => {
     const shortZh = tickerShortZh(s.ticker, s.issuer || s.name);
     const rawSym = String(s.ticker || "").trim().toUpperCase();
@@ -2734,6 +2883,8 @@ function buildGuruView(base, item, snapshot) {
     return {
       key: `sold-${idx}-${rawSym}`,
       name: `${label}${instrumentSuffix(s.putCall)}`,
+      shortName: `${shortZh || rawSym}${instrumentSuffix(s.putCall)}`,
+      code: rawSym,
       ...link,
     };
   });
@@ -3920,10 +4071,11 @@ function detailView(item, snapshot) {
   else if (item.market === "us") buildUSView(base, item, snapshot);
   else if (item.market === "a") buildAShareView(base, item, snapshot);
   else if (item.market === "gold") buildGoldView(base, item);
+  else if (item.market === "guru-stock") buildGuruStockView(base, item, snapshot);
   else buildGuruView(base, item, snapshot);
 
   base.sourceLinks = buildSourceLinks(item, snapshot);
-  const showStrategy = item.market !== "us" && !(item.market === "a" && item.raw?.assetType !== "fund");
+  const showStrategy = item.market !== "us" && item.market !== "guru-stock" && !(item.market === "a" && item.raw?.assetType !== "fund");
   base.strategy = showStrategy ? buildStrategySignal(item, { snapshot, evidence: strategyEvidence }) : null;
   base.orderPlan = buildDetailReferencePlan(base, item, snapshot);
   buildOverview(base, item);
@@ -4086,6 +4238,17 @@ function detailView(item, snapshot) {
       heroDelta = `上海金 ¥${Number(domP).toFixed(2)}/克`;
       heroTone = "brand";
     }
+  } else if (item.market === "guru-stock") {
+    const pfx = raw.currencyPrefix || (raw.currency === "HKD" ? "HK$" : (raw.currency === "CNY" ? "¥" : "$"));
+    if (hasNumber(raw.price)) heroFigure = `${pfx}${Number(raw.price).toFixed(2)}`;
+    if (hasNumber(raw.changePercent)) {
+      const ch = Number(raw.changePercent);
+      heroDelta = formatPercent(ch);
+      heroTone = ch > 0.01 ? "up" : (ch < -0.01 ? "down" : "flat");
+    } else if (base.holdings && base.holdings.length) {
+      heroDelta = `${base.holdings.length} 家机构持有`;
+      heroTone = "brand";
+    }
   } else if (item.market === "guru") {
     const latestHist = Array.isArray(raw.history) && raw.history.length ? raw.history[0] : null;
     const pVal = hasNumber(raw.portfolioValue) && Number(raw.portfolioValue) > 0
@@ -4161,6 +4324,13 @@ function detailView(item, snapshot) {
       if (gBuy) heroSparkLegend.push({ tone: "buy", text: `偏低 $${gBuy.toFixed(0)}` });
       if (gSell) heroSparkLegend.push({ tone: "sell", text: `上沿 $${gSell.toFixed(0)}` });
     }
+  } else if (item.market === "guru-stock" && Array.isArray(raw.history) && raw.history.length >= 5) {
+    const gCloses = raw.history.map((v) => Number(v && typeof v === "object" ? v.close : v)).filter((v) => Number.isFinite(v) && v > 0);
+    kPrefix = raw.currencyPrefix || (raw.currency === "HKD" ? "HK$" : (raw.currency === "CNY" ? "¥" : "$"));
+    kDigits = 2;
+    if (gCloses.length >= 5) {
+      heroSpark = zoneSparklineSvg(sampleSeries(gCloses, 60), {});
+    }
   } else if (item.market === "hk" && Array.isArray(raw.klines) && raw.klines.length >= 3) {
     const hkCloses = raw.klines.map((b) => Number(b && b[3])).filter((v) => Number.isFinite(v) && v > 0);
     const offerRef = hasNumber(raw.offerPriceValue) && Number(raw.offerPriceValue) > 0 ? Number(raw.offerPriceValue) : null;
@@ -4174,8 +4344,8 @@ function detailView(item, snapshot) {
   }
   const rawHeroKlines = item.market === "gold"
     ? ((raw.klines && raw.klines.international) || (snapshot && snapshot.gold && snapshot.gold.klines && snapshot.gold.klines.international) || [])
-    : ((item.market === "us" || item.market === "a" || item.market === "hk") && Array.isArray(raw.klines) ? raw.klines : []);
-  const minHeroKlines = item.market === "hk" ? 3 : 8;
+    : ((item.market === "us" || item.market === "a" || item.market === "hk" || item.market === "guru-stock") && Array.isArray(raw.klines) ? raw.klines : []);
+  const minHeroKlines = (item.market === "hk" || item.market === "guru-stock") ? 3 : 8;
   if (Array.isArray(rawHeroKlines) && rawHeroKlines.length >= minHeroKlines) {
     const fmtK = (v) => `${kPrefix}${Number(v).toFixed(kDigits)}`;
     const heroEndIso = String(raw.priceAsOf || raw.asOf || (snapshot && snapshot.updatedAt) || "");
@@ -4342,6 +4512,18 @@ function buildScreenKeyStats(base, item, snapshot) {
       const ld = raw.listingDate ? String(raw.listingDate).slice(5) : "";
       push(out, "截止/上市", (dl && ld) ? `${dl}截·${ld}上市` : (ld || dl));
     }
+  } else if (item.market === "guru-stock") {
+    const pfx = raw.currencyPrefix || (raw.currency === "HKD" ? "HK$" : (raw.currency === "CNY" ? "¥" : "$"));
+    const srcMkt = raw.sourceMarket || "us";
+    const mktName = srcMkt === "hk" ? "港股" : (srcMkt === "a" ? "A股" : "美股");
+    push(out, "交易市场", mktName);
+    push(out, "持仓机构", base.holdings && base.holdings.length ? `${base.holdings.length} 家重仓` : "");
+    push(out, "报价日涨跌", hasNumber(raw.changePercent) ? formatPercent(raw.changePercent) : "");
+    if (hasNumber(raw.low52w) && hasNumber(raw.high52w)) {
+      push(out, "区间高低", `${pfx}${Number(raw.low52w).toFixed(1)}–${pfx}${Number(raw.high52w).toFixed(1)}`);
+    }
+    push(out, "昨收参考", hasNumber(raw.previousClose) ? `${pfx}${Number(raw.previousClose).toFixed(2)}` : "");
+    push(out, "数据日期", dayText(raw.asOf));
   } else if (item.market === "gold") {
     const intlP = raw.quotes?.international?.price;
     const fxP = raw.quotes?.usdCny?.price;
@@ -4579,7 +4761,41 @@ function buildHeroVisualMeta(base, item, snapshot) {
         };
       }
     }
+  } else if (item.market === "guru-stock") {
+    const pfx = raw.currencyPrefix || (raw.currency === "HKD" ? "HK$" : (raw.currency === "CNY" ? "¥" : "$"));
+    const srcMkt = raw.sourceMarket || "us";
+    displayCode = String(raw.symbol || item.code || item.id || "").toUpperCase();
+    heroTags.push(srcMkt === "hk" ? "港股蓝筹" : (srcMkt === "a" ? "A股龙头" : "美股蓝筹"));
+    if (base.holdings && base.holdings.length) heroTags.push(`${base.holdings.length}家机构重仓`);
+    if (raw.asOf) heroTags.push(`截至 ${dayText(raw.asOf)}`);
+    heroVerdict = "机构重仓行情";
+    const closes = (Array.isArray(raw.history) ? raw.history : [])
+      .map((v) => Number(v && typeof v === "object" ? v.close : v))
+      .filter((v) => Number.isFinite(v) && v > 0);
+    const quote = hasNumber(raw.price) ? Number(raw.price) : null;
+    if (closes.length >= 5 && quote != null) {
+      const lo = Math.min(...closes);
+      const hi = Math.max(...closes);
+      if (hi > lo) {
+        const pos = Math.max(0, Math.min(100, Math.round(((quote - lo) / (hi - lo)) * 100)));
+        heroRange = {
+          lowLabel: `低 ${pfx}${lo.toFixed(1)}`,
+          midLabel: `近${closes.length}日${posWord(pos)}（${pos}%）`,
+          highLabel: `高 ${pfx}${hi.toFixed(1)}`,
+          percent: pos,
+        };
+      }
+    }
+    return { displayCode, heroTags: heroTags.slice(0, 3), heroRange, heroStages, heroVerdict, heroSectorMix: [] };
   } else if (item.market === "guru") {
+    if (raw.overlap && Array.isArray(raw.overlap.holders)) {
+      displayCode = String(raw.overlap.symbol || item.code || "").toUpperCase();
+      heroTags.push(`${raw.overlap.holders.length}家机构重仓`);
+      const markets = [...new Set(raw.overlap.holders.map((h) => h && h.market).filter(Boolean))];
+      if (markets.length) heroTags.push(markets.join("/"));
+      heroVerdict = "多机构交叉重仓";
+      return { displayCode, heroTags: heroTags.slice(0, 3), heroRange, heroStages, heroVerdict, heroSectorMix: [] };
+    }
     const primarySrc = String(raw.source || "");
     const fallbackSrc = `${(raw.profile && raw.profile.report) || ""} ${(raw.profile && raw.profile.sourceName) || ""}`;
     displayCode = raw.isLive
@@ -4646,6 +4862,13 @@ function detailModules(market) {
       { id: "evidence", label: "依据" },
     ];
   }
+  if (market === "guru-stock") {
+    return [
+      { id: "overview", label: "怎么看" },
+      { id: "trend", label: "价格" },
+      { id: "evidence", label: "依据" },
+    ];
+  }
   if (market === "guru") {
     return [
       { id: "overview", label: "怎么看" },
@@ -4685,7 +4908,7 @@ function buildDetailModules(view, market) {
   // trendCharts/dynamicsCharts/dividendCharts/subscribeCharts/sellCharts/
   // holdingsCharts/evidenceCharts，不再靠标题正则去猜该进哪个 tab。下面的
   // 正则分类逻辑现在没有市场会走到，留作未注册新市场时的兜底，不删。
-  if (market === "us" || market === "a" || market === "hk" || market === "guru" || market === "gold") {
+  if (market === "us" || market === "a" || market === "hk" || market === "guru" || market === "guru-stock" || market === "gold") {
     const mods = view && view.isUsEtf
       ? [
           { id: "overview", label: "怎么看" },
@@ -5010,6 +5233,7 @@ Page({
     posterBusy: false,
     starred: false,
     peerCompare: [],
+    holdingSheet: null,
   },
   togglePricePlan() { this.setData({ pricePlanOpen: !this.data.pricePlanOpen }); },
   toggleOverviewMore() { this.setData({ overviewMoreOpen: !this.data.overviewMoreOpen }); },
@@ -5185,6 +5409,8 @@ Page({
   refresh(done, force = false) {
     // 先渲染快照，会员态异步补齐，避免云函数卡住时一直「资料暂不可用」。
     let rendered = false;
+    const reqMarketInit = this._targetMarket || this.data.market;
+    const shardMarket = reqMarketInit === "guru-stock" ? "guru" : reqMarketInit;
     loadSnapshot((snapshot, source, meta = {}) => {
       rendered = true;
       const versionKey = meta.versionKey || snapshotVersionKey(snapshot, meta.kind);
@@ -5244,7 +5470,6 @@ Page({
           freshness,
           dataAsOf,
         }, () => {
-          this.drawActiveLineCharts();
           schedulePeerDetailPrewarm(snapshot, peerNav, item.market, versionKey);
         });
         wx.setNavigationBarTitle({ title: view.title || "资料详情" });
@@ -5291,7 +5516,7 @@ Page({
         });
       }
       if (typeof done === "function") done();
-    }, { force });
+    }, { force, market: shardMarket });
   },
   switchDividendRange(event) {
     const rangeId = String(event.currentTarget.dataset.range || "10");
@@ -5456,15 +5681,40 @@ Page({
   openGuruInvestor(event) {
     const id = String(event.currentTarget.dataset.id || "");
     if (!id) return;
+    if (this.data.holdingSheet) this.setData({ holdingSheet: null });
     track("detail_open", { market: "guru", from: "us_detail_guru" });
-    wx.navigateTo({ url: `/pages/detail/index?market=guru&id=${encodeURIComponent(id)}` });
+    openPage(`/pages/detail/index?market=guru&id=${encodeURIComponent(id)}`);
   },
   openHoldingStock(event) {
-    const { market, id } = event.currentTarget.dataset;
-    if (!market || !id) return;
-    track("detail_open", { market: String(market), from: "guru_detail_holding" });
-    wx.navigateTo({ url: `/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}` });
+    const ds = (event && event.currentTarget && event.currentTarget.dataset) || {};
+    const { market, id, name, code, weight, money: holdMoney, move, sold } = ds;
+    if (market && id) {
+      track("detail_open", { market: String(market), from: "guru_detail_holding" });
+      openPage(`/pages/detail/index?market=${encodeURIComponent(market)}&id=${encodeURIComponent(id)}`);
+      return;
+    }
+    const label = String(name || code || "持仓标的").trim();
+    const ticker = String(code || "").trim().toUpperCase();
+    const holders = findAllGuruHolders(this._latestSnapshot, ticker, label);
+    const curGuru = (this._fullView && this._fullView.title) || (this.data.view && this.data.view.title) || "当前机构";
+    const isSold = String(sold) === "1" || sold === true;
+    this.setData({
+      holdingSheet: {
+        title: label,
+        code: ticker && label.toUpperCase() !== ticker && !label.includes(ticker) ? ticker : "",
+        curGuru,
+        isSold,
+        weightText: weight ? String(weight) : "",
+        moneyText: holdMoney ? String(holdMoney) : "",
+        moveText: move ? String(move) : (isSold ? "本期披露清仓退出" : ""),
+        holders: holders.slice(0, 8),
+      },
+    });
   },
+  closeHoldingSheet() {
+    this.setData({ holdingSheet: null });
+  },
+  noop() {},
   formatHkIpoCalc(calc, mode = "cash1") {
     if (!calc || !hasNumber(calc.entryFee) || !(Number(calc.entryFee) > 0)) return null;
     const fee1 = Number(calc.entryFee);
@@ -5511,39 +5761,58 @@ Page({
     const view = this._fullView || this.data.view;
     if (!view || !view.title) return;
     track("share_tap", { page: "detail_poster", market: this.data.market });
-    this.setData({ posterBusy: true });
-    if (typeof wx.showLoading === "function") wx.showLoading({ title: "正在生成研报图..." });
+    let finished = false;
+    let safetyTimer = null;
     const done = () => {
+      if (finished) return;
+      finished = true;
+      if (safetyTimer) {
+        clearTimeout(safetyTimer);
+        safetyTimer = null;
+      }
       if (typeof wx.hideLoading === "function") wx.hideLoading();
       this.setData({ posterBusy: false });
     };
-    this.resolveCanvasNode("share-poster-canvas", 0, (ctx, w, h, canvas) => {
-      try {
-        paintSharePoster(ctx, w, h, view, this.data.dataAsOf);
-      } catch (err) {
-        done();
-        if (typeof wx.showToast === "function") wx.showToast({ title: "海报绘制失败，可先复制文字摘要", icon: "none" });
-        return;
+    const onCanvasFail = () => {
+      done();
+      if (typeof wx.showToast === "function") {
+        wx.showToast({ title: "画布暂未就绪，可点击右侧复制文字摘要", icon: "none" });
       }
-      if (typeof wx.canvasToTempFilePath !== "function") {
-        done();
-        return;
-      }
-      wx.canvasToTempFilePath({
-        canvas,
-        fileType: "png",
-        quality: 1,
-        success: (res) => {
+    };
+    if (typeof wx.showLoading === "function") wx.showLoading({ title: "正在生成研报图..." });
+    if (typeof setTimeout === "function") {
+      safetyTimer = setTimeout(onCanvasFail, 4500);
+    }
+    this.setData({ posterBusy: true }, () => {
+      this.resolveCanvasNode("share-poster-canvas", 0, (ctx, w, h, canvas) => {
+        if (finished) return;
+        try {
+          paintSharePoster(ctx, w, h, view, this.data.dataAsOf);
+        } catch (err) {
           done();
-          if (res && res.tempFilePath && typeof wx.previewImage === "function") {
-            wx.previewImage({ current: res.tempFilePath, urls: [res.tempFilePath] });
-          }
-        },
-        fail: () => {
+          if (typeof wx.showToast === "function") wx.showToast({ title: "海报绘制失败，可先复制文字摘要", icon: "none" });
+          return;
+        }
+        if (typeof wx.canvasToTempFilePath !== "function") {
           done();
-          if (typeof wx.showToast === "function") wx.showToast({ title: "图片导出失败，可点右侧复制摘要", icon: "none" });
-        },
-      });
+          return;
+        }
+        wx.canvasToTempFilePath({
+          canvas,
+          fileType: "png",
+          quality: 1,
+          success: (res) => {
+            done();
+            if (res && res.tempFilePath && typeof wx.previewImage === "function") {
+              wx.previewImage({ current: res.tempFilePath, urls: [res.tempFilePath] });
+            }
+          },
+          fail: () => {
+            done();
+            if (typeof wx.showToast === "function") wx.showToast({ title: "图片导出失败，可点右侧复制摘要", icon: "none" });
+          },
+        });
+      }, onCanvasFail);
     });
   },
   // 借鉴韭圈儿一图/研报分享：一键复制带日期与风控边界的结构化研报摘要，便于发群交流。
@@ -5584,8 +5853,6 @@ Page({
     this.setData({
       moreChartsExpanded: next,
       activeChartsShown: next ? all : all.slice(0, 1),
-    }, () => {
-      if (next) this.drawActiveLineCharts();
     });
   },
   toggleStrategy() {
@@ -5613,53 +5880,46 @@ Page({
     } else if (this._fullView && moduleId === "dynamics" && this._fullView.dynamics != null && !this.data.view.dynamics) {
       patch["view.dynamics"] = this._fullView.dynamics;
     }
-    this.setData(patch, () => this.drawActiveLineCharts());
+    this.setData(patch);
   },
-  // 方法名留着没改（调用点还叫 drawActiveLineCharts）。折线已经是 SVG 图片，
-  // 这里只剩 radar/scatter 两种 canvas 图表，共用同一套节点探测与重试逻辑。
-  drawActiveLineCharts() {
-    const visibleCharts = CAPPED_CHART_MODULES.has(this.data.activeModule)
-      ? (this.data.activeChartsShown || [])
-      : (this.data.activeCharts || []);
-    visibleCharts.forEach((item) => {
-      if (!item) return;
-      if (item.kind === "radar" && Array.isArray(item.axes)) {
-        this.drawRadarChart(item.canvasId, item.axes);
-      } else if (item.kind === "scatter" && Array.isArray(item.points)) {
-        this.drawScatterChart(item.canvasId, item.points, item.xLabel, item.yLabel);
-      }
-    });
-  },
-  resolveCanvasNode(canvasId, attempt, onReady) {
-    if (!canvasId) return;
-    wx.createSelectorQuery()
-      .in(this)
-      .select(`#${canvasId}`)
-      .fields({ node: true, size: true })
-      .exec((res) => {
-        const hit = res && res[0];
-        if (!hit || !hit.node || !hit.width) {
-          if (attempt < 10) {
-            setTimeout(() => this.resolveCanvasNode(canvasId, attempt + 1, onReady), 40);
+  resolveCanvasNode(canvasId, attempt, onReady, onFail) {
+    const failOut = () => {
+      if (typeof onFail === "function") onFail();
+    };
+    if (!canvasId || typeof wx === "undefined" || !wx || typeof wx.createSelectorQuery !== "function") {
+      failOut();
+      return;
+    }
+    try {
+      wx.createSelectorQuery()
+        .in(this)
+        .select(`#${canvasId}`)
+        .fields({ node: true, size: true })
+        .exec((res) => {
+          const hit = res && res[0];
+          if (!hit || !hit.node || !(hit.width > 0) || !(hit.height > 0)) {
+            if (attempt < 15 && typeof setTimeout === "function") {
+              setTimeout(() => this.resolveCanvasNode(canvasId, attempt + 1, onReady, onFail), 40);
+            } else {
+              failOut();
+            }
+            return;
           }
-          return;
-        }
-        const canvas = hit.node;
-        const dpr = (wx.getWindowInfo && wx.getWindowInfo().pixelRatio) || 1;
-        canvas.width = hit.width * dpr;
-        canvas.height = hit.height * dpr;
-        const ctx = canvas.getContext("2d");
-        ctx.scale(dpr, dpr);
-        onReady(ctx, hit.width, hit.height, canvas);
-      });
-  },
-  drawRadarChart(canvasId, axes) {
-    if (!Array.isArray(axes) || axes.length < 3) return;
-    this.resolveCanvasNode(canvasId, 0, (ctx, w, h) => paintRadarChart(ctx, w, h, axes));
-  },
-  drawScatterChart(canvasId, points, xLabel, yLabel) {
-    if (!Array.isArray(points) || points.length < 2) return;
-    this.resolveCanvasNode(canvasId, 0, (ctx, w, h) => paintScatterChart(ctx, w, h, points, xLabel, yLabel));
+          const canvas = hit.node;
+          const dpr = (wx.getWindowInfo && wx.getWindowInfo().pixelRatio) || 1;
+          canvas.width = hit.width * dpr;
+          canvas.height = hit.height * dpr;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            failOut();
+            return;
+          }
+          ctx.scale(dpr, dpr);
+          onReady(ctx, hit.width, hit.height, canvas);
+        });
+    } catch (_) {
+      failOut();
+    }
   },
   openMember() {
     track("member_open", { from: "detail" });

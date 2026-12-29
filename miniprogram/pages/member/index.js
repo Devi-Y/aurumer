@@ -260,10 +260,7 @@ Page({
     openPage(`/pages/workspace/index${tab ? `?focus=${encodeURIComponent(tab)}` : ""}`);
   },
   openLegal() {
-    wx.navigateTo({
-      url: "/pages/legal/index",
-      fail: () => wx.redirectTo({ url: "/pages/legal/index" }),
-    });
+    openPage("/pages/legal/index");
   },
   goBack() {
     wx.navigateBack({ fail: () => goHome() });

@@ -786,7 +786,8 @@
   font-size: 28rpx;
   text-align: center;
 }
-.empty image { width: 74rpx; height: 74rpx; margin-bottom: 7rpx; }
+.empty image,
+.empty-icon { width: 74rpx; height: 74rpx; margin-bottom: 7rpx; }
 .empty-title { color: #1f2226; font-size: 31rpx; font-weight: 760; }
 .empty-sub { color: #898c92; font-size: 24rpx; }
 
@@ -924,12 +925,43 @@
 }
 
 .scatter-chart-wrap { margin-top: 16rpx; }
-.scatter-chart-canvas {
+.scatter-chart-img {
   display: block;
   width: 100%;
   height: 240rpx;
-  border-radius: 8rpx;
-  background: #f7f8fa;
+  border-radius: 10rpx;
+  background: #f7f9fc;
+}
+.scatter-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx 20rpx;
+  margin-top: 12rpx;
+}
+.scatter-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+.scatter-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 999rpx;
+  flex: none;
+}
+.scatter-dot.is-self { background: #133a63; }
+.scatter-dot.is-cohort { background: #c89b5e; }
+.scatter-legend-txt {
+  color: #334155;
+  font-size: 22rpx;
+  font-weight: 560;
+}
+.scatter-axes-note {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8rpx;
+  color: #797d85;
+  font-size: 21rpx;
 }
 
 .solid-chart {
@@ -1355,6 +1387,60 @@
 }
 
 .snapshot-close::after { border: 0; }
+
+.holding-sheet-close {
+  padding: 6rpx 16rpx;
+  color: #5e636b;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.holding-sheet-summary {
+  margin-top: 16rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 16rpx;
+  background: #f4f7fb;
+}
+
+.holding-sheet-meta {
+  display: block;
+  color: #1e293b;
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.holding-sheet-holders {
+  margin-top: 18rpx;
+}
+
+.holding-sheet-sec-title {
+  display: block;
+  margin-bottom: 10rpx;
+  color: #64748b;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.holding-sheet-guru-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 16rpx 14rpx;
+  border-bottom: 1rpx solid #edf1f6;
+}
+
+.holding-sheet-guru-name {
+  color: #133a63;
+  font-size: 27rpx;
+  font-weight: 640;
+}
+
+.holding-sheet-guru-val {
+  color: #475569;
+  font-size: 24rpx;
+  font-variant-numeric: tabular-nums;
+}
 
 .snapshot-sub {
   display: block;

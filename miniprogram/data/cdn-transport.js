@@ -7,6 +7,10 @@ function isValidCdnUrl(url) {
   return typeof url === "string" && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\//i.test(url.trim());
 }
 
+function isShardedCdnUrl(url) {
+  return isValidCdnUrl(url) && !/\.json(\?|$)/i.test(url.trim());
+}
+
 function isValidCloudFileId(fileId) {
   return typeof fileId === "string" && /^cloud:\/\/[a-z0-9._-]+\/.+\.json$/i.test(fileId.trim());
 }
@@ -164,12 +168,13 @@ function fetchSnapshotFromCdn(url, { force = false, clientUpdatedAt = "", client
 }
 
 function fetchBootFromCdn(url, options = {}) {
-  if (!isValidCdnUrl(url) || /\.json(\?|$)/i.test(url)) return Promise.resolve(null);
+  if (!isShardedCdnUrl(url)) return Promise.resolve(null);
   return fetchSnapshotFromCdn(url, { ...options, market: "boot" });
 }
 
 module.exports = {
   isValidCdnUrl,
+  isShardedCdnUrl,
   isValidCloudFileId,
   fetchSnapshotFromCdn,
   fetchBootFromCdn,

@@ -8,7 +8,7 @@
  * 4. buildSmartMoneyRadar     — 15家顶级机构持仓 × 实时行情/52周水位交叉雷达（显式剔除并警示 Put/Call 期权）
  */
 
-const { SMART_MONEY_PROFILES } = require("./smart-money");
+const { SMART_MONEY_PROFILES } = require("../../utils/smart-money");
 
 const DEFAULT_HKD_TO_CNY = 0.92;
 const HK_HOT_OVERSUBSCRIPTION = 1000;
@@ -940,7 +940,101 @@ const RADAR_CANONICAL = [
   [/^(600519|KWEICHOW\s+MOUTAI.*|贵州茅台)$/i, "600519", "贵州茅台", "a"],
   [/^(688041|HYGON|海光信息)$/i, "688041", "海光信息", "a"],
   [/^(BAC|BANK\s+OF\s+AMER(ICA)?(\s+CORP)?)$/i, "BAC", "美国银行", "us"],
+  [/^(MU|MICRON(\s+TECHNOLOGY(\s+INC)?)?|美光(科技)?)$/i, "MU", "美光科技", "us"],
+  [/^(AXP|AMERICAN\s+EXPRESS(\s+CO)?|美国运通)$/i, "AXP", "美国运通", "us"],
+  [/^(KO|COCA[-\s]?COLA(\s+CO)?|可口可乐)$/i, "KO", "可口可乐", "us"],
+  [/^(0?981|SMIC|SEMICONDUCTOR\s+MANUFACTURING\s+INT.*|中芯国际)$/i, "0981.HK", "中芯国际", "hk"],
+  [/^(3690|MEITUAN(-W)?|美团(-W)?)$/i, "3690.HK", "美团", "hk"],
 ];
+
+const GURU_QUOTE_ALIASES = {
+  BABA: ["BABA", "9988.HK", "9988"],
+  "9988.HK": ["9988.HK", "BABA", "9988"],
+  "0700.HK": ["0700.HK", "00700.HK", "0700", "700"],
+  "2318.HK": ["2318.HK", "02318.HK", "2318"],
+  "0981.HK": ["0981.HK", "00981.HK", "0981", "981"],
+  "3690.HK": ["3690.HK", "03690.HK", "3690"],
+  "300750": ["300750.SZ", "300750"],
+  "600519": ["600519.SH", "600519"],
+};
+
+function stripHkLeadingZeros(norm) {
+  return /^\d{1,5}$/.test(norm) ? norm.replace(/^0+/, "") || "0" : "";
+}
+
+function findGuruQuote(snapshot, rawCode) {
+  const map = snapshot && snapshot.guruQuotes;
+  if (!map || typeof map !== "object") return null;
+  const upper = String(rawCode || "").trim().toUpperCase();
+  if (!upper) return null;
+  const norm = normalizeCode(upper);
+  const candidates = new Set([
+    upper,
+    norm,
+    `${norm}.HK`,
+    `${norm}.SH`,
+    `${norm}.SZ`,
+    ...(GURU_QUOTE_ALIASES[upper] || []),
+    ...(GURU_QUOTE_ALIASES[norm] || []),
+  ]);
+  for (const cand of candidates) {
+    if (map[cand] && typeof map[cand] === "object") {
+      return { key: cand, quote: map[cand] };
+    }
+  }
+  const hkDigits = stripHkLeadingZeros(norm);
+  for (const [k, val] of Object.entries(map)) {
+    if (!val || typeof val !== "object") continue;
+    const kUpper = String(k).trim().toUpperCase();
+    const kNorm = normalizeCode(kUpper);
+    if (kUpper === upper || kNorm === norm) return { key: k, quote: val };
+    if (hkDigits && stripHkLeadingZeros(kNorm) === hkDigits) return { key: k, quote: val };
+    const sym = String(val.symbol || val.code || "").trim().toUpperCase();
+    if (sym) {
+      const sNorm = normalizeCode(sym);
+      if (sym === upper || sNorm === norm) return { key: k, quote: val };
+      if (hkDigits && stripHkLeadingZeros(sNorm) === hkDigits) return { key: k, quote: val };
+    }
+  }
+  return null;
+}
+
+function boundsFromGuruQuote(q) {
+  let low = Number(q && q.low52w) || 0;
+  let high = Number(q && q.high52w) || 0;
+  if (high > low && low > 0) return { low, high };
+  const klines = Array.isArray(q && q.klines) ? q.klines : [];
+  if (klines.length >= 5) {
+    const lows = [];
+    const highs = [];
+    for (const bar of klines) {
+      if (Array.isArray(bar) && bar.length >= 4) {
+        const h = Number(bar[1]);
+        const l = Number(bar[2]);
+        if (Number.isFinite(l) && l > 0) lows.push(l);
+        if (Number.isFinite(h) && h > 0) highs.push(h);
+      } else if (bar && typeof bar === "object") {
+        const l = Number(bar.low ?? bar.l ?? bar.close ?? bar.c);
+        const h = Number(bar.high ?? bar.h ?? bar.close ?? bar.c);
+        if (Number.isFinite(l) && l > 0) lows.push(l);
+        if (Number.isFinite(h) && h > 0) highs.push(h);
+      }
+    }
+    if (lows.length && highs.length) {
+      low = Math.min(...lows);
+      high = Math.max(...highs);
+      if (high > low && low > 0) return { low, high };
+    }
+  }
+  const history = Array.isArray(q && q.history) ? q.history : [];
+  const closes = history.map((v) => Number(v && typeof v === "object" ? v.close : v)).filter((v) => Number.isFinite(v) && v > 0);
+  if (closes.length >= 5) {
+    low = Math.min(...closes);
+    high = Math.max(...closes);
+    if (high > low && low > 0) return { low, high };
+  }
+  return { low: 0, high: 0 };
+}
 
 function canonicalizeRadarHolding(ticker, issuer) {
   const raw = String(ticker || "").trim();
@@ -1043,12 +1137,13 @@ function buildSmartMoneyRadar(snapshot, options = {}) {
     const usMatch = usByCode.get(bucket.code.toUpperCase());
     const aMatch = aByCode.get(normalizeCode(bucket.code));
     const hkMatch = hkByCode.get(normalizeCode(bucket.code));
+    const guruMatch = (!usMatch && !aMatch && !hkMatch) ? findGuruQuote(snapshot, bucket.code) : null;
 
     const longHolders = [...bucket.longByInv.values()].sort((a, b) => b.weight - a.weight);
     const longConsensusCount = longHolders.length;
     const hasPutOption = bucket.optionHolders.some((o) => o.putCall === "Put");
     const hasCallOption = bucket.optionHolders.some((o) => o.putCall === "Call");
-    const hasLiveQuote = Boolean(usMatch || aMatch || hkMatch);
+    const hasLiveQuote = Boolean(usMatch || aMatch || hkMatch || guruMatch);
 
     // 只保留有实时行情交集，或 >=2 家顶级机构正股共识的标的
     if (!hasLiveQuote && longConsensusCount < 2) continue;
@@ -1108,6 +1203,36 @@ function buildSmartMoneyRadar(snapshot, options = {}) {
       detailId = `hk-${normalizeCode(hkMatch.code || hkMatch.stockCode)}`;
       price = parseOfferPriceNum(hkMatch.offerPrice || hkMatch.offerPriceValue);
       priceText = price > 0 ? `HK$${price.toFixed(2)}` : "港股样本";
+    } else if (guruMatch) {
+      const q = guruMatch.quote;
+      const keyUpper = String(guruMatch.key || "").toUpperCase();
+      const qMarket = ["hk", "us", "a"].includes(q.market)
+        ? q.market
+        : (/\.HK$/i.test(keyUpper) || q.currency === "HKD"
+          ? "hk"
+          : (/\.(SH|SZ)$/i.test(keyUpper) || q.currency === "CNY" || /^\d{6}$/.test(normalizeCode(keyUpper)) ? "a" : "us"));
+      market = qMarket;
+      marketBadge = qMarket === "hk" ? "港股" : (qMarket === "a" ? "A股" : "美股");
+      detailId = String(q.symbol || q.code || guruMatch.key);
+      const curr = q.currency === "HKD" || qMarket === "hk" ? "HK$" : (q.currency === "CNY" || qMarket === "a" ? "¥" : "$");
+      price = Number(q.price ?? q.currentPrice) || 0;
+      changePct = Number(q.changePercent ?? q.changePct) || 0;
+      priceText = price > 0 ? `${curr}${price.toFixed(2)}` : "机构共识";
+      if (price > 0) {
+        changeText = `${changePct >= 0 ? "+" : ""}${changePct.toFixed(2)}%`;
+        changeTone = changePct > 0 ? "up" : (changePct < 0 ? "down" : "flat");
+      }
+      const bounds = boundsFromGuruQuote(q);
+      low52w = bounds.low;
+      high52w = bounds.high;
+      if (price > 0 && high52w > low52w) {
+        pct52w = Math.max(0, Math.min(100, Math.round(((price - low52w) / (high52w - low52w)) * 100)));
+        drawdownPct = Number((((price - high52w) / high52w) * 100).toFixed(1));
+        const hasExplicit52w = Number(q.high52w) > Number(q.low52w) && Number(q.low52w) > 0;
+        const prefix = hasExplicit52w ? "52周" : "近期";
+        lowLabel = `${prefix}低 ${curr}${low52w.toFixed(qMarket === "us" ? 0 : 2)}`;
+        highLabel = `${prefix}高 ${curr}${high52w.toFixed(qMarket === "us" ? 0 : 2)}`;
+      }
     } else {
       marketBadge = market === "hk" ? "港股共识" : (market === "a" ? "A股共识" : "机构共识");
       detailId = `overlap-${bucket.code.replace(/\.HK$/i, "")}`;
@@ -1157,7 +1282,7 @@ function buildSmartMoneyRadar(snapshot, options = {}) {
       market,
       marketBadge,
       detailId,
-      canOpenDetail: Boolean(usMatch || aMatch || hkMatch),
+      canOpenDetail: Boolean(usMatch || aMatch || hkMatch || guruMatch),
       canWatch: Boolean(usMatch || aMatch),
       price,
       priceText,
@@ -1240,4 +1365,5 @@ module.exports = {
   calcHkIpoBreakeven,
   calcOverseasPlan,
   buildSmartMoneyRadar,
+  findGuruQuote,
 };

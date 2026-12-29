@@ -180,7 +180,7 @@ assert(workspacePage.includes("wx.setClipboardData"), "工作台缺少个人记�
 assert(workspacePage.includes("verificationPending") && workspacePage.includes("权益核验中（只读）"), "退款查单失败时工作台没有降级为只读");
 assert(workspacePage.includes("deleteWorkspace") && workspaceTemplate.includes("删除全部记录"), "工作台缺少用户主动删除能力");
 assert(memberTemplate.includes('open-type="contact"'), "会员页缺少微信客服入口");
-assert(memberPage.includes('url: "/pages/legal/index"') && memberTemplate.includes("协议与退款规则"), "会员页缺少完整协议入口");
+assert((memberPage.includes('openPage("/pages/legal/index")') || memberPage.includes('url: "/pages/legal/index"')) && memberTemplate.includes("协议与退款规则"), "会员页缺少完整协议入口");
 for (const label of ["会员商品与价格", "下单、交付与有效期", "退款与售后", "处理的信息与用途", "保存期限与删除", "用户权利与退出", "未满 18 周岁", "复制全部文字"]) {
   assert(`${legalPage}\n${legalTemplate}`.includes(label), `协议与隐私页缺少：${label}`);
 }

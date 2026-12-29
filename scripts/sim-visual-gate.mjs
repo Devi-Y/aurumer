@@ -312,6 +312,26 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const dom = await inspectDom(mp, "section-a", winW);
     trackPageHealth("section-a", dom, 200);
 
+    // Cold setData leanness: NO dead aStableList, NO duplicate sparkSrc on aPickList, NO SVG strings inside aFunds
+    const hasDeadStableList = Array.isArray(d.aStableList) ? d.aStableList.length > 0 : Boolean(d.aStableList);
+    const aPickList = Array.isArray(d.aPickList) ? d.aPickList : [];
+    const dupSparkCount = aPickList.filter((row) => row && Boolean(row.sparkSrc)).length;
+    const cleanSparkCount = aPickList.filter((row) => row && Boolean(row.cleanSparkSrc)).length;
+    const aFundsJson = JSON.stringify(d.aFunds || []);
+    const aFundsHasSvg = /data:image\/svg\+xml|<svg\b/i.test(aFundsJson);
+    record(
+      "a.cold_setdata_lean_no_dead_fields",
+      !hasDeadStableList && aPickList.length >= 3 && dupSparkCount === 0 && cleanSparkCount >= 3 && !aFundsHasSvg,
+      {
+        hasDeadStableList,
+        aPickCount: aPickList.length,
+        dupSparkCount,
+        cleanSparkCount,
+        aFundsHasSvg,
+        aFundsBytes: Buffer.byteLength(aFundsJson, "utf8"),
+      },
+    );
+
     // 3-tab single-line bar (height <= 42px, right <= 390px)
     const tabBarEl = await p.$(".a-tabs");
     const tabEls = await p.$$(".a-tabs .a-tab");
@@ -487,6 +507,78 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const aaplVerdict = aaplData ? `${aaplData.shortVerdict || ""} ${aaplData.verdictBadge || ""}` : "";
     const aaplNotCheap = Boolean(aaplData) && !aaplVerdict.includes("偏便宜");
     record("us.aapl_not_cheap", aaplNotCheap, { found: Boolean(aaplData), aaplVerdict: aaplVerdict.trim() });
+
+    // Tapping usIndexBoard navigates cleanly to detail:us:SPX
+    {
+      const curUsData = await p.data();
+      if (curUsData.usIndexBoard && curUsData.usIndexBoard.activeKey !== "spx") {
+        await p.callMethod("selectUsIndexKey", { currentTarget: { dataset: { key: "spx" } } }).catch(() => {});
+        await sleep(250);
+      }
+      const boardTapCandidates = [
+        ".us-index-board .us-idx-detail-cue",
+        ".us-index-board .us-idx-detail-link",
+        ".us-index-board .us-idx-detail-btn",
+        ".us-index-board .us-idx-detail-entry",
+        ".us-index-board .us-idx-go",
+        ".us-index-board .us-idx-hero-num-row",
+        ".us-index-board .us-idx-big-price",
+      ];
+      let tappedSel = "";
+      for (const sel of boardTapCandidates) {
+        const el = await p.$(sel);
+        if (el) {
+          await el.tap();
+          tappedSel = sel;
+          break;
+        }
+      }
+      let destPage = await mp.currentPage();
+      const navDeadline = Date.now() + 4000;
+      while (Date.now() < navDeadline) {
+        destPage = await mp.currentPage();
+        if (destPage && destPage.path === "pages/detail/index") break;
+        await sleep(100);
+      }
+      if (!destPage || destPage.path !== "pages/detail/index") {
+        const headFallback = await p.$(".us-index-board .us-idx-hero-head");
+        if (headFallback) {
+          await headFallback.tap();
+          tappedSel = ".us-index-board .us-idx-hero-head";
+          const fbDeadline = Date.now() + 3000;
+          while (Date.now() < fbDeadline) {
+            destPage = await mp.currentPage();
+            if (destPage && destPage.path === "pages/detail/index") break;
+            await sleep(100);
+          }
+        }
+      }
+      let spxReady = false;
+      if (destPage && destPage.path === "pages/detail/index") {
+        const readyDeadline = Date.now() + 3500;
+        while (Date.now() < readyDeadline) {
+          const dd = await destPage.data().catch(() => ({}));
+          if (dd.ready) {
+            spxReady = true;
+            break;
+          }
+          await sleep(100);
+        }
+      }
+      const navToSpxOk = Boolean(
+        destPage
+          && destPage.path === "pages/detail/index"
+          && String(destPage.query?.market || "").toLowerCase() === "us"
+          && String(destPage.query?.id || "").toUpperCase() === "SPX"
+          && spxReady,
+      );
+      record("us.index_board_tap_to_spx_detail", navToSpxOk, {
+        tappedSel,
+        destPath: destPage ? destPage.path : "",
+        destQuery: destPage ? destPage.query : null,
+        spxReady,
+      });
+    }
   }
 
   // =========================================================================
@@ -536,6 +628,51 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     // Gold K-line Y-axis above bottom 25% volume zone
     const goldAxisRes = await checkKlineYAxisAboveVolume(p, "#kstage-gold");
     record("gold.kline_yaxis_above_volume", goldAxisRes.ok, goldAxisRes);
+
+    // Switch 日K -> 走势 and verify non-zero pure-SVG <image> with 0 <canvas> nodes
+    {
+      const kmodePills = await p.$$(".kmode-pill");
+      let tappedLine = false;
+      for (const pill of kmodePills) {
+        const modeAttr = (await pill.attribute("data-mode").catch(() => "")) || "";
+        const txt = ((await pill.text().catch(() => "")) || "").trim();
+        if (modeAttr === "line" || txt === "走势") {
+          await pill.tap();
+          tappedLine = true;
+          break;
+        }
+      }
+      if (!tappedLine) {
+        await p.callMethod("switchGoldChartMode", { currentTarget: { dataset: { mode: "line" } } });
+        tappedLine = true;
+      }
+      await sleep(320);
+      const dLine = await p.data();
+      const domLine = await inspectDom(mp, "section-gold-line", winW);
+      trackPageHealth("section-gold-line", domLine, 160);
+      const canvasNodes = await p.$$("canvas");
+      const goldChartImgs = await p.$$(".gold-chart image");
+      const chartImgs = goldChartImgs.length ? goldChartImgs : await p.$$(".gold-panel image");
+      let svgChartImg = null;
+      for (const im of chartImgs) {
+        const src = (await im.attribute("src").catch(() => "")) || "";
+        const rect = await getRect(im);
+        if (src.startsWith("data:image/svg+xml;base64,") && rect && rect.width > 50 && rect.height > 40) {
+          svgChartImg = { width: Math.round(rect.width), height: Math.round(rect.height), srcLen: src.length };
+          break;
+        }
+      }
+      record(
+        "gold.line_mode_pure_svg_zero_canvas",
+        tappedLine && dLine.goldChartMode === "line" && canvasNodes.length === 0 && Boolean(svgChartImg),
+        {
+          tappedLine,
+          goldChartMode: dLine.goldChartMode,
+          canvasCount: canvasNodes.length,
+          svgChartImg,
+        },
+      );
+    }
   }
 
   // =========================================================================
@@ -654,6 +791,73 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     );
   }
 
+  // Detail:guru non-deep-pool holding tap MUST trigger visible feedback (detail or sheet, NEVER silent no-op!)
+  {
+    const p = await navReLaunch(mp, "/pages/detail/index?market=guru&id=munger", 1000);
+    const dBefore = await p.data();
+    const domBefore = await inspectDom(mp, "detail-guru-munger", winW);
+    trackPageHealth("detail-guru-munger", domBefore, 100);
+
+    const overviewHoldings = (dBefore.view && Array.isArray(dBefore.view.overviewHoldings)) ? dBefore.view.overviewHoldings : [];
+    const rows = await p.$$(".det-gh-row");
+    let targetIdx = overviewHoldings.findIndex((h) => h && !h.linkId);
+    if (targetIdx < 0) targetIdx = 0;
+    const targetHolding = overviewHoldings[targetIdx] || null;
+
+    const sheetFlagKeysBefore = Object.keys(dBefore || {}).filter((k) => /sheet|modal|popup|dialog|drawer/i.test(k) && Boolean(dBefore[k]));
+    let navigatedToDetail = false;
+    let sheetVisible = false;
+    let domGrewVisibly = false;
+    let destInfo = null;
+    let newlyOpenSheetKeys = [];
+
+    if (rows.length > targetIdx) {
+      await rows[targetIdx].tap();
+      await sleep(750);
+      const curPage = await mp.currentPage();
+      if (
+        curPage
+        && curPage.path === "pages/detail/index"
+        && (String(curPage.query?.market || "") !== "guru" || String(curPage.query?.id || "") !== "munger")
+      ) {
+        navigatedToDetail = true;
+        destInfo = { path: curPage.path, query: curPage.query };
+      } else if (curPage) {
+        const dAfter = await curPage.data().catch(() => ({}));
+        const domAfter = await inspectDom(mp, "detail-guru-munger-after-tap", winW);
+        newlyOpenSheetKeys = Object.keys(dAfter || {}).filter(
+          (k) => /sheet|modal|popup|dialog|drawer/i.test(k) && Boolean(dAfter[k]) && !sheetFlagKeysBefore.includes(k),
+        );
+        const overlayEls = await curPage.$$("[class*='sheet'], [class*='modal'], [class*='dialog'], [class*='drawer'], [class*='overlay']");
+        for (const el of overlayEls) {
+          const r = await getRect(el);
+          if (r && r.width > 120 && r.height > 40) {
+            sheetVisible = true;
+            break;
+          }
+        }
+        domGrewVisibly = domAfter.wxmlLen > domBefore.wxmlLen + 40 && domAfter.textLen > domBefore.textLen + 8;
+        if (newlyOpenSheetKeys.length > 0) sheetVisible = true;
+      }
+    }
+
+    record(
+      "detail.guru.non_pool_holding_visible_feedback",
+      rows.length > targetIdx && (navigatedToDetail || sheetVisible || domGrewVisibly),
+      {
+        holdingName: targetHolding ? (targetHolding.shortName || targetHolding.name || targetHolding.code) : null,
+        hadLinkId: Boolean(targetHolding && targetHolding.linkId),
+        rowCount: rows.length,
+        targetIdx,
+        navigatedToDetail,
+        destInfo,
+        sheetVisible,
+        newlyOpenSheetKeys,
+        domGrewVisibly,
+      },
+    );
+  }
+
   // =========================================================================
   // 8. GUIDE PAGES (accounts, a-open, info)
   // =========================================================================
@@ -759,8 +963,30 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
   // =========================================================================
   {
     const p = await navReLaunch(mp, "/pages/workspace/index", 1400);
+    const dCold = await p.data();
     const domCash = await inspectDom(mp, "workspace-today", winW);
     trackPageHealth("workspace-today", domCash, 120);
+
+    // Cold setData leanness & lazy per-tab rendering check
+    const coldWsBytes = Buffer.byteLength(JSON.stringify(dCold), "utf8");
+    const lazyInactiveClean =
+      dCold.activeTab === "today"
+      && Boolean(dCold.cfPlan)
+      && dCold.ipoResult == null
+      && dCold.overseas == null
+      && dCold.smartRadar == null;
+    record(
+      "workspace.cold_lazy_tabs_and_lean_data",
+      lazyInactiveClean && coldWsBytes < 25 * 1024,
+      {
+        activeTab: dCold.activeTab,
+        coldDataKB: Number((coldWsBytes / 1024).toFixed(1)),
+        hasCfPlan: Boolean(dCold.cfPlan),
+        ipoResultNull: dCold.ipoResult == null,
+        overseasNull: dCold.overseas == null,
+        smartRadarNull: dCold.smartRadar == null,
+      },
+    );
 
     // Single-line 4-tab bar check
     const wsTabs = await p.$$(".ws-tab-bar .ws-tab");
@@ -781,33 +1007,59 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     record("workspace.tab_today_cashflow", noCloudErr && domCash.textLen > 120, { noCloudErr, textLen: domCash.textLen });
     if (saveScreenshots) shots["v084-ws-cash.png"] = await saveShot(mp, "v084-ws-cash.png");
 
-    // Tab 2: ipo (打新算账)
+    // Tab 2: ipo (打新算账) + lazy load & trimmed ipoList check
     await p.callMethod("switchTab", { currentTarget: { dataset: { tab: "ipo" } } });
     await sleep(260);
+    const dIpo = await p.data();
     const domIpo = await inspectDom(mp, "workspace-ipo", winW);
     trackPageHealth("workspace-ipo", domIpo, 80);
-    record("workspace.tab_ipo_output", domIpo.textLen > 80 && /打新|一手|手续费|盈亏|中签|冻资|利率/.test(domIpo.text), {
+    const ipoListArr = Array.isArray(dIpo.ipoList) ? dIpo.ipoList : [];
+    const ipoListBytes = Buffer.byteLength(JSON.stringify(ipoListArr), "utf8");
+    const ipoTrimmedOk = Boolean(dIpo.ipoResult)
+      && ipoListArr.length >= 1
+      && ipoListBytes < 2048
+      && ipoListArr.every((it) => it && !("klines" in it) && !("history" in it) && !("publicAnswer" in it));
+    record("workspace.tab_ipo_output", ipoTrimmedOk && domIpo.textLen > 80 && /打新|一手|手续费|盈亏|中签|冻资|利率/.test(domIpo.text), {
       textLen: domIpo.textLen,
+      ipoListCount: ipoListArr.length,
+      ipoListBytes,
+      ipoTrimmedOk,
     });
     if (saveScreenshots) shots["v084-ws-ipo.png"] = await saveShot(mp, "v084-ws-ipo.png");
 
     // Tab 3: overseas (身份税费)
     await p.callMethod("switchTab", { currentTarget: { dataset: { tab: "overseas" } } });
     await sleep(260);
+    const dOv = await p.data();
     const domOverseas = await inspectDom(mp, "workspace-overseas", winW);
     trackPageHealth("workspace-overseas", domOverseas, 80);
-    record("workspace.tab_overseas_output", domOverseas.textLen > 80 && /高才|优才|续签|税|香港|薪俸/.test(domOverseas.text), {
+    record("workspace.tab_overseas_output", Boolean(dOv.overseas) && domOverseas.textLen > 80 && /高才|优才|续签|税|香港|薪俸/.test(domOverseas.text), {
       textLen: domOverseas.textLen,
+      hasOverseas: Boolean(dOv.overseas),
     });
     if (saveScreenshots) shots["v084-ws-overseas.png"] = await saveShot(mp, "v084-ws-overseas.png");
 
-    // Tab 4: watch (大佬雷达) + Put option badge on NVDA
+    // Tab 4: watch (大佬雷达) + Put option badge on NVDA + NO smartRadar.allItems bloat
     await p.callMethod("switchTab", { currentTarget: { dataset: { tab: "watch" } } });
     await sleep(260);
+    const dWatch = await p.data();
     const domWatch = await inspectDom(mp, "workspace-watch", winW);
     trackPageHealth("workspace-watch", domWatch, 80);
     const hasNvda = domWatch.text.includes("NVDA") || domWatch.text.includes("英伟达");
     const hasPutBadge = /Put|看跌期权|看空期权|期权/i.test(domWatch.text);
+    const srObj = dWatch.smartRadar || {};
+    const noAllItemsBloat = !("allItems" in srObj) && !("items" in srObj);
+    const srBytes = Buffer.byteLength(JSON.stringify(srObj), "utf8");
+    const srVisibleLen = Array.isArray(dWatch.smartRadarVisible) ? dWatch.smartRadarVisible.length : 0;
+    record(
+      "workspace.watch_no_smartradar_allitems_bloat",
+      Boolean(dWatch.smartRadar) && noAllItemsBloat && srBytes < 2048 && srVisibleLen > 0 && srVisibleLen <= 12,
+      {
+        noAllItemsBloat,
+        smartRadarBytes: srBytes,
+        visibleCount: srVisibleLen,
+      },
+    );
     record("workspace.tab_watch_radar_and_nvda_put_badge", hasNvda && hasPutBadge, {
       hasNvda,
       hasPutBadge,

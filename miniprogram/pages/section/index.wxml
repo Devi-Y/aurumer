@@ -199,7 +199,7 @@
         <view class="hk-pipe-head">
           <view class="hk-pipe-title-wrap">
             <text class="hk-recent-title">已过聆讯 · 即将招股</text>
-            <text class="hk-pipe-sub">港交所披露易 · 点按复制招股书</text>
+            <text class="hk-pipe-sub">港交所披露易 · 点按查看聆讯概要</text>
           </view>
           <text class="hk-pipe-badge">{{hkPipeline.summaryBadge}}</text>
         </view>
@@ -207,12 +207,13 @@
           wx:for="{{hkPipelineShown}}"
           wx:key="id"
           class="hk-pipe-row"
+          data-id="{{item.id}}"
           data-url="{{item.phipPdfUrl}}"
           data-name="{{item.name}}"
-          bindtap="copyHkPhipLink"
+          bindtap="openHkPipelineSheet"
           hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
           aria-role="button"
-          aria-label="{{item.name}}，{{item.industry}}，{{item.phipShort}}，点按复制港交所聆讯后资料集链接"
+          aria-label="{{item.name}}，{{item.industry}}，{{item.phipShort}}，点按查看港交所过聆讯摘要"
         >
           <view class="hk-pipe-main">
             <view class="hk-pipe-name-line">
@@ -221,7 +222,7 @@
             </view>
             <text class="hk-pipe-meta">{{item.phipShort}} · {{item.statusPill}}</text>
           </view>
-          <text class="hk-pipe-action">招股书 ›</text>
+          <text class="hk-pipe-action">概要 ›</text>
         </view>
         <view
           wx:if="{{hkPipeline.hearingPassedCount > 5}}"
@@ -422,7 +423,7 @@
           hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
           aria-role="button"
         >
-          <text>{{hkShowAllHistory ? '收起列表 ▴' : '查看全部 ' + hkHistoryTotal + ' 只新股 ▾'}}</text>
+          <text>{{hkShowAllHistory ? '收起列表 ▴' : '加载更多新股（已看 ' + hkHistoryRows.length + '/' + hkHistoryTotal + '）▾'}}</text>
         </view>
       </view>
       <text wx:if="{{!hkExitChart && !hkExitOptions.length && !hkHistoryRows.length}}" class="hk-empty-text">历史样本不足</text>
@@ -532,18 +533,26 @@
             aria-role="button"
           >{{item.name}}</text>
         </view>
+        <text class="us-idx-detail-cue" bindtap="openUsIndexDetail" role="button" aria-role="button" aria-label="查看当前指数详情">详情 ›</text>
       </view>
 
       <view class="us-idx-hero-head is-inline-head">
-        <view class="us-idx-hero-num-row">
+        <view
+          class="us-idx-hero-num-row"
+          bindtap="openUsIndexDetail"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          role="button"
+          aria-role="button"
+          aria-label="查看{{usIndexBoard.name}}详情"
+        >
           <text class="us-idx-big-price">{{usIndexBoard.priceText}}</text>
           <text class="us-idx-big-delta tone-{{usIndexBoard.tone}}">{{usIndexBoard.shortDeltaText || usIndexBoard.deltaText}}</text>
         </view>
         <view class="kmode-pills">
-          <text wx:if="{{usIndexBoard.hasKline}}" class="kmode-pill {{usIndexBoard.chartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" bindtap="selectUsIndexChartMode" role="button" aria-role="button">日K</text>
-          <text wx:if="{{usIndexBoard.hasKline}}" class="kmode-pill {{usIndexBoard.chartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="selectUsIndexChartMode" role="button" aria-role="button">周K</text>
-          <text class="kmode-pill {{usIndexBoard.chartMode === 'line3m' ? 'is-active' : ''}}" data-mode="line3m" bindtap="selectUsIndexChartMode" role="button" aria-role="button">3月</text>
-          <text class="kmode-pill {{usIndexBoard.chartMode === 'line1y' ? 'is-active' : ''}}" data-mode="line1y" bindtap="selectUsIndexChartMode" role="button" aria-role="button">1年</text>
+          <text wx:if="{{usIndexBoard.hasKline}}" class="kmode-pill {{usIndexBoard.chartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" catchtap="selectUsIndexChartMode" role="button" aria-role="button">日K</text>
+          <text wx:if="{{usIndexBoard.hasKline}}" class="kmode-pill {{usIndexBoard.chartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" catchtap="selectUsIndexChartMode" role="button" aria-role="button">周K</text>
+          <text class="kmode-pill {{usIndexBoard.chartMode === 'line3m' ? 'is-active' : ''}}" data-mode="line3m" catchtap="selectUsIndexChartMode" role="button" aria-role="button">3月</text>
+          <text class="kmode-pill {{usIndexBoard.chartMode === 'line1y' ? 'is-active' : ''}}" data-mode="line1y" catchtap="selectUsIndexChartMode" role="button" aria-role="button">1年</text>
         </view>
       </view>
 
@@ -574,7 +583,7 @@
             <text>{{usIndexBoard.klineAxis.endDate}}</text>
           </view>
         </view>
-        <image wx:else class="us-idx-area-img" src="{{usIndexBoard.chartSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+        <image wx:else class="us-idx-area-img" src="{{usIndexBoard.chartSrc}}" mode="scaleToFill" bindtap="openUsIndexDetail" aria-hidden="true"></image>
       </block>
       <view wx:if="{{usIndexBoard.macroStripText}}" class="us-macro-hairline">
         <text class="us-macro-hairline-text">{{usIndexBoard.macroStripText}}</text>
@@ -985,7 +994,7 @@
           hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
           aria-role="button"
         >
-          <text>{{usShowAllPool ? '收起列表 ▴' : '展开全部 ' + usAllTotal + ' 只美股 ▾'}}</text>
+          <text>{{usShowAllPool ? '收起列表 ▴' : '加载更多美股（已看 ' + usAllShown.length + '/' + usAllTotal + '）▾'}}</text>
         </view>
       </view>
       <view class="us-empty" wx:elif="{{sectionReady}}"><text>美股数据暂不足以显示，请稍后刷新。</text></view>
@@ -1552,8 +1561,8 @@
             aria-selected="{{goldPeriod === item.id}}"
           >{{item.label}}</text>
         </view>
-        <view wx:if="{{goldChart}}" class="gold-chart">
-          <canvas type="2d" id="{{goldChart.canvasId}}" class="gold-chart-canvas"></canvas>
+        <view wx:if="{{goldChart && goldChart.src}}" class="gold-chart">
+          <image class="gold-chart-img" src="{{goldChart.src}}" mode="scaleToFill" aria-hidden="true"></image>
           <view class="gold-chart-minmax">
             <text>{{goldChart.lowLabel}}</text>
             <text>{{goldChart.highLabel}}</text>
@@ -1683,9 +1692,11 @@
           class="guru-overlap-row"
           data-market="{{item.linkMarket}}"
           data-id="{{item.linkId}}"
+          data-name="{{item.name}}"
+          data-code="{{item.code}}"
           bindtap="openGuruStock"
-          hover-class="{{item.linkId ? 'tap-active' : ''}}"
-          aria-role="{{item.linkId ? 'button' : ''}}"
+          hover-class="tap-active"
+          aria-role="button"
         >
           <view class="guru-hold-top">
             <view class="code-name-line guru-name-wrap">
@@ -1709,9 +1720,11 @@
           class="guru-direction"
           data-market="{{item.linkMarket}}"
           data-id="{{item.linkId}}"
+          data-name="{{item.label}}"
+          data-code="{{item.code}}"
           bindtap="openGuruStock"
-          hover-class="{{item.linkId ? 'tap-active' : ''}}"
-          aria-role="{{item.linkId ? 'button' : ''}}"
+          hover-class="tap-active"
+          aria-role="button"
         >
           <view class="guru-dir-top">
             <view class="code-name-line">
@@ -1795,6 +1808,7 @@
             data-market="{{item.linkMarket}}"
             data-id="{{item.linkId}}"
             data-name="{{item.name}}"
+            data-code="{{item.code}}"
             bindtap="openGuruStock"
             hover-class="tap-active"
             aria-role="button"
@@ -1910,17 +1924,18 @@
             <text>当期重仓分布</text>
             <text>仓位占比</text>
           </view>
-          <view
-            wx:for="{{guruHistoryHoldings}}"
-            wx:key="name"
-            class="guru-hold"
-            data-market="{{item.linkMarket}}"
-            data-id="{{item.linkId}}"
-            data-name="{{item.name}}"
-            bindtap="openGuruStock"
-            hover-class="tap-active"
-            aria-role="button"
-          >
+            <view
+              wx:for="{{guruHistoryHoldings}}"
+              wx:key="name"
+              class="guru-hold"
+              data-market="{{item.linkMarket}}"
+              data-id="{{item.linkId}}"
+              data-name="{{item.name}}"
+              data-code="{{item.code}}"
+              bindtap="openGuruStock"
+              hover-class="tap-active"
+              aria-role="button"
+            >
             <view class="guru-hold-top">
               <view class="code-name-line guru-name-wrap">
                 <text class="guru-hold-name">{{item.name}}</text>

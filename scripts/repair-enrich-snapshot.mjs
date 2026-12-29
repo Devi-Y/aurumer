@@ -378,6 +378,115 @@ function parseTencentBeijingIso(rawStamp, fallbackIso) {
   return fallbackIso;
 }
 
+const GURU_BLUECHIP_SPECS = [
+  { symbol: "0700.HK", yahoo: "0700.HK", tcKey: "hk00700", name: "腾讯控股", market: "hk", currency: "HKD", digits: 2 },
+  { symbol: "BABA", yahoo: "BABA", tcKey: "usBABA", name: "阿里巴巴", market: "us", currency: "USD", digits: 2 },
+  { symbol: "9988.HK", yahoo: "9988.HK", tcKey: "hk09988", name: "阿里巴巴-W", market: "hk", currency: "HKD", digits: 2 },
+  { symbol: "PDD", yahoo: "PDD", tcKey: "usPDD", name: "拼多多", market: "us", currency: "USD", digits: 2 },
+  { symbol: "MU", yahoo: "MU", tcKey: "usMU", name: "美光科技", market: "us", currency: "USD", digits: 2 },
+  { symbol: "BAC", yahoo: "BAC", tcKey: "usBAC", name: "美国银行", market: "us", currency: "USD", digits: 2 },
+  { symbol: "300750.SZ", yahoo: "300750.SZ", tcKey: "sz300750", name: "宁德时代", market: "a", currency: "CNY", digits: 2 },
+  { symbol: "2318.HK", yahoo: "2318.HK", tcKey: "hk02318", name: "中国平安", market: "hk", currency: "HKD", digits: 2 },
+  { symbol: "AXP", yahoo: "AXP", tcKey: "usAXP", name: "美国运通", market: "us", currency: "USD", digits: 2 },
+  { symbol: "KO", yahoo: "KO", tcKey: "usKO", name: "可口可乐", market: "us", currency: "USD", digits: 2 },
+  { symbol: "600519.SH", yahoo: "600519.SS", tcKey: "sh600519", name: "贵州茅台", market: "a", currency: "CNY", digits: 2 },
+  { symbol: "0981.HK", yahoo: "0981.HK", tcKey: "hk00981", name: "中芯国际", market: "hk", currency: "HKD", digits: 2 },
+  { symbol: "3690.HK", yahoo: "3690.HK", tcKey: "hk03690", name: "美团-W", market: "hk", currency: "HKD", digits: 2 },
+];
+
+async function mapWithConcurrency(items, limit, worker) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  const run = async () => {
+    while (cursor < items.length) {
+      const idx = cursor;
+      cursor += 1;
+      try {
+        results[idx] = { status: "fulfilled", value: await worker(items[idx], idx) };
+      } catch (reason) {
+        results[idx] = { status: "rejected", reason };
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, run));
+  return results;
+}
+
+async function fetchYahooDailyBars(symbol, range = "3mo", digits = 2, timeoutMs = 8000) {
+  try {
+    const resp = await fetch(
+      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=${range}`,
+      {
+        headers: { "user-agent": "Mozilla/5.0 (compatible; AurumRepair/1.0)" },
+        signal: AbortSignal.timeout(timeoutMs),
+      },
+    );
+    if (!resp.ok) return null;
+    const payload = await resp.json();
+    const res0 = payload?.chart?.result?.[0] || {};
+    const meta = res0.meta || {};
+    const tsList = Array.isArray(res0.timestamp) ? res0.timestamp : [];
+    const q0 = res0.indicators?.quote?.[0] || {};
+    const opens = q0.open || [];
+    const highs = q0.high || [];
+    const lows = q0.low || [];
+    const closes = q0.close || [];
+    const vols = q0.volume || [];
+    const factor = 10 ** digits;
+    const bars = [];
+    for (let i = 0; i < tsList.length; i += 1) {
+      const ts = Number(tsList[i]);
+      const cl = Number(closes[i]);
+      if (!Number.isFinite(ts) || !Number.isFinite(cl) || cl <= 0) continue;
+      const c = Math.round(cl * factor) / factor;
+      const oRaw = Number(opens[i]);
+      const hRaw = Number(highs[i]);
+      const lRaw = Number(lows[i]);
+      const o = Number.isFinite(oRaw) && oRaw > 0 ? Math.round(oRaw * factor) / factor : c;
+      const h = Math.max(o, c, Number.isFinite(hRaw) && hRaw > 0 ? Math.round(hRaw * factor) / factor : c);
+      const l = Math.min(o, c, Number.isFinite(lRaw) && lRaw > 0 ? Math.round(lRaw * factor) / factor : c);
+      const v = Number.isFinite(Number(vols[i])) && Number(vols[i]) > 0 ? Number(vols[i]) : 0;
+      bars.push({ date: new Date(ts * 1000).toISOString().slice(0, 10), open: o, high: h, low: l, close: c, volume: v });
+    }
+    const priceRaw = Number(meta.regularMarketPrice) || (bars.length ? bars[bars.length - 1].close : NaN);
+    const prevRaw = bars.length >= 2 ? bars[bars.length - 2].close : Number(meta.regularMarketPreviousClose ?? meta.previousClose);
+    const price = Number.isFinite(priceRaw) && priceRaw > 0 ? Math.round(priceRaw * factor) / factor : null;
+    const previousClose = Number.isFinite(prevRaw) && prevRaw > 0 ? Math.round(prevRaw * factor) / factor : null;
+    const changePercent = price && previousClose ? Number((((price - previousClose) / previousClose) * 100).toFixed(2)) : null;
+    const asOfDate = bars.length ? bars[bars.length - 1].date : new Date().toISOString().slice(0, 10);
+    return { price, previousClose, changePercent, asOfDate, bars };
+  } catch {
+    return null;
+  }
+}
+
+function toCompactOhlcKlines(bars, maxCount = 45, alignPrice = null, digits = 2, minCount = 3) {
+  const valid = (Array.isArray(bars) ? bars : []).filter((b) => b && Number.isFinite(Number(b.close)) && Number(b.close) > 0);
+  if (valid.length < minCount) return [];
+  const slice = valid.slice(-maxCount);
+  const factor = 10 ** digits;
+  const maxVol = Math.max(0, ...slice.map((b) => Number(b.volume) || 0));
+  const out = slice.map((b) => {
+    const c = Math.round(Number(b.close) * factor) / factor;
+    const o = Number.isFinite(Number(b.open)) && Number(b.open) > 0 ? Math.round(Number(b.open) * factor) / factor : c;
+    const h = Math.max(o, c, Number.isFinite(Number(b.high)) && Number(b.high) > 0 ? Math.round(Number(b.high) * factor) / factor : c);
+    const l = Math.min(o, c, Number.isFinite(Number(b.low)) && Number(b.low) > 0 ? Math.round(Number(b.low) * factor) / factor : c);
+    const vPct = maxVol > 0 && Number(b.volume) > 0 ? Math.max(2, Math.min(100, Math.round((Number(b.volume) / maxVol) * 100))) : 0;
+    return [o, h, l, c, vPct];
+  });
+  const px = Number(alignPrice);
+  if (Number.isFinite(px) && px > 0 && out.length) {
+    const last = out[out.length - 1];
+    if (Math.abs(px - last[3]) / Math.max(last[3], 1e-6) < 0.04) {
+      const aligned = Math.round(px * factor) / factor;
+      last[3] = aligned;
+      last[1] = Math.max(last[1], last[0], aligned);
+      last[2] = Math.min(last[2], last[0], aligned);
+    }
+  }
+  return out;
+}
+
 const REPAIR_DIVIDEND_ETF_SPECS = [
   { code: "515180.SH", digits: "515180", tcKey: "sh515180", name: "易方达中证红利ETF", shortName: "红利ETF", trackingIndex: "中证红利指数", trackingIndexCode: "000922", trackingIndexEvalCode: "SH000922", fundManager: "易方达基金", expenseRatio: "管理费 0.15% · 托管费 0.05%" },
   { code: "512890.SH", digits: "512890", tcKey: "sh512890", name: "华泰柏瑞中证红利低波ETF", shortName: "红利低波ETF", trackingIndex: "中证红利低波动指数", trackingIndexCode: "H30269", trackingIndexEvalCode: "CSIH30269", fundManager: "华泰柏瑞基金", expenseRatio: "管理费 0.50% · 托管费 0.10%" },
@@ -1027,8 +1136,130 @@ export async function repairAndEnrichSnapshotFile(filePath) {
         return item;
       })
       .sort((a, b) => String(b.listingDate || "").localeCompare(String(a.listingDate || "")));
+
+    // 回补全部缺失日 K 线的港股历史新股（Yahoo Finance 优先 + 腾讯前复权兜底，老样本保留 <= 45 根保持分片轻量）
+    const hkMissingItems = snap.hk.history
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => !Array.isArray(item.klines) || item.klines.length < 3);
+    if (hkMissingItems.length) {
+      const tcHkCodes = hkMissingItems
+        .map(({ item }) => `hk${String(item.code || item.stockCode || "").replace(/\D/g, "").padStart(5, "0")}`)
+        .filter((k) => /^hk\d{5}$/.test(k));
+      const [tcHkQuoteMap, hkBackfillRes] = await Promise.all([
+        fetchTencentRawQuotes(tcHkCodes),
+        mapWithConcurrency(hkMissingItems, 12, async ({ item, idx }) => {
+          const digits = String(item.code || item.stockCode || "").replace(/\D/g, "").padStart(5, "0");
+          if (!/^\d{5}$/.test(digits) || digits === "00000") return null;
+          const listIso = String(item.listingDate || "").slice(0, 10);
+          const ySym = `${digits.replace(/^0+/, "").padStart(4, "0")}.HK`;
+          let data = await fetchYahooDailyBars(ySym, "3mo", 2, 8000);
+          let bars = (data?.bars || []).filter((b) => !listIso || !b.date || b.date >= listIso);
+          if (bars.length < 3) {
+            const tcBars = await fetchTencentFundQfqHistory(`hk${digits}`, 50);
+            const cleanTc = tcBars
+              .map((b) => ({
+                date: b.date,
+                open: Number(b.open.toFixed(2)),
+                high: Number(b.high.toFixed(2)),
+                low: Number(b.low.toFixed(2)),
+                close: Number(b.close.toFixed(2)),
+                volume: b.volume,
+              }))
+              .filter((b) => !listIso || !b.date || b.date >= listIso);
+            if (cleanTc.length > bars.length) {
+              bars = cleanTc;
+              const lastC = cleanTc[cleanTc.length - 1]?.close ?? null;
+              const prevC = cleanTc.length >= 2 ? cleanTc[cleanTc.length - 2]?.close : null;
+              data = {
+                price: lastC,
+                previousClose: prevC,
+                changePercent: lastC && prevC ? Number((((lastC - prevC) / prevC) * 100).toFixed(2)) : null,
+                asOfDate: cleanTc[cleanTc.length - 1]?.date || todayBeijing,
+                bars: cleanTc,
+              };
+            }
+          }
+          return { digits, idx, data, bars };
+        }),
+      ]);
+      hkMissingItems.forEach(({ item, idx }, i) => {
+        const res = hkBackfillRes[i]?.status === "fulfilled" ? hkBackfillRes[i].value : null;
+        const digits = String(item.code || item.stockCode || "").replace(/\D/g, "").padStart(5, "0");
+        const tf = tcHkQuoteMap.get(`hk${digits}`);
+        const tfPx = tf && Number(tf[3]) > 0 ? Number(Number(tf[3]).toFixed(2)) : null;
+        const tfChg = tf && Number.isFinite(Number(tf[32])) ? Number(Number(tf[32]).toFixed(2)) : null;
+        const bars = res?.bars || [];
+        const maxBars = idx < 28 ? 55 : 45;
+        if (bars.length >= 3) {
+          const lastBar = bars[bars.length - 1];
+          const px = tfPx || res?.data?.price || lastBar.close;
+          const prevBar = bars.length >= 2 ? bars[bars.length - 2] : null;
+          const fallbackChg = prevBar && prevBar.close > 0 ? Number((((px - prevBar.close) / prevBar.close) * 100).toFixed(2)) : null;
+          item.currentPrice = px;
+          item.changePercent = tfChg ?? res?.data?.changePercent ?? fallbackChg;
+          item.quoteAsOf = lastBar.date || res?.data?.asOfDate || todayBeijing;
+          const kl = toCompactOhlcKlines(bars, maxBars, px, 2, 3);
+          if (kl.length >= 3) item.klines = kl;
+        } else if (tfPx > 0 || (res?.data?.price > 0)) {
+          item.currentPrice = tfPx || res.data.price;
+          if (tfChg != null || res?.data?.changePercent != null) {
+            item.changePercent = tfChg ?? res.data.changePercent;
+          }
+          item.quoteAsOf = res?.data?.asOfDate || todayBeijing;
+        }
+      });
+    }
   }
   snap.revisionAt = new Date().toISOString();
+
+  // 机构高频重叠蓝筹股轻量现价 + 近45日K线包（写入 snap.guruQuotes，不影响 us.stocks / aShare.quotes 长度）
+  {
+    const prevGuruQuotes = snap.guruQuotes && typeof snap.guruQuotes === "object" ? snap.guruQuotes : {};
+    const [tcGuruMap, guruSettled] = await Promise.all([
+      fetchTencentRawQuotes(GURU_BLUECHIP_SPECS.map((s) => s.tcKey)),
+      Promise.allSettled(GURU_BLUECHIP_SPECS.map((spec) => fetchYahooDailyBars(spec.yahoo, "1y", spec.digits, 9000))),
+    ]);
+    const nextGuruQuotes = {};
+    GURU_BLUECHIP_SPECS.forEach((spec, idx) => {
+      const yData = guruSettled[idx]?.status === "fulfilled" ? guruSettled[idx].value : null;
+      const tf = tcGuruMap.get(spec.tcKey);
+      const tfPx = tf && Number(tf[3]) > 0 ? Number(Number(tf[3]).toFixed(spec.digits)) : null;
+      const tfPrev = tf && Number(tf[4]) > 0 ? Number(Number(tf[4]).toFixed(spec.digits)) : null;
+      const tfChg = tf && Number.isFinite(Number(tf[32])) ? Number(Number(tf[32]).toFixed(2)) : null;
+      if (yData && Number.isFinite(yData.price) && yData.price > 0) {
+        const price = tfPx || yData.price;
+        const previousClose = tfPrev || yData.previousClose || null;
+        const changePercent = tfChg ?? yData.changePercent ?? 0;
+        const bars = Array.isArray(yData.bars) ? yData.bars : [];
+        const highs = bars.map((b) => b.high).filter((v) => Number.isFinite(v) && v > 0);
+        const lows = bars.map((b) => b.low).filter((v) => Number.isFinite(v) && v > 0);
+        const high52w = highs.length ? Number(Math.max(...highs, price).toFixed(spec.digits)) : null;
+        const low52w = lows.length ? Number(Math.min(...lows, price).toFixed(spec.digits)) : null;
+        const asOf = yData.asOfDate || todayBeijing;
+        const klines = toCompactOhlcKlines(bars, 45, price, spec.digits, 3);
+        const history = klines.length ? klines.map((bar) => Number(bar[3])) : bars.slice(-45).map((b) => b.close);
+        nextGuruQuotes[spec.symbol] = {
+          symbol: spec.symbol,
+          name: spec.name,
+          market: spec.market,
+          currency: spec.currency,
+          price,
+          changePercent,
+          ...(previousClose ? { previousClose } : {}),
+          ...(high52w ? { high52w } : {}),
+          ...(low52w ? { low52w } : {}),
+          asOf,
+          klines,
+          history,
+        };
+      } else if (prevGuruQuotes[spec.symbol] && Number(prevGuruQuotes[spec.symbol].price) > 0) {
+        nextGuruQuotes[spec.symbol] = prevGuruQuotes[spec.symbol];
+      }
+    });
+    if (Object.keys(nextGuruQuotes).length) {
+      snap.guruQuotes = nextGuruQuotes;
+    }
+  }
 
   const fidProfile = SMART_MONEY_PROFILES.find((p) => p.id === "fidelity-china-special");
   if (fidProfile && Array.isArray(fidProfile.holdings) && fidProfile.holdings.length >= 3) {
@@ -1156,6 +1387,9 @@ export async function repairAndEnrichSnapshotFile(filePath) {
     a4yrCount: (snap.aShare?.fundamentals || []).filter((f) => (f.revenueHistory || []).length >= 3).length,
     aPayoutCount: (snap.aShare?.fundamentals || []).filter((f) => f.payoutRatio > 0).length,
     investorsCount: (snap.investors || []).length,
+    hkHistoryTotal: (snap.hk?.history || []).length,
+    hkKlineCount: (snap.hk?.history || []).filter((h) => Array.isArray(h.klines) && h.klines.length >= 3).length,
+    guruQuotesCount: Object.keys(snap.guruQuotes || {}).length,
   };
 }
 

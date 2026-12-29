@@ -86,7 +86,7 @@
   "preloadRule": {
     "pages/index/index": {
       "network": "all",
-      "packages": ["section", "detail", "guide", "community", "communityTerms", "legal"]
+      "packages": ["section", "detail"]
     },
     "pages/section/index": {
       "network": "all",

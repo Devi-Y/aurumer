@@ -20,14 +20,43 @@ function sampleSeries(values, limit = 60) {
   return Array.from({ length: limit }, (_, index) => values[Math.round((index / (limit - 1)) * (values.length - 1))]);
 }
 
-// SVG 文本只有 ASCII（标签、数字、颜色），按字节直接编码，不依赖 btoa。
+// UTF-8 字节安全 Base64 编码，不依赖 btoa，非 ASCII 字符也不会静默破坏位流。
 function asciiBase64(text) {
+  const s = String(text || "");
+  const bytes = [];
+  for (let i = 0; i < s.length; i += 1) {
+    let cp = s.charCodeAt(i);
+    if (cp < 0x80) {
+      bytes.push(cp);
+    } else if (cp < 0x800) {
+      bytes.push(0xc0 | (cp >> 6), 0x80 | (cp & 0x3f));
+    } else if (cp >= 0xd800 && cp <= 0xdbff && i + 1 < s.length) {
+      const next = s.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        cp = 0x10000 + ((cp - 0xd800) << 10) + (next - 0xdc00);
+        i += 1;
+        bytes.push(
+          0xf0 | (cp >> 18),
+          0x80 | ((cp >> 12) & 0x3f),
+          0x80 | ((cp >> 6) & 0x3f),
+          0x80 | (cp & 0x3f),
+        );
+      } else {
+        bytes.push(0xef, 0xbf, 0xbd);
+      }
+    } else {
+      bytes.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+    }
+  }
   let out = "";
-  for (let i = 0; i < text.length; i += 3) {
-    const n = (text.charCodeAt(i) << 16) | ((text.charCodeAt(i + 1) || 0) << 8) | (text.charCodeAt(i + 2) || 0);
+  for (let i = 0; i < bytes.length; i += 3) {
+    const b0 = bytes[i];
+    const b1 = i + 1 < bytes.length ? bytes[i + 1] : 0;
+    const b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
+    const n = (b0 << 16) | (b1 << 8) | b2;
     out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63]
-      + (i + 1 < text.length ? B64[(n >> 6) & 63] : "=")
-      + (i + 2 < text.length ? B64[n & 63] : "=");
+      + (i + 1 < bytes.length ? B64[(n >> 6) & 63] : "=")
+      + (i + 2 < bytes.length ? B64[n & 63] : "=");
   }
   return out;
 }

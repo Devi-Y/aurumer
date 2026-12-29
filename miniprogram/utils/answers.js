@@ -1324,10 +1324,147 @@ function usIndexItems(snapshot) {
   }).filter(Boolean);
 }
 
+const GURU_QUOTE_ALIAS_RULES = [
+  [/^(0?0?700(\.HK)?|TENCENT(\s+HOLDINGS?(\s+LTD)?)?|腾讯控股|腾讯)$/i, ["0700.HK", "0700"], "腾讯控股"],
+  [/^(BABA|0?9988(\.HK)?|ALIBABA(\s+GROUP(\s+HOLDING\s+LTD)?)?|阿里巴巴(-W)?|阿里)$/i, ["BABA", "9988.HK"], "阿里巴巴"],
+  [/^(PDD|PINDUODUO|PDD\s+HOLDINGS?(\s+INC)?|拼多多)$/i, ["PDD"], "拼多多"],
+  [/^(MU|MICRON(\s+TECHNOLOGY(\s+INC)?)?|美光科技|美光)$/i, ["MU"], "美光科技"],
+  [/^(BAC|BANK\s+OF\s+AMER(ICA)?(\s+CORP)?|美国银行|美银)$/i, ["BAC"], "美国银行"],
+  [/^(300750(\.SZ)?|CATL|CONTEMPORARY\s+AMPEREX(\s+TECHNOLOGY)?|宁德时代)$/i, ["300750.SZ", "300750"], "宁德时代"],
+  [/^(0?2318(\.HK)?|601318(\.SH)?|PING\s+AN(\s+INSURANCE(\s+H)?)?|中国平安)$/i, ["2318.HK", "2318"], "中国平安"],
+  [/^(AXP|AMERICAN\s+EXPRESS(\s+CO)?|美国运通)$/i, ["AXP"], "美国运通"],
+  [/^(KO|COCA[\s-]*COLA(\s+CO)?|可口可乐)$/i, ["KO"], "可口可乐"],
+  [/^(600519(\.SH)?|KWEICHOW\s+MOUTAI|贵州茅台|茅台)$/i, ["600519.SH", "600519"], "贵州茅台"],
+  [/^(0?0?981(\.HK)?|688981(\.SH)?|SMIC|SEMICONDUCTOR\s+MANUFACTURING|中芯国际)$/i, ["0981.HK", "0981"], "中芯国际"],
+  [/^(0?3690(\.HK)?|MEITUAN|美团(-W)?)$/i, ["3690.HK", "3690"], "美团"],
+];
+
+function readGuruQuotesMap(snapshot) {
+  let gq = snapshot && snapshot.guruQuotes;
+  if (!gq || (typeof gq === "object" && !Array.isArray(gq) && !Object.keys(gq).length)) {
+    try {
+      const shard = require("../data/shards/guru");
+      if (shard && shard.guruQuotes) gq = shard.guruQuotes;
+    } catch (_) {}
+  }
+  if (!gq) return null;
+  if (Array.isArray(gq)) {
+    const map = Object.create(null);
+    for (const entry of gq) {
+      if (entry && (entry.symbol || entry.code)) {
+        map[String(entry.symbol || entry.code).trim().toUpperCase()] = entry;
+      }
+    }
+    return map;
+  }
+  return typeof gq === "object" ? gq : null;
+}
+
+function findGuruQuote(snapshot, rawTicker, rawName) {
+  const quotes = readGuruQuotesMap(snapshot);
+  if (!quotes) return null;
+  const keys = Object.keys(quotes);
+  if (!keys.length) return null;
+  const upperMap = new Map();
+  const strippedMap = new Map();
+  const nameMap = new Map();
+  for (const k of keys) {
+    const q = quotes[k];
+    if (!q || !Number.isFinite(Number(q.price)) || !(Number(q.price) > 0)) continue;
+    const uKey = String(q.symbol || k).trim().toUpperCase();
+    upperMap.set(uKey, { key: uKey, quote: q });
+    upperMap.set(String(k).trim().toUpperCase(), { key: uKey, quote: q });
+    const stripped = uKey.replace(/\.(HK|SH|SZ|US)$/i, "");
+    if (stripped) {
+      strippedMap.set(stripped, { key: uKey, quote: q });
+      const noZero = stripped.replace(/^0+/, "");
+      if (noZero && /^\d+$/.test(noZero)) strippedMap.set(noZero, { key: uKey, quote: q });
+    }
+    if (q.name) nameMap.set(String(q.name).trim().toUpperCase(), { key: uKey, quote: q });
+  }
+  const cleanTicker = String(rawTicker || "").trim().toUpperCase();
+  const cleanName = String(rawName || "").replace(/（.*?）|\(.*?\)|看跌|看涨/g, "").trim();
+  const tryLookup = (token) => {
+    if (!token) return null;
+    const u = String(token).trim().toUpperCase();
+    if (upperMap.has(u)) return upperMap.get(u);
+    const stripped = u.replace(/\.(HK|SH|SZ|US)$/i, "");
+    if (strippedMap.has(stripped)) return strippedMap.get(stripped);
+    const noZero = stripped.replace(/^0+/, "");
+    if (noZero && /^\d+$/.test(noZero) && strippedMap.has(noZero)) return strippedMap.get(noZero);
+    if (nameMap.has(u)) return nameMap.get(u);
+    return null;
+  };
+  const direct = tryLookup(cleanTicker) || tryLookup(cleanName);
+  if (direct) return direct;
+  const cleanNameNorm = cleanName.replace(/[.,]/g, " ").replace(/\s+/g, " ").trim();
+  for (const [pattern, candidates, zhLabel] of GURU_QUOTE_ALIAS_RULES) {
+    if ((cleanTicker && pattern.test(cleanTicker)) || (cleanNameNorm && pattern.test(cleanNameNorm))) {
+      for (const cand of candidates) {
+        const hit = tryLookup(cand);
+        if (hit) return { key: hit.key, quote: { ...hit.quote, name: hit.quote.name || zhLabel } };
+      }
+    }
+  }
+  return null;
+}
+
+function guruQuoteItem(snapshot, id, rawName) {
+  const hit = findGuruQuote(snapshot, id, rawName);
+  if (!hit || !hit.quote) return null;
+  const q = hit.quote;
+  const sym = hit.key;
+  const inferredMarket = q.market
+    || (/\.HK$/i.test(sym) ? "hk" : (/\.(SH|SZ)$/i.test(sym) ? "a" : "us"));
+  const currency = q.currency
+    || (inferredMarket === "hk" ? "HKD" : (inferredMarket === "a" ? "CNY" : "USD"));
+  const prefix = currency === "HKD" ? "HK$" : (currency === "CNY" ? "¥" : "$");
+  const marketTag = inferredMarket === "hk" ? "港股" : (inferredMarket === "a" ? "A股" : "美股");
+  const price = Number(q.price);
+  const priceText = Number.isFinite(price) && price > 0 ? `${prefix}${price.toFixed(2)}` : "";
+  const chgText = signedPercent(q.changePercent) || "";
+  const zhName = q.name || tickerShortZh(sym, rawName || sym) || sym;
+  const klines = Array.isArray(q.klines) ? q.klines : [];
+  const history = Array.isArray(q.history) && q.history.length
+    ? q.history
+    : klines.map((bar) => (Array.isArray(bar) ? Number(bar[3]) : Number(bar?.close ?? bar))).filter((v) => Number.isFinite(v) && v > 0);
+  return {
+    id: sym,
+    market: "guru-stock",
+    group: "guru-stock",
+    name: zhName,
+    code: sym,
+    badge: `${marketTag} · 机构重仓`,
+    score: null,
+    rank: null,
+    scoreText: "机构重仓",
+    rankText: "",
+    one: [priceText, chgText, "多机构公开披露重仓"].filter(Boolean).join(" · "),
+    raw: {
+      ...q,
+      symbol: sym,
+      code: sym,
+      name: zhName,
+      sourceMarket: inferredMarket,
+      currency,
+      currencyPrefix: prefix,
+      price,
+      klines,
+      history,
+      assetType: "guru-stock",
+    },
+  };
+}
+
 function findItem(snapshot, market, id) {
   snapshot = degradeStaleActions(snapshot);
   const rawNeedle = String(id || "").trim().toUpperCase();
   if (!rawNeedle) return null;
+  if (market === "guru-stock") {
+    const gqItem = guruQuoteItem(snapshot, id);
+    if (gqItem) return gqItem;
+    return findItem(snapshot, "us", id) || findItem(snapshot, "a", id) || findItem(snapshot, "hk", id) || null;
+  }
   const needle = (market === "guru" && GURU_ID_ALIASES[rawNeedle]) ? GURU_ID_ALIASES[rawNeedle] : rawNeedle;
   const items = allItems(snapshot, market);
   const normalize = (value) => String(value || "")
@@ -1351,13 +1488,17 @@ function findItem(snapshot, market, id) {
   });
   if (found) return found;
   // A 股列表刻意只展示 10 个深度收息样本，但 20 个实时标的与全部 3 只红利 ETF 都必须能打开详情。
-  if (market === "a") return aShareDetailFallback(snapshot, id);
+  if (market === "a") return aShareDetailFallback(snapshot, id) || guruQuoteItem(snapshot, id) || null;
   // 美股同理：全池股票、宽基/红利 ETF 及三大核心指数（SPX/IXIC/DJI）均支持直接打开详情。
   if (market === "us") {
     return usPoolItems(snapshot).find((item) => normalize(item.id) === want)
       || usSleeveItems(snapshot).find((item) => normalize(item.id) === want)
       || usIndexItems(snapshot).find((item) => normalize(item.id) === want)
+      || guruQuoteItem(snapshot, id)
       || null;
+  }
+  if (market === "hk" || market === "guru") {
+    return guruQuoteItem(snapshot, id) || null;
   }
   return null;
 }
@@ -1376,6 +1517,8 @@ module.exports = {
   allItems,
   allAShareStockItems,
   findItem,
+  findGuruQuote,
+  guruQuoteItem,
   usPoolItems,
   usSleeveItems,
   usIndexItems,

@@ -15,16 +15,47 @@ const PALETTE = [
   "#A3ADB8", // 岩石灰
 ];
 
-function asciiBase64(text) {
+function utf8Base64(text) {
+  const s = String(text || "");
+  const bytes = [];
+  for (let i = 0; i < s.length; i += 1) {
+    let cp = s.charCodeAt(i);
+    if (cp < 0x80) {
+      bytes.push(cp);
+    } else if (cp < 0x800) {
+      bytes.push(0xc0 | (cp >> 6), 0x80 | (cp & 0x3f));
+    } else if (cp >= 0xd800 && cp <= 0xdbff && i + 1 < s.length) {
+      const next = s.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        cp = 0x10000 + ((cp - 0xd800) << 10) + (next - 0xdc00);
+        i += 1;
+        bytes.push(
+          0xf0 | (cp >> 18),
+          0x80 | ((cp >> 12) & 0x3f),
+          0x80 | ((cp >> 6) & 0x3f),
+          0x80 | (cp & 0x3f),
+        );
+      } else {
+        bytes.push(0xef, 0xbf, 0xbd);
+      }
+    } else {
+      bytes.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+    }
+  }
   let out = "";
-  for (let i = 0; i < text.length; i += 3) {
-    const n = (text.charCodeAt(i) << 16) | ((text.charCodeAt(i + 1) || 0) << 8) | (text.charCodeAt(i + 2) || 0);
+  for (let i = 0; i < bytes.length; i += 3) {
+    const b0 = bytes[i];
+    const b1 = i + 1 < bytes.length ? bytes[i + 1] : 0;
+    const b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
+    const n = (b0 << 16) | (b1 << 8) | b2;
     out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63]
-      + (i + 1 < text.length ? B64[(n >> 6) & 63] : "=")
-      + (i + 2 < text.length ? B64[n & 63] : "=");
+      + (i + 1 < bytes.length ? B64[(n >> 6) & 63] : "=")
+      + (i + 2 < bytes.length ? B64[n & 63] : "=");
   }
   return out;
 }
+
+const asciiBase64 = utf8Base64;
 
 const f1 = (v) => String(Math.round(Number(v) * 10) / 10);
 const f2 = (v) => String(Math.round(Number(v) * 100) / 100);
@@ -406,8 +437,10 @@ function miniMonthBarsSvg(monthCounts, {
   height = 60,
   activeColor = "#E0B879",
   peakColor = "#F3D39B",
-  emptyColor = "rgba(255,255,255,0.18)",
-  baselineColor = "rgba(255,255,255,0.16)",
+  emptyColor = "#ffffff",
+  emptyOpacity = "0.18",
+  baselineColor = "#ffffff",
+  baselineOpacity = "0.16",
 } = {}) {
   const counts = Array.from({ length: 12 }, (_, i) => Math.max(0, Number(monthCounts && monthCounts[i]) || 0));
   const maxC = Math.max(1, ...counts);
@@ -424,7 +457,7 @@ function miniMonthBarsSvg(monthCounts, {
     if (c <= 0) {
       const eh = 5;
       const ey = padTop + plotH - eh;
-      return `<rect x="${f1(x)}" y="${f1(ey)}" width="${f1(barW)}" height="${eh}" rx="2.5" fill="${emptyColor}"/>`;
+      return `<rect x="${f1(x)}" y="${f1(ey)}" width="${f1(barW)}" height="${eh}" rx="2.5" fill="${emptyColor}" fill-opacity="${emptyOpacity}"/>`;
     }
     const h = Math.max(10, (c / maxC) * plotH);
     const y = padTop + plotH - h;
@@ -433,7 +466,7 @@ function miniMonthBarsSvg(monthCounts, {
   }).join("");
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
-    + `<line x1="${padX}" y1="${padTop + plotH}" x2="${width - padX}" y2="${padTop + plotH}" stroke="${baselineColor}" stroke-width="1"/>`
+    + `<line x1="${padX}" y1="${padTop + plotH}" x2="${width - padX}" y2="${padTop + plotH}" stroke="${baselineColor}" stroke-opacity="${baselineOpacity}" stroke-width="1"/>`
     + bars
     + "</svg>";
   return toDataUri(svg);
@@ -582,6 +615,7 @@ function marketAreaSvg(values, { width = 640, height = 180, tone = "up" } = {}) 
   let stopTop = "#E85B4B";
   let topOp = "0.24";
   let gridStroke = "#F1E8E6";
+  let gridOpacity = "";
   if (tone === "down") {
     stroke = "#1D8A5B";
     stopTop = "#24A16C";
@@ -591,7 +625,8 @@ function marketAreaSvg(values, { width = 640, height = 180, tone = "up" } = {}) 
     stroke = "#DFB778";
     stopTop = "#E5BE82";
     topOp = "0.30";
-    gridStroke = "rgba(255,255,255,0.08)";
+    gridStroke = "#ffffff";
+    gridOpacity = "0.08";
   } else if (tone === "navy") {
     stroke = "#133A63";
     stopTop = "#1E5285";
@@ -601,10 +636,11 @@ function marketAreaSvg(values, { width = 640, height = 180, tone = "up" } = {}) 
 
   const g1 = f1(padTop + plotH * 0.35);
   const g2 = f1(padTop + plotH * 0.72);
+  const gridOpAttr = gridOpacity ? ` stroke-opacity="${gridOpacity}"` : "";
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
     + `<defs><linearGradient id="ma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${stopTop}" stop-opacity="${topOp}"/><stop offset="0.88" stop-color="${stopTop}" stop-opacity="0.03"/><stop offset="1" stop-color="${stopTop}" stop-opacity="0"/></linearGradient></defs>`
-    + `<line x1="${padX}" y1="${g1}" x2="${width - padX}" y2="${g1}" stroke="${gridStroke}" stroke-width="1"/>`
-    + `<line x1="${padX}" y1="${g2}" x2="${width - padX}" y2="${g2}" stroke="${gridStroke}" stroke-width="1"/>`
+    + `<line x1="${padX}" y1="${g1}" x2="${width - padX}" y2="${g1}" stroke="${gridStroke}"${gridOpAttr} stroke-width="1"/>`
+    + `<line x1="${padX}" y1="${g2}" x2="${width - padX}" y2="${g2}" stroke="${gridStroke}"${gridOpAttr} stroke-width="1"/>`
     + `<path d="${area}" fill="url(#ma)"/>`
     + `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`
     + `<circle cx="${f1(end[0])}" cy="${f1(end[1])}" r="4.2" fill="${stroke}"/>`
@@ -1106,26 +1142,101 @@ function uiMiniIconSvg(kind) {
   return "";
 }
 
+/**
+ * 纯矢量二维散点图 (scatterSvg)
+ * 用于港股历史新股「暗盘 × 首日涨跌」对照，彻底替代原生 <canvas type="2d">，零白屏零重试超时。
+ */
+function scatterSvg(points, highlightPoint = null, opts = {}) {
+  const isHighlightObj = highlightPoint && typeof highlightPoint === "object"
+    && Number.isFinite(Number(highlightPoint.x)) && Number.isFinite(Number(highlightPoint.y));
+  const resolvedOpts = isHighlightObj ? (opts || {}) : ((highlightPoint && typeof highlightPoint === "object") ? highlightPoint : (opts || {}));
+  const width = Number(resolvedOpts.width) > 0 ? Number(resolvedOpts.width) : 340;
+  const height = Number(resolvedOpts.height) > 0 ? Number(resolvedOpts.height) : 168;
+  const focusColor = resolvedOpts.focusColor || "#133A63";
+  const cohortColor = resolvedOpts.cohortColor || "#C89B5E";
+  const bgColor = resolvedOpts.bgColor || "#FAFBFD";
+
+  const basePoints = (Array.isArray(points) ? points : [])
+    .filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
+    .map((p) => ({
+      x: Number(p.x),
+      y: Number(p.y),
+      tone: p.tone || (p.highlight ? "focus" : "cohort"),
+    }));
+  const allPoints = isHighlightObj
+    ? [...basePoints, { x: Number(highlightPoint.x), y: Number(highlightPoint.y), tone: "focus" }]
+    : basePoints;
+  if (!allPoints.length) return "";
+
+  const padX = 16;
+  const padY = 14;
+  const plotW = Math.max(40, width - padX * 2);
+  const plotH = Math.max(40, height - padY * 2);
+  const xs = allPoints.map((p) => p.x);
+  const ys = allPoints.map((p) => p.y);
+  const xMin = Math.min(0, ...xs);
+  const xMax = Math.max(0, ...xs);
+  const yMin = Math.min(0, ...ys);
+  const yMax = Math.max(0, ...ys);
+  const xPad = Math.max(xMax - xMin, 10) * 0.22;
+  const yPad = Math.max(yMax - yMin, 10) * 0.22;
+  const xLo = xMin - xPad;
+  const xHi = xMax + xPad;
+  const yLo = yMin - yPad;
+  const yHi = yMax + yPad;
+  const xAt = (v) => padX + ((v - xLo) / (xHi - xLo)) * plotW;
+  const yAt = (v) => padY + (1 - (v - yLo) / (yHi - yLo)) * plotH;
+
+  const zx = xAt(0);
+  const zy = yAt(0);
+  const zeroLines = (xLo < 0 && xHi > 0
+    ? `<line x1="${f1(zx)}" y1="${padY}" x2="${f1(zx)}" y2="${f1(padY + plotH)}" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 3"/>`
+    : "")
+    + (yLo < 0 && yHi > 0
+      ? `<line x1="${padX}" y1="${f1(zy)}" x2="${f1(padX + plotW)}" y2="${f1(zy)}" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 3"/>`
+      : "");
+
+  const cohortDots = [];
+  const focusDots = [];
+  for (const pt of allPoints) {
+    const cx = f1(xAt(pt.x));
+    const cy = f1(yAt(pt.y));
+    if (pt.tone === "cohort") {
+      cohortDots.push(`<circle cx="${cx}" cy="${cy}" r="5.2" fill="${cohortColor}" fill-opacity="0.22"/><circle cx="${cx}" cy="${cy}" r="3.4" fill="${cohortColor}"/>`);
+    } else {
+      focusDots.push(`<circle cx="${cx}" cy="${cy}" r="9.5" fill="${focusColor}" fill-opacity="0.16"/><circle cx="${cx}" cy="${cy}" r="5.2" fill="${focusColor}" stroke="#FFFFFF" stroke-width="1.6"/>`);
+    }
+  }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
+    + `<rect x="${padX}" y="${padY}" width="${f1(plotW)}" height="${f1(plotH)}" rx="8" fill="${bgColor}" stroke="#E3E8F0" stroke-width="1"/>`
+    + zeroLines
+    + cohortDots.join("")
+    + focusDots.join("")
+    + "</svg>";
+  return toDataUri(svg);
+}
+
 function meUiIcons() {
   return {
-    navHomeOn: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M8 22L24 9l16 13v16a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V22z" fill="#133A63"/><rect x="20" y="27" width="8" height="13" rx="1" fill="#FFFFFF"/></svg>`),
-    navHomeOff: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M8 22L24 9l16 13v16a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V22z" stroke="#64748B" stroke-width="3" stroke-linejoin="round"/><path d="M20 40V28h8v12" stroke="#64748B" stroke-width="2.8" stroke-linejoin="round"/></svg>`),
-    navMeOff: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="16" r="7.5" stroke="#64748B" stroke-width="3"/><path d="M10 39c1.8-6.8 7.2-11 14-11s12.2 4.2 14 11" stroke="#64748B" stroke-width="3" stroke-linecap="round"/></svg>`),
-    navMeOn: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="16" r="8" fill="#133A63"/><path d="M9.5 39.5c1.8-7.2 7.5-11.5 14.5-11.5s12.7 4.3 14.5 11.5" fill="#133A63"/></svg>`),
-    crownEmblem: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 48" fill="none"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F9DF9F"/><stop offset="55%" stop-color="#E3B15A"/><stop offset="100%" stop-color="#C2882E"/></linearGradient></defs><path d="M16 36l4-19 12 10 12-15 12 15 12-10 4 19H16z" fill="url(#cg)"/><rect x="16" y="39" width="56" height="5" rx="2.5" fill="url(#cg)"/><circle cx="20" cy="14" r="3" fill="#F9DF9F"/><circle cx="44" cy="9" r="3.5" fill="#F9DF9F"/><circle cx="68" cy="14" r="3" fill="#F9DF9F"/></svg>`),
-    wheatLeft: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 48" fill="none"><path d="M26 42C14 35 9 23 11 8" stroke="#E5B869" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="10" cy="14" rx="3" ry="6" transform="rotate(-28 10 14)" fill="#F1CA82"/><ellipse cx="12" cy="23" rx="3" ry="6" transform="rotate(-20 12 23)" fill="#E5B869"/><ellipse cx="16" cy="32" rx="3" ry="6" transform="rotate(-12 16 32)" fill="#D6A24C"/><ellipse cx="17" cy="18" rx="2.6" ry="5.5" transform="rotate(24 17 18)" fill="#F1CA82"/><ellipse cx="20" cy="27" rx="2.6" ry="5.5" transform="rotate(30 20 27)" fill="#E5B869"/></svg>`),
-    wheatRight: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 48" fill="none"><path d="M6 42C18 35 23 23 21 8" stroke="#E5B869" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="22" cy="14" rx="3" ry="6" transform="rotate(28 22 14)" fill="#F1CA82"/><ellipse cx="20" cy="23" rx="3" ry="6" transform="rotate(20 20 23)" fill="#E5B869"/><ellipse cx="16" cy="32" rx="3" ry="6" transform="rotate(12 16 32)" fill="#D6A24C"/><ellipse cx="15" cy="18" rx="2.6" ry="5.5" transform="rotate(-24 15 18)" fill="#F1CA82"/><ellipse cx="12" cy="27" rx="2.6" ry="5.5" transform="rotate(-30 12 27)" fill="#E5B869"/></svg>`),
-    perkRank: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><rect x="10" y="25" width="6" height="13" rx="1.8" fill="#D49B3E"/><rect x="21" y="17" width="6" height="21" rx="1.8" fill="#D49B3E"/><rect x="32" y="10" width="6" height="28" rx="1.8" fill="#B87E24"/><path d="M8 38.5h32" stroke="#B87E24" stroke-width="2.6" stroke-linecap="round"/></svg>`),
-    perkShield: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M24 9l13 5v9.5c0 8.2-5.4 14.8-13 17.5-7.6-2.7-13-9.3-13-17.5V14l13-5z" fill="#FDE6B6" stroke="#C68B2C" stroke-width="2.8" stroke-linejoin="round"/><path d="M18.5 24l3.8 3.8 7.5-7.6" stroke="#B4781E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
-    perkCompare: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M11 18h24l-5.5-5.5M37 30H13l5.5 5.5" stroke="#C68B2C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
-    perkGlobe: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="14" fill="#FDE6B6" stroke="#C68B2C" stroke-width="2.8"/><ellipse cx="24" cy="24" rx="6.5" ry="14" stroke="#B4781E" stroke-width="2.4"/><path d="M10.5 24h27" stroke="#B4781E" stroke-width="2.4"/></svg>`),
-    perkClub: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M10 15a5 5 0 0 1 5-5h18a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H21l-7.5 5.5V33H15a5 5 0 0 1-5-5V15z" fill="#FDE6B6" stroke="#C68B2C" stroke-width="2.8" stroke-linejoin="round"/><circle cx="19" cy="21.5" r="2" fill="#B4781E"/><circle cx="24" cy="21.5" r="2" fill="#B4781E"/><circle cx="29" cy="21.5" r="2" fill="#B4781E"/></svg>`),
-    trustPay: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M24 8l13 5v10c0 8.2-5.5 14.8-13 17.5C16.5 37.8 11 31.2 11 23V13l13-5z" stroke="#183660" stroke-width="2.8" stroke-linejoin="round"/><path d="M18.5 24l3.8 3.8 7.5-7.6" stroke="#183660" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
-    trustRefund: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M13 21A11.5 11.5 0 0 1 34 15.5L36.5 18M36.5 11.5V18H30M35 27A11.5 11.5 0 0 1 14 32.5L11.5 30M11.5 36.5V30H18" stroke="#183660" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
-    trustData: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><rect x="12" y="21" width="24" height="18" rx="3.5" stroke="#183660" stroke-width="2.8"/><path d="M17 21v-5a7 7 0 0 1 14 0v5" stroke="#183660" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="30" r="2.4" fill="#183660"/></svg>`),
-    peaksWatermark: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 120" preserveAspectRatio="none"><path d="M0 105L110 56l78 34 128-64 114 54 170-48v88H0z" fill="#133A63" fill-opacity="0.045"/><path d="M0 112L165 74l105 28 148-44 182 40v22H0z" fill="#C89B5E" fill-opacity="0.06"/></svg>`),
+    navHomeOn: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none"><path d="M8 22L24 9l16 13v16a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V22z" fill="#133A63"/><rect x="20" y="27" width="8" height="13" rx="1" fill="#FFFFFF"/></svg>`),
+    navHomeOff: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none"><path d="M8 22L24 9l16 13v16a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V22z" stroke="#64748B" stroke-width="3" stroke-linejoin="round"/><path d="M20 40V28h8v12" stroke="#64748B" stroke-width="2.8" stroke-linejoin="round"/></svg>`),
+    navMeOff: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none"><circle cx="24" cy="16" r="7.5" stroke="#64748B" stroke-width="3"/><path d="M10 39c1.8-6.8 7.2-11 14-11s12.2 4.2 14 11" stroke="#64748B" stroke-width="3" stroke-linecap="round"/></svg>`),
+    navMeOn: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none"><circle cx="24" cy="16" r="8" fill="#133A63"/><path d="M9.5 39.5c1.8-7.2 7.5-11.5 14.5-11.5s12.7 4.3 14.5 11.5" fill="#133A63"/></svg>`),
+    crownEmblem: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 48" width="88" height="48" fill="none"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F9DF9F"/><stop offset="55%" stop-color="#E3B15A"/><stop offset="100%" stop-color="#C2882E"/></linearGradient></defs><path d="M16 36l4-19 12 10 12-15 12 15 12-10 4 19H16z" fill="url(#cg)"/><rect x="16" y="39" width="56" height="5" rx="2.5" fill="url(#cg)"/><circle cx="20" cy="14" r="3" fill="#F9DF9F"/><circle cx="44" cy="9" r="3.5" fill="#F9DF9F"/><circle cx="68" cy="14" r="3" fill="#F9DF9F"/></svg>`),
+    wheatLeft: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 48" width="32" height="48" fill="none"><path d="M26 42C14 35 9 23 11 8" stroke="#E5B869" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="10" cy="14" rx="3" ry="6" transform="rotate(-28 10 14)" fill="#F1CA82"/><ellipse cx="12" cy="23" rx="3" ry="6" transform="rotate(-20 12 23)" fill="#E5B869"/><ellipse cx="16" cy="32" rx="3" ry="6" transform="rotate(-12 16 32)" fill="#D6A24C"/><ellipse cx="17" cy="18" rx="2.6" ry="5.5" transform="rotate(24 17 18)" fill="#F1CA82"/><ellipse cx="20" cy="27" rx="2.6" ry="5.5" transform="rotate(30 20 27)" fill="#E5B869"/></svg>`),
+    wheatRight: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 48" width="32" height="48" fill="none"><path d="M6 42C18 35 23 23 21 8" stroke="#E5B869" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="22" cy="14" rx="3" ry="6" transform="rotate(28 22 14)" fill="#F1CA82"/><ellipse cx="20" cy="23" rx="3" ry="6" transform="rotate(20 20 23)" fill="#E5B869"/><ellipse cx="16" cy="32" rx="3" ry="6" transform="rotate(12 16 32)" fill="#D6A24C"/><ellipse cx="15" cy="18" rx="2.6" ry="5.5" transform="rotate(-24 15 18)" fill="#F1CA82"/><ellipse cx="12" cy="27" rx="2.6" ry="5.5" transform="rotate(-30 12 27)" fill="#E5B869"/></svg>`),
+    perkRank: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none"><rect x="10" y="25" width="6" height="13" rx="1.8" fill="#D49B3E"/><rect x="21" y="17" width="6" height="21" rx="1.8" fill="#D49B3E"/><rect x="32" y="10" width="6" height="28" rx="1.8" fill="#B87E24"/><path d="M8 38.5h32" stroke="#B87E24" stroke-width="2.6" stroke-linecap="round"/></svg>`),
+    perkShield: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none"><path d="M24 9l13 5v9.5c0 8.2-5.4 14.8-13 17.5-7.6-2.7-13-9.3-13-17.5V14l13-5z" fill="#FDE6B6" stroke="#C68B2C" stroke-width="2.8" stroke-linejoin="round"/><path d="M18.5 24l3.8 3.8 7.5-7.6" stroke="#B4781E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
+    perkCompare: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none"><path d="M11 18h24l-5.5-5.5M37 30H13l5.5 5.5" stroke="#C68B2C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
+    perkGlobe: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none"><circle cx="24" cy="24" r="14" fill="#FDE6B6" stroke="#C68B2C" stroke-width="2.8"/><ellipse cx="24" cy="24" rx="6.5" ry="14" stroke="#B4781E" stroke-width="2.4"/><path d="M10.5 24h27" stroke="#B4781E" stroke-width="2.4"/></svg>`),
+    perkClub: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none"><path d="M10 15a5 5 0 0 1 5-5h18a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H21l-7.5 5.5V33H15a5 5 0 0 1-5-5V15z" fill="#FDE6B6" stroke="#C68B2C" stroke-width="2.8" stroke-linejoin="round"/><circle cx="19" cy="21.5" r="2" fill="#B4781E"/><circle cx="24" cy="21.5" r="2" fill="#B4781E"/><circle cx="29" cy="21.5" r="2" fill="#B4781E"/></svg>`),
+    trustPay: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none"><path d="M24 8l13 5v10c0 8.2-5.5 14.8-13 17.5C16.5 37.8 11 31.2 11 23V13l13-5z" stroke="#183660" stroke-width="2.8" stroke-linejoin="round"/><path d="M18.5 24l3.8 3.8 7.5-7.6" stroke="#183660" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
+    trustRefund: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none"><path d="M13 21A11.5 11.5 0 0 1 34 15.5L36.5 18M36.5 11.5V18H30M35 27A11.5 11.5 0 0 1 14 32.5L11.5 30M11.5 36.5V30H18" stroke="#183660" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
+    trustData: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none"><rect x="12" y="21" width="24" height="18" rx="3.5" stroke="#183660" stroke-width="2.8"/><path d="M17 21v-5a7 7 0 0 1 14 0v5" stroke="#183660" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="30" r="2.4" fill="#183660"/></svg>`),
+    peaksWatermark: toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 120" width="600" height="120" preserveAspectRatio="none"><path d="M0 105L110 56l78 34 128-64 114 54 170-48v88H0z" fill="#133A63" fill-opacity="0.045"/><path d="M0 112L165 74l105 28 148-44 182 40v22H0z" fill="#C89B5E" fill-opacity="0.06"/></svg>`),
     homePeaksHero: toDataUri(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 480" preserveAspectRatio="none">`
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 480" width="750" height="480" preserveAspectRatio="none">`
       + `<defs>`
       + `<linearGradient id="hs" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0%" stop-color="#051323"/><stop offset="40%" stop-color="#0D2644"/><stop offset="78%" stop-color="#173D6A"/><stop offset="100%" stop-color="#214E82"/></linearGradient>`
       + `<radialGradient id="hg" cx="0.74" cy="0.50" r="0.58"><stop offset="0%" stop-color="#FCE4B4" stop-opacity="0.38"/><stop offset="42%" stop-color="#D8A760" stop-opacity="0.14"/><stop offset="100%" stop-color="#102C4E" stop-opacity="0"/></radialGradient>`
@@ -1152,6 +1263,8 @@ function meUiIcons() {
 
 module.exports = {
   PALETTE,
+  toDataUri,
+  scatterSvg,
   donutSvg,
   gaugeSvg,
   groupedBarsSvg,

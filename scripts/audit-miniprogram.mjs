@@ -1050,7 +1050,7 @@ assert(
   "详情页没有接入研究工作台",
 );
 assert(memberTemplate.includes('open-type="contact"'), "会员页缺少微信客服入口");
-assert(memberPageSource.includes("purchase(planId") && memberPageSource.includes("adultConfirmed: true") && memberPageSource.includes('url: "/pages/legal/index"'), "会员页缺少直达支付、成年确认或完整协议入口");
+assert(memberPageSource.includes("purchase(planId") && memberPageSource.includes("adultConfirmed: true") && (memberPageSource.includes('openPage("/pages/legal/index")') || memberPageSource.includes('url: "/pages/legal/index"')), "会员页缺少直达支付、成年确认或完整协议入口");
 assert(
   memberService.includes("preparePurchase")
     && memberService.includes("wx.requestPayment")

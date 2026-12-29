@@ -1,7 +1,7 @@
 const { loadSnapshot } = require("../../data/store");
 const { freshnessBanner } = require("../../utils/freshness-ui");
 const { allItems, groupDefinitions, shortCompanyName, shortOrgName, matchesGroup, aShareDividendStability, tickerShortZh } = require("../../utils/answers");
-const { goHome } = require("../../utils/nav");
+const { goHome, openPage } = require("../../utils/nav");
 const { setDetailSeed } = require("../../utils/nav-seed");
 const { track } = require("../../utils/analytics");
 const { RESEARCH_DISCLAIMER } = require("../../utils/disclaimer");
@@ -10,8 +10,33 @@ const { goldPlanView } = require("../../utils/market-lenses");
 const { buildStrategySignal } = require("../../utils/strategy-signals");
 const strategyEvidence = require("../../data/strategy-evidence");
 const { buildHkHistoryStats, buildHkIndustryStats, buildHkSponsorStats } = require("../../utils/hk-history-stats");
-const { donutSvg, cleanSparkSvg } = require("../../utils/svg-charts");
+const { donutSvg, toDataUri } = require("../../utils/svg-charts");
 const { sampleSeries } = require("../../utils/sparkline");
+
+function miniListSparkSvg(values, width = 136, height = 38) {
+  const ptsRaw = sampleSeries((Array.isArray(values) ? values : []).map(Number).filter((v) => Number.isFinite(v) && v > 0), 16);
+  if (ptsRaw.length < 2) return "";
+  const lo = Math.min(...ptsRaw);
+  const hi = Math.max(...ptsRaw);
+  const span = Math.max(hi - lo, 1e-6);
+  const padX = 4;
+  const padY = 5;
+  const plotW = width - padX * 2;
+  const plotH = height - padY * 2;
+  const stepX = plotW / (ptsRaw.length - 1);
+  const coords = ptsRaw.map((v, i) => [
+    Math.round(padX + i * stepX),
+    Math.round((padY + (1 - (v - lo) / span) * plotH) * 2) / 2,
+  ]);
+  const d = coords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join("");
+  const last = coords[coords.length - 1];
+  const stroke = ptsRaw[ptsRaw.length - 1] >= ptsRaw[0] ? "#d84a3a" : "#1d8a5b";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
+    + `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
+    + `<circle cx="${last[0]}" cy="${last[1]}" r="2.6" fill="${stroke}"/>`
+    + `</svg>`;
+  return toDataUri(svg);
+}
 const { marketSources } = require("../../utils/sources");
 const { SMART_MONEY_PROFILES } = require("../../utils/smart-money");
 // 页头那句「数据截至 …」和新闻资讯页共用同一个写法：同一份快照在两个页面上
@@ -311,7 +336,7 @@ Page({
             : []);
         const minSparkPts = market === "hk" ? 3 : 10;
         const sparkSrc = (this.data.showAllItems || index < 5) && (market === "us" || market === "a" || market === "hk") && rawHist.length >= minSparkPts
-          ? cleanSparkSvg(sampleSeries(rawHist, 24), { width: 136, height: 38 })
+          ? miniListSparkSvg(rawHist, 136, 38)
           : "";
         const _lazyHist = !sparkSrc && (market === "us" || market === "a" || market === "hk") && rawHist.length >= minSparkPts ? rawHist : null;
 
@@ -395,6 +420,11 @@ Page({
         items.forEach((entry) => { entry.strategyLabel = ""; });
       }
       this._fullItems = items;
+      this._sourceLinks = marketSources(snapshot, this.data.market);
+      const shownClean = (showAll ? items : items.slice(0, 5)).map(({ _lazyHist: _lh, overlap: _ov, ...rest }) => rest);
+      const compactItems = items.length <= 5
+        ? items.map(({ sparkSrc: _spark, _lazyHist: _lh, overlap: _ov, ...rest }) => rest)
+        : [];
       this.setData({
         market: this.data.market,
         meta: this.data.meta,
@@ -410,16 +440,16 @@ Page({
         groupHelp,
         statsBanner,
         hkStatsVisual,
-        items: items.map(({ sparkSrc: _spark, _lazyHist: _lh, ...rest }) => rest),
+        items: compactItems,
         itemsTotal: items.length,
-        itemsShown: (showAll ? items : items.slice(0, 5)).map(({ _lazyHist: _lh, ...rest }) => rest),
+        itemsShown: shownClean,
         source,
         freshness: freshnessBanner(source, meta.kind),
-        sourceLinks: marketSources(snapshot, this.data.market),
+        sourceLinks: this.data.sourcesOpen ? this._sourceLinks : this._sourceLinks.map((s) => ({ name: s.name, url: s.url })),
         dataAsOf: asOfText(snapshot && snapshot.updatedAt, meta.kind),
       });
       wx.setNavigationBarTitle({ title: group ? group.title : "研究明细" });
-    }, done, { force });
+    }, done, { force, market: this.data.market });
   },
   // 分组切换。原来换一个分组得先退回上一页再点进来，现在和新闻资讯页的筛选条
   // 一样就地切换。切完把页面滚回顶部，否则会停在上一组的滚动位置上，
@@ -439,10 +469,10 @@ Page({
     const next = !this.data.showAllItems;
     const all = (this._fullItems || this.data.items || []).map((row) => {
       if (next && !row.sparkSrc && row._lazyHist) {
-        row.sparkSrc = cleanSparkSvg(sampleSeries(row._lazyHist, 24), { width: 136, height: 38 });
+        row.sparkSrc = miniListSparkSvg(row._lazyHist, 136, 38);
         row._lazyHist = null;
       }
-      const { _lazyHist: _lh, ...clean } = row;
+      const { _lazyHist: _lh, overlap: _ov, ...clean } = row;
       return clean;
     });
     this.setData({
@@ -484,7 +514,7 @@ Page({
         primaryJudgment: item.badge || "",
       });
     }
-    wx.navigateTo({ url: `/pages/detail/index?market=${this.data.market}&id=${encodeURIComponent(id)}` });
+    openPage(`/pages/detail/index?market=${this.data.market}&id=${encodeURIComponent(id)}`);
   },
   // 遮罩点空白处关，正文里点字不关：catchtap 得有个真方法接住冒泡。
   noop() {},

@@ -1,20 +1,23 @@
 <view class="page-shell member-shell {{state.active ? 'member-shell-active' : ''}}">
   <view class="member-status-card">
     <view class="member-hero-copy">
-      <text class="status-value {{state.active ? 'active' : ''}}">{{state.active ? '会员已开通' : '会员未开通'}}</text>
-      <text class="member-title">个人投资逻辑哨兵</text>
+      <text class="status-value active">{{state.active ? '会员已开通' : '望岳 · 年度会员与实盘舱'}}</text>
+      <text wx:if="{{state.plans.length}}" class="member-title">个人投资逻辑哨兵</text>
+      <text wx:else class="member-title">全球资产与家庭现金流会员</text>
       <text wx:if="{{state.statusDetail}}" class="status-detail">{{state.statusDetail}}</text>
       <text wx:if="{{!state.active && state.plans.length}}" class="member-subtitle">写理由 · 盯变化 · 复盘</text>
+      <text wx:elif="{{!state.plans.length}}" class="member-subtitle">港美股打新与宽基 · 海外身份避坑 · 主理人全年1v1陪伴</text>
       <view wx:if="{{!state.active && state.plans.length}}" class="member-price-row">
         <text class="member-price">{{state.plans[0].priceMain}}<text class="member-price-unit"> {{state.plans[0].priceUnit}}</text></text>
         <text class="member-term">365 天 · 不自动续费</text>
       </view>
+      <view wx:if="{{!state.plans.length}}" class="member-upgrade-actions">
+        <view class="member-cta-gold" bindtap="openCommunity" role="button" aria-role="button">查看会员权益与实时席位 ›</view>
+        <view class="member-cta-ghost" bindtap="openWorkspace" role="button" aria-role="button">先试后买：体验家庭现金流沙盘 ›</view>
+      </view>
     </view>
-    <view class="member-hero-image-wrap"><image src="/assets/home/member.svg" mode="aspectFit" aria-hidden="true"></image></view>
   </view>
 
-  <!-- 原来是「写／理由」「盯／变化」「复／盘」，第三格把「复盘」拆成两行，
-       而且三格都不告诉会员里面现在有什么。第二行换成真实计数，读完再决定点哪个。 -->
   <view wx:if="{{state.active}}" class="member-shortcuts">
     <view
       wx:for="{{shortcuts}}"
@@ -38,11 +41,6 @@
     <button class="query-button" bindtap="manualQuery" data-order="{{lastOrderId}}" loading="{{querying}}" disabled="{{querying}}">刷新权益</button>
   </view>
 
-  <view wx:if="{{!state.active && !state.plans.length}}" class="state-note payment-closed">{{state.paymentReason || '支付通道准备中'}}</view>
-
-  <!-- 订单的状态、金额、单号、有效期云函数一直在返回（publicOrders），页面
-       上却没有任何一处渲染：付过款的人查不到自己的记录，付款没到账的人也只
-       能靠本次会话残留的 lastOrderId 去查单，退出重进就查不了了。 -->
   <view wx:if="{{state.orders.length}}" class="order-panel">
     <view class="order-head">
       <text class="order-title">购买记录</text>
@@ -68,8 +66,6 @@
   </view>
 
   <view class="member-links">
-    <!-- 会员协议与退款规则原来只挂在未开通时的套餐卡里，已开通的人在这个
-         页面上反而没有入口。 -->
     <button class="legal-link" bindtap="openLegal">会员协议与退款规则 <text>›</text></button>
     <button class="support-link" open-type="contact" show-message-card="true">支付问题联系客服</button>
   </view>

@@ -458,14 +458,13 @@
         <block wx:if="{{activeCharts.length}}">
           <template wx:for="{{activeCharts}}" wx:key="title" is="chart-visual" data="{{item: item}}" />
         </block>
-        <view wx:if="{{view.dynamics.eventVerified || !(view.dynamics.filingCards && view.dynamics.filingCards.length)}}" class="section-card">
+        <view wx:if="{{view.dynamics.eventVerified}}" class="section-card">
           <text class="block-title">近期公司事件</text>
           <text class="analysis-body">{{view.dynamics.event}}</text>
-          <text wx:if="{{view.dynamics.eventVerified}}" class="collapsed-hint">官方原文见来源；同期发生不代表涨跌原因。</text>
         </view>
         <text wx:if="{{view.dynamics.heat}}" class="module-answer">{{view.dynamics.heat}}</text>
         <view class="section-card" wx:if="{{view.dynamics.filingCards && view.dynamics.filingCards.length}}">
-          <text class="block-title">同期公开公告原文</text>
+          <text class="block-title">SEC 公开公告</text>
           <view
             wx:for="{{view.dynamics.filingCards}}"
             wx:key="key"
@@ -482,13 +481,26 @@
             </view>
             <text class="filing-summary">{{item.summary}}</text>
           </view>
-          <text class="collapsed-hint">公告与股价同期发生，不代表涨跌原因。</text>
+        </view>
+        <view class="section-card" wx:elif="{{!view.dynamics.eventVerified && view.dynamics.snapshotBars && view.dynamics.snapshotBars.length}}">
+          <text class="block-title">52周区间与核心财务速览</text>
+          <view class="health-bars-box">
+            <view wx:for="{{view.dynamics.snapshotBars}}" wx:key="key" class="health-bar-row">
+              <view class="health-bar-head">
+                <text class="health-bar-k">{{item.label}}</text>
+                <text class="health-bar-v tone-{{item.tone}}">{{item.valueText}}</text>
+              </view>
+              <view class="health-bar-track">
+                <view class="health-bar-fill tone-{{item.tone}}" style="width: {{item.percent}}%;"></view>
+              </view>
+            </view>
+          </view>
         </view>
         <view class="section-card" wx:elif="{{view.dynamics.filings}}">
           <text class="block-title">同期公开备案</text>
           <text class="analysis-body">{{view.dynamics.filings}}</text>
         </view>
-        <view wx:if="{{!activeCharts.length && !view.dynamics.filings}}" class="module-empty">近期没有足够的动态数据。</view>
+        <view wx:if="{{!activeCharts.length && !view.dynamics.eventVerified && !(view.dynamics.filingCards && view.dynamics.filingCards.length) && !(view.dynamics.snapshotBars && view.dynamics.snapshotBars.length) && !view.dynamics.filings}}" class="module-empty">近期没有足够的动态数据。</view>
       </view>
 
       <view wx:if="{{activeModule == 'dynamics' && view.market == 'gold'}}" class="module-content">
@@ -505,7 +517,7 @@
         <view wx:if="{{dividendCalcView}}" class="section-card div-calc-card">
           <view class="div-calc-head">
             <text class="block-title">持股分红与复投试算</text>
-            <text class="div-calc-year">{{dividendCalcView.year}}年度已实施</text>
+            <text class="div-calc-year">{{dividendCalcView.yearLabel || (dividendCalcView.year + '年度已实施')}}</text>
           </view>
           <view class="div-calc-pills">
             <text class="div-calc-pill {{dividendShares === 100 ? 'is-active' : ''}}" data-shares="100" bindtap="selectDividendShares" aria-role="button">100股</text>
@@ -535,7 +547,7 @@
             <view class="div-calc-metric">
               <text class="div-calc-k">{{dividendCalcView.costLabel}}</text>
               <text class="div-calc-v is-sub">{{dividendCalcView.costText}}</text>
-              <text class="div-sub-tag">{{dividendCalcView.costDiffText}} · {{dividendYears || 1}}年摊薄至 {{dividendCalcView.dilutedCostText}}/股</text>
+              <text class="div-sub-tag">{{dividendCalcView.costDiffText}} · {{dividendYears || 1}}年摊薄至 {{dividendCalcView.dilutedCostText}}/{{dividendCalcView.unitWord || '股'}}</text>
             </view>
           </view>
           <view class="drip-box">

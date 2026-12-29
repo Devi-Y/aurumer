@@ -1591,6 +1591,79 @@
   background: #f6f7f8;
 }
 
+.a-fund-switcher {
+  display: flex;
+  gap: 10rpx;
+  margin-bottom: 16rpx;
+}
+
+.a-fund-pill {
+  flex: 1;
+  min-width: 0;
+  height: 56rpx;
+  padding: 0 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(19, 58, 99, 0.10);
+  color: #475569;
+  font-size: 23rpx;
+  font-weight: 680;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.a-fund-pill.is-active {
+  background: #133a63;
+  border-color: #133a63;
+  color: #ffffff;
+  font-weight: 780;
+}
+
+.a-cal-jump-bar {
+  margin-top: 16rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 16rpx;
+  background: #f6f8fb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.a-cal-jump-lbl {
+  color: #475569;
+  font-size: 24rpx;
+  font-weight: 640;
+}
+
+.a-cal-jump-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.a-cal-jump-pill {
+  height: 48rpx;
+  padding: 0 18rpx;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999rpx;
+  background: #133a63;
+  color: #ffffff;
+  font-size: 23rpx;
+  font-weight: 720;
+}
+
+.guru-holds.is-history-fallback {
+  margin-top: 14rpx;
+}
+
 .a-fund-card .a-row-between {
   display: flex;
   align-items: flex-start;

@@ -70,13 +70,22 @@ function slimForMiniProgram(data) {
     });
   }
   if (next.globalMarkets && typeof next.globalMarkets === "object") {
-    if (next.globalMarkets.calendar && typeof next.globalMarkets.calendar === "object") {
-      const cal = next.globalMarkets.calendar;
+    const cal = (next.globalMarkets.calendar && typeof next.globalMarkets.calendar === "object")
+      ? next.globalMarkets.calendar
+      : null;
+    const rawMacros = cal && Array.isArray(cal.macros) && cal.macros.length
+      ? cal.macros
+      : Array.isArray(next.globalMarkets.upcomingMacro)
+        ? next.globalMarkets.upcomingMacro
+        : (next.globalMarkets.upcomingMacro && typeof next.globalMarkets.upcomingMacro === "object"
+          ? [next.globalMarkets.upcomingMacro]
+          : []);
+    if (cal || rawMacros.length) {
       next.globalMarkets = {
         ...next.globalMarkets,
         calendar: {
-          upcomingDividends: Array.isArray(cal.upcomingDividends) ? cal.upcomingDividends.slice(0, 10) : [],
-          macros: Array.isArray(cal.macros) ? cal.macros.slice(0, 6) : [],
+          upcomingDividends: cal && Array.isArray(cal.upcomingDividends) ? cal.upcomingDividends.slice(0, 10) : [],
+          macros: rawMacros.slice(0, 6),
         },
       };
     }
@@ -143,33 +152,155 @@ const hkDatesModule = await readFile(path.join(root, "miniprogram/utils/hk-date-
 await writeFile(path.join(root, "assets/hk-date-state.js"),
   `// Generated from miniprogram/utils/hk-date-state.js.\n(function () {\n${hkDatesModule.replace("module.exports =", "globalThis.AurumHKDates =")}\n})();\n`);
 
+const EXTRA_SEARCH_ALIASES = {
+  "515180": "红利etf 中证红利 易方达中证红利 etf hletf",
+  "512890": "红利低波 红利低波etf 华泰柏瑞 中证红利低波 etf hldbetf",
+  "510880": "上证红利 上证红利etf 红利etf 华泰柏瑞 etf szhletf",
+  spx: "spx 标普 标普500 标普500指数 美股大盘 sp500",
+  ixic: "ixic 纳指 纳斯达克 纳斯达克指数 纳斯达克综合 纳指100 nasdaq",
+  dji: "dji 道指 道琼斯 道琼斯指数 道琼斯工业指数 dow",
+  buffett: "巴菲特 股神 伯克希尔 bft",
+  munger: "芒格 查理芒格 mg",
+  lilu: "李录 喜马拉雅 ll",
+  ackman: "阿克曼 潘兴广场 akm",
+  dalio: "达利欧 桥水 桥水基金 dlo qs",
+  druckenmiller: "德鲁肯米勒 杜肯 dlkml",
+  wood: "木头姐 方舟 ark mtj",
+  burry: "大空头 伯里 迈克尔伯里 dkt",
+  leopold: "leopold 阿申布伦纳 situational awareness ai基金",
+  "value-partners-classic": "惠理 惠理价值 惠理基金 value-partners valuepartners hl",
+  "fidelity-china-special": "富达 富达中国 富达特殊情况 fidelity fd",
+  "jpm-china-growth": "摩根 摩根中国 摩根基金 jpmorgan",
+  "chinaamc-largecap": "华夏 华夏大盘 华夏基金 王亚伟",
+  "fullgoal-tianhui": "富国 富国天惠 朱少醒",
+  "xq-herun": "兴全 兴全合润 谢治宇",
+  track: "黄金 沪金 上海金 国际金 伦敦金 金价 au9999 hj shj",
+  plan: "黄金区间 金价区间 黄金对照 观察区",
+};
+
+function mergeHaystackTokens(existing, extra, suffix = "") {
+  const parts = `${existing || ""} ${extra || ""} ${suffix || ""}`
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  return [...new Set(parts)].join(" ");
+}
+
+function buildEnhancedSearchIndexJs(sanitized) {
+  const { payload } = buildPrebakedSearchIndex(sanitized);
+  const rows = (payload?.rows || []).map((r) => ({ ...r }));
+  const byKey = new Map(rows.map((r) => [r.key, r]));
+
+  for (const f of (sanitized?.aShare?.funds || [])) {
+    if (!f || !f.code) continue;
+    const norm = String(f.code).replace(/\.(SH|SZ)$/i, "").toUpperCase();
+    const key = `a:${norm}`;
+    if (!byKey.has(key)) {
+      const code = /\.(SH|SZ)$/i.test(f.code) ? f.code : `${norm}.SH`;
+      const fig = Number.isFinite(Number(f.currentPrice)) ? `¥${Number(f.currentPrice).toFixed(3)}` : "";
+      const name = f.name || f.shortName || norm;
+      const row = {
+        key,
+        market: "a",
+        marketTag: "A股",
+        id: norm,
+        name: String(name),
+        code: String(code),
+        figure: fig,
+        holdingNames: [],
+        primaryHay: `${name} ${code}`.toLowerCase(),
+        haystack: `${name} ${code} a股`.toLowerCase(),
+      };
+      rows.push(row);
+      byKey.set(key, row);
+    }
+  }
+
+  const indexSpecs = [
+    ["spx", "SPX", "标普500指数"],
+    ["ixic", "IXIC", "纳斯达克指数"],
+    ["dji", "DJI", "道琼斯指数"],
+  ];
+  for (const [idxKey, sym, fallbackName] of indexSpecs) {
+    const idx = sanitized?.globalMarkets?.indices?.[idxKey];
+    if (!idx || typeof idx !== "object") continue;
+    const key = `us:${sym}`;
+    if (!byKey.has(key)) {
+      const priceNum = Number(idx.price);
+      const fig = Number.isFinite(priceNum) ? priceNum.toFixed(2) : "";
+      const rawName = String(idx.name || "").trim();
+      const name = rawName ? (rawName.includes("指数") ? rawName : `${rawName}指数`) : fallbackName;
+      const row = {
+        key,
+        market: "us",
+        marketTag: "美股",
+        id: sym,
+        name,
+        code: sym,
+        figure: fig,
+        holdingNames: [],
+        primaryHay: `${name} ${sym}`.toLowerCase(),
+        haystack: `${name} ${sym} 美股`.toLowerCase(),
+      };
+      rows.push(row);
+      byKey.set(key, row);
+    }
+  }
+
+  for (const row of rows) {
+    const idStr = String(row.id || "");
+    const extra = EXTRA_SEARCH_ALIASES[idStr.toLowerCase()] || EXTRA_SEARCH_ALIASES[idStr.toUpperCase()] || "";
+    if (extra) {
+      row.primaryHay = mergeHaystackTokens(row.primaryHay, extra);
+      row.haystack = mergeHaystackTokens(row.haystack, extra, row.marketTag);
+    }
+  }
+
+  const nextPayload = { updatedAt: sanitized?.updatedAt || "", rows };
+  return `// Generated by scripts/sync-miniprogram-data.mjs. Do not edit manually.\nmodule.exports = ${JSON.stringify(nextPayload)};\n`;
+}
+
+function slimSleeveQuoteRow(q) {
+  return {
+    symbol: q.symbol,
+    name: q.name,
+    price: q.price,
+    changePercent: q.changePercent,
+    dividendYield: q.dividendYield,
+    ...(q.expenseRatio != null ? { expenseRatio: q.expenseRatio } : {}),
+    ...(q.return1y != null ? { return1y: q.return1y } : {}),
+    ...(q.high52w != null ? { high52w: q.high52w } : {}),
+    ...(q.low52w != null ? { low52w: q.low52w } : {}),
+    ...(q.drawdown52w != null ? { drawdown52w: q.drawdown52w } : {}),
+    asOf: q.asOf,
+    history: Array.isArray(q.history)
+      ? q.history.map((h) => Number(h?.close ?? h)).filter((v) => Number.isFinite(v) && v > 0)
+      : [],
+    ...(Array.isArray(q.klines) && q.klines.length ? { klines: q.klines } : {}),
+    ...(Array.isArray(q.weekKlines) && q.weekKlines.length ? { weekKlines: q.weekKlines } : {}),
+  };
+}
+
 try {
-  // 打包只读已发布批次与已保存资料，不再临时抓取盘中行情。
+  // 打包只读已发布批次与已保存资料，不再临时抓取盘中行情；若快照内嵌的底仓 ETF 行情已比本地 sleeve-quotes.json 更新，则保留快照内嵌新批次。
+  const existingSleeves = Array.isArray(slimSnapshot.us?.sleeveQuotes) ? slimSnapshot.us.sleeveQuotes : [];
+  const existingAsOf = Date.parse(existingSleeves[0]?.asOf || "");
   const sleeve = JSON.parse(await readFile(path.join(root, "data/sleeve-quotes.json"), "utf8"));
-  if (sleeve.quotes.length) {
-    const slimSleeves = sleeve.quotes.map((q) => ({
-      symbol: q.symbol,
-      name: q.name,
-      price: q.price,
-      changePercent: q.changePercent,
-      dividendYield: q.dividendYield,
-      ...(q.expenseRatio != null ? { expenseRatio: q.expenseRatio } : {}),
-      ...(q.return1y != null ? { return1y: q.return1y } : {}),
-      ...(q.high52w != null ? { high52w: q.high52w } : {}),
-      ...(q.low52w != null ? { low52w: q.low52w } : {}),
-      ...(q.drawdown52w != null ? { drawdown52w: q.drawdown52w } : {}),
-      asOf: q.asOf,
-      history: Array.isArray(q.history)
-        ? q.history.map((h) => Number(h?.close ?? h)).filter((v) => Number.isFinite(v) && v > 0)
-        : [],
-      ...(Array.isArray(q.klines) && q.klines.length ? { klines: q.klines } : {}),
-      ...(Array.isArray(q.weekKlines) && q.weekKlines.length ? { weekKlines: q.weekKlines } : {}),
-    }));
+  const fileAsOf = Date.parse(sleeve?.quotes?.[0]?.asOf || sleeve?.updatedAt || "");
+  const chosenQuotes = (existingSleeves.length && Number.isFinite(existingAsOf) && (!Number.isFinite(fileAsOf) || existingAsOf >= fileAsOf))
+    ? existingSleeves
+    : (Array.isArray(sleeve?.quotes) ? sleeve.quotes : []);
+  if (chosenQuotes.length) {
+    const slimSleeves = chosenQuotes.map(slimSleeveQuoteRow);
     slimSnapshot.us = { ...slimSnapshot.us, sleeveQuotes: slimSleeves };
-    console.log(`底仓 ETF 行情已并入小程序：${sleeve.quotes.map((item) => `${item.symbol} $${Number(item.price).toFixed(2)}`).join(" · ")}`);
+    console.log(`底仓 ETF 行情已并入小程序：${slimSleeves.map((item) => `${item.symbol} $${Number(item.price).toFixed(2)}`).join(" · ")}`);
   }
 } catch (error) {
-  console.warn(`底仓 ETF 行情未同步：${error.message}`);
+  if (Array.isArray(slimSnapshot.us?.sleeveQuotes) && slimSnapshot.us.sleeveQuotes.length) {
+    slimSnapshot.us = { ...slimSnapshot.us, sleeveQuotes: slimSnapshot.us.sleeveQuotes.map(slimSleeveQuoteRow) };
+  } else {
+    console.warn(`底仓 ETF 行情未同步：${error.message}`);
+  }
 }
 
 await mkdir(path.dirname(outputPath), { recursive: true });
@@ -190,7 +321,7 @@ const { shardJsFiles } = buildMiniShards(slimSnapshot);
 for (const [relPath, jsText] of Object.entries(shardJsFiles)) {
   await writeFile(path.join(root, relPath), jsText);
 }
-const { jsText: searchIndexJsText } = buildPrebakedSearchIndex(slimSnapshot);
+const searchIndexJsText = buildEnhancedSearchIndexJs(slimSnapshot);
 await writeFile(path.join(root, "miniprogram", "data", "search-index.js"), searchIndexJsText);
 
 try {

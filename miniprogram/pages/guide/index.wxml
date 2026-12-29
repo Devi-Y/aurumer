@@ -3,7 +3,7 @@
   <view wx:if="{{choices.length}}" class="page-card offer-card is-dual-card is-top-channel">
     <view class="channel-lead-bar">
       <text class="channel-lead-kicker">合规渠道直达</text>
-      <text class="channel-lead-hint">点右侧复制网址，到手机浏览器打开</text>
+      <text class="channel-lead-hint">复制网址 → 浏览器打开</text>
     </view>
     <view
       wx:for="{{choices}}"
@@ -118,8 +118,8 @@
       aria-role="button"
       aria-expanded="{{detailsOpen}}"
     >
-      <text class="guide-fold-title">{{detailsOpen ? '收起开户准备与税费细则 ▴' : '展开开户准备与税费细则 ▾'}}</text>
-      <text class="guide-fold-sub">{{sections.length}}项核对清单</text>
+      <text class="guide-fold-title">{{detailsOpen ? '收起核对清单 ▴' : '展开核对清单 ▾'}}</text>
+      <text class="guide-fold-sub">{{sections.length}}项清单</text>
     </view>
 
     <view wx:if="{{detailsOpen}}" class="section-list">

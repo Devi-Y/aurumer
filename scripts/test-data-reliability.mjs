@@ -612,3 +612,244 @@ test("all 15 institutional portfolios have 0 numeric-dot garbled holdings and HK
     }
   }
 });
+
+test("0.8.2 setDataIfChanged eliminates P0 in-place data mutation drop bug and tracks direct page.setData calls", () => {
+  const { setDataIfChanged } = require("../miniprogram/utils/set-data.js");
+  const sentToWebView = [];
+  const page = {
+    data: { market: "hk", sectionReady: false, activeTab: "apply" },
+    setData(patch, cb) {
+      sentToWebView.push({ ...patch });
+      Object.assign(this.data, patch);
+      if (typeof cb === "function") cb();
+    },
+  };
+
+  // Simulate accidental in-place mutation before first setDataIfChanged
+  page.data.market = "us";
+  const changed1 = setDataIfChanged(page, { market: "us", sectionReady: true, activeTab: "apply", ignoredUndef: undefined });
+  assert.equal(changed1, true);
+  assert.equal(sentToWebView.length, 1);
+  assert.equal(sentToWebView[0].market, "us", "untracked key must always be sent to WebView on first touch");
+  assert.equal(sentToWebView[0].sectionReady, true);
+  assert.equal(Object.hasOwn(sentToWebView[0], "ignoredUndef"), false, "undefined values must never be passed to page.setData");
+
+  // Second identical setDataIfChanged is deduplicated
+  assert.equal(setDataIfChanged(page, { market: "us", sectionReady: true }), false);
+  assert.equal(sentToWebView.length, 1);
+
+  // Direct page.setData updates _sentViewData so rolling back via setDataIfChanged works
+  page.setData({ activeTab: "exit" });
+  assert.equal(sentToWebView.length, 2);
+  const changedBack = setDataIfChanged(page, { activeTab: "apply" });
+  assert.equal(changedBack, true, "tracker must record direct page.setData so reverting back to 'apply' is not dropped");
+  assert.equal(sentToWebView.at(-1).activeTab, "apply");
+});
+
+test("0.8.2 dates.js converts ISO UTC timestamps to Beijing Time (UTC+8) while preserving plain YYYY-MM-DD and toDay", () => {
+  const { toDay, dayText, asOfText } = require("../miniprogram/utils/dates.js");
+  assert.equal(dayText("2026-12-28T23:17:50.866Z"), "2026-12-29");
+  assert.equal(asOfText("2026-12-28T23:17:50.866Z"), "资料整理 2026-12-29");
+  assert.equal(asOfText("2026-12-28T23:17:50.866Z", "stale"), "资料整理 2026-12-29 · 待更新");
+  assert.equal(dayText("2026-12-28T23:17:50"), "2026-12-29");
+  assert.equal(dayText("2026-12-28T10:39:08.975Z"), "2026-12-28");
+  assert.equal(dayText("2026-12-28"), "2026-12-28");
+  assert.equal(asOfText("2026-12-28"), "资料整理 2026-12-28");
+  assert.equal(toDay("2026-10-23T20:00:00Z"), "2026-10-23");
+});
+
+test("0.8.2 cdn-transport uses 8000ms timeout and store backfills cached shards on Load 2, verified eventFacts, boot summary, and single-market shards", async () => {
+  let capturedTimeout = 0;
+  const transport = loadCjs("miniprogram/data/cdn-transport.js", {}, {
+    wx: {
+      request(opts) {
+        capturedTimeout = opts.timeout;
+        opts.success({ statusCode: 200, data: { updatedAt: "2026-12-28T23:17:50.866Z" }, header: {} });
+      },
+    },
+  });
+  await transport.fetchSnapshotFromCdn("https://wenyue-sz.com/aurum/api/live-snapshot");
+  assert.equal(capturedTimeout, 8000, "CDN_TIMEOUT_MS must be raised to 8000ms");
+
+  const bundle = freshFixture(-3 * hour);
+  bundle.us.stocks[0].klines = [["2026-12-24", 142, 138, 140, 50]];
+  bundle.us.sleeveQuotes = [{
+    symbol: "VOO",
+    name: "标普500 ETF",
+    price: 679.22,
+    expenseRatio: 0.03,
+    high52w: 690,
+    low52w: 580,
+    klines: [["2026-12-24", 682, 675, 679.22, 50]],
+    weekKlines: [["2026-12-20", 685, 670, 679.22, 50]],
+    history: Array.from({ length: 220 }, (_, i) => 600 + i * 0.3),
+  }];
+  bundle.us.eventFacts = {
+    MSTR: {
+      symbol: "MSTR",
+      state: "verified",
+      facts: [{ summary: "披露持有比特币核验记录" }],
+    },
+  };
+  bundle.globalMarkets = {
+    ...(bundle.globalMarkets || {}),
+    indices: {
+      ...(bundle.globalMarkets?.indices || {}),
+      spx: {
+        name: "标普500",
+        symbol: "SPX",
+        price: 7418.97,
+        changePercent: -0.16,
+        klines: [["2026-12-24", 7430, 7400, 7418.97, 50]],
+        weekKlines: [["2026-12-20", 7450, 7350, 7418.97, 50]],
+        series: Array.from({ length: 220 }, (_, i) => 7000 + i),
+      },
+    },
+  };
+  bundle.hk.pipeline = { updatedAt: bundle.updatedAt, totalActiveApplicants: 12, hearingPassedCount: 12, items: [{ id: "p1", name: "测试聆讯公司", phipDate: "2026-12-20" }] };
+  if (Array.isArray(bundle.hk.history) && bundle.hk.history[0]) {
+    bundle.hk.history[0].klines = [["2026-12-24", 12, 10, 11.5, 50]];
+  }
+  bundle.aShare.bondYield10y = { value: 1.55, asOf: "2026-12-28" };
+  bundle.aShare.quotes[0].klines = [["2026-12-24", 31.5, 30.8, 31.12, 50]];
+  if (Array.isArray(bundle.aShare.funds) && bundle.aShare.funds[0]) {
+    bundle.aShare.funds[0].klines = [["2026-12-24", 1.41, 1.38, 1.392, 50]];
+  }
+  bundle.gold.quotes.silver = { price: 42.1, asOf: bundle.updatedAt };
+  bundle.gold.klines = {
+    international: [["2026-12-24", 3620, 3590, 3605.9, 50]],
+    domestic: [["2026-12-24", 780, 772, 775.94, 50]],
+  };
+
+  // Remote omits static klines/pipeline/bondYield/silver and regresses MSTR eventFacts to empty
+  const slimRemote = freshFixture(-0.5 * hour);
+  for (const s of slimRemote.us.stocks) delete s.klines;
+  slimRemote.us.sleeveQuotes = [{ symbol: "VOO", name: "标普500 ETF", price: 681.5 }];
+  slimRemote.us.eventFacts = { MSTR: { symbol: "MSTR", state: "unknown", facts: [] } };
+  slimRemote.globalMarkets = {
+    indices: { spx: { name: "标普500", symbol: "SPX", price: 7425, changePercent: 0.12 } },
+  };
+  delete slimRemote.hk.pipeline;
+  slimRemote.hk.history = (slimRemote.hk.history || []).slice(0, 5).map((h) => {
+    const copy = { ...h };
+    delete copy.klines;
+    return copy;
+  });
+  delete slimRemote.aShare.bondYield10y;
+  for (const q of slimRemote.aShare.quotes) delete q.klines;
+  for (const f of (slimRemote.aShare.funds || [])) delete f.klines;
+  delete slimRemote.gold.quotes.silver;
+  delete slimRemote.gold.klines;
+
+  const storage = new Map();
+  const shardMocks = {
+    "./shards/meta": { status: "live", updatedAt: bundle.updatedAt, sources: bundle.sources || [], actionsFresh: true },
+    "./shards/hk": { hk: clone(bundle.hk) },
+    "./shards/us": { us: clone(bundle.us), globalMarkets: clone(bundle.globalMarkets) },
+    "./shards/a": { aShare: clone(bundle.aShare) },
+    "./shards/gold": { gold: clone(bundle.gold) },
+    "./shards/guru": { investors: clone(bundle.investors) },
+  };
+  const wxMock = {
+    canIUse: () => true,
+    getStorageSync: (k) => storage.get(k) ?? null,
+    setStorageSync: (k, v) => storage.set(k, v),
+    setStorage: ({ key, data, success }) => {
+      storage.set(key, data);
+      if (typeof success === "function") success();
+    },
+    removeStorage: ({ key }) => storage.delete(key),
+  };
+
+  // Load 1: remote arrives, persists to wx.Storage
+  const store1 = loadCjs("miniprogram/data/store.js", {
+    ...shardMocks,
+    "../config/runtime": { snapshotCdnUrl: "https://wenyue-sz.com/aurum/api/live-snapshot", freeDataDirectOnly: true },
+    "./cdn-transport": {
+      isValidCdnUrl: () => true,
+      fetchBootFromCdn: async () => ({ ok: true, data: { updatedAt: slimRemote.updatedAt } }),
+      fetchSnapshotFromCdn: async () => ({ ok: true, data: clone(slimRemote), updatedAt: slimRemote.updatedAt, cache: "cdn" }),
+    },
+  }, { wx: wxMock });
+
+  const updates1 = await loadLatest(store1);
+  const snap1 = updates1.at(-1).snapshot;
+  assert.equal(snap1.us.eventFacts.MSTR.state, "verified", "Load 1 must backfill bundled verified eventFacts when remote regresses to empty");
+  assert.equal(snap1.us.eventFacts.MSTR.facts.length, 1);
+
+  const savedBoot = storage.get("aurum_boot_v3");
+  assert.ok(savedBoot && savedBoot.actionsFresh === true, "boot summary must persist actionsFresh");
+  assert.ok(savedBoot.indices && savedBoot.indices.spx, "boot summary must persist indices");
+  assert.ok(savedBoot.goldQuotes && savedBoot.goldQuotes.domestic && savedBoot.goldQuotes.international, "boot summary must persist goldQuotes");
+  assert.ok(!savedBoot.hkDates.length || typeof savedBoot.subs.hk === "string" || savedBoot.hkDates.every(([, ld]) => ld < "2020-01-01"));
+
+  // Load 2: cold restart from wx.Storage + boot 304 unchanged
+  const store2 = loadCjs("miniprogram/data/store.js", {
+    ...shardMocks,
+    "../config/runtime": { snapshotCdnUrl: "https://wenyue-sz.com/aurum/api/live-snapshot", freeDataDirectOnly: true },
+    "./cdn-transport": {
+      isValidCdnUrl: () => true,
+      fetchBootFromCdn: async () => ({ ok: true, unchanged: true, updatedAt: slimRemote.updatedAt, cache: "cdn-304" }),
+      fetchSnapshotFromCdn: async () => { throw new Error("must not fetch full snapshot when boot is unchanged"); },
+    },
+  }, { wx: wxMock });
+
+  const updates2 = await loadLatest(store2);
+  const snap2 = updates2.at(-1).snapshot;
+  assert.equal(snap2.updatedAt, slimRemote.updatedAt);
+  assert.ok(Array.isArray(snap2.us.stocks[0].klines) && snap2.us.stocks[0].klines.length > 0, "Load 2 must backfill US stock klines");
+  assert.ok(Array.isArray(snap2.us.sleeveQuotes[0].klines) && snap2.us.sleeveQuotes[0].history.length >= 200, "Load 2 must backfill sleeveQuotes klines & history");
+  assert.equal(snap2.us.sleeveQuotes[0].expenseRatio, 0.03, "Load 2 must backfill sleeveQuotes expenseRatio");
+  assert.ok(snap2.us.sleeveQuotes[0].high52w >= 681.5 && snap2.us.sleeveQuotes[0].low52w <= 580, "Load 2 must backfill sleeveQuotes 52w range");
+  assert.equal(snap2.us.eventFacts.MSTR.facts.length, 1, "Load 2 must backfill verified US eventFacts");
+  assert.ok(Array.isArray(snap2.globalMarkets.indices.spx.klines) && snap2.globalMarkets.indices.spx.series.length >= 200, "Load 2 must backfill SPX klines & series");
+  assert.ok(snap2.hk.pipeline && snap2.hk.pipeline.items.length > 0, "Load 2 must backfill HK pipeline");
+  assert.equal(snap2.hk.history.length, bundle.hk.history.length, "Load 2 must backfill full HK history length");
+  assert.ok(snap2.aShare.bondYield10y, "Load 2 must backfill A-share 10y bond yield");
+  assert.ok(Array.isArray(snap2.aShare.quotes[0].klines) && snap2.aShare.quotes[0].klines.length > 0, "Load 2 must backfill A-share quote klines");
+  assert.ok(snap2.gold.quotes.silver && snap2.gold.klines.domestic.length > 0, "Load 2 must backfill silver quote and gold klines");
+
+  // Single-market shard compatibility (?market=hk|us|a|gold|guru)
+  const shardPayloads = [
+    { kind: "shard", market: "hk", status: "live", updatedAt: slimRemote.updatedAt, hk: slimRemote.hk },
+    { kind: "shard", market: "us", status: "live", updatedAt: slimRemote.updatedAt, us: slimRemote.us, globalMarkets: slimRemote.globalMarkets },
+    { kind: "shard", market: "a", status: "live", updatedAt: slimRemote.updatedAt, aShare: slimRemote.aShare },
+    { kind: "shard", market: "gold", status: "live", updatedAt: slimRemote.updatedAt, gold: slimRemote.gold },
+    { kind: "shard", market: "guru", status: "live", updatedAt: slimRemote.updatedAt, investors: slimRemote.investors },
+  ];
+  for (const sp of shardPayloads) {
+    const normalized = store2.normalizeCdnPayload({ ok: true, data: sp, updatedAt: sp.updatedAt }, snap2);
+    assert.ok(normalized && normalized.ok && store2.isUsableSnapshot(normalized.data), `?market=${sp.market} single shard must normalize into usable snapshot`);
+    assert.equal(normalized.cache, `cdn-shard-${sp.market}`);
+  }
+});
+
+test("0.8.2 bundled shards and prebaked search-index have 30/30 US pricePlan, 0 bank FCF pollution, macros, 3 ETFs, indices, and lowercase aliases", () => {
+  const usShard = require("../miniprogram/data/shards/us.js");
+  const aShard = require("../miniprogram/data/shards/a.js");
+  const searchIndex = require("../miniprogram/data/search-index.js");
+
+  assert.equal(usShard.us.stocks.length, 30);
+  assert.equal(usShard.us.stocks.filter((s) => s.pricePlan && s.pricePlan.buy > 0).length, 30, "all 30 bundled US stocks must carry fresh pricePlan");
+  assert.ok(Array.isArray(usShard.globalMarkets?.calendar?.macros) && usShard.globalMarkets.calendar.macros.length >= 1, "globalMarkets.calendar.macros must be populated");
+
+  const bankSet = new Set(["601398", "601939", "601288", "601988", "601328", "600036", "601166", "600000"]);
+  for (const f of aShard.aShare.fundamentals) {
+    const clean = String(f.code || "").replace(/\.(SH|SZ)$/i, "");
+    if (bankSet.has(clean)) {
+      assert.equal(f.freeCashFlowMargin, null, `bank ${f.code} freeCashFlowMargin must be null`);
+      assert.equal(f.capitalExpenditure, null, `bank ${f.code} capitalExpenditure must be null`);
+    }
+  }
+
+  const keys = new Set((searchIndex.rows || []).map((r) => r.key));
+  for (const requiredKey of ["a:515180", "a:512890", "a:510880", "us:SPX", "us:IXIC", "us:DJI", "gold:track"]) {
+    assert.ok(keys.has(requiredKey), `prebaked search-index must include ${requiredKey}`);
+  }
+  for (const kw of ["上海金", "木头姐", "桥水", "大空头", "红利低波", "上证红利", "标普500"]) {
+    assert.ok(
+      searchIndex.rows.some((r) => r.haystack.includes(kw.toLowerCase())),
+      `prebaked search-index must match keyword ${kw}`,
+    );
+  }
+});

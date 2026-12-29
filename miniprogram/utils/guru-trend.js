@@ -128,19 +128,49 @@ function buildGuruTrend(snapshot) {
       (right.adders.length + right.cutters.length) - (left.adders.length + left.cutters.length)
     ));
 
+  const consensusAdds = adds.filter((row) => row.adders.length >= 2);
+  const consensusCuts = cuts.filter((row) => row.cutters.length >= 2);
+
+  // 当多家严格同向调仓 < 4 条时，补充单家代表性大权重季度调仓，确保「共同加减」列表充实可读（5~8条）。
+  const notableMoves = [];
+  const seenNotable = new Set();
+  const pushNotable = (row) => {
+    if (!row || !row.symbol || seenNotable.has(row.symbol)) return;
+    seenNotable.add(row.symbol);
+    notableMoves.push(row);
+  };
+  for (const r of consensusAdds.slice(0, 3)) pushNotable(r);
+  for (const r of split.slice(0, 3)) pushNotable(r);
+  for (const r of consensusCuts.slice(0, 3)) pushNotable(r);
+  if (notableMoves.length < 4 && investors.length > 0) {
+    const isTickerCode = (r) => /^[A-Z]{1,5}(\.[A-Z])?$/.test(String(r.symbol || ""));
+    const rankSingle = (list, pick) => [...list].sort((a, b) => (
+      Number(isTickerCode(b)) - Number(isTickerCode(a))
+      || sumWeight(pick(b)) - sumWeight(pick(a))
+    ));
+    const singleAdds = rankSingle(adds.filter((r) => r.adders.length === 1), (r) => r.adders);
+    const singleCuts = rankSingle(cuts.filter((r) => r.cutters.length === 1), (r) => r.cutters);
+    const maxLen = Math.max(singleAdds.length, singleCuts.length);
+    for (let i = 0; i < maxLen && notableMoves.length < 7; i += 1) {
+      if (singleAdds[i]) pushNotable(singleAdds[i]);
+      if (notableMoves.length < 7 && singleCuts[i]) pushNotable(singleCuts[i]);
+    }
+  }
+
   return {
     totals,
     adds,
     cuts,
     split,
+    notableMoves,
     investorCount: investors.length,
     excludedInvestorCount: allInvestors.length - investors.length,
     unverifiedExitCount,
     coverage: "disclosed-position-sample",
     reportPeriod: period,
     // 多家同向的那部分才算得上「这批人的方向」，一家一只不算趋势。
-    consensusAdds: adds.filter((row) => row.adders.length >= 2),
-    consensusCuts: cuts.filter((row) => row.cutters.length >= 2),
+    consensusAdds,
+    consensusCuts,
   };
 }
 

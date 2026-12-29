@@ -13,6 +13,7 @@ const { meUiIcons } = require("../../utils/svg-charts");
 
 const ICONS = meUiIcons();
 const LADDER_CACHE_KEY = "wangchao_community_ladder_v1";
+const VIP_CACHE_KEY = "wangchao_community_vip_v1";
 
 const HERO_MOUNTAINS_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 400" preserveAspectRatio="none">'
@@ -26,38 +27,47 @@ const HERO_MOUNTAINS_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
 
 const VIP_PERKS = [
   {
+    id: "workspace",
+    iconKey: "perkShield",
+    highlight: true,
+    badge: "会员专属",
+    title: "家庭现金流沙盘与自选盯盘舱",
+    sub: "被动现金流测算、自选区间雷达与打新除息节点",
+    url: "/pages/workspace/index",
+  },
+  {
     id: "hk",
     iconKey: "perkRank",
     title: "港股打新 · 招股日程与首日胜率",
-    sub: "在招新股截止提醒、基石锁仓与保荐人历史胜率",
+    sub: "新股截止与暗盘节点、保荐人历史胜率",
     url: "/pages/section/index?market=hk",
   },
   {
     id: "us",
     iconKey: "perkCompare",
     title: "美股指数 · 标普纳指宽基与七雄",
-    sub: "三大核心指数K线、宽基红利ETF与七大巨头比价",
+    sub: "三大指数K线、宽基红利ETF与七巨头比价",
     url: "/pages/section/index?market=us",
   },
   {
     id: "a",
     iconKey: "perkShield",
-    title: "A股收息 · 稳分红试算与未来预案",
-    sub: "20只高息龙头本金年领试算、派息月历与高低位置",
+    title: "A股收息 · 稳分红试算与派息月历",
+    sub: "高息龙头本金试算、除息日历与高低区间",
     url: "/pages/section/index?market=a",
   },
   {
     id: "overseas",
     iconKey: "perkGlobe",
     title: "海外身份与港美A合规渠道指引",
-    sub: "高才/优才政策对照、持牌机构查验与官方财报库",
+    sub: "香港高才/优才续签核验与持牌机构查验",
     url: "/pages/guide/index?topic=info",
   },
   {
     id: "guru",
     iconKey: "perkClub",
     title: "名人持仓 · 15家顶级机构季度调仓",
-    sub: "巴菲特等大佬重仓环图、跨市场撞车股与加减仓",
+    sub: "巴菲特等大佬重仓环图与跨市场加减仓",
     url: "/pages/section/index?market=guru",
   },
 ];
@@ -367,6 +377,11 @@ Page({
       const ladderPatch = buildLadderState(validJoined);
       const rawOrder = state.order || null;
       const isPaid = Boolean(rawOrder && rawOrder.paid && !state.verificationPending);
+      try {
+        if (typeof wx !== "undefined" && typeof wx.setStorageSync === "function") {
+          wx.setStorageSync(VIP_CACHE_KEY, { paid: isPaid, at: Date.now() });
+        }
+      } catch (_) {}
       const expiry = isPaid && rawOrder.fulfillment && rawOrder.fulfillment.endsAt
         ? displayBeijing(rawOrder.fulfillment.endsAt)
         : "";

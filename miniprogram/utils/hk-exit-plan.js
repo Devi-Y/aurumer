@@ -245,25 +245,49 @@ function buildHkExitPlan(item, options = {}) {
       ].filter((row) => row.value && row.value !== "样本不足");
 
   const ready = computedRows.some((row) => row.value && row.value !== "样本不足");
-  // 非 ended 这四行原来直接铺成文字，「超购1000倍以上4只：中位+137.1%、
-  // 4/4收正」这种句子一行塞了四个数字，读起来很费劲。这批数字现在改由
-  // hkExitTierBarsVisual() 画成横向柱状图（见 index.js），文字版只留给
-  // 已上市、只有三行短句的 ended 分支；non-ended 不再重复展示同一批数字，
-  // ready/show 仍按 computedRows 是否齐全判断，标题和 basis 说明照样保留。
-  const rows = ended ? computedRows : [];
+  const fmtAnchorHk = (px) => {
+    const num = Number(px);
+    if (!Number.isFinite(num) || !(num > 0)) return "";
+    return num >= 20 ? `约 HK$${Math.round(num)}` : `约 HK$${num.toFixed(1)}`;
+  };
+  let rows = ended ? computedRows : [];
+  if (!ended && rows.length === 0) {
+    const hasOffer = hasNumber(offer) && Number(offer) > 0;
+    const matchedTier = tierForListing(bands, raw);
+    const tierMed = matchedTier && matchedTier.firstDay ? formatExitMedian(matchedTier.firstDay) : "";
+    rows = [
+      {
+        label: "破发防守位 (-5%)",
+        value: hasOffer ? `${fmtAnchorHk(Number(offer) * 0.95)} · 破发止损线` : "招股价 -5% 防守线",
+        locked: false,
+      },
+      {
+        label: "发行保本线 (招股价)",
+        value: hasOffer ? `HK$${Number(offer)}（含约1%规费）` : "招股价保本锚点",
+        locked: false,
+      },
+      {
+        label: "首日观察止盈 (+15%~+25%)",
+        value: hasOffer
+          ? `${fmtAnchorHk(Number(offer) * 1.15)}–${fmtAnchorHk(Number(offer) * 1.25).replace(/^约 /, "")}${tierMed ? ` · 同档${tierMed}` : ""}`
+          : (tierMed ? `同档历史${tierMed}` : "首日 +15%~+25% 分批观察"),
+        locked: false,
+      },
+    ];
+  }
 
   return {
-    show: ready,
+    show: ready || rows.length > 0,
     memberActive: true,
     locked: false,
     title: ended ? "上市结果对照" : "打中后观察分位",
     ended,
     rows,
-    ready,
+    ready: ready || rows.length > 0,
     basis: ended
-      ? "已披露涨跌与招股价对照，不是下一只新股的卖出价。"
+      ? "已披露涨跌与招股价对照。"
       : (bands.sampleCount
-        ? `历史样本 ${bands.sampleCount} 只，按公开超购倍数分档取中位；整数对照价不是本股保证卖出价。`
+        ? `历史样本 ${bands.sampleCount} 只按公开超购分档对照；整数参考位非保证卖出价。`
         : "历史样本不足"),
     disclaimer: "",
   };

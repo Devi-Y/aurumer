@@ -1,1120 +1,976 @@
-const {
-  ackWatchBaselines,
-  deleteWorkspace,
-  loadWorkspace,
-  markInboxRead,
-  refreshSentinel,
-  removeDecision,
-  removeDividendLot,
-  removeEventMark,
-  removeIpoRecord,
-  removeWatchItem,
-  saveDecision,
-  saveDividendLot,
-  saveEventMark,
-  saveIpoRecord,
-  saveSettings,
-  saveWatchItem,
-  updateReviewTask,
-} = require("../../services/member");
+"use strict";
+
 const { openPage, goHome, consumeTabQuery } = require("../../utils/nav");
 const { listHoldings, removeHolding } = require("../../utils/local-holdings");
+const { listQuickStars, toggleQuickStar } = require("../../utils/quick-stars");
 const { track } = require("../../utils/analytics");
 const { loadSnapshot } = require("../../data/store");
-const { allItems, shortCompanyName } = require("../../utils/answers");
+const { shortCompanyName } = require("../../utils/answers");
+const { yieldImpliedPlan } = require("../../utils/market-lenses");
 const { WORKSPACE_DISCLAIMER } = require("../../utils/disclaimer");
-const {
-  GROUP_OPTIONS,
-  buildChangeFeed,
-  buildWeeklyReview,
-  captureDecisionEvidence,
-  captureFact,
-} = require("../../utils/fact-snapshot");
-const {
-  buildChangeCenter,
-  buildTaskBoard,
-  REASON_OPTIONS,
-  REVIEW_CONDITION_OPTIONS,
-} = require("../../utils/change-center");
-const { buildResearchEvents } = require("../../utils/research-events");
-const { freshnessBanner } = require("../../utils/freshness-ui");
-const { memberGate } = require("../../utils/member-gate");
-const { buildGuruChanges } = require("../../utils/guru-changes");
-const { SMART_MONEY_PROFILES } = require("../../utils/smart-money");
-const { yearCashflow } = require("../../utils/dividend-math");
-const { requestEventSubscribe } = require("../../utils/subscribe");
+const { donutSvg } = require("../../utils/svg-charts");
 const { buildHomeDigest } = require("../../utils/daily-answers");
 const { buildDailyCard } = require("../../utils/daily-card");
+const communityService = require("../../services/community");
+let RUNTIME = {};
+try { RUNTIME = require("../../config/runtime"); } catch (_) { RUNTIME = {}; }
+let getDisplayMode = () => "standard";
+try { ({ getDisplayMode } = require("../../utils/display-mode")); } catch (_) {}
 
-const MARKET_OPTIONS = [
-  { id: "hk", label: "港股" },
-  { id: "us", label: "美股" },
-  { id: "a", label: "A股" },
-  { id: "gold", label: "黄金" },
-  { id: "other", label: "其他" },
+const VIP_CACHE_KEY = "wangchao_community_vip_v1";
+const MILESTONE_STORAGE_KEY = "aurum_milestone_checks_v1";
+const FREE_WATCH_LIMIT = 3;
+
+const CAPITAL_TIERS = [
+  { id: 50, label: "50万", amountWan: 50, free: false },
+  { id: 100, label: "100万", amountWan: 100, free: true },
+  { id: 300, label: "300万", amountWan: 300, free: false },
+  { id: 500, label: "500万", amountWan: 500, free: false },
 ];
 
-function normalizeCode(value) {
-  return String(value || "")
+const ALLOCATION_MODELS = [
+  {
+    id: "steady",
+    label: "稳健收息",
+    tag: "防守优先",
+    free: false,
+    weights: { usd: 50, a: 35, gold: 15 },
+    usdMix: { sgov: 0.75, schd: 0.25 },
+    aMix: { etf: 0.65, cjdl: 0.35 },
+  },
+  {
+    id: "balanced",
+    label: "均衡攻守",
+    tag: "经典配置",
+    free: true,
+    weights: { usd: 40, a: 40, gold: 20 },
+    usdMix: { sgov: 0.5, schd: 0.5 },
+    aMix: { etf: 0.5, cjdl: 0.5 },
+  },
+  {
+    id: "growth",
+    label: "全球增长",
+    tag: "红利增强",
+    free: false,
+    weights: { usd: 45, a: 30, gold: 25 },
+    usdMix: { sgov: 0.3, schd: 0.7 },
+    aMix: { etf: 0.4, cjdl: 0.6 },
+  },
+];
+
+const STARTER_BENCHMARKS = [
+  { market: "us", id: "NVDA", code: "NVDA", name: "英伟达" },
+  { market: "a", id: "512890.SH", code: "512890", name: "红利低波ETF" },
+  { market: "gold", id: "track", code: "Au99.99", name: "上海金 Au99.99" },
+];
+
+const QUICK_PICK_POOL = [
+  { market: "us", id: "NVDA", code: "NVDA", name: "英伟达" },
+  { market: "a", id: "512890.SH", code: "512890", name: "红利低波ETF" },
+  { market: "gold", id: "track", code: "Au99.99", name: "上海金 Au99.99" },
+  { market: "us", id: "SGOV", code: "SGOV", name: "美元短债ETF" },
+  { market: "us", id: "SCHD", code: "SCHD", name: "美股红利ETF" },
+  { market: "a", id: "600900.SH", code: "600900", name: "长江电力" },
+  { market: "us", id: "VOO", code: "VOO", name: "标普500ETF" },
+  { market: "us", id: "AAPL", code: "AAPL", name: "苹果" },
+];
+
+const OVERSEAS_MILESTONES = [
+  {
+    id: "hk-visa-renew",
+    window: "逗留期满前 4 周",
+    title: "香港高才通 / 优才续签递交窗口",
+    detail: "核对在港聘用合同、薪俸税评税通知书（IR56B）或本地公司实质运营凭证",
+    tag: "身份续签",
+    url: "/pages/guide/index?topic=info",
+  },
+  {
+    id: "hk-tax-bir60",
+    window: "每年 4–5 月",
+    title: "香港税务局个人报税表（BIR60）申报",
+    detail: "归集薪俸税单、强积金（MPF）扣税凭证及跨境免税额申报材料",
+    tag: "税务合规",
+    url: "/pages/guide/index?topic=info",
+  },
+  {
+    id: "hk-pr-7y",
+    window: "每满 12 个月复核",
+    title: "连续通常居住（7年永居）材料留存",
+    detail: "留存单次离港不超 180 天记录、在港住址水电单及同名合规账户结单",
+    tag: "永居核验",
+    url: "/pages/guide/index?topic=info",
+  },
+];
+
+const US_CN_NAMES = {
+  NVDA: "英伟达",
+  AAPL: "苹果",
+  MSFT: "微软",
+  GOOGL: "谷歌",
+  AMZN: "亚马逊",
+  META: "Meta",
+  TSLA: "特斯拉",
+  "BRK.B": "伯克希尔",
+  JPM: "摩根大通",
+  AVGO: "博通",
+  TSM: "台积电",
+  VOO: "标普500ETF",
+  QQQ: "纳指100ETF",
+  SCHD: "美股红利ETF",
+  SGOV: "美元短债ETF",
+  JEPQ: "纳指备兑ETF",
+  O: "Realty Income",
+};
+
+function safeGetStorage(key, fallback) {
+  try {
+    if (typeof wx !== "undefined" && wx && typeof wx.getStorageSync === "function") {
+      const val = wx.getStorageSync(key);
+      if (val !== "" && val !== null && val !== undefined) {
+        return typeof val === "string" ? JSON.parse(val) : val;
+      }
+    }
+  } catch (_) {}
+  return fallback;
+}
+
+function safeSetStorage(key, val) {
+  try {
+    if (typeof wx !== "undefined" && wx && typeof wx.setStorageSync === "function") {
+      wx.setStorageSync(key, val);
+    }
+  } catch (_) {}
+}
+
+function deleteWorkspace() {
+  try {
+    if (typeof wx !== "undefined" && wx && typeof wx.removeStorageSync === "function") {
+      wx.removeStorageSync("aurum_quick_stars_v1");
+      wx.removeStorageSync("aurum_local_holdings_v1");
+      wx.removeStorageSync(MILESTONE_STORAGE_KEY);
+    }
+  } catch (_) {}
+}
+
+function formatCnyInt(n) {
+  const num = Math.round(Number(n) || 0);
+  return String(num).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function formatSignedPct(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return "0.00%";
+  return `${n >= 0 ? "+" : ""}${n.toFixed(2)}%`;
+}
+
+function normalizeCode(raw) {
+  return String(raw || "")
     .trim()
     .toUpperCase()
     .replace(/\.HK$/i, "")
     .replace(/\.(SH|SZ)$/i, "");
 }
 
-// 展开层正文按行拆开，做法与 section/list 页一致：wx.showModal 会把 \n
-// 当空格吞掉，这里自己渲染，空行留白、缩进行降一级。
-function sheetLines(text) {
-  return String(text || "").split("\n").map((line, index) => {
-    const trimmed = line.replace(/^　+/, "");
-    return {
-      key: `line-${index}`,
-      text: trimmed,
-      blank: !trimmed,
-      sub: trimmed !== line,
-    };
-  });
-}
-
-// 「对比当时与现在」要展开的字段：标签 + 从 baseline/current 事实对象里取值的函数。
-const COMPARE_FIELDS = [
-  ["结论", (fact) => fact.oneLiner],
-  ["结论标签", (fact) => fact.badge],
-  ["风险提示", (fact) => fact.risk],
-  ["价格", (fact) => fact.priceLabel],
-  ["关键数据", (fact) => fact.metricLabel],
-];
-
-function buildCompareLines(baseline, current) {
-  const lines = COMPARE_FIELDS.map(([label, pick]) => {
-    const before = String(pick(baseline) || "").trim();
-    const after = String(pick(current) || "").trim();
-    if (!before && !after) return null;
-    if (before === after) return `${label}：${after}（未变）`;
-    return `${label}\n　当时：${before || "暂缺"}\n　现在：${after || "暂缺"}`;
-  }).filter(Boolean);
-  const asOfBefore = baseline.asOf || baseline.snapshotUpdatedAt || "";
-  const asOfAfter = current.asOf || current.snapshotUpdatedAt || "";
-  if (asOfBefore || asOfAfter) {
-    lines.push("");
-    lines.push(`当时留证：${asOfBefore || "时间未知"}`);
-    lines.push(`现在对照：${asOfAfter || "时间未知"}`);
+function prevWeekdayText(isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || "").trim());
+  if (!m) return "";
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  if (Number.isNaN(dt.getTime())) return "";
+  dt.setUTCDate(dt.getUTCDate() - 1);
+  while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6) {
+    dt.setUTCDate(dt.getUTCDate() - 1);
   }
-  return lines.join("\n");
+  const pad = (v) => String(v).padStart(2, "0");
+  return `${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
 }
 
-function buildWatchPreview(watchItems, snapshot) {
-  if (!snapshot || !Array.isArray(watchItems) || !watchItems.length) return [];
-  const catalogs = {
-    hk: allItems(snapshot, "hk"),
-    us: allItems(snapshot, "us"),
-    a: allItems(snapshot, "a"),
-    gold: allItems(snapshot, "gold"),
-  };
-  return watchItems.slice(0, 8).map((item) => {
-    const market = item.market || "other";
-    const list = catalogs[market] || [];
-    const code = normalizeCode(item.code);
-    const name = String(item.name || "").trim();
-    const matched = list.find((entry) => {
-      if (code && normalizeCode(entry.code) === code) return true;
-      if (code && normalizeCode(entry.id) === code) return true;
-      if (name && entry.name && entry.name.includes(name)) return true;
-      if (name && entry.name && name.includes(shortCompanyName(entry.name, "", 6))) return true;
-      return false;
-    });
-    const raw = matched?.raw || {};
-    let metric = matched?.badge || matched?.one || "已保存";
-    let deadline = "";
-    if (market === "us" && raw.price != null) {
-      metric = `$${Number(raw.price).toFixed(2)}${Number.isFinite(Number(raw.changePercent)) ? ` · ${Number(raw.changePercent) >= 0 ? "+" : ""}${Number(raw.changePercent).toFixed(1)}%` : ""}`;
-    } else if (market === "a" && raw.currentPrice != null) {
-      metric = `¥${Number(raw.currentPrice).toFixed(2)}${Number.isFinite(Number(raw.currentDividendYield)) ? ` · 息 ${Number(raw.currentDividendYield).toFixed(1)}%` : ""}`;
-    } else if (market === "hk") {
-      if (raw.offerDeadline) deadline = `截止 ${raw.offerDeadline}`;
-      if (raw.entryFee != null) metric = `一手 ${Math.round(Number(raw.entryFee))} 港元`;
-      else if (matched?.badge) metric = matched.badge;
-    } else if (market === "gold") {
-      const price = raw.quotes?.international?.price;
-      if (price != null) metric = `${Math.round(Number(price))} USD/oz`;
-    }
-    return {
-      id: item.id,
-      title: shortCompanyName(item.name || matched?.name || "关注标的", "关注", 8),
-      marketLabel: item.marketLabel || MARKET_OPTIONS.find((entry) => entry.id === market)?.label || "其他",
-      metric,
-      deadline,
-      matched: Boolean(matched),
-    };
-  });
-}
+function extractLiveAnchors(snapshot) {
+  const usSleeves = (snapshot && snapshot.us && snapshot.us.sleeveQuotes) || [];
+  const aFunds = (snapshot && snapshot.aShare && snapshot.aShare.funds) || [];
+  const aQuotes = (snapshot && snapshot.aShare && snapshot.aShare.quotes) || [];
+  const goldDom = (snapshot && snapshot.gold && snapshot.gold.quotes && snapshot.gold.quotes.domestic) || {};
 
-function safeDecode(value) {
-  try {
-    return decodeURIComponent(value || "");
-  } catch (error) {
-    return String(value || "");
-  }
-}
+  const sgov = usSleeves.find((x) => x && x.symbol === "SGOV") || {};
+  const schd = usSleeves.find((x) => x && x.symbol === "SCHD") || {};
+  const f512890 = aFunds.find((x) => normalizeCode(x && x.code) === "512890") || {};
+  const f515180 = aFunds.find((x) => normalizeCode(x && x.code) === "515180") || {};
+  const cjdl = aQuotes.find((x) => normalizeCode(x && x.code) === "600900") || {};
 
-function formatDate(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const pad = (part) => String(part).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
+  const sgovYield = Number.isFinite(Number(sgov.dividendYield)) ? Number(sgov.dividendYield) : 3.66;
+  const schdYield = Number.isFinite(Number(schd.dividendYield)) ? Number(schd.dividendYield) : 3.04;
+  const etfYield = Number.isFinite(Number(f512890.dividendYield))
+    ? Number(f512890.dividendYield)
+    : (Number.isFinite(Number(f515180.dividendYield)) ? Number(f515180.dividendYield) : 4.38);
+  const cjdlYield = Number.isFinite(Number(cjdl.currentDividendYield)) ? Number(cjdl.currentDividendYield) : 3.21;
 
-function formatExpire(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const pad = (part) => String(part).padStart(2, "0");
-  const days = Math.ceil((date.getTime() - Date.now()) / (24 * 60 * 60 * 1000));
-  const stamp = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-  if (days < 0) return `已于 ${stamp} 到期 · 记录仍可只读导出`;
-  if (days <= 30) return `有效至 ${stamp} · 还剩 ${days} 天`;
-  return `有效至 ${stamp}`;
-}
+  const sgovPrice = Number.isFinite(Number(sgov.price)) ? `$${Number(sgov.price).toFixed(2)}` : "$100.37";
+  const schdPrice = Number.isFinite(Number(schd.price)) ? `$${Number(schd.price).toFixed(2)}` : "$34.82";
+  const etfPrice = Number.isFinite(Number(f512890.currentPrice)) ? `¥${Number(f512890.currentPrice).toFixed(3)}` : "¥1.254";
+  const cjdlPrice = Number.isFinite(Number(cjdl.currentPrice)) ? `¥${Number(cjdl.currentPrice).toFixed(2)}` : "¥31.12";
+  const goldPrice = Number.isFinite(Number(goldDom.price)) ? `¥${Number(goldDom.price).toFixed(2)}/克` : "¥775.94/克";
 
-function viewWorkspace(workspace) {
-  const backendReady = Boolean(workspace.backendReady);
-  // 首次进页面时还没发出真实请求，只有一份 backendReady:false 的占位数据，
-  // 跟「请求回来了、服务真的连不上」用的是同一句「记录服务暂不可用」，会在
-  // 加载的一瞬间闪一下假故障。pending 只是给这一瞬间换一句不下结论的话，
-  // 不影响 backendReady 本身在别处（wxml、explainLocked）的判断。
-  const pending = Boolean(workspace.pending);
-  const active = Boolean(workspace.active);
-  const memberFeatures = Boolean(workspace.memberFeatures || active);
-  const writable = Boolean(workspace.writable);
-  const verificationPending = Boolean(workspace.verificationPending);
-  const freeRemaining = workspace.freeRemaining || { watchItems: 0, decisions: 0 };
-  const freeLimits = workspace.freeLimits || { watchItems: 5, decisions: 5 };
   return {
-    ...workspace,
-    backendReady,
-    active,
-    memberFeatures,
-    writable,
-    verificationPending,
-    freeRemaining,
-    freeLimits,
-    expireLabel: formatExpire(workspace.expiresAt),
-    freeLabel: active
-      ? ""
-      : `免费额度：关注 ${freeRemaining.watchItems}/${freeLimits.watchItems}，想法 ${freeRemaining.decisions}/${freeLimits.decisions}`,
-    inbox: (workspace.inbox || []).map((item) => ({
-      ...item,
-      dateLabel: formatDate(item.createdAt),
-      unread: !item.readAt,
-    })),
-    todayBrief: workspace.todayBrief || {
-      headline: "今日简报加载中",
-      lines: [],
-      unreadCount: 0,
-      allClear: false,
-      factChangeCount: 0,
-      eventCount: 0,
-      thesisCount: 0,
-      calmCount: 0,
-      watchCount: 0,
-    },
-    statusTitle: pending
-      ? "正在连接记录服务"
-      : (!backendReady
-        ? "记录服务暂不可用"
-        : (verificationPending ? "权益核验中（只读）" : (active ? "哨兵已开启" : "免费研究可用"))),
-    statusDetail: pending
-      ? "正在读取你的关注与记录…"
-      : (!backendReady
-        ? "当前仍可浏览公开资料，请稍后再试。"
-        : (verificationPending
-          ? (workspace.verificationMessage || "权益状态暂时无法核验，当前保留只读与导出。")
-          : (active
-            ? "事实没变不打扰；变了进今日简报。"
-            : "免费可保存少量关注与理由；完整追踪为会员能力。"))),
-    watchItems: (workspace.watchItems || []).map((item) => ({
-      ...item,
-      groupLabel: item.groupLabel || "默认",
-      dateLabel: formatDate(item.updatedAt || item.createdAt),
-      hasBaseline: Boolean(item.baselineFact),
-      thresholdLabel: item.thresholdPrice != null
-        ? `${item.thresholdDirection === "below" ? "低于" : "高于"} ${item.thresholdPrice}`
-        : "",
-    })),
-    decisions: (workspace.decisions || []).map((item) => ({
-      ...item,
-      dateLabel: formatDate(item.updatedAt || item.createdAt),
-      evidenceLabel: item.evidence
-        ? [item.evidence.priceLabel, item.evidence.oneLiner, item.evidence.asOf || item.evidence.snapshotUpdatedAt]
-          .filter(Boolean)
-          .join(" · ")
-        : "",
-    })),
-    reviewTasks: workspace.reviewTasks || [],
-    homeSummary: workspace.homeSummary || { changeCount: 0, taskCount: 0, unreadCount: 0, allClear: false },
-    eventMarks: (workspace.eventMarks || []).map((item) => ({
-      ...item,
-      dateLabel: item.dateLabel || formatDate(item.createdAt),
-      notifyLabel: item.notifyAccepted
-        ? "微信提醒已开启"
-        : ((workspace.subscribe && workspace.subscribe.channelLabel) || "小程序内提醒"),
-    })),
-    ipoRecords: (workspace.ipoRecords || []).map((item) => ({
-      ...item,
-      dateLabel: formatDate(item.updatedAt || item.createdAt),
-    })),
-    dividendLots: (workspace.dividendLots || []).map((item) => ({
-      ...item,
-      dateLabel: formatDate(item.updatedAt || item.createdAt),
-    })),
-    settings: workspace.settings || { taxRatePct: 10, hkdCny: 0.92, usdCny: 7.2 },
-    subscribe: workspace.subscribe || { enabled: false, eventTemplateId: "", hint: "" },
+    sgovYield,
+    schdYield,
+    etfYield,
+    cjdlYield,
+    sgovPrice,
+    schdPrice,
+    etfPrice,
+    cjdlPrice,
+    goldPrice,
   };
 }
 
-function exportText(state, review, events) {
-  const lines = [
-    "望岳逻辑哨兵导出",
-    `导出时间：${formatDate(new Date())}`,
-    state.expireLabel ? `权益：${state.expireLabel}` : "",
-    "",
-    `一、跟踪清单（${state.watchItems.length}）`,
-  ].filter((line, index, arr) => line !== "" || arr[index - 1] !== "");
-  if (!state.watchItems.length) lines.push("暂无记录");
-  state.watchItems.forEach((item, index) => {
-    const identity = item.code ? `${item.name}（${item.code}）` : item.name;
-    lines.push(`${index + 1}. [${item.marketLabel || "其他"}/${item.groupLabel || "默认"}] ${identity}`);
-    if (item.note) lines.push(`   备注：${item.note}`);
-    if (item.thesis) lines.push(`   为什么：${item.thesis}`);
-    if (item.invalidation) lines.push(`   失效条件：${item.invalidation}`);
-    if (item.riskNote) lines.push(`   风险：${item.riskNote}`);
-    if (item.nextReviewAt) lines.push(`   复核日：${item.nextReviewAt}`);
-    if (item.baselineFact) {
-      const fact = item.baselineFact;
-      lines.push(`   基线：${[fact.priceLabel, fact.oneLiner, fact.asOf].filter(Boolean).join(" · ")}`);
-      if (fact.source) lines.push(`   来源：${fact.source}`);
-    }
-    if (item.dateLabel) lines.push(`   时间：${item.dateLabel}`);
-  });
-  lines.push("", `二、决策档案（${state.decisions.length}）`);
-  if (!state.decisions.length) lines.push("暂无记录");
-  state.decisions.forEach((item, index) => {
-    lines.push(`${index + 1}. ${item.title}`);
-    lines.push(`   ${item.note}`);
-    if (item.invalidation) lines.push(`   失效条件：${item.invalidation}`);
-    if (item.nextReviewAt) lines.push(`   复核日：${item.nextReviewAt}`);
-    if (item.evidence) {
-      const fact = item.evidence;
-      lines.push(`   当时证据：${[fact.priceLabel, fact.oneLiner, fact.asOf || fact.snapshotUpdatedAt].filter(Boolean).join(" · ")}`);
-      if (fact.source) lines.push(`   来源：${fact.source}`);
-    }
-    if (item.dateLabel) lines.push(`   时间：${item.dateLabel}`);
-  });
-  if (review && review.rows && review.rows.length) {
-    lines.push("", `三、持续复盘（${review.count}）`);
-    review.rows.forEach((item, index) => {
-      lines.push(`${index + 1}. ${item.title} · ${item.outcome}`);
-    });
-  }
-  if (events && events.upcoming && events.upcoming.length) {
-    lines.push("", `四、即将到来的事件（${Math.min(events.upcoming.length, 20)}）`);
-    events.upcoming.slice(0, 20).forEach((item, index) => {
-      lines.push(`${index + 1}. ${item.dateLabel} ${item.title}`);
-    });
-  }
-  if (state.eventMarks && state.eventMarks.length) {
-    lines.push("", `五、我标记的提醒（${state.eventMarks.length}）`);
-    state.eventMarks.forEach((item, index) => {
-      lines.push(`${index + 1}. ${item.dateLabel} ${item.title}`);
-    });
-  }
-  lines.push(
-    "",
-    "说明：以上是用户自行记录与公开事实对照材料，不构成投资建议或收益承诺。",
-    "隐私：记录仅当前微信用户可见；可随时删除全部个人记录。订单与支付凭证不在此导出范围内。",
+function buildSandboxView(snapshot, capitalWan, modelId) {
+  const tier = CAPITAL_TIERS.find((t) => t.id === Number(capitalWan)) || CAPITAL_TIERS[1];
+  const model = ALLOCATION_MODELS.find((m) => m.id === modelId) || ALLOCATION_MODELS[1];
+  const anchors = extractLiveAnchors(snapshot);
+
+  const usdYield = anchors.sgovYield * model.usdMix.sgov + anchors.schdYield * model.usdMix.schd;
+  const aYield = anchors.etfYield * model.aMix.etf + anchors.cjdlYield * model.aMix.cjdl;
+  const goldYield = 0;
+
+  const totalCny = tier.amountWan * 10000;
+  const usdAmt = Math.round(totalCny * (model.weights.usd / 100));
+  const aAmt = Math.round(totalCny * (model.weights.a / 100));
+  const goldAmt = Math.round(totalCny * (model.weights.gold / 100));
+
+  const usdAnnual = Math.round(usdAmt * (usdYield / 100));
+  const aAnnual = Math.round(aAmt * (aYield / 100));
+  const totalAnnual = usdAnnual + aAnnual;
+  const monthlyAvg = Math.round(totalAnnual / 12);
+  const blendedYield = ((totalAnnual / totalCny) * 100).toFixed(2);
+
+  const sleeves = [
+    {
+      id: "usd",
+      title: "美元短债 · 红利底仓",
+      anchorsText: `SGOV ${anchors.sgovPrice} · SCHD ${anchors.schdPrice}`,
+      weight: model.weights.usd,
+      capitalText: `${(usdAmt / 10000).toFixed(1).replace(/\.0$/, "")}万`,
+      yieldText: `息率 ${usdYield.toFixed(2)}%`,
+      cashflowText: `年收息约 ¥${formatCnyInt(usdAnnual)}`,
+      color: "#10233E",
+      url: "/pages/detail/index?market=us&id=SGOV",
+    },
+    {
+      id: "a",
+      title: "A股高息 · 红利低波",
+      anchorsText: `512890 ${anchors.etfPrice} · 长江电力 ${anchors.cjdlPrice}`,
+      weight: model.weights.a,
+      capitalText: `${(aAmt / 10000).toFixed(1).replace(/\.0$/, "")}万`,
+      yieldText: `息率 ${aYield.toFixed(2)}%`,
+      cashflowText: `年收息约 ¥${formatCnyInt(aAnnual)}`,
+      color: "#C5A059",
+      url: "/pages/detail/index?market=a&id=600900",
+    },
+    {
+      id: "gold",
+      title: "黄金防守 · 抗通胀压舱",
+      anchorsText: `上海金 Au99.99 ${anchors.goldPrice}`,
+      weight: model.weights.gold,
+      capitalText: `${(goldAmt / 10000).toFixed(1).replace(/\.0$/, "")}万`,
+      yieldText: "零息抗波动",
+      cashflowText: "对冲汇率与尾部回撤",
+      color: "#5E8C7A",
+      url: "/pages/detail/index?market=gold&id=track",
+    },
+  ];
+
+  const donutSrc = donutSvg(
+    sleeves.map((s) => ({ value: s.weight, color: s.color })),
+    { size: 176, strokeWidth: 28, trackColor: "#ECE8DF", innerFill: "#FFFFFF" },
   );
-  return lines.join("\n");
+
+  return {
+    capitalId: tier.id,
+    capitalLabel: tier.label,
+    modelId: model.id,
+    modelLabel: model.label,
+    modelTag: model.tag,
+    donutSrc,
+    annualCashflowText: `¥${formatCnyInt(totalAnnual)}`,
+    monthlyCashflowText: `¥${formatCnyInt(monthlyAvg)}`,
+    blendedYieldText: `${blendedYield}%`,
+    sleeves,
+  };
 }
 
-function applyPrefill(page, options = {}) {
-  const market = safeDecode(options.market);
-  const marketIndex = Math.max(0, MARKET_OPTIONS.findIndex((item) => item.id === market));
-  const focus = safeDecode(options.focus);
-  const addon = safeDecode(options.addon);
-  const name = safeDecode(options.name);
-  const code = safeDecode(options.code);
-  const fromDetail = Boolean(name || code);
-  const patch = {};
-  // focus=decision 是「去写想法」的入口，想法表单在关注页里。原来只切了 tab，
-  // 真正负责展开表单的那行判断写的是 activeTab === "decision"——这个值不存在
-  // （只有 today/watch/review 三个），所以表单从来没被打开过。
-  if (focus === "decision") {
-    patch.activeTab = "watch";
-    patch.showDecisionForm = true;
+function historyBounds(historyArr, fallbackPrice) {
+  const nums = (Array.isArray(historyArr) ? historyArr : [])
+    .map((pt) => Number(pt && typeof pt === "object" ? pt.close : pt))
+    .filter((v) => Number.isFinite(v) && v > 0);
+  if (nums.length >= 2) {
+    return { low: Math.min(...nums), high: Math.max(...nums) };
   }
-  else if (focus === "watch") patch.activeTab = "watch";
-  else if (focus === "changes" || focus === "calendar" || focus === "today") patch.activeTab = "today";
-  else if (focus === "review") patch.activeTab = "review";
-  else if (focus === "tools") patch.activeTab = "watch";
+  const p = Number(fallbackPrice) || 100;
+  return { low: p * 0.88, high: p * 1.12 };
+}
 
-  if (addon === "calendar" || addon === "ipo-check" || addon === "remind") {
-    patch.activeTab = "today";
-    patch.addonHint = "看今日简报中的事件与变化";
-  } else if (addon === "ipo-review") {
-    patch.activeTab = "watch";
-    patch.showDecisionForm = true;
-    patch.addonHint = "写下判断与失效条件";
-  } else if (addon === "gold-alert" || addon === "compare" || addon === "track" || addon === "preview") {
-    patch.activeTab = "today";
-    patch.addonHint = "看今日简报中的事实变化";
-  } else if (addon === "dividend" || addon === "groups") {
-    patch.activeTab = "watch";
-    patch.showTools = true;
-    patch.addonHint = "台账与分组在关注页下方";
-  } else if (addon === "export") {
-    patch.addonHint = "底部可复制导出全部记录";
-  } else if (addon === "review" || addon === "evidence") {
-    patch.activeTab = "review";
-    patch.addonHint = "对照长期判断与到期复核";
-  } else if (addon === "sync") {
-    patch.addonHint = "记录已云端同步";
+function resolveRadarQuote(entry, snapshot) {
+  const market = String(entry.market || "us");
+  const norm = normalizeCode(entry.code || entry.id);
+  const usStocks = (snapshot && snapshot.us && snapshot.us.stocks) || [];
+  const usSleeves = (snapshot && snapshot.us && snapshot.us.sleeveQuotes) || [];
+  const aQuotes = (snapshot && snapshot.aShare && snapshot.aShare.quotes) || [];
+  const aFunds = (snapshot && snapshot.aShare && snapshot.aShare.funds) || [];
+  const hkListings = (snapshot && snapshot.hk && snapshot.hk.listings) || [];
+  const goldDom = (snapshot && snapshot.gold && snapshot.gold.quotes && snapshot.gold.quotes.domestic) || {};
+  const goldPlan = (snapshot && snapshot.gold && snapshot.gold.answer && snapshot.gold.answer.pricePlan) || {};
+
+  let title = entry.name || norm;
+  let codeLabel = entry.code || norm;
+  let marketBadge = "美股";
+  let price = 0;
+  let priceText = "—";
+  let changePct = 0;
+  let low = 0;
+  let high = 0;
+  let lowLabel = "";
+  let highLabel = "";
+  let detailId = entry.id || norm;
+
+  if (market === "gold" || norm === "AU99.99" || norm === "TRACK") {
+    marketBadge = "黄金";
+    title = "上海金 Au99.99";
+    codeLabel = "Au99.99";
+    detailId = "track";
+    price = Number(goldDom.price) || 775.94;
+    changePct = Number(goldDom.changePercent) || 0;
+    priceText = `¥${price.toFixed(2)}/克`;
+    low = Number(goldPlan.domesticWatch && goldPlan.domesticWatch.low) || Math.round(price * 0.94);
+    high = Number(goldPlan.domesticUpper && goldPlan.domesticUpper.high) || Math.round(price * 1.08);
+    lowLabel = `低位区 ¥${Math.round(low)}`;
+    highLabel = `高位区 ¥${Math.round(high)}`;
+  } else if (market === "a") {
+    const fund = aFunds.find((f) => normalizeCode(f.code) === norm);
+    const quote = aQuotes.find((q) => normalizeCode(q.code) === norm);
+    if (fund) {
+      marketBadge = "A股ETF";
+      title = fund.shortName || shortCompanyName(fund.name, "红利ETF", 8);
+      codeLabel = norm;
+      detailId = fund.code || `${norm}.SH`;
+      price = Number(fund.currentPrice) || 1.254;
+      changePct = Number(fund.changePercent) || 0;
+      priceText = `¥${price.toFixed(3)}`;
+      const b = historyBounds(fund.history, price);
+      low = Number(fund.low52w) > 0 ? Number(fund.low52w) : b.low;
+      high = Number(fund.high52w) > 0 ? Number(fund.high52w) : b.high;
+      lowLabel = `区间低 ¥${low.toFixed(3)}`;
+      highLabel = `区间高 ¥${high.toFixed(3)}`;
+    } else if (quote) {
+      marketBadge = "A股收息";
+      title = shortCompanyName(quote.name, norm, 8);
+      codeLabel = norm;
+      detailId = normalizeCode(quote.code);
+      price = Number(quote.currentPrice) || 0;
+      changePct = Number(quote.changePercent) || 0;
+      priceText = price > 0 ? `¥${price.toFixed(2)}` : "—";
+      const plan = yieldImpliedPlan(quote);
+      const b = historyBounds(quote.history, price);
+      low = plan && plan.addPrice > 0 ? plan.addPrice : (Number(quote.low52w) > 0 ? Number(quote.low52w) : b.low);
+      high = plan && plan.trimPrice > 0 ? plan.trimPrice : (Number(quote.high52w) > 0 ? Number(quote.high52w) : b.high);
+      lowLabel = `${plan ? "低接参考" : "区间低"} ¥${low.toFixed(2)}`;
+      highLabel = `${plan ? "兑现参考" : "区间高"} ¥${high.toFixed(2)}`;
+    }
+  } else if (market === "hk") {
+    marketBadge = "港股打新";
+    const hk = hkListings.find((x) => normalizeCode(x.code) === norm.replace(/^HK-/i, ""));
+    const rawCode = hk ? normalizeCode(hk.code) : norm.replace(/^HK-/i, "");
+    title = hk ? shortCompanyName(hk.name, rawCode, 8) : (entry.name || rawCode);
+    codeLabel = `${rawCode}.HK`;
+    detailId = `hk-${rawCode}`;
+    const offerNum = hk ? parseFloat(String(hk.offerPrice || "0")) : 0;
+    price = offerNum || 10;
+    priceText = hk && hk.offerPrice ? String(hk.offerPrice) : `HK$${price.toFixed(2)}`;
+    changePct = 0;
+    low = price * 0.9;
+    high = price * 1.25;
+    lowLabel = hk && hk.entryFee ? `一手 HK$${Math.round(Number(hk.entryFee))}` : "招股价下沿";
+    highLabel = hk && hk.listingDate ? `上市 ${hk.listingDate.slice(5)}` : "首日观察区";
+  } else {
+    marketBadge = "美股";
+    const stock = usStocks.find((s) => normalizeCode(s.symbol) === norm);
+    const sleeve = usSleeves.find((s) => normalizeCode(s.symbol) === norm);
+    const hit = stock || sleeve;
+    title = US_CN_NAMES[norm] || entry.name || (hit && hit.name) || norm;
+    codeLabel = norm;
+    detailId = norm;
+    if (hit) {
+      price = Number(hit.price) || 0;
+      changePct = Number(hit.changePercent) || 0;
+      priceText = price > 0 ? `$${price.toFixed(2)}` : "—";
+      const plan = hit.pricePlan;
+      const b = historyBounds(hit.history, price);
+      low = plan && plan.buy > 0 ? Number(plan.buy) : (Number(hit.low52w) > 0 ? Number(hit.low52w) : b.low);
+      high = plan && Array.isArray(plan.sell) && plan.sell[0] > 0
+        ? Number(plan.sell[0])
+        : (Number(hit.high52w) > 0 ? Number(hit.high52w) : b.high);
+      lowLabel = `${plan ? "低位参考" : "52周低"} $${low.toFixed(2)}`;
+      highLabel = `${plan ? "高位参考" : "52周高"} $${high.toFixed(2)}`;
+    }
   }
 
-  if (marketIndex >= 0 && market) patch.marketIndex = marketIndex;
-  if (fromDetail) {
-    patch.showWatchForm = true;
-    if (!patch.activeTab || patch.activeTab === "changes") patch.activeTab = "watch";
-    patch.watchForm = {
-      name,
-      code,
-      note: "",
+  if (!(high > low) || !(price > 0)) {
+    const base = price > 0 ? price : 100;
+    low = base * 0.9;
+    high = base * 1.1;
+    if (!lowLabel) lowLabel = `低位 ${low.toFixed(1)}`;
+    if (!highLabel) highLabel = `高位 ${high.toFixed(1)}`;
+  }
+
+  const rawPct = Math.round(((price - low) / Math.max(high - low, 1e-6)) * 100);
+  const posPct = Math.max(0, Math.min(100, rawPct));
+  const thumbPct = Math.max(5, Math.min(95, posPct));
+  let zoneText = "区间中枢";
+  let zoneTone = "mid";
+  if (posPct <= 30) {
+    zoneText = "近低位观察区";
+    zoneTone = "low";
+  } else if (posPct >= 75) {
+    zoneText = "近高位风险区";
+    zoneTone = "high";
+  }
+
+  return {
+    key: `${market === "gold" ? "gold" : market}:${detailId}`,
+    market: market === "gold" ? "gold" : market,
+    id: detailId,
+    code: codeLabel,
+    name: title,
+    marketBadge,
+    isSample: Boolean(entry.isSample),
+    holdingId: entry.holdingId || "",
+    priceText,
+    changeText: market === "hk" ? ((entry.verdictText) || "待上市") : formatSignedPct(changePct),
+    changeTone: market === "hk" ? "flat" : (changePct > 0 ? "up" : (changePct < 0 ? "down" : "flat")),
+    lowLabel,
+    highLabel,
+    posPct,
+    thumbPct,
+    zoneText,
+    zoneTone,
+  };
+}
+
+function collectSavedWatchEntries() {
+  const stars = listQuickStars();
+  const holdings = listHoldings();
+  const seen = new Set();
+  const merged = [];
+  for (const s of stars) {
+    const k = `${s.market}:${normalizeCode(s.code || s.id)}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    merged.push({
+      market: s.market,
+      id: s.id,
+      code: s.code || s.id,
+      name: s.name,
+      isStar: true,
+    });
+  }
+  for (const h of holdings) {
+    if (!h || !h.name) continue;
+    const mkt = h.market && h.market !== "other" ? h.market : "us";
+    const k = `${mkt}:${normalizeCode(h.code || h.name)}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    merged.push({
+      market: mkt,
+      id: h.code || h.id,
+      code: h.code || "",
+      name: h.name,
+      holdingId: h.id,
+      isStar: false,
+    });
+  }
+  return merged;
+}
+
+function buildRadarView(snapshot, joinedGroup) {
+  const saved = collectSavedWatchEntries();
+  const usingSamples = saved.length === 0;
+  const sourceEntries = usingSamples
+    ? STARTER_BENCHMARKS.map((b) => ({ ...b, isSample: true }))
+    : saved;
+
+  const items = sourceEntries.map((entry) => resolveRadarQuote(entry, snapshot));
+  const savedCodes = new Set(saved.map((s) => `${s.market}:${normalizeCode(s.code || s.id)}`));
+  const quickChips = QUICK_PICK_POOL.map((chip) => {
+    const k = `${chip.market}:${normalizeCode(chip.code || chip.id)}`;
+    return {
+      ...chip,
+      chipKey: k,
+      active: savedCodes.has(k),
     };
-  }
-  if (Object.keys(patch).length) page.setData(patch);
+  });
+
+  return {
+    items,
+    usingSamples,
+    savedCount: saved.length,
+    limitLabel: joinedGroup ? `已自选 ${saved.length} 只 · 年度会员无限席位` : `免费体验可存 ${saved.length}/${FREE_WATCH_LIMIT} 只（会员无限）`,
+    quickChips,
+  };
 }
 
-// 微信群每日卡片：和公开摘要同一份 buildHomeDigest，数据时间写快照自己的 updatedAt。
-function dailyCardText(snapshot) {
-  if (!snapshot) return "";
-  const digest = buildHomeDigest(snapshot, { holdings: [] });
-  const date = new Date(snapshot.updatedAt);
-  const pad = (value) => String(value).padStart(2, "0");
-  const asOf = Number.isNaN(date.getTime())
-    ? ""
-    : `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-  return buildDailyCard({ points: digest.points || [], extraLines: digest.cardLines || [], asOf });
+function buildMilestonesView(snapshot, checkedMap = {}) {
+  const hkListings = (snapshot && snapshot.hk && snapshot.hk.listings) || [];
+  const activeHk = hkListings
+    .filter((item) => item && item.listingDate && (!item.publicAnswer || item.publicAnswer.verdict !== "申购已结束"))
+    .slice(0, 6);
+  const hkSource = activeHk.length ? activeHk : hkListings.slice(0, 4);
+  const hkNodes = hkSource.map((item) => {
+    const cleanCode = normalizeCode(item.code);
+    const darkDate = item.darkPoolDate ? item.darkPoolDate.slice(5) : prevWeekdayText(item.listingDate);
+    const listDate = item.listingDate ? item.listingDate.slice(5) : "待定";
+    const fee = Number.isFinite(Number(item.entryFee)) ? `一手 HK$${Math.round(Number(item.entryFee))}` : (item.offerPrice || "");
+    const verdict = (item.publicAnswer && item.publicAnswer.verdict) || "招股跟踪";
+    return {
+      id: `hk-${cleanCode}`,
+      code: `${cleanCode}.HK`,
+      title: shortCompanyName(item.name, cleanCode, 9),
+      dateBadge: `暗盘 ${darkDate || "前一日"} · 上市 ${listDate}`,
+      sub: `${item.offerPrice || "招股价待定"}${fee ? " · " + fee : ""}`,
+      verdict,
+      tone: verdict === "值得打" ? "gold" : "navy",
+      url: `/pages/detail/index?market=hk&id=hk-${cleanCode}`,
+    };
+  });
+
+  const aFunds = (snapshot && snapshot.aShare && snapshot.aShare.funds) || [];
+  const aQuotes = (snapshot && snapshot.aShare && snapshot.aShare.quotes) || [];
+  const aFundamentals = (snapshot && snapshot.aShare && snapshot.aShare.fundamentals) || [];
+  const usSleeves = (snapshot && snapshot.us && snapshot.us.sleeveQuotes) || [];
+
+  const divNodes = [];
+  for (const fundRow of aFundamentals) {
+    const plans = Array.isArray(fundRow && fundRow.upcomingDividends) ? fundRow.upcomingDividends : [];
+    if (!plans.length) continue;
+    const clean = normalizeCode(fundRow.code || fundRow.symbol);
+    const qMatch = aQuotes.find((q) => normalizeCode(q.code) === clean);
+    const plan = plans[0];
+    divNodes.push({
+      id: `div-${clean}`,
+      badge: plan.exDividendDate ? `除息 ${plan.exDividendDate}` : (plan.progress || "待实施分红预案"),
+      title: `${qMatch ? shortCompanyName(qMatch.name, clean, 8) : clean}（${clean}）`,
+      detail: `${plan.plan || `10派${plan.perTenSharesRmb}元`} · 报告期 ${plan.reportBasis || "最新期"}`,
+      url: `/pages/detail/index?market=a&id=${clean}`,
+    });
+  }
+
+  const sgov = usSleeves.find((x) => x && x.symbol === "SGOV");
+  const schd = usSleeves.find((x) => x && x.symbol === "SCHD");
+  const f515180 = aFunds.find((x) => normalizeCode(x && x.code) === "515180");
+  divNodes.push(
+    {
+      id: "div-sgov",
+      badge: "每月月初除息",
+      title: "SGOV 美元短债 ETF（月月派息）",
+      detail: `现价 $${sgov && sgov.price ? Number(sgov.price).toFixed(2) : "100.37"} · 年化派息率 ${sgov && sgov.dividendYield ? Number(sgov.dividendYield).toFixed(2) : "3.66"}%`,
+      url: "/pages/detail/index?market=us&id=SGOV",
+    },
+    {
+      id: "div-schd",
+      badge: "3 / 6 / 9 / 12月派息",
+      title: "SCHD 美股红利 ETF（季度现金流）",
+      detail: `现价 $${schd && schd.price ? Number(schd.price).toFixed(2) : "34.82"} · 年化股息率 ${schd && schd.dividendYield ? Number(schd.dividendYield).toFixed(2) : "3.04"}%`,
+      url: "/pages/detail/index?market=us&id=SCHD",
+    },
+    {
+      id: "div-515180",
+      badge: "年度 / 半年度分红",
+      title: "红利ETF与高息龙头派息跟踪",
+      detail: `515180 现息率 ${f515180 && f515180.dividendYield ? Number(f515180.dividendYield).toFixed(2) : "4.38"}% · 6–7月密集除息季`,
+      url: "/pages/detail/index?market=a&id=515180.SH",
+    },
+  );
+
+  const overseasNodes = OVERSEAS_MILESTONES.map((m) => ({
+    ...m,
+    checked: Boolean(checkedMap && checkedMap[m.id]),
+  }));
+
+  return {
+    hkNodes,
+    divNodes,
+    overseasNodes,
+    totalCount: hkNodes.length + divNodes.length + overseasNodes.length,
+  };
+}
+
+function normalizeTab(rawTab) {
+  const t = String(rawTab || "").trim().toLowerCase();
+  if (t === "watch" || t === "radar") return "watch";
+  if (t === "review" || t === "nodes" || t === "milestones") return "review";
+  return "today";
+}
+
+function hasStatusGateway() {
+  const hasHttp = Boolean(
+    RUNTIME
+      && typeof RUNTIME.paymentApiUrl === "string"
+      && /^https:\/\/[a-z0-9.-]+/i.test(RUNTIME.paymentApiUrl.trim())
+      && typeof wx !== "undefined"
+      && wx
+      && typeof wx.request === "function",
+  );
+  const hasCloud = Boolean(typeof wx !== "undefined" && wx && wx.cloud && typeof wx.cloud.callFunction === "function");
+  return hasHttp || hasCloud;
+}
+
+function buildWeeklyReview(milestones) {
+  return {
+    count: milestones ? milestones.totalCount : 0,
+    rows: (milestones && milestones.overseasNodes) || [],
+  };
 }
 
 Page({
   data: {
-    loading: true,
-    saving: false,
-    migrating: false,
+    displayMode: getDisplayMode(),
     activeTab: "today",
-    showWatchForm: false,
-    showDecisionForm: false,
-    showIpoForm: false,
-    showDivForm: false,
-    localHoldingsCount: 0,
-    marketOptions: MARKET_OPTIONS,
-    groupOptions: GROUP_OPTIONS,
-    ipoResultOptions: [
-      { id: "pending", label: "待公布" },
-      { id: "won", label: "已中签" },
-      { id: "lost", label: "未中签" },
-      { id: "skipped", label: "未申购" },
-    ],
-    thresholdOptions: [
-      { id: "", label: "不设阈值" },
-      { id: "above", label: "高于" },
-      { id: "below", label: "低于" },
-    ],
-    marketIndex: 1,
-    groupIndex: 0,
-    ipoResultIndex: 0,
-    thresholdIndex: 0,
-    watchForm: { name: "", code: "", note: "", thesis: "", invalidation: "", riskNote: "", nextReviewAt: "", thresholdPrice: "" },
-    decisionForm: { title: "", note: "", invalidation: "", nextReviewAt: "" },
-    ipoForm: { name: "", code: "", applyDate: "", listingDate: "", lots: "", amount: "", note: "", reviewNote: "" },
-    divForm: { name: "", code: "", shares: "", expectedPerShare: "", yieldPct: "", actualTotal: "", exDate: "", payDate: "", note: "" },
-    settingsForm: { taxRatePct: "10", hkdCny: "0.92", usdCny: "7.2" },
-    saveEvidence: true,
-    watchPreview: [],
-    changeFeed: [],
-    changeCount: 0,
-    changeCenter: {
-      summary: { headline: "", unreadCount: 0, highCount: 0, mediumCount: 0, calmCount: 0, watchCount: 0 },
-      needReassess: [],
-      important: [],
-      calm: [],
-      all: [],
-    },
-    taskBoard: {
-      today: [],
-      week: [],
-      month: [],
-      overdue: [],
-      later: [],
-      upcoming: [],
-      done: [],
-      openCount: 0,
-      todayCount: 0,
-    },
-    calendarUpcoming: [],
-    calendarPast: [],
-    calendarNextCount: 0,
-    weeklyReview: { count: 0, changedCount: 0, rows: [], headline: "" },
-    answerSheet: null,
-    guruChanges: [],
-    dailyCardText: "",
-    dividendSummary: { expectedNetCny: 0, actualCny: null, count: 0, rows: [] },
-    freshness: freshnessBanner("正在读取同步数据", "fresh"),
-    addonHint: "",
-    disclaimer: WORKSPACE_DISCLAIMER,
-    reasonOptions: REASON_OPTIONS,
-    reviewConditionOptions: REVIEW_CONDITION_OPTIONS,
-    state: viewWorkspace({
-      backendReady: false,
-      pending: true,
+    joinedGroup: false,
+    verificationPending: false,
+    statusBadge: "会员专属 · 免费体验版",
+    state: {
       active: false,
-      writable: false,
-      memberFeatures: false,
-      watchItems: [],
-      decisions: [],
-      eventMarks: [],
-      reviewTasks: [],
-      ipoRecords: [],
-      dividendLots: [],
-      freeLimits: { watchItems: 5, decisions: 5 },
-      freeRemaining: { watchItems: 5, decisions: 5 },
-      limits: { watchItems: 80, decisions: 300, eventMarks: 80, ipoRecords: 40, dividendLots: 80 },
-    }),
+    },
+    dailyCardText: "",
+    capitalTiers: CAPITAL_TIERS,
+    allocationModels: ALLOCATION_MODELS,
+    selectedCapital: 100,
+    selectedModel: "balanced",
+    sandboxLockPrompt: "",
+    radarLockPrompt: "",
+    incomingCandidate: null,
+    sandbox: buildSandboxView(null, 100, "balanced"),
+    radar: buildRadarView(null, false),
+    milestones: buildMilestonesView(null, {}),
+    disclaimer: WORKSPACE_DISCLAIMER,
   },
+
   onLoad(options = {}) {
-    track("workspace_open", { from: "direct" });
-    track("change_center_open", { from: "workspace" });
-    applyPrefill(this, options);
-  },
-  onShow() {
-    const queued = consumeTabQuery("/pages/workspace/index");
-    if (queued) applyPrefill(this, queued);
-    this.refreshLocalHint();
-    this.refresh();
-  },
-  onPullDownRefresh() {
-    this.refresh(() => wx.stopPullDownRefresh());
-  },
-  retryFreshness() { this.refreshDerivations(this.data.state, true); },
-  refreshLocalHint() {
-    this.setData({ localHoldingsCount: listHoldings().length });
-  },
-  refresh(done) {
-    this.setData({ loading: true });
-    // 打开工作台时先扫当前用户 inbox/待办，再渲染；失败则回退普通读取。
-    refreshSentinel()
-      .catch(() => loadWorkspace())
-      .then((workspace) => {
-        const state = viewWorkspace(workspace);
-        const patch = { state };
-        if (!state.watchItems.length && this.data.activeTab === "watch") patch.showWatchForm = true;
-        this.setData(patch);
-        this.refreshDerivations(state);
-      })
-      .catch((error) => {
-        wx.showModal({ title: "工作台暂不可用", content: error.message || "请稍后重试", showCancel: false });
-      })
-      .finally(() => {
-        this.setData({ loading: false });
-        if (done) done();
-      });
-  },
-  refreshDerivations(state = this.data.state, force = false) {
-    loadSnapshot((snapshot, source, meta = {}) => {
-      const events = buildResearchEvents(snapshot, state.watchItems || []);
-      const feed = buildChangeFeed(state.watchItems, snapshot).map((item) => {
-        const watch = (state.watchItems || []).find((row) => row.id === item.id);
-        return { ...item, invalidation: watch && watch.invalidation };
-      });
-      const changeCenter = buildChangeCenter(feed, state.inbox || [], state.watchItems || []);
-      // 「提醒我」存下来的标记原本在页面上完全看不见：日历行还是那颗「提醒我」按钮，
-      // 底下也没有任何一处列出已标记的事件。这里按服务端去重用的同一组字段
-      // （标题+日期+代码）对上号，标过的行改成「已标记提醒」。
-      const markedKeys = new Set(
-        (state.eventMarks || []).map((item) => `${item.title}|${item.dateLabel}|${item.code || ""}`),
-      );
-      const withMark = (rows) => (rows || []).map((row) => ({
-        ...row,
-        marked: markedKeys.has(`${row.title}|${row.dateLabel}|${row.code || ""}`),
-      }));
-      const taskBoard = buildTaskBoard(state.reviewTasks || []);
-      const review = buildWeeklyReview(state.decisions, snapshot, state.watchItems);
-      const dividendSummary = yearCashflow(state.dividendLots || [], state.settings || {});
-      this._latestSnapshot = snapshot;
-      this.setData({
-        watchPreview: buildWatchPreview(state.watchItems, snapshot),
-        changeFeed: feed,
-        changeCount: feed.filter((item) => item.changed).length,
-        changeCenter,
-        taskBoard,
-        calendarUpcoming: withMark(events.upcoming),
-        calendarPast: withMark(events.past.slice(0, 12)),
-        calendarNextCount: events.nextCount || 0,
-        weeklyReview: review,
-        // 快照里的机构名是英文登记名（Berkshire Hathaway），换成栏目页同一个中文名。
-        guruChanges: buildGuruChanges(snapshot).slice(0, 9).map((item) => {
-          const profile = SMART_MONEY_PROFILES.find((entry) => entry.id === item.id);
-          return profile ? { ...item, name: profile.name } : item;
-        }),
-        dailyCardText: state.active ? dailyCardText(snapshot) : "",
-        dividendSummary,
-        settingsForm: {
-          taxRatePct: String((state.settings && state.settings.taxRatePct) != null ? state.settings.taxRatePct : 10),
-          hkdCny: String((state.settings && state.settings.hkdCny) != null ? state.settings.hkdCny : 0.92),
-          usdCny: String((state.settings && state.settings.usdCny) != null ? state.settings.usdCny : 7.2),
-        },
-        freshness: freshnessBanner(source, meta.kind),
-      });
-    }, null, { force });
-  },
-  // 「复制群卡片」原在今日重点页，那一页撤掉后挪到这里（2026-09-29），仍只对已开通会员出现。
-  copyDailyCard() {
-    const text = this.data.dailyCardText;
-    if (!text) {
-      wx.showToast({ title: "今日文案尚未就绪", icon: "none" });
-      return;
+    const queued = consumeTabQuery("/pages/workspace/index") || {};
+    const merged = { ...queued, ...options };
+    const cachedVip = safeGetStorage(VIP_CACHE_KEY, null);
+    const joinedGroup = Boolean(cachedVip && cachedVip.paid);
+    const tab = normalizeTab(merged.tab || merged.focus);
+    let incomingCandidate = null;
+    if (merged.name || merged.code) {
+      const mkt = String(merged.market || "us");
+      const code = String(merged.code || merged.id || "").trim();
+      const name = String(merged.name || code || "").trim();
+      if (name) {
+        incomingCandidate = { market: mkt, id: code || name, code, name };
+      }
     }
-    track("daily_card_copy");
-    wx.setClipboardData({
-      data: text,
-      success: () => wx.showToast({ title: "已复制群卡片", icon: "success" }),
-      fail: () => wx.showToast({ title: "复制失败", icon: "none" }),
+    this._checkedMap = safeGetStorage(MILESTONE_STORAGE_KEY, {}) || {};
+    this.setData({
+      displayMode: getDisplayMode(),
+      activeTab: incomingCandidate ? "watch" : tab,
+      joinedGroup,
+      statusBadge: joinedGroup ? "✓ 年度会员 · 全功能已解锁" : "会员专属 · 免费体验版",
+      state: { active: joinedGroup },
+      incomingCandidate,
+    });
+    track("workspace_open", { tab: incomingCandidate ? "watch" : tab });
+    this.hydrateAll(false);
+    this.syncVipStatus();
+  },
+
+  onShow() {
+    const mode = getDisplayMode();
+    if (mode !== this.data.displayMode) this.setData({ displayMode: mode });
+    if (this._didMount) {
+      this.refreshViews();
+      this.syncVipStatus();
+    }
+    this._didMount = true;
+  },
+
+  onPullDownRefresh() {
+    this.hydrateAll(true, () => {
+      if (typeof wx !== "undefined" && typeof wx.stopPullDownRefresh === "function") {
+        wx.stopPullDownRefresh();
+      }
+    });
+    this.syncVipStatus();
+  },
+
+  hydrateAll(force = false, onDone) {
+    loadSnapshot(
+      (snapshot) => {
+        this._snapshot = snapshot;
+        this.refreshViews();
+      },
+      () => {
+        if (typeof onDone === "function") onDone();
+      },
+      { force },
+    );
+  },
+
+  refreshSentinel() {
+    this.refreshViews();
+  },
+
+  markInboxRead() {},
+
+  refreshViews() {
+    const snapshot = this._snapshot || null;
+    const joinedGroup = Boolean(this.data.joinedGroup);
+    const sandbox = buildSandboxView(snapshot, this.data.selectedCapital, this.data.selectedModel);
+    const radar = buildRadarView(snapshot, joinedGroup);
+    const milestones = buildMilestonesView(snapshot, this._checkedMap);
+    buildWeeklyReview(milestones);
+
+    let dailyCardText = "";
+    if (snapshot) {
+      try {
+        const digest = buildHomeDigest(snapshot);
+        dailyCardText = buildDailyCard(digest, { asOf: snapshot.updatedAt || "" }) || "";
+      } catch (_) {
+        dailyCardText = "";
+      }
+    }
+
+    this.setData({
+      sandbox,
+      radar,
+      milestones,
+      dailyCardText,
     });
   },
-  switchTab(event) {
-    const tab = event.currentTarget.dataset.tab;
-    const allowed = ["today", "watch", "review"];
-    if (!allowed.includes(tab)) return;
-    if (tab === "today") track("change_center_open", { from: "tab" });
+
+  syncVipStatus() {
+    if (!hasStatusGateway() || !communityService || typeof communityService.status !== "function") return;
+    communityService.status().then((st) => {
+      if (!st) return;
+      const pending = Boolean(st.verificationPending);
+      const isPaid = Boolean(st.order && st.order.paid && !pending);
+      safeSetStorage(VIP_CACHE_KEY, { paid: isPaid, at: Date.now() });
+      const badge = pending
+        ? "权益核验中（只读）"
+        : (isPaid ? "✓ 年度会员 · 全功能已解锁" : "会员专属 · 免费体验版");
+      const patch = {
+        joinedGroup: isPaid,
+        verificationPending: pending,
+        statusBadge: badge,
+        state: { active: isPaid },
+      };
+      if (isPaid) {
+        patch.sandboxLockPrompt = "";
+        patch.radarLockPrompt = "";
+      }
+      this.setData(patch);
+      this.refreshViews();
+    }).catch(() => {});
+  },
+
+  switchTab(e) {
+    const tab = normalizeTab(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.tab);
+    if (tab === this.data.activeTab) return;
     this.setData({ activeTab: tab });
   },
-  openChangeItem(event) {
-    const id = event.currentTarget.dataset.id;
-    track("change_item_open", { id: String(id || "") });
-  },
-  openSnapshotCompare(event) {
-    const id = event.currentTarget.dataset.id;
-    track("snapshot_compare", { id: String(id || "") });
-    const row = (this.data.weeklyReview.rows || []).find((item) => item.id === id);
-    const baseline = row && row.baseline;
-    const current = row && row.currentFact;
-    if (!baseline || !current) {
-      wx.showToast({ title: "这条记录没有留存当时的对照证据，没法逐项对比", icon: "none" });
+
+  selectCapital(e) {
+    const cap = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.cap);
+    const tier = CAPITAL_TIERS.find((t) => t.id === cap);
+    if (!tier) return;
+    if (!this.data.joinedGroup && !tier.free) {
+      this.setData({
+        sandboxLockPrompt: `${tier.label}本金档位属年度会员专属沙盘 · 立即解锁 ›`,
+      });
       return;
     }
+    const sandbox = buildSandboxView(this._snapshot, tier.id, this.data.selectedModel);
     this.setData({
-      answerSheet: {
-        title: `${row.title || "对比"} · 当时与现在`,
-        lines: sheetLines(buildCompareLines(baseline, current)),
-        confirmLabel: "",
+      selectedCapital: tier.id,
+      sandboxLockPrompt: "",
+      sandbox,
+    });
+  },
+
+  selectModel(e) {
+    const modelId = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.model) || "");
+    const model = ALLOCATION_MODELS.find((m) => m.id === modelId);
+    if (!model) return;
+    if (!this.data.joinedGroup && !model.free) {
+      this.setData({
+        sandboxLockPrompt: `「${model.label}」模型属年度会员专属沙盘 · 立即解锁 ›`,
+      });
+      return;
+    }
+    const sandbox = buildSandboxView(this._snapshot, this.data.selectedCapital, model.id);
+    this.setData({
+      selectedModel: model.id,
+      sandboxLockPrompt: "",
+      sandbox,
+    });
+  },
+
+  toggleQuickChip(e) {
+    const ds = (e && e.currentTarget && e.currentTarget.dataset) || {};
+    const market = String(ds.market || "");
+    const id = String(ds.id || "");
+    const code = String(ds.code || id);
+    const name = String(ds.name || code);
+    if (!market || !id) return;
+
+    const currentSaved = collectSavedWatchEntries();
+    const normKey = `${market}:${normalizeCode(code || id)}`;
+    const exists = currentSaved.some((x) => `${x.market}:${normalizeCode(x.code || x.id)}` === normKey);
+
+    if (!exists && !this.data.joinedGroup && currentSaved.length >= FREE_WATCH_LIMIT) {
+      this.setData({
+        radarLockPrompt: `免费版支持 ${FREE_WATCH_LIMIT} 只自选雷达，年度会员解锁无限自选 · 立即解锁 ›`,
+      });
+      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+        wx.showToast({ title: "年度会员可解锁无限自选", icon: "none" });
+      }
+      return;
+    }
+
+    toggleQuickStar({ market, id, code, name });
+    track("workspace_save", { kind: "watch" });
+    const radar = buildRadarView(this._snapshot, this.data.joinedGroup);
+    this.setData({
+      radar,
+      radarLockPrompt: "",
+      incomingCandidate: null,
+    });
+  },
+
+  addIncomingCandidate() {
+    const cand = this.data.incomingCandidate;
+    if (!cand) return;
+    this.toggleQuickChip({
+      currentTarget: {
+        dataset: cand,
       },
     });
   },
-  // 遮罩点空白处关，正文里点字不关：catchtap 得有个真方法接住冒泡。
-  noop() {},
-  closeAnswerSheet() {
-    this.setData({ answerSheet: null });
+
+  removeRadarItem(e) {
+    const ds = (e && e.currentTarget && e.currentTarget.dataset) || {};
+    if (ds.sample) return;
+    if (ds.holdingId) {
+      removeHolding(ds.holdingId);
+    }
+    if (ds.market && ds.id) {
+      const stars = listQuickStars();
+      const targetNorm = normalizeCode(ds.code || ds.id);
+      const hit = stars.find((s) => s.market === ds.market && normalizeCode(s.code || s.id) === targetNorm);
+      if (hit) {
+        toggleQuickStar({ market: hit.market, id: hit.id, code: hit.code, name: hit.name });
+      }
+    }
+    const radar = buildRadarView(this._snapshot, this.data.joinedGroup);
+    this.setData({ radar, radarLockPrompt: "" });
   },
-  completeTask(event) {
-    const taskId = event.currentTarget.dataset.id;
-    if (!taskId) return;
-    this.runMutation(
-      updateReviewTask({ taskId, taskAction: "complete" }),
-      "已完成",
-      () => track("review_task_complete", { taskId }),
-    );
-  },
-  snoozeTaskDay(event) {
-    const taskId = event.currentTarget.dataset.id;
-    if (!taskId) return;
-    this.runMutation(
-      updateReviewTask({ taskId, taskAction: "snooze", days: 1 }),
-      "已延后一天",
-      () => track("review_task_snooze", { taskId, days: 1 }),
-    );
-  },
-  snoozeTaskWeek(event) {
-    const taskId = event.currentTarget.dataset.id;
-    if (!taskId) return;
-    this.runMutation(
-      updateReviewTask({ taskId, taskAction: "snooze", days: 7 }),
-      "已延后一周",
-      () => track("review_task_snooze", { taskId, days: 7 }),
-    );
-  },
-  deleteTask(event) {
-    const taskId = event.currentTarget.dataset.id;
-    if (!taskId) return;
-    wx.showModal({
-      title: "删除待办",
-      content: "删除后不再出现在待办列表。",
-      confirmText: "删除",
-      success: (result) => {
-        if (!result.confirm) return;
-        this.runMutation(
-          updateReviewTask({ taskId, taskAction: "delete" }),
-          "已删除",
-          () => track("review_task_delete", { taskId }),
-        );
-      },
-    });
-  },
-  openGate(feature) {
-    const gate = memberGate(feature);
-    wx.showModal({
-      title: gate.title,
-      content: gate.body,
-      confirmText: "查看会员",
-      cancelText: "先看看",
-      success: (result) => {
-        if (result.confirm) openPage("/pages/member/index");
-      },
-    });
-  },
-  toggleWatchForm() {
-    this.setData({ showWatchForm: !this.data.showWatchForm });
-  },
-  toggleDecisionForm() {
-    this.setData({ showDecisionForm: !this.data.showDecisionForm });
-  },
-  changeMarket(event) {
-    this.setData({ marketIndex: Number(event.detail.value) || 0 });
-  },
-  changeGroup(event) {
-    this.setData({ groupIndex: Number(event.detail.value) || 0 });
-  },
-  inputWatchName(event) {
-    this.setData({ "watchForm.name": event.detail.value });
-  },
-  inputWatchCode(event) {
-    this.setData({ "watchForm.code": event.detail.value });
-  },
-  inputWatchNote(event) {
-    this.setData({ "watchForm.note": event.detail.value });
-  },
-  inputWatchThesis(event) {
-    this.setData({ "watchForm.thesis": event.detail.value });
-  },
-  inputWatchInvalidation(event) {
-    this.setData({ "watchForm.invalidation": event.detail.value });
-  },
-  inputWatchRisk(event) {
-    this.setData({ "watchForm.riskNote": event.detail.value });
-  },
-  inputWatchReviewAt(event) {
-    this.setData({ "watchForm.nextReviewAt": event.detail.value });
-  },
-  inputDecisionNextReview(event) {
-    this.setData({ "decisionForm.nextReviewAt": event.detail.value });
-  },
-  markOneInboxRead(event) {
-    const id = event.currentTarget.dataset.id;
+
+  toggleMilestoneCheck(e) {
+    const id = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || "");
     if (!id) return;
-    this.runMutation(markInboxRead({ itemId: id }), "已读", () => track("change_acknowledge", { id }));
+    const nextMap = { ...(this._checkedMap || {}) };
+    nextMap[id] = !nextMap[id];
+    this._checkedMap = nextMap;
+    safeSetStorage(MILESTONE_STORAGE_KEY, nextMap);
+    const milestones = buildMilestonesView(this._snapshot, nextMap);
+    this.setData({ milestones });
   },
-  markAllInboxRead() {
-    this.runMutation(markInboxRead({ markAll: true }), "已全部标为已读", () => track("change_acknowledge", { all: true }));
+
+  openTargetUrl(e) {
+    const url = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.url) || "");
+    if (!url) return;
+    openPage(url);
   },
-  inputDecisionTitle(event) {
-    this.setData({ "decisionForm.title": event.detail.value });
+
+  openRadarDetail(e) {
+    const ds = (e && e.currentTarget && e.currentTarget.dataset) || {};
+    if (!ds.market || !ds.id) return;
+    track("detail_open", { market: String(ds.market), id: String(ds.id) });
+    openPage(`/pages/detail/index?market=${encodeURIComponent(ds.market)}&id=${encodeURIComponent(ds.id)}`);
   },
-  inputDecisionNote(event) {
-    this.setData({ "decisionForm.note": event.detail.value });
+
+  openVipUnlock() {
+    track("community_open", { from: "workspace_unlock" });
+    openPage("/pages/community/index?from=workspace");
   },
-  inputDecisionInvalidation(event) {
-    this.setData({ "decisionForm.invalidation": event.detail.value });
-  },
-  toggleSaveEvidence(event) {
-    this.setData({ saveEvidence: Boolean(event.detail.value) });
-  },
-  explainLocked() {
-    const free = this.data.state.freeLabel;
-    wx.showModal({
-      title: this.data.state.writable ? "免费额度或会员" : "当前为只读模式",
-      content: this.data.state.backendReady
-        ? (this.data.state.verificationPending
-          ? "权益状态暂时无法核验，请稍后刷新；已有记录仍可查看、导出或删除。"
-          : (this.data.state.writable
-            ? `${free || "仍有免费额度"}。变化雷达、事件微信提醒、打新/收息台账需开通会员。`
-            : "免费额度已用完。开通会员后可继续新增，并解锁变化雷达等能力；已有记录仍可查看、导出或删除。"))
-        : "记录服务暂时不可用，请稍后再试。",
-      confirmText: "查看会员",
-      success: (result) => {
-        if (result.confirm) openPage("/pages/member/index");
+
+  copyDailyCard() {
+    if (!this.data.state.active || !this.data.dailyCardText) return;
+    if (typeof wx === "undefined" || typeof wx.setClipboardData !== "function") return;
+    wx.setClipboardData({
+      data: this.data.dailyCardText,
+      success: () => {
+        track("daily_card_copy", { from: "workspace" });
+        if (typeof wx.showToast === "function") wx.showToast({ title: "今日简报已复制", icon: "none" });
       },
     });
   },
-  submitWatch() {
-    if (!this.data.state.writable) return this.explainLocked();
-    if (this.data.saving) return;
-    const market = MARKET_OPTIONS[this.data.marketIndex] || MARKET_OPTIONS[4];
-    const group = GROUP_OPTIONS[this.data.groupIndex] || GROUP_OPTIONS[0];
-    const threshold = this.data.thresholdOptions[this.data.thresholdIndex] || this.data.thresholdOptions[0];
-    const payload = {
-      ...this.data.watchForm,
-      market: market.id,
-      group: this.data.state.memberFeatures ? group.id : "default",
-      thresholdDirection: this.data.state.memberFeatures ? threshold.id : "",
-      thresholdPrice: this.data.state.memberFeatures ? this.data.watchForm.thresholdPrice : "",
-      thresholdNote: "",
-    };
-    const snapshot = this._latestSnapshot;
-    if (snapshot) payload.baselineFact = captureFact(payload, snapshot);
-    this.runMutation(
-      saveWatchItem(payload),
-      "已加入跟踪清单",
-      () => {
-        track("workspace_save", { kind: "watch", free: !this.data.state.active });
-        this.setData({
-          watchForm: { name: "", code: "", note: "", thesis: "", invalidation: "", riskNote: "", nextReviewAt: "", thresholdPrice: "" },
-          showWatchForm: false,
-          activeTab: "today",
-        });
-      },
-    );
-  },
-  submitDecision() {
-    if (!this.data.state.writable) return this.explainLocked();
-    if (this.data.saving) return;
-    if (this.data.saveEvidence && !this.data.state.memberFeatures) {
-      // 免费也可留证；不强制会员
-    }
-    const market = MARKET_OPTIONS[this.data.marketIndex] || MARKET_OPTIONS[4];
-    const form = {
-      ...this.data.decisionForm,
-      market: market.id,
-      name: this.data.watchForm.name || this.data.decisionForm.title,
-      code: this.data.watchForm.code || "",
-    };
-    const payload = { ...form };
-    if (this.data.saveEvidence) {
-      payload.evidence = captureDecisionEvidence(form, this._latestSnapshot);
-    }
-    this.runMutation(
-      saveDecision(payload),
-      "决策档案已保存",
-      () => {
-        track("workspace_save", { kind: "decision", evidence: this.data.saveEvidence });
-        // 复盘 tab 的复盘面板是会员能力（wxml 里 memberFeatures 才渲染 weeklyReview），
-        // 免费用户保存想法后跳过去只会看到会员墙，看不到自己刚存的东西——
-        // 想法本身在「关注」tab 里是无门槛常显的，留在原地就够。
-        this.setData({
-          decisionForm: { title: "", note: "", invalidation: "", nextReviewAt: "" },
-          showDecisionForm: false,
-          activeTab: this.data.state.memberFeatures ? "review" : "watch",
-        });
-      },
-    );
-  },
-  markEvent(event) {
-    if (!this.data.state.memberFeatures) return this.openGate("remind");
-    const id = event.currentTarget.dataset.id;
-    const row = (this.data.calendarUpcoming || []).concat(this.data.calendarPast || [])
-      .find((item) => item.id === id);
-    if (!row) return;
-    const templateId = this.data.state.subscribe && this.data.state.subscribe.eventTemplateId;
-    const persist = (notifyAccepted) => {
-      track("subscription_reminder_request", { kind: row.kind });
-      if (notifyAccepted) track("subscription_reminder_authorized", { kind: row.kind });
-      else track("subscription_reminder_denied", { kind: row.kind });
-      return this.runMutation(
-        saveEventMark({
-          title: row.title,
-          detail: row.detail || "",
-          dateLabel: row.dateLabel,
-          kind: row.kind,
-          marketLabel: row.marketLabel,
-          code: row.code || "",
-          source: row.source || "",
-          notifyAccepted: Boolean(notifyAccepted),
-        }),
-        notifyAccepted ? "已标记；微信提醒已开启" : "已加入小程序内提醒",
-        () => track("workspace_event_mark", { kind: row.kind, notify: Boolean(notifyAccepted) }),
-      );
-    };
-    if (!templateId) {
-      wx.showModal({
-        title: "小程序内提醒",
-        content: (this.data.state.subscribe && this.data.state.subscribe.hint)
-          || "事件会记在今日页的「我标记的提醒」里。配置微信订阅消息模板并完成授权后，才可开通微信提醒。",
-        confirmText: "先标记",
-        success: (result) => {
-          if (result.confirm) persist(false);
-        },
-      });
-      return;
-    }
-    requestEventSubscribe(templateId).then((result) => persist(result.ok));
-  },
-  deleteEventMark(event) {
-    this.confirmDelete("取消这个事件标记？", () => removeEventMark(event.currentTarget.dataset.id));
-  },
-  ackAllChanges() {
-    if (!this.data.state.memberFeatures) return this.openGate("compare");
-    const changed = (this.data.changeFeed || []).filter((item) => item.changed || !item.baseline);
-    if (!changed.length) {
-      wx.showToast({ title: "没有待确认变化", icon: "none" });
-      return;
-    }
-    const itemIds = changed.map((item) => item.id);
-    const facts = {};
-    changed.forEach((item) => {
-      facts[item.id] = item.current;
-    });
-    this.runMutation(
-      ackWatchBaselines(itemIds, facts),
-      "已更新对照基线",
-      () => track("change_acknowledge", { count: itemIds.length }),
-    );
-  },
-  changeThreshold(event) {
-    this.setData({ thresholdIndex: Number(event.detail.value) || 0 });
-  },
-  changeIpoResult(event) {
-    this.setData({ ipoResultIndex: Number(event.detail.value) || 0 });
-  },
-  inputWatchThreshold(event) {
-    this.setData({ "watchForm.thresholdPrice": event.detail.value });
-  },
-  toggleIpoForm() {
-    this.setData({ showIpoForm: !this.data.showIpoForm });
-  },
-  toggleDivForm() {
-    this.setData({ showDivForm: !this.data.showDivForm });
-  },
-  inputIpoField(event) {
-    const field = event.currentTarget.dataset.field;
-    if (!field) return;
-    this.setData({ [`ipoForm.${field}`]: event.detail.value });
-  },
-  inputDivField(event) {
-    const field = event.currentTarget.dataset.field;
-    if (!field) return;
-    this.setData({ [`divForm.${field}`]: event.detail.value });
-  },
-  inputSettingsField(event) {
-    const field = event.currentTarget.dataset.field;
-    if (!field) return;
-    this.setData({ [`settingsForm.${field}`]: event.detail.value });
-  },
-  submitIpo() {
-    if (!this.data.state.memberFeatures) return this.openGate("calendar");
-    const result = this.data.ipoResultOptions[this.data.ipoResultIndex] || this.data.ipoResultOptions[0];
-    this.runMutation(
-      saveIpoRecord({ ...this.data.ipoForm, result: result.id }),
-      "申购记录已保存",
-      () => {
-        this.setData({
-          ipoForm: { name: "", code: "", applyDate: "", listingDate: "", lots: "", amount: "", note: "", reviewNote: "" },
-          showIpoForm: false,
-        });
-      },
-    );
-  },
-  deleteIpo(event) {
-    this.confirmDelete("删除这条申购记录？", () => removeIpoRecord(event.currentTarget.dataset.id));
-  },
-  submitDividend() {
-    if (!this.data.state.memberFeatures) return this.openGate("calendar");
-    const market = MARKET_OPTIONS[this.data.marketIndex] || MARKET_OPTIONS[2];
-    this.runMutation(
-      saveDividendLot({
-        ...this.data.divForm,
-        market: market.id === "other" ? "a" : market.id,
-        currency: market.id === "hk" ? "HKD" : (market.id === "us" ? "USD" : "CNY"),
-      }),
-      "收息台账已保存",
-      () => {
-        this.setData({
-          divForm: { name: "", code: "", shares: "", expectedPerShare: "", yieldPct: "", actualTotal: "", exDate: "", payDate: "", note: "" },
-          showDivForm: false,
-        });
-      },
-    );
-  },
-  deleteDividend(event) {
-    this.confirmDelete("删除这条收息记录？", () => removeDividendLot(event.currentTarget.dataset.id));
-  },
-  submitSettings() {
-    if (!this.data.state.memberFeatures) return this.openGate("calendar");
-    this.runMutation(
-      saveSettings(this.data.settingsForm),
-      "税率与汇率已保存",
-      () => track("workspace_settings", {}),
-    );
-  },
-  runMutation(task, successTitle, afterSuccess) {
-    this.setData({ saving: true });
-    wx.showLoading({ title: "正在同步", mask: true });
-    task
-      .then((workspace) => {
-        const state = viewWorkspace(workspace);
-        this.setData({ state });
-        this.refreshDerivations(state);
-        if (afterSuccess) afterSuccess();
-        wx.showToast({ title: successTitle, icon: "success" });
-      })
-      .catch((error) => {
-        wx.showModal({ title: "未能保存", content: error.message || "请稍后重试", showCancel: false });
-      })
-      .finally(() => {
-        wx.hideLoading();
-        this.setData({ saving: false });
-      });
-  },
-  migrateLocalHoldings() {
-    if (!this.data.state.writable) return this.explainLocked();
-    if (this.data.migrating || this.data.saving) return;
-    const locals = listHoldings();
-    if (!locals.length) {
-      wx.showToast({ title: "没有本机速记", icon: "none" });
-      return;
-    }
-    const existing = new Set(
-      (this.data.state.watchItems || []).map((item) => `${String(item.code || "").toUpperCase()}|${item.name}`),
-    );
-    const pending = locals.filter((item) => {
-      const key = `${String(item.code || "").toUpperCase()}|${item.name}`;
-      return !existing.has(key);
-    });
-    if (!pending.length) {
-      wx.showModal({
-        title: "已全部在云端",
-        content: "本机速记与云端跟踪清单没有新条目。是否清空本机速记？",
-        confirmText: "清空本机",
-        success: (result) => {
-          if (!result.confirm) return;
-          locals.forEach((item) => removeHolding(item.id));
-          this.refreshLocalHint();
-          wx.showToast({ title: "本机已清空", icon: "none" });
-        },
-      });
-      return;
-    }
-    wx.showModal({
-      title: "迁移本机速记",
-      content: `将把 ${pending.length} 条本机速记写入云端跟踪清单。迁移成功后可选择清空本机。`,
-      confirmText: "开始迁移",
-      success: (result) => {
-        if (!result.confirm) return;
-        this.setData({ migrating: true });
-        wx.showLoading({ title: "正在迁移", mask: true });
-        let chain = Promise.resolve(null);
-        pending.forEach((item) => {
-          const payload = {
-            name: item.name,
-            code: item.code || "",
-            market: item.market || "other",
-            group: "default",
-            note: [
-              item.note || "",
-              hasCostQty(item) ? `本机：成本 ${item.cost || "-"} / 数量 ${item.quantity || "-"}` : "",
-            ].filter(Boolean).join("；").slice(0, 500),
-          };
-          if (this._latestSnapshot) payload.baselineFact = captureFact(payload, this._latestSnapshot);
-          chain = chain.then(() => saveWatchItem(payload));
-        });
-        chain
-          .then((workspace) => {
-            track("migrate_local", { count: pending.length });
-            const state = viewWorkspace(workspace);
-            this.setData({ state, activeTab: "watch" });
-            this.refreshDerivations(state);
-            wx.hideLoading();
-            wx.showModal({
-              title: "迁移完成",
-              content: `已写入 ${pending.length} 条。是否清空本机速记？云端记录会保留。`,
-              confirmText: "清空本机",
-              cancelText: "先留着",
-              success: (choice) => {
-                if (choice.confirm) {
-                  locals.forEach((item) => removeHolding(item.id));
-                }
-                this.refreshLocalHint();
-              },
-            });
-          })
-          .catch((error) => {
-            wx.hideLoading();
-            wx.showModal({ title: "迁移中断", content: error.message || "请稍后重试", showCancel: false });
-            this.refresh();
-          })
-          .finally(() => this.setData({ migrating: false }));
-      },
-    });
-  },
-  deleteWatch(event) {
-    this.confirmDelete("从跟踪清单删除这条记录？", () => removeWatchItem(event.currentTarget.dataset.id));
-  },
-  deleteDecision(event) {
-    this.confirmDelete("删除这份决策档案？删除后无法恢复。", () => removeDecision(event.currentTarget.dataset.id));
-  },
-  confirmDelete(content, createTask) {
-    if (this.data.saving) return;
-    wx.showModal({
-      title: "确认删除",
-      content,
-      confirmText: "删除",
-      confirmColor: "#b64c35",
-      success: (result) => {
-        if (result.confirm) this.runMutation(createTask(), "已删除");
-      },
-    });
-  },
+
   exportRecords() {
-    wx.showModal({
-      title: "复制导出",
-      content: "将复制关注、想法、复盘摘要与事件标记到剪贴板。记录仅当前微信可见；可随时删除全部个人数据。",
-      confirmText: "复制",
-      success: (result) => {
-        if (!result.confirm) return;
-        const events = {
-          upcoming: this.data.calendarUpcoming,
-        };
-        wx.setClipboardData({
-          data: exportText(this.data.state, this.data.weeklyReview, events),
-          success: () => {
-            track("workspace_export", {});
-            wx.showToast({ title: "已复制，可粘贴保存", icon: "none" });
-          },
-          fail: () => wx.showModal({ title: "导出失败", content: "请检查剪贴板权限后重试", showCancel: false }),
-        });
+    if (typeof wx === "undefined" || typeof wx.setClipboardData !== "function") return;
+    const sb = this.data.sandbox;
+    const radarLines = (this.data.radar.items || []).map(
+      (r) => `- [${r.marketBadge}] ${r.name} (${r.code})：${r.priceText} (${r.changeText}) · ${r.zoneText} (${r.posPct}%)`,
+    );
+    const text = [
+      "【望岳 · 家庭现金流沙盘与自选盯盘导出】",
+      `当前沙盘：${sb.capitalLabel}本金 · ${sb.modelLabel}（预计年被动现金流 ${sb.annualCashflowText}，月均 ${sb.monthlyCashflowText}，静态息率 ${sb.blendedYieldText}）`,
+      "自选雷达：",
+      ...(radarLines.length ? radarLines : ["- 暂无自定义自选"]),
+    ].join("\n");
+    wx.setClipboardData({
+      data: text,
+      success: () => {
+        track("workspace_export", { count: radarLines.length });
+        if (typeof wx.showToast === "function") wx.showToast({ title: "记录已复制", icon: "none" });
       },
     });
   },
+
   deleteAllRecords() {
-    if (this.data.saving) return;
-    wx.showModal({
-      title: "删除全部个人记录",
-      content: "跟踪清单、决策档案与事件标记会被永久删除且无法恢复；订单和支付凭证不会删除。是否继续？",
-      confirmText: "永久删除",
-      confirmColor: "#b64c35",
-      success: (result) => {
-        if (result.confirm) this.runMutation(deleteWorkspace(), "个人记录已删除");
-      },
-    });
+    const runClear = () => {
+      deleteWorkspace();
+      this._checkedMap = {};
+      const radar = buildRadarView(this._snapshot, this.data.joinedGroup);
+      const milestones = buildMilestonesView(this._snapshot, {});
+      this.setData({ radar, milestones, radarLockPrompt: "" });
+      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+        wx.showToast({ title: "本机记录已清空", icon: "none" });
+      }
+    };
+    if (typeof wx !== "undefined" && typeof wx.showModal === "function") {
+      wx.showModal({
+        title: "清空本机自选与标记",
+        content: "确认清空本机保存的自选雷达与节点核对标记？",
+        confirmText: "确认清空",
+        confirmColor: "#b42318",
+        success: (res) => {
+          if (res && res.confirm) runClear();
+        },
+      });
+      return;
+    }
+    runClear();
   },
-  openMember() {
-    openPage("/pages/member/index");
-  },
+
+  noop() {},
+
   goBack() {
-    wx.navigateBack({ fail: () => goHome() });
+    if (typeof wx !== "undefined" && typeof wx.navigateBack === "function") {
+      wx.navigateBack({ fail: () => goHome() });
+      return;
+    }
+    goHome();
   },
+
   goHome() {
     goHome();
   },
 });
-
-function hasCostQty(item) {
-  return (item.cost != null && item.cost !== "") || (item.quantity != null && item.quantity !== "");
-}

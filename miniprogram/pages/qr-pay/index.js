@@ -76,6 +76,7 @@ Page({
     redeeming: false,
     errMsg: "",
     orderId: "",
+    codeUrl: "",
     qrSrc: "",
     inviteCode: "",
     visitorCodeText: "",
@@ -154,7 +155,7 @@ Page({
     this._pollTries = 0;
     const reqSeq = (this._reqSeq || 0) + 1;
     this._reqSeq = reqSeq;
-    this.setData({ loading: true, errMsg: "", qrSrc: "", orderId: "" });
+    this.setData({ loading: true, errMsg: "", codeUrl: "", qrSrc: "", orderId: "" });
     try {
       const st = await community.status().catch(() => null);
       if (this._unloaded || this._reqSeq !== reqSeq) return;
@@ -214,6 +215,7 @@ Page({
         seatReady: true,
         seatNumber: nextSeat,
         orderId: oid,
+        codeUrl: localSrc,
         qrSrc: localSrc,
         priceCny: nextPrice,
         visitorCodeText: formatCodeText(res && res.visitorCode) || this.data.visitorCodeText,
@@ -280,7 +282,7 @@ Page({
       seat: Number(this.data.seatNumber) || 1,
       order: String(orderId || ""),
     });
-    this.setData({ paidDone: true, loading: false, checking: false });
+    this.setData({ paidDone: true, loading: false, checking: false, codeUrl: "", qrSrc: "" });
     if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
       wx.showToast({ title: "会员已自动开通", icon: "success" });
     }

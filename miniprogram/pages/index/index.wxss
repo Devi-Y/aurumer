@@ -414,19 +414,11 @@
 
 .home-foot-line {
   margin-top: auto;
-  padding: 16rpx 16rpx 14rpx;
+  padding: 12rpx 16rpx 14rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6rpx;
   text-align: center;
-}
-
-.home-foot-brand {
-  color: #5b6d82;
-  font-size: 24rpx;
-  font-weight: 660;
-  letter-spacing: 1.2rpx;
 }
 
 .footer-note {

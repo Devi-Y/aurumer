@@ -200,78 +200,72 @@ function alignBackfilledKlines(klines, livePrice) {
   return copy;
 }
 
-function prepareSnapshot(snapshot) {
-  if (!snapshot || typeof snapshot !== "object") return snapshot;
-  const minute = Math.floor(Date.now() / 60000);
-  if (snapshot === preparedRef && minute === preparedMinute && preparedValue) {
-    return preparedValue;
+function backfillUsEventFacts(remoteFacts, bundledFacts) {
+  if (!bundledFacts || typeof bundledFacts !== "object") return remoteFacts;
+  if (!remoteFacts || typeof remoteFacts !== "object") return { ...bundledFacts };
+  let patched = null;
+  for (const [sym, bEntry] of Object.entries(bundledFacts)) {
+    if (
+      !bEntry
+      || bEntry.state !== "verified"
+      || !Array.isArray(bEntry.facts)
+      || !bEntry.facts.length
+    ) {
+      continue;
+    }
+    const rEntry = remoteFacts[sym];
+    const rHasFacts = rEntry && Array.isArray(rEntry.facts) && rEntry.facts.length > 0;
+    if (!rHasFacts) {
+      if (!patched) patched = { ...remoteFacts };
+      patched[sym] = bEntry;
+    }
   }
-  if (snapshot.__isLazySharded) {
-    const fresh = snapshot.actionsFresh !== false && isActionFresh(snapshot.updatedAt);
-    snapshot.actionsFresh = fresh;
-    snapshot.actionFreshness = fresh ? "fresh" : "stale";
-    preparedRef = snapshot;
-    preparedMinute = minute;
-    preparedValue = snapshot;
-    return snapshot;
-  }
-  const next = degradeStaleActions(snapshot);
-  const bundledSnapshot = getBundledSnapshot();
-  if (snapshot === bundledSnapshot) {
-    preparedRef = snapshot;
-    preparedMinute = minute;
-    preparedValue = next;
-    return next;
-  }
-  const rawBundledUs = readRawField(bundledSnapshot, "us", "us");
-  const rawBundledGlobal = readRawField(bundledSnapshot, "us", "globalMarkets");
-  const rawBundledHk = readRawField(bundledSnapshot, "hk", "hk");
-  const rawBundledA = readRawField(bundledSnapshot, "a", "aShare");
-  const rawBundledGold = readRawField(bundledSnapshot, "gold", "gold");
+  return patched || remoteFacts;
+}
 
-  if (next && next.us && Array.isArray(next.us.stocks)) {
+function backfillUsField(us, rawBundledUs) {
+  if (!us || typeof us !== "object") return us || rawBundledUs;
+  let nextUs = us;
+  if (Array.isArray(nextUs.stocks) && Array.isArray(rawBundledUs?.stocks)) {
     const bundledMap = new Map(
-      ((rawBundledUs && rawBundledUs.stocks) || [])
+      rawBundledUs.stocks
         .filter((b) => b && b.symbol)
         .map((b) => [b.symbol, b]),
     );
-    next.us = {
-      ...next.us,
-      stocks: next.us.stocks.map((s) => {
-        if (!s || typeof s !== "object") return s;
-        const b = bundledMap.get(s.symbol);
-        let patched = s;
-        const rawP = Number(s.price);
-        if (Number.isFinite(rawP) && rawP > 0 && Number(rawP.toFixed(1)) === rawP) {
-          const bPrice = b && Number.isFinite(Number(b.price)) ? Number(b.price) : NaN;
-          if (
-            Number.isFinite(bPrice)
-            && String(b.asOf || "").slice(0, 10) === String(s.asOf || "").slice(0, 10)
-            && Math.abs(bPrice - rawP) <= 0.06
-          ) {
-            patched = { ...patched, price: bPrice };
-          }
+    let stocksChanged = false;
+    const stocks = nextUs.stocks.map((s) => {
+      if (!s || typeof s !== "object") return s;
+      const b = bundledMap.get(s.symbol);
+      let patched = s;
+      const rawP = Number(s.price);
+      if (Number.isFinite(rawP) && rawP > 0 && Number(rawP.toFixed(1)) === rawP) {
+        const bPrice = b && Number.isFinite(Number(b.price)) ? Number(b.price) : NaN;
+        if (
+          Number.isFinite(bPrice)
+          && String(b.asOf || "").slice(0, 10) === String(s.asOf || "").slice(0, 10)
+          && Math.abs(bPrice - rawP) <= 0.06
+        ) {
+          patched = { ...patched, price: bPrice };
+          stocksChanged = true;
         }
-        if ((!Array.isArray(patched.klines) || !patched.klines.length) && b && Array.isArray(b.klines) && b.klines.length) {
-          patched = { ...patched, klines: alignBackfilledKlines(b.klines, patched.price) };
-        }
-        return patched;
-      }),
-    };
+      }
+      if ((!Array.isArray(patched.klines) || !patched.klines.length) && b && Array.isArray(b.klines) && b.klines.length) {
+        patched = { ...patched, klines: alignBackfilledKlines(b.klines, patched.price) };
+        stocksChanged = true;
+      }
+      return patched;
+    });
+    if (stocksChanged) nextUs = { ...nextUs, stocks };
   }
   if (
-    next
-    && next.us
-    && (!Array.isArray(next.us.sleeveQuotes) || !next.us.sleeveQuotes.length)
+    (!Array.isArray(nextUs.sleeveQuotes) || !nextUs.sleeveQuotes.length)
     && Array.isArray(rawBundledUs?.sleeveQuotes)
     && rawBundledUs.sleeveQuotes.length
   ) {
-    next.us = { ...next.us, sleeveQuotes: rawBundledUs.sleeveQuotes };
+    nextUs = { ...nextUs, sleeveQuotes: rawBundledUs.sleeveQuotes };
   } else if (
-    next
-    && next.us
-    && Array.isArray(next.us.sleeveQuotes)
-    && next.us.sleeveQuotes.some((q) => q && (
+    Array.isArray(nextUs.sleeveQuotes)
+    && nextUs.sleeveQuotes.some((q) => q && (
       !Array.isArray(q.klines)
       || !q.klines.length
       || !Array.isArray(q.weekKlines)
@@ -285,9 +279,9 @@ function prepareSnapshot(snapshot) {
     && Array.isArray(rawBundledUs?.sleeveQuotes)
   ) {
     const bSleeveMap = new Map(rawBundledUs.sleeveQuotes.filter((q) => q && q.symbol).map((q) => [q.symbol, q]));
-    next.us = {
-      ...next.us,
-      sleeveQuotes: next.us.sleeveQuotes.map((q) => {
+    nextUs = {
+      ...nextUs,
+      sleeveQuotes: nextUs.sleeveQuotes.map((q) => {
         if (!q) return q;
         const b = bSleeveMap.get(q.symbol);
         if (!b) return q;
@@ -319,17 +313,23 @@ function prepareSnapshot(snapshot) {
       }),
     };
   }
-  if (next && !next.globalMarkets && rawBundledGlobal) {
-    next.globalMarkets = rawBundledGlobal;
-  } else if (
-    next
-    && next.globalMarkets
-    && next.globalMarkets.indices
-    && typeof next.globalMarkets.indices === "object"
+  const nextFacts = backfillUsEventFacts(nextUs.eventFacts, rawBundledUs?.eventFacts);
+  if (nextFacts !== nextUs.eventFacts) {
+    nextUs = { ...nextUs, eventFacts: nextFacts };
+  }
+  return nextUs;
+}
+
+function backfillGlobalMarketsField(globalMarkets, rawBundledGlobal) {
+  if (!globalMarkets) return rawBundledGlobal || globalMarkets;
+  let nextGlobal = globalMarkets;
+  if (
+    nextGlobal.indices
+    && typeof nextGlobal.indices === "object"
     && rawBundledGlobal?.indices
     && typeof rawBundledGlobal.indices === "object"
   ) {
-    const srcIdx = next.globalMarkets.indices;
+    const srcIdx = nextGlobal.indices;
     const bIdx = rawBundledGlobal.indices;
     const needsFill = Object.keys(srcIdx).some((k) => {
       const it = srcIdx[k];
@@ -362,29 +362,48 @@ function prepareSnapshot(snapshot) {
         }
         patchedIndices[k] = patched;
       }
-      next.globalMarkets = { ...next.globalMarkets, indices: patchedIndices };
+      nextGlobal = { ...nextGlobal, indices: patchedIndices };
     }
   }
-  if (
-    next
-    && next.hk
-    && Array.isArray(rawBundledHk?.history)
-    && rawBundledHk.history.length > 0
-  ) {
+  const curMacros = nextGlobal.calendar && Array.isArray(nextGlobal.calendar.macros) ? nextGlobal.calendar.macros : [];
+  if (!curMacros.length) {
+    const fallbackMacros = Array.isArray(nextGlobal.upcomingMacro)
+      ? nextGlobal.upcomingMacro
+      : (nextGlobal.upcomingMacro && typeof nextGlobal.upcomingMacro === "object"
+        ? [nextGlobal.upcomingMacro]
+        : (Array.isArray(rawBundledGlobal?.calendar?.macros) ? rawBundledGlobal.calendar.macros : []));
+    if (fallbackMacros.length) {
+      nextGlobal = {
+        ...nextGlobal,
+        calendar: {
+          ...(nextGlobal.calendar || {}),
+          upcomingDividends: Array.isArray(nextGlobal.calendar?.upcomingDividends) ? nextGlobal.calendar.upcomingDividends : [],
+          macros: fallbackMacros.slice(0, 6),
+        },
+      };
+    }
+  }
+  return nextGlobal;
+}
+
+function backfillHkField(hk, rawBundledHk) {
+  if (!hk || typeof hk !== "object") return hk || rawBundledHk;
+  let nextHk = hk;
+  if (Array.isArray(rawBundledHk?.history) && rawBundledHk.history.length > 0) {
     const bHkMap = new Map(
       rawBundledHk.history
         .filter((x) => x && (x.code || x.stockCode || x.id))
         .map((x) => [String(x.code || x.stockCode || x.id).toUpperCase(), x]),
     );
-    const needMergeLen = rawBundledHk.history.length > (Array.isArray(next.hk.history) ? next.hk.history.length : 0);
-    const needKlineFill = Array.isArray(next.hk.history) && next.hk.history.some((item) => {
+    const needMergeLen = rawBundledHk.history.length > (Array.isArray(nextHk.history) ? nextHk.history.length : 0);
+    const needKlineFill = Array.isArray(nextHk.history) && nextHk.history.some((item) => {
       if (!item || (Array.isArray(item.klines) && item.klines.length)) return false;
       const b = bHkMap.get(String(item.code || item.stockCode || item.id || "").toUpperCase());
       return Boolean(b && Array.isArray(b.klines) && b.klines.length);
     });
     if (needMergeLen || needKlineFill) {
       const mergedByCode = new Map();
-      for (const item of next.hk.history || []) {
+      for (const item of nextHk.history || []) {
         const key = String(item?.code || item?.stockCode || item?.id || "").toUpperCase();
         if (!key) continue;
         const b = bHkMap.get(key);
@@ -403,31 +422,35 @@ function prepareSnapshot(snapshot) {
         const key = String(item?.code || item?.stockCode || item?.id || "").toUpperCase();
         if (key && !mergedByCode.has(key)) mergedByCode.set(key, item);
       }
-      next.hk = {
-        ...next.hk,
+      nextHk = {
+        ...nextHk,
         history: [...mergedByCode.values()].sort((a, b) =>
           String(b?.listingDate || "").localeCompare(String(a?.listingDate || "")),
         ),
       };
     }
   }
-  if (next && next.hk && !next.hk.pipeline && rawBundledHk?.pipeline) {
-    next.hk = { ...next.hk, pipeline: rawBundledHk.pipeline };
+  if (!nextHk.pipeline && rawBundledHk?.pipeline) {
+    nextHk = { ...nextHk, pipeline: rawBundledHk.pipeline };
   }
-  if (next && next.aShare && !next.aShare.bondYield10y && rawBundledA?.bondYield10y) {
-    next.aShare = { ...next.aShare, bondYield10y: rawBundledA.bondYield10y };
+  return nextHk;
+}
+
+function backfillAShareField(aShare, rawBundledA) {
+  if (!aShare || typeof aShare !== "object") return aShare || rawBundledA;
+  let nextA = aShare;
+  if (!nextA.bondYield10y && rawBundledA?.bondYield10y) {
+    nextA = { ...nextA, bondYield10y: rawBundledA.bondYield10y };
   }
   if (
-    next
-    && next.aShare
-    && Array.isArray(next.aShare.quotes)
-    && next.aShare.quotes.some((q) => q && (!Array.isArray(q.klines) || !q.klines.length))
+    Array.isArray(nextA.quotes)
+    && nextA.quotes.some((q) => q && (!Array.isArray(q.klines) || !q.klines.length))
     && Array.isArray(rawBundledA?.quotes)
   ) {
     const bAMap = new Map(rawBundledA.quotes.filter((q) => q && q.code).map((q) => [q.code, q]));
-    next.aShare = {
-      ...next.aShare,
-      quotes: next.aShare.quotes.map((q) => {
+    nextA = {
+      ...nextA,
+      quotes: nextA.quotes.map((q) => {
         if (!q || (Array.isArray(q.klines) && q.klines.length)) return q;
         const b = bAMap.get(q.code);
         return b && Array.isArray(b.klines) && b.klines.length
@@ -437,35 +460,125 @@ function prepareSnapshot(snapshot) {
     };
   }
   if (
-    next
-    && next.aShare
-    && Array.isArray(next.aShare.funds)
-    && next.aShare.funds.some((f) => f && (!Array.isArray(f.klines) || !f.klines.length))
+    Array.isArray(nextA.funds)
+    && nextA.funds.some((f) => f && (
+      !Array.isArray(f.klines)
+      || !f.klines.length
+      || !Array.isArray(f.weekKlines)
+      || !f.weekKlines.length
+      || f.expenseRatio == null
+      || f.high52w == null
+      || f.low52w == null
+    ))
     && Array.isArray(rawBundledA?.funds)
   ) {
     const bFMap = new Map(rawBundledA.funds.filter((f) => f && f.code).map((f) => [f.code, f]));
-    next.aShare = {
-      ...next.aShare,
-      funds: next.aShare.funds.map((f) => {
-        if (!f || (Array.isArray(f.klines) && f.klines.length)) return f;
-        const b = bFMap.get(f.code);
-        return b && Array.isArray(b.klines) && b.klines.length
-          ? { ...f, klines: alignBackfilledKlines(b.klines, f.currentPrice) }
-          : f;
-      }),
+    let fundsChanged = false;
+    const nextFunds = nextA.funds.map((f) => {
+      if (!f) return f;
+      const b = bFMap.get(f.code);
+      if (!b) return f;
+      let patched = f;
+      if ((!Array.isArray(patched.klines) || !patched.klines.length) && Array.isArray(b.klines) && b.klines.length) {
+        patched = { ...patched, klines: alignBackfilledKlines(b.klines, patched.currentPrice) };
+        fundsChanged = true;
+      }
+      if ((!Array.isArray(patched.weekKlines) || !patched.weekKlines.length) && Array.isArray(b.weekKlines) && b.weekKlines.length) {
+        patched = { ...patched, weekKlines: alignBackfilledKlines(b.weekKlines, patched.currentPrice) };
+        fundsChanged = true;
+      }
+      if (patched.expenseRatio == null && b.expenseRatio != null) {
+        patched = { ...patched, expenseRatio: b.expenseRatio };
+        fundsChanged = true;
+      }
+      if ((patched.high52w == null || patched.low52w == null) && b.high52w != null && b.low52w != null) {
+        patched = { ...patched, high52w: b.high52w, low52w: b.low52w };
+        fundsChanged = true;
+      }
+      return patched;
+    });
+    if (fundsChanged) nextA = { ...nextA, funds: nextFunds };
+  }
+  return nextA;
+}
+
+function backfillGoldField(gold, rawBundledGold) {
+  if (!gold || typeof gold !== "object") return gold || rawBundledGold;
+  let nextGold = gold;
+  if (nextGold.quotes && !nextGold.quotes.silver && rawBundledGold?.quotes?.silver) {
+    nextGold = {
+      ...nextGold,
+      quotes: { ...nextGold.quotes, silver: rawBundledGold.quotes.silver },
+      indicators: Array.isArray(nextGold.indicators) && nextGold.indicators.some((x) => x && x.id === "goldSilverRatio")
+        ? nextGold.indicators
+        : (rawBundledGold.indicators || nextGold.indicators),
     };
   }
-  if (next && next.gold && next.gold.quotes && !next.gold.quotes.silver && rawBundledGold?.quotes?.silver) {
-    next.gold = {
-      ...next.gold,
-      quotes: { ...next.gold.quotes, silver: rawBundledGold.quotes.silver },
-      indicators: Array.isArray(next.gold.indicators) && next.gold.indicators.some((x) => x && x.id === "goldSilverRatio")
-        ? next.gold.indicators
-        : (rawBundledGold.indicators || next.gold.indicators),
-    };
+  if (!nextGold.klines && rawBundledGold?.klines) {
+    nextGold = { ...nextGold, klines: rawBundledGold.klines };
+  } else if (nextGold.klines && rawBundledGold?.klines) {
+    const missIntl = (!Array.isArray(nextGold.klines.international) || !nextGold.klines.international.length)
+      && Array.isArray(rawBundledGold.klines.international) && rawBundledGold.klines.international.length;
+    const missDom = (!Array.isArray(nextGold.klines.domestic) || !nextGold.klines.domestic.length)
+      && Array.isArray(rawBundledGold.klines.domestic) && rawBundledGold.klines.domestic.length;
+    if (missIntl || missDom) {
+      nextGold = {
+        ...nextGold,
+        klines: {
+          ...nextGold.klines,
+          ...(missIntl ? { international: rawBundledGold.klines.international } : {}),
+          ...(missDom ? { domestic: rawBundledGold.klines.domestic } : {}),
+        },
+      };
+    }
   }
-  if (next && next.gold && !next.gold.klines && rawBundledGold?.klines) {
-    next.gold = { ...next.gold, klines: rawBundledGold.klines };
+  return nextGold;
+}
+
+function prepareSnapshot(snapshot) {
+  if (!snapshot || typeof snapshot !== "object") return snapshot;
+  const minute = Math.floor(Date.now() / 60000);
+  if (snapshot === preparedRef && minute === preparedMinute && preparedValue) {
+    return preparedValue;
+  }
+  if (snapshot.__isLazySharded) {
+    const fresh = snapshot.actionsFresh !== false && isActionFresh(snapshot.updatedAt);
+    snapshot.actionsFresh = fresh;
+    snapshot.actionFreshness = fresh ? "fresh" : "stale";
+    preparedRef = snapshot;
+    preparedMinute = minute;
+    preparedValue = snapshot;
+    return snapshot;
+  }
+  const next = degradeStaleActions(snapshot);
+  const bundledSnapshot = getBundledSnapshot();
+  if (snapshot === bundledSnapshot) {
+    preparedRef = snapshot;
+    preparedMinute = minute;
+    preparedValue = next;
+    return next;
+  }
+  const rawBundledUs = readRawField(bundledSnapshot, "us", "us");
+  const rawBundledGlobal = readRawField(bundledSnapshot, "us", "globalMarkets");
+  const rawBundledHk = readRawField(bundledSnapshot, "hk", "hk");
+  const rawBundledA = readRawField(bundledSnapshot, "a", "aShare");
+  const rawBundledGold = readRawField(bundledSnapshot, "gold", "gold");
+
+  if (next && next.us) {
+    next.us = backfillUsField(next.us, rawBundledUs);
+  }
+  const patchedGlobal = backfillGlobalMarketsField(next && next.globalMarkets, rawBundledGlobal);
+  if (next && patchedGlobal) {
+    next.globalMarkets = patchedGlobal;
+  }
+  if (next && next.hk) {
+    next.hk = backfillHkField(next.hk, rawBundledHk);
+  }
+  if (next && next.aShare) {
+    next.aShare = backfillAShareField(next.aShare, rawBundledA);
+  }
+  if (next && next.gold) {
+    next.gold = backfillGoldField(next.gold, rawBundledGold);
   }
   preparedRef = snapshot;
   preparedMinute = minute;
@@ -475,42 +588,128 @@ function prepareSnapshot(snapshot) {
 
 function buildBootSummaryFromSnapshot(snapshot, source, warning) {
   const subs = {};
+  const todayCn = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
   const hkDates = [];
   for (const l of (snapshot?.hk?.listings || [])) {
     if (!l || l.withdrawn) continue;
     hkDates.push([String(l.offerDeadline || l.offerEnd || "").slice(0, 10), String(l.listingDate || "").slice(0, 10)]);
   }
-  const spx = snapshot?.globalMarkets?.indices?.spx;
+  const openCount = hkDates.filter(([d]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= todayCn).length;
+  const pendingCount = hkDates.filter(([d, ld]) => /^\d{4}-\d{2}-\d{2}$/.test(ld) && ld >= todayCn && (!d || d < todayCn)).length;
+  if (openCount) subs.hk = `招股中 ${openCount} 只`;
+  else if (pendingCount) subs.hk = `待上市 ${pendingCount} 只`;
+
+  const rawIndices = snapshot?.globalMarkets?.indices || {};
+  const indices = {};
+  for (const k of ["spx", "ixic", "dji"]) {
+    const it = rawIndices[k];
+    if (it && typeof it === "object") {
+      indices[k] = {
+        name: it.name || k.toUpperCase(),
+        symbol: it.symbol || k.toUpperCase(),
+        price: it.price ?? null,
+        change: it.change ?? null,
+        changePercent: it.changePercent ?? null,
+        asOf: it.asOf || "",
+      };
+    }
+  }
+  const spx = rawIndices.spx;
   const spxPct = spx ? Number(spx.changePercent) : NaN;
   if (Number.isFinite(spxPct)) subs.us = `标普 ${spxPct >= 0 ? "+" : ""}${spxPct.toFixed(2)}%`;
+
   const yields = (snapshot?.aShare?.quotes || [])
     .map((q) => Number(q && q.currentDividendYield))
     .filter((v) => Number.isFinite(v) && v > 0 && v < 20);
   if (yields.length >= 5) subs.a = `平均息率 ${(yields.reduce((s, v) => s + v, 0) / yields.length).toFixed(1)}%`;
+
   const dom = snapshot?.gold?.quotes?.domestic;
+  const intl = snapshot?.gold?.quotes?.international;
   const domPrice = dom ? Number(dom.price) : NaN;
   if (Number.isFinite(domPrice) && domPrice > 0) subs.gold = `沪金 ¥${Math.round(domPrice)}/克`;
+  const goldQuotes = {};
+  if (dom && typeof dom === "object") {
+    goldQuotes.domestic = {
+      price: dom.price ?? null,
+      changePercent: dom.changePercent ?? null,
+      asOf: dom.asOf || "",
+    };
+  }
+  if (intl && typeof intl === "object") {
+    goldQuotes.international = {
+      price: intl.price ?? null,
+      changePercent: intl.changePercent ?? null,
+      usdCny: intl.usdCny ?? null,
+      asOf: intl.asOf || "",
+    };
+  }
+
   const invCount = Array.isArray(snapshot?.investors) ? snapshot.investors.length : 0;
   if (invCount >= INVESTOR_MINIMUM) subs.guru = `${invCount}家大佬持仓`;
 
+  const actionsFresh = snapshot.actionsFresh !== false;
   return {
+    kind: "boot",
     status: snapshot.status || "live",
     updatedAt: snapshot.updatedAt || "",
     revisionAt: snapshot.revisionAt || snapshot.updatedAt || "",
+    actionsFresh,
+    ...(snapshot.actionDegradeReason ? { actionDegradeReason: snapshot.actionDegradeReason } : {}),
     sources: Array.isArray(snapshot.sources) ? snapshot.sources : [],
     source: source || "自动更新",
     warning: warning || "",
     savedAt: Date.now(),
     subs,
     hkDates,
+    indices,
+    goldQuotes,
     shardCounts: {
       us: Array.isArray(snapshot?.us?.stocks) ? snapshot.us.stocks.length : 0,
       aShare: Array.isArray(snapshot?.aShare?.quotes) ? snapshot.aShare.quotes.length : 0,
       investors: invCount,
       hk: Array.isArray(snapshot?.hk?.listings) ? snapshot.hk.listings.length : 0,
-      gold: Boolean(snapshot?.gold?.quotes?.international && snapshot?.gold?.quotes?.domestic),
+      gold: Boolean(dom && intl),
     },
   };
+}
+
+function getRawBundledShardForBackfill(name) {
+  if (_rawOfflineBundle) {
+    if (name === "hk") return { hk: _rawOfflineBundle.hk };
+    if (name === "us") return { us: _rawOfflineBundle.us, globalMarkets: _rawOfflineBundle.globalMarkets };
+    if (name === "a") return { aShare: _rawOfflineBundle.aShare };
+    if (name === "gold") return { gold: _rawOfflineBundle.gold };
+    if (name === "guru") return { investors: _rawOfflineBundle.investors };
+  }
+  return loadRawBundledShard(name) || {};
+}
+
+function backfillCachedShardPayload(name, payload) {
+  if (!payload || typeof payload !== "object") return getRawBundledShardForBackfill(name);
+  const rawBundled = getRawBundledShardForBackfill(name);
+  if (name === "hk") {
+    return { ...payload, hk: backfillHkField(payload.hk, rawBundled.hk) };
+  }
+  if (name === "us") {
+    const globalMarkets = backfillGlobalMarketsField(payload.globalMarkets, rawBundled.globalMarkets);
+    return {
+      ...payload,
+      us: backfillUsField(payload.us, rawBundled.us),
+      ...(globalMarkets ? { globalMarkets } : {}),
+    };
+  }
+  if (name === "a") {
+    return { ...payload, aShare: backfillAShareField(payload.aShare, rawBundled.aShare) };
+  }
+  if (name === "gold") {
+    return { ...payload, gold: backfillGoldField(payload.gold, rawBundled.gold) };
+  }
+  if (name === "guru") {
+    return Array.isArray(payload.investors) && payload.investors.length >= INVESTOR_MINIMUM
+      ? payload
+      : (Array.isArray(rawBundled.investors) ? { ...payload, investors: rawBundled.investors } : payload);
+  }
+  return payload;
 }
 
 function createLazyCachedSnapshot(bootMeta) {
@@ -520,11 +719,11 @@ function createLazyCachedSnapshot(bootMeta) {
       if (typeof wx !== "undefined" && wx && typeof wx.getStorageSync === "function") {
         const stored = wx.getStorageSync(`${STORAGE_SHARD_PREFIX}${name}`);
         if (stored && typeof stored === "object" && stored.updatedAt === bootMeta.updatedAt && stored.payload) {
-          return stored.payload;
+          return backfillCachedShardPayload(name, stored.payload);
         }
       }
     } catch (_) {}
-    return loadRawBundledShard(name);
+    return getRawBundledShardForBackfill(name);
   };
   return createShardedSnapshotObject(bootMeta, readCachedOrBundledShard, bootMeta);
 }
@@ -814,10 +1013,81 @@ function mergeCdnQuoteDelta(baseSnapshot, delta) {
   };
 }
 
+function isSingleMarketShard(payload) {
+  if (
+    !payload
+    || typeof payload !== "object"
+    || payload.kind !== "shard"
+    || !["live", "partial"].includes(payload.status)
+    || Number.isNaN(Date.parse(payload.updatedAt))
+    || Date.parse(payload.updatedAt) > Date.now() + 5 * 60 * 1000
+  ) {
+    return false;
+  }
+  const m = payload.market;
+  if (m === "hk") return Boolean(payload.hk && typeof payload.hk === "object");
+  if (m === "us") return Boolean(Array.isArray(payload.us && payload.us.stocks) && payload.us.stocks.length >= 20);
+  if (m === "a") return Boolean(Array.isArray(payload.aShare && payload.aShare.quotes) && payload.aShare.quotes.length >= 20);
+  if (m === "gold") {
+    return Boolean(
+      payload.gold
+      && payload.gold.quotes
+      && payload.gold.quotes.international
+      && payload.gold.quotes.domestic,
+    );
+  }
+  if (m === "guru") return Boolean(Array.isArray(payload.investors) && payload.investors.length >= INVESTOR_MINIMUM);
+  return false;
+}
+
+function mergeSingleMarketShard(baseSnapshot, shard) {
+  if (!isSingleMarketShard(shard)) return null;
+  const base = isUsableSnapshot(baseSnapshot) ? baseSnapshot : getBundledSnapshot();
+  if (!base) return null;
+  const m = shard.market;
+  const shardNewer = !base.updatedAt || compareSnapshotVersions(shard, base) >= 0;
+  const stamp = shardNewer ? shard.updatedAt : base.updatedAt;
+  const rev = shardNewer
+    ? (shard.revisionAt || shard.updatedAt)
+    : (base.revisionAt || base.updatedAt || stamp);
+  const hk = m === "hk" ? shard.hk : readRawField(base, "hk", "hk");
+  const us = m === "us" ? shard.us : readRawField(base, "us", "us");
+  const globalMarkets = m === "us"
+    ? (shard.globalMarkets || readRawField(base, "us", "globalMarkets"))
+    : readRawField(base, "us", "globalMarkets");
+  const aShare = m === "a" ? shard.aShare : readRawField(base, "a", "aShare");
+  const gold = m === "gold" ? shard.gold : readRawField(base, "gold", "gold");
+  const investors = m === "guru" ? shard.investors : readRawField(base, "guru", "investors");
+  return {
+    status: shard.status || base.status || "live",
+    sources: Array.isArray(shard.sources) && shard.sources.length ? shard.sources : (base.sources || []),
+    updatedAt: stamp,
+    revisionAt: rev,
+    hk,
+    us,
+    ...(globalMarkets ? { globalMarkets } : {}),
+    aShare,
+    gold,
+    investors,
+  };
+}
+
 function normalizeCdnPayload(cdnResult, currentSnapshot) {
   if (!cdnResult || !cdnResult.ok) return null;
   if (cdnResult.unchanged) return cdnResult;
   if (isUsableSnapshot(cdnResult.data)) return cdnResult;
+  if (isSingleMarketShard(cdnResult.data)) {
+    const merged = mergeSingleMarketShard(currentSnapshot, cdnResult.data);
+    if (merged && isUsableSnapshot(merged)) {
+      return {
+        ...cdnResult,
+        data: merged,
+        updatedAt: merged.updatedAt,
+        revisionAt: merged.revisionAt || merged.updatedAt,
+        cache: `cdn-shard-${cdnResult.data.market}`,
+      };
+    }
+  }
   if (isCompactQuoteDelta(cdnResult.data)) {
     if (isUsableSnapshot(currentSnapshot) && compareSnapshotVersions(cdnResult.data, currentSnapshot) <= 0) {
       if (isCdnCurrent(currentSnapshot)) {
@@ -923,7 +1193,7 @@ function fetchLatest(force) {
           }
           const bData = bootRes.data;
           if (bData && bData.updatedAt) {
-            if (bData.subs) cachedBootSummary = { ...bData };
+            if (bData.subs) cachedBootSummary = { ...(cachedBootSummary || {}), ...bData };
             const sameVer = compareSnapshotVersions(bData, memorySnapshot) <= 0;
             if (sameVer && isCdnCurrent(memorySnapshot)) {
               return {
@@ -1145,6 +1415,10 @@ const storeExports = {
   getBundledSnapshot,
   createLazyBundledSnapshot,
   createLazyCachedSnapshot,
+  buildBootSummaryFromSnapshot,
+  isSingleMarketShard,
+  mergeSingleMarketShard,
+  normalizeCdnPayload,
   mergeCdnQuoteDelta,
   peekBootSummary,
   peekBundledUpdatedAt,

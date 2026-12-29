@@ -21,19 +21,65 @@ function sameValue(a, b) {
   }
 }
 
-function setDataIfChanged(page, patch, callback) {
-  if (!page || typeof page.setData !== "function") return false;
-  const data = page.data || {};
-  if (!page._sentViewData) {
+function recordSentPatch(sent, patch) {
+  if (!sent || !patch || typeof patch !== "object") return;
+  for (const key of Object.keys(patch)) {
+    const val = patch[key];
+    if (val === undefined) continue;
+    if (key.includes(".") || key.includes("[")) {
+      const rootKey = key.split(/[.[]/)[0];
+      if (rootKey && Object.prototype.hasOwnProperty.call(sent, rootKey)) {
+        delete sent[rootKey];
+      }
+      sent[key] = val;
+    } else {
+      for (const sk of Object.keys(sent)) {
+        if (sk.startsWith(`${key}.`) || sk.startsWith(`${key}[`)) {
+          delete sent[sk];
+        }
+      }
+      sent[key] = val;
+    }
+  }
+}
+
+function attachSetDataTracker(page) {
+  if (!page || typeof page.setData !== "function") return null;
+  if (!page._sentViewData || typeof page._sentViewData !== "object") {
     page._sentViewData = {};
   }
-  const sent = page._sentViewData;
+  if (!page.__setDataTracked) {
+    const nativeSetData = page.setData;
+    const wrappedSetData = function trackedSetData(patch, callback) {
+      if (!this._sentViewData || typeof this._sentViewData !== "object") {
+        this._sentViewData = {};
+      }
+      recordSentPatch(this._sentViewData, patch);
+      if (typeof callback === "function") return nativeSetData.call(this, patch, callback);
+      return nativeSetData.call(this, patch);
+    };
+    Object.defineProperty(page, "__setDataTracked", {
+      value: true,
+      enumerable: false,
+      configurable: true,
+      writable: true,
+    });
+    page.setData = wrappedSetData;
+  }
+  return page._sentViewData;
+}
+
+function setDataIfChanged(page, patch, callback) {
+  if (!page || typeof page.setData !== "function") return false;
+  const sent = attachSetDataTracker(page);
+  if (!sent) return false;
   const next = {};
   let changed = false;
   for (const key of Object.keys(patch || {})) {
     const val = patch[key];
-    const prev = Object.prototype.hasOwnProperty.call(sent, key) ? sent[key] : data[key];
-    if (!sameValue(prev, val)) {
+    if (val === undefined) continue;
+    const hasSent = Object.prototype.hasOwnProperty.call(sent, key);
+    if (!hasSent || !sameValue(sent[key], val)) {
       next[key] = val;
       sent[key] = val;
       changed = true;
@@ -48,4 +94,4 @@ function setDataIfChanged(page, patch, callback) {
   return changed;
 }
 
-module.exports = { setDataIfChanged, sameValue };
+module.exports = { setDataIfChanged, sameValue, attachSetDataTracker };

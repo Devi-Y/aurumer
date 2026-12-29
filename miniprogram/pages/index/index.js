@@ -124,7 +124,9 @@ const SEARCH_ALIASES = {
   "600011": "华能 火电 hngj huaneng",
   "601006": "大秦 运煤 dqtl daqin",
   "600377": "宁沪 高速 nhgs ninghu",
-  "515180": "红利etf 中证红利 etf hletf",
+  "515180": "红利etf 中证红利 易方达红利 etf hletf",
+  "512890": "红利低波 红利低波etf 低波红利 华泰柏瑞红利低波 etf hldb",
+  "510880": "上证红利 上证红利etf 红利etf 华泰柏瑞红利 etf szhl",
   "06800": "晶存 晶存科技 存储 jckj jingcun",
   "02437": "坦博尔 羽绒服 tbe tanboer",
   "07682": "保济 保济元和 bjyh baoji",
@@ -132,6 +134,9 @@ const SEARCH_ALIASES = {
   "03364": "袁记 袁记云饺 yjsp yuanji",
   "03707": "贝斯特 bst",
   "03275": "微亿智造 wyzz",
+  SPX: "spx 标普500 标普 标普500指数 美股大盘 s&p500 bp500",
+  IXIC: "ixic 纳斯达克 纳指 纳斯达克综合 纳斯达克100 ndx nz",
+  DJI: "dji 道琼斯 道指 道琼斯工业 djia dz",
   VOO: "标普500 etf 标普 bp500",
   QQQ: "纳指100 纳斯达克 etf nz100",
   SCHD: "美股红利 高股息 etf mghl",
@@ -157,45 +162,38 @@ const SEARCH_ALIASES = {
   buffett: "巴菲特 股神 bft",
   munger: "芒格 mg",
   lilu: "李录 喜马拉雅 ll",
-  ackman: "阿克曼 akm",
+  ackman: "阿克曼 潘兴广场 akm",
   dalio: "达利欧 桥水 dlo qs",
   druckenmiller: "德鲁肯米勒 dlkml",
   wood: "木头姐 方舟 ark mtj",
-  burry: "大空头 伯里 dkt",
-  track: "黄金 沪金 上海金 国际金 hj shj",
+  burry: "大空头 伯里 scion dkt",
+  leopold: "利奥波德 阿申布伦纳 situational",
+  "value-partners-classic": "value-partners 惠理 惠理价值 hl",
+  "fidelity-china-special": "fidelity 富达 富达中国 fd",
+  "jpm-china-growth": "jpm 摩根 摩根中国 mg",
+  "chinaamc-largecap": "华夏大盘 华夏 王亚伟 hx",
+  "fullgoal-tianhui": "富国天惠 富国 朱少醒 fg",
+  "xq-herun": "兴全合润 兴全 谢治宇 xq",
+  track: "黄金 沪金 上海金 国际金 au9999 comex hj shj",
 };
 
+// 保留纯函数供跨市场走势抽样回归校验（test-historical-reference）
 function buildHotPicks(snapshot) {
-  const usPool = usPoolItems(snapshot);
-  const hkPool = allItems(snapshot, "hk");
-  const aPool = allItems(snapshot, "a").filter((item) => (item.raw && item.raw.assetType) !== "fund");
-  const itemMap = new Map();
-  for (const item of usPool) itemMap.set(`us:${item.id}`, { market: "us", item });
-  for (const item of hkPool) itemMap.set(`hk:${item.id}`, { market: "hk", item });
-  for (const item of aPool) itemMap.set(`a:${item.id}`, { market: "a", item });
-  const keys = [
-    usPool[0] && `us:${usPool[0].id}`,
-    aPool[0] && `a:${aPool[0].id}`,
-    hkPool[0] && `hk:${hkPool[0].id}`,
-  ].filter(Boolean);
-  return keys.map((key) => {
-    const { market, item } = itemMap.get(key);
+  const picks = [
+    ["us", usPoolItems(snapshot)[0]],
+    ["a", allItems(snapshot, "a").find((it) => (it.raw && it.raw.assetType) !== "fund")],
+    ["hk", allItems(snapshot, "hk")[0]],
+  ].filter(([, it]) => Boolean(it));
+  return picks.map(([market, item]) => {
     const raw = item.raw || {};
-    let figure = "";
-    if (market === "us" && Number.isFinite(Number(raw.price))) figure = `$${Number(raw.price).toFixed(2)}`;
-    else if (market === "a" && Number.isFinite(Number(raw.currentPrice))) figure = `¥${Number(raw.currentPrice).toFixed(2)}`;
-    else if (market === "hk" && raw.offerPrice) figure = `HK$${String(raw.offerPrice).replace(/[^\d.-]/g, "")}`;
-    let sparkSrc = "";
-    if (market === "hk") {
-      sparkSrc = ipoTrackSvg({ stepIndex: 0, lockPercent: Number(raw.cornerstonePercent) || 32, width: 180, height: 48 });
-    } else {
-      const closes = (Array.isArray(raw.history) ? raw.history : [])
-        .map((e) => Number(e && e.close != null ? e.close : e))
-        .filter((v) => Number.isFinite(v) && v > 0)
-        .slice(-30);
-      if (closes.length >= 6) sparkSrc = cleanSparkSvg(sampleSeries(closes, 24), { width: 180, height: 48 });
-    }
-    return { key, market, id: item.id, label: item.name, figure, sparkSrc };
+    const figure = market === "us" && Number.isFinite(Number(raw.price)) ? `$${Number(raw.price).toFixed(2)}`
+      : (market === "a" && Number.isFinite(Number(raw.currentPrice)) ? `¥${Number(raw.currentPrice).toFixed(2)}`
+        : (market === "hk" && raw.offerPrice ? `HK$${String(raw.offerPrice).replace(/[^\d.-]/g, "")}` : ""));
+    const closes = (Array.isArray(raw.history) ? raw.history : []).map((e) => Number(e?.close ?? e)).filter((v) => v > 0).slice(-30);
+    const sparkSrc = market === "hk"
+      ? ipoTrackSvg({ stepIndex: 0, lockPercent: Number(raw.cornerstonePercent) || 32, width: 180, height: 48 })
+      : (closes.length >= 6 ? cleanSparkSvg(sampleSeries(closes, 24), { width: 180, height: 48 }) : "");
+    return { key: `${market}:${item.id}`, market, id: item.id, label: item.name, figure, sparkSrc };
   });
 }
 
@@ -271,12 +269,18 @@ function buildSearchIndex(snapshot) {
       code = String(raw.profile.org);
     }
     let figure = "";
-    if (market === "us" && Number.isFinite(Number(raw.price))) figure = `$${Number(raw.price).toFixed(2)}`;
-    else if (market === "a" && Number.isFinite(Number(raw.currentPrice))) {
+    if (market === "us" && Number.isFinite(Number(raw.price))) {
+      figure = raw.assetType === "index"
+        ? Number(raw.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : `$${Number(raw.price).toFixed(2)}`;
+    } else if (market === "a" && Number.isFinite(Number(raw.currentPrice))) {
       figure = raw.assetType === "fund" ? `¥${Number(raw.currentPrice).toFixed(3)}` : `¥${Number(raw.currentPrice).toFixed(2)}`;
     } else if (market === "hk" && item.badge) figure = String(item.badge);
     else if (market === "guru" && raw.reportDate) figure = String(raw.reportDate).slice(0, 10);
-    const alias = SEARCH_ALIASES[normId.toUpperCase()] || "";
+    const alias = SEARCH_ALIASES[normId]
+      || SEARCH_ALIASES[normId.toLowerCase()]
+      || SEARCH_ALIASES[normId.toUpperCase()]
+      || "";
     const holdingNames = market === "guru" && Array.isArray(raw.holdings)
       ? raw.holdings.slice(0, 10).map((h) => ({
           short: String(h.shortName || h.ticker || "").trim(),
@@ -299,8 +303,27 @@ function buildSearchIndex(snapshot) {
   };
   for (const item of usPoolItems(snapshot)) pushItem("us", item);
   for (const item of usSleeveItems(snapshot)) pushItem("us", item);
+  const gmIndices = (snapshot && snapshot.globalMarkets && snapshot.globalMarkets.indices) || {};
+  for (const [idxKey, idxName] of [["spx", "标普500指数"], ["ixic", "纳斯达克综合指数"], ["dji", "道琼斯工业指数"]]) {
+    const idxObj = gmIndices[idxKey];
+    if (idxObj && Number.isFinite(Number(idxObj.price))) {
+      const upper = idxKey.toUpperCase();
+      pushItem("us", { id: upper, name: idxName, code: upper, raw: { ...idxObj, assetType: "index" } });
+    }
+  }
   for (const market of ["a", "hk", "guru", "gold"]) {
     for (const item of allItems(snapshot, market)) pushItem(market, item);
+  }
+  for (const fund of (snapshot && snapshot.aShare && snapshot.aShare.funds) || []) {
+    if (fund && fund.code) {
+      const cleanCode = String(fund.code).replace(/\.(SH|SZ)$/i, "");
+      pushItem("a", {
+        id: cleanCode,
+        name: fund.name || fund.shortName || "红利ETF",
+        code: fund.code,
+        raw: { ...fund, assetType: "fund" },
+      });
+    }
   }
   for (const quote of (snapshot && snapshot.aShare && snapshot.aShare.quotes) || []) {
     if (quote && quote.code && quote.name) {
@@ -308,6 +331,61 @@ function buildSearchIndex(snapshot) {
     }
   }
   return rows;
+}
+
+function enrichPrebakedSearchRows(prebakedRows, snapshot) {
+  const seen = new Set();
+  const out = [];
+  for (const row of prebakedRows || []) {
+    if (!row || !row.key) continue;
+    seen.add(row.key);
+    const rawId = String(row.id || "");
+    const alias = SEARCH_ALIASES[rawId]
+      || SEARCH_ALIASES[rawId.toLowerCase()]
+      || SEARCH_ALIASES[rawId.toUpperCase()]
+      || "";
+    if (alias && !String(row.haystack || "").includes(alias.toLowerCase())) {
+      const extra = alias.toLowerCase();
+      out.push({
+        ...row,
+        primaryHay: `${row.primaryHay || ""} ${extra}`.trim(),
+        haystack: `${row.haystack || ""} ${extra}`.trim(),
+      });
+    } else {
+      out.push(row);
+    }
+  }
+  const addExtra = (market, id, name, code, figure) => {
+    const normId = market === "a" ? String(id).replace(/\.(SH|SZ)$/i, "").toUpperCase() : String(id);
+    const key = `${market}:${normId}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const alias = SEARCH_ALIASES[normId] || SEARCH_ALIASES[normId.toLowerCase()] || SEARCH_ALIASES[normId.toUpperCase()] || "";
+    const primaryHay = `${name} ${code} ${alias}`.toLowerCase();
+    out.push({
+      key,
+      market,
+      marketTag: MARKET_TAG[market] || "资料",
+      id: normId,
+      name,
+      code,
+      figure,
+      holdingNames: [],
+      primaryHay,
+      haystack: `${primaryHay} ${MARKET_TAG[market] || ""}`.toLowerCase(),
+    });
+  };
+  for (const [sym, nm] of [["SPX", "标普500指数"], ["IXIC", "纳斯达克综合指数"], ["DJI", "道琼斯工业指数"]]) {
+    const idx = snapshot?.globalMarkets?.indices?.[sym.toLowerCase()];
+    const fig = idx && Number.isFinite(Number(idx.price))
+      ? Number(idx.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : "";
+    addExtra("us", sym, nm, sym, fig);
+  }
+  for (const [code, nm] of [["515180.SH", "易方达中证红利ETF"], ["512890.SH", "华泰柏瑞中证红利低波ETF"], ["510880.SH", "华泰柏瑞上证红利ETF"]]) {
+    addExtra("a", code.slice(0, 6), nm, code, "");
+  }
+  return out;
 }
 
 const ICONS = meUiIcons();
@@ -441,7 +519,7 @@ Page({
       const prebaked = require("../../data/search-index");
       if (prebaked && Array.isArray(prebaked.rows) && prebaked.rows.length > 0) {
         if (!this._snapshot || !prebaked.updatedAt || prebaked.updatedAt === this._snapshot.updatedAt) {
-          this._searchIndex = prebaked.rows;
+          this._searchIndex = enrichPrebakedSearchRows(prebaked.rows, this._snapshot);
           return this._searchIndex;
         }
       }

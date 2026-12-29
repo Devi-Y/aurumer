@@ -166,7 +166,7 @@
         <view class="hk-pipe-head">
           <view class="hk-pipe-title-wrap">
             <text class="hk-recent-title">已过聆讯 · 即将招股</text>
-            <text class="hk-pipe-sub">港交所披露易实时名单 · 点按复制招股书</text>
+            <text class="hk-pipe-sub">港交所披露易 · 点按复制招股书</text>
           </view>
           <text class="hk-pipe-badge">{{hkPipeline.summaryBadge}}</text>
         </view>
@@ -244,7 +244,16 @@
           </view>
         </picker>
 
-        <view class="hk-exit-card" wx:if="{{hkExitView}}">
+        <view
+          class="hk-exit-card"
+          wx:if="{{hkExitView}}"
+          data-id="{{hkExitView.id}}"
+          bindtap="openHkDetail"
+          hover-class="tap-active"
+          hover-start-time="0"
+          hover-stay-time="60"
+          aria-role="button"
+        >
           <view class="hk-row-between">
             <view class="hk-row-name-wrap">
               <text class="hk-exit-name">{{hkExitView.name}}</text>
@@ -554,7 +563,7 @@
 
       <view wx:if="{{usCoreEtfList.length}}" class="us-etf-quick-wrap">
         <view class="us-etf-quick-label-row">
-          <text class="us-etf-quick-k">免选股买全美大盘（点按切换上方走势）</text>
+          <text class="us-etf-quick-k">宽基ETF直达（点按切换走势）</text>
         </view>
         <view class="us-etf-quick-grid">
           <view
@@ -1103,7 +1112,7 @@
     <!-- 对标「息记」：投入本金切换 + 三格大字收息看板（全表每行同步换算） -->
     <view wx:if="{{aSubTab !== 'heatmap'}}" class="a-xiji-board">
       <view class="a-calc-strip">
-        <text class="a-calc-label">投入本金（全表联动）</text>
+        <text class="a-calc-label">投入本金</text>
         <view class="a-calc-pills">
           <text class="a-calc-pill {{aPrincipalWan === 1 ? 'is-active' : ''}}" data-wan="1" bindtap="selectAPrincipal" aria-role="button">1万</text>
           <text class="a-calc-pill {{aPrincipalWan === 5 ? 'is-active' : ''}}" data-wan="5" bindtap="selectAPrincipal" aria-role="button">5万</text>
@@ -1163,8 +1172,8 @@
     <block wx:if="{{aSubTab === 'calendar'}}">
       <view wx:if="{{aUpcomingDividends.length}}" class="a-upcoming-box">
         <view class="a-cal-list-head">
-          <text class="a-cal-head-title">未来待实施分红预案（{{aUpcomingDividends.length}}条）</text>
-          <text class="a-cal-head-sub">东财最新预披露/决议</text>
+          <text class="a-cal-head-title">待实施分红预案（{{aUpcomingDividends.length}}条）</text>
+          <text class="a-cal-head-sub">最新预案</text>
         </view>
         <view
           wx:for="{{aUpcomingDividends}}"
@@ -1221,8 +1230,8 @@
       </view>
       <view class="a-cal-list" wx:if="{{aCalendarRows.length}}">
         <view class="a-cal-list-head">
-          <text class="a-cal-head-title">{{aCalendarMonth}}月历史除息标的（{{aCalendarRows.length}}只）</text>
-          <text class="a-cal-head-sub">按近一年已实施记录归纳</text>
+          <text class="a-cal-head-title">{{aCalendarMonth}}月历史除息（{{aCalendarRows.length}}只）</text>
+          <text class="a-cal-head-sub">近1年已实施</text>
         </view>
         <view
           wx:for="{{aCalendarRows}}"
@@ -1248,7 +1257,20 @@
           <text class="hk-row-caret">试算 ›</text>
         </view>
       </view>
-      <view class="a-empty" wx:else><text>{{aCalendarMonth}}月暂无已收录的除息记录，请点击上方高亮月份查看。</text></view>
+      <view class="a-cal-jump-bar" wx:else>
+        <text class="a-cal-jump-lbl">{{aCalendarMonth}}月无记录 · 高峰月：</text>
+        <view class="a-cal-jump-pills">
+          <text
+            wx:for="{{aCalendarPeakMonths}}"
+            wx:key="month"
+            class="a-cal-jump-pill"
+            data-month="{{item.month}}"
+            bindtap="selectACalendarMonth"
+            role="button"
+            aria-role="button"
+          >{{item.label}}({{item.count}})</text>
+        </view>
+      </view>
     </block>
 
     <block wx:if="{{aSubTab === 'heatmap'}}">
@@ -1273,70 +1295,82 @@
       </view>
     </block>
 
-    <block wx:if="{{aSubTab === 'all'}}">
-      <view class="a-fund-card" wx:if="{{aFund}}" data-id="{{aFund.id}}" bindtap="openADetail" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="查看{{aFund.name}}">
-        <view class="a-row-between">
-          <view class="a-row-name-wrap">
-            <view class="code-name-line">
-              <text class="a-stock-name">{{aFund.name}}</text>
-              <text class="code-pill">{{aFund.code}}</text>
-            </view>
-          </view>
-          <text class="a-badge tone-caution">{{aFund.badgeText}}</text>
-        </view>
-        <view class="a-fund-kbar">
-          <view class="a-fund-figure is-inline">
-            <text class="a-fund-price">{{aFund.priceText}}</text>
-            <text class="a-fund-change is-{{aFund.changeTone}}">{{aFund.changeText}}</text>
-          </view>
-          <view wx:if="{{aFund.hasKline}}" class="kmode-pills">
-            <text class="kmode-pill {{aFundChartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" catchtap="switchAFundChartMode" role="button" aria-role="button">日K</text>
-            <text class="kmode-pill {{aFundChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" catchtap="switchAFundChartMode" role="button" aria-role="button">周K</text>
-            <text class="kmode-pill {{aFundChartMode === 'line' ? 'is-active' : ''}}" data-mode="line" catchtap="switchAFundChartMode" role="button" aria-role="button">走势</text>
-          </view>
-        </view>
-        <block wx:if="{{aFund.hasKline && aFundChartMode !== 'line'}}">
-          <view class="kma-legend is-gold-kma" aria-hidden="true">
-            <block wx:if="{{aFundChartMode === 'weekK' && aFund.weekKLegend}}">
-              <text wx:if="{{aFund.weekKLegend.ma5Text}}" class="kma-item is-ma5">{{aFund.weekKLegend.ma5Text}}</text>
-              <text wx:if="{{aFund.weekKLegend.ma20Text}}" class="kma-item is-ma20">{{aFund.weekKLegend.ma20Text}}</text>
-              <text wx:if="{{aFund.weekKLegend.hiLoText}}" class="kma-hilo">{{aFund.weekKLegend.hiLoText}}</text>
-            </block>
-            <block wx:elif="{{aFund.dayKLegend}}">
-              <text wx:if="{{aFund.dayKLegend.ma5Text}}" class="kma-item is-ma5">{{aFund.dayKLegend.ma5Text}}</text>
-              <text wx:if="{{aFund.dayKLegend.ma20Text}}" class="kma-item is-ma20">{{aFund.dayKLegend.ma20Text}}</text>
-              <text wx:if="{{aFund.dayKLegend.hiLoText}}" class="kma-hilo">{{aFund.dayKLegend.hiLoText}}</text>
-            </block>
-          </view>
-          <view
-            id="kstage-afund"
-            class="kline-stage"
-            data-ktarget="afund"
-            catchtouchstart="onSectionKlineTouch"
-            catchtouchmove="onSectionKlineTouch"
-            catchtap="onSectionKlineTouch"
-            catchtouchend="onSectionKlineEnd"
-            catchtouchcancel="onSectionKlineEnd"
-          >
-            <view wx:if="{{klineHover && klineHover.target === 'afund'}}" class="kline-hover-bar">
-              <text class="kline-hover-date">{{klineHover.dateText}}</text>
-              <text class="kline-hover-ohlc">开{{klineHover.openText}} 高{{klineHover.highText}} 低{{klineHover.lowText}} 收{{klineHover.closeText}}</text>
-              <text class="kline-hover-chg tone-{{klineHover.tone}}">{{klineHover.chgText}}</text>
-            </view>
-            <image class="a-fund-kline-img" src="{{aFundChartMode === 'weekK' ? aFund.weekKSrc : aFund.dayKSrc}}" mode="scaleToFill" aria-hidden="true"></image>
-            <view wx:if="{{klineHover && klineHover.target === 'afund'}}" class="kline-crosshair" style="left: {{klineHover.xPct}}%;" aria-hidden="true"></view>
-            <view wx:if="{{(aFundChartMode === 'weekK' ? aFund.weekKAxis : aFund.dayKAxis)}}" class="kline-y-axis" aria-hidden="true">
-              <text wx:for="{{aFundChartMode === 'weekK' ? aFund.weekKAxis.yTicks : aFund.dayKAxis.yTicks}}" wx:key="index" class="kline-y-tick">{{item}}</text>
-            </view>
-            <view wx:if="{{(aFundChartMode === 'weekK' ? aFund.weekKAxis : aFund.dayKAxis)}}" class="kline-x-axis" aria-hidden="true">
-              <text>{{aFundChartMode === 'weekK' ? aFund.weekKAxis.startDate : aFund.dayKAxis.startDate}}</text>
-              <text class="kline-x-hint">按住滑动查价</text>
-              <text>{{aFundChartMode === 'weekK' ? aFund.weekKAxis.endDate : aFund.dayKAxis.endDate}}</text>
-            </view>
-          </view>
-        </block>
-        <image wx:elif="{{aFund.hasSpark}}" class="a-fund-spark" src="{{aFund.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+    <view class="a-fund-card" wx:if="{{(aSubTab === 'stable' || aSubTab === 'all') && aFund}}" data-id="{{aFund.id}}" bindtap="openADetail" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="查看{{aFund.name}}">
+      <view wx:if="{{aFundTabs.length > 1}}" class="a-fund-switcher">
+        <view
+          wx:for="{{aFundTabs}}"
+          wx:key="id"
+          class="a-fund-pill {{aFund.id === item.id ? 'is-active' : ''}}"
+          data-id="{{item.id}}"
+          catchtap="switchAFund"
+          role="button"
+          aria-role="button"
+        >{{item.code}} {{item.label}}</view>
       </view>
+      <view class="a-row-between">
+        <view class="a-row-name-wrap">
+          <view class="code-name-line">
+            <text class="a-stock-name">{{aFund.name}}</text>
+            <text class="code-pill">{{aFund.code}}</text>
+          </view>
+        </view>
+        <text class="a-badge tone-caution">{{aFund.badgeText}} ›</text>
+      </view>
+      <view class="a-fund-kbar">
+        <view class="a-fund-figure is-inline">
+          <text class="a-fund-price">{{aFund.priceText}}</text>
+          <text class="a-fund-change is-{{aFund.changeTone}}">{{aFund.changeText}}</text>
+        </view>
+        <view wx:if="{{aFund.hasKline}}" class="kmode-pills">
+          <text class="kmode-pill {{aFundChartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" catchtap="switchAFundChartMode" role="button" aria-role="button">日K</text>
+          <text class="kmode-pill {{aFundChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" catchtap="switchAFundChartMode" role="button" aria-role="button">周K</text>
+          <text class="kmode-pill {{aFundChartMode === 'line' ? 'is-active' : ''}}" data-mode="line" catchtap="switchAFundChartMode" role="button" aria-role="button">走势</text>
+        </view>
+      </view>
+      <block wx:if="{{aFund.hasKline && aFundChartMode !== 'line'}}">
+        <view class="kma-legend is-gold-kma" aria-hidden="true">
+          <block wx:if="{{aFundChartMode === 'weekK' && aFund.weekKLegend}}">
+            <text wx:if="{{aFund.weekKLegend.ma5Text}}" class="kma-item is-ma5">{{aFund.weekKLegend.ma5Text}}</text>
+            <text wx:if="{{aFund.weekKLegend.ma20Text}}" class="kma-item is-ma20">{{aFund.weekKLegend.ma20Text}}</text>
+            <text wx:if="{{aFund.weekKLegend.hiLoText}}" class="kma-hilo">{{aFund.weekKLegend.hiLoText}}</text>
+          </block>
+          <block wx:elif="{{aFund.dayKLegend}}">
+            <text wx:if="{{aFund.dayKLegend.ma5Text}}" class="kma-item is-ma5">{{aFund.dayKLegend.ma5Text}}</text>
+            <text wx:if="{{aFund.dayKLegend.ma20Text}}" class="kma-item is-ma20">{{aFund.dayKLegend.ma20Text}}</text>
+            <text wx:if="{{aFund.dayKLegend.hiLoText}}" class="kma-hilo">{{aFund.dayKLegend.hiLoText}}</text>
+          </block>
+        </view>
+        <view
+          id="kstage-afund"
+          class="kline-stage"
+          data-ktarget="afund"
+          catchtouchstart="onSectionKlineTouch"
+          catchtouchmove="onSectionKlineTouch"
+          catchtap="onSectionKlineTouch"
+          catchtouchend="onSectionKlineEnd"
+          catchtouchcancel="onSectionKlineEnd"
+        >
+          <view wx:if="{{klineHover && klineHover.target === 'afund'}}" class="kline-hover-bar">
+            <text class="kline-hover-date">{{klineHover.dateText}}</text>
+            <text class="kline-hover-ohlc">开{{klineHover.openText}} 高{{klineHover.highText}} 低{{klineHover.lowText}} 收{{klineHover.closeText}}</text>
+            <text class="kline-hover-chg tone-{{klineHover.tone}}">{{klineHover.chgText}}</text>
+          </view>
+          <image class="a-fund-kline-img" src="{{aFundChartMode === 'weekK' ? aFund.weekKSrc : aFund.dayKSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+          <view wx:if="{{klineHover && klineHover.target === 'afund'}}" class="kline-crosshair" style="left: {{klineHover.xPct}}%;" aria-hidden="true"></view>
+          <view wx:if="{{(aFundChartMode === 'weekK' ? aFund.weekKAxis : aFund.dayKAxis)}}" class="kline-y-axis" aria-hidden="true">
+            <text wx:for="{{aFundChartMode === 'weekK' ? aFund.weekKAxis.yTicks : aFund.dayKAxis.yTicks}}" wx:key="index" class="kline-y-tick">{{item}}</text>
+          </view>
+          <view wx:if="{{(aFundChartMode === 'weekK' ? aFund.weekKAxis : aFund.dayKAxis)}}" class="kline-x-axis" aria-hidden="true">
+            <text>{{aFundChartMode === 'weekK' ? aFund.weekKAxis.startDate : aFund.dayKAxis.startDate}}</text>
+            <text class="kline-x-hint">按住滑动查价</text>
+            <text>{{aFundChartMode === 'weekK' ? aFund.weekKAxis.endDate : aFund.dayKAxis.endDate}}</text>
+          </view>
+        </view>
+      </block>
+      <image wx:elif="{{aFund.hasSpark}}" class="a-fund-spark" src="{{aFund.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+    </view>
+
+    <block wx:if="{{aSubTab === 'all'}}">
       <view class="sort-bar">
         <text class="sort-pill {{aAllSort === 'default' ? 'is-active' : ''}}" data-sort="default" bindtap="sortAAll" aria-role="button">默认</text>
         <text class="sort-pill {{aAllSort === 'yield' ? 'is-active' : ''}}" data-sort="yield" bindtap="sortAAll" aria-role="button">股息率高</text>
@@ -1615,8 +1649,7 @@
     <!-- 大白话三大涨跌推力条 + 可折叠专业宏观数据 -->
     <view wx:if="{{goldForceBars.length}}" class="gold-force-box">
       <view class="gold-force-head">
-        <text class="gold-macro-head">黄金三大涨跌推力</text>
-        <text class="gold-force-sub">决定金价中期方向</text>
+        <text class="gold-macro-head">黄金三大推力</text>
       </view>
       <view class="gold-force-list">
         <view wx:for="{{goldForceBars}}" wx:key="key" class="gold-force-row">
@@ -1658,122 +1691,7 @@
     </view>
   </view>
 
-  <!-- 机构持仓原来把「今日答案/分组浏览/策略摘要/数据出处」摞进顶部四个 tab，
-       想看共同方向/机构持仓这些核心内容得先点「分组浏览」再多点一次子tab。
-       现在只有机构持仓栏目还用这套内容，直接摆成竖直顺序：今日答案在最前，
-       中间是共同方向/机构持仓/持仓走势主内容，策略摘要与数据出处收进底部
-       可展开区域——落地就看到该看的，不用先选 tab。 -->
-
-  <!-- 今日答案：原来是横向卡片，得滑动才看得全，还看不出到底有几张。
-       改成竖排一条接一条的列表，条数一眼看完，问题本身没有减少，
-       只是不再靠滑动才能发现内容。 -->
-  <view wx:if="{{market !== 'hk' && market !== 'us' && market !== 'a' && market !== 'gold' && answers.length}}" class="page-card answer-panel">
-    <view class="answer-head">
-      <text class="answer-title">历史资料参考</text>
-    </view>
-    <view class="answer-track">
-      <view
-        wx:for="{{answers}}"
-        wx:key="id"
-        class="answer-card tone-{{item.tone}} {{item.enabled ? '' : 'is-empty'}}"
-        data-id="{{item.id}}"
-        bindtap="openAnswer"
-        hover-class="{{item.enabled ? 'tap-active' : ''}}"
-        aria-role="button"
-        aria-label="{{item.question}}，{{item.answer}}{{item.hint ? '。' + item.hint : ''}}"
-      >
-        <text class="answer-card-q">{{item.question}}</text>
-        <text class="answer-card-a">{{item.chart.headline || item.answer}}</text>
-        <!-- 聪明钱四张卡带小图：持仓占比、几家在加/减是横条，增持/减持/退出是一根分段条。
-             有图就不再印名单那一行，完整名单点开看。 -->
-        <view wx:if="{{item.chart.kind === 'bars'}}" class="answer-bars">
-          <view wx:for="{{item.chart.items}}" wx:for-item="bar" wx:key="key" class="answer-bar-row">
-            <text class="answer-bar-label">{{bar.label}}</text>
-            <view class="answer-bar-track"><view class="answer-bar-fill" style="width: {{bar.width}}%"></view></view>
-            <text class="answer-bar-value">{{bar.valueText}}</text>
-          </view>
-        </view>
-        <view wx:if="{{item.chart.kind === 'mix'}}" class="answer-mix">
-          <view class="answer-mix-track">
-            <view wx:for="{{item.chart.items}}" wx:for-item="seg" wx:key="key" class="answer-mix-seg {{seg.tone}}" style="width: {{seg.width}}%"></view>
-          </view>
-          <view class="answer-mix-legend">
-            <view wx:for="{{item.chart.items}}" wx:for-item="seg" wx:key="key" class="answer-mix-key">
-              <view class="answer-mix-dot {{seg.tone}}"></view>
-              <text class="answer-mix-label">{{seg.label}}</text>
-              <text class="answer-mix-count">{{seg.countText || seg.count}}</text>
-            </view>
-          </view>
-        </view>
-        <!-- 排行榜、最热三只这类答案本身就是表：名次、依据、参考买、参考卖各占一列，
-             比「甲 · 乙 · 丙 · 丁 · 戊」一行流水账好读，也省掉一次点开展开层。 -->
-        <view wx:if="{{item.rows}}" class="answer-table">
-          <view wx:if="{{item.rows.head.length}}" class="answer-tr answer-th">
-            <text wx:for="{{item.rows.head}}" wx:for-item="col" wx:key="index" class="answer-td">{{col}}</text>
-          </view>
-          <block wx:for="{{item.rows.body}}" wx:for-item="row" wx:key="key">
-            <view class="answer-tr {{row.tone ? 'row-' + row.tone : ''}}">
-              <text wx:for="{{row.cells}}" wx:for-item="cell" wx:key="index" class="answer-td">{{cell}}</text>
-            </view>
-            <text wx:if="{{row.note}}" class="answer-tnote">{{row.note}}</text>
-          </block>
-        </view>
-        <!-- namesLine 而不是 names：这一行的名字要是已经整句写在答案里了
-             （「特斯拉 $368.20」下面再印一行「特斯拉」），就不再印第二遍。 -->
-        <text wx:if="{{item.namesLine && !item.chart}}" class="answer-card-names">{{item.namesLine}}</text>
-        <text wx:if="{{item.hint}}" class="answer-card-hint">{{item.hint}}</text>
-        <!-- 空卡的答案句本身就写着「暂无值得打的新股」，底下再印一行「暂无内容」
-             是同一件事说两遍。没有可点的东西时这一行整条不印。 -->
-        <text wx:if="{{item.enabled}}" class="answer-card-foot">{{item.modal ? '展开 ›' : '查看 ›'}}</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 分组入口：原来「历史样本对照」单独一块、下面分组列表里的「已结束」又是
-       一整行，两个点开是同一张列表页。改成一张网格，两边数据各来一份卡片，
-       已经被历史样本卡覆盖的分组不再重复出现（在 index.js 里按目的地去重）。 -->
-  <view wx:if="{{market !== 'hk' && market !== 'us' && market !== 'a' && market !== 'gold' && market !== 'guru' && (deepLinks.length || groups.length)}}" hidden="{{activeTab !== 'groups'}}" class="page-card tile-panel">
-    <view class="tile-grid">
-      <view
-        wx:for="{{deepLinks}}"
-        wx:key="id"
-        class="tile-card {{item.enabled ? '' : 'is-empty'}}"
-        data-group="{{item.group}}"
-        data-enabled="{{item.enabled}}"
-        bindtap="openDeepLink"
-        hover-class="{{item.enabled ? 'tap-active' : ''}}"
-        aria-role="button"
-        aria-disabled="{{item.enabled ? 'false' : 'true'}}"
-        aria-label="{{item.title}}，{{item.help}}"
-      >
-        <image class="tile-icon" src="{{item.icon}}" mode="aspectFit" />
-        <view class="tile-body">
-          <text class="tile-title">{{item.title}}</text>
-          <text class="tile-help">{{item.help}}</text>
-        </view>
-      </view>
-      <view
-        wx:for="{{groups}}"
-        wx:key="id"
-        class="tile-card tone-{{item.id}} {{item.count ? '' : 'is-empty'}}"
-        data-group="{{item.id}}"
-        bindtap="openGroup"
-        hover-class="{{item.count ? 'tap-active' : ''}}"
-        aria-role="button"
-        aria-disabled="{{item.count ? 'false' : 'true'}}"
-        aria-label="{{item.title}}，{{item.one}}，{{item.count ? item.count + ' 项' : '暂无'}}"
-      >
-        <image class="tile-icon" src="{{item.icon}}" mode="aspectFit" />
-        <view class="tile-body">
-          <view class="tile-head">
-            <text class="tile-title">{{item.title}}</text>
-            <text class="tile-count">{{item.count}}项</text>
-          </view>
-          <text class="tile-help">{{item.one}}</text>
-        </view>
-      </view>
-    </view>
-  </view>
+  <!-- 今日答案 answer-panel 与 deepLinks 深度分组入口已全部内聚至各市场主看板 -->
 
   <!-- 机构持仓按原型忠实复刻：共同方向（跨机构加减仓聚合）+ 机构持仓（单家重仓
        前五）两个子tab。原型「本期变化」列在其虚构数据里其实是买卖方向，我们的
@@ -2055,9 +1973,7 @@
             <text>{{guruHistoryChart.highLabel}}</text>
           </view>
         </view>
-        <view class="a-empty" wx:else><text>{{guruHistoryChartEmptyText}}</text></view>
-
-        <view class="a-table" wx:if="{{!guruHistoryChart && guruHistoryRowsData.length}}">
+        <view class="a-table" wx:elif="{{guruHistoryRowsData.length >= 2}}">
           <view class="a-table-head">
             <text class="a-col-name">报告期</text>
             <text class="a-col-metric">持仓规模</text>
@@ -2069,6 +1985,36 @@
             <text class="guru-col-move">{{row.moveText}}</text>
           </view>
         </view>
+        <view class="guru-holds is-history-fallback" wx:elif="{{guruHistoryHoldings.length}}">
+          <view class="guru-holds-head">
+            <text>当期重仓分布</text>
+            <text>仓位占比</text>
+          </view>
+          <view
+            wx:for="{{guruHistoryHoldings}}"
+            wx:key="name"
+            class="guru-hold"
+            data-market="{{item.linkMarket}}"
+            data-id="{{item.linkId}}"
+            data-name="{{item.name}}"
+            bindtap="openGuruStock"
+            hover-class="tap-active"
+            aria-role="button"
+          >
+            <view class="guru-hold-top">
+              <view class="code-name-line guru-name-wrap">
+                <text class="guru-hold-name">{{item.name}}</text>
+                <text wx:if="{{item.code}}" class="code-pill">{{item.code}}</text>
+                <text wx:if="{{item.sectorName}}" class="mini-tag">{{item.sectorName}}</text>
+              </view>
+              <text class="guru-hold-weight">{{item.weightText}}{{item.linkId ? ' ›' : ''}}</text>
+            </view>
+            <view class="guru-hold-track">
+              <view class="guru-hold-fill" style="width: {{item.weightBar}}%;"></view>
+            </view>
+          </view>
+        </view>
+        <view class="a-empty" wx:else><text>{{guruHistoryChartEmptyText}}</text></view>
       </block>
       <view class="a-empty" wx:elif="{{sectionReady}}"><text>机构样本待更新。</text></view>
     </block>
@@ -2116,7 +2062,6 @@
 
       <view wx:if="{{sourceLinks.length}}" class="source-head">
         <text class="source-title">数据出处</text>
-        <text class="source-meta">点一条复制走自行核对</text>
       </view>
       <view
         wx:for="{{sourceLinks}}"

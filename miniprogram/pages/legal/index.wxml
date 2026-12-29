@@ -1,14 +1,13 @@
 <view class="page-shell legal-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
   <view class="legal-summary-card">
     <view class="legal-hero-copy">
-      <text class="summary-label">付费前必读</text>
+      <text class="summary-label">服务协议</text>
       <text class="title">会员协议与隐私</text>
-      <text class="date">生效日期 {{legalInfo.effectiveDate}}</text>
+      <text class="date">生效 {{legalInfo.effectiveDate}}</text>
     </view>
-    <view class="legal-hero-image-wrap"><image src="/assets/home/today.svg" mode="aspectFit" aria-hidden="true"></image></view>
+    <view class="legal-hero-image-wrap"><image class="hero-icon" src="/assets/home/today.svg" mode="aspectFit" aria-hidden="true"></image></view>
   </view>
 
-  <text class="block-title">先看 4 件事</text>
   <view class="plain-summary">
     <view><text class="kpi-v">365 天</text><text class="kpi-k">单次买断 · 不自动续费</text></view>
     <view><text class="kpi-v">7 天全退</text><text class="kpi-k">第8天起按天可退</text></view>
@@ -51,7 +50,6 @@
     <button class="secondary-action" open-type="contact" show-message-card="true"><text>联系微信客服</text><text>›</text></button>
     <button class="member-action" bindtap="openMember"><text>返回会员页</text><text>›</text></button>
   </view>
-  <text class="footer-note">如有疑问，请在购买前联系微信客服。</text>
 
   <view class="page-nav">
     <view class="page-nav-button" bindtap="openMember" hover-class="tap-active" aria-role="button" aria-label="返回上一页">‹ 返回上页</view>

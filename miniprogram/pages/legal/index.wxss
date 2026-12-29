@@ -26,9 +26,22 @@
 }
 .legal-hero-copy { min-width: 0; flex: 1; }
 .legal-hero-image-wrap {
-  display: none;
+  display: flex;
+  width: 64rpx;
+  height: 64rpx;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18rpx;
+  background: #f1f5f9;
 }
-.legal-hero-image-wrap image { width: 46rpx; height: 46rpx; }
+.hero-icon,
+.legal-hero-image-wrap image {
+  display: block;
+  width: 36rpx;
+  height: 36rpx;
+  flex: none;
+}
 .summary-label,
 .title,
 .date { display: block; }
@@ -135,8 +148,9 @@
 @media (max-width: 340px) {
   .legal-shell { padding-right: 15rpx; padding-left: 15rpx; }
   .legal-summary-card { padding-right: 22rpx; padding-left: 22rpx; }
-  .legal-hero-image-wrap { width: 76rpx; height: 76rpx; }
-  .legal-hero-image-wrap image { width: 47rpx; height: 47rpx; }
+  .legal-hero-image-wrap { width: 58rpx; height: 58rpx; }
+  .hero-icon,
+  .legal-hero-image-wrap image { width: 36rpx; height: 36rpx; }
   .title { font-size: 35rpx; }
   .identity-card view { flex-direction: column; gap: 5rpx; }
   .identity-card text:first-child { width: auto; }

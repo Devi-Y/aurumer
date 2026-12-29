@@ -104,7 +104,7 @@ function viewState(state) {
 
 Page({
   data: {
-    loading: true,
+    loading: false,
     paying: false,
     settling: false,
     querying: false,
@@ -134,6 +134,11 @@ Page({
     if (this.paymentRefreshTimer) clearTimeout(this.paymentRefreshTimer);
   },
   refresh(done) {
+    if (!PRODUCT.memberToolsEnabled) {
+      this.setData({ loading: false });
+      if (done) done();
+      return;
+    }
     this.setData({ loading: true });
     loadMemberState()
       .then((state) => {
@@ -246,6 +251,9 @@ Page({
         showCancel: false,
       }))
       .finally(() => this.setData({ querying: false }));
+  },
+  openCommunity() {
+    openPage("/pages/community/index?from=member");
   },
   openWorkspace(event) {
     const tab = (event && event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.tab) || "";

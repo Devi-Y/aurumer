@@ -38,7 +38,7 @@
           type="text"
           confirm-type="search"
           value="{{searchQuery}}"
-          placeholder="搜索港美A股票简称、代码或名人持仓"
+          placeholder="搜港美A代码、简称或大佬持仓"
           placeholder-class="home-search-placeholder"
           bindfocus="onSearchFocus"
           bindinput="onSearchInput"
@@ -75,7 +75,7 @@
           </view>
         </block>
         <view wx:else class="search-empty">
-          <text>未找到“{{searchQuery}}”，可换简称或代码试试</text>
+          <text>未找到“{{searchQuery}}”</text>
         </view>
       </view>
 
@@ -135,7 +135,6 @@
   </view>
 
   <view class="home-foot-line">
-    <text class="home-foot-brand">望岳 · 全球视野与家庭现金流守望</text>
     <text class="footer-note">{{footerDisclaimer}}{{dataAsOf ? ' · ' + dataAsOf : ''}}</text>
   </view>
 

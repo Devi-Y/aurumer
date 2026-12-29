@@ -35,6 +35,8 @@ const A_CANONICAL_NAMES = {
   "601288": "农业银行", "601328": "交通银行", "601166": "兴业银行", "600000": "浦发银行",
   "601006": "大秦铁路", "600028": "中国石化", "601857": "中国石油", "600019": "宝钢股份",
   "515180": "易方达中证红利ETF",
+  "512890": "华泰柏瑞红利低波ETF",
+  "510880": "华泰柏瑞上证红利ETF",
 };
 
 function cleanAShareName(code, rawName) {
@@ -1229,10 +1231,104 @@ function usSleeveItems(snapshot) {
     });
 }
 
+const GURU_ID_ALIASES = {
+  "VALUE-PARTNERS": "VALUE-PARTNERS-CLASSIC",
+  "FIDELITY": "FIDELITY-CHINA-SPECIAL",
+  "JPM-CHINA": "JPM-CHINA-GROWTH",
+};
+
+const US_INDEX_META = {
+  SPX: {
+    key: "spx",
+    zhName: "标普500指数",
+    shortName: "标普500指数",
+    shortTag: "美股大盘基准",
+    etfTicker: "VOO",
+    etfHint: "对应宽基 VOO",
+    tracking: "美国500家大盘龙头总市值加权",
+    issuer: "标普道琼斯指数",
+    freq: "指数点位",
+    note: "衡量美股整体表现的核心基准，覆盖全美500家各行业龙头（可借道 VOO 低费率定投）。",
+  },
+  IXIC: {
+    key: "ixic",
+    zhName: "纳斯达克综合指数",
+    shortName: "纳斯达克指数",
+    shortTag: "科技成长基准",
+    etfTicker: "QQQ",
+    etfHint: "对应宽基 QQQ",
+    tracking: "纳斯达克全部挂牌企业综合点位",
+    issuer: "纳斯达克交易所",
+    freq: "指数点位",
+    note: "全球科技与创新龙头风向标，成长弹性与波动均高于标普500（可借道 QQQ 定投）。",
+  },
+  DJI: {
+    key: "dji",
+    zhName: "道琼斯工业指数",
+    shortName: "道琼斯指数",
+    shortTag: "蓝筹工业基准",
+    etfTicker: "DIA / SCHD",
+    etfHint: "30家超大型蓝筹",
+    tracking: "美国30家盈利稳健的传统与科技蓝筹",
+    issuer: "标普道琼斯指数",
+    freq: "指数点位",
+    note: "由30家历史悠久、现金流充沛的美国超大型蓝筹企业组成。",
+  },
+};
+
+function usIndexItems(snapshot) {
+  let gm = snapshot && snapshot.globalMarkets;
+  if (!gm || !gm.indices) {
+    try { gm = require("../data/shards/us").globalMarkets; } catch (_) {}
+  }
+  const indices = (gm && gm.indices) || {};
+  const snapFresh = !snapshot || snapshot.actionsFresh !== false;
+  return Object.entries(US_INDEX_META).map(([sym, meta]) => {
+    const rawIdx = indices[meta.key];
+    if (!rawIdx || !Number.isFinite(Number(rawIdx.price)) || !(Number(rawIdx.price) > 0)) return null;
+    const series = Array.isArray(rawIdx.series) ? rawIdx.series : (Array.isArray(rawIdx.history) ? rawIdx.history : []);
+    const closes = series
+      .map((v) => (v && typeof v === "object" ? Number(v.close) : Number(v)))
+      .filter((v) => Number.isFinite(v) && v > 0);
+    const price = Number(rawIdx.price);
+    const hi52 = Number.isFinite(Number(rawIdx.high52w)) ? Number(rawIdx.high52w) : (closes.length ? Math.max(...closes) : undefined);
+    const lo52 = Number.isFinite(Number(rawIdx.low52w)) ? Number(rawIdx.low52w) : (closes.length ? Math.min(...closes) : undefined);
+    const drawdown52w = (hi52 && price > 0) ? ((price - hi52) / hi52) * 100 : undefined;
+    const itemFresh = snapFresh && Boolean(rawIdx.asOf ? isActionFresh(rawIdx.asOf) || snapFresh : snapFresh);
+    return {
+      id: sym,
+      market: "us",
+      group: "index",
+      lenses: ["index"],
+      code: sym,
+      name: meta.zhName,
+      badge: meta.shortTag,
+      one: meta.note,
+      raw: {
+        ...rawIdx,
+        symbol: sym,
+        price,
+        history: series.length ? series : closes,
+        klines: Array.isArray(rawIdx.klines) ? rawIdx.klines : [],
+        weekKlines: Array.isArray(rawIdx.weekKlines) ? rawIdx.weekKlines : [],
+        high52w: hi52,
+        low52w: lo52,
+        drawdown52w,
+        assetType: "etf",
+        isIndex: true,
+        shortName: meta.shortName,
+        etfMeta: meta,
+        actionsFresh: itemFresh,
+      },
+    };
+  }).filter(Boolean);
+}
+
 function findItem(snapshot, market, id) {
   snapshot = degradeStaleActions(snapshot);
-  const needle = String(id || "").trim().toUpperCase();
-  if (!needle) return null;
+  const rawNeedle = String(id || "").trim().toUpperCase();
+  if (!rawNeedle) return null;
+  const needle = (market === "guru" && GURU_ID_ALIASES[rawNeedle]) ? GURU_ID_ALIASES[rawNeedle] : rawNeedle;
   const items = allItems(snapshot, market);
   const normalize = (value) => String(value || "")
     .toUpperCase()
@@ -1254,12 +1350,13 @@ function findItem(snapshot, market, id) {
     return candidates.includes(want);
   });
   if (found) return found;
-  // A 股列表刻意只展示 10 个深度收息样本，但 20 个实时标的都必须能打开详情。
+  // A 股列表刻意只展示 10 个深度收息样本，但 20 个实时标的与全部 3 只红利 ETF 都必须能打开详情。
   if (market === "a") return aShareDetailFallback(snapshot, id);
-  // 美股同理：栏目页「全部」列出了池里每一只，宽基/红利 ETF 也必须能直接搜到并打开详情。
+  // 美股同理：全池股票、宽基/红利 ETF 及三大核心指数（SPX/IXIC/DJI）均支持直接打开详情。
   if (market === "us") {
     return usPoolItems(snapshot).find((item) => normalize(item.id) === want)
       || usSleeveItems(snapshot).find((item) => normalize(item.id) === want)
+      || usIndexItems(snapshot).find((item) => normalize(item.id) === want)
       || null;
   }
   return null;
@@ -1281,6 +1378,7 @@ module.exports = {
   findItem,
   usPoolItems,
   usSleeveItems,
+  usIndexItems,
   groupDefinitions,
   matchesGroup,
   money,

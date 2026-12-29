@@ -1,6 +1,6 @@
 // 方案 A：国内极速静态/边缘直连通道（支持已备案 HTTPS 自有域名边缘代理 /aurum/api/live-snapshot 与腾讯云静态存储）。
 // 支持 ?market=boot (~2KB 极速摘要)、?market=hk|us|a|gold|guru 按需分片与全量快照 + ETag 304 协商缓存。
-const CDN_TIMEOUT_MS = 3500;
+const CDN_TIMEOUT_MS = 8000;
 const etagByKey = Object.create(null);
 
 function isValidCdnUrl(url) {

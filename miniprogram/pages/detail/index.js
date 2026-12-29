@@ -209,9 +209,7 @@ function hkCohortVisual(evidence) {
       : null,
   ].filter(Boolean);
   if (rows.length < 2) return null;
-  return solidVisual(rows, "历史样本对照", {
-    hint: `基于 ${hk.points || "多"} 个 IPO 事件样本均值，只作对照，不预测本股。`,
-  });
+  return solidVisual(rows, "历史样本对照");
 }
 
 function setCharts(base, ...charts) {
@@ -332,10 +330,22 @@ function compactRangeText(range, digits = 0) {
   return Number.isFinite(value) ? value.toFixed(digits) : null;
 }
 
-function withChartMeta(chart, hint) {
+function withChartMeta(chart) {
   if (!chart) return null;
-  // 图表教学文案默认关闭，避免详情页信息过载；仅保留标题与数字。
+  // 图表教学文案与卡片内重复说明一律关闭，保持安静通透的图表视图。
+  if (chart.hint) {
+    const clean = { ...chart };
+    delete clean.hint;
+    return clean;
+  }
   return chart;
+}
+
+function trimTakeaway(text, max = 30, fallback = "") {
+  const s = String(text || "").replace(/\s+/g, " ").trim();
+  if (!s) return fallback;
+  const firstClause = s.split(/[。\n]/)[0].trim() || s;
+  return firstClause.length > max ? `${firstClause.slice(0, max - 1)}…` : firstClause;
 }
 
 let lineChartSeq = 0;
@@ -744,7 +754,6 @@ function dividendHistoryVisual(raw, asOf, rangeId = "10") {
     activeRange,
     ranges,
     title: "所属年度分红（每10股，含税）",
-    hint: `截至${result.asOf}，按所属年度倒序汇总；缺数不记0，除息日已过不代表已到账。`,
     stats: [
       { label: "近5年资料", value: `${result.observedYears.length}/5年` },
       { label: "分红稳定性", value: result.score == null ? "资料不足" : `${result.score}分` },
@@ -1445,10 +1454,10 @@ function buildHKView(base, item, snapshot) {
   base.actions = [];
   base.riskItems = ended
     ? [
-        { title: "历史结果仅供复盘", body: "历史表现只用于复盘，不能倒推当时必然值得申购。" },
+        { title: "历史复盘边界", body: "历史表现仅作复盘，不代表未来走势。" },
       ]
     : [
-        { title: "破发/中签风险", body: "可能破发或中签极低，盈亏自负。" },
+        { title: "破发与中签风险", body: "新股存在破发与低中签率风险。" },
       ];
   base.risk = base.riskItems.map((entry) => `${entry.title}：${entry.body}`).join(" ");
   if (ended && item.rank) base.score = `首日涨幅第 ${item.rank} 名`;
@@ -1616,16 +1625,16 @@ function buildUSEtfView(base, item, snapshot) {
   base.dynamics = null;
   base.analysis = isIndex
     ? [
-        { title: "指数定位", body: meta.note || "反映美股大盘整体走势，不可直接买卖指数点位。" },
-        { title: "实操映射", body: `普通投资者可通过跟踪该指数的低费率宽基 ETF（${meta.etfTicker || "如 VOO / QQQ"}）分批定投。` },
+        { title: "指数定位", body: trimTakeaway(meta.note, 28, "反映美股大盘走势，不可直接交易") },
+        { title: "配置方式", body: `可借低费率ETF（${meta.etfTicker || "VOO / QQQ"}）定投` },
       ]
     : [
-        { title: "定位", body: meta.note || "一篮子分散持仓，降低单股踩雷风险。" },
-        { title: "节奏与税务", body: "宜按月或回调分批定投；非美居民现金分红通常预扣 10% 预提税。" },
+        { title: "核心定位", body: trimTakeaway(meta.note, 28, "一篮子分散持仓，降低单股波动") },
+        { title: "定投与税务", body: "宜分批定投；非美分红预扣10%税" },
       ];
   base.actions = [];
   base.riskItems = [
-    { title: "市场与汇率波动", body: "随美股大盘波动，不保本；换汇配置需兼顾美元兑人民币汇率。" },
+    { title: "波动与汇率", body: "随美股大盘波动，换汇受汇率影响。" },
   ];
   base.risk = base.riskItems.map((entry) => `${entry.title}：${entry.body}`).join(" ");
   base.sourceNote = quoteDate ? `公开美股行情 · 截至 ${quoteDate}` : "公开美股行情";
@@ -2071,8 +2080,8 @@ function buildUSView(base, item, snapshot) {
   base.actions = [];
   base.riskItems = [
     eventVerified
-      ? { title: "解读边界", body: "公告和股价出现在同一时期，单靠日期无法判断涨跌原因。" }
-      : { title: "估值参考", body: "样本内的股价位置只反映过去的波动。判断估值还要看盈利和财报日期。" },
+      ? { title: "解读边界", body: "公告与股价同期出现，不直接归因。" }
+      : { title: "估值参考", body: "历史价位仅反映波动，需结合财报核对。" },
   ];
   base.risk = base.riskItems.map((entry) => `${entry.title}：${entry.body}`).join(" ");
   base.sourceNote = raw.asOf
@@ -2182,14 +2191,14 @@ function buildAShareFundView(base, item, snapshot) {
     ["资料来源", raw.source || raw.priceSource],
   ]);
   base.analysis = [
-    { title: "配置优势", body: "打包50–100只高股息龙头分散收息，场内买卖免印花税、现金分红免红利税。" },
-    { title: "核对要点", body: "关注年费率、折溢价及基金分红公告，宜在区间偏低位分批定投。" },
+    { title: "配置特点", body: "打包高息龙头，场内免印花税与红利税" },
+    { title: "核对要点", body: "留意折溢价与费率，偏低位分批定投" },
   ];
   base.actions = [];
-  base.risk = "ETF 不保本且分红不固定，场内价格随指数波动。";
+  base.risk = "ETF不保本，净值与分红随指数波动。";
   base.riskItems = [
-    { title: "净值与分红波动", body: "ETF 不保本，分红金额与节奏以基金管理人公告为准。" },
-    { title: "折溢价提醒", body: "场内交易价格可能短暂偏离基金净值，避免大幅溢价时追高。" },
+    { title: "净值与分红", body: "ETF不保本，分红以基金公告为准。" },
+    { title: "折溢价提醒", body: "场内价可能偏离净值，忌大幅溢价追高。" },
   ];
   base.sourceNote = `${raw.source || raw.priceSource || "公开行情"} · ${dayText(raw.priceAsOf || raw.asOf) || "日期待核"}`;
   const dpsEst = hasNumber(raw.annualDividend) && Number(raw.annualDividend) > 0
@@ -2230,28 +2239,28 @@ function buildAShareRiskItems(raw = {}, financials = {}) {
     ? [financials.revenueGrowth, financials.netProfitGrowth, financials.roe].some(hasNumber)
     : [financials.revenueGrowth, financials.netProfitGrowth, financials.freeCashFlow, financials.cashConversion].some(hasNumber);
   const operatingBody = operatingSignals.length
-    ? `${operatingSignals.join("、")}；下期财报关注是否改善。`
-    : (hasOperatingData ? "主要财务指标未见负增长或现金流预警。" : "财务资料不足，暂不判断现金流风险。");
+    ? `${operatingSignals.join("、")}，下期财报核对。`
+    : (hasOperatingData ? "财务未见负增长或现金流预警。" : "财务资料不足，暂不判断。");
 
-  let industryBody = "留意行业周期与竞争变化对盈利及派息率的挤压。";
+  let industryBody = "留意行业周期对盈利与派息影响。";
   if (/银行|金融/u.test(industry)) {
-    industryBody = "重点盯净息差、不良率与拨备覆盖率变化。";
+    industryBody = "盯净息差、不良率与拨备覆盖率。";
   } else if (/能源|油气|煤炭/u.test(industry)) {
-    industryBody = "大宗商品价格回落或资本开支上升会压缩分红空间。";
+    industryBody = "商品回落或高开支会挤压分红。";
   } else if (/公用事业|水电|电力/u.test(industry)) {
-    industryBody = "重点盯来水/利用小时、上网电价与资本开支。";
+    industryBody = "盯来水利用小时、电价与开支。";
   } else if (/钢铁|水泥|建材/u.test(industry)) {
-    industryBody = "受地产基建需求与原料成本影响大，先核现金流再看股息。";
+    industryBody = "强周期行业，先核现金流再看息。";
   } else if (/家电|消费|食品|汽车/u.test(industry)) {
-    industryBody = "关注终端需求与毛利率变化，忌只看往期股息。";
+    industryBody = "盯终端需求与毛利率，忌只看往息。";
   } else if (/高速|交通|铁路|港口/u.test(industry)) {
-    industryBody = "重点盯车流/货运量、收费政策与维护资本开支。";
+    industryBody = "盯车货流、收费政策与维护开支。";
   }
 
   const priceBody = hasNumber(raw.changePercent)
-    ? `报价日涨跌 ${change >= 0 ? "+" : ""}${change.toFixed(1)}%；历史波动不代表未来。`
-    : "报价日涨跌暂缺，历史价格不代表未来。";
-  const exitBody = "股价波动需结合当期财报与基本面综合核对。";
+    ? `报价日涨跌 ${change >= 0 ? "+" : ""}${change.toFixed(1)}%，历史波动供参考。`
+    : "报价日涨跌暂缺。";
+  const exitBody = "股价波动需结合最新财报核对。";
   return [
     { title: "经营风险", body: operatingBody },
     { title: "行业风险", body: industryBody },
@@ -2593,9 +2602,9 @@ function buildAShareView(base, item, snapshot) {
     ["资料来源", raw.priceSource || raw.source],
   ]);
   base.analysis = [
-    { title: "计算口径", body: historical ? `${historical.year}年度税前每股分红 ÷ ${historical.priceAsOf} 报价；过去分红不代表未来收益。` : "分红记录或报价不完整，暂不计算历史股息率。" },
+    { title: "计算口径", body: historical ? `${historical.year}年度税前分红 ÷ ${historical.priceAsOf} 报价` : "资料不全，暂不计算历史股息率" },
     isBank
-      ? { title: "银行财报口径", body: `归母净利 ${formatLarge(financials.netProfit)} · 股东回报 ${formatPercent(financials.roe)}（商业银行以盈利规模与净资产回报衡量分红能力）` }
+      ? { title: "盈利口径", body: `归母净利 ${formatLarge(financials.netProfit)} · ROE ${formatPercent(financials.roe)}` }
       : { title: "现金流", body: `经营 ${formatLarge(cleanOcf)} · 自由 ${formatLarge(cleanFcf)}` },
   ].filter(Boolean);
   base.actions = [];
@@ -2821,20 +2830,19 @@ function buildGuruView(base, item, snapshot) {
   // 报告期/披露日/滞后天数已经在「资料」tab 的 facts 表里各出现过一次，
   // 「只含多头」在风险卡里单独有一条，这里不重复。
   base.analysis = [
-    { title: "为什么看它", body: `【望岳研究归纳】${String(profile.why || "公开业绩与持仓可对照学习。").slice(0, 72)}` },
-    { title: "怎么学", body: `【望岳研究归纳】${String(profile.how || "学框架，不照抄持仓。").slice(0, 72)}` },
-    { title: "应该避免", body: "忌照抄滞后仓位或盲目加杠杆单押。" },
-    { title: "跟随边界", body: "法定披露滞后且不含空头，仅作选股框架参考。" },
+    { title: "为什么看它", body: `【望岳研究归纳】${trimTakeaway(profile.why, 26, "公开业绩与持仓可对照学习")}` },
+    { title: "怎么学", body: `【望岳研究归纳】${trimTakeaway(profile.how, 26, "学框架，不照抄持仓")}` },
+    { title: "跟随边界", body: "应该避免照抄滞后仓位，公开披露不含空头" },
   ];
   base.actions = [];
   base.riskItems = [
     {
       title: "披露滞后",
-      body: lagDays == null ? "公开持仓非实时仓位。" : `持仓公布于 ${lagDays} 天前，期间或已调仓。`,
+      body: lagDays == null ? "公开持仓非实时仓位。" : `公布于 ${lagDays} 天前，期间或已调仓。`,
     },
     {
       title: "只含多头",
-      body: "公开披露不含空头与完整衍生品对冲。",
+      body: "公开申报不含空头与衍生品对冲。",
     },
   ];
   base.risk = base.riskItems.map((entry) => `${entry.title}：${entry.body}`).join(" ");
@@ -3108,21 +3116,21 @@ function buildGoldView(base, item) {
   // 「两个评分」已经把两个观察分的口径说清楚了。
   base.analysis = [
     parity
-      ? { title: "国内外金价对得上吗", body: `${parity.headline}。算法：${parity.formula}（1 盎司 = 31.1035 克）。` }
+      ? { title: "内外价差", body: trimTakeaway(parity.headline, 28) }
       : null,
     {
       title: "两个评分",
-      body: `国际金 ${Number.isFinite(internationalScore) ? internationalScore : "待核"} 分、人民币金 ${Number.isFinite(domesticScore) ? domesticScore : "待核"} 分（满分 100）；前者主要看美国利率和美元，后者看上海金价、人民币汇率和国内比国际贵多少。`,
+      body: `国际金 ${Number.isFinite(internationalScore) ? internationalScore : "待核"}分 · 人民币金 ${Number.isFinite(domesticScore) ? domesticScore : "待核"}分（满分100）`,
     },
-    ...turns.map((view) => ({ title: `${view.label}拐点`, body: view.detail })),
-  ].filter(Boolean);
+    turns[0] ? { title: `${turns[0].label}拐点`, body: trimTakeaway(turns[0].detail, 28) } : null,
+  ].filter(Boolean).slice(0, 3);
   base.actions = [];
   base.riskItems = [
-    { title: "国际金风险", body: "历史金价会受利率、美元与资金持仓等因素影响；过去走势不代表未来收益。" },
-    { title: "人民币金风险", body: "人民币汇率与上海金折溢价会影响本地价格；不同市场与日期的报价不能直接混用。" },
-    { title: "样本局限", body: "图表只说明已收录期间，不能据此确定当下买卖时点；缺失日期和来源需另行核对。" },
+    { title: "国际金风险", body: "受美债利率、美元与资金持仓波动影响。" },
+    { title: "人民币金风险", body: "受汇率与上海金折溢价影响，口径勿混用。" },
+    { title: "样本边界", body: "仅反映历史收录区间，不作择时指令。" },
   ];
-  base.risk = `${base.riskItems.map((entry) => `${entry.title}：${entry.body}`).join(" ")} 历史资料仅供参考。`;
+  base.risk = base.riskItems.map((entry) => `${entry.title}：${entry.body}`).join(" ");
   base.sourceNote = (gold.sources || []).filter((source) => source.ok).map((source) => sourceName(source.name)).join(" · ") || "公开行情与宏观资料";
 }
 
@@ -3541,8 +3549,8 @@ function buildDetailReferencePlan(base, item, snapshot) {
         verdictBadge: "数据待更新",
         verdictTone: "settled",
         summary: hasHist
-          ? `截至 ${asOfDay || "近期收盘"} 处近52周第 ${histPos}% 分位。`
-          : "当前行情待更新，暂不展示高低参考。",
+          ? `近52周第 ${histPos}% 分位`
+          : "行情待更新",
         ruler: hasHist ? {
           dotPct: histPos,
           tone: "settled",
@@ -3602,8 +3610,8 @@ function buildDetailReferencePlan(base, item, snapshot) {
         verdictBadge: "数据待更新",
         verdictTone: "settled",
         summary: hasHist
-          ? `按 ${asOfDay || "最近交易日"} 收盘位于历史区间第 ${histPos}% 客观分位，实时买卖参考待交易日刷新。`
-          : "当前数据待更新，暂不展示参考价格区间。",
+          ? `历史区间第 ${histPos}% 分位，待刷新`
+          : "数据待更新",
         ruler: hasHist ? {
           dotPct: histPos,
           tone: "settled",
@@ -3699,7 +3707,7 @@ function buildDetailReferencePlan(base, item, snapshot) {
         title: "近1年场内价格标尺",
         verdictBadge: "数据待更新",
         verdictTone: "settled",
-        summary: hasHist ? `处近1年第 ${pos}% 价格分位。` : "当前行情待更新。",
+        summary: hasHist ? `近1年第 ${pos}% 分位` : "行情待更新",
         ruler: hasHist ? {
           dotPct: pos,
           tone: "settled",
@@ -3757,8 +3765,8 @@ function buildDetailReferencePlan(base, item, snapshot) {
         verdictBadge: "数据待更新",
         verdictTone: "settled",
         summary: hasHist
-          ? `按 ${asOfDay || "最近交易日"} 收盘位于近期历史区间第 ${histPos}% 客观分位，分红回推区间待交易日刷新。`
-          : "当前数据待更新，暂不展示分红回推参考区间。",
+          ? `近期区间第 ${histPos}% 分位，待刷新`
+          : "数据待更新",
         ruler: hasHist ? {
           dotPct: histPos,
           tone: "settled",
@@ -3817,7 +3825,7 @@ function buildDetailReferencePlan(base, item, snapshot) {
         title: "黄金高低参考标尺",
         verdictBadge: "数据待更新",
         verdictTone: "settled",
-        summary: "当前数据待更新，暂不展示黄金关注区间。",
+        summary: "数据待更新，暂不展示区间",
         rows: [],
       };
     }
@@ -3865,7 +3873,7 @@ function buildDetailReferencePlan(base, item, snapshot) {
         title: "港股打新五维决策参考",
         verdictBadge: "数据待更新",
         verdictTone: "settled",
-        summary: "当前招股数据待更新，请核对港交所最新公告。",
+        summary: "招股数据待更新，请核港交所公告",
         rows: [],
       };
     }
@@ -3913,7 +3921,7 @@ function detailView(item, snapshot) {
 
   base.evidenceHint = "";
 
-  base.analysis = (base.analysis || []).map((entry, index) => ({
+  base.analysis = (base.analysis || []).slice(0, 3).map((entry, index) => ({
     ...entry,
     indexLabel: String(index + 1).padStart(2, "0"),
   }));
@@ -4163,14 +4171,12 @@ function detailView(item, snapshot) {
     base._heroDailyPoints = dPack ? dPack.points : [];
     base._heroWeeklyPoints = wPack ? wPack.points : [];
     base.heroKlineDailyLegend = dMeta ? {
-      ma5Text: dMeta.ma5 != null ? `5日均线 ${fmtK(dMeta.ma5)}` : "",
-      ma20Text: dMeta.ma20 != null ? `20日均线 ${fmtK(dMeta.ma20)}` : "",
-      hiLoText: `高 ${fmtK(dMeta.high)} / 低 ${fmtK(dMeta.low)}`,
+      ma5Text: dMeta.ma5 != null ? `MA5 ${fmtK(dMeta.ma5)}` : "",
+      ma20Text: dMeta.ma20 != null ? `MA20 ${fmtK(dMeta.ma20)}` : "",
     } : null;
     base.heroKlineWeeklyLegend = wMeta ? {
-      ma5Text: wMeta.ma5 != null ? `5周均线 ${fmtK(wMeta.ma5)}` : "",
-      ma20Text: wMeta.ma20 != null ? `20周均线 ${fmtK(wMeta.ma20)}` : "",
-      hiLoText: `高 ${fmtK(wMeta.high)} / 低 ${fmtK(wMeta.low)}`,
+      ma5Text: wMeta.ma5 != null ? `MA5 ${fmtK(wMeta.ma5)}` : "",
+      ma20Text: wMeta.ma20 != null ? `MA20 ${fmtK(wMeta.ma20)}` : "",
     } : null;
     const kCard = dSrc ? withChartMeta({
       kind: "line",

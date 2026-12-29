@@ -713,3 +713,99 @@
     margin-right: auto;
   }
 }
+
+/* ==========================================================================
+   0.8.3 Apple Simplicity × Private Bank Order — 去套娃 · 细线呼吸 · 单行清晰
+   ========================================================================== */
+.ws-card {
+  padding: 28rpx;
+  border-radius: 24rpx;
+}
+
+/* 沙盘内环图与资产配置行去嵌套灰框，改 1rpx 细线分隔 */
+.ws-donut-board {
+  margin-top: 24rpx;
+  padding: 24rpx 0 20rpx;
+  border: none;
+  border-top: 1rpx solid #eef1f6;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ws-sleeves {
+  margin-top: 0;
+  gap: 0;
+  border-top: 1rpx solid #eef1f6;
+}
+
+.ws-sleeve-row {
+  padding: 22rpx 0;
+  border: none;
+  border-bottom: 1rpx solid #f1f3f6;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ws-sleeve-row:last-child {
+  border-bottom: none;
+  padding-bottom: 4rpx;
+}
+
+.ws-card-footnote {
+  margin-top: 20rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #f1f3f6;
+  color: #94a3b8;
+  font-size: 22rpx;
+}
+
+/* 自选雷达去嵌套圆角框，改清爽细线行 */
+.ws-chip-cloud {
+  padding-bottom: 18rpx;
+  border-bottom: 1rpx solid #eef1f6;
+}
+
+.ws-radar-list {
+  margin-top: 0;
+  gap: 0;
+}
+
+.ws-radar-item {
+  padding: 22rpx 0;
+  border: none;
+  border-bottom: 1rpx solid #eef1f6;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ws-radar-item:last-child {
+  border-bottom: none;
+  padding-bottom: 4rpx;
+}
+
+.ws-ri-left {
+  flex-wrap: nowrap;
+}
+
+.ws-ri-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 关键节点单行紧凑清晰 */
+.ws-node-row {
+  padding: 20rpx 0;
+  border-top: 1rpx solid #eef1f6;
+}
+
+.ws-node-row:last-child {
+  padding-bottom: 4rpx;
+}
+
+.ws-node-title,
+.ws-node-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

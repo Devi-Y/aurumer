@@ -9,35 +9,20 @@
     <text class="community-subtitle">{{heroSubtitle}}</text>
 
     <block wx:if="{{!consultOnlyMode}}">
-      <view class="cp-social-proof">
-        <view class="cp-social-stat">
-          <view class="cp-social-num-row">
-            <text class="cp-social-number">{{joinedCount === null ? '核对中' : joinedCount}}</text>
-            <text wx:if="{{joinedCount !== null}}" class="cp-social-unit">人</text>
-          </view>
-          <text class="cp-social-title">累计已付费加入</text>
-        </view>
-        <view class="cp-social-divider"></view>
-        <view class="cp-social-stat">
-          <view class="cp-social-num-row">
-            <text class="cp-social-number">{{seatReady ? ('第' + seatNumber + '位') : '同步中'}}</text>
-            <text class="cp-social-step">+¥{{stepPriceCny}}/人</text>
-          </view>
-          <text class="cp-social-title">每下单1人立涨¥{{stepPriceCny}}</text>
-        </view>
-      </view>
-
-      <view class="cp-price-box">
+      <view class="cp-price-block">
         <view class="cp-price-main-line">
           <view wx:if="{{seatReady}}" class="cp-now-wrap">
             <text class="cp-currency">¥</text>
             <text class="cp-price-num">{{priceCny}}</text>
-            <text class="cp-price-term">/人/{{termLabel}}</text>
+            <text class="cp-price-term">/{{termLabel}}</text>
           </view>
           <view wx:else class="cp-now-wrap">
             <text class="cp-price-pending">席位核对中…</text>
           </view>
-          <text class="cp-no-auto">365天 · 不自动续费</text>
+          <view class="cp-seat-meta">
+            <text class="cp-seat-main">{{seatReady ? ('第' + seatNumber + '位 · 已加入' + joinedCount + '人') : '实时席位同步中'}}</text>
+            <text class="cp-seat-sub">每增1人 +¥{{stepPriceCny}} · 365天不自动续费</text>
+          </view>
         </view>
         <view wx:if="{{seatReady}}" class="cp-step-track" aria-hidden="true">
           <block wx:for="{{ladderSteps}}" wx:key="seat">
@@ -50,32 +35,6 @@
         </view>
       </view>
     </block>
-
-    <!-- 三大核心价值支柱卡 -->
-    <view class="cp-pillars">
-      <view wx:for="{{pillars}}" wx:key="no" class="cp-pillar-card">
-        <view class="cp-pillar-head">
-          <text class="cp-pillar-tag">{{item.no}} · {{item.tag}}</text>
-          <text class="cp-pillar-title">{{item.title}}</text>
-        </view>
-        <text class="cp-pillar-desc">{{item.desc}}</text>
-      </view>
-    </view>
-
-    <!-- 先试后买：交互式沙盘与自选盯盘舱预览卡 -->
-    <view
-      class="cp-preview-card"
-      data-url="/pages/workspace/index"
-      bindtap="openPreview"
-      hover-class="tap-active"
-      hover-start-time="0"
-      hover-stay-time="60"
-      role="button"
-      aria-role="button"
-    >
-      <view class="cp-pv-badge">VIP 实盘舱</view>
-      <text class="cp-pv-txt">先试后买：体验「家庭现金流沙盘与自选盯盘舱」 ›</text>
-    </view>
 
     <block wx:if="{{order && order.paid && !verificationPending}}">
       <view class="cp-paid-box">
@@ -93,23 +52,16 @@
 
     <block wx:elif="{{consultOnlyMode}}">
       <button wx:if="{{join}}" class="wxpay-btn" bindtap="copyWechat">{{copiedWechatSuccess ? '✓ 已复制主理人微信' : '添加主理人微信交流'}}</button>
-      <view class="cp-alt-pay-bar" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openRedeemOnly" role="button" aria-role="button">
-        <text class="cp-alt-pay-txt">已有开通码？点此直接激活权益 ›</text>
+      <view class="cp-alt-pay-line" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openRedeemOnly" role="button" aria-role="button">
+        <text class="cp-alt-pay-txt">已有开通码？点此激活 ›</text>
       </view>
     </block>
 
     <block wx:elif="{{(checkoutReady || channelFallbackPay || (checking && canPayConfig)) && (!order || !order.paid)}}">
-      <view class="cp-flow-tags">
-        <text class="cp-flow-tag">① 微信直付锁席</text>
-        <text class="cp-flow-sep">→</text>
-        <text class="cp-flow-tag">② 秒弹群主码</text>
-        <text class="cp-flow-sep">→</text>
-        <text class="cp-flow-tag">③ 24h拉群与解锁沙盘</text>
-      </view>
       <button wx:if="{{seatReady}}" class="wxpay-btn" bindtap="buy" loading="{{paying}}" disabled="{{paying}}">立即微信支付 ¥{{priceCny}} 加入会员群</button>
       <button wx:else class="wxpay-btn" bindtap="buy" loading="{{checking || paying}}" disabled="{{paying}}">正在核对实时席位价…</button>
-      <view class="cp-alt-pay-bar" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openQrPay" role="button" aria-role="button">
-        <text class="cp-alt-pay-txt">无法支付或提示该卡不可用？换扫码直付 / 开通码 ›</text>
+      <view class="cp-alt-pay-line" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openQrPay" role="button" aria-role="button">
+        <text class="cp-alt-pay-txt">无法支付？换扫码直付 / 开通码 ›</text>
       </view>
       <view class="cp-legal-row">
         <text class="join-disclosure">付款即弹群主二维码 · 满18周岁同意</text>
@@ -133,12 +85,39 @@
     </block>
   </view>
 
-  <!-- 普通访客 vs 年度会员 可视化对比表 -->
+  <!-- 三大核心价值支柱（独立纯白卡片 + 细线分隔，零套娃） -->
+  <view class="page-card cp-pillars-card">
+    <view class="cp-pillars">
+      <view wx:for="{{pillars}}" wx:key="no" class="cp-pillar-row">
+        <text class="cp-pillar-no">{{item.no}}</text>
+        <view class="cp-pillar-copy">
+          <text class="cp-pillar-title">{{item.title}}</text>
+          <text class="cp-pillar-desc">{{item.desc}}</text>
+        </view>
+      </view>
+    </view>
+    <view
+      class="cp-preview-row"
+      data-url="/pages/workspace/index"
+      bindtap="openPreview"
+      hover-class="tap-active"
+      hover-start-time="0"
+      hover-stay-time="60"
+      role="button"
+      aria-role="button"
+    >
+      <text class="cp-pv-badge">先试后买</text>
+      <text class="cp-pv-txt">体验家庭现金流沙盘与自选盯盘舱</text>
+      <text class="cp-pv-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 普通访客 vs 年度会员 6行细线对比表 -->
   <view class="page-card cp-compare-card">
     <view class="cp-cmp-head">
       <text class="cp-cmp-col-label">权益对比</text>
-      <text class="cp-cmp-col-free">免费访客</text>
-      <text class="cp-cmp-col-vip">年度会员 ✓</text>
+      <text class="cp-cmp-col-free">普通访客</text>
+      <text class="cp-cmp-col-vip">年度会员</text>
     </view>
     <view wx:for="{{compareRows}}" wx:key="label" class="cp-cmp-row">
       <text class="cp-cmp-label">{{item.label}}</text>

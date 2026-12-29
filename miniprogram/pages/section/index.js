@@ -910,7 +910,7 @@ function hkFirstDayChart(snapshot) {
     { value: up, color: "#EB6353" },
     ...(flat > 0 ? [{ value: flat, color: "#93B0CD" }] : []),
     { value: down, color: "#3FB984" },
-  ], { size: 148, strokeWidth: 15, trackColor: "#244D78", innerFill: "none" });
+  ], { size: 112, strokeWidth: 13, trackColor: "#244D78", innerFill: "none" });
   return {
     count: changes.length,
     lastDate: series[series.length - 1].date,
@@ -1316,8 +1316,8 @@ function usStockRow(item, sparkCache = null, guruMap = null) {
   let shortVerdict = "适中";
   if (rawOrderFields.verdictBadge === "数据待更新") {
     shortVerdict = sortPos60 != null
-      ? (sortPos60 <= 28 ? "近3月偏低" : (sortPos60 >= 75 ? "近3月偏高" : "近3月适中"))
-      : "休市收盘";
+      ? (sortPos60 <= 28 ? "偏低" : (sortPos60 >= 75 ? "偏高" : "适中"))
+      : "休市";
   }
   else if (rawOrderFields.verdictTone === "worth") shortVerdict = "偏便宜";
   else if (rawOrderFields.verdictTone === "avoid") shortVerdict = "偏高";
@@ -1825,6 +1825,7 @@ function buildUsModule(snapshot) {
       activeEtfCta: etfMatch ? `看 ${etfMatch.symbol} 详情 ›` : "",
       priceText: active.priceText,
       deltaText: etfMatch ? active.deltaText : (active.closeDeltaLine || active.shortDeltaText || active.deltaText),
+      shortDeltaText: active.shortDeltaText || active.deltaText,
       rangeSummary,
       rangeTone,
       tone: active.tone,
@@ -2245,11 +2246,13 @@ function buildACashHero(list, wan = 1, bondYield10y = null) {
   const monthly = Math.round(annual / 12);
   const y10 = finiteOrNull(bondYield10y && bondYield10y.yield10y);
   let bondSpreadText = "";
+  let bondSpreadShort = "";
   let bondVisual = null;
   if (y10 != null && y10 > 0 && avgY > y10) {
     const spread = avgY - y10;
     const extraRmb = Math.round(spread * 100 * wan);
     bondSpreadText = `较10年国债(${y10.toFixed(2)}%)息差 +${spread.toFixed(2)}% · 年多领 ¥${extraRmb.toLocaleString("en-US")}`;
+    bondSpreadShort = `高于10年国债 +${spread.toFixed(2)}%`;
     bondVisual = {
       equityLabel: `收息股 ${avgY.toFixed(2)}%`,
       bondLabel: `10年国债 ${y10.toFixed(2)}%`,
@@ -2263,6 +2266,7 @@ function buildACashHero(list, wan = 1, bondYield10y = null) {
     monthlyText: `¥${monthly.toLocaleString("en-US")}`,
     avgYieldText: `${avgY.toFixed(2)}%`,
     bondSpreadText,
+    bondSpreadShort,
     bondVisual,
   };
 }
@@ -2803,7 +2807,7 @@ function aFundView(item, pillLabel = "") {
     badgeText,
     priceText: price != null ? `¥${price.toFixed(3)}` : "—",
     asOfText: referenceDateText([raw.priceAsOf || raw.asOf]),
-    changeText: change != null ? `报价日 ${signedPct(change, 2)}` : "",
+    changeText: change != null ? signedPct(change, 2) : "",
     changeTone: toneOf(change || 0),
     stats,
     hasKline,
@@ -3063,6 +3067,9 @@ function buildGoldModule(snapshot) {
     {
       id: "cny",
       label: "国内上海金",
+      shortLabel: "上海金",
+      prefix: "¥",
+      shortUnit: "/克",
       code: "上金所",
       priceText: hasNumber(domestic.price) ? Number(domestic.price).toFixed(2) : "待更新",
       unit: "元/克",
@@ -3078,6 +3085,9 @@ function buildGoldModule(snapshot) {
     {
       id: "usd",
       label: "国际金价",
+      shortLabel: "国际金",
+      prefix: "$",
+      shortUnit: "",
       code: "纽约期金",
       priceText: hasNumber(international.price)
         ? Math.round(Number(international.price)).toLocaleString("en-US")
@@ -3111,6 +3121,7 @@ function buildGoldModule(snapshot) {
         verdictTitle: `${periodWord}第 ${pctRank}% 历史分位${md ? `（按 ${md} 收盘）` : ""}`,
         verdictTone: "settled",
         dotPct: Math.max(8, Math.min(92, Math.round(pctRank))),
+        shortPctText: `${periodWord}第${pctRank}%分位`,
         subText: `最新收盘 ${prefix}${p.toFixed(digits)}${unitShort} · 休市期间展示客观历史分位`,
         leftNote: `${periodWord}低位`,
         midNote: `收盘 ${prefix}${p.toFixed(digits)}`,
@@ -3162,6 +3173,7 @@ function buildGoldModule(snapshot) {
       verdictTitle,
       verdictTone,
       dotPct: gaugePct,
+      shortPctText: pctRank != null ? `${periodWord}第${pctRank}%分位` : "",
       subText: `现价 ${prefix}${p.toFixed(digits)}${unitShort}${pctRank != null ? ` · ${periodWord}第 ${pctRank}% 分位` : ""}`,
       leftNote: wHi != null ? `便宜 ≤${prefix}${wHi.toFixed(digits)}` : "便宜区",
       midNote: `现价 ${prefix}${p.toFixed(digits)}`,
@@ -3182,6 +3194,8 @@ function buildGoldModule(snapshot) {
       return {
         activeKey: "hold",
         activeTone: "settled",
+        statusLabel: "持有观察",
+        shortTip: "休市期间暂观望，待最新收盘同步后再决策",
         steps,
         headline: "当前建议：持有观察 · 休市或报价待刷新",
         emptyRule: "待最新交易日收盘区间同步后再分批布局，不盲目追单",
@@ -3201,6 +3215,10 @@ function buildGoldModule(snapshot) {
 
     let activeKey = "hold";
     let activeTone = "caution";
+    let statusLabel = "持有观察";
+    let shortTip = prefix === "¥"
+      ? "观望区 · 不急追高，回调优先积存金/ETF"
+      : "观望区 · 不急追高，回调再分批布局";
     let headline = "当前建议：持有观察 · 暂不追高一把买";
     let emptyRule = `等跌进 ${prefix}${lowRange}${unitShort} 再分批买（现价 ${pText}，别追高）`;
     let holderRule = `守住 ${rText} 继续拿；涨到 ${uText} 以上再分批卖`;
@@ -3208,12 +3226,16 @@ function buildGoldModule(snapshot) {
     if (uLo != null && p >= uLo) {
       activeKey = "sell";
       activeTone = "avoid";
+      statusLabel = "分批止盈";
+      shortTip = "偏贵区 · 勿追高，已有仓位可分批止盈";
       headline = "当前建议：分批止盈 · 已进偏贵区勿追买";
       emptyRule = `现价偏高先别买，耐心等回落至 ${wHiText} 附近再看`;
       holderRule = `已进 ${prefix}${highRange}${unitShort} 止盈区，可分批卖 1/3 锁利`;
     } else if (rLo != null && p <= rLo) {
       activeKey = "hold";
       activeTone = "avoid";
+      statusLabel = "先看企稳";
+      shortTip = "触及警戒线 · 勿急接飞刀，等企稳再分批";
       headline = "当前建议：先看企稳 · 已触及下方警戒位";
       emptyRule = `短线跌破 ${rText} 先别急接飞刀，等止跌企稳再分批`;
       holderRule = `触及警戒线 ${rText}，重仓者控仓位、轻仓者观望`;
@@ -3221,12 +3243,20 @@ function buildGoldModule(snapshot) {
       if (macroScore != null && macroScore < 50) {
         activeKey = "hold";
         activeTone = "caution";
+        statusLabel = "小步观察";
+        shortTip = prefix === "¥"
+          ? "低位偏弱 · 小步观察，优先积存金或ETF"
+          : "低位偏弱 · 宏观承压，小步观察勿重仓";
         headline = "当前建议：小步观察 · 价处低位但宏观偏弱";
         emptyRule = `价格已进 ${prefix}${lowRange}${unitShort} 低位，但综合评分 ${Math.round(macroScore)} 分偏弱，宜小步试探勿重仓`;
         holderRule = `低位区无需恐慌清仓，守住 ${rText} 观察宏观拐点`;
       } else {
         activeKey = "buy";
         activeTone = "worth";
+        statusLabel = "分批买入";
+        shortTip = prefix === "¥"
+          ? "低吸区 · 优先银行积存金/黄金ETF，避工费"
+          : "低吸区 · 可分批配置黄金ETF (GLD/IAU)";
         headline = "当前建议：分批买入 · 已进入低吸观察区";
         emptyRule = `已在 ${prefix}${lowRange}${unitShort} 低吸区，分 2–3 批买（选积存金/ETF）`;
         holderRule = `低位区无需恐慌卖出，守住 ${rText} 安心持有`;
@@ -3235,12 +3265,17 @@ function buildGoldModule(snapshot) {
       const gapPct = ((p - wHi) / p) * 100;
       if (gapPct <= 2.0 || (pctRank != null && pctRank <= 25)) {
         headline = `当前建议：持有观察 · 距低吸区仅差 ${gapPct.toFixed(1)}%`;
+        shortTip = prefix === "¥"
+          ? "近低吸区 · 回调优先积存金/ETF，避工费"
+          : `距低吸区仅差 ${gapPct.toFixed(1)}%，逢低分批关注`;
       }
     }
 
     return {
       activeKey,
       activeTone,
+      statusLabel,
+      shortTip,
       steps,
       headline,
       emptyRule,
@@ -3548,7 +3583,15 @@ function buildGoldModule(snapshot) {
   perCurrency.usd.returnPills = usdReturnPills;
   const forceBars = perCurrency.cny.forceBars;
 
-  return { answerBar, quotes, perCurrency, parityLine: "", compareTiles, macroItems, forceBars, spreadBadge, returnPills, goldGauge };
+  const parityCard = (convertedGram != null || spreadDiff != null) ? {
+    convertedLabel: "国际折算",
+    convertedValue: convertedGram != null ? `¥${convertedGram.toFixed(1)}/克` : "—",
+    spreadLabel: spreadDiff != null && spreadDiff < 0 ? "国内折价" : "国内溢价",
+    spreadValue: spreadDiff != null ? `${spreadDiff >= 0 ? "+" : "-"}¥${Math.abs(spreadDiff).toFixed(1)}/克` : "—",
+    spreadTone: spreadDiff == null ? "flat" : (spreadDiff > 0.05 ? "up" : (spreadDiff < -0.05 ? "down" : "flat")),
+  } : null;
+
+  return { answerBar, quotes, perCurrency, parityLine: "", parityCard, compareTiles, macroItems, forceBars, spreadBadge, returnPills, goldGauge };
 }
 
 // 币种/周期切换只在这两个预计算好的结构里挑数据，不重新访问快照或重算——
@@ -3939,15 +3982,30 @@ function buildGuruModule(snapshot) {
       const sectorName = inferGuruHoldingSector(displayName, rawTicker);
       let moveBadge = "";
       let moveTone = "";
+      let moveShort = "";
+      let moveDir = "";
       if (/新进|新建/.test(move)) {
         moveBadge = "新进";
         moveTone = "worth";
+        moveShort = "新进";
+        moveDir = "up";
       } else if (/增持/.test(move)) {
         moveBadge = move.replace(/^增持\s*/, "加仓 ").trim();
         moveTone = "worth";
+        const pctM = move.match(/\+\s*(\d+(?:\.\d+)?)%/);
+        const mulM = move.match(/(\d+(?:\.\d+)?倍)/);
+        moveShort = pctM ? `+${Math.round(Number(pctM[1]))}%` : (mulM ? `+${mulM[1]}` : "加仓");
+        moveDir = "up";
       } else if (/减持|清仓|退出/.test(move)) {
         moveBadge = /清仓|退出/.test(move) ? "清仓" : move.replace(/^减持\s*/, "减仓 ").trim();
         moveTone = "avoid";
+        if (/清仓|退出/.test(move)) {
+          moveShort = "清仓";
+        } else {
+          const pctM = move.match(/-\s*(\d+(?:\.\d+)?)%/);
+          moveShort = pctM ? `-${Math.round(Number(pctM[1]))}%` : "减仓";
+        }
+        moveDir = "down";
       }
       const holdValNum = finiteOrNull(holding.value);
       const holdCur = item.group === "a" ? "¥" : "$";
@@ -3964,6 +4022,8 @@ function buildGuruModule(snapshot) {
         moveText: move || "—",
         moveBadge,
         moveTone,
+        moveShort,
+        moveDir,
         holdMoneyChip,
         liveMetaText: liveHit ? liveHit.text : "",
         livePriceChip: liveHit ? liveHit.priceChip : "",
@@ -4071,7 +4131,10 @@ function buildGuruModule(snapshot) {
       ? "Scion 已注销 SEC 备案，2025Q3 为末期 13F"
       : (repAgeDays > 190 ? "较早报告期持仓，仅作风格复盘" : "");
     const historyChartBuilt = guruHistoryChart(history, currency);
-    const periodBadge = guruQuarterLabel(item.raw?.reportDate);
+    const periodBadge = (() => {
+      const m = /^(\d{4})-(\d{2})-\d{2}$/.exec(String(item.raw?.reportDate || ""));
+      return m ? `${m[1].slice(2)}Q${Math.ceil(Number(m[2]) / 3)}` : guruQuarterLabel(item.raw?.reportDate);
+    })();
     const built = {
       rows,
       soldPills,
@@ -4450,7 +4513,7 @@ Page({
     },
     source: "正在读取同步数据",
     freshness: freshnessBanner("正在读取同步数据", "fresh"),
-    disclaimer: RESEARCH_DISCLAIMER,
+    disclaimer: String(RESEARCH_DISCLAIMER || "").replace(/。$/, ""),
     playbooks: [],
     answers: [],
     deepLinks: [],
@@ -4560,6 +4623,7 @@ Page({
     goldLadder: null,
     goldThermometer: null,
     goldParityLine: "",
+    goldParityCard: null,
     goldCompareTiles: [],
     goldMacroItems: [],
     goldForceBars: [],
@@ -4923,6 +4987,7 @@ Page({
           goldKlineAxis: gMode === "weekK" ? goldView.klineWeeklyAxis : goldView.klineDailyAxis,
           goldKlineLegend: gMode === "weekK" ? goldView.klineWeeklyLegend : goldView.klineDailyLegend,
           goldQuotes: goldModule.quotes,
+          goldParityCard: goldModule.parityCard || null,
           goldCompareTiles: goldModule.compareTiles || [],
           goldMacroItems: goldModule.macroItems || [],
           goldForceBars: goldView.forceBars || goldModule.forceBars || [],
@@ -5285,6 +5350,17 @@ Page({
       patch.aLifeSummary = buildLifeSummaryLine(mod.yieldList, wan);
       patch.aCashHero = buildACashHero(mod.yieldList, wan, mod.bondYield10y);
     }
+    if (id === "etf" && mod) {
+      const curFund = mod.getFundById ? mod.getFundById(this.data.aFundId) : mod.fund;
+      const activeFundId = (curFund && curFund.id) || this.data.aFundId || "515180";
+      this._aFundKlinePoints = mod.getFundKlinePoints
+        ? mod.getFundKlinePoints(activeFundId, this.data.aFundChartMode)
+        : [];
+      patch.aFundId = activeFundId;
+      patch.aFundTabs = mod.fundTabs || [];
+      patch.aFund = curFund || null;
+      patch.klineHover = null;
+    }
     if (id === "calendar" && mod) {
       const cal = mod.calendar;
       const curM = this.data.aCalendarMonth;
@@ -5400,7 +5476,7 @@ Page({
     this.setData({ aFundChartMode: mode, klineHover: null });
   },
   jumpToAFundKline() {
-    this.switchASubTab({ currentTarget: { dataset: { id: "all" } } });
+    this.switchASubTab({ currentTarget: { dataset: { id: "etf" } } });
   },
   // 借鉴集思录高密度横向对比：多维筛选 + 一键排序 A 股收息池。
   applyASort(list, sortId) {

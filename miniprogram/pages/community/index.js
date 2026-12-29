@@ -15,18 +15,18 @@ const OFFER_ID = "paid-group";
 const VIP_CACHE_KEY = "wangchao_community_vip_v1";
 
 const DEFAULT_PILLARS = [
-  { no: "01", tag: "股票与打新", title: "投好港美股票", desc: "新股申购/暗盘节点 · 美股财报与15家大佬调仓清单" },
-  { no: "02", tag: "身份与合规", title: "配好海外身份", desc: "香港高才/优才申请续签成本核算 · 跨境合规账户实操互助" },
-  { no: "03", tag: "稳健收息", title: "守好家庭现金流", desc: "美元短债+A股高息+黄金沙盘测算 · 主理人365天1v1答疑" },
+  { no: "01", tag: "股票与打新", title: "投好港美股票", desc: "打新暗盘节点 · 美股与15家大佬调仓" },
+  { no: "02", tag: "身份与合规", title: "配好海外身份", desc: "高才优才续签核验 · 渠道避坑清单" },
+  { no: "03", tag: "稳健收息", title: "守好家庭现金流", desc: "现金流沙盘 · 主理人365天1v1答疑" },
 ];
 
 const DEFAULT_COMPARE = [
   { label: "五大市场看板", free: "免费查阅", vip: "免费查阅 ✓" },
-  { label: "现金流沙盘盯盘", free: "1档预览 / 3自选", vip: "全档沙盘 / 无限 ✓" },
-  { label: "港股打新群提醒", free: "自助看表", vip: "招股 / 暗盘提醒 ✓" },
-  { label: "海外身份避坑", free: "基础政策表", vip: "续签核验清单 ✓" },
+  { label: "现金流沙盘", free: "1档 / 3自选", vip: "全档 / 无限 ✓" },
+  { label: "港股打新提醒", free: "自助查表", vip: "招股/暗盘提醒 ✓" },
+  { label: "海外身份避坑", free: "基础政策", vip: "续签核验清单 ✓" },
   { label: "合规渠道互助", free: "公开指引", vip: "群友实测避坑 ✓" },
-  { label: "主理人1v1直连", free: "—", vip: "全年365天答疑 ✓" },
+  { label: "主理人1v1", free: "—", vip: "全年365天答疑 ✓" },
 ];
 
 const LADDER_CACHE_KEY = "wangchao_community_ladder_v1";
@@ -126,9 +126,9 @@ Page({
     paymentEnabled: true,
     consultOnlyMode: initIos,
     heroTitle: COMMUNITY.title || "望岳 · 全球资产与家庭现金流会员",
-    heroSubtitle: COMMUNITY.subtitle || "港美股打新与宽基 · 海外身份避坑 · 主理人全年1v1陪伴",
-    pillars: Array.isArray(COMMUNITY.pillars) && COMMUNITY.pillars.length ? COMMUNITY.pillars : DEFAULT_PILLARS,
-    compareRows: Array.isArray(COMMUNITY.compareRows) && COMMUNITY.compareRows.length ? COMMUNITY.compareRows : DEFAULT_COMPARE,
+    heroSubtitle: "港美打新 · 海外身份 · 家庭现金流全年陪伴",
+    pillars: DEFAULT_PILLARS,
+    compareRows: DEFAULT_COMPARE,
     join: null,
     originalPriceCny: COMMUNITY.originalPriceCny || 29800,
     originalPriceText: COMMUNITY.originalPriceText || "¥29,800",

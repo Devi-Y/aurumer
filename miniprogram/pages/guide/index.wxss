@@ -641,3 +641,185 @@
   line-height: 1.4;
   word-break: break-word;
 }
+
+/* ==========================================================================
+   0.8.3 Apple Simplicity × Private Bank Order — 去套娃 · 细线速览清单
+   ========================================================================== */
+.guide-shell {
+  padding: 18rpx 0 calc(28rpx + env(safe-area-inset-bottom));
+}
+
+.offer-card {
+  margin: 0 22rpx 16rpx;
+  padding: 28rpx;
+  gap: 14rpx;
+}
+
+.offer-card.is-dual-card {
+  padding: 22rpx 28rpx 12rpx;
+}
+
+.gv-hero-card {
+  margin: 0 22rpx 16rpx;
+  padding: 28rpx;
+  gap: 20rpx;
+  border-radius: 24rpx;
+}
+
+/* 卡片2内部去框：全改通透细线排布 */
+.gv-tax-bars {
+  padding: 14rpx 0 0;
+  gap: 18rpx;
+  border: none;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.14);
+  border-radius: 0;
+  background: transparent;
+}
+
+.gv-tri-grid {
+  gap: 0;
+  padding-top: 14rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.14);
+}
+
+.gv-tri-grid.is-quad {
+  row-gap: 18rpx;
+  column-gap: 22rpx;
+}
+
+.gv-tri-cell {
+  padding: 4rpx 14rpx 4rpx 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  gap: 6rpx;
+}
+
+.gv-tri-grid:not(.is-quad) .gv-tri-cell + .gv-tri-cell {
+  padding-left: 16rpx;
+  border-left: 1rpx solid rgba(255, 255, 255, 0.14);
+}
+
+.gv-tri-badge {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #e9c993;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.gv-matrix {
+  border: none;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.14);
+  border-radius: 0;
+  background: transparent;
+}
+
+.gv-matrix-tr {
+  padding: 12rpx 0;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.gv-matrix-tr.is-head {
+  padding-top: 14rpx;
+  padding-bottom: 10rpx;
+  background: transparent;
+  border-top: none;
+}
+
+.gv-foot-pill {
+  padding: 14rpx 0 0;
+  border: none;
+  border-top: 1rpx solid rgba(246, 216, 166, 0.22);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* 卡片3：清爽细线单列清单 + 细线官网查验行 */
+.guide-fold-bar {
+  margin: 0 22rpx 14rpx;
+  padding: 22rpx 28rpx;
+}
+
+.section-list {
+  gap: 16rpx;
+  margin: 0 22rpx 16rpx;
+}
+
+.sec.is-route-card {
+  padding: 26rpx 28rpx 20rpx;
+  gap: 12rpx;
+}
+
+.sec-step-badge {
+  padding: 2rpx 12rpx;
+  background: #f5ede0;
+  color: #8c5a20;
+  font-size: 22rpx;
+}
+
+.sec-title {
+  color: #10233e;
+  font-size: 28rpx;
+  font-weight: 780;
+}
+
+.sec-row-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4rpx;
+  border-top: 1rpx solid #eef1f6;
+}
+
+.sec-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f1f3f6;
+}
+
+.sec-row:last-child {
+  border-bottom: none;
+  padding-bottom: 4rpx;
+}
+
+.sec-row-k {
+  flex: none;
+  color: #64748b;
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.sec-row-v {
+  flex: 1;
+  min-width: 0;
+  color: #10233e;
+  font-size: 25rpx;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sec-links {
+  gap: 0;
+  margin-top: 4rpx;
+  border-top: 1rpx solid #eef1f6;
+}
+
+.link-row {
+  min-height: 76rpx;
+  padding: 4rpx 0;
+  border: none;
+  border-bottom: 1rpx solid #f1f3f6;
+  border-radius: 0;
+}
+
+.link-row:last-child {
+  border-bottom: none;
+}

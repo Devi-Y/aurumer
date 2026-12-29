@@ -29,14 +29,14 @@ function buildGuideVisual(topic) {
   if (topic === "a-open") {
     return {
       mode: "tax",
-      kicker: "10万本金领 ¥5,000 分红实到手",
-      sub: "卖出时按持股时长补扣红利税",
+      kicker: "红利税阶梯（10万领 ¥5,000 分红）",
+      sub: "卖出按持股时长补扣 · 红利ETF直接免",
       bars: [
-        { key: "t1", label: "≤ 1个月", rateText: "扣20% · 实得 ¥4,000", widthPct: 100, tone: "high", note: "" },
-        { key: "t2", label: "1个月–1年", rateText: "扣10% · 实得 ¥4,500", widthPct: 52, tone: "mid", note: "" },
-        { key: "t3", label: "满 1 年 / 红利ETF", rateText: "0% 免税 · 实得 ¥5,000", widthPct: 14, tone: "zero", note: "场内红利ETF同步免印花税" },
+        { key: "t1", label: "≤ 1个月", rateText: "扣20% · 到手 ¥4,000", widthPct: 100, tone: "high", note: "" },
+        { key: "t2", label: "1月–1年", rateText: "扣10% · 到手 ¥4,500", widthPct: 52, tone: "mid", note: "" },
+        { key: "t3", label: "满1年 / 红利ETF", rateText: "0% 免税 · 到手 ¥5,000", widthPct: 14, tone: "zero", note: "" },
       ],
-      matrixHead: ["对比项", "高息个股", "红利ETF"],
+      matrixHead: ["对比", "高息个股", "红利ETF"],
       matrixRows: [
         { key: "m1", cols: ["印花税", "卖出 0.05%", "0 免征"] },
         { key: "m2", cols: ["红利税", "满1年免", "直接免"] },
@@ -49,13 +49,13 @@ function buildGuideVisual(topic) {
     return {
       mode: "identity",
       kicker: "四大家庭海外身份门槛",
-      sub: "香港满 7 年转永居 · 新加坡低税枢纽",
+      sub: "香港满7年转永居 · 新加坡低税枢纽",
       isQuad: true,
       cards: [
         { key: "ttps", badge: "香港高才通", main: "年薪≥250万港元", barPct: 86, desc: "或百强本科 · 1–2月批" },
         { key: "qmas", badge: "香港优才", main: "12项达6项", barPct: 68, desc: "免先获聘 · 首签3年" },
-        { key: "cies", badge: "香港投资入境", main: "净资产≥3,000万", barPct: 100, desc: "纯资产获许配置" },
-        { key: "sgep", badge: "新加坡 EP", main: "月薪≥5,600新元", barPct: 76, desc: "COMPASS≥40分 · 1–3月批" },
+        { key: "cies", badge: "香港投资入境", main: "净资产≥3,000万", barPct: 100, desc: "获许资产配置" },
+        { key: "sgep", badge: "新加坡 EP", main: "月薪≥5,600新元", barPct: 76, desc: "COMPASS≥40分" },
       ],
       footTag: "续签看「两址两单」 · 内地税居看 183 天线",
     };
@@ -63,17 +63,17 @@ function buildGuideVisual(topic) {
   return {
     mode: "market",
     kicker: "美股 · 港股 · A股 规则速览",
-    sub: "持牌券商独立托管 · 法定赔偿保障",
+    sub: "持牌独立托管 · 法定赔付保障",
     cards: [
       { key: "m1", badge: "回转", main: "港美 T+0", barPct: 100, desc: "A股 T+1" },
-      { key: "m2", badge: "赔付", main: "$50万/HK$50万", barPct: 86, desc: "SIPC / ICC" },
+      { key: "m2", badge: "赔付", main: "50万美/港", barPct: 86, desc: "SIPC / ICC" },
       { key: "m3", badge: "门槛", main: "美股 1 股起", barPct: 40, desc: "港1手 · A100股" },
     ],
-    matrixHead: ["规则项", "美股", "港股", "A股"],
+    matrixHead: ["规则", "美股", "港股", "A股"],
     matrixRows: [
       { key: "r1", cols: ["涨跌幅", "无限制", "无限制", "±10%/20%"] },
       { key: "r2", cols: ["差价税", "签表 0%", "0%", "0%"] },
-      { key: "r3", cols: ["分红税", "10%", "0%/H股10%", "满1年0%"] },
+      { key: "r3", cols: ["分红税", "10%", "0%/H10%", "满1年0%"] },
       { key: "r4", cols: ["交收", "T+1", "T+2", "T+1"] },
     ],
     footTag: "",

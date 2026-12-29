@@ -78,25 +78,25 @@ const QUICK_PICK_POOL = [
 const OVERSEAS_MILESTONES = [
   {
     id: "hk-visa-renew",
-    window: "逗留期满前 4 周",
-    title: "香港高才通 / 优才续签递交窗口",
-    detail: "核对在港聘用合同、薪俸税评税通知书（IR56B）或本地公司实质运营凭证",
+    window: "期满前 4 周",
+    title: "香港高才 / 优才续签递交",
+    detail: "备聘用合同、IR56B税单或运营凭证",
     tag: "身份续签",
     url: "/pages/guide/index?topic=info",
   },
   {
     id: "hk-tax-bir60",
     window: "每年 4–5 月",
-    title: "香港税务局个人报税表（BIR60）申报",
-    detail: "归集薪俸税单、强积金（MPF）扣税凭证及跨境免税额申报材料",
+    title: "香港个人报税（BIR60）",
+    detail: "备薪俸税单与强积金供款凭证",
     tag: "税务合规",
     url: "/pages/guide/index?topic=info",
   },
   {
     id: "hk-pr-7y",
-    window: "每满 12 个月复核",
-    title: "连续通常居住（7年永居）材料留存",
-    detail: "留存单次离港不超 180 天记录、在港住址水电单及同名合规账户结单",
+    window: "每满 12 月复核",
+    title: "7年永居通常居住核验",
+    detail: "留存出入境、住址及同名账户结单",
     tag: "永居核验",
     url: "/pages/guide/index?topic=info",
   },
@@ -245,7 +245,7 @@ function buildSandboxView(snapshot, capitalWan, modelId) {
   const sleeves = [
     {
       id: "usd",
-      title: "美元短债 · 红利底仓",
+      title: "美元短债 · 红利",
       anchorsText: `SGOV ${anchors.sgovPrice} · SCHD ${anchors.schdPrice}`,
       weight: model.weights.usd,
       capitalText: `${(usdAmt / 10000).toFixed(1).replace(/\.0$/, "")}万`,
@@ -256,7 +256,7 @@ function buildSandboxView(snapshot, capitalWan, modelId) {
     },
     {
       id: "a",
-      title: "A股高息 · 红利低波",
+      title: "A股高息 · 低波",
       anchorsText: `512890 ${anchors.etfPrice} · 长江电力 ${anchors.cjdlPrice}`,
       weight: model.weights.a,
       capitalText: `${(aAmt / 10000).toFixed(1).replace(/\.0$/, "")}万`,
@@ -267,12 +267,12 @@ function buildSandboxView(snapshot, capitalWan, modelId) {
     },
     {
       id: "gold",
-      title: "黄金防守 · 抗通胀压舱",
+      title: "黄金防守压舱",
       anchorsText: `上海金 Au99.99 ${anchors.goldPrice}`,
       weight: model.weights.gold,
       capitalText: `${(goldAmt / 10000).toFixed(1).replace(/\.0$/, "")}万`,
       yieldText: "零息抗波动",
-      cashflowText: "对冲汇率与尾部回撤",
+      cashflowText: "对冲汇率与回撤",
       color: "#5E8C7A",
       url: "/pages/detail/index?market=gold&id=track",
     },
@@ -511,7 +511,7 @@ function buildRadarView(snapshot, joinedGroup) {
     items,
     usingSamples,
     savedCount: saved.length,
-    limitLabel: joinedGroup ? `已自选 ${saved.length} 只 · 年度会员无限席位` : `免费体验可存 ${saved.length}/${FREE_WATCH_LIMIT} 只（会员无限）`,
+    limitLabel: joinedGroup ? `已选 ${saved.length} 只 · 会员无限` : `免费 ${saved.length}/${FREE_WATCH_LIMIT} 只`,
     quickChips,
   };
 }
@@ -567,23 +567,23 @@ function buildMilestonesView(snapshot, checkedMap = {}) {
   divNodes.push(
     {
       id: "div-sgov",
-      badge: "每月月初除息",
-      title: "SGOV 美元短债 ETF（月月派息）",
-      detail: `现价 $${sgov && sgov.price ? Number(sgov.price).toFixed(2) : "100.37"} · 年化派息率 ${sgov && sgov.dividendYield ? Number(sgov.dividendYield).toFixed(2) : "3.66"}%`,
+      badge: "每月除息",
+      title: "SGOV 美元短债 ETF",
+      detail: `现价 $${sgov && sgov.price ? Number(sgov.price).toFixed(2) : "100.37"} · 年化 ${sgov && sgov.dividendYield ? Number(sgov.dividendYield).toFixed(2) : "3.66"}%`,
       url: "/pages/detail/index?market=us&id=SGOV",
     },
     {
       id: "div-schd",
-      badge: "3 / 6 / 9 / 12月派息",
-      title: "SCHD 美股红利 ETF（季度现金流）",
-      detail: `现价 $${schd && schd.price ? Number(schd.price).toFixed(2) : "34.82"} · 年化股息率 ${schd && schd.dividendYield ? Number(schd.dividendYield).toFixed(2) : "3.04"}%`,
+      badge: "季末派息",
+      title: "SCHD 美股红利 ETF",
+      detail: `现价 $${schd && schd.price ? Number(schd.price).toFixed(2) : "34.82"} · 年化 ${schd && schd.dividendYield ? Number(schd.dividendYield).toFixed(2) : "3.04"}%`,
       url: "/pages/detail/index?market=us&id=SCHD",
     },
     {
       id: "div-515180",
-      badge: "年度 / 半年度分红",
-      title: "红利ETF与高息龙头派息跟踪",
-      detail: `515180 现息率 ${f515180 && f515180.dividendYield ? Number(f515180.dividendYield).toFixed(2) : "4.38"}% · 6–7月密集除息季`,
+      badge: "6–7月除息季",
+      title: "515180 红利ETF",
+      detail: `现息率 ${f515180 && f515180.dividendYield ? Number(f515180.dividendYield).toFixed(2) : "4.38"}% · 高息龙头跟踪`,
       url: "/pages/detail/index?market=a&id=515180.SH",
     },
   );

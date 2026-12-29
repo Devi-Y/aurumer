@@ -16,7 +16,6 @@
         >{{rg.label}}</text>
       </view>
     </view>
-    <text wx:if="{{item.hint}}" class="visual-hint">{{item.hint}}</text>
 
     <view wx:if="{{item.stats && item.stats.length}}" class="chart-stats">
       <view wx:for="{{item.stats}}" wx:for-item="stat" wx:key="label" class="chart-stat">
@@ -250,7 +249,6 @@
           </view>
           <view wx:if="{{(heroChartMode === 'weekK' && view.hasHeroWeekKline !== false ? view.heroKlineWeeklyAxis : view.heroKlineDailyAxis)}}" class="kline-x-axis" aria-hidden="true">
             <text>{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false ? view.heroKlineWeeklyAxis.startDate : view.heroKlineDailyAxis.startDate}}</text>
-            <text class="kline-x-hint">按住滑动查价</text>
             <text>{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false ? view.heroKlineWeeklyAxis.endDate : view.heroKlineDailyAxis.endDate}}</text>
           </view>
         </view>
@@ -384,8 +382,8 @@
 
         <view wx:if="{{view.market == 'guru' && view.overviewHoldings && view.overviewHoldings.length}}" class="section-card det-guru-top-card">
           <view class="ref-plan-head">
-            <text class="block-title">前五大重仓与本季动作</text>
-            <text class="collapsed-hint">点个股看K线估值</text>
+            <text class="block-title">前五大重仓</text>
+            <text class="collapsed-hint">点击看个股</text>
           </view>
           <view
             wx:for="{{view.overviewHoldings}}"
@@ -637,7 +635,7 @@
             <view class="div-calc-metric">
               <text class="div-calc-k">中1手回本涨幅</text>
               <text class="div-calc-v is-blue">{{hkIpoCalcView.breakevenText}}</text>
-              <text class="div-sub-tag">含交易规费与融资成本</text>
+              <text class="div-sub-tag">含规费与融资息</text>
             </view>
           </view>
           <view wx:if="{{hkIpoCalcView.scenarios && hkIpoCalcView.scenarios.length}}" class="ipo-scen-strip">

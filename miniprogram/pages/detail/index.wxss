@@ -3735,8 +3735,423 @@
   border-top: 1rpx solid #edf0f5;
 }
 .detail-hero-card .highlight-cell {
-  padding: 10rpx 4rpx 4rpx;
+  padding: 12rpx 4rpx 4rpx;
 }
 .detail-hero-card .highlight-value {
   font-size: 25rpx;
+}
+
+/* ==========================================================================
+   0.8.3 Apple Simplicity × Private Bank Order — 去套娃 · 细线呼吸 · 安静图表
+   ========================================================================== */
+.detail-shell {
+  padding: 18rpx 22rpx calc(32rpx + env(safe-area-inset-bottom)) !important;
+  background: #f7f7f5 !important;
+}
+
+.detail-hero-card {
+  padding: 28rpx 28rpx 24rpx !important;
+  border-radius: 24rpx !important;
+  border: 1rpx solid rgba(16, 35, 62, 0.055) !important;
+  background: #ffffff !important;
+  box-shadow: 0 8rpx 24rpx rgba(16, 35, 62, 0.038) !important;
+}
+
+.detail-hero-card .hero-range-box,
+.detail-hero-card .hero-stage-track {
+  margin-top: 18rpx !important;
+  padding: 16rpx 0 2rpx !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-top: 1rpx solid #eef1f6 !important;
+  background: transparent !important;
+}
+
+.hero-kline-box {
+  margin-top: 18rpx !important;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #eef1f6;
+}
+
+.hero-kline-bar {
+  margin-bottom: 10rpx !important;
+}
+
+.det-kma-legend {
+  gap: 12rpx !important;
+  font-size: 22rpx !important;
+  font-weight: 600 !important;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.detail-tabs,
+.detail-tabs-inner {
+  margin-top: 16rpx !important;
+}
+
+/* 主内容卡：统一 28rpx 宽裕留白；内部全部去嵌套卡片，改 1rpx 细线分隔 */
+.module-panel {
+  margin-top: 14rpx !important;
+  padding: 28rpx !important;
+  border-radius: 24rpx !important;
+  border: 1rpx solid rgba(16, 35, 62, 0.055) !important;
+  background: #ffffff !important;
+  box-shadow: 0 8rpx 24rpx rgba(16, 35, 62, 0.038) !important;
+}
+
+.module-title {
+  margin-bottom: 4rpx;
+  color: #64748b !important;
+  font-size: 24rpx !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.6rpx;
+}
+
+.module-content > .section-card,
+.module-content > .visual-card,
+.module-content > .metric-panel,
+.module-content > .exit-plan,
+.module-content > .health-bars-box,
+.module-content > .guru-inline-strip,
+.module-content > .period-strip,
+.module-content > .risk-stack,
+.module-content > .risk-card {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding: 24rpx 0 !important;
+  border: none !important;
+  border-top: 1rpx solid #eef1f6 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.module-content > view:first-child {
+  padding-top: 0 !important;
+  border-top: none !important;
+}
+
+.module-content > .module-title + view {
+  margin-top: 12rpx !important;
+  padding-top: 20rpx !important;
+  border-top: 1rpx solid #eef1f6 !important;
+}
+
+.module-content > view:last-child {
+  padding-bottom: 0 !important;
+}
+
+/* 去除所有卡片内部多余 padding，让内部元素对齐到 28rpx 外框 */
+.module-panel .block-title {
+  padding: 0 0 12rpx !important;
+  font-size: 28rpx !important;
+  font-weight: 760 !important;
+  color: #10233e !important;
+}
+
+.module-panel .ref-plan-head,
+.module-panel .div-calc-head,
+.module-panel .analysis-head {
+  padding-right: 0 !important;
+  margin-bottom: 12rpx !important;
+}
+
+.module-panel .ref-plan-head .block-title,
+.module-panel .div-calc-head .block-title,
+.module-panel .analysis-head .block-title {
+  padding-bottom: 0 !important;
+}
+
+.module-panel .ref-ruler-box {
+  margin: 14rpx 0 8rpx !important;
+  padding: 8rpx 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.module-panel .ref-plan-summary {
+  margin: 8rpx 0 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #64748b !important;
+  font-size: 24rpx !important;
+  line-height: 1.45 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.module-panel .ref-plan-rows {
+  margin-top: 14rpx !important;
+  padding-top: 12rpx;
+  border-top: 1rpx solid #f1f3f6;
+  gap: 0 !important;
+}
+
+.module-panel .ref-plan-row {
+  padding: 10rpx 8rpx !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.module-panel .ref-plan-row + .ref-plan-row {
+  border-left: 1rpx solid #eef1f6;
+  padding-left: 16rpx !important;
+}
+
+.module-panel .ref-plan-card.is-hk-plan .ref-plan-rows {
+  gap: 0 !important;
+}
+
+.module-panel .ref-plan-card.is-hk-plan .ref-plan-row {
+  padding: 14rpx 0 !important;
+  border-left: none !important;
+}
+
+.module-panel .ref-plan-card.is-hk-plan .ref-plan-row + .ref-plan-row {
+  border-top: 1rpx solid #f1f3f6;
+  padding-left: 0 !important;
+}
+
+/* 关键指标双列格：清晰留白与细线 */
+.module-panel .apple-stats-grid {
+  margin-top: 0 !important;
+  padding: 12rpx 0 !important;
+  border-top: 1rpx solid #eef1f6 !important;
+  border-bottom: none !important;
+}
+
+.module-panel .apple-stat-cell {
+  padding: 14rpx 4rpx !important;
+}
+
+/* 图表统计与五维图去灰底盒子 */
+.module-panel .chart-stats {
+  margin-top: 12rpx !important;
+  border-radius: 0 !important;
+  border-top: 1rpx solid #f1f3f6;
+  border-bottom: 1rpx solid #f1f3f6;
+  background: transparent !important;
+}
+
+.module-panel .pentagon-chart-box {
+  background: transparent !important;
+  padding: 12rpx 0 !important;
+}
+
+.module-panel .period-strip {
+  display: flex;
+  gap: 0 !important;
+  padding: 16rpx 0 !important;
+}
+
+.module-panel .period-cell {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 4rpx 6rpx !important;
+}
+
+.module-panel .period-cell + .period-cell {
+  border-left: 1rpx solid #eef1f6 !important;
+}
+
+/* 分红试算 & 复投推演 & 港股打新算账：全面去套娃 */
+.module-panel .div-calc-pills,
+.module-panel .cost-mode-strip,
+.module-panel .div-calc-result,
+.module-panel .hk-visual-kv-grid,
+.module-panel .ipo-scen-strip {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.module-panel .div-calc-result {
+  gap: 0 !important;
+  padding-top: 10rpx !important;
+  padding-bottom: 6rpx !important;
+  border-top: 1rpx solid #f1f3f6;
+}
+
+.module-panel .div-calc-metric {
+  padding: 14rpx 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.module-panel .div-calc-metric + .div-calc-metric {
+  padding-left: 22rpx !important;
+  border-left: 1rpx solid #eef1f6;
+}
+
+.module-panel .drip-box {
+  margin: 18rpx 0 0 !important;
+  padding: 20rpx 0 0 !important;
+  border: none !important;
+  border-top: 1rpx solid #eef1f6 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.module-panel .hk-visual-kv-grid {
+  gap: 0 !important;
+  margin-top: 8rpx !important;
+  padding: 12rpx 0 0 !important;
+  border-top: 1rpx solid #f1f3f6;
+}
+
+.module-panel .hk-vkv-cell {
+  padding: 8rpx 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.module-panel .hk-vkv-cell + .hk-vkv-cell {
+  padding-left: 22rpx !important;
+  border-left: 1rpx solid #eef1f6 !important;
+}
+
+.module-panel .ipo-scen-strip {
+  margin-top: 14rpx !important;
+  padding-top: 14rpx !important;
+  border-top: 1rpx solid #f1f3f6;
+  gap: 0 !important;
+}
+
+.module-panel .ipo-scen-cell {
+  padding: 8rpx 6rpx !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.module-panel .ipo-scen-cell + .ipo-scen-cell {
+  border-left: 1rpx solid #eef1f6;
+}
+
+/* 依据 / 持仓 / 公告 / 除息流水 / 风险：细线通透行 */
+.module-panel .metric {
+  padding: 16rpx 12rpx !important;
+  background: transparent !important;
+  border-bottom: 1rpx solid #eef1f6 !important;
+}
+
+.module-panel .metric:nth-child(odd) {
+  padding-left: 0 !important;
+  border-right: 1rpx solid #eef1f6 !important;
+}
+
+.module-panel .metric:nth-child(even) {
+  padding-right: 0 !important;
+  padding-left: 20rpx !important;
+}
+
+.module-panel .metric:nth-last-child(-n + 2) {
+  border-bottom: 0 !important;
+}
+
+.module-panel .fact-row,
+.module-panel .dist-log-row,
+.module-panel .filing-card-row,
+.module-panel .source-link-row {
+  padding: 16rpx 0 !important;
+  min-height: 0 !important;
+}
+
+.module-panel .analysis-block {
+  padding: 16rpx 0 !important;
+  gap: 14rpx !important;
+}
+
+.module-panel .analysis-index {
+  width: 38rpx !important;
+  height: 38rpx !important;
+  border-radius: 10rpx !important;
+  background: #f5ede0 !important;
+  color: #8c5a20 !important;
+  font-size: 22rpx !important;
+}
+
+.module-panel .analysis-title {
+  font-size: 26rpx !important;
+  color: #10233e !important;
+}
+
+.module-panel .analysis-body {
+  margin-top: 4rpx !important;
+  font-size: 25rpx !important;
+  line-height: 1.5 !important;
+  color: #52606d !important;
+}
+
+.module-panel .section-card > .analysis-body {
+  padding: 6rpx 0 0 !important;
+}
+
+.module-panel .risk-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0 !important;
+}
+
+.module-panel .risk-stack .risk-card,
+.module-panel > .module-content > .risk-card {
+  margin-top: 0 !important;
+  padding: 16rpx 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #52606d !important;
+  font-size: 25rpx !important;
+  line-height: 1.5 !important;
+}
+
+.module-panel .risk-stack .risk-card + .risk-card {
+  border-top: 1rpx solid #f1f3f6 !important;
+}
+
+.module-panel .risk-label {
+  margin-bottom: 4rpx !important;
+  color: #8c5a20 !important;
+  font-size: 24rpx !important;
+  font-weight: 720 !important;
+}
+
+.module-panel .source-note {
+  margin-top: 16rpx !important;
+  padding: 14rpx 0 0 !important;
+  border-top: 1rpx solid #eef1f6;
+  color: #94a3b8 !important;
+  font-size: 22rpx !important;
+  text-align: left !important;
+}
+
+.module-panel .more-charts-toggle {
+  margin-top: 18rpx !important;
+  padding: 16rpx 0 !important;
+  border-radius: 0 !important;
+  border-top: 1rpx solid #eef1f6 !important;
+  background: transparent !important;
+  color: #133a63 !important;
+  font-size: 25rpx !important;
+  font-weight: 680 !important;
+}
+
+.module-panel .detail-sold-pills {
+  padding: 4rpx 0 0 !important;
+}
+
+.peer-nav-bar {
+  margin-top: 16rpx !important;
+  padding: 16rpx 24rpx !important;
+  border-radius: 24rpx !important;
+}
+
+.disclaimer {
+  margin-top: 16rpx !important;
+  color: #94a3b8 !important;
+  font-size: 22rpx !important;
 }

@@ -13,13 +13,16 @@
     <block wx:if="{{!consultOnlyMode}}">
       <view class="cp-price-block">
         <view class="cp-price-main-line">
-          <view wx:if="{{seatReady}}" class="cp-now-wrap">
-            <text class="cp-currency">¥</text>
-            <text class="cp-price-num">{{priceCny}}</text>
-            <text class="cp-price-term">/{{termLabel}}</text>
-          </view>
-          <view wx:else class="cp-now-wrap">
-            <text class="cp-price-pending">席位核对中…</text>
+          <view class="cp-price-col">
+            <view wx:if="{{seatReady}}" class="cp-now-wrap">
+              <text class="cp-currency">¥</text>
+              <text class="cp-price-num">{{priceCny}}</text>
+              <text class="cp-price-term">/{{termLabel}}</text>
+            </view>
+            <view wx:else class="cp-now-wrap">
+              <text class="cp-price-pending">席位核对中…</text>
+            </view>
+            <text wx:if="{{priceCny < originalPriceCny}}" class="cp-origin-price">{{originalPriceLabel}}</text>
           </view>
           <view class="cp-seat-meta">
             <text class="cp-seat-main">{{seatMainText}}</text>
@@ -36,6 +39,7 @@
             </view>
           </block>
         </view>
+        <text class="cp-ladder-footnote">{{priceLadderRuleText}}</text>
       </view>
     </block>
 

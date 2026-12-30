@@ -146,6 +146,8 @@ Page({
     join: null,
     originalPriceCny: COMMUNITY.originalPriceCny || 29800,
     originalPriceText: COMMUNITY.originalPriceText || "¥29,800",
+    originalPriceLabel: COMMUNITY.originalPriceLabel || `原价 ${COMMUNITY.originalPriceText || "¥29,800"}/人/${COMMUNITY.termLabel || "年"}`,
+    priceLadderRuleText: COMMUNITY.priceLadderRuleText || "第1位创始价 ¥298 起 · 每下单1人立涨 ¥100 · 封顶 ¥29,800/人/年",
     stepPriceCny: COMMUNITY.stepPriceCny || 100,
     ...initialLadder,
     termLabel: COMMUNITY.termLabel,

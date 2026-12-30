@@ -132,10 +132,11 @@ test("US Mag7 & Smart-Money Futu/Eastmoney/IBKR benchmark: FCF vs CapEx matrix, 
   }
 
   const guruMod = secApi.buildGuruModule(snapshot);
-  assert.ok(guruMod.actionDonut && guruMod.actionDonut.src.startsWith("data:image/svg+xml;base64,"), "guru exposes quarterly action breakdown donut SVG");
+  assert.ok(Array.isArray(guruMod.actionBars) && guruMod.actionBars.length >= 2, "guru exposes quarterly 4-color action distribution bar");
   const topGuru = guruMod.holdingsByInstitution[guruMod.defaultId];
-  assert.ok(topGuru && topGuru.rows.some((r) => r.liveMetaText.includes("现价 $") && r.sparkSrc && r.livePriceChip), "guru holdings link directly to live US pool price, valuation chip & mini sparkline");
-  assert.ok(topGuru.sectorMix.length >= 2, "guru computes top sector preference pills");
+  assert.ok(topGuru && topGuru.concentration && topGuru.concentration.donutSrc && topGuru.concentration.donutSrc.startsWith("data:image/svg+xml;base64,"), "guru exposes private-bank concentration donut SVG on holdings hero");
+  assert.ok(topGuru && topGuru.rows.some((r) => String(r.subMetaLine || "").includes("现价 $") && r.livePriceChip), "guru holdings link directly to live US pool price");
+  assert.ok(topGuru.concentration && Array.isArray(topGuru.concentration.legend) && topGuru.concentration.legend.length >= 2, "guru computes top sector preference legend on private-bank hero");
   const burryEntry = guruMod.institutionList.find((x) => /伯里|Burry|Scion/i.test(`${x.id} ${x.name} ${x.org}`));
   assert.ok(burryEntry && /Scion.*2025Q3/.test(guruMod.holdingsByInstitution[burryEntry.id].filingNote), "transparently notes Scion final public 13F status");
   assert.ok(guruMod.holdingsByInstitution.druckenmiller.soldPills.length >= 1, "surfaces disclosed sold/exited positions on guru holding cards");

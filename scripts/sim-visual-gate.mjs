@@ -126,11 +126,16 @@ async function inspectDom(mp, label, winWidth = TARGET_VIEWPORT_W) {
 
 async function navReLaunch(mp, url, waitMs = 650) {
   const wantPath = url.split("?")[0].replace(/^\/+/, "");
-  await mp.callWxMethod("reLaunch", { url });
+  let page = null;
+  if (typeof mp.reLaunch === "function") {
+    page = await mp.reLaunch(url).catch(() => null);
+  }
+  if (!page) {
+    await mp.callWxMethod("reLaunch", { url });
+  }
   const deadline = Date.now() + 7000;
-  let page = await mp.currentPage();
   while (Date.now() < deadline) {
-    page = await mp.currentPage();
+    page = await mp.currentPage().catch(() => null);
     if (page && page.path === wantPath) break;
     await sleep(80);
   }
@@ -138,7 +143,9 @@ async function navReLaunch(mp, url, waitMs = 650) {
   while (Date.now() < settleDeadline) {
     await sleep(100);
     try {
-      const d = await page.data();
+      const cur = await mp.currentPage().catch(() => null);
+      if (cur && cur.path === wantPath) page = cur;
+      const d = page ? await page.data() : {};
       if (wantPath === "pages/section/index" && !d.sectionReady && Date.now() < deadline) continue;
       if (wantPath === "pages/detail/index" && d.loading && !d.ready && Date.now() < deadline) continue;
     } catch (_) {}
@@ -231,7 +238,7 @@ async function checkRightEdgeOverflow(page, selectors, winWidth = TARGET_VIEWPOR
   return overflows;
 }
 
-const IOS_PRICE_LEAK_RE = /¥\s?(?:298|398|498|598|698|798|898|998|29,800)|立即微信支付|微信官方扫码|扫码支付|立即支付/;
+const IOS_PRICE_LEAK_RE = /¥\s?(?:298|398|498|598|698|798|898|998|29,800)|原价|创始价|立涨|封顶|立即微信支付|微信官方扫码|扫码支付|立即支付/;
 
 async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog) {
   const checks = [];
@@ -691,8 +698,57 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const dom = await inspectDom(mp, "section-gold", winW);
     trackPageHealth("section-gold", dom, 200);
     if (saveScreenshots) {
-      shots["v088-gold.png"] = await saveShot(mp, "v088-gold.png");
-      shots["v084-gold.png"] = shots["v088-gold.png"];
+      shots["v089-gold.png"] = await saveShot(mp, "v089-gold.png");
+      shots["v088-gold.png"] = shots["v089-gold.png"];
+      shots["v084-gold.png"] = shots["v089-gold.png"];
+    }
+
+    // 0.8.9: Deep-blue × champagne gold unified private-bank hero + 国际金 /盎司 + champagne channel bar + zero overflow
+    {
+      const pbHero = await p.$(".gold-pb-hero");
+      const pbHeroRect = await getRect(pbHero);
+      const pbMainText = ((await (await p.$(".gold-pb-main"))?.text().catch(() => "")) || "").trim();
+      const pbPeerEl = await p.$(".gold-pb-peer");
+      const pbPeerText = pbPeerEl ? ((await pbPeerEl.text().catch(() => "")) || "").trim() : "";
+      const chanLuxuryEl = await p.$(".gold-chan-entry.gold-chan-luxury");
+      const chanBadgeEl = await p.$(".gold-chan-badge");
+      const goldOverflows = await checkRightEdgeOverflow(
+        p,
+        [".gold-pb-hero", ".gold-pb-quote-row", ".gold-pb-peer", ".gold-chan-entry", ".gold-panel", ".gold-parity-card"],
+        winW,
+      );
+      // Tap peer quote once to verify switching to 国际金 displays /盎司 on main & /克 on peer, then switch back to cny
+      let usdSwitchOk = false;
+      if (pbPeerEl) {
+        await pbPeerEl.tap().catch(() => p.callMethod("switchGoldCurrency", { currentTarget: { dataset: { currency: "usd" } } }));
+        await sleep(220);
+        const mainUsdTxt = ((await (await p.$(".gold-pb-main"))?.text().catch(() => "")) || "").trim();
+        const peerCnyTxt = ((await (await p.$(".gold-pb-peer"))?.text().catch(() => "")) || "").trim();
+        usdSwitchOk = mainUsdTxt.includes("/盎司") && peerCnyTxt.includes("/克");
+        await p.callMethod("switchGoldCurrency", { currentTarget: { dataset: { currency: "cny" } } });
+        await sleep(180);
+      }
+      const goldV089Ok = Boolean(
+        pbHero
+          && pbHeroRect
+          && pbHeroRect.height >= 120
+          && pbHeroRect.right <= winW + 2
+          && pbMainText.includes("/克")
+          && pbPeerText.includes("国际金")
+          && pbPeerText.includes("/盎司")
+          && chanLuxuryEl
+          && chanBadgeEl
+          && usdSwitchOk
+          && goldOverflows.length === 0,
+      );
+      record("gold.v089_private_bank_hero_and_oz_unit", goldV089Ok, {
+        heroHeight: pbHeroRect ? Math.round(pbHeroRect.height) : null,
+        pbMainText: pbMainText.replace(/\s+/g, " "),
+        pbPeerText: pbPeerText.replace(/\s+/g, " "),
+        hasLuxuryChanBar: Boolean(chanLuxuryEl && chanBadgeEl),
+        usdSwitchOk,
+        goldOverflows,
+      });
     }
 
     // 2-segment toggle alignment
@@ -855,7 +911,73 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const p = await tapHomeGridCell(mp, "guru", "pages/section/index", 1300);
     const dom = await inspectDom(mp, "section-guru", winW);
     trackPageHealth("section-guru", dom, 200);
-    if (saveScreenshots) shots["v084-guru.png"] = await saveShot(mp, "v084-guru.png");
+    if (saveScreenshots) {
+      shots["v089-guru-holdings.png"] = await saveShot(mp, "v089-guru-holdings.png");
+      shots["v084-guru.png"] = shots["v089-guru-holdings.png"];
+    }
+
+    // 0.8.9: Private-bank deep-blue guru dossier hero + style tag + dark donut + 全部重仓|本季新进/加仓 filter + rank badges
+    {
+      const guruHero = await p.$(".guru-pb-hero");
+      const guruHeroRect = await getRect(guruHero);
+      const guruStyleEl = await p.$(".guru-pb-style");
+      const guruStyleTxt = guruStyleEl ? ((await guruStyleEl.text().catch(() => "")) || "").trim() : "";
+      const guruQtagEl = await p.$(".guru-pb-qtag");
+      const guruDonutImg = await p.$(".guru-pb-donut-wrap image");
+      const guruDonutRect = await getRect(guruDonutImg);
+      const guruDonutSrc = guruDonutImg ? ((await guruDonutImg.attribute("src").catch(() => "")) || "") : "";
+      const filterEls = await p.$$(".guru-holds-filter");
+      const filterTexts = (await Promise.all(filterEls.map((e) => e.text().catch(() => "")))).map((s) => s.trim());
+      const rankEls = await p.$$(".guru-holds .guru-rank-badge");
+      const top3RankEls = await p.$$(".guru-holds .guru-rank-badge.is-top3");
+      const guruOverflows = await checkRightEdgeOverflow(p, [".guru-pb-hero", ".guru-holds", ".guru-hold-clean"], winW);
+
+      // Test tapping 本季新进/加仓 filter and resetting back to 全部重仓
+      let buyFilterOk = false;
+      for (const fel of filterEls) {
+        const df = (await fel.attribute("data-filter").catch(() => "")) || "";
+        if (df === "buy") {
+          await fel.tap().catch(() => p.callMethod("switchGuruHoldingsFilter", { currentTarget: { dataset: { filter: "buy" } } }));
+          await sleep(180);
+          const dBuy = await p.data();
+          const hasBuyRowsOrEmpty = (await p.$$(".guru-hold-clean")).length > 0 || Boolean(await p.$(".guru-filter-empty"));
+          buyFilterOk = dBuy.guruHoldingsFilter === "buy" && hasBuyRowsOrEmpty;
+          await p.callMethod("switchGuruHoldingsFilter", { currentTarget: { dataset: { filter: "all" } } });
+          await sleep(140);
+          break;
+        }
+      }
+
+      const guruHoldingsV089Ok = Boolean(
+        guruHero
+          && guruHeroRect
+          && guruHeroRect.height >= 100
+          && guruHeroRect.right <= winW + 2
+          && guruStyleTxt.length >= 4
+          && guruQtagEl
+          && guruDonutRect
+          && guruDonutRect.width >= 48
+          && guruDonutRect.height >= 48
+          && guruDonutSrc.startsWith("data:image/svg+xml;base64,")
+          && filterTexts.length === 2
+          && filterTexts[0] === "全部重仓"
+          && filterTexts[1].includes("本季新进/加仓")
+          && rankEls.length >= 3
+          && top3RankEls.length >= 3
+          && buyFilterOk
+          && guruOverflows.length === 0,
+      );
+      record("guru.v089_private_bank_hero_and_filter", guruHoldingsV089Ok, {
+        heroHeight: guruHeroRect ? Math.round(guruHeroRect.height) : null,
+        guruStyleTxt,
+        donutSize: guruDonutRect ? { w: Math.round(guruDonutRect.width), h: Math.round(guruDonutRect.height) } : null,
+        filterTexts,
+        rankCount: rankEls.length,
+        top3Count: top3RankEls.length,
+        buyFilterOk,
+        guruOverflows,
+      });
+    }
 
     // Single-line header
     const headEl = await p.$(".guru-conc-head");
@@ -887,6 +1009,63 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       rightEdgeSpreadPx: Number(spread.toFixed(1)),
       maxRight: Number(maxR.toFixed(1)),
     });
+
+    // 0.8.9: Switch to 「共同加减」 (trend) and verify Dataroma Consensus card on top + independent holder pills + 4-color bar + 5 filter pills
+    {
+      await p.callMethod("switchGuruSubTab", { currentTarget: { dataset: { id: "trend" } } });
+      await sleep(320);
+      const domTrend = await inspectDom(mp, "section-guru-trend", winW);
+      trackPageHealth("section-guru-trend", domTrend, 100);
+      if (saveScreenshots) shots["v089-guru-consensus.png"] = await saveShot(mp, "v089-guru-consensus.png");
+
+      const consensusCard = await p.$(".guru-consensus-card");
+      const qCard = await p.$(".guru-q-card");
+      const consensusRect = await getRect(consensusCard);
+      const qCardRect = await getRect(qCard);
+      const overlapRows = await p.$$(".guru-consensus-card .guru-overlap-row");
+      const holderPills = await p.$$(".guru-consensus-card .guru-holder-pill");
+      const actionBar = await p.$(".guru-action-bar");
+      const qPills = await p.$$(".guru-q-pills .guru-q-pill");
+      const consensusOverflows = await checkRightEdgeOverflow(
+        p,
+        [".guru-consensus-card", ".guru-overlap-row", ".guru-q-card", ".guru-q-row"],
+        winW,
+      );
+      const consensusOk = Boolean(
+        consensusCard
+          && qCard
+          && consensusRect
+          && qCardRect
+          && consensusRect.top < qCardRect.top
+          && domTrend.text.includes("大佬撞车重仓股")
+          && overlapRows.length >= 3
+          && holderPills.length >= 4
+          && actionBar
+          && qPills.length === 5
+          && consensusOverflows.length === 0,
+      );
+      record("guru.v089_consensus_top_and_holder_pills", consensusOk, {
+        consensusTop: consensusRect ? Math.round(consensusRect.top) : null,
+        qCardTop: qCardRect ? Math.round(qCardRect.top) : null,
+        overlapRowCount: overlapRows.length,
+        holderPillCount: holderPills.length,
+        hasActionBar: Boolean(actionBar),
+        qPillCount: qPills.length,
+        consensusOverflows,
+      });
+
+      // Switch briefly to 「历季规模」 (history) to verify latest scale hero + QoQ pill
+      await p.callMethod("switchGuruSubTab", { currentTarget: { dataset: { id: "history" } } });
+      await sleep(260);
+      const domHist = await inspectDom(mp, "section-guru-history", winW);
+      trackPageHealth("section-guru-history", domHist, 60);
+      const histHero = await p.$(".guru-hist-hero");
+      const histBig = ((await (await p.$(".guru-hist-big"))?.text().catch(() => "")) || "").trim();
+      record("guru.v089_history_latest_size_hero", Boolean(histHero && histBig.length >= 2), {
+        hasHistHero: Boolean(histHero),
+        histBig,
+      });
+    }
   }
 
   // =========================================================================
@@ -1139,6 +1318,45 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     trackPageHealth("community", dom, 120);
     if (saveScreenshots) shots["v086-community.png"] = await saveShot(mp, "v086-community.png");
 
+    // 0.8.9: Verify original price anchor (原价 ¥29,800/人/年) & ladder footnote in non-iOS mode, and capture v089-community.png
+    {
+      const commOrig = await p.data();
+      await p.setData({ isIos: false, consultOnlyMode: false });
+      await sleep(160);
+      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+      await sleep(120);
+      if (saveScreenshots) shots["v089-community.png"] = await saveShot(mp, "v089-community.png");
+      const originEl = await p.$(".cp-origin-price");
+      const footnoteEl = await p.$(".cp-ladder-footnote");
+      const originTxt = originEl ? ((await originEl.text().catch(() => "")) || "").trim() : "";
+      const footnoteTxt = footnoteEl ? ((await footnoteEl.text().catch(() => "")) || "").trim() : "";
+      const originRect = await getRect(originEl);
+      const footnoteRect = await getRect(footnoteEl);
+      const priceOverflows = await checkRightEdgeOverflow(
+        p,
+        [".community-pay-hero", ".cp-price-block", ".cp-origin-price", ".cp-ladder-footnote"],
+        winW,
+      );
+      record(
+        "community.v089_original_price_anchor_and_footnote",
+        originTxt === "原价 ¥29,800/人/年"
+          && footnoteTxt.includes("¥29,800/人/年")
+          && footnoteTxt.includes("每下单1人立涨")
+          && Boolean(originRect && originRect.width > 60 && originRect.right <= winW + 2)
+          && Boolean(footnoteRect && footnoteRect.width > 120 && footnoteRect.right <= winW + 2)
+          && priceOverflows.length === 0,
+        {
+          originTxt,
+          footnoteTxt,
+          originRight: originRect ? Math.round(originRect.right) : null,
+          footnoteRight: footnoteRect ? Math.round(footnoteRect.right) : null,
+          priceOverflows,
+        },
+      );
+      await p.setData({ isIos: Boolean(commOrig.isIos), consultOnlyMode: Boolean(commOrig.consultOnlyMode) });
+      await sleep(100);
+    }
+
     const pillars = (await p.$$(".cp-pillar-card")).length;
     const cmpRows = (await p.$$(".cp-cmp-row")).length;
     const toolTileEls = await p.$$(".cp-tool-tile");
@@ -1220,8 +1438,9 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     await sleep(140);
     const iosDom = await inspectDom(mp, "community-ios", winW);
     const iosPriceLeak = IOS_PRICE_LEAK_RE.test(iosDom.text);
+    const iosOriginNodes = (await p.$$(".cp-origin-price, .cp-ladder-footnote")).length;
     const iosHasYueCta = iosDom.text.includes("添加岳老师微信 · 进群交流与线下见面") && !/主理人|群主/.test(iosDom.text);
-    record("community.ios_consult_zero_price", !iosPriceLeak && iosHasYueCta, { iosPriceLeak, iosHasYueCta });
+    record("community.ios_consult_zero_price", !iosPriceLeak && iosOriginNodes === 0 && iosHasYueCta, { iosPriceLeak, iosOriginNodes, iosHasYueCta });
     await p.setData({ isIos: Boolean(origState.isIos), consultOnlyMode: Boolean(origState.consultOnlyMode) });
   }
 
@@ -1308,9 +1527,9 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     });
 
     const origState = await p.data();
-    // Verify non-VIP view also renders .me-yue-card cleanly without right-edge overflow
+    // Verify non-VIP view also renders .me-yue-card + 0.8.9 原价 ¥29,800/人/年 cleanly without right-edge overflow
     await p.setData({ isIos: false, consultOnlyMode: false, joinedGroup: false });
-    await sleep(160);
+    await sleep(180);
     const nonVipYueEl = await p.$(".me-yue-card");
     const nonVipYueRect = await getRect(nonVipYueEl);
     const nonVipYueTxt = nonVipYueEl ? ((await nonVipYueEl.text().catch(() => "")) || "") : "";
@@ -1321,10 +1540,37 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         && nonVipYueRect.right <= winW + 2
         && nonVipYueTxt.includes("添加岳老师微信 · 进群交流与线下见面"),
     );
-    if (saveScreenshots && nonVipYueRect) {
-      await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(nonVipYueRect.top - 520)), duration: 0 }).catch(() => {});
-      await sleep(160);
-      shots["v088-me-nonvip.png"] = await saveShot(mp, "v088-me-nonvip.png");
+    const meOriginEl = await p.$(".vpc-origin-price");
+    const meFootnoteEl = await p.$(".me-ladder-footnote");
+    const mePriceCard = await p.$(".vip-price-card");
+    const meOriginTxt = meOriginEl ? ((await meOriginEl.text().catch(() => "")) || "").trim() : "";
+    const meFootnoteTxt = meFootnoteEl ? ((await meFootnoteEl.text().catch(() => "")) || "").trim() : "";
+    const meOriginRect = await getRect(meOriginEl);
+    const meFootnoteRect = await getRect(meFootnoteEl);
+    const mePriceCardRect = await getRect(mePriceCard);
+    const mePriceOverflows = await checkRightEdgeOverflow(
+      p,
+      [".vip-price-card", ".vpc-origin-price", ".me-ladder-footnote", ".me-yue-card"],
+      winW,
+    );
+    if (saveScreenshots) {
+      // TabBar occupies ~84px at bottom of pages/me/index, so ensure entire .vip-price-card + footnote + CTA sit cleanly above y=710
+      const targetScrollTop = mePriceCardRect
+        ? Math.max(0, Math.round(mePriceCardRect.bottom - 650))
+        : 220;
+      if (targetScrollTop > 0) {
+        await mp.callWxMethod("pageScrollTo", { scrollTop: targetScrollTop, duration: 0 }).catch(() => {});
+        await sleep(200);
+      } else {
+        await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+        await sleep(120);
+      }
+      shots["v089-me.png"] = await saveShot(mp, "v089-me.png");
+      if (nonVipYueRect) {
+        await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(nonVipYueRect.top - 520)), duration: 0 }).catch(() => {});
+        await sleep(160);
+        shots["v088-me-nonvip.png"] = await saveShot(mp, "v088-me-nonvip.png");
+      }
       await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
       await sleep(100);
     }
@@ -1332,13 +1578,30 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       hasCard: Boolean(nonVipYueEl),
       rect: nonVipYueRect ? { w: Math.round(nonVipYueRect.width), h: Math.round(nonVipYueRect.height), right: Math.round(nonVipYueRect.right) } : null,
     });
+    record(
+      "me.v089_original_price_anchor_and_footnote",
+      meOriginTxt === "原价 ¥29,800/人/年"
+        && meFootnoteTxt.includes("¥29,800/人/年")
+        && meFootnoteTxt.includes("每下单1人立涨")
+        && Boolean(meOriginRect && meOriginRect.width > 60 && meOriginRect.right <= winW + 2)
+        && Boolean(meFootnoteRect && meFootnoteRect.width > 120 && meFootnoteRect.right <= winW + 2)
+        && mePriceOverflows.length === 0,
+      {
+        meOriginTxt,
+        meFootnoteTxt,
+        originRight: meOriginRect ? Math.round(meOriginRect.right) : null,
+        footnoteRight: meFootnoteRect ? Math.round(meFootnoteRect.right) : null,
+        mePriceOverflows,
+      },
+    );
 
     await p.setData({ isIos: true, consultOnlyMode: true, joinedGroup: false });
     await sleep(140);
     const iosDom = await inspectDom(mp, "me-ios", winW);
     const iosPriceLeak = IOS_PRICE_LEAK_RE.test(iosDom.text);
+    const meIosOriginNodes = (await p.$$(".vpc-origin-price, .me-ladder-footnote")).length;
     const meIosHasYueCta = iosDom.text.includes("添加岳老师微信 · 进群交流与线下见面") && !/主理人|群主/.test(iosDom.text);
-    record("me.ios_consult_zero_price", !iosPriceLeak && meIosHasYueCta, { iosPriceLeak, meIosHasYueCta });
+    record("me.ios_consult_zero_price", !iosPriceLeak && meIosOriginNodes === 0 && meIosHasYueCta, { iosPriceLeak, meIosOriginNodes, meIosHasYueCta });
     await p.setData({
       isIos: Boolean(origState.isIos),
       consultOnlyMode: Boolean(origState.consultOnlyMode),
@@ -1572,7 +1835,45 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         hasDonut: String(dLedger.familyDonutSrc || "").startsWith("data:image/svg+xml;base64,"),
       },
     );
-    if (saveScreenshots) shots["v086-ws-overview.png"] = await saveShot(mp, "v086-ws-overview.png");
+    if (saveScreenshots) {
+      shots["v089-ws-overview.png"] = await saveShot(mp, "v089-ws-overview.png");
+      shots["v086-ws-overview.png"] = shots["v089-ws-overview.png"];
+    }
+
+    // 0.8.9: Slim top status strip <= 52px + white-dial watch donut embedded in deep-blue hero + zero overflow
+    {
+      const statusBarRect = await getRect(await p.$(".workspace-status-card"));
+      const donutHeroEl = await p.$(".ws-donut-hero");
+      const donutDialEl = await p.$(".ws-donut-dial");
+      const donutImgRect = await getRect(await p.$(".ws-donut-img"));
+      const ovOverflows = await checkRightEdgeOverflow(
+        p,
+        [".workspace-status-card", ".ws-tab-bar", ".ws-sub-bar", ".ws-donut-hero", ".ws-panel"],
+        winW,
+      );
+      record(
+        "workspace.v089_overview_slim_bar_and_donut_hero",
+        Boolean(
+          statusBarRect
+            && statusBarRect.height > 20
+            && statusBarRect.height <= 52
+            && statusBarRect.right <= winW + 2
+            && donutHeroEl
+            && donutDialEl
+            && donutImgRect
+            && donutImgRect.width >= 60
+            && donutImgRect.height >= 60
+            && ovOverflows.length === 0,
+        ),
+        {
+          statusBarHeight: statusBarRect ? Number(statusBarRect.height.toFixed(1)) : null,
+          hasDonutHero: Boolean(donutHeroEl),
+          hasDonutDial: Boolean(donutDialEl),
+          donutImgSize: donutImgRect ? { w: Math.round(donutImgRect.width), h: Math.round(donutImgRect.height) } : null,
+          ovOverflows,
+        },
+      );
+    }
 
     // #14 0.8.7/0.8.8: 买金 4 种渠道省钱对比
     await tapWsSub("overview", "goldchan");
@@ -1716,8 +2017,51 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       ipoNoJargon,
     });
     if (saveScreenshots) {
-      shots["v088-ws-ipo.png"] = await saveShot(mp, "v088-ws-ipo.png");
-      shots["v084-ws-ipo.png"] = shots["v088-ws-ipo.png"];
+      shots["v089-ws-ipo.png"] = await saveShot(mp, "v089-ws-ipo.png");
+      shots["v088-ws-ipo.png"] = shots["v089-ws-ipo.png"];
+      shots["v084-ws-ipo.png"] = shots["v089-ws-ipo.png"];
+    }
+
+    // 0.8.9: Slim top bar <= 52px + deep-blue .ws-be-hero + clean IPO short names (优艾智合 no truncation) + zero overflow
+    {
+      const statusBarRect = await getRect(await p.$(".workspace-status-card"));
+      const beHeroEl = await p.$(".ws-be-hero");
+      const beHeroRect = await getRect(beHeroEl);
+      const bePxBox = await p.$(".ws-be-hero .ws-be-px-box");
+      const beDivider = await p.$(".ws-be-hero .ws-be-divider");
+      const ipoChipNames = (Array.isArray(dIpo.ipoList) ? dIpo.ipoList : []).map((x) => String(x?.shortName || ""));
+      const noTruncatedRobot = ipoChipNames.every((n) => !n.includes("优艾智合机器")) && !domIpo.text.includes("优艾智合机器");
+      const allCleanLen = ipoChipNames.length >= 1 && ipoChipNames.every((n) => [...n].length <= 5);
+      const ipoOverflows = await checkRightEdgeOverflow(
+        p,
+        [".workspace-status-card", ".ws-tab-bar", ".ws-sub-bar", ".ws-be-hero", ".ws-matrix", ".ws-panel"],
+        winW,
+      );
+      record(
+        "workspace.v089_ipo_luxury_hero_and_clean_names",
+        Boolean(
+          statusBarRect
+            && statusBarRect.height > 20
+            && statusBarRect.height <= 52
+            && beHeroEl
+            && beHeroRect
+            && beHeroRect.height >= 90
+            && beHeroRect.right <= winW + 2
+            && bePxBox
+            && beDivider
+            && noTruncatedRobot
+            && allCleanLen
+            && ipoOverflows.length === 0,
+        ),
+        {
+          statusBarHeight: statusBarRect ? Number(statusBarRect.height.toFixed(1)) : null,
+          beHeroHeight: beHeroRect ? Math.round(beHeroRect.height) : null,
+          ipoChipNames,
+          noTruncatedRobot,
+          allCleanLen,
+          ipoOverflows,
+        },
+      );
     }
 
     // #1 0.8.7: Cash 1-lot vs 10x margin expected return comparison card

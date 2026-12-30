@@ -1,101 +1,133 @@
-/* 望岳 0.8.6 私行会员工具舱（深海蓝 #102B48 × 暖象牙 #FAF8F5 × 香槟金 #C5A059 · 私行静奢极简） */
+/* 望岳 0.8.9 私行会员工具舱（苹果 × 招行私行静奢终端 · 暖象牙 #F7F5F0 × 纯白浮卡 × 香槟金 #C9A35E × 深海蓝主焦点 #0E233E→#173357） */
 
 .workspace-shell {
   min-height: 100vh;
   box-sizing: border-box;
-  padding: 18rpx 22rpx calc(36rpx + env(safe-area-inset-bottom));
-  background: #FAF8F5;
+  padding: 14rpx 22rpx calc(40rpx + env(safe-area-inset-bottom));
+  background: #F7F5F0;
 }
 
+/* 极简 1 行香槟暖金状态轻条（高度 ~37-39px，释放 100px+ 首屏空间） */
 .workspace-status-card {
   box-sizing: border-box;
   width: 100%;
-  padding: 26rpx 28rpx;
-  border-radius: 24rpx;
-  background: linear-gradient(142deg, #0C2038 0%, #102B48 60%, #1A3C63 100%);
-  border: 1rpx solid rgba(197, 160, 89, 0.35);
-}
-
-.ws-hero-top {
+  min-height: 74rpx;
+  padding: 10rpx 18rpx 10rpx 22rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(90deg, #FAF6EE 0%, #FDFBF6 100%);
+  border: 1rpx solid #E6D5B8;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12rpx;
 }
 
-.ws-vip-pill {
-  padding: 6rpx 16rpx;
-  border-radius: 999rpx;
-  background: rgba(197, 160, 89, 0.18);
-  border: 1rpx solid rgba(197, 160, 89, 0.42);
-  color: #F3DDA8;
-  font-size: 22rpx;
-  font-weight: 700;
+.ws-status-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
 }
 
-.ws-vip-pill.is-vip {
-  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
-  border-color: transparent;
+.ws-status-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #C9A35E;
+  flex-shrink: 0;
+}
+
+.ws-status-dot.is-vip {
+  background: #C5A059;
+  box-shadow: 0 0 0 4rpx rgba(197, 160, 89, 0.2);
+}
+
+.ws-status-txt {
+  color: #7A581B;
+  font-size: 23rpx;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws-status-txt.is-vip {
   color: #102B48;
+  font-weight: 760;
 }
 
 .ws-unlock-chip {
-  padding: 6rpx 18rpx;
+  flex-shrink: 0;
+  padding: 7rpx 20rpx;
   border-radius: 999rpx;
-  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
-  color: #102B48;
+  background: #F4E6C6;
+  border: 1rpx solid rgba(197, 160, 89, 0.45);
+  color: #6B4910;
   font-size: 22rpx;
-  font-weight: 800;
+  font-weight: 760;
   white-space: nowrap;
 }
 
-.ws-hero-title {
-  display: block;
-  margin-top: 14rpx;
-  color: #FFFDF9;
-  font-size: 36rpx;
-  font-weight: 820;
-  letter-spacing: 0.4rpx;
+.ws-unlock-chip.is-brief {
+  background: #ffffff;
+  border: 1rpx solid #E2CFA8;
+  color: #102B48;
 }
 
-.ws-hero-sub {
-  display: block;
-  margin-top: 6rpx;
-  color: rgba(235, 241, 250, 0.82);
-  font-size: 22rpx;
-  line-height: 1.4;
+.ws-status-tag-right {
+  flex-shrink: 0;
+  color: #9C7835;
+  font-size: 21rpx;
+  font-weight: 680;
+  letter-spacing: 1rpx;
+  white-space: nowrap;
 }
 
-/* 单行 5 Tab 导航条（高度<=42px，390px 屏零换行零溢出） */
+/* 单行 5 Tab 轻奢下划线导航条（清爽纯白底 + 香槟金短指示条，高度 <= 42px，390px 屏零换行零溢出） */
 .ws-tab-bar {
   display: flex;
-  margin-top: 16rpx;
-  padding: 6rpx;
+  align-items: stretch;
+  margin-top: 12rpx;
+  padding: 0 8rpx;
   height: 74rpx;
   box-sizing: border-box;
   border-radius: 20rpx;
   background: #ffffff;
-  border: 1rpx solid #EFECE6;
-  gap: 4rpx;
+  border: 1rpx solid rgba(16, 43, 72, 0.06);
+  box-shadow: 0 4rpx 14rpx rgba(16, 43, 72, 0.03);
+  gap: 2rpx;
 }
 
 .ws-tab {
+  position: relative;
   flex: 1;
   min-width: 0;
-  height: 60rpx;
+  height: 72rpx;
   padding: 0 4rpx;
-  border-radius: 14rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #475569;
-  font-size: 23rpx;
-  font-weight: 720;
+  color: #64748B;
+  font-size: 24rpx;
+  font-weight: 620;
 }
 
 .ws-tab.active {
-  background: #102B48;
-  color: #F6E2B5;
+  color: #102B48;
+  font-weight: 820;
+}
+
+.ws-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 6rpx;
+  left: 50%;
+  width: 36rpx;
+  height: 4rpx;
+  margin-left: -18rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #D9B773 0%, #C5A059 100%);
 }
 
 .ws-tab-txt {
@@ -104,33 +136,34 @@
   text-overflow: ellipsis;
 }
 
-/* 二级胶囊子切换条 */
+/* Apple 温润浅米灰分段胶囊子导航条（4 等宽单行绝不折行） */
 .ws-sub-bar {
   display: flex;
-  padding: 5rpx;
-  border-radius: 16rpx;
-  background: #F2EEE6;
-  gap: 5rpx;
+  padding: 6rpx;
+  border-radius: 18rpx;
+  background: #F1ECE3;
+  gap: 4rpx;
 }
 
 .ws-sub-pill {
   flex: 1;
   min-width: 0;
   height: 56rpx;
-  border-radius: 12rpx;
+  border-radius: 13rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #526378;
+  color: #5C6B7C;
   font-size: 23rpx;
-  font-weight: 720;
+  font-weight: 660;
   white-space: nowrap;
 }
 
 .ws-sub-pill.on {
   background: #ffffff;
   color: #102B48;
-  font-weight: 820;
+  font-weight: 800;
+  box-shadow: 0 3rpx 10rpx rgba(16, 43, 72, 0.08), 0 1rpx 2rpx rgba(16, 43, 72, 0.04);
 }
 
 .ws-sub-bar.is-4 {
@@ -149,7 +182,7 @@
   margin-top: 14rpx;
   display: flex;
   flex-direction: column;
-  gap: 14rpx;
+  gap: 16rpx;
 }
 
 .ws-section-inner {
@@ -159,20 +192,20 @@
 .ws-card {
   box-sizing: border-box;
   width: 100%;
-  padding: 26rpx 28rpx;
+  padding: 28rpx 28rpx;
   border-radius: 24rpx;
   background: #ffffff;
-  border: 1rpx solid #EFECE6;
+  border: 1rpx solid rgba(16, 43, 72, 0.055);
+  box-shadow: 0 8rpx 26rpx rgba(16, 43, 72, 0.036);
 }
 
 .ws-seg-row {
   display: flex;
-  padding: 6rpx;
+  padding: 5rpx;
   border-radius: 16rpx;
-  background: #FAF8F5;
-  border: 1rpx solid #EFECE6;
-  gap: 6rpx;
-  margin-bottom: 14rpx;
+  background: #F1ECE3;
+  gap: 5rpx;
+  margin-bottom: 16rpx;
 }
 
 .ws-seg {
@@ -182,14 +215,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #526378;
+  color: #5C6B7C;
   font-size: 24rpx;
-  font-weight: 700;
+  font-weight: 660;
 }
 
 .ws-seg.on {
-  background: #102B48;
-  color: #F6E2B5;
+  background: #ffffff;
+  color: #102B48;
+  font-weight: 800;
+  box-shadow: 0 3rpx 10rpx rgba(16, 43, 72, 0.08);
 }
 
 .ws-source-strip {
@@ -197,32 +232,33 @@
   align-items: center;
   justify-content: space-between;
   gap: 10rpx;
-  padding-bottom: 12rpx;
-  border-bottom: 1rpx solid #EFECE6;
+  padding-bottom: 14rpx;
+  border-bottom: 1rpx solid #F2EEE6;
 }
 
 .ws-src-lbl {
-  color: #64748B;
+  color: #6B7280;
   font-size: 22rpx;
-  font-weight: 700;
+  font-weight: 660;
 }
 
 .ws-control-group {
-  margin-top: 14rpx;
+  margin-top: 18rpx;
 }
 
 .ws-ctrl-label {
   display: block;
-  margin-bottom: 10rpx;
-  color: #64748B;
+  margin-bottom: 12rpx;
+  color: #6B7280;
   font-size: 22rpx;
-  font-weight: 700;
+  font-weight: 660;
+  letter-spacing: 0.2rpx;
 }
 
 .ws-pill-row {
   display: flex;
   flex-wrap: nowrap;
-  gap: 8rpx;
+  gap: 10rpx;
 }
 
 .ws-pill-row-wrap {
@@ -231,48 +267,52 @@
 
 .ws-pill-row-wrap .ws-pill {
   flex: 1 1 auto;
-  padding: 0 16rpx;
+  padding: 0 18rpx;
 }
 
 .ws-filter-row {
-  margin-bottom: 8rpx;
+  margin-bottom: 10rpx;
 }
 
+/* 轻奢留白选项胶囊：未选暖灰柔底无框，选中浅香槟金暖底 + 1px 香槟金描边 + 深海蓝锐字 */
 .ws-pill {
   flex: 1;
   min-width: 0;
-  min-height: 60rpx;
+  min-height: 62rpx;
   padding: 0 6rpx;
+  box-sizing: border-box;
   border-radius: 14rpx;
-  background: #FAF8F5;
-  border: 1rpx solid #EFECE6;
+  background: #F5F2EB;
+  border: 1px solid transparent;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 4rpx;
-  color: #1E293B;
+  color: #3B4959;
   font-size: 22rpx;
-  font-weight: 720;
+  font-weight: 660;
   white-space: nowrap;
 }
 
 .ws-pill.on {
-  background: #102B48;
-  border-color: #102B48;
-  color: #F6E2B5;
+  background: #FBF4E6;
+  border: 1px solid #C9A35E;
+  color: #102B48;
+  font-weight: 780;
 }
 
 .ws-pill.locked {
-  color: #64748B;
+  background: #F7F5F0;
+  color: #7C8794;
 }
 
 .ws-pill-vip {
   padding: 1rpx 5rpx;
   border-radius: 6rpx;
-  background: rgba(197, 160, 89, 0.22);
+  background: rgba(201, 163, 94, 0.18);
   color: #8C631E;
   font-size: 16rpx;
-  font-weight: 800;
+  font-weight: 780;
 }
 
 .ws-tax-bar {
@@ -317,11 +357,11 @@
 }
 
 .ws-gold-unlock {
-  margin-top: 14rpx;
-  padding: 14rpx 18rpx;
+  margin-top: 16rpx;
+  padding: 15rpx 18rpx;
   border-radius: 14rpx;
-  background: #FDF8EE;
-  border: 1rpx solid rgba(197, 160, 89, 0.5);
+  background: #FBF5E8;
+  border: 1rpx solid rgba(201, 163, 94, 0.46);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -334,30 +374,49 @@
 .ws-gu-txt {
   color: #7C5313;
   font-size: 22rpx;
-  font-weight: 760;
+  font-weight: 740;
   text-align: center;
   line-height: 1.45;
 }
 
 .ws-donut-board {
-  margin-top: 16rpx;
+  margin-top: 18rpx;
   padding: 20rpx 0 16rpx;
-  border-top: 1rpx solid #EFECE6;
+  border-top: 1rpx solid #F2EEE6;
   display: flex;
   align-items: center;
-  gap: 20rpx;
+  gap: 22rpx;
+}
+
+/* 私行深蓝香槟金环形成果主卡（家庭总账 / 月领反推全舱焦点） */
+.ws-donut-board.ws-donut-hero {
+  margin-top: 20rpx;
+  padding: 26rpx 24rpx;
+  border-top: none;
+  border-radius: 22rpx;
+  background: linear-gradient(138deg, #0E233E 0%, #132C4D 52%, #173357 100%);
+  border: 1rpx solid rgba(230, 198, 135, 0.34);
+  box-shadow: 0 14rpx 32rpx rgba(14, 35, 62, 0.16);
+}
+
+.ws-donut-dial {
+  padding: 8rpx;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 8rpx 20rpx rgba(6, 18, 34, 0.28);
+  flex-shrink: 0;
 }
 
 .ws-donut-wrap {
   position: relative;
-  width: 156rpx;
-  height: 156rpx;
+  width: 152rpx;
+  height: 152rpx;
   flex-shrink: 0;
 }
 
 .ws-donut-img {
-  width: 156rpx;
-  height: 156rpx;
+  width: 152rpx;
+  height: 152rpx;
   display: block;
 }
 
@@ -395,38 +454,63 @@
 .ws-cf-kicker {
   display: block;
   color: #8C631E;
-  font-size: 23rpx;
-  font-weight: 740;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.ws-donut-hero .ws-cf-kicker {
+  color: #E6C687;
 }
 
 .ws-cf-annual-row {
   display: flex;
   align-items: baseline;
-  gap: 6rpx;
-  margin-top: 6rpx;
+  gap: 8rpx;
+  margin-top: 8rpx;
 }
 
 .ws-cf-annual {
   color: #102B48;
-  font-size: 44rpx;
-  font-weight: 860;
+  font-size: 46rpx;
+  font-weight: 840;
   font-variant-numeric: tabular-nums;
-  line-height: 1.1;
+  line-height: 1.08;
+}
+
+.ws-donut-hero .ws-cf-annual {
+  color: #FFFFFF;
 }
 
 .ws-cf-unit {
   color: #475569;
-  font-size: 23rpx;
-  font-weight: 700;
+  font-size: 22rpx;
+  font-weight: 680;
+}
+
+.ws-donut-hero .ws-cf-unit {
+  color: rgba(230, 198, 135, 0.88);
 }
 
 .ws-cf-sub {
   display: block;
-  margin-top: 8rpx;
+  margin-top: 10rpx;
   color: #475569;
   font-size: 22rpx;
-  font-weight: 600;
+  font-weight: 580;
   font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+
+.ws-donut-hero .ws-cf-sub {
+  color: rgba(222, 232, 246, 0.82);
+  font-size: 21rpx;
+}
+
+.ws-donut-hero .ws-ov-desc {
+  color: #FFFDF9;
+  font-size: 23rpx;
+  font-weight: 600;
+  margin-top: 8rpx;
 }
 
 /* ==================== 总账 #11 / 黄金压测 #15 / 一页内参 #23 ==================== */
@@ -568,28 +652,42 @@
 .ws-rebal-amt.is-add { color: #15803D; }
 .ws-rebal-amt.is-trim { color: #B45309; }
 
-/* 3 列私行数字仪表条 */
+/* 3 列私行数字仪表条（支持升级为深海蓝香槟金主焦点卡 .ws-kpi-hero） */
 .ws-kpi-grid-3 {
-  margin-top: 16rpx;
-  padding: 18rpx 0;
-  border-top: 1rpx solid #EFECE6;
-  border-bottom: 1rpx solid #EFECE6;
+  margin-top: 18rpx;
+  padding: 20rpx 0;
+  border-top: 1rpx solid #F2EEE6;
+  border-bottom: 1rpx solid #F2EEE6;
   display: flex;
-  gap: 10rpx;
+  gap: 0;
+}
+
+.ws-kpi-grid-3.ws-kpi-hero {
+  margin-top: 20rpx;
+  padding: 28rpx 12rpx 26rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(138deg, #0E233E 0%, #132C4D 52%, #173357 100%);
+  border: 1rpx solid rgba(230, 198, 135, 0.34);
+  box-shadow: 0 14rpx 32rpx rgba(14, 35, 62, 0.16);
 }
 
 .ws-kpi-cell {
   flex: 1;
   min-width: 0;
+  padding: 0 8rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
 }
 
+.ws-kpi-hero .ws-kpi-sep {
+  border-left: 1rpx solid rgba(255, 255, 255, 0.12);
+}
+
 .ws-kpi-val {
   font-size: 32rpx;
-  font-weight: 860;
+  font-weight: 840;
   font-variant-numeric: tabular-nums;
   color: #102B48;
   line-height: 1.15;
@@ -599,18 +697,36 @@
 .ws-kpi-val.is-up { color: #C83A2B; }
 .ws-kpi-val.is-down { color: #15803D; }
 
+.ws-kpi-hero .ws-kpi-val {
+  font-size: 34rpx;
+  color: #FFFFFF;
+}
+
+.ws-kpi-hero .ws-kpi-val.is-navy { color: #FFFFFF; }
+.ws-kpi-hero .ws-kpi-val.is-gold { color: #E6C687; }
+.ws-kpi-hero .ws-kpi-val.is-up { color: #FF9084; }
+.ws-kpi-hero .ws-kpi-val.is-down { color: #6EE7B7; }
+
 .ws-kpi-lbl {
-  margin-top: 6rpx;
+  margin-top: 8rpx;
   color: #475569;
   font-size: 21rpx;
-  font-weight: 700;
+  font-weight: 660;
+}
+
+.ws-kpi-hero .ws-kpi-lbl {
+  color: rgba(225, 234, 247, 0.74);
 }
 
 .ws-kpi-sub {
-  margin-top: 3rpx;
+  margin-top: 4rpx;
   color: #8C631E;
   font-size: 19rpx;
-  font-weight: 660;
+  font-weight: 640;
+}
+
+.ws-kpi-hero .ws-kpi-sub {
+  color: #E6C687;
 }
 
 .ws-stress-compare {
@@ -813,9 +929,11 @@
 }
 
 .ws-month-detail {
-  margin-top: 12rpx;
-  padding: 12rpx 0 4rpx;
-  border-top: 1rpx solid #EFECE6;
+  margin-top: 14rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 14rpx;
+  background: #FAF7F0;
+  border: 1rpx solid #EDE5D5;
   display: flex;
   flex-direction: column;
   gap: 4rpx;
@@ -1003,26 +1121,27 @@
   height: 76rpx;
   line-height: 76rpx;
   border-radius: 16rpx;
-  background: #102B48;
-  color: #F6E2B5;
+  background: linear-gradient(135deg, #0E233E 0%, #173357 100%);
+  color: #F5E1B5;
   font-size: 25rpx;
-  font-weight: 780;
+  font-weight: 760;
   text-align: center;
+  box-shadow: 0 8rpx 20rpx rgba(14, 35, 62, 0.16);
 }
 
 .ws-ghost-btn {
   height: 76rpx;
   line-height: 76rpx;
   border-radius: 16rpx;
-  background: #FAF8F5;
-  border: 1rpx solid #E3DCCD;
+  background: #FAF7F0;
+  border: 1rpx solid #E4D9C3;
   color: #102B48;
   font-size: 25rpx;
-  font-weight: 760;
+  font-weight: 740;
   text-align: center;
 }
 
-/* ==================== Tab 2: 打新 (打和 + 账本 + 红黑榜) ==================== */
+/* ==================== Tab 2: 打新 (打新算账 + 账本 + 红黑榜) ==================== */
 .ws-ipo-scroll {
   width: 100%;
   white-space: nowrap;
@@ -1030,132 +1149,194 @@
 
 .ws-ipo-chips {
   display: inline-flex;
-  gap: 10rpx;
-  padding: 2rpx 0 6rpx;
+  gap: 12rpx;
+  padding: 4rpx 2rpx 8rpx;
 }
 
 .ws-ipo-chip {
   display: inline-flex;
   flex-direction: column;
-  padding: 12rpx 18rpx;
+  box-sizing: border-box;
+  padding: 14rpx 22rpx;
   border-radius: 16rpx;
-  background: #FAF8F5;
-  border: 1rpx solid #EFECE6;
+  background: #F5F2EB;
+  border: 1px solid transparent;
   min-width: 144rpx;
 }
 
 .ws-ipo-chip.on {
-  background: #102B48;
-  border-color: #102B48;
+  background: #FBF4E6;
+  border: 1px solid #C9A35E;
+  box-shadow: 0 4rpx 14rpx rgba(201, 163, 94, 0.14);
 }
 
 .ws-ic-name {
-  color: #102B48;
-  font-size: 24rpx;
-  font-weight: 780;
+  color: #1E293B;
+  font-size: 25rpx;
+  font-weight: 740;
 }
 
 .ws-ic-sub {
-  margin-top: 2rpx;
-  color: #64748B;
+  margin-top: 3rpx;
+  color: #7B8794;
   font-size: 20rpx;
   font-variant-numeric: tabular-nums;
 }
 
-.ws-ipo-chip.on .ws-ic-name { color: #F6E2B5; }
-.ws-ipo-chip.on .ws-ic-sub { color: rgba(246, 226, 181, 0.76); }
+.ws-ipo-chip.on .ws-ic-name {
+  color: #102B48;
+  font-weight: 820;
+}
+
+.ws-ipo-chip.on .ws-ic-sub {
+  color: #8C631E;
+  font-weight: 660;
+}
 
 .ws-ipo-meta-line {
   margin-top: 12rpx;
   padding-bottom: 14rpx;
-  border-bottom: 1rpx solid #EFECE6;
+  border-bottom: 1rpx solid #F2EEE6;
 }
 
 .ws-im-txt {
-  color: #526378;
+  color: #64748B;
   font-size: 22rpx;
   font-variant-numeric: tabular-nums;
 }
 
+/* 全舱唯一核心成果主卡：深海蓝 #0E233E→#173357 渐变 × 纯白大数 × 香槟金 #E6C687 关键指标 */
 .ws-be-hero {
-  margin-top: 16rpx;
-  padding: 18rpx 0 16rpx;
-  border-top: 1rpx solid #EFECE6;
-  border-bottom: 1rpx solid #EFECE6;
+  margin-top: 22rpx;
+  padding: 28rpx 28rpx 24rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(138deg, #0E233E 0%, #132C4D 52%, #173357 100%);
+  border: 1rpx solid rgba(230, 198, 135, 0.34);
+  box-shadow: 0 14rpx 32rpx rgba(14, 35, 62, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.ws-be-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.ws-be-kicker {
+  color: #E6C687;
+  font-size: 22rpx;
+  font-weight: 680;
+  letter-spacing: 0.3rpx;
+}
+
+.ws-be-val-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14rpx;
+  margin-top: 4rpx;
+}
+
+.ws-be-gain {
+  color: #FFFFFF;
+  font-size: 52rpx;
+  font-weight: 840;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5rpx;
+  line-height: 1.06;
+}
+
+.ws-be-gain-md {
+  font-size: 40rpx;
+  letter-spacing: 0;
+}
+
+.ws-be-gain-sm {
+  font-size: 36rpx;
+  letter-spacing: 0;
+}
+
+.ws-be-px-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4rpx;
+  flex-shrink: 0;
+}
+
+.ws-be-px-lbl {
+  color: rgba(230, 198, 135, 0.78);
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+.ws-be-px {
+  color: #E6C687;
+  font-size: 30rpx;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  flex-shrink: 0;
+}
+
+.ws-be-divider {
+  height: 1rpx;
+  margin: 20rpx 0 16rpx;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ws-be-foot {
   display: flex;
   flex-direction: column;
   gap: 6rpx;
 }
 
-.ws-be-kicker {
-  color: #8C631E;
-  font-size: 22rpx;
-  font-weight: 740;
-}
-
-.ws-be-val-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10rpx;
-  margin-top: 4rpx;
-}
-
-.ws-be-gain {
-  color: #102B48;
-  font-size: 40rpx;
-  font-weight: 860;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
-}
-
-.ws-be-px {
-  color: #8C631E;
-  font-size: 25rpx;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-
 .ws-be-cost {
-  color: #334155;
+  color: rgba(255, 253, 249, 0.92);
   font-size: 23rpx;
-  font-weight: 720;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .ws-be-break {
-  color: #64748B;
+  color: rgba(219, 230, 245, 0.74);
   font-size: 21rpx;
-  line-height: 1.45;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
 
 .ws-matrix {
-  margin-top: 14rpx;
-}
-
-.ws-matrix-head,
-.ws-matrix-row {
-  display: flex;
-  align-items: center;
-  padding: 12rpx 0;
-  border-bottom: 1rpx solid #EFECE6;
+  margin-top: 12rpx;
 }
 
 .ws-matrix-head {
-  color: #64748B;
+  display: flex;
+  align-items: center;
+  padding: 14rpx 14rpx;
+  border-radius: 12rpx;
+  background: #F8F5EE;
+  color: #74808E;
   font-size: 21rpx;
-  font-weight: 720;
+  font-weight: 680;
+}
+
+.ws-matrix-row {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 14rpx;
+  border-bottom: 1rpx solid #F2EEE6;
 }
 
 .ws-matrix-row:last-child { border-bottom: none; }
 
 .ws-matrix-row.is-be {
-  background: #FAF8F5;
-  padding-left: 8rpx;
-  padding-right: 8rpx;
-  border-radius: 10rpx;
+  margin: 6rpx 0;
+  padding: 18rpx 14rpx;
+  background: #FBF5E8;
+  border: 1rpx solid rgba(201, 163, 94, 0.36);
+  border-radius: 14rpx;
 }
 
 .ws-mx-c1 { width: 32%; }
@@ -1163,29 +1344,31 @@
 .ws-mx-c3 { width: 24%; text-align: right; }
 .ws-mx-c4 { width: 22%; text-align: right; }
 
-.ws-mx-lbl { color: #102B48; font-size: 23rpx; font-weight: 740; }
-.ws-mx-num { color: #334155; font-size: 23rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
-.ws-mx-num.is-up { color: #C83A2B; }
-.ws-mx-num.is-down { color: #15803D; }
-.ws-mx-num.is-be { color: #8C631E; font-weight: 820; }
+.ws-mx-lbl { color: #102B48; font-size: 23rpx; font-weight: 720; }
+.ws-mx-num { color: #334155; font-size: 23rpx; font-weight: 680; font-variant-numeric: tabular-nums; }
+.ws-mx-num.is-up { color: #C83A2B; font-weight: 760; }
+.ws-mx-num.is-down { color: #15803D; font-weight: 760; }
+.ws-mx-num.is-be { color: #8A6019; font-weight: 820; }
 
 .ws-risk-strip {
-  margin-top: 14rpx;
-  padding: 14rpx 16rpx;
+  margin-top: 16rpx;
+  padding: 16rpx 18rpx;
   border-radius: 14rpx;
-  background: #FAF8F5;
-  border-left: 6rpx solid #102B48;
+  background: #FAF7F0;
+  border: 1rpx solid #EDE5D5;
+  border-left: 5rpx solid #102B48;
 }
 
 .ws-risk-strip.is-warn {
-  background: #FFF9EE;
+  background: #FBF6EA;
+  border-color: rgba(201, 163, 94, 0.32);
   border-left-color: #C5A059;
 }
 
 .ws-risk-txt {
-  color: #334155;
+  color: #3D4B5C;
   font-size: 22rpx;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .ws-ledger-entry {
@@ -1308,7 +1491,17 @@
 .ws-ov-result {
   margin-top: 16rpx;
   padding-top: 16rpx;
-  border-top: 1rpx solid #EFECE6;
+  border-top: 1rpx solid #F2EEE6;
+}
+
+.ws-ov-result.ws-ov-hero {
+  margin-top: 22rpx;
+  padding: 26rpx 26rpx 24rpx;
+  border-top: none;
+  border-radius: 22rpx;
+  background: linear-gradient(138deg, #0E233E 0%, #132C4D 52%, #173357 100%);
+  border: 1rpx solid rgba(230, 198, 135, 0.34);
+  box-shadow: 0 14rpx 32rpx rgba(14, 35, 62, 0.16);
 }
 
 .ws-ov-badge-row {
@@ -1321,16 +1514,24 @@
 .ws-ov-score {
   color: #64748B;
   font-size: 22rpx;
-  font-weight: 680;
+  font-weight: 660;
   font-variant-numeric: tabular-nums;
+}
+
+.ws-ov-hero .ws-ov-score {
+  color: #E6C687;
 }
 
 .ws-ov-title {
   display: block;
-  margin-top: 10rpx;
+  margin-top: 12rpx;
   color: #102B48;
-  font-size: 29rpx;
+  font-size: 30rpx;
   font-weight: 820;
+}
+
+.ws-ov-hero .ws-ov-title {
+  color: #FFFFFF;
 }
 
 .ws-ov-desc {
@@ -1338,7 +1539,18 @@
   margin-top: 6rpx;
   color: #526378;
   font-size: 22rpx;
-  line-height: 1.5;
+  line-height: 1.55;
+}
+
+.ws-ov-hero .ws-ov-desc {
+  margin-top: 0;
+  color: rgba(222, 232, 246, 0.82);
+}
+
+.ws-ov-hero .ws-node-badge {
+  background: rgba(230, 198, 135, 0.2);
+  border: 1rpx solid rgba(230, 198, 135, 0.45);
+  color: #F3DDA8;
 }
 
 .ws-fee-compare {
@@ -1459,19 +1671,20 @@
 }
 
 .ws-mpill {
-  padding: 5rpx 14rpx;
+  padding: 6rpx 16rpx;
   border-radius: 999rpx;
-  background: #FAF8F5;
-  border: 1rpx solid #EFECE6;
+  background: #F5F2EB;
+  border: 1px solid transparent;
   color: #475569;
   font-size: 21rpx;
-  font-weight: 700;
+  font-weight: 660;
 }
 
 .ws-mpill.on {
-  background: #102B48;
-  border-color: #102B48;
-  color: #F6E2B5;
+  background: #FBF4E6;
+  border: 1px solid #C9A35E;
+  color: #102B48;
+  font-weight: 760;
 }
 
 /* ==================== Tab 4: 雷达 (交叉雷达 + 季报对比单 #7 + 自选) ==================== */
@@ -1480,19 +1693,20 @@
   align-items: center;
   justify-content: space-between;
   gap: 12rpx;
-  margin-bottom: 14rpx;
+  margin-bottom: 16rpx;
 }
 
 .ws-panel-title {
   color: #102B48;
-  font-size: 27rpx;
-  font-weight: 820;
+  font-size: 28rpx;
+  font-weight: 800;
+  letter-spacing: 0.2rpx;
 }
 
 .ws-panel-meta {
   color: #8C631E;
   font-size: 22rpx;
-  font-weight: 720;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -1501,23 +1715,24 @@
   flex-wrap: wrap;
   gap: 10rpx;
   padding-bottom: 16rpx;
-  border-bottom: 1rpx solid #EFECE6;
+  border-bottom: 1rpx solid #F2EEE6;
 }
 
 .ws-qchip {
   padding: 8rpx 18rpx;
   border-radius: 999rpx;
-  background: #FAF8F5;
-  border: 1rpx solid #E5E0D5;
-  color: #334155;
+  background: #F5F2EB;
+  border: 1px solid transparent;
+  color: #3B4959;
   font-size: 22rpx;
-  font-weight: 680;
+  font-weight: 660;
 }
 
 .ws-qchip.on {
-  background: #102B48;
-  border-color: #102B48;
-  color: #F6E2B5;
+  background: #FBF4E6;
+  border: 1px solid #C9A35E;
+  color: #102B48;
+  font-weight: 760;
 }
 
 .ws-radar-list {
@@ -1558,10 +1773,11 @@
 }
 
 .ws-guru-chip {
-  padding: 2rpx 10rpx;
-  border-radius: 6rpx;
-  background: #102B48;
-  color: #F6E2B5;
+  padding: 3rpx 12rpx;
+  border-radius: 8rpx;
+  background: #EEF2F7;
+  border: 1rpx solid #D9E2EC;
+  color: #102B48;
   font-size: 20rpx;
   font-weight: 760;
   flex-shrink: 0;
@@ -1757,17 +1973,18 @@
   flex-shrink: 0;
   padding: 8rpx 18rpx;
   border-radius: 999rpx;
-  background: #FAF8F5;
-  border: 1rpx solid #D8CEBC;
-  color: #102B48;
+  background: #F5F2EB;
+  border: 1px solid transparent;
+  color: #3B4959;
   font-size: 22rpx;
-  font-weight: 760;
+  font-weight: 700;
 }
 
 .ws-star-btn.on {
-  background: #102B48;
-  border-color: #102B48;
-  color: #F6E2B5;
+  background: #FBF4E6;
+  border: 1px solid #C9A35E;
+  color: #102B48;
+  font-weight: 780;
 }
 
 .ws-range-wrap {
@@ -1866,17 +2083,18 @@
   flex-shrink: 0;
   padding: 7rpx 16rpx;
   border-radius: 999rpx;
-  background: #FAF8F5;
-  border: 1rpx solid #E2DDD2;
+  background: #F5F2EB;
+  border: 1px solid transparent;
   color: #475569;
   font-size: 21rpx;
-  font-weight: 720;
+  font-weight: 680;
 }
 
 .ws-check-pill.on {
-  background: #102B48;
-  border-color: #102B48;
-  color: #F6E2B5;
+  background: #FBF4E6;
+  border: 1px solid #C9A35E;
+  color: #102B48;
+  font-weight: 760;
 }
 
 .ws-manage-strip {
@@ -2105,8 +2323,8 @@
 }
 
 .ws-sheet-btn-pri {
-  background: #102B48;
-  color: #F6E2B5;
+  background: linear-gradient(135deg, #0E233E 0%, #173357 100%);
+  color: #F5E1B5;
 }
 
 .page-nav {
@@ -2120,10 +2338,10 @@
   padding: 18rpx 12rpx;
   border-radius: 18rpx;
   background: #ffffff;
-  border: 1rpx solid #EFECE6;
-  color: #334155;
+  border: 1rpx solid rgba(16, 43, 72, 0.06);
+  color: #3D4B5C;
   font-size: 25rpx;
-  font-weight: 680;
+  font-weight: 660;
   text-align: center;
 }
 
@@ -2133,61 +2351,64 @@
   .ws-sub-bar.is-4 .ws-sub-pill { font-size: 20rpx; }
   .ws-donut-board { flex-direction: column; align-items: flex-start; }
   .ws-cf-annual { font-size: 38rpx; }
-  .ws-be-gain { font-size: 34rpx; }
+  .ws-be-gain { font-size: 42rpx; }
+  .ws-be-gain-md { font-size: 34rpx; }
+  .ws-be-gain-sm { font-size: 30rpx; }
 }
 
 /* ==================== 0.8.7 新增模块样式（零通配符/零裸伪类） ==================== */
 
 /* #14 黄金 4 渠道买法比价器 */
 .ws-gc-hero {
-  margin-top: 16rpx;
-  padding: 20rpx 22rpx;
-  border-radius: 18rpx;
-  background: linear-gradient(142deg, #0C2038 0%, #102B48 65%, #1B3D64 100%);
-  border: 1rpx solid rgba(197, 160, 89, 0.42);
+  margin-top: 20rpx;
+  padding: 28rpx 26rpx 24rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(138deg, #0E233E 0%, #132C4D 52%, #173357 100%);
+  border: 1rpx solid rgba(230, 198, 135, 0.34);
+  box-shadow: 0 14rpx 32rpx rgba(14, 35, 62, 0.16);
 }
 
 .ws-gc-kicker {
   display: block;
-  color: #F3DDA8;
-  font-size: 20rpx;
-  font-weight: 720;
+  color: #E6C687;
+  font-size: 21rpx;
+  font-weight: 680;
 }
 
 .ws-gc-headline {
   display: block;
-  margin-top: 8rpx;
-  color: #FFFDF9;
-  font-size: 29rpx;
-  font-weight: 840;
-  line-height: 1.38;
+  margin-top: 10rpx;
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 820;
+  line-height: 1.4;
 }
 
 .ws-gc-sub {
   display: block;
-  margin-top: 8rpx;
-  color: rgba(235, 241, 250, 0.82);
+  margin-top: 0;
+  color: rgba(219, 230, 245, 0.78);
   font-size: 21rpx;
-  line-height: 1.48;
+  line-height: 1.5;
 }
 
 .ws-gc-list {
-  margin-top: 16rpx;
+  margin-top: 18rpx;
   display: flex;
   flex-direction: column;
   gap: 14rpx;
 }
 
 .ws-gc-row {
-  padding: 18rpx 18rpx;
-  border-radius: 16rpx;
-  background: #FAF8F5;
-  border: 1rpx solid #EFECE6;
+  padding: 20rpx 20rpx;
+  border-radius: 18rpx;
+  background: #FAF8F3;
+  border: 1rpx solid #EDE7DC;
 }
 
 .ws-gc-row.is-best {
-  background: #FFFDF8;
-  border-color: rgba(197, 160, 89, 0.55);
+  background: #FBF5E8;
+  border: 1px solid rgba(201, 163, 94, 0.5);
 }
 
 .ws-gc-head {
@@ -2310,18 +2531,18 @@
 .ws-cmp-card {
   flex: 1;
   min-width: 0;
-  padding: 16rpx 16rpx 14rpx;
-  border-radius: 16rpx;
-  background: #FAF8F5;
-  border: 1rpx solid #EFECE6;
+  padding: 20rpx 18rpx 16rpx;
+  border-radius: 18rpx;
+  background: #FAF8F3;
+  border: 1rpx solid #EDE7DC;
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
+  gap: 9rpx;
 }
 
 .ws-cmp-card.is-gold {
-  background: #FFFDF8;
-  border-color: rgba(197, 160, 89, 0.5);
+  background: #FBF5E8;
+  border: 1px solid rgba(201, 163, 94, 0.44);
 }
 
 .ws-cmp-top {
@@ -2457,12 +2678,13 @@
 
 .ws-cf-add-btn {
   flex-shrink: 0;
-  padding: 10rpx 18rpx;
+  padding: 9rpx 18rpx;
   border-radius: 999rpx;
-  background: #102B48;
-  color: #F6E2B5;
+  background: #FBF4E6;
+  border: 1px solid #C9A35E;
+  color: #102B48;
   font-size: 21rpx;
-  font-weight: 780;
+  font-weight: 760;
   white-space: nowrap;
 }
 
@@ -2591,12 +2813,14 @@
 }
 
 .ws-cd-kpi.is-navy {
-  background: #102B48;
+  background: linear-gradient(138deg, #0E233E 0%, #132C4D 52%, #173357 100%);
+  border: 1rpx solid rgba(230, 198, 135, 0.34);
+  box-shadow: 0 10rpx 24rpx rgba(14, 35, 62, 0.14);
 }
 
 .ws-cd-kpi.is-gold {
-  background: #FAF8F5;
-  border: 1rpx solid rgba(197, 160, 89, 0.5);
+  background: #FBF5E8;
+  border: 1px solid rgba(201, 163, 94, 0.45);
 }
 
 .ws-cd-klbl {
@@ -2701,11 +2925,12 @@
   height: 76rpx;
   line-height: 76rpx;
   border-radius: 16rpx;
-  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
+  background: linear-gradient(135deg, #E8C98A 0%, #C9A154 100%);
   color: #102B48;
   font-size: 25rpx;
-  font-weight: 820;
+  font-weight: 800;
   text-align: center;
+  box-shadow: 0 6rpx 16rpx rgba(201, 161, 84, 0.22);
 }
 
 .ws-action-row-compact {

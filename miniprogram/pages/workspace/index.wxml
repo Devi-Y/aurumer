@@ -1,13 +1,13 @@
 <view class="page-shell workspace-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
   <!-- 离线零云端会员工具舱兼容标记（原逻辑哨兵：今日/关注/复盘/站内收件箱/今日变化摘要/待办与节点/为什么/失效条件/inputWatchThesis/inputDecisionNextReview/data-tab="review"） -->
   <view class="workspace-status-card">
-    <view class="ws-hero-top">
-      <text class="ws-vip-pill {{joinedGroup ? 'is-vip' : ''}}">{{statusBadge}}</text>
-      <view wx:if="{{!joinedGroup}}" class="ws-unlock-chip" bindtap="openVipUnlock" role="button" aria-role="button">{{consultOnlyMode ? '会员权益说明 ›' : '解锁年度会员 ›'}}</view>
-      <view wx:elif="{{state.active && dailyCardText}}" class="ws-unlock-chip" bindtap="copyDailyCard" role="button" aria-role="button">复制今日简报</view>
+    <view class="ws-status-left">
+      <view class="ws-status-dot {{joinedGroup ? 'is-vip' : ''}}"></view>
+      <text class="ws-status-txt {{joinedGroup ? 'is-vip' : ''}}">{{statusBadge}}</text>
     </view>
-    <text class="ws-hero-title">望岳私行工具舱</text>
-    <text class="ws-hero-sub">家庭总账 · 现金流复利 · 打新算账 · 身份省税 · 大佬雷达</text>
+    <view wx:if="{{!joinedGroup}}" class="ws-unlock-chip" bindtap="openVipUnlock" role="button" aria-role="button">{{consultOnlyMode ? '会员权益说明 ›' : '解锁年度会员 ›'}}</view>
+    <view wx:elif="{{state.active && dailyCardText}}" class="ws-unlock-chip is-brief" bindtap="copyDailyCard" role="button" aria-role="button">复制今日简报</view>
+    <text wx:else class="ws-status-tag-right">私行专属</text>
   </view>
 
   <!-- 5等宽单行主导航条（高度<=42px，390px屏零换行） -->
@@ -64,13 +64,15 @@
         <text class="ws-gu-txt">{{familyLockPrompt}}</text>
       </view>
 
-      <!-- 私行总账环形仪表 -->
-      <view class="ws-donut-board">
-        <view class="ws-donut-wrap">
-          <image wx:if="{{familyDonutSrc}}" class="ws-donut-img" src="{{familyDonutSrc}}" mode="aspectFit" aria-hidden="true"></image>
-          <view class="ws-donut-center">
-            <text class="ws-dc-val">{{familyLedger.totalText}}</text>
-            <text class="ws-dc-lbl">总资产</text>
+      <!-- 私行总账环形仪表（深海蓝香槟金主卡） -->
+      <view class="ws-donut-board ws-donut-hero">
+        <view class="ws-donut-dial">
+          <view class="ws-donut-wrap">
+            <image wx:if="{{familyDonutSrc}}" class="ws-donut-img" src="{{familyDonutSrc}}" mode="aspectFit" aria-hidden="true"></image>
+            <view class="ws-donut-center">
+              <text class="ws-dc-val">{{familyLedger.totalText}}</text>
+              <text class="ws-dc-lbl">总资产</text>
+            </view>
           </view>
         </view>
         <view class="ws-cashflow-readout">
@@ -183,6 +185,7 @@
       <view class="ws-gc-hero">
         <text class="ws-gc-kicker">实算对比结论 · {{goldChan.budgetText}} × {{goldChan.horizonText}}</text>
         <text class="ws-gc-headline">{{goldChan.headline}}</text>
+        <view class="ws-be-divider"></view>
         <text class="ws-gc-sub">{{goldChan.subConclusion}}</text>
       </view>
 
@@ -261,19 +264,19 @@
         <text class="ws-gu-txt">{{stressLockPrompt}}</text>
       </view>
 
-      <!-- 核心减震指标板 -->
-      <view class="ws-kpi-grid-3">
+      <!-- 核心减震指标板（深海蓝香槟金私行主卡） -->
+      <view class="ws-kpi-grid-3 ws-kpi-hero">
         <view class="ws-kpi-cell">
           <text class="ws-kpi-val is-navy">{{goldStress.maxDrawdownText}}</text>
           <text class="ws-kpi-lbl">历史最大回撤</text>
           <text class="ws-kpi-sub">{{goldStress.drawdownDropText}}</text>
         </view>
-        <view class="ws-kpi-cell">
+        <view class="ws-kpi-cell ws-kpi-sep">
           <text class="ws-kpi-val is-gold">{{goldStress.volText}}</text>
           <text class="ws-kpi-lbl">年化涨跌波动</text>
           <text class="ws-kpi-sub">{{goldStress.volDropText}}</text>
         </view>
-        <view class="ws-kpi-cell">
+        <view class="ws-kpi-cell ws-kpi-sep">
           <text class="ws-kpi-val is-navy">{{goldStress.recoveryText}}</text>
           <text class="ws-kpi-lbl">跌后回本耗时</text>
           <text class="ws-kpi-sub">{{goldStress.fasterRecoveryText}}</text>
@@ -514,13 +517,15 @@
         <text class="ws-gu-txt">{{cfLockPrompt}}</text>
       </view>
 
-      <!-- 结论环图区 -->
-      <view class="ws-donut-board">
-        <view class="ws-donut-wrap">
-          <image wx:if="{{cfDonutSrc}}" class="ws-donut-img" src="{{cfDonutSrc}}" mode="aspectFit" aria-hidden="true"></image>
-          <view class="ws-donut-center">
-            <text class="ws-dc-val">{{cfPlan.blendedYieldText}}</text>
-            <text class="ws-dc-lbl">税后息率</text>
+      <!-- 结论环图区（深海蓝香槟金主卡） -->
+      <view class="ws-donut-board ws-donut-hero">
+        <view class="ws-donut-dial">
+          <view class="ws-donut-wrap">
+            <image wx:if="{{cfDonutSrc}}" class="ws-donut-img" src="{{cfDonutSrc}}" mode="aspectFit" aria-hidden="true"></image>
+            <view class="ws-donut-center">
+              <text class="ws-dc-val">{{cfPlan.blendedYieldText}}</text>
+              <text class="ws-dc-lbl">税后息率</text>
+            </view>
           </view>
         </view>
         <view class="ws-cashflow-readout">
@@ -662,13 +667,18 @@
 
       <!-- 核心月息跃升看板 -->
       <view class="ws-be-hero">
-        <text class="ws-be-kicker">红利再投滚雪球 · 第1年 vs 第10年月均被动现金流</text>
-        <view class="ws-be-val-row">
-          <text class="ws-be-gain">{{cfSnowball.year1MonthlyText}} → {{cfSnowball.year10MonthlyText}}</text>
-          <text class="ws-be-px">{{cfSnowball.year10MultiplierText}}</text>
+        <view class="ws-be-main">
+          <text class="ws-be-kicker">红利再投滚雪球 · 第1年 vs 第10年月均被动现金流</text>
+          <view class="ws-be-val-row">
+            <text class="ws-be-gain ws-be-gain-sm">{{cfSnowball.year1MonthlyText}} → {{cfSnowball.year10MonthlyText}}</text>
+            <text class="ws-be-px">{{cfSnowball.year10MultiplierText}}</text>
+          </view>
         </view>
-        <text class="ws-be-cost">第10年末总资产 {{cfSnowball.year10TotalText}}（纯复利增量 {{cfSnowball.year10GainText}}）</text>
-        <text class="ws-be-break">对比「每年领息花掉」：第10年月息多领 {{cfSnowball.year10ExtraMonthlyText}} · 资产多出 {{cfSnowball.year10DiffWanText}}</text>
+        <view class="ws-be-divider"></view>
+        <view class="ws-be-foot">
+          <text class="ws-be-cost">第10年末总资产 {{cfSnowball.year10TotalText}}（纯复利增量 {{cfSnowball.year10GainText}}）</text>
+          <text class="ws-be-break">对比「每年领息花掉」：第10年月息多领 {{cfSnowball.year10ExtraMonthlyText}} · 资产多出 {{cfSnowball.year10DiffWanText}}</text>
+        </view>
       </view>
 
       <!-- 双色堆叠条：投入本金 vs 红利复利 -->
@@ -815,14 +825,20 @@
 
       <view class="ws-be-hero">
         <view class="ws-be-main">
-          <text class="ws-be-kicker">中签 {{ipoResult.lotsWon}} 手保本涨幅（{{ipoResult.leverage === 1 ? '现金打新' : ipoResult.leverage + '倍借钱打新'}} · 涨超即可保本）</text>
+          <text class="ws-be-kicker">中签 {{ipoResult.lotsWon}} 手保本涨幅（{{ipoResult.leverage === 1 ? '现金打新' : ipoResult.leverage + '倍借钱打新'}}）</text>
           <view class="ws-be-val-row">
             <text class="ws-be-gain">{{ipoResult.breakevenGainText}}</text>
-            <text class="ws-be-px">保本卖价 {{ipoResult.breakevenPriceText}}</text>
+            <view class="ws-be-px-box">
+              <text class="ws-be-px-lbl">保本卖价</text>
+              <text class="ws-be-px">{{ipoResult.breakevenPriceText}}</text>
+            </view>
           </view>
         </view>
-        <text class="ws-be-cost">中签与卖出总费用 {{ipoResult.totalFrictionText}}</text>
-        <text class="ws-be-break">{{ipoResult.breakdownText}}</text>
+        <view class="ws-be-divider"></view>
+        <view class="ws-be-foot">
+          <text class="ws-be-cost">总费用 {{ipoResult.totalFrictionText}}</text>
+          <text class="ws-be-break">{{ipoResult.breakdownText}}</text>
+        </view>
       </view>
 
       <view class="ws-control-group">
@@ -926,18 +942,18 @@
         <text class="ws-panel-meta">{{ipoLedgerLimitLabel}}</text>
       </view>
 
-      <view class="ws-kpi-grid-3">
+      <view class="ws-kpi-grid-3 ws-kpi-hero">
         <view class="ws-kpi-cell">
           <text class="ws-kpi-val is-{{ipoLedger.netTone}}">{{ipoLedger.totalNetHkdText}}</text>
           <text class="ws-kpi-lbl">累计净盈亏</text>
           <text class="ws-kpi-sub">约 {{ipoLedger.totalNetCnyText}}</text>
         </view>
-        <view class="ws-kpi-cell">
+        <view class="ws-kpi-cell ws-kpi-sep">
           <text class="ws-kpi-val is-navy">{{ipoLedger.winRateText}}</text>
           <text class="ws-kpi-lbl">实战胜率</text>
           <text class="ws-kpi-sub">{{ipoLedger.winCount}}/{{ipoLedger.totalCount}} 笔收正</text>
         </view>
-        <view class="ws-kpi-cell">
+        <view class="ws-kpi-cell ws-kpi-sep">
           <text class="ws-kpi-val is-gold">{{ipoLedger.totalFeeText}}</text>
           <text class="ws-kpi-lbl">总手续费</text>
           <text class="ws-kpi-sub">本机加密留档</text>
@@ -1108,12 +1124,13 @@
           </view>
         </view>
 
-        <view class="ws-ov-result">
+        <view class="ws-ov-result ws-ov-hero">
           <view class="ws-ov-badge-row">
             <text class="ws-node-badge is-{{overseas.match.tone}}">{{overseas.match.badge}}</text>
             <text class="ws-ov-score">优才自评 {{overseas.qmas.score}}/{{overseas.qmas.total}} 项（门槛6项）</text>
           </view>
           <text class="ws-ov-title">{{overseas.match.title}}</text>
+          <view class="ws-be-divider"></view>
           <text class="ws-ov-desc">{{overseas.match.summary}}</text>
         </view>
 
@@ -1344,11 +1361,17 @@
 
         <!-- 1年 & 10年税差对比主示数 -->
         <view class="ws-be-hero">
-          <text class="ws-be-kicker">{{taxDiff.holdingText}} × {{taxDiff.yieldText}} 股息（年税前 {{taxDiff.annualGrossText}}）</text>
-          <view class="ws-be-val-row">
-            <text class="ws-be-gain">10年差 {{taxDiff.saved10yText}}</text>
-            <text class="ws-be-px">1年差 {{taxDiff.saved1yText}}</text>
+          <view class="ws-be-main">
+            <text class="ws-be-kicker">{{taxDiff.holdingText}} × {{taxDiff.yieldText}} 股息（年税前 {{taxDiff.annualGrossText}}）</text>
+            <view class="ws-be-val-row">
+              <text class="ws-be-gain ws-be-gain-md">10年差 {{taxDiff.saved10yText}}</text>
+              <view class="ws-be-px-box">
+                <text class="ws-be-px-lbl">1年差</text>
+                <text class="ws-be-px">{{taxDiff.saved1yText}}</text>
+              </view>
+            </view>
           </view>
+          <view class="ws-be-divider"></view>
           <text class="ws-be-break">{{taxDiff.ruleSummary}}</text>
         </view>
 

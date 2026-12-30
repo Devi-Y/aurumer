@@ -79,6 +79,7 @@ const MARKET_TAG = { hk: "港股", us: "美股", a: "A股", gold: "黄金", guru
 const SERIES_FLOAT_KEYS = new Set(["klines", "weekKlines", "history", "series"]);
 const ROUND3_SCALAR_KEYS = new Set(["weight", "freeCashFlow"]);
 const KEEP_NULL_KEYS = new Set([
+  "putCall",
   "pe",
   "grossMargin",
   "operatingCashFlow",

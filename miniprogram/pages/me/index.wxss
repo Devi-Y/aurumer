@@ -323,6 +323,7 @@
 .vpc-price-line {
   display: flex;
   align-items: baseline;
+  gap: 2rpx;
 }
 
 .vpc-price {
@@ -339,14 +340,26 @@
 }
 
 .vpc-unit {
-  font-size: 26rpx;
-  font-weight: 700;
-  color: #102B48;
+  font-size: 25rpx;
+  font-weight: 640;
+  color: #526378;
+}
+
+.vpc-origin-price {
+  display: block;
+  margin-top: 8rpx;
+  color: #9A8D7A;
+  font-size: 22rpx;
+  font-weight: 560;
+  line-height: 1.25;
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .vpc-sub {
   display: block;
-  margin-top: 10rpx;
+  margin-top: 12rpx;
   font-size: 23rpx;
   font-weight: 700;
   color: #102B48;
@@ -437,6 +450,17 @@
 
 .me-step-node.is-now .me-step-val {
   color: #ffffff;
+}
+
+.me-ladder-footnote {
+  display: block;
+  margin-top: 12rpx;
+  color: #8C8070;
+  font-size: 21rpx;
+  font-weight: 540;
+  line-height: 1.45;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .vip-cta-btn {

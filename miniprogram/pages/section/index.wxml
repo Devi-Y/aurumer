@@ -1448,64 +1448,94 @@
     </block>
   </view>
 
-  <!-- 黄金投资：双段切换 + 合一决策温度计卡 + 极简K线 + 2列折溢价与折叠宏观卡 -->
+  <!-- 黄金投资：深海蓝×香槟金私行黄金主卡 + 温润香槟金比价条 + 极简K线 + 2×2 细线指标卡 -->
   <view wx:if="{{market === 'gold'}}" class="page-card gold-card">
-    <view class="gold-quotes gold-seg-toggle">
-      <view
-        wx:for="{{goldQuotes}}"
-        wx:key="id"
-        class="gold-quote-button {{goldCurrency === item.id ? 'is-active' : ''}}"
-        data-currency="{{item.id}}"
-        bindtap="switchGoldCurrency"
-        hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-        aria-role="button"
-        aria-selected="{{goldCurrency === item.id}}"
-      >
-        <view class="gold-quote-head">
-          <text class="gold-quote-label">{{item.shortLabel || item.label}}</text>
-          <text wx:if="{{item.changeText}}" class="gold-quote-delta is-{{item.changeTone}}">{{item.changeText}}</text>
+    <!-- 合一深海蓝×香槟金私行黄金主卡：顶部双金切换 + 主选/对照报价 + 温度计分位尺 + 温润大白话结论 -->
+    <view class="gold-pb-hero gold-decision-card">
+      <view class="gold-pb-topbar">
+        <view class="gold-pb-seg">
+          <view
+            wx:for="{{goldQuotes}}"
+            wx:key="id"
+            class="gold-quote-button gold-pb-seg-btn {{goldCurrency === item.id ? 'is-active' : ''}}"
+            data-currency="{{item.id}}"
+            bindtap="switchGoldCurrency"
+            hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+            aria-role="button"
+            aria-selected="{{goldCurrency === item.id}}"
+          >
+            <text class="gold-pb-seg-lbl">{{item.shortLabel || item.label}}</text>
+          </view>
         </view>
-        <view class="gold-quote-price-row">
-          <text class="gold-quote-price">{{item.prefix}}{{item.priceText}}</text>
-          <text wx:if="{{item.shortUnit}}" class="gold-quote-unit">{{item.shortUnit}}</text>
+        <text wx:if="{{goldActiveQuote}}" class="gold-pb-exchange">{{goldActiveQuote.code}}{{goldActiveQuote.shortAsOf ? ' · ' + goldActiveQuote.shortAsOf : ''}}</text>
+      </view>
+
+      <view wx:if="{{goldActiveQuote}}" class="gold-pb-quote-row">
+        <view class="gold-pb-main">
+          <view class="gold-pb-price-line">
+            <text class="gold-pb-prefix">{{goldActiveQuote.prefix}}</text>
+            <text class="gold-pb-price">{{goldActiveQuote.priceText}}</text>
+            <text wx:if="{{goldActiveQuote.shortUnit}}" class="gold-pb-unit">{{goldActiveQuote.shortUnit}}</text>
+          </view>
+          <text wx:if="{{goldActiveQuote.changeText}}" class="gold-pb-delta is-{{goldActiveQuote.changeTone}}">{{goldActiveQuote.changeText}}</text>
+        </view>
+
+        <view
+          wx:if="{{goldPeerQuote}}"
+          class="gold-pb-peer"
+          data-currency="{{goldPeerQuote.id}}"
+          bindtap="switchGoldCurrency"
+          hover-class="gold-pb-peer-tap" hover-start-time="0" hover-stay-time="60"
+          role="button"
+          aria-role="button"
+          aria-label="切换查看{{goldPeerQuote.shortLabel}} {{goldPeerQuote.prefix}}{{goldPeerQuote.priceText}}{{goldPeerQuote.shortUnit}}"
+        >
+          <view class="gold-pb-peer-top">
+            <text class="gold-pb-peer-lbl">{{goldPeerQuote.shortLabel}}</text>
+            <text wx:if="{{goldPeerQuote.changeText}}" class="gold-pb-peer-chg is-{{goldPeerQuote.changeTone}}">{{goldPeerQuote.changeText}}</text>
+          </view>
+          <view class="gold-pb-peer-val">
+            <text class="gold-pb-peer-price">{{goldPeerQuote.prefix}}{{goldPeerQuote.priceText}}{{goldPeerQuote.shortUnit}}</text>
+            <text class="gold-pb-peer-swap" aria-hidden="true">⇄</text>
+          </view>
         </view>
       </view>
+
+      <view wx:if="{{goldActionCard || goldThermometer}}" class="gold-pb-mid">
+        <view class="gold-dec-head">
+          <text wx:if="{{goldActionCard}}" class="gold-status-pill gold-pb-status tone-{{goldActionCard.activeTone}}">{{goldActionCard.statusLabel}}</text>
+          <text wx:if="{{goldThermometer && (goldThermometer.pctBadgeText || goldThermometer.shortPctText)}}" class="gold-pct-text gold-pb-pct">{{goldThermometer.pctBadgeText || goldThermometer.shortPctText}}</text>
+        </view>
+        <view wx:if="{{goldThermometer}}" class="gold-lz-track-wrap gold-pb-track-wrap" aria-hidden="true">
+          <view class="gold-lz-track">
+            <view class="gold-lz-seg is-low"></view>
+            <view class="gold-lz-seg is-mid"></view>
+            <view class="gold-lz-seg is-high"></view>
+            <view class="gold-lz-dot tone-{{goldThermometer.verdictTone}}" style="left: {{goldThermometer.dotPct}}%;"></view>
+          </view>
+          <view class="gold-lz-labels">
+            <text class="gold-pb-lbl-low">{{goldThermometer.leftNote}}</text>
+            <text class="is-now gold-pb-lbl-mid">{{goldThermometer.midNote}}</text>
+            <text class="gold-pb-lbl-high">{{goldThermometer.rightNote}}</text>
+          </view>
+        </view>
+      </view>
+
+      <text wx:if="{{goldActionCard && goldActionCard.shortTip}}" class="gold-short-tip gold-pb-tip">{{goldActionCard.shortTip}}</text>
     </view>
 
-    <!-- 合并决策与温度计白卡：状态胶囊 + 分位 + 线性三段标尺 + 一句精炼提示 -->
-    <view wx:if="{{goldActionCard || goldThermometer}}" class="gold-decision-card gold-flat-card">
-      <view class="gold-dec-head">
-        <text wx:if="{{goldActionCard}}" class="gold-status-pill tone-{{goldActionCard.activeTone}}">{{goldActionCard.statusLabel}}</text>
-        <text wx:if="{{goldThermometer && goldThermometer.shortPctText}}" class="gold-pct-text">{{goldThermometer.shortPctText}}</text>
-      </view>
-      <view wx:if="{{goldThermometer}}" class="gold-lz-track-wrap" aria-hidden="true">
-        <view class="gold-lz-track">
-          <view class="gold-lz-seg is-low"></view>
-          <view class="gold-lz-seg is-mid"></view>
-          <view class="gold-lz-seg is-high"></view>
-          <view class="gold-lz-dot tone-{{goldThermometer.verdictTone}}" style="left: {{goldThermometer.dotPct}}%;"></view>
-        </view>
-        <view class="gold-lz-labels">
-          <text>{{goldThermometer.leftNote}}</text>
-          <text class="is-now">{{goldThermometer.midNote}}</text>
-          <text>{{goldThermometer.rightNote}}</text>
-        </view>
-      </view>
-      <text wx:if="{{goldActionCard && goldActionCard.shortTip}}" class="gold-short-tip">{{goldActionCard.shortTip}}</text>
-    </view>
-
-    <!-- #14 黄金 4 渠道买法比价器轻巧直达条 -->
+    <!-- #14 温润香槟金专属比价条 -->
     <view
-      class="gold-chan-entry gold-flat-card"
+      class="gold-chan-entry gold-chan-luxury"
       bindtap="openGoldChannelCompare"
       hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
       role="button"
       aria-role="button"
       aria-label="买金省钱对比，黄金ETF、积存金、金条、金饰怎么买最划算"
     >
+      <view class="gold-chan-badge" aria-hidden="true">金</view>
       <view class="gold-chan-entry-body">
         <view class="gold-chan-entry-head">
-          <text class="gold-chan-entry-dot" aria-hidden="true"></text>
           <text class="gold-chan-entry-title">买金省钱对比</text>
         </view>
         <text class="gold-chan-entry-sub">黄金ETF / 积存金 / 金条 / 金饰怎么买最划算</text>
@@ -1666,31 +1696,14 @@
     </view>
 
     <block wx:if="{{guruSubTab === 'trend'}}">
-      <view wx:if="{{guruActionDonut}}" class="guru-conc-box guru-action-box" aria-hidden="true">
-        <view class="guru-conc-head">
-          <text class="guru-conc-title">本季大佬买卖动作</text>
-        </view>
-        <view class="guru-conc-visual">
-          <view class="guru-conc-donut-wrap">
-            <image class="guru-conc-donut-img" src="{{guruActionDonut.src}}" mode="aspectFit"></image>
-            <view class="guru-conc-donut-center">
-              <text class="guru-conc-donut-v">{{guruActionDonut.centerMain}}</text>
-              <text class="guru-conc-donut-k">调仓数</text>
-            </view>
+      <!-- Dataroma Superinvestor Consensus：顶部首屏核心共识区 -->
+      <view wx:if="{{guruOverlapRows.length}}" class="guru-overlap-box guru-consensus-card">
+        <view class="guru-consensus-head">
+          <view class="guru-consensus-title-wrap">
+            <text class="guru-consensus-title">大佬撞车重仓股</text>
+            <text class="guru-consensus-badge">2家以上共识</text>
           </view>
-          <view class="guru-conc-legend">
-            <view wx:for="{{guruActionDonut.legend}}" wx:key="label" class="guru-conc-key">
-              <view class="guru-conc-dot" style="background: {{item.color}};"></view>
-              <text class="guru-conc-name">{{item.label}}</text>
-              <text class="guru-conc-pct">{{item.pctText}}</text>
-            </view>
-          </view>
-        </view>
-      </view>
-      <view wx:if="{{guruOverlapRows.length}}" class="guru-overlap-box">
-        <view class="guru-conc-head">
-          <text class="guru-conc-title">大佬撞车重仓股</text>
-          <text class="guru-conc-sum">2家以上同时重仓</text>
+          <text class="guru-consensus-sub">跨美/港/A多机构重合</text>
         </view>
         <view
           wx:for="{{guruOverlapRows}}"
@@ -1705,125 +1718,141 @@
           aria-role="button"
         >
           <view class="guru-hold-top">
+            <text class="guru-rank-badge {{item.isTop3 ? 'is-top3' : ''}}">{{item.rank}}</text>
             <view class="code-name-line guru-name-wrap">
               <text class="guru-hold-name">{{item.name}}</text>
               <text wx:if="{{item.code}}" class="code-pill">{{item.code}}</text>
             </view>
             <view class="guru-overlap-right">
-              <text class="guru-overlap-count">{{item.count}}家持有</text>
+              <text class="guru-overlap-count {{item.count >= 4 ? 'is-hot' : ''}}">{{item.count}}家持有</text>
               <text class="guru-row-chevron {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
             </view>
           </view>
-          <view class="guru-hold-track">
-            <view class="guru-hold-fill" style="width: {{item.barWidth}}%;"></view>
+          <view class="guru-consensus-track" aria-hidden="true">
+            <view class="guru-consensus-fill" style="width: {{item.barWidth}}%;"></view>
           </view>
-          <text class="guru-overlap-holders">{{item.holdersText}}</text>
+          <view class="guru-holder-pills">
+            <text wx:for="{{item.holderPills}}" wx:for-item="holder" wx:key="*this" class="guru-holder-pill">{{holder}}</text>
+          </view>
         </view>
       </view>
 
-      <view class="guru-q-head">
-        <text class="hk-picker-label guru-q-title">{{guruTrendTitle}}</text>
-        <text wx:if="{{guruQuarterSummary}}" class="guru-q-summary">{{guruQuarterSummary}}</text>
-      </view>
-      <view wx:if="{{guruQuarterPills.length}}" class="guru-q-pills">
+      <!-- 下方清爽 4 象限季报动态列表（全部 / 新进 / 加仓 / 减持 / 清仓） -->
+      <view class="guru-q-card guru-flat-card">
+        <view class="guru-q-head">
+          <text class="hk-picker-label guru-q-title">{{guruTrendTitle}}</text>
+          <text wx:if="{{guruQuarterSummary}}" class="guru-q-summary">{{guruQuarterSummary}}</text>
+        </view>
+        <view wx:if="{{guruActionBars.length}}" class="guru-action-bar" aria-hidden="true">
+          <view
+            wx:for="{{guruActionBars}}"
+            wx:key="key"
+            class="guru-action-seg"
+            style="width: {{item.pct}}%; background: {{item.color}};"
+          ></view>
+        </view>
+        <view wx:if="{{guruQuarterPills.length}}" class="guru-q-pills is-five-pills">
+          <view
+            wx:for="{{guruQuarterPills}}"
+            wx:key="id"
+            class="guru-q-pill {{guruQuarterFilter === item.id ? 'is-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="switchGuruQuarterFilter"
+            hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+            role="button"
+            aria-role="button"
+            aria-selected="{{guruQuarterFilter === item.id}}"
+          >{{item.label}}</view>
+        </view>
+        <view wx:if="{{guruQuarterRows.length}}" class="guru-q-list">
+          <view
+            wx:for="{{guruQuarterRows}}"
+            wx:key="key"
+            class="guru-q-row {{item.linkId ? 'is-linked' : 'is-plain'}}"
+            data-market="{{item.linkMarket}}"
+            data-id="{{item.linkId}}"
+            data-name="{{item.stockName}}"
+            data-code="{{item.code || item.symbol}}"
+            bindtap="openGuruStock"
+            hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
+            aria-role="button"
+          >
+            <view class="guru-q-left">
+              <text class="guru-q-badge is-{{item.tone}}">{{item.actionLabel}}</text>
+              <view class="guru-q-meta">
+                <view class="code-name-line guru-name-wrap">
+                  <text class="guru-hold-name">{{item.stockName}}</text>
+                  <text wx:if="{{item.code}}" class="code-pill">{{item.code}}</text>
+                </view>
+                <text class="guru-q-who">{{item.investorShort}}</text>
+              </view>
+            </view>
+            <view class="guru-q-right">
+              <view class="guru-q-nums">
+                <text class="guru-q-chg is-{{item.tone}}">{{item.changeText}}</text>
+                <text class="guru-q-wt">{{item.weightText}}</text>
+              </view>
+              <text class="guru-row-chevron {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
+            </view>
+          </view>
+        </view>
+        <view wx:elif="{{guruQuarterFilter !== 'all'}}" class="a-empty"><text>本季度该方向暂无公开调仓记录</text></view>
+        <view wx:elif="{{guruTrendRows.length}}">
+          <view
+            wx:for="{{guruTrendRows}}"
+            wx:key="key"
+            class="guru-direction {{item.linkId ? 'is-linked' : 'is-plain'}}"
+            data-market="{{item.linkMarket}}"
+            data-id="{{item.linkId}}"
+            data-name="{{item.label}}"
+            data-code="{{item.code}}"
+            bindtap="openGuruStock"
+            hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
+            aria-role="button"
+          >
+            <view class="guru-dir-top">
+              <view class="code-name-line">
+                <text class="guru-hold-name">{{item.label}}</text>
+                <text wx:if="{{item.code}}" class="code-pill">{{item.code}}</text>
+              </view>
+              <view class="guru-dir-right">
+                <text class="a-badge tone-{{item.tone}}">{{item.badge}}</text>
+                <text class="guru-row-chevron {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
+              </view>
+            </view>
+            <view class="guru-tug-track" aria-hidden="true">
+              <view wx:if="{{item.addWidth > 0}}" class="guru-tug-add" style="width: {{item.addWidth}}%;"></view>
+              <view wx:if="{{item.cutWidth > 0}}" class="guru-tug-cut" style="width: {{item.cutWidth}}%;"></view>
+            </view>
+          </view>
+        </view>
+        <view class="a-empty" wx:else><text>{{guruTrendEmptyText}}</text></view>
+
         <view
-          wx:for="{{guruQuarterPills}}"
-          wx:key="id"
-          class="guru-q-pill {{guruQuarterFilter === item.id ? 'is-active' : ''}}"
-          data-id="{{item.id}}"
-          bindtap="switchGuruQuarterFilter"
+          class="inline-vip-link"
+          data-id="scene_guru_quarterly_diff"
+          data-url="/pages/workspace/index?tab=watch&sub=diff"
+          bindtap="openWorkspaceLink"
           hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
           role="button"
           aria-role="button"
-          aria-selected="{{guruQuarterFilter === item.id}}"
-        >{{item.label}}</view>
-      </view>
-      <view wx:if="{{guruQuarterRows.length}}" class="guru-q-list">
-        <view
-          wx:for="{{guruQuarterRows}}"
-          wx:key="key"
-          class="guru-q-row {{item.linkId ? 'is-linked' : 'is-plain'}}"
-          data-market="{{item.linkMarket}}"
-          data-id="{{item.linkId}}"
-          data-name="{{item.stockName}}"
-          data-code="{{item.code || item.symbol}}"
-          bindtap="openGuruStock"
-          hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
-          aria-role="button"
+          aria-label="在会员舱查看完整15家大佬季报对比单"
         >
-          <view class="guru-q-left">
-            <text class="guru-q-badge is-{{item.tone}}">{{item.actionLabel}}</text>
-            <view class="guru-q-meta">
-              <view class="code-name-line guru-name-wrap">
-                <text class="guru-hold-name">{{item.stockName}}</text>
-                <text wx:if="{{item.code}}" class="code-pill">{{item.code}}</text>
-              </view>
-              <text class="guru-q-who">{{item.investorShort}}</text>
-            </view>
-          </view>
-          <view class="guru-q-right">
-            <view class="guru-q-nums">
-              <text class="guru-q-chg is-{{item.tone}}">{{item.changeText}}</text>
-              <text class="guru-q-wt">{{item.weightText}}</text>
-            </view>
-            <text class="guru-row-chevron {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
-          </view>
+          <text class="inline-vip-link-text">在会员舱查看完整15家大佬季报对比单</text>
+          <text class="inline-vip-link-arrow">›</text>
         </view>
-      </view>
-      <view wx:elif="{{guruTrendRows.length}}">
-        <view
-          wx:for="{{guruTrendRows}}"
-          wx:key="key"
-          class="guru-direction {{item.linkId ? 'is-linked' : 'is-plain'}}"
-          data-market="{{item.linkMarket}}"
-          data-id="{{item.linkId}}"
-          data-name="{{item.label}}"
-          data-code="{{item.code}}"
-          bindtap="openGuruStock"
-          hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
-          aria-role="button"
-        >
-          <view class="guru-dir-top">
-            <view class="code-name-line">
-              <text class="guru-hold-name">{{item.label}}</text>
-              <text wx:if="{{item.code}}" class="code-pill">{{item.code}}</text>
-            </view>
-            <view class="guru-dir-right">
-              <text class="a-badge tone-{{item.tone}}">{{item.badge}}</text>
-              <text class="guru-row-chevron {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
-            </view>
-          </view>
-          <view class="guru-tug-track" aria-hidden="true">
-            <view wx:if="{{item.addWidth > 0}}" class="guru-tug-add" style="width: {{item.addWidth}}%;"></view>
-            <view wx:if="{{item.cutWidth > 0}}" class="guru-tug-cut" style="width: {{item.cutWidth}}%;"></view>
-          </view>
-        </view>
-      </view>
-      <view class="a-empty" wx:else><text>{{guruTrendEmptyText}}</text></view>
-
-      <view
-        class="inline-vip-link"
-        data-id="scene_guru_quarterly_diff"
-        data-url="/pages/workspace/index?tab=watch&sub=diff"
-        bindtap="openWorkspaceLink"
-        hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-        role="button"
-        aria-role="button"
-        aria-label="在会员舱查看完整15家大佬季报对比单"
-      >
-        <text class="inline-vip-link-text">在会员舱查看完整15家大佬季报对比单</text>
-        <text class="inline-vip-link-arrow">›</text>
       </view>
     </block>
 
     <block wx:if="{{guruSubTab === 'holdings'}}">
       <block wx:if="{{guruInstitutionList.length}}">
-        <!-- 横向大佬切换胶囊：精简简称，一屏露 4.5-5 家，停更沉底 -->
-        <scroll-view class="guru-pills" scroll-x="true" enable-flex="true" show-scrollbar="false" enhanced="true">
+        <!-- 横向 15 家大佬切换胶囊：保留 美/港/A 微标，选中态温润香槟金描边 + 深海蓝底 -->
+        <scroll-view class="guru-pills" scroll-x="true" scroll-into-view="gph-{{guruInstitutionId}}" enable-flex="true" show-scrollbar="false" enhanced="true">
           <view class="guru-pills-inner">
             <view
               wx:for="{{guruInstitutionList}}"
               wx:key="id"
+              id="gph-{{item.id}}"
               class="guru-pill is-short-pill {{guruInstitutionId === item.id ? 'is-active' : ''}} {{item.discontinuedTag ? 'is-discontinued' : ''}}"
               data-id="{{item.id}}"
               bindtap="tapGuruPill"
@@ -1831,92 +1860,120 @@
               aria-role="button"
               aria-selected="{{guruInstitutionId === item.id}}"
             >
-              <text wx:if="{{item.marketBadge}}" class="guru-pill-mkt">{{item.marketBadge}}</text>
+              <text wx:if="{{item.marketBadge}}" class="guru-pill-mkt is-{{item.marketGroup}}">{{item.marketBadge}}</text>
               <text class="guru-pill-name">{{item.pillName || item.name}}</text>
             </view>
           </view>
         </scroll-view>
 
-        <!-- 视觉焦点 1：行业赛道集中度环图 + 本季调仓画像（告别前5股名重复） -->
-        <view wx:if="{{guruConcentration}}" class="guru-conc-box guru-flat-card" aria-hidden="true">
-          <view class="guru-conc-head is-single-line">
-            <view class="guru-conc-left">
-              <text class="guru-conc-name-hero">{{guruInstitutionName}}</text>
-              <text wx:if="{{guruPeriodBadge}}" class="guru-q-pill">{{guruPeriodBadge}}</text>
+        <!-- 深海蓝私行大佬档案主卡：左侧档案+风格+香槟金规模+动作摘要 / 右侧高对比深蓝环图 -->
+        <view wx:if="{{guruConcentration}}" class="guru-conc-box guru-pb-hero" aria-hidden="true">
+          <view class="guru-pb-top">
+            <view class="guru-pb-info">
+              <view class="guru-conc-head is-single-line">
+                <view class="guru-conc-left">
+                  <text class="guru-conc-name-hero">{{guruHeroTitle || guruInstitutionName}}</text>
+                  <text wx:if="{{guruPeriodBadge}}" class="guru-pb-qtag">{{guruPeriodBadge}}</text>
+                </view>
+              </view>
+              <text wx:if="{{guruStyleTag}}" class="guru-pb-style">{{guruStyleTag}}</text>
+              <view class="guru-pb-size-row">
+                <text class="guru-pb-size">{{guruConcentration.fundSizeText ? '规模 ' + guruConcentration.fundSizeText : (guruConcentration.totalCountText || '')}}</text>
+                <text wx:if="{{guruConcentration.fundSizeText && guruConcentration.totalCountText}}" class="guru-pb-count">{{guruConcentration.totalCountText}}</text>
+              </view>
+              <text wx:if="{{guruConcentration.activitySummary}}" class="guru-pb-activity">{{guruConcentration.activitySummary}}</text>
             </view>
-            <text class="guru-conc-size">{{guruConcentration.fundSizeText ? '规模 ' + guruConcentration.fundSizeText : (guruConcentration.totalCountText || '')}}</text>
-          </view>
-          <view class="guru-conc-visual">
-            <view wx:if="{{guruConcentration.donutSrc}}" class="guru-conc-donut-wrap">
+            <view wx:if="{{guruConcentration.donutSrc}}" class="guru-conc-donut-wrap guru-pb-donut-wrap">
               <image class="guru-conc-donut-img" src="{{guruConcentration.donutSrc}}" mode="aspectFit"></image>
               <view class="guru-conc-donut-center">
                 <text class="guru-conc-donut-v">{{guruConcentration.centerMain}}</text>
                 <text class="guru-conc-donut-k">{{guruConcentration.centerSub || '前5占'}}</text>
               </view>
             </view>
-            <view class="guru-conc-legend is-sector-profile">
-              <view wx:for="{{guruConcentration.legend}}" wx:key="key" class="guru-conc-key">
-                <view class="guru-conc-dot" style="background: {{item.color}};"></view>
-                <text class="guru-conc-name">{{item.name}}</text>
-                <text class="guru-conc-pct">{{item.pctText}}</text>
-              </view>
+          </view>
+          <view wx:if="{{guruConcentration.legend && guruConcentration.legend.length}}" class="guru-conc-legend guru-pb-sectors">
+            <view wx:for="{{guruConcentration.legend}}" wx:key="key" class="guru-conc-key">
+              <view class="guru-conc-dot" style="background: {{item.color}};"></view>
+              <text class="guru-conc-name">{{item.name}}</text>
+              <text class="guru-conc-pct">{{item.pctText}}</text>
             </view>
           </view>
-          <view wx:if="{{guruConcentration.activitySummary}}" class="guru-activity-strip">
-            <text class="guru-activity-text">{{guruConcentration.activitySummary}}</text>
-            <text wx:if="{{guruConcentration.topSumText}}" class="guru-activity-sub">{{guruConcentration.topSumText}}</text>
-          </view>
-          <text wx:if="{{guruFilingNote}}" class="guru-filing-note">{{guruFilingNote}}</text>
+          <text wx:if="{{guruFilingNote}}" class="guru-filing-note guru-pb-note">{{guruFilingNote}}</text>
         </view>
 
-        <!-- 视觉焦点 2：极简重仓列表（2行布局 + 固定占位箭头 + 4rpx 极细占比条） -->
-        <view class="guru-holds guru-flat-card" wx:if="{{guruHoldingsRowsShown.length}}">
-          <view class="guru-holds-head">
-            <text>{{guruHoldingsHint}}</text>
-            <text>仓位占比</text>
+        <!-- 富途/Dataroma 风格极简重仓榜：2 档快捷筛选 + 序号标 + 彩色动作胶囊 + 极细占比进度条 -->
+        <view class="guru-holds guru-flat-card">
+          <view class="guru-holds-bar">
+            <view class="guru-holds-filters">
+              <text
+                class="guru-holds-filter {{guruHoldingsFilter === 'all' ? 'is-active' : ''}}"
+                data-filter="all"
+                bindtap="switchGuruHoldingsFilter"
+                role="button"
+                aria-role="button"
+                aria-selected="{{guruHoldingsFilter === 'all'}}"
+              >全部重仓</text>
+              <text
+                class="guru-holds-filter {{guruHoldingsFilter === 'buy' ? 'is-active' : ''}}"
+                data-filter="buy"
+                bindtap="switchGuruHoldingsFilter"
+                role="button"
+                aria-role="button"
+                aria-selected="{{guruHoldingsFilter === 'buy'}}"
+              >本季新进/加仓{{guruNewAddCount > 0 ? ' ' + guruNewAddCount : ''}}</text>
+            </view>
+            <text class="guru-holds-col-lbl">仓位占比</text>
           </view>
-          <view
-            wx:for="{{guruHoldingsRowsShown}}"
-            wx:key="name"
-            class="guru-hold guru-hold-clean {{item.linkId ? 'is-linked' : 'is-plain'}}"
-            data-market="{{item.linkMarket}}"
-            data-id="{{item.linkId}}"
-            data-name="{{item.name}}"
-            data-code="{{item.code}}"
-            bindtap="openGuruStock"
-            hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
-            aria-role="button"
-          >
-            <view class="guru-hold-row-main">
-              <view class="guru-hold-left">
-                <view class="code-name-line guru-name-wrap">
-                  <text class="guru-hold-name">{{item.name}}</text>
-                  <text wx:if="{{item.code}}" class="code-pill">{{item.code}}</text>
+
+          <block wx:if="{{guruHoldingsRowsShown.length}}">
+            <view
+              wx:for="{{guruHoldingsRowsShown}}"
+              wx:key="name"
+              class="guru-hold guru-hold-clean {{item.linkId ? 'is-linked' : 'is-plain'}}"
+              data-market="{{item.linkMarket}}"
+              data-id="{{item.linkId}}"
+              data-name="{{item.name}}"
+              data-code="{{item.code}}"
+              bindtap="openGuruStock"
+              hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
+              aria-role="button"
+            >
+              <view class="guru-hold-row-main">
+                <text class="guru-rank-badge {{item.isTop3 ? 'is-top3' : ''}}">{{item.rank}}</text>
+                <view class="guru-hold-left">
+                  <view class="code-name-line guru-name-wrap">
+                    <text class="guru-hold-name">{{item.name}}</text>
+                    <text wx:if="{{item.code}}" class="code-pill">{{item.code}}</text>
+                  </view>
+                  <text wx:if="{{item.subMetaLine}}" class="guru-hold-money">{{item.subMetaLine}}</text>
                 </view>
-                <text wx:if="{{item.subMetaLine || item.holdMoneyChip}}" class="guru-hold-money">{{item.subMetaLine || item.holdMoneyChip}}</text>
+                <view class="guru-hold-right">
+                  <text wx:if="{{item.moveShort}}" class="guru-delta-pill is-{{item.moveDir}}">{{item.moveShort}}</text>
+                  <text class="guru-hold-weight">{{item.weightText}}</text>
+                  <text class="guru-row-chevron {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
+                </view>
               </view>
-              <view class="guru-hold-right">
-                <text wx:if="{{item.moveShort}}" class="guru-delta-pill is-{{item.moveDir}}">{{item.moveShort}}</text>
-                <text class="guru-hold-weight">{{item.weightText}}</text>
-                <text class="guru-row-chevron {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
+              <view class="guru-hold-track is-thin">
+                <view class="guru-hold-fill {{item.isTop3 ? 'is-top3' : ''}}" style="width: {{item.weightBar}}%;"></view>
               </view>
             </view>
-            <view class="guru-hold-track is-thin">
-              <view class="guru-hold-fill" style="width: {{item.weightBar}}%;"></view>
+            <view
+              wx:if="{{guruHoldingsFilter === 'all' && !guruHoldingsExpanded && guruHoldingsTotal > guruHoldingsRowsShown.length}}"
+              class="guru-holdings-more"
+              bindtap="toggleGuruHoldingsMore"
+              hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+              aria-role="button"
+              aria-label="展开其余持仓"
+            >
+              <text class="guru-institution-more-text">展开其余 {{guruHoldingsTotal - guruHoldingsRowsShown.length}} 只 ▾</text>
             </view>
+          </block>
+          <view wx:elif="{{guruHoldingsFilter === 'buy'}}" class="guru-filter-empty">
+            <text class="guru-filter-empty-txt">本报告期暂无公开披露的新进或加仓标的</text>
+            <text class="guru-filter-reset" data-filter="all" bindtap="switchGuruHoldingsFilter" role="button" aria-role="button">查看全部重仓</text>
           </view>
-          <view
-            wx:if="{{!guruHoldingsExpanded && guruHoldingsTotal > guruHoldingsRowsShown.length}}"
-            class="guru-holdings-more"
-            bindtap="toggleGuruHoldingsMore"
-            hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-            aria-role="button"
-            aria-label="展开其余持仓"
-          >
-            <text class="guru-institution-more-text">展开其余 {{guruHoldingsTotal - guruHoldingsRowsShown.length}} 只 ▾</text>
-          </view>
+          <view wx:else class="a-empty"><text>暂无持仓披露</text></view>
         </view>
-        <view class="a-empty" wx:else><text>暂无持仓披露</text></view>
         <view wx:if="{{guruSoldPills.length}}" class="guru-sold-box">
           <text class="guru-sold-label">本季清仓卖出</text>
           <view class="guru-sold-pills">
@@ -1953,22 +2010,30 @@
               wx:for="{{guruInstitutionList}}"
               wx:key="id"
               id="gp-{{item.id}}"
-              class="guru-pill {{guruInstitutionId === item.id ? 'is-active' : ''}}"
+              class="guru-pill is-short-pill {{guruInstitutionId === item.id ? 'is-active' : ''}} {{item.discontinuedTag ? 'is-discontinued' : ''}}"
               data-id="{{item.id}}"
               bindtap="tapGuruPill"
               hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
               aria-role="button"
               aria-selected="{{guruInstitutionId === item.id}}"
             >
-              <text wx:if="{{item.marketBadge}}" class="guru-pill-mkt">{{item.marketBadge}}</text>
+              <text wx:if="{{item.marketBadge}}" class="guru-pill-mkt is-{{item.marketGroup}}">{{item.marketBadge}}</text>
               <text class="guru-pill-name">{{item.pillName || item.name}}</text>
             </view>
           </view>
         </scroll-view>
 
-        <view class="a-hint" wx:if="{{guruHistoryHint}}"><text>{{guruInstitutionName ? guruInstitutionName + ' · ' : ''}}{{guruHistoryHint}}</text></view>
-
-        <view wx:if="{{guruHistoryChart}}" class="guru-history-chart">
+        <view wx:if="{{guruHistoryChart}}" class="guru-history-chart guru-flat-card">
+          <view class="guru-hist-hero">
+            <view class="guru-hist-left">
+              <view class="guru-hist-kicker-row">
+                <text class="guru-hist-kicker">最新报告期持仓规模</text>
+                <text wx:if="{{guruHistoryChart.latestPeriodBadge}}" class="guru-hist-period">{{guruHistoryChart.latestPeriodBadge}}</text>
+              </view>
+              <text class="guru-hist-big">{{guruHistoryChart.latestValueText}}</text>
+            </view>
+            <text wx:if="{{guruHistoryChart.qoqText}}" class="guru-hist-qoq is-{{guruHistoryChart.qoqTone}}">{{guruHistoryChart.qoqText}}</text>
+          </view>
           <view class="guru-history-bars">
             <view wx:for="{{guruHistoryChart.columns}}" wx:for-item="col" wx:key="id" class="guru-history-slot">
               <view class="guru-history-bar {{col.tone}}" style="height: {{col.height}}%;"></view>
@@ -1995,7 +2060,17 @@
             <text class="guru-col-move">{{row.moveText}}</text>
           </view>
         </view>
-        <view class="guru-holds is-history-fallback" wx:elif="{{guruHistoryHoldings.length}}">
+        <view class="guru-holds is-history-fallback guru-flat-card" wx:elif="{{guruHistoryHoldings.length}}">
+          <view wx:if="{{guruSingleSizeText}}" class="guru-hist-hero is-single">
+            <view class="guru-hist-left">
+              <view class="guru-hist-kicker-row">
+                <text class="guru-hist-kicker">最新公开披露规模</text>
+                <text wx:if="{{guruPeriodBadge}}" class="guru-hist-period">{{guruPeriodBadge}}</text>
+              </view>
+              <text class="guru-hist-big">{{guruSingleSizeText}}</text>
+            </view>
+            <text class="guru-hist-qoq is-flat">单期月报</text>
+          </view>
           <view class="guru-holds-head">
             <text>当期重仓分布</text>
             <text>仓位占比</text>

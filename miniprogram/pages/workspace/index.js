@@ -745,6 +745,33 @@ function compactCashflowPlan(plan) {
   };
 }
 
+const IPO_CITY_PREFIX_RE = /^(?:深圳市|深圳|上海市|上海|北京市|北京|广州市|广州|杭州市|杭州|苏州市|苏州|合肥市|合肥|成都市|成都|武汉市|武汉|南京市|南京|无锡市|无锡|宁波市|宁波|重庆市|重庆|珠海市|珠海|佛山市|佛山|东莞市|东莞|中山市|中山|惠州市|惠州|厦门市|厦门|福州市|福州|泉州市|泉州|长沙市|长沙|郑州市|郑州|西安市|西安|青岛市|青岛|济南市|济南|大连市|大连|沈阳市|沈阳|天津市|天津|常州市|常州|南通市|南通|嘉兴市|嘉兴|绍兴市|绍兴|温州市|温州|台州市|台州|昆山市|昆山|芜湖市|芜湖|镇江市|镇江|宜昌市|宜昌|广东省|广东|江苏省|江苏|浙江省|浙江|山东省|山东|安徽省|安徽|福建省|福建|湖北省|湖北|湖南省|湖南)(?=[\u4e00-\u9fa5]{3,})/u;
+
+function cleanIpoShortName(rawName, fallback = "") {
+  let s = String(rawName || "")
+    .replace(/\s*-\s*(?:B|W|SW|S)$/iu, "")
+    .replace(/（[^）]*）/gu, "")
+    .replace(/\([^)]*\)/g, "")
+    .replace(/(?:股份有限公司|有限责任公司|集团控股有限公司|控股有限公司|集团有限公司|有限公司|集团公司)$/u, "")
+    .replace(/\s+/g, " ")
+    .replace(/([\u2E80-\u9FFF]) ([\u2E80-\u9FFF])/gu, "$1$2")
+    .replace(/([\u2E80-\u9FFF]) ([\u2E80-\u9FFF])/gu, "$1$2")
+    .trim()
+    .replace(IPO_CITY_PREFIX_RE, "");
+
+  let prev = "";
+  while (s !== prev) {
+    prev = s;
+    s = s.replace(/^([\u4e00-\u9fa5]{3,})(?:机器人|技术|股份|控股|集团)$/u, "$1");
+    if ([...s].length > 5) {
+      s = s.replace(/^([\u4e00-\u9fa5]{3,})(?:电子科技|信息科技|生物科技|医疗科技|智能科技|新材料|半导体|微电子|科技|智能|电子|生物|医药|能源|材料)$/u, "$1");
+    }
+  }
+  if (!s) return shortCompanyName(rawName, fallback, 5);
+  if ([...s].length > 5) return shortCompanyName(s, fallback, 5);
+  return s;
+}
+
 function buildIpoRawList(snapshot) {
   const listings = (snapshot && snapshot.hk && snapshot.hk.listings) || [];
   if (!listings.length) {
@@ -764,7 +791,7 @@ function buildIpoRawList(snapshot) {
     return {
       ...item,
       code: cleanCode,
-      shortName: shortCompanyName(item.name, cleanCode, 6),
+      shortName: cleanIpoShortName(item.name, cleanCode),
       listingDate: String(item.listingDate || ""),
       verdict: (item.publicAnswer && item.publicAnswer.verdict) || "招股中",
     };
@@ -774,7 +801,7 @@ function buildIpoRawList(snapshot) {
 function trimIpoPickerList(rawList) {
   return (rawList || []).map((item) => ({
     code: item.code,
-    shortName: item.shortName,
+    shortName: cleanIpoShortName(item.name || item.shortName, item.code),
     listingDate: item.listingDate || "",
   }));
 }
@@ -795,7 +822,7 @@ function buildIpoFormPresets(snapshot) {
     const fc = Number((item.historicalReview && item.historicalReview.firstDayChange) ?? item.firstDayChange);
     out.push({
       code,
-      name: shortCompanyName(item.name, code, 6),
+      name: cleanIpoShortName(item.name, code),
       offerPrice: Number.isFinite(offerPrice) && offerPrice > 0 ? offerPrice : 16.2,
       boardLotShares: Math.max(50, Math.round(Number(item.boardLotShares) || 200)),
       changePct: Number.isFinite(fc) ? Math.round(fc * 10) / 10 : 15,
@@ -837,7 +864,7 @@ Page({
     iosLockCopy: IOS_LOCK_COPY,
     joinedGroup: false,
     verificationPending: false,
-    statusBadge: "会员工具舱 · 可免费试算",
+    statusBadge: "体验模式 · 可免费试算",
     state: { active: false },
     dailyCardText: "",
 
@@ -1069,7 +1096,7 @@ Page({
       ovApprovalYm: savedApprovalYm,
       ovCountdownTrack: savedCountdownTrack,
       joinedGroup,
-      statusBadge: joinedGroup ? "✓ 年度会员 · 私行工具舱已解锁" : "私行工具舱 · 可免费试算",
+      statusBadge: joinedGroup ? "✓ 年度会员已解锁" : "体验模式 · 可免费试算",
       state: { active: joinedGroup },
       incomingCandidate,
     };
@@ -1089,7 +1116,7 @@ Page({
     if (cachedVip && cachedPaid !== this.data.joinedGroup) {
       vipChanged = true;
       metaPatch.joinedGroup = cachedPaid;
-      metaPatch.statusBadge = cachedPaid ? "✓ 年度会员 · 私行工具舱已解锁" : "私行工具舱 · 可免费试算";
+      metaPatch.statusBadge = cachedPaid ? "✓ 年度会员已解锁" : "体验模式 · 可免费试算";
       metaPatch.state = { active: cachedPaid };
     }
     if (this._didMount) {
@@ -1233,6 +1260,11 @@ Page({
       innerFill: "#FFFFFF",
     });
     const { copyText: _dropCopy, donutSegments: _dropSegs, ...leanLedger } = res;
+    if (leanLedger.goldGramsNote) {
+      leanLedger.goldGramsNote = leanLedger.goldGramsNote
+        .replace(/^黄金仓位折合上海金约\s*/, "折合上海金约 ")
+        .replace(/（按\s*(¥[\d,.]+)\/克计）/, "（$1/克）");
+    }
     return {
       familyProfile: res.profileId,
       familyLedger: leanLedger,
@@ -1668,7 +1700,7 @@ Page({
 
       const badge = pending
         ? "权益核验中（只读）"
-        : (isPaid ? "✓ 年度会员 · 私行工具舱已解锁" : "私行工具舱 · 可免费试算");
+        : (isPaid ? "✓ 年度会员已解锁" : "体验模式 · 可免费试算");
       const patch = {
         paymentEnabled,
         consultOnlyMode,

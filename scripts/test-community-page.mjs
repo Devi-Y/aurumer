@@ -209,9 +209,13 @@ test("0.8.1 S-P0-3/P0-4: Me drawer syncs 96px Base64 avatar & #XXXXXX code, remo
   const offersSrc = readFileSync(new URL("../miniprogram/config/offers.js", import.meta.url), "utf8");
   const legalJsSrc = readFileSync(new URL("../miniprogram/pages/legal/index.js", import.meta.url), "utf8");
 
-  // 1) 提审红线与死按钮彻底清零
+  // 1) 提审红线与死按钮彻底清零；0.8.9 原价锚点由 config/community.js 单一源绑定且严锁在 !consultOnlyMode 内
   assert.doesNotMatch(meWxml, /getPhoneNumber|微信带出|原价/);
   assert.doesNotMatch(commWxml, /原价/);
+  assert.match(commWxml, /\{\{originalPriceLabel\}\}/);
+  assert.match(commWxml, /\{\{priceLadderRuleText\}\}/);
+  assert.match(meWxml, /\{\{originalPriceLabel\}\}/);
+  assert.match(meWxml, /\{\{priceLadderRuleText\}\}/);
   assert.doesNotMatch(meJsSrc, /quick-stars|bindPhone|onGetPhoneNumber|generateLocalUidCode/);
   assert.doesNotMatch(qrWxml, /解决苹果端受限|苹果端/);
   assert.doesNotMatch(offersSrc, /yunti2\.net/i);

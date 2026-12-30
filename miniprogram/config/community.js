@@ -7,6 +7,8 @@ module.exports = {
   nextPriceCny: 398,
   originalPriceCny: 29800,
   originalPriceText: "¥29,800",
+  originalPriceLabel: "原价 ¥29,800/人/年",
+  priceLadderRuleText: "第1位创始价 ¥298 起 · 每下单1人立涨 ¥100 · 封顶 ¥29,800/人/年",
   priceCny: 298,
   founderTagText: "第1位入群享0.1折创始地板价",
   stepRuleText: "每下单1人立涨¥100",

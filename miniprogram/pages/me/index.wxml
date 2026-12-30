@@ -73,7 +73,7 @@
         </view>
       </block>
 
-      <block wx:else>
+      <block wx:if="{{!consultOnlyMode}}">
         <view class="vip-price-card" bindtap="openCommunityDetail" role="button" aria-role="button">
           <view class="vpc-head-line">
             <text class="vpc-kicker">望岳 · 年度会员</text>
@@ -83,19 +83,20 @@
             <view class="vpc-left">
               <view wx:if="{{seatReady}}" class="vpc-price-line">
                 <text class="vpc-price">¥{{priceCny}}</text>
-                <text class="vpc-unit"> / 年</text>
+                <text class="vpc-unit">/{{termLabel}}</text>
               </view>
               <view wx:else class="vpc-price-line">
                 <text class="vpc-price is-pending">席位核对中…</text>
               </view>
-              <text class="vpc-sub">{{seatTagText}}</text>
-              <text class="vpc-sub-meta">{{seatSubText}}</text>
+              <text wx:if="{{priceCny < originalPriceCny}}" class="vpc-origin-price">{{originalPriceLabel}}</text>
             </view>
             <view class="vpc-right">
               <text class="vpc-save-pill">{{seatPillText}}</text>
               <text wx:if="{{seatReady}}" class="vpc-day-cost">折合 ¥{{perDayText}}/天</text>
             </view>
           </view>
+          <text class="vpc-sub">{{seatTagText}}</text>
+          <text class="vpc-sub-meta">{{seatSubText}}</text>
           <view wx:if="{{seatReady}}" class="me-step-track" aria-hidden="true">
             <block wx:for="{{ladderSteps}}" wx:key="seat">
               <text wx:if="{{index > 0}}" class="me-step-arrow">→</text>
@@ -105,6 +106,7 @@
               </view>
             </block>
           </view>
+          <text class="me-ladder-footnote">{{priceLadderRuleText}}</text>
         </view>
 
         <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="buyDirect" role="button" aria-role="button">

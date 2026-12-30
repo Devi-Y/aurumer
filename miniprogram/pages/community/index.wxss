@@ -78,11 +78,29 @@
   flex-wrap: nowrap;
 }
 
+.cp-price-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8rpx;
+  flex-shrink: 0;
+}
+
 .cp-now-wrap {
   display: flex;
   align-items: baseline;
   gap: 4rpx;
   flex-shrink: 0;
+}
+
+.cp-origin-price {
+  color: #9A8D7A;
+  font-size: 22rpx;
+  font-weight: 560;
+  line-height: 1.25;
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .cp-currency {
@@ -199,6 +217,16 @@
 
 .cp-step-node.is-now .cp-step-val {
   color: #ffffff;
+}
+
+.cp-ladder-footnote {
+  margin-top: -2rpx;
+  color: #8C8070;
+  font-size: 21rpx;
+  font-weight: 540;
+  line-height: 1.45;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .wxpay-btn {

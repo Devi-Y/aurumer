@@ -1,590 +1,397 @@
-/* 望岳 0.8.4 会员介绍与收银台（深海蓝 #102B48 × 暖象牙 #FAF8F5 × 香槟金 #C5A059 · 私行静奢极简） */
+/* 望岳 0.9.1 会员沟通页 · Apple Card × 招行私行黑金卡 极简静奢三卡体系 */
 
 .community-shell {
-  padding-top: 18rpx;
-  padding-bottom: calc(36rpx + env(safe-area-inset-bottom));
-  background: #FAF8F5;
+  padding-top: 22rpx;
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+  background: #F7F5F0;
 }
 
-.community-pay-hero {
+/* 顶部极简 2 格私行双档选择槽 */
+.cp-tier-switch {
   display: flex;
-  margin: 0 22rpx 16rpx;
-  padding: 28rpx;
-  flex-direction: column;
-  gap: 14rpx;
-  border-radius: 24rpx;
-  background: #ffffff;
-  border: 1rpx solid #EFECE6;
+  margin: 0 24rpx 20rpx;
+  padding: 6rpx;
+  gap: 8rpx;
+  border-radius: 22rpx;
+  background: #ECE8DF;
 }
 
-.cp-kicker-row {
+.cp-tier-tab {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  padding: 16rpx 12rpx;
+  border-radius: 17rpx;
+  background: transparent;
+}
+
+.cp-tier-tab.is-active {
+  background: #FFFFFF;
+  box-shadow: 0 4rpx 14rpx rgba(16, 43, 72, 0.08);
+}
+
+.cp-tier-tab.is-active.is-prestige-tab {
+  background: linear-gradient(145deg, #0D2036 0%, #163354 100%);
+  box-shadow: 0 6rpx 18rpx rgba(13, 32, 54, 0.22);
+}
+
+.cp-tier-name {
+  color: #5C6B7A;
+  font-size: 27rpx;
+  font-weight: 760;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.cp-tier-tab.is-active .cp-tier-name {
+  color: #102B48;
+  font-weight: 820;
+}
+
+.cp-tier-tab.is-active.is-prestige-tab .cp-tier-name {
+  color: #F6DFB1;
+}
+
+.cp-tier-sub {
+  color: #8A8275;
+  font-size: 21rpx;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cp-tier-tab.is-active .cp-tier-sub {
+  color: #966D24;
+  font-weight: 700;
+}
+
+.cp-tier-tab.is-active.is-prestige-tab .cp-tier-sub {
+  color: rgba(245, 223, 187, 0.78);
+}
+
+/* 卡片 1 · 单一深海蓝×香槟金私行尊享主卡 */
+.cp-luxury-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  margin: 0 24rpx 22rpx;
+  padding: 36rpx 32rpx 32rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(150deg, #0E233B 0%, #163559 54%, #0C1E34 100%);
+  border: 1rpx solid rgba(218, 185, 124, 0.36);
+  box-shadow: 0 20rpx 44rpx rgba(13, 32, 54, 0.16);
+}
+
+.cp-luxury-hero.is-prestige {
+  background: linear-gradient(150deg, #091626 0%, #132C4A 52%, #081322 100%);
+  border: 2rpx solid rgba(232, 199, 134, 0.62);
+  box-shadow: 0 22rpx 48rpx rgba(9, 22, 38, 0.26);
+}
+
+.cp-hero-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12rpx;
-  flex-wrap: wrap;
 }
 
-.cp-kicker {
-  padding: 6rpx 14rpx;
+.cp-hero-kicker {
+  padding: 6rpx 16rpx;
   border-radius: 10rpx;
-  background: #102B48;
+  background: rgba(223, 190, 127, 0.16);
+  border: 1rpx solid rgba(232, 199, 134, 0.38);
   color: #F5DFBB;
   font-size: 22rpx;
   font-weight: 760;
+  letter-spacing: 0.6rpx;
+  white-space: nowrap;
 }
 
-.cp-refund-pill {
-  color: #8C631E;
+.cp-hero-kicker.is-prestige-kicker {
+  background: linear-gradient(135deg, #EDD49E 0%, #C59D51 100%);
+  border-color: transparent;
+  color: #0D2036;
+  font-weight: 820;
+}
+
+.cp-hero-badge {
+  color: rgba(245, 223, 187, 0.84);
   font-size: 22rpx;
-  font-weight: 660;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.community-title {
-  color: #102B48;
-  font-size: 36rpx;
-  font-weight: 840;
-  letter-spacing: -0.4rpx;
-  line-height: 1.25;
-}
-
-.community-subtitle {
-  margin-top: -4rpx;
-  color: #526378;
-  font-size: 24rpx;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.cp-coverage-line {
-  color: #8C631E;
-  font-size: 22rpx;
-  font-weight: 700;
-}
-
-.cp-price-block {
-  display: flex;
-  flex-direction: column;
-  gap: 14rpx;
-  padding: 18rpx 0 4rpx;
-  border-top: 1rpx solid #EFECE6;
-}
-
-.cp-price-main-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14rpx;
-  flex-wrap: nowrap;
-}
-
-.cp-price-col {
+.cp-hero-price {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8rpx;
-  flex-shrink: 0;
+  gap: 10rpx;
+  padding: 8rpx 0 4rpx;
 }
 
-.cp-now-wrap {
+.cp-now-row {
   display: flex;
   align-items: baseline;
   gap: 4rpx;
-  flex-shrink: 0;
+}
+
+.cp-currency {
+  color: #FFFDF9;
+  font-size: 38rpx;
+  font-weight: 780;
+}
+
+.cp-currency.is-gold {
+  color: #E8C98A;
+}
+
+.cp-price-num {
+  color: #FFFDF9;
+  font-size: 76rpx;
+  font-weight: 840;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1.5rpx;
+  line-height: 1;
+}
+
+.cp-price-num.is-gold {
+  color: #F7DFB0;
+  font-size: 72rpx;
+}
+
+.cp-price-unit {
+  margin-left: 4rpx;
+  color: rgba(245, 223, 187, 0.78);
+  font-size: 26rpx;
+  font-weight: 620;
+}
+
+.cp-price-pending {
+  color: rgba(245, 223, 187, 0.88);
+  font-size: 36rpx;
+  font-weight: 740;
 }
 
 .cp-origin-price {
-  color: #9A8D7A;
-  font-size: 22rpx;
-  font-weight: 560;
-  line-height: 1.25;
+  color: rgba(232, 220, 198, 0.6);
+  font-size: 23rpx;
+  font-weight: 540;
   text-decoration: line-through;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.cp-currency {
-  color: #102B48;
-  font-size: 34rpx;
-  font-weight: 800;
-}
-
-.cp-price-num {
-  color: #102B48;
-  font-size: 62rpx;
-  font-weight: 860;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -1rpx;
-  line-height: 1;
-}
-
-.cp-price-term {
-  color: #526378;
-  font-size: 26rpx;
-  font-weight: 640;
-}
-
-.cp-price-pending {
-  color: #526378;
-  font-size: 34rpx;
-  font-weight: 800;
-}
-
-.cp-price-side {
+.cp-prestige-origin-row {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8rpx;
-  flex-shrink: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14rpx;
 }
 
-.cp-seat-pill {
-  padding: 8rpx 18rpx;
+.cp-include-tag {
+  padding: 4rpx 14rpx;
   border-radius: 999rpx;
-  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
-  color: #102B48;
-  font-size: 22rpx;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.cp-day-cost {
-  color: #64748B;
-  font-size: 21rpx;
-  font-weight: 660;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.cp-seat-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4rpx;
-  min-width: 0;
-}
-
-.cp-seat-main {
-  color: #102B48;
-  font-size: 23rpx;
-  font-weight: 760;
-  line-height: 1.38;
-  font-variant-numeric: tabular-nums;
-}
-
-.cp-seat-sub {
-  color: #8C631E;
-  font-size: 21rpx;
-  font-weight: 620;
-  line-height: 1.38;
-}
-
-.cp-daily-anchor {
-  color: #64748B;
-  font-size: 22rpx;
-  font-weight: 620;
-  font-variant-numeric: tabular-nums;
-}
-
-.cp-step-track {
-  display: flex;
-  padding-top: 14rpx;
-  border-top: 1rpx solid #EFECE6;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8rpx;
-}
-
-.cp-step-arrow {
-  flex: none;
-  color: #C7BFB0;
-  font-size: 22rpx;
-  font-weight: 700;
-}
-
-.cp-step-node {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  padding: 10rpx 6rpx;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rpx;
-  border-radius: 12rpx;
-  background: #FAF8F5;
-  text-align: center;
-}
-
-.cp-step-node.is-now {
-  background: #102B48;
-}
-
-.cp-step-node.is-sold {
-  opacity: 0.7;
-}
-
-.cp-step-seat {
-  color: #6B7684;
-  font-size: 22rpx;
-  font-weight: 640;
-  white-space: nowrap;
-}
-
-.cp-step-node.is-now .cp-step-seat {
+  background: rgba(232, 199, 134, 0.14);
+  border: 1rpx solid rgba(232, 199, 134, 0.3);
   color: #F5DFBB;
-}
-
-.cp-step-val {
-  color: #102B48;
-  font-size: 23rpx;
-  font-weight: 780;
-  font-variant-numeric: tabular-nums;
+  font-size: 20rpx;
+  font-weight: 660;
   white-space: nowrap;
 }
 
-.cp-step-node.is-now .cp-step-val {
-  color: #ffffff;
+.cp-ios-title {
+  padding-top: 6rpx;
+  color: #FFFDF9;
+  font-size: 40rpx;
+  font-weight: 820;
+  line-height: 1.3;
+  letter-spacing: -0.4rpx;
 }
 
-.cp-ladder-footnote {
-  margin-top: -2rpx;
-  color: #8C8070;
-  font-size: 21rpx;
-  font-weight: 540;
+.cp-ios-title.is-gold {
+  color: #F7DFB0;
+  font-size: 34rpx;
+}
+
+.cp-hero-sub {
+  margin-top: -8rpx;
+  color: rgba(232, 240, 250, 0.86);
+  font-size: 24rpx;
+  font-weight: 560;
   line-height: 1.45;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
 }
 
-.wxpay-btn {
+/* 家族全流程 · 2×2 极简核心交付矩阵 */
+.cp-prestige-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14rpx;
+}
+
+.cp-pg-cell {
+  box-sizing: border-box;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  padding: 20rpx 18rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1rpx solid rgba(232, 199, 134, 0.2);
+}
+
+.cp-pg-title {
+  color: #FFFDF8;
+  font-size: 26rpx;
+  font-weight: 780;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.cp-pg-desc {
+  color: rgba(220, 230, 244, 0.76);
+  font-size: 21rpx;
+  font-weight: 520;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* 行动区与香槟流金主按钮 */
+.cp-hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  padding-top: 4rpx;
+}
+
+.cp-paid-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12rpx 20rpx;
+  border-radius: 14rpx;
+  background: rgba(232, 199, 134, 0.14);
+  border: 1rpx solid rgba(232, 199, 134, 0.34);
+}
+
+.cp-paid-pill-txt {
+  color: #F6DFB1;
+  font-size: 24rpx;
+  font-weight: 740;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.cp-gold-btn {
   display: flex;
   width: 100% !important;
   min-height: 94rpx;
-  margin: 4rpx 0 0 !important;
+  margin: 0 !important;
   padding: 0 24rpx !important;
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
   border: none;
   border-radius: 20rpx;
-  background: linear-gradient(135deg, #163A61 0%, #102B48 100%);
-  color: #FFFDF9;
-  font-size: 31rpx;
-  font-weight: 800;
+  background: linear-gradient(135deg, #EED6A3 0%, #CFA75B 55%, #B98E41 100%);
+  color: #0D2036;
+  font-size: 29rpx;
+  font-weight: 820;
   line-height: 1.3;
+  box-shadow: 0 10rpx 24rpx rgba(197, 160, 89, 0.28);
 }
 
-.wxpay-btn::after {
+.cp-gold-btn::after {
   border: none;
 }
 
-.cp-alt-pay-line {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6rpx 0;
-}
-
-.cp-alt-pay-txt {
-  color: #8C631E;
-  font-size: 24rpx;
-  font-weight: 700;
+.cp-gold-btn-txt {
+  color: #0D2036;
+  font-size: 28rpx;
+  font-weight: 820;
+  line-height: 1.3;
   text-align: center;
 }
 
-.cp-legal-row {
+.cp-foot-row {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 4rpx;
+  gap: 10rpx;
+}
+
+.cp-foot-link {
+  color: rgba(245, 223, 187, 0.86);
+  font-size: 22rpx;
+  font-weight: 620;
+  line-height: 1.4;
+}
+
+.cp-foot-muted {
+  color: rgba(220, 230, 244, 0.66);
+  font-size: 22rpx;
+  font-weight: 540;
+  line-height: 1.4;
+}
+
+.cp-foot-dot {
+  color: rgba(220, 230, 244, 0.42);
+  font-size: 22rpx;
+}
+
+.cp-note-center {
   text-align: center;
 }
 
-.cp-paid-box,
 .cp-pending-bar {
   display: flex;
-  padding: 20rpx 0 4rpx;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
   gap: 12rpx;
-  border-top: 1rpx solid #EFECE6;
+  padding-top: 16rpx;
+  border-top: 1rpx solid rgba(232, 199, 134, 0.18);
 }
 
-.cp-paid-badge {
-  color: #15803D;
-  font-size: 30rpx;
-  font-weight: 780;
-}
-
-.cp-paid-meta {
-  color: #1E3A2F;
-  font-size: 26rpx;
-  line-height: 1.5;
-}
-
-.cp-order-foot,
 .cp-pending-actions {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 16rpx;
+  gap: 20rpx;
 }
 
-.inline-link {
-  color: #102B48;
-  font-size: 25rpx;
-  font-weight: 720;
-}
-
-.inline-btn-link {
+.cp-pending-link {
   display: inline-flex;
   align-items: center;
   width: auto !important;
   min-width: 0 !important;
   margin: 0 !important;
-  padding: 6rpx 0 !important;
+  padding: 4rpx 0 !important;
   background: transparent !important;
-  color: #102B48 !important;
-  font-size: 26rpx !important;
-  font-weight: 720 !important;
+  color: #F5DFBB !important;
+  font-size: 23rpx !important;
+  font-weight: 680 !important;
   line-height: 1.4 !important;
 }
 
-.inline-btn-link::after {
+.cp-pending-link::after {
   border: none;
 }
 
-/* 第二档 · 深海蓝×流金「家族全流程陪跑」私行专属卡 */
-.cp-full-tier-card {
-  display: flex;
-  margin: 0 22rpx 16rpx;
-  padding: 30rpx 28rpx 26rpx;
-  flex-direction: column;
-  gap: 16rpx;
-  border-radius: 24rpx;
-  background: linear-gradient(155deg, #0D223A 0%, #153559 54%, #0E2642 100%);
-  border: 1rpx solid rgba(223, 190, 127, 0.56);
-  box-shadow: 0 16rpx 36rpx rgba(13, 34, 58, 0.2);
-}
-
-.cp-ft-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12rpx;
-  flex-wrap: wrap;
-}
-
-.cp-ft-kicker {
-  padding: 6rpx 16rpx;
-  border-radius: 10rpx;
-  background: linear-gradient(135deg, #EAD09B 0%, #C5A059 100%);
-  color: #0E243C;
-  font-size: 22rpx;
-  font-weight: 820;
-  letter-spacing: 0.4rpx;
-}
-
-.cp-ft-badge {
-  padding: 5rpx 14rpx;
-  border-radius: 999rpx;
-  background: rgba(223, 190, 127, 0.14);
-  border: 1rpx solid rgba(245, 223, 187, 0.36);
-  color: #F5DFBB;
-  font-size: 21rpx;
-  font-weight: 680;
-}
-
-.cp-ft-price-block {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14rpx;
-  padding: 18rpx 0 16rpx;
-  border-top: 1rpx solid rgba(223, 190, 127, 0.22);
-  border-bottom: 1rpx solid rgba(223, 190, 127, 0.22);
-  flex-wrap: nowrap;
-}
-
-.cp-ft-price-col {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8rpx;
-  flex-shrink: 0;
-}
-
-.cp-ft-now-wrap {
-  display: flex;
-  align-items: baseline;
-  gap: 4rpx;
-  flex-shrink: 0;
-}
-
-.cp-ft-currency {
-  color: #E6C789;
-  font-size: 34rpx;
-  font-weight: 800;
-}
-
-.cp-ft-price-num {
-  color: #F7DFB0;
-  font-size: 62rpx;
-  font-weight: 860;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -1rpx;
-  line-height: 1;
-}
-
-.cp-ft-price-term {
-  color: rgba(245, 223, 187, 0.86);
-  font-size: 25rpx;
-  font-weight: 660;
-}
-
-.cp-ft-origin-price {
-  color: rgba(228, 217, 198, 0.72);
-  font-size: 22rpx;
-  font-weight: 560;
-  line-height: 1.25;
-  text-decoration: line-through;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.cp-ft-tier-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6rpx;
-  min-width: 0;
-  text-align: right;
-}
-
-.cp-ft-meta-tag {
-  padding: 4rpx 14rpx;
-  border-radius: 999rpx;
-  background: rgba(223, 190, 127, 0.16);
-  border: 1rpx solid rgba(223, 190, 127, 0.34);
-  color: #F5DFBB;
-  font-size: 21rpx;
-  font-weight: 740;
-  white-space: nowrap;
-}
-
-.cp-ft-meta-sub {
-  color: rgba(214, 226, 242, 0.78);
-  font-size: 20rpx;
-  font-weight: 540;
-}
-
-.cp-ft-ios-headline {
-  padding-top: 6rpx;
-  color: #F7DFB0;
-  font-size: 32rpx;
-  font-weight: 820;
-  line-height: 1.38;
-}
-
-.cp-ft-subtitle {
-  color: rgba(232, 240, 250, 0.88);
-  font-size: 22rpx;
-  font-weight: 560;
-  line-height: 1.48;
-}
-
-.cp-ft-list {
-  display: flex;
-  flex-direction: column;
-  padding: 6rpx 20rpx;
-  border-radius: 18rpx;
-  background: rgba(255, 255, 255, 0.055);
-  border: 1rpx solid rgba(223, 190, 127, 0.2);
-}
-
-.cp-ft-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 14rpx;
-  padding: 16rpx 0;
-  border-bottom: 1rpx solid rgba(223, 190, 127, 0.14);
-}
-
-.cp-ft-item:last-child {
-  border-bottom: none;
-}
-
-.cp-ft-item-no {
-  flex: none;
-  margin-top: 2rpx;
-  color: #DFBE7F;
-  font-size: 23rpx;
-  font-weight: 820;
-  font-variant-numeric: tabular-nums;
-}
-
-.cp-ft-item-copy {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4rpx;
-}
-
-.cp-ft-item-title {
-  color: #FFFDF8;
-  font-size: 25rpx;
-  font-weight: 780;
-  line-height: 1.32;
-}
-
-.cp-ft-item-desc {
-  color: rgba(218, 229, 243, 0.82);
-  font-size: 22rpx;
-  line-height: 1.44;
-}
-
-.cp-ft-cta {
-  display: flex;
-  width: 100%;
-  min-height: 92rpx;
-  margin-top: 4rpx;
-  padding: 14rpx 22rpx;
-  box-sizing: border-box;
-  align-items: center;
-  justify-content: center;
-  border-radius: 20rpx;
-  background: linear-gradient(135deg, #EAD09B 0%, #CFA85E 56%, #B98E42 100%);
-  box-shadow: 0 8rpx 20rpx rgba(197, 160, 89, 0.28);
-}
-
-.cp-ft-cta-txt {
-  color: #0E243C;
-  font-size: 28rpx;
-  font-weight: 840;
-  line-height: 1.3;
-  text-align: center;
-}
-
-.cp-ft-remark-hint {
-  margin-top: -4rpx;
-  color: rgba(245, 223, 187, 0.78);
-  font-size: 21rpx;
-  font-weight: 560;
-  line-height: 1.45;
-  text-align: center;
-}
-
-/* 2×3 先试后买交互工具网格 */
+/* 卡片 2 & 卡片 3 · 极致清爽留白白卡 */
 .cp-tools-card,
-.cp-roi-card,
-.cp-compare-card,
-.cp-trust-card {
-  margin: 0 22rpx 16rpx;
-  padding: 28rpx;
+.cp-compare-card {
+  margin: 0 24rpx 22rpx;
+  padding: 32rpx 28rpx;
   border-radius: 24rpx;
-  background: #ffffff;
-  border: 1rpx solid #EFECE6;
+  background: #FFFFFF;
+  border: 1rpx solid #EAE5DC;
+  box-shadow: 0 6rpx 20rpx rgba(16, 43, 72, 0.035);
 }
 
 .cp-sec-head {
@@ -592,21 +399,23 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12rpx;
-  margin-bottom: 18rpx;
+  margin-bottom: 22rpx;
 }
 
 .cp-sec-title {
   color: #102B48;
-  font-size: 29rpx;
+  font-size: 30rpx;
   font-weight: 820;
+  letter-spacing: -0.3rpx;
 }
 
 .cp-sec-sub {
-  color: #8C631E;
-  font-size: 22rpx;
-  font-weight: 680;
+  color: #966D24;
+  font-size: 23rpx;
+  font-weight: 660;
 }
 
+/* 2×3 极简 2 行轻工具矩阵 */
 .cp-tool-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -617,174 +426,80 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 18rpx 16rpx;
-  border-radius: 18rpx;
-  background: #FAF8F5;
-  border: 1rpx solid #EFECE6;
   display: flex;
   flex-direction: column;
-  gap: 6rpx;
+  gap: 14rpx;
+  padding: 22rpx 20rpx;
+  border-radius: 18rpx;
+  background: #FAF8F4;
+  border: 1rpx solid #EFEAE0;
 }
 
 .cp-tt-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6rpx;
+  gap: 8rpx;
 }
 
 .cp-tt-tag {
-  padding: 2rpx 10rpx;
-  border-radius: 6rpx;
+  padding: 3rpx 12rpx;
+  border-radius: 8rpx;
   background: #102B48;
   color: #F5DFBB;
   font-size: 20rpx;
-  font-weight: 740;
+  font-weight: 720;
+  white-space: nowrap;
 }
 
 .cp-tt-go {
-  color: #8C631E;
-  font-size: 21rpx;
-  font-weight: 760;
+  color: #966D24;
+  font-size: 22rpx;
+  font-weight: 720;
+  white-space: nowrap;
 }
 
 .cp-tt-title {
-  margin-top: 4rpx;
   color: #102B48;
-  font-size: 26rpx;
+  font-size: 27rpx;
   font-weight: 800;
   line-height: 1.25;
+  white-space: nowrap;
 }
 
-.cp-tt-desc {
-  color: #526378;
-  font-size: 21rpx;
-  line-height: 1.38;
-}
-
-.cp-pillars {
-  margin-top: 20rpx;
-  padding-top: 6rpx;
-  border-top: 1rpx solid #EFECE6;
-}
-
-.cp-pillar-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 14rpx;
-  padding: 16rpx 0;
-  border-bottom: 1rpx solid #EFECE6;
-}
-
-.cp-pillar-card:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.cp-pillar-no {
-  flex: none;
-  margin-top: 2rpx;
-  color: #C5A059;
-  font-size: 24rpx;
-  font-weight: 820;
-  font-variant-numeric: tabular-nums;
-}
-
-.cp-pillar-copy {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4rpx;
-}
-
-.cp-pillar-title {
-  color: #102B48;
-  font-size: 26rpx;
-  font-weight: 780;
-  line-height: 1.3;
-}
-
-.cp-pillar-desc {
-  color: #64748B;
-  font-size: 22rpx;
-  line-height: 1.4;
-}
-
-/* 「算一笔明白账」3 行细线 ROI 参照卡 */
-.cp-roi-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.cp-roi-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12rpx;
-  padding: 18rpx 0;
-  border-top: 1rpx solid #EFECE6;
-}
-
-.cp-roi-lbl {
-  flex: 1;
-  min-width: 0;
-  color: #1E293B;
-  font-size: 24rpx;
-  font-weight: 700;
-}
-
-.cp-roi-val {
-  flex-shrink: 0;
-  color: #8C631E;
-  font-size: 24rpx;
-  font-weight: 820;
-  font-variant-numeric: tabular-nums;
-}
-
-.cp-roi-note {
-  display: block;
-  margin-top: 8rpx;
-  padding-top: 14rpx;
-  border-top: 1rpx solid #EFECE6;
-  color: #94A3B8;
-  font-size: 21rpx;
-  line-height: 1.45;
-}
-
-/* 6行细线对比表 */
+/* 卡片 3 · 5 行极短对比 + 信任单行 + 岳老师轻按钮 */
 .cp-cmp-head {
   display: flex;
   align-items: center;
-  padding-bottom: 14rpx;
-  border-bottom: 1rpx solid #E5DFD3;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #E8E2D6;
   font-size: 23rpx;
-  font-weight: 800;
+  font-weight: 780;
 }
 
 .cp-cmp-col-label {
-  width: 34%;
+  width: 40%;
   color: #102B48;
 }
 
 .cp-cmp-col-free {
-  width: 30%;
-  color: #64748B;
+  width: 26%;
+  color: #7B8794;
   text-align: center;
 }
 
 .cp-cmp-col-vip {
-  width: 36%;
-  color: #8C631E;
+  width: 34%;
+  color: #966D24;
   text-align: right;
 }
 
 .cp-cmp-row {
   display: flex;
   align-items: center;
-  min-height: 70rpx;
-  padding: 10rpx 0;
-  border-bottom: 1rpx solid #EFECE6;
+  min-height: 76rpx;
+  padding: 8rpx 0;
+  border-bottom: 1rpx solid #F2EEE7;
 }
 
 .cp-cmp-row:last-child {
@@ -792,157 +507,99 @@
 }
 
 .cp-cmp-label {
-  width: 34%;
+  width: 40%;
   color: #102B48;
   font-size: 24rpx;
-  font-weight: 740;
+  font-weight: 720;
+  white-space: nowrap;
 }
 
 .cp-cmp-free {
-  width: 30%;
-  color: #64748B;
+  width: 26%;
+  color: #7B8794;
   font-size: 22rpx;
   text-align: center;
+  white-space: nowrap;
 }
 
 .cp-cmp-vip {
-  width: 36%;
+  width: 34%;
   color: #102B48;
   font-size: 23rpx;
   font-weight: 780;
   text-align: right;
-}
-
-/* 静奢三栏信任条 */
-.cp-trust-card {
-  padding: 22rpx 16rpx;
-}
-
-.cp-trust-row {
-  display: flex;
-  align-items: stretch;
-}
-
-.cp-trust-col {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6rpx;
-  padding: 4rpx 8rpx;
-  border-right: 1rpx solid #EFECE6;
-  text-align: center;
-}
-
-.cp-trust-col:last-child {
-  border-right: none;
-}
-
-.cp-trust-ic {
-  width: 36rpx;
-  height: 36rpx;
-}
-
-.cp-trust-title {
-  color: #102B48;
-  font-size: 23rpx;
-  font-weight: 780;
-}
-
-.cp-trust-sub {
-  color: #64748B;
-  font-size: 20rpx;
-}
-
-.community-consult-card {
-  display: flex;
-  margin: 0 22rpx 14rpx;
-  padding: 28rpx;
-  flex-direction: column;
-  gap: 12rpx;
-  border-radius: 24rpx;
-  background: linear-gradient(135deg, #102B48 0%, #193D66 100%);
-  border: 1rpx solid rgba(197, 160, 89, 0.52);
-  box-shadow: 0 12rpx 28rpx rgba(16, 43, 72, 0.14);
-}
-
-.consult-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10rpx;
-}
-
-.consult-top-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12rpx;
-}
-
-.consult-kicker {
-  padding: 4rpx 14rpx;
-  border-radius: 8rpx;
-  background: rgba(197, 160, 89, 0.18);
-  border: 1rpx solid rgba(245, 223, 187, 0.34);
-  color: #F5DFBB;
-  font-size: 21rpx;
-  font-weight: 740;
-}
-
-.consult-title {
-  color: #FFFDF8;
-  font-size: 30rpx;
-  font-weight: 820;
-  line-height: 1.32;
-}
-
-.consult-sub {
-  color: #F5DFBB;
-  font-size: 23rpx;
-  font-weight: 620;
-  line-height: 1.48;
-}
-
-.consult-disclosure {
-  color: rgba(226, 236, 250, 0.76);
-  font-size: 21rpx;
-  line-height: 1.45;
-}
-
-.consult-action {
-  flex: none;
-  padding: 10rpx 22rpx;
-  border-radius: 999rpx;
-  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
-  color: #102B48;
-  font-size: 23rpx;
-  font-weight: 820;
   white-space: nowrap;
 }
 
-.admin-row {
-  padding-top: 12rpx;
-  border-top: 1rpx solid rgba(255, 255, 255, 0.16);
+.cp-trust-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16rpx;
+  padding: 20rpx 0 0;
+  border-top: 1rpx solid #EFEAE0;
+  text-align: center;
 }
 
-.consult-admin-link {
-  color: #F5DFBB;
-  font-size: 24rpx;
+.cp-trust-txt {
+  color: #7B8794;
+  font-size: 22rpx;
+  font-weight: 560;
+  line-height: 1.4;
+}
+
+.cp-yue-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+
+.cp-yue-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 84rpx;
+  padding: 0 24rpx;
+  border-radius: 18rpx;
+  background: #FAF6ED;
+  border: 1rpx solid rgba(197, 160, 89, 0.48);
+}
+
+.cp-yue-btn-txt {
+  color: #102B48;
+  font-size: 25rpx;
+  font-weight: 780;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.cp-yue-disclosure {
+  color: #94A3B8;
+  font-size: 21rpx;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.cp-admin-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #F2EEE7;
+}
+
+.cp-admin-link {
+  color: #966D24;
+  font-size: 23rpx;
   font-weight: 720;
 }
 
-.sec-muted,
-.join-disclosure {
-  color: #64748B;
-  font-size: 23rpx;
-  line-height: 1.5;
-}
-
 .tap-active {
-  opacity: 0.86;
+  opacity: 0.85;
 }
 
+/* 岳老师微信二维码弹窗 */
 .qr-overlay {
   position: fixed;
   top: 0;
@@ -953,7 +610,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(9, 22, 38, 0.62);
 }
 
 .qr-dialog {
@@ -965,7 +622,7 @@
   align-items: center;
   gap: 20rpx;
   border-radius: 28rpx;
-  background: #ffffff;
+  background: #FFFFFF;
 }
 
 .qr-title {
@@ -1017,33 +674,59 @@
 
 .page-footer {
   display: flex;
-  padding: 8rpx 28rpx 0;
+  padding: 6rpx 28rpx 0;
   justify-content: center;
   text-align: center;
 }
 
 .footer-note {
   max-width: 600rpx;
-  color: #64748B;
-  font-size: 23rpx;
+  color: #7B8794;
+  font-size: 22rpx;
   line-height: 1.55;
 }
 
+/* 适老化大字模式适配 */
+.mode-large .cp-tier-name { font-size: 30rpx; }
+.mode-large .cp-tier-sub { font-size: 24rpx; }
+.mode-large .cp-hero-sub { font-size: 27rpx; }
+.mode-large .cp-pg-title { font-size: 28rpx; }
+.mode-large .cp-pg-desc { font-size: 23rpx; }
+.mode-large .cp-tt-title { font-size: 30rpx; }
+.mode-large .cp-cmp-label,
+.mode-large .cp-cmp-vip { font-size: 26rpx; }
+.mode-large .cp-cmp-free { font-size: 24rpx; }
+
 @media (max-width: 340px) {
-  .community-pay-hero, .cp-full-tier-card, .cp-tools-card, .cp-roi-card, .cp-compare-card, .cp-trust-card, .community-consult-card {
-    margin-left: 14rpx;
-    margin-right: 14rpx;
+  .cp-tier-switch,
+  .cp-luxury-hero,
+  .cp-tools-card,
+  .cp-compare-card {
+    margin-left: 16rpx;
+    margin-right: 16rpx;
   }
-  .community-title { font-size: 34rpx; }
-  .cp-price-num, .cp-ft-price-num { font-size: 52rpx; }
+  .cp-luxury-hero {
+    padding: 30rpx 24rpx 26rpx;
+  }
+  .cp-price-num { font-size: 62rpx; }
+  .cp-price-num.is-gold { font-size: 58rpx; }
+  .cp-pg-title { font-size: 24rpx; }
+  .cp-pg-desc { font-size: 19rpx; }
+  .cp-tt-title { font-size: 25rpx; }
+  .cp-cmp-label { font-size: 22rpx; }
+  .cp-cmp-free,
+  .cp-cmp-vip { font-size: 21rpx; }
 }
 
 @media (min-width: 700px) {
-  .community-pay-hero, .cp-full-tier-card, .cp-tools-card, .cp-roi-card, .cp-compare-card, .cp-trust-card, .community-consult-card {
-    max-width: 820px;
+  .cp-tier-switch,
+  .cp-luxury-hero,
+  .cp-tools-card,
+  .cp-compare-card {
+    max-width: 760px;
     margin-left: auto;
     margin-right: auto;
   }
-  .community-title { font-size: 24px; }
-  .cp-price-num, .cp-ft-price-num { font-size: 36px; }
+  .cp-price-num { font-size: 40px; }
+  .cp-price-num.is-gold { font-size: 38px; }
 }

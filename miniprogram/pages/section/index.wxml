@@ -1450,7 +1450,7 @@
 
   <!-- 黄金投资：深海蓝×香槟金私行黄金主卡 + 温润香槟金比价条 + 极简K线 + 2×2 细线指标卡 -->
   <view wx:if="{{market === 'gold'}}" class="page-card gold-card">
-    <!-- 合一深海蓝×香槟金私行黄金主卡：顶部双金切换 + 主选/对照报价 + 温度计分位尺 + 温润大白话结论 -->
+    <!-- 合一深海蓝×香槟金私行黄金主卡：顶部三金切换（上海金/国际金/水贝金）+ 主选/对照报价 + 温度计分位尺 + 温润大白话结论 -->
     <view class="gold-pb-hero gold-decision-card">
       <view class="gold-pb-topbar">
         <view class="gold-pb-seg">
@@ -1467,7 +1467,7 @@
             <text class="gold-pb-seg-lbl">{{item.shortLabel || item.label}}</text>
           </view>
         </view>
-        <text wx:if="{{goldActiveQuote}}" class="gold-pb-exchange">{{goldActiveQuote.code}}{{goldActiveQuote.shortAsOf ? ' · ' + goldActiveQuote.shortAsOf : ''}}</text>
+        <text wx:if="{{goldActiveQuote}}" class="gold-pb-exchange">{{goldActiveQuote.code}}{{goldActiveQuote.sourceTag ? ' · ' + goldActiveQuote.sourceTag : (goldActiveQuote.shortAsOf ? ' · ' + goldActiveQuote.shortAsOf : '')}}</text>
       </view>
 
       <view wx:if="{{goldActiveQuote}}" class="gold-pb-quote-row">
@@ -1481,7 +1481,24 @@
         </view>
 
         <view
-          wx:if="{{goldPeerQuote}}"
+          wx:if="{{goldPeerCompare}}"
+          class="gold-pb-peer is-shuibei"
+          bindtap="openGoldChannelCompare"
+          hover-class="gold-pb-peer-gold-tap" hover-start-time="0" hover-stay-time="60"
+          role="button"
+          aria-role="button"
+          aria-label="{{goldPeerCompare.label}} {{goldPeerCompare.valueText}}，点击查看5渠道买金比价"
+        >
+          <view class="gold-pb-peer-top">
+            <text class="gold-pb-peer-lbl is-gold">{{goldPeerCompare.label}}</text>
+          </view>
+          <view class="gold-pb-peer-val">
+            <text class="gold-pb-peer-price is-gold">{{goldPeerCompare.valueText}}</text>
+            <text class="gold-pb-peer-cta">{{goldPeerCompare.ctaText}}</text>
+          </view>
+        </view>
+        <view
+          wx:elif="{{goldPeerQuote}}"
           class="gold-pb-peer"
           data-currency="{{goldPeerQuote.id}}"
           bindtap="switchGoldCurrency"
@@ -1522,30 +1539,6 @@
       </view>
 
       <text wx:if="{{goldActionCard && goldActionCard.shortTip}}" class="gold-short-tip gold-pb-tip">{{goldActionCard.shortTip}}</text>
-
-      <!-- 深圳水贝金实时参考条（大盘+¥12 · 素圈工费约¥10–20/克 · 较品牌金店约省¥160/克） -->
-      <view
-        wx:if="{{goldShuibei}}"
-        class="gold-pb-shuibei"
-        bindtap="openGoldChannelCompare"
-        hover-class="gold-pb-shuibei-tap" hover-start-time="0" hover-stay-time="60"
-        role="button"
-        aria-role="button"
-        aria-label="{{goldShuibei.label}} {{goldShuibei.priceText}}{{goldShuibei.unitText}}，{{goldShuibei.metaLine}}"
-      >
-        <view class="gold-sb-head">
-          <view class="gold-sb-left">
-            <text class="gold-sb-lbl">{{goldShuibei.label}}</text>
-            <text class="gold-sb-tag">{{goldShuibei.tag}}</text>
-            <view class="gold-sb-price-wrap">
-              <text class="gold-sb-price">{{goldShuibei.priceText}}</text>
-              <text class="gold-sb-unit">{{goldShuibei.unitText}}</text>
-            </view>
-          </view>
-          <text class="gold-sb-cta">{{goldShuibei.ctaText}}</text>
-        </view>
-        <text class="gold-sb-meta">{{goldShuibei.metaLine}}</text>
-      </view>
     </view>
 
     <!-- #14 温润香槟金专属比价条 -->
@@ -1571,7 +1564,7 @@
     <view class="gold-panel gold-flat-card">
       <view class="gold-row-sub">
         <view class="gold-chart-title-wrap">
-          <text class="gold-headline">{{goldCurrency === 'cny' ? '上海金' : '国际金'}}{{goldChartMode === 'dayK' ? '日K' : (goldChartMode === 'weekK' ? '周K' : '走势')}}</text>
+          <text class="gold-headline">{{goldCurrency === 'shuibei' ? '水贝金基准 · 上海金' : (goldCurrency === 'cny' ? '上海金' : '国际金')}}{{goldChartMode === 'dayK' ? '日K' : (goldChartMode === 'weekK' ? '周K' : '走势')}}</text>
           <text wx:if="{{goldChartMode === 'line' && goldChart}}" class="gold-change is-{{goldChart.changeTone}}">{{goldChart.changeText}}</text>
         </view>
         <view class="kmode-pills" wx:if="{{goldHasKline}}">

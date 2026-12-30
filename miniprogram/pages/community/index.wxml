@@ -1,150 +1,174 @@
 <view class="page-shell community-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
-  <!-- 首屏极简收银台卡（冷启动 <20人 用数据资产实力替代人数展示；iOS consultOnlyMode 零价格零支付） -->
-  <view class="page-card community-pay-hero">
-    <view class="cp-kicker-row">
-      <text class="cp-kicker">望岳 · 工具会员</text>
-      <text wx:if="{{!consultOnlyMode}}" class="cp-refund-pill">7天无理由全退 · 按天可退</text>
+  <!-- 顶部极简 2 格私行双档选择槽（iOS consultOnlyMode 零价格零支付词） -->
+  <view class="cp-tier-switch" role="tablist">
+    <view
+      class="cp-tier-tab {{activeTier === 'tools' ? 'is-active' : ''}}"
+      data-tier="tools"
+      bindtap="switchTier"
+      hover-class="tap-active"
+      hover-start-time="0"
+      hover-stay-time="60"
+      role="tab"
+      aria-selected="{{activeTier === 'tools'}}"
+    >
+      <text class="cp-tier-name">工具会员</text>
+      <text wx:if="{{!consultOnlyMode}}" class="cp-tier-sub">{{seatReady ? ('¥' + priceCny + '/' + termLabel) : '年度会员'}}</text>
+      <text wx:else class="cp-tier-sub">年度决策工具</text>
     </view>
+    <view
+      wx:if="{{fullProcessTier}}"
+      class="cp-tier-tab {{activeTier === 'full' ? 'is-active is-prestige-tab' : ''}}"
+      data-tier="full"
+      bindtap="switchTier"
+      hover-class="tap-active"
+      hover-start-time="0"
+      hover-stay-time="60"
+      role="tab"
+      aria-selected="{{activeTier === 'full'}}"
+    >
+      <text class="cp-tier-name">家族全流程</text>
+      <text wx:if="{{!consultOnlyMode}}" class="cp-tier-sub">¥{{fullProcessTier.priceText}}{{fullProcessTier.termUnit}}</text>
+      <text wx:else class="cp-tier-sub">1v1 全家陪跑</text>
+    </view>
+  </view>
 
-    <text class="community-title">{{heroTitle}}</text>
-    <text class="community-subtitle">{{heroSubtitle}}</text>
-    <text wx:if="{{consultOnlyMode}}" class="cp-coverage-line">{{dataCoverageText}}</text>
+  <!-- 卡片 1 · 单一深海蓝×香槟金私行尊享主卡（按选中档位丝滑切换） -->
+  <view class="page-card cp-luxury-hero {{activeTier === 'full' ? 'is-prestige' : ''}}">
+    <!-- 档位 A：工具会员 -->
+    <block wx:if="{{activeTier === 'tools'}}">
+      <view class="cp-hero-top">
+        <text class="cp-hero-kicker">望岳 · 工具会员</text>
+        <text wx:if="{{!consultOnlyMode}}" class="cp-hero-badge">{{heroSeatTag}}</text>
+        <text wx:else class="cp-hero-badge">年度会员</text>
+      </view>
 
-    <block wx:if="{{!consultOnlyMode}}">
-      <view class="cp-price-block">
-        <view class="cp-price-main-line">
-          <view class="cp-price-col">
-            <view wx:if="{{seatReady}}" class="cp-now-wrap">
+      <block wx:if="{{!consultOnlyMode}}">
+        <view class="cp-hero-price" aria-label="{{priceLadderRuleText}}">
+          <view class="cp-now-row">
+            <block wx:if="{{seatReady}}">
               <text class="cp-currency">¥</text>
               <text class="cp-price-num">{{priceCny}}</text>
-              <text class="cp-price-term">/{{termLabel}}</text>
-            </view>
-            <view wx:else class="cp-now-wrap">
-              <text class="cp-price-pending">席位核对中…</text>
-            </view>
-            <text wx:if="{{priceCny < originalPriceCny}}" class="cp-origin-price">{{originalPriceLabel}}</text>
+              <text class="cp-price-unit">/{{termLabel}}</text>
+            </block>
+            <text wx:else class="cp-price-pending">席位核对中…</text>
           </view>
-          <view class="cp-price-side">
-            <text class="cp-seat-pill">{{seatPillText}}</text>
-            <text wx:if="{{seatReady}}" class="cp-day-cost">折合 ¥{{perDayText}}/天</text>
+          <text wx:if="{{priceCny < originalPriceCny}}" class="cp-origin-price">{{originalPriceLabel}}</text>
+        </view>
+      </block>
+      <block wx:else>
+        <text class="cp-ios-title">望岳年度会员</text>
+      </block>
+
+      <text class="cp-hero-sub">{{heroSubtitle}}</text>
+
+      <!-- 已开通态 -->
+      <block wx:if="{{order && order.paid && !verificationPending}}">
+        <view class="cp-hero-actions">
+          <view class="cp-paid-pill">
+            <text wx:if="{{order.paid && !verificationPending && order.endsText}}" class="cp-paid-pill-txt">✓ 已开通 · 有效期至 {{order.endsText}}</text>
+            <text wx:else class="cp-paid-pill-txt">✓ 已开通年度会员</text>
+          </view>
+          <button wx:if="{{qrReady}}" class="cp-gold-btn" bindtap="openPaidQr">打开岳老师微信二维码</button>
+          <view class="cp-foot-row">
+            <text wx:if="{{order.orderId}}" class="cp-foot-link" bindtap="copyOrderId" aria-role="button">复制单号</text>
+            <text wx:if="{{order.orderId}}" class="cp-foot-dot">·</text>
+            <text class="cp-foot-link" bindtap="refreshOrder" aria-role="button">{{checking ? '刷新中…' : '刷新状态'}}</text>
           </view>
         </view>
-        <view class="cp-seat-meta">
-          <text class="cp-seat-main">{{seatMainText}}</text>
-          <text class="cp-seat-sub">{{seatSubText}}</text>
+      </block>
+
+      <!-- iOS / 仅咨询态 -->
+      <block wx:elif="{{consultOnlyMode}}">
+        <view class="cp-hero-actions">
+          <button wx:if="{{join}}" class="cp-gold-btn" bindtap="openConsultQr">{{copiedWechatSuccess ? '✓ 已复制岳老师微信 · 点此扫码' : '添加岳老师微信 · 进群与线下见面'}}</button>
+          <view class="cp-foot-row" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openRedeemOnly" role="button" aria-role="button">
+            <text class="cp-foot-link">已有开通码？点此激活 ›</text>
+          </view>
         </view>
-        <view wx:if="{{seatReady}}" class="cp-step-track" aria-hidden="true">
-          <block wx:for="{{ladderSteps}}" wx:key="seat">
-            <text wx:if="{{index > 0}}" class="cp-step-arrow">→</text>
-            <view class="cp-step-node is-{{item.state}}">
-              <text class="cp-step-seat">{{item.seat}}</text>
-              <text class="cp-step-val">{{item.price}}</text>
-            </view>
-          </block>
+      </block>
+
+      <!-- 未开通可支付态（非 iOS） -->
+      <block wx:elif="{{(checkoutReady || channelFallbackPay || (checking && canPayConfig)) && (!order || !order.paid)}}">
+        <view class="cp-hero-actions">
+          <button wx:if="{{seatReady}}" class="cp-gold-btn" bindtap="buy" loading="{{paying}}" disabled="{{paying}}">立即微信支付 ¥{{priceCny}} 加入会员群</button>
+          <button wx:else class="cp-gold-btn" bindtap="buy" loading="{{checking || paying}}" disabled="{{paying}}">正在核对实时席位价…</button>
+          <view class="cp-foot-row">
+            <text class="cp-foot-link" bindtap="openQrPay" aria-role="button">扫码直付/开通码</text>
+            <text class="cp-foot-dot">·</text>
+            <text class="cp-foot-muted">7天无理由全退</text>
+            <text class="cp-foot-dot">·</text>
+            <text class="cp-foot-link" bindtap="openTerms" aria-role="button">服务约定</text>
+          </view>
         </view>
-        <text class="cp-ladder-footnote">{{priceLadderRuleText}}</text>
-      </view>
+      </block>
+
+      <!-- 未开放付款兜底 -->
+      <block wx:else>
+        <view class="cp-hero-actions">
+          <text wx:if="{{purchaseNote}}" class="cp-foot-muted cp-note-center">{{purchaseNote}}</text>
+          <view class="cp-foot-row">
+            <text class="cp-foot-link" bindtap="openTerms" aria-role="button">服务与退款约定 ›</text>
+          </view>
+        </view>
+      </block>
+
+      <!-- 订单核对中异常兜底 -->
+      <block wx:if="{{verificationPending}}">
+        <view class="cp-pending-bar">
+          <text class="cp-foot-muted">订单核对中</text>
+          <view class="cp-pending-actions">
+            <button class="cp-pending-link" bindtap="refreshOrder" loading="{{checking}}" disabled="{{checking}}">刷新状态</button>
+            <button open-type="contact" class="cp-pending-link">联系客服</button>
+          </view>
+        </view>
+      </block>
     </block>
 
-    <block wx:if="{{order && order.paid && !verificationPending}}">
-      <view class="cp-paid-box">
-        <text class="cp-paid-badge">✓ 已开通年度会员</text>
-        <text wx:if="{{order.paid && !verificationPending && order.endsText}}" class="cp-paid-meta">有效期至 {{order.endsText}}</text>
-        <text wx:else class="cp-paid-meta">已确认开通，请打开二维码添加岳老师微信进群与预约线下见面</text>
-        <button wx:if="{{qrReady}}" class="wxpay-btn" bindtap="openPaidQr">打开岳老师微信二维码</button>
-        <view class="cp-order-foot">
-          <text wx:if="{{order.orderId}}" class="sec-muted">订单 {{order.orderId}}</text>
-          <text wx:if="{{order.orderId}}" class="inline-link" bindtap="copyOrderId" aria-role="button">复制单号</text>
-          <button class="inline-btn-link" bindtap="refreshOrder" loading="{{checking}}" disabled="{{checking}}">刷新状态</button>
+    <!-- 档位 B：家族全流程（黑金流光） -->
+    <block wx:elif="{{activeTier === 'full' && fullProcessTier}}">
+      <view class="cp-hero-top">
+        <text class="cp-hero-kicker is-prestige-kicker">{{fullProcessTier.shortKicker || '望岳 · 家族全流程'}}</text>
+        <text class="cp-hero-badge">{{fullProcessTier.shortBadge || '1v1 全家全年交付'}}</text>
+      </view>
+
+      <block wx:if="{{!consultOnlyMode}}">
+        <view class="cp-hero-price">
+          <view class="cp-now-row">
+            <text class="cp-currency is-gold">¥</text>
+            <text class="cp-price-num is-gold">{{fullProcessTier.priceText}}</text>
+            <text class="cp-price-unit">{{fullProcessTier.termUnit}}</text>
+          </view>
+          <view class="cp-prestige-origin-row">
+            <text class="cp-origin-price">{{fullProcessTier.originalPriceLabel}}</text>
+            <text class="cp-include-tag">含工具会员全年权益</text>
+          </view>
+        </view>
+      </block>
+      <block wx:else>
+        <text class="cp-ios-title is-gold">{{fullProcessTier.iosHeadline}}</text>
+      </block>
+
+      <view class="cp-prestige-grid">
+        <view wx:for="{{fullProcessTier.items}}" wx:key="no" class="cp-pg-cell">
+          <text class="cp-pg-title">{{item.title}}</text>
+          <text class="cp-pg-desc">{{item.desc}}</text>
         </view>
       </view>
-    </block>
 
-    <block wx:elif="{{consultOnlyMode}}">
-      <button wx:if="{{join}}" class="wxpay-btn" bindtap="openConsultQr">{{copiedWechatSuccess ? '✓ 已复制岳老师微信 · 点此扫码' : '添加岳老师微信 · 进群交流与线下见面'}}</button>
-      <view class="cp-alt-pay-line" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openRedeemOnly" role="button" aria-role="button">
-        <text class="cp-alt-pay-txt">已有开通码？点此激活 ›</text>
-      </view>
-    </block>
-
-    <block wx:elif="{{(checkoutReady || channelFallbackPay || (checking && canPayConfig)) && (!order || !order.paid)}}">
-      <button wx:if="{{seatReady}}" class="wxpay-btn" bindtap="buy" loading="{{paying}}" disabled="{{paying}}">立即微信支付 ¥{{priceCny}} 加入会员群</button>
-      <button wx:else class="wxpay-btn" bindtap="buy" loading="{{checking || paying}}" disabled="{{paying}}">正在核对实时席位价…</button>
-      <view class="cp-alt-pay-line" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openQrPay" role="button" aria-role="button">
-        <text class="cp-alt-pay-txt">无法支付？换扫码直付 / 开通码 ›</text>
-      </view>
-      <view class="cp-legal-row">
-        <text class="join-disclosure">付款即弹岳老师微信码 · 满18周岁同意</text>
-        <text class="inline-link" bindtap="openTerms" aria-role="button">《服务与退款约定》</text>
-      </view>
-    </block>
-
-    <block wx:else>
-      <text wx:if="{{purchaseNote}}" class="join-disclosure">{{purchaseNote}}</text>
-      <view class="inline-link" bindtap="openTerms" aria-role="button">《服务与退款约定》 ›</view>
-    </block>
-
-    <block wx:if="{{verificationPending}}">
-      <view class="cp-pending-bar">
-        <text class="sec-muted">订单核对中：</text>
-        <view class="cp-pending-actions">
-          <button class="inline-btn-link" bindtap="refreshOrder" loading="{{checking}}" disabled="{{checking}}">刷新状态</button>
-          <button open-type="contact" class="inline-btn-link">联系客服</button>
+      <view class="cp-hero-actions">
+        <view class="cp-gold-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openFullProcessQr" role="button" aria-role="button">
+          <text class="cp-gold-btn-txt">{{fullProcessTier.ctaLabel}}</text>
         </view>
+        <text class="cp-foot-muted cp-note-center">扫码添加并自动复制微信号 · 备注「{{fullProcessTier.consultRemark}}」</text>
       </view>
     </block>
   </view>
 
-  <!-- 第二档 · 深海蓝×流金「家族全流程陪跑」专属私行卡（iOS consultOnlyMode 零价格零支付词） -->
-  <view wx:if="{{fullProcessTier}}" class="page-card cp-full-tier-card">
-    <view class="cp-ft-head">
-      <text class="cp-ft-kicker">{{fullProcessTier.kicker}}</text>
-      <text class="cp-ft-badge">{{fullProcessTier.badge}}</text>
-    </view>
-
-    <block wx:if="{{!consultOnlyMode}}">
-      <view class="cp-ft-price-block">
-        <view class="cp-ft-price-col">
-          <view class="cp-ft-now-wrap">
-            <text class="cp-ft-currency">¥</text>
-            <text class="cp-ft-price-num">{{fullProcessTier.priceText}}</text>
-            <text class="cp-ft-price-term">{{fullProcessTier.termUnit}}</text>
-          </view>
-          <text class="cp-ft-origin-price">{{fullProcessTier.originalPriceLabel}}</text>
-        </view>
-        <view class="cp-ft-tier-meta">
-          <text class="cp-ft-meta-tag">私行定制</text>
-          <text class="cp-ft-meta-sub">含工具会员全年权益</text>
-        </view>
-      </view>
-    </block>
-    <block wx:else>
-      <text class="cp-ft-ios-headline">{{fullProcessTier.iosHeadline}}</text>
-    </block>
-
-    <text class="cp-ft-subtitle">{{fullProcessTier.subtitle}}</text>
-
-    <view class="cp-ft-list">
-      <view wx:for="{{fullProcessTier.items}}" wx:key="no" class="cp-ft-item">
-        <text class="cp-ft-item-no">{{item.no}}</text>
-        <view class="cp-ft-item-copy">
-          <text class="cp-ft-item-title">{{item.title}}</text>
-          <text class="cp-ft-item-desc">{{item.desc}}</text>
-        </view>
-      </view>
-    </view>
-
-    <view class="cp-ft-cta" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openFullProcessQr" role="button" aria-role="button">
-      <text class="cp-ft-cta-txt">{{fullProcessTier.ctaLabel}}</text>
-    </view>
-    <text class="cp-ft-remark-hint">点击即弹岳老师微信码并同步复制 · 备注「{{fullProcessTier.consultRemark}}」</text>
-  </view>
-
-  <!-- 2×3 先试后买交互工具直达矩阵（直接点进对应 Tab/子视图试算） -->
+  <!-- 卡片 2 · 6 大会员工具 · 先试后开（极简 2×3 轻卡片，每格仅 2 行） -->
   <view class="page-card cp-tools-card">
     <view class="cp-sec-head">
-      <text class="cp-sec-title">6大交互决策工具</text>
-      <text class="cp-sec-sub">均支持先试算后解锁</text>
+      <text class="cp-sec-title">6 大会员工具</text>
+      <text class="cp-sec-sub">先试后开</text>
     </view>
     <view class="cp-tool-grid">
       <view
@@ -164,72 +188,48 @@
           <text class="cp-tt-go">试算 ›</text>
         </view>
         <text class="cp-tt-title">{{item.title}}</text>
-        <text class="cp-tt-desc">{{item.desc}}</text>
-      </view>
-    </view>
-    <view class="cp-pillars">
-      <view wx:for="{{pillars}}" wx:key="no" class="cp-pillar-card">
-        <text class="cp-pillar-no">{{item.no}}</text>
-        <view class="cp-pillar-copy">
-          <text class="cp-pillar-title">{{item.title}}</text>
-          <text class="cp-pillar-desc">{{item.desc}}</text>
-        </view>
       </view>
     </view>
   </view>
 
-  <!-- 「算一笔明白账」3行合规 ROI 参照卡（客观规则成本对照，不含收益承诺；iOS 端自动隐藏） -->
-  <view wx:if="{{!consultOnlyMode}}" class="page-card cp-roi-card">
-    <view class="cp-sec-head">
-      <text class="cp-sec-title">算一笔明白账</text>
-      <text class="cp-sec-sub">公开规则与服务对照</text>
-    </view>
-    <view class="cp-roi-list">
-      <view wx:for="{{roiRows}}" wx:key="id" class="cp-roi-row">
-        <text class="cp-roi-lbl">{{item.label}}</text>
-        <text class="cp-roi-val">{{item.value}}</text>
-      </view>
-    </view>
-    <text class="cp-roi-note">{{roiFootnote}}</text>
-  </view>
-
-  <!-- 普通访客 vs 望岳年度会员 6行细线对比表 -->
+  <!-- 卡片 3 · 极简「权益对比 + 岳老师直连」轻卡 -->
   <view class="page-card cp-compare-card">
     <view class="cp-cmp-head">
       <text class="cp-cmp-col-label">权益对比</text>
-      <text class="cp-cmp-col-free">普通访客</text>
-      <text class="cp-cmp-col-vip">望岳年度会员</text>
+      <text class="cp-cmp-col-free">访客</text>
+      <text class="cp-cmp-col-vip">年度会员</text>
     </view>
-    <view wx:for="{{compareRows}}" wx:key="label" class="cp-cmp-row">
-      <text class="cp-cmp-label">{{item.label}}</text>
-      <text class="cp-cmp-free">{{item.free}}</text>
-      <text class="cp-cmp-vip">{{item.vip}}</text>
-    </view>
-  </view>
-
-  <!-- 静奢三栏信任与保障条 -->
-  <view class="page-card cp-trust-card">
-    <view class="cp-trust-row">
-      <view wx:for="{{trustItems}}" wx:key="id" class="cp-trust-col">
-        <image wx:if="{{item.icon}}" class="cp-trust-ic" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image>
-        <text class="cp-trust-title">{{consultOnlyMode ? item.consultTitle : item.title}}</text>
-        <text class="cp-trust-sub">{{consultOnlyMode ? item.consultSub : item.sub}}</text>
+    <view class="cp-cmp-list">
+      <view wx:for="{{compareRows}}" wx:key="label" class="cp-cmp-row">
+        <text class="cp-cmp-label">{{item.label}}</text>
+        <text class="cp-cmp-free">{{item.free}}</text>
+        <text class="cp-cmp-vip">{{item.vip}}</text>
       </view>
     </view>
-  </view>
 
-  <view wx:if="{{join}}" class="page-card community-consult-card">
-    <view class="consult-card-body" bindtap="openConsultQr" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" role="button" aria-role="button" aria-label="{{join.label}}">
-      <view class="consult-top-row">
-        <text class="consult-kicker">岳老师直连 · 365天陪伴</text>
-        <text class="consult-action">{{copiedWechatSuccess ? '✓ 已复制 · 扫码 ›' : '扫码添加 ›'}}</text>
-      </view>
-      <text class="consult-title">添加岳老师微信 · 进群交流与线下见面</text>
-      <text class="consult-sub">微信号 {{join.wechat}} · 长按扫码或复制添加，备注「望岳交流」</text>
-      <text class="consult-disclosure">{{join.disclosure}}</text>
+    <view class="cp-trust-line">
+      <text wx:if="{{!consultOnlyMode}}" class="cp-trust-txt">微信官方支付 · 7天无理由全退 · 公开数据可核</text>
+      <text wx:else class="cp-trust-txt">会员权益透明 · 7天无理由全退 · 公开数据可核</text>
     </view>
-    <view wx:if="{{adminAllowed}}" class="admin-row">
-      <text class="consult-admin-link" bindtap="openAdmin" aria-role="button">群务管理 ›</text>
+
+    <view wx:if="{{join}}" class="cp-yue-box">
+      <view
+        class="cp-yue-btn"
+        hover-class="tap-active"
+        hover-start-time="0"
+        hover-stay-time="60"
+        bindtap="openConsultQr"
+        role="button"
+        aria-role="button"
+        aria-label="{{join.label}}"
+      >
+        <text class="cp-yue-btn-txt">{{copiedWechatSuccess ? '✓ 已复制岳老师微信 · 点此扫码 ›' : '添加岳老师微信 · 进群交流与线下见面 ›'}}</text>
+      </view>
+      <text class="cp-yue-disclosure">{{join.disclosure}}</text>
+    </view>
+
+    <view wx:if="{{adminAllowed}}" class="cp-admin-row">
+      <text class="cp-admin-link" bindtap="openAdmin" aria-role="button">群务管理 ›</text>
     </view>
   </view>
 
@@ -242,6 +242,7 @@
     <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="回到首页">回到首页</view>
   </view>
 
+  <!-- 已开通会员专属微信二维码弹窗 -->
   <view wx:if="{{showQr && order.paid && !verificationPending}}" class="qr-overlay" bindtap="closePaidQr">
     <view class="qr-dialog" catchtap="keepPaidQrOpen">
       <text class="qr-title">长按扫码添加岳老师微信</text>
@@ -251,6 +252,7 @@
     </view>
   </view>
 
+  <!-- 岳老师微信交流 / 全流程预约二维码弹窗 -->
   <view wx:if="{{showConsultQr}}" class="qr-overlay" bindtap="closePaidQr">
     <view class="qr-dialog" catchtap="keepPaidQrOpen">
       <text class="qr-title">长按扫码添加岳老师微信</text>

@@ -9,7 +9,6 @@ try { ({ getDisplayMode } = require("../../utils/display-mode")); } catch (_) {}
 const { track } = require("../../utils/analytics");
 const { goHome, openPage } = require("../../utils/nav");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
-const { meUiIcons } = require("../../utils/svg-charts");
 const communityService = require("../../services/community");
 const communityAdmin = require("../../services/community-admin");
 const { displayBeijing } = require("../../utils/community-admin");
@@ -17,8 +16,6 @@ const { displayBeijing } = require("../../utils/community-admin");
 const OFFER_ID = "paid-group";
 const VIP_CACHE_KEY = "wangchao_community_vip_v1";
 const LADDER_CACHE_KEY = "wangchao_community_ladder_v1";
-const COLD_START_THRESHOLD = 20;
-const ICONS = meUiIcons();
 
 function stepPriceCny(paidCount = 0) {
   const base = Number(COMMUNITY.priceCny) || 298;
@@ -32,69 +29,29 @@ function buildLadderView(paidCount) {
   const hasCount = Number.isInteger(paidCount) && paidCount >= 0;
   const n = hasCount ? paidCount : 0;
   const step = Number(COMMUNITY.stepPriceCny) || 100;
+  const cap = Number(COMMUNITY.originalPriceCny) || 29800;
   const priceCny = stepPriceCny(n);
   const nextPriceCny = stepPriceCny(n + 1);
   const seatNumber = n + 1;
   const seatBadge = n === 0
     ? (COMMUNITY.founderTagText || "第1位入群享0.1折创始地板价")
-    : (priceCny >= (COMMUNITY.originalPriceCny || 29800)
+    : (priceCny >= cap
       ? "已恢复标准年费"
       : `当前第${seatNumber}席创始名额 · 下一席立涨 ¥${step}`);
-  const displaySeatBadge = hasCount
-    ? (n >= COLD_START_THRESHOLD
-      ? `已有 ${n} 个家庭加入 · 当前第 ${seatNumber} 席 ¥${priceCny}/年`
-      : `当前第 ${seatNumber} 席创始名额 · 下一席立涨 ¥${step}`)
-    : "正在同步实时席位…";
-  const seatMainText = !hasCount
-    ? "实时席位同步中"
-    : (n >= COLD_START_THRESHOLD
-      ? `已有 ${n} 个家庭加入 · 第 ${seatNumber} 席`
-      : `当前第 ${seatNumber} 席创始名额 · 下一席立涨 ¥${step}`);
-  const seatSubText = !hasCount || n < COLD_START_THRESHOLD
-    ? (COMMUNITY.dataCoverageText || "覆盖 106只港股 · 50只美A核心 · 15家顶级机构")
-    : `每增1人 +¥${step} · 365天不自动续费`;
-  const seatPillText = !hasCount
-    ? "同步中"
-    : (n >= COLD_START_THRESHOLD ? `已有${n}个家庭加入` : `第${seatNumber}席创始名额`);
-  const perDayText = (priceCny / 365).toFixed(2);
-  const dailyCostLine = `折合 ¥${perDayText}/天 · 365天不自动续费 · 7天无理由全退`;
+  const heroSeatTag = !hasCount
+    ? "席位同步中"
+    : (priceCny >= cap ? "标准年费" : `第${seatNumber}席 · 每人涨¥${step}`);
 
-  let ladderSteps;
-  if (n === 0) {
-    ladderSteps = [
-      { seat: "第1席", price: `¥${stepPriceCny(0)}`, state: "now" },
-      { seat: "第2席", price: `¥${stepPriceCny(1)}`, state: "next" },
-      { seat: "第3席", price: `¥${stepPriceCny(2)}`, state: "next" },
-    ];
-  } else if (n === 1) {
-    ladderSteps = [
-      { seat: "第1席", price: `¥${stepPriceCny(0)}✓`, state: "sold" },
-      { seat: "第2席", price: `¥${priceCny}`, state: "now" },
-      { seat: "第3席", price: `¥${nextPriceCny}`, state: "next" },
-    ];
-  } else {
-    ladderSteps = [
-      { seat: `前${n}席`, price: "已定✓", state: "sold" },
-      { seat: `第${seatNumber}席`, price: `¥${priceCny}`, state: "now" },
-      { seat: `第${seatNumber + 1}席`, price: `¥${nextPriceCny}`, state: "next" },
-    ];
-  }
   return {
     seatReady: hasCount,
     joinedCount: hasCount ? n : null,
     seatNumber,
+    currentSeat: seatNumber,
     priceCny,
     nextPriceCny,
     priceLabel: `${priceCny} 元 / ${COMMUNITY.termLabel}`,
-    dailyCostText: n === 0 ? (COMMUNITY.dailyCostText || "每天仅 ¥0.82") : `每天约 ¥${perDayText}`,
-    perDayText,
-    dailyCostLine,
     seatBadge,
-    displaySeatBadge,
-    seatPillText,
-    seatMainText,
-    seatSubText,
-    ladderSteps,
+    heroSeatTag,
   };
 }
 
@@ -129,10 +86,7 @@ function hasDirectPayGateway() {
 
 const initIos = Boolean(communityService.isIosPlatform && communityService.isIosPlatform());
 const initialLadder = buildLadderView(null);
-const trustItems = (COMMUNITY.trustItems || []).map((t) => ({
-  ...t,
-  icon: ICONS[t.iconKey] || "",
-}));
+const trustItems = COMMUNITY.trustItems || [];
 
 Page({
   data: {
@@ -140,12 +94,9 @@ Page({
     isIos: initIos,
     paymentEnabled: true,
     consultOnlyMode: initIos,
-    heroTitle: COMMUNITY.title || "望岳 · 全球资产与家庭现金流会员",
-    heroSubtitle: COMMUNITY.subtitle || "6大决策工具 · 岳老师365天1v1答疑 · 进群交流与线下见面",
-    dataCoverageText: COMMUNITY.dataCoverageText || "覆盖 106只港股 · 50只美A核心 · 15家顶级机构",
+    activeTier: "tools",
+    heroSubtitle: COMMUNITY.subtitle || "6大私行决策工具 · 岳老师进群交流与线下见面",
     toolPreviews: COMMUNITY.toolPreviews || [],
-    roiRows: COMMUNITY.roiRows || [],
-    roiFootnote: COMMUNITY.roiFootnote || "注：以上为公开税率、发行规费与中介报价对照，不含收益承诺。",
     pillars: COMMUNITY.pillars || [],
     compareRows: COMMUNITY.compareRows || [],
     trustItems,
@@ -160,7 +111,6 @@ Page({
     termLabel: COMMUNITY.termLabel,
     canPayConfig: Boolean(COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage),
     purchaseNote: COMMUNITY.checkoutEnabled ? "正在核对支付状态…" : "暂未开放付款，可先咨询。",
-    promotionNote: COMMUNITY.promotionNote,
     footerDisclaimer: FOOTER_DISCLAIMER,
     checkoutReady: false,
     channelFallbackPay: false,
@@ -184,10 +134,12 @@ Page({
       : null;
     const cachedCount = peekCachedJoinedCount();
     const isIos = Boolean(communityService.isIosPlatform && communityService.isIosPlatform());
+    const initialTier = options && String(options.tier || "").toLowerCase() === "full" ? "full" : "tools";
     this.setData({
       displayMode: getDisplayMode(),
       isIos,
       consultOnlyMode: isIos || !this.data.paymentEnabled,
+      activeTier: initialTier,
       join,
       ...buildLadderView(cachedCount),
     });
@@ -206,6 +158,12 @@ Page({
   onHide() {},
   onUnload() {
     if (this.refreshTimer) clearTimeout(this.refreshTimer);
+  },
+  switchTier(e) {
+    const next = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.tier;
+    const tier = next === "full" ? "full" : "tools";
+    if (tier === this.data.activeTier) return;
+    this.setData({ activeTier: tier });
   },
   refreshStatus(openAfterPaid = false, attempt = 0) {
     this.setData({ checking: true });
@@ -451,7 +409,8 @@ Page({
   copyOrderId() {
     const orderId = this.data.order && this.data.order.orderId;
     if (typeof orderId !== "string" || !/^AC[A-Z0-9]{16,30}$/.test(orderId)) return;
-    wx.setClipboardData({ data: orderId,
+    wx.setClipboardData({
+      data: orderId,
       success: () => wx.showToast({ title: "订单号已复制", icon: "none" }),
       fail: () => wx.showToast({ title: "复制失败", icon: "none" }),
     });

@@ -3378,8 +3378,21 @@ function buildGoldModule(snapshot) {
 
   const intlChange = finiteOrNull(international.changePercent);
   const domChange = finiteOrNull(domestic.changePercent);
+  const domPriceNum = finiteOrNull(domestic.price);
+  const shuibeiBase = (domPriceNum != null && domPriceNum > 0) ? Number((domPriceNum + 12).toFixed(1)) : null;
+  const brandRetail = (domPriceNum != null && domPriceNum > 0) ? Number((domPriceNum + 190).toFixed(1)) : null;
+  const shuibeiSavePerGram = (brandRetail != null && shuibeiBase != null)
+    ? Math.round(brandRetail - (shuibeiBase + 18))
+    : 160;
   const intlBadge = plainGoldZone(intlZone.label, freshGold && Boolean(plan.internationalWatch), intlPct180);
   const domBadge = plainGoldZone(cnyZone.label, freshGold && Boolean(plan.domesticWatch), domPct90);
+  const domVerdictTone = freshGold && plan.domesticWatch
+    ? (domBadge.includes("偏低") ? "worth" : goldTone(cnyZone.tone))
+    : "settled";
+  const domAsOfText = referenceDateText([domestic.asOf], "收盘");
+  const domShortAsOf = domestic.asOf ? String(domestic.asOf).slice(5, 10) : "";
+  const domChangeText = domChange != null ? signedPct(domChange, 2) : "";
+  const domChangeTone = domChange == null ? "flat" : (domChange >= 0 ? "up" : "down");
   const quotes = [
     {
       id: "cny",
@@ -3390,14 +3403,12 @@ function buildGoldModule(snapshot) {
       code: "上金所",
       priceText: hasNumber(domestic.price) ? Number(domestic.price).toFixed(2) : "待更新",
       unit: "元/克",
-      asOfText: referenceDateText([domestic.asOf], "收盘"),
-      shortAsOf: domestic.asOf ? String(domestic.asOf).slice(5, 10) : "",
-      changeText: domChange != null ? signedPct(domChange, 2) : "",
-      changeTone: domChange == null ? "flat" : (domChange >= 0 ? "up" : "down"),
+      asOfText: domAsOfText,
+      shortAsOf: domShortAsOf,
+      changeText: domChangeText,
+      changeTone: domChangeTone,
       verdictBadge: domBadge,
-      verdictTone: freshGold && plan.domesticWatch
-        ? (domBadge.includes("偏低") ? "worth" : goldTone(cnyZone.tone))
-        : "settled",
+      verdictTone: domVerdictTone,
       watchRangeText: domWatchText,
     },
     {
@@ -3420,6 +3431,24 @@ function buildGoldModule(snapshot) {
         ? (intlBadge.includes("偏低") ? "worth" : goldTone(intlZone.tone))
         : "settled",
       watchRangeText: intlWatchText,
+    },
+    {
+      id: "shuibei",
+      label: "深圳水贝金",
+      shortLabel: "水贝金",
+      prefix: "¥",
+      shortUnit: "/克",
+      code: "深圳水贝",
+      sourceTag: "批发参考",
+      priceText: hasNumber(domestic.price) ? String(Math.round(Number(domestic.price) + 12)) : "待更新",
+      unit: "元/克",
+      asOfText: domAsOfText,
+      shortAsOf: domShortAsOf,
+      changeText: domChangeText,
+      changeTone: domChangeTone,
+      verdictBadge: domBadge,
+      verdictTone: domVerdictTone,
+      watchRangeText: domWatchText,
     },
   ];
 
@@ -3648,29 +3677,67 @@ function buildGoldModule(snapshot) {
     });
   };
 
+  const attachGoldKPack = (target, pack) => {
+    if (!pack || !pack.hasKline) return target;
+    target.hasKline = true;
+    target.klineDailySrc = pack.klineDailySrc;
+    target.klineDailyAxis = pack.klineDailyAxis;
+    target.klineDailyLegend = pack.klineDailyLegend;
+    target.getKlinePoints = pack.getKlinePoints;
+    return defineLazyGetters(target, {
+      klineWeeklySrc: () => pack.klineWeeklySrc,
+      klineWeeklyAxis: () => pack.klineWeeklyAxis,
+      klineWeeklyLegend: () => pack.klineWeeklyLegend,
+    });
+  };
+
+  const domKPack = buildGoldKPack(goldKlinesRaw.domestic, "¥", 1, domestic.asOf || snapshot.updatedAt);
+  const intlKPack = buildGoldKPack(goldKlinesRaw.international, "$", 0, international.asOf || snapshot.updatedAt);
+  const domCharts = goldPeriodCharts(domSeriesAll, 2);
+  const intlCharts = goldPeriodCharts(intlSeriesAll, 0);
+  const cnyActionCard = buildGoldActionCard(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, domPct90, "¥", "/克", 0, domMacroScore);
+  const cnyThermo = buildGoldThermo(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, domPct90, "¥", "/克", 0, "近3月", domestic.asOf, domMacroScore);
+  const cnyLadder = goldLadder(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, 1);
+
   const perCurrency = {
-    cny: {
+    cny: attachGoldKPack({
       currencyLabel: "上海金 · 元/克",
       zoneLabel: cnyZone.label,
       zoneTone: goldTone(cnyZone.tone),
-      actionCard: buildGoldActionCard(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, domPct90, "¥", "/克", 0, domMacroScore),
-      thermometer: buildGoldThermo(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, domPct90, "¥", "/克", 0, "近3月", domestic.asOf, domMacroScore),
-      ladder: goldLadder(domestic.price, plan.domesticWatch, plan.domesticUpper, plan.domesticRisk, 1),
-      ...goldPeriodCharts(historicalGoldSeries(snapshot, "domestic"), 2),
-      ...buildGoldKPack(goldKlinesRaw.domestic, "¥", 1, domestic.asOf || snapshot.updatedAt),
+      actionCard: cnyActionCard,
+      thermometer: cnyThermo,
+      ladder: cnyLadder,
+      ...domCharts,
       chartNote: "人民币金收盘资料待核验",
-    },
-    usd: {
+    }, domKPack),
+    usd: attachGoldKPack({
       currencyLabel: "国际金 · 美元/盎司",
       zoneLabel: intlZone.label,
       zoneTone: goldTone(intlZone.tone),
       actionCard: buildGoldActionCard(international.price, plan.internationalWatch, plan.internationalUpper, plan.internationalRisk, intlPct180, "$", "/盎司", 0, intlMacroScore),
       thermometer: buildGoldThermo(international.price, plan.internationalWatch, plan.internationalUpper, plan.internationalRisk, intlPct180, "$", "/盎司", 0, "近半年", international.asOf, intlMacroScore),
       ladder: goldLadder(international.price, plan.internationalWatch, plan.internationalUpper, plan.internationalRisk, 0),
-      ...goldPeriodCharts(historicalGoldSeries(snapshot, "international"), 0),
-      ...buildGoldKPack(goldKlinesRaw.international, "$", 0, international.asOf || snapshot.updatedAt),
+      ...intlCharts,
       chartNote: "国际金收盘资料不足",
-    },
+    }, intlKPack),
+    shuibei: attachGoldKPack({
+      currencyLabel: "深圳水贝 · 元/克",
+      zoneLabel: cnyZone.label,
+      zoneTone: goldTone(cnyZone.tone),
+      actionCard: {
+        ...cnyActionCard,
+        shortTip: "上金所+¥12参考 · 素圈工费约¥10–20/克 · 按克计价防一口价",
+      },
+      thermometer: cnyThermo,
+      peerCompare: {
+        label: "较品牌金店",
+        valueText: `省约 ¥${shuibeiSavePerGram}/克`,
+        ctaText: "· 比价 ›",
+      },
+      ladder: cnyLadder,
+      ...domCharts,
+      chartNote: "人民币金收盘资料待核验",
+    }, domKPack),
   };
 
   const fxPrice = finiteOrNull(gold.quotes?.usdCny?.price);
@@ -3680,7 +3747,6 @@ function buildGoldModule(snapshot) {
   const convertedGram = (hasNumber(international.price) && fxPrice != null && fxPrice > 0)
     ? (Number(international.price) * fxPrice) / 31.1034768
     : null;
-  const domPriceNum = finiteOrNull(domestic.price);
   const rawIndicatorsEarly = Array.isArray(gold.indicators) ? gold.indicators : [];
   const silverQuoteEarly = gold.quotes?.silver || (getBundled()?.gold?.quotes?.silver) || null;
   const silverUsdEarly = finiteOrNull(silverQuoteEarly && silverQuoteEarly.price);
@@ -3895,8 +3961,10 @@ function buildGoldModule(snapshot) {
   };
   perCurrency.cny.forceBars = buildForceBarsForCurrency(domPct90, "近3月", true);
   perCurrency.usd.forceBars = buildForceBarsForCurrency(intlPct180, "近半年", false);
+  perCurrency.shuibei.forceBars = perCurrency.cny.forceBars;
   perCurrency.cny.returnPills = cnyReturnPills;
   perCurrency.usd.returnPills = usdReturnPills;
+  perCurrency.shuibei.returnPills = cnyReturnPills;
   const forceBars = perCurrency.cny.forceBars;
 
   const etf518 = gold.quotes?.etf518880 || gold.quotes?.cnEtf || gold.quotes?.domesticEtf || (getBundled()?.gold?.quotes?.etf518880) || null;
@@ -3920,51 +3988,39 @@ function buildGoldModule(snapshot) {
     silverSub: silverUsd != null ? `白银 $${silverUsd.toFixed(2)}/盎司` : "历史均值 65–75倍",
   } : null;
 
-  const shuibei = (domPriceNum != null && domPriceNum > 0) ? (() => {
-    const shuibeiBase = Number((domPriceNum + 12).toFixed(1));
-    const shuibeiRound = Math.round(shuibeiBase);
-    const brandRetail = Number((domPriceNum + 190).toFixed(1));
-    const savePerGram = Math.round(brandRetail - (shuibeiBase + 18));
-    return {
-      basePrice: shuibeiBase,
-      brandRetail,
-      savePerGram,
-      label: "深圳水贝金",
-      tag: "批发参考",
-      priceText: `¥${shuibeiRound}`,
-      unitText: "/克",
-      exactPriceText: `¥${shuibeiBase.toFixed(1)}/克`,
-      metaLine: `大盘+¥12 · 素圈工费约¥10–20/克 · 较品牌金店约省¥${savePerGram}/克`,
-      ctaText: "5渠道比价 ›",
-    };
-  })() : null;
-
-  return { answerBar, quotes, perCurrency, parityLine: "", parityCard, compareTiles, macroItems, forceBars, spreadBadge, returnPills, goldGauge, shuibei };
+  return { answerBar, quotes, perCurrency, parityLine: "", parityCard, compareTiles, macroItems, forceBars, spreadBadge, returnPills, goldGauge };
 }
 
-// 币种/周期切换只在这两个预计算好的结构里挑数据，不重新访问快照或重算——
+// 币种/周期切换只在这几个预计算好的结构里挑数据，不重新访问快照或重算——
 // 和 resolveHkExitSelection 同一个思路。
 function resolveGoldView(goldModule, currency, periodId) {
   if (!goldModule) {
     return {
       badgeText: "", zoneTone: "caution", currencyLabel: "", periods: [], period: periodId,
       chart: null, chartNote: "", ladder: null, thermometer: null, actionCard: null,
-      activeQuote: null, peerQuote: null,
+      activeQuote: null, peerQuote: null, peerCompare: null,
     };
   }
-  const cur = goldModule.perCurrency[currency] || goldModule.perCurrency.cny || goldModule.perCurrency.usd;
+  const activeKey = goldModule.perCurrency[currency]
+    ? currency
+    : (goldModule.perCurrency.cny ? "cny" : "usd");
+  const cur = goldModule.perCurrency[activeKey];
   const periodOk = cur.periods.some((item) => item.id === periodId);
   const activePeriod = periodOk ? periodId : (cur.periods[0] ? cur.periods[0].id : periodId);
   const chart = cur.chartsByPeriod[activePeriod] || null;
   const qList = Array.isArray(goldModule.quotes) ? goldModule.quotes : [];
-  const activeQuote = qList.find((q) => q.id === currency) || qList[0] || null;
-  const peerQuote = qList.find((q) => activeQuote && q.id !== activeQuote.id) || qList[1] || null;
+  const activeQuote = qList.find((q) => q.id === activeKey) || qList[0] || null;
+  const peerQuote = activeKey === "cny"
+    ? (qList.find((q) => q.id === "usd") || null)
+    : (activeKey === "usd" ? (qList.find((q) => q.id === "cny") || null) : null);
+  const peerCompare = activeKey === "shuibei" ? (cur.peerCompare || null) : null;
   return {
     badgeText: cur.zoneLabel,
     zoneTone: cur.zoneTone,
     currencyLabel: cur.currencyLabel,
     activeQuote,
     peerQuote,
+    peerCompare,
     periods: cur.periods,
     period: activePeriod,
     chart,
@@ -5403,7 +5459,7 @@ Page({
     aFund: null,
     aFundChartMode: "dayK",
     hkReturnDist: null,
-    // 黄金追踪专属：默认先看国内上海金（元/克），国际金在右侧一键切换。
+    // 黄金追踪专属：顶部支持 上海金(cny) / 国际金(usd) / 水贝金(shuibei) 三档切换。
     goldCurrency: "cny",
     goldPeriod: "month",
     goldChartMode: "dayK",
@@ -5413,6 +5469,7 @@ Page({
     goldQuotes: [],
     goldActiveQuote: null,
     goldPeerQuote: null,
+    goldPeerCompare: null,
     goldZoneTone: "caution",
     goldCurrencyLabel: "",
     goldPeriods: [],
@@ -5426,7 +5483,6 @@ Page({
     goldMacroItems: [],
     goldForceBars: [],
     goldActionCard: null,
-    goldShuibei: null,
     goldMacroOpen: false,
     goldSpreadBadge: "",
     goldReturnPills: [],
@@ -5795,7 +5851,7 @@ Page({
       } else if (market === "gold" && cached.goldModule) {
         const goldModule = cached.goldModule;
         this._goldModule = goldModule;
-        const activeCur = (this.data.goldCurrency === "cny" && !goldModule.perCurrency.cny?.periods?.length && goldModule.perCurrency.usd?.periods?.length)
+        const activeCur = ((this.data.goldCurrency === "cny" || this.data.goldCurrency === "shuibei") && !goldModule.perCurrency.cny?.periods?.length && goldModule.perCurrency.usd?.periods?.length)
           ? "usd"
           : this.data.goldCurrency;
         const goldView = resolveGoldView(goldModule, activeCur, this.data.goldPeriod);
@@ -5812,10 +5868,10 @@ Page({
           goldQuotes: goldModule.quotes,
           goldActiveQuote: goldView.activeQuote || null,
           goldPeerQuote: goldView.peerQuote || null,
+          goldPeerCompare: goldView.peerCompare || null,
           goldParityCard: goldModule.parityCard || null,
           goldMacroItems: goldModule.macroItems || [],
           goldActionCard: goldView.actionCard || null,
-          goldShuibei: goldModule.shuibei || null,
           goldPeriod: goldView.period,
           goldZoneTone: goldView.zoneTone,
           goldCurrencyLabel: goldView.currencyLabel,
@@ -6488,6 +6544,7 @@ Page({
       goldKlineAxis: isLineMode ? null : (gMode === "weekK" ? view.klineWeeklyAxis : view.klineDailyAxis),
       goldActiveQuote: view.activeQuote || null,
       goldPeerQuote: view.peerQuote || null,
+      goldPeerCompare: view.peerCompare || null,
       goldPeriod: view.period,
       goldZoneTone: view.zoneTone,
       goldCurrencyLabel: view.currencyLabel,

@@ -733,45 +733,160 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const dom = await inspectDom(mp, "section-gold", winW);
     trackPageHealth("section-gold", dom, 200);
     if (saveScreenshots) {
-      shots["v090-gold-shuibei.png"] = await saveShot(mp, "v090-gold-shuibei.png");
-      shots["v089-gold.png"] = shots["v090-gold-shuibei.png"];
-      shots["v088-gold.png"] = shots["v090-gold-shuibei.png"];
-      shots["v084-gold.png"] = shots["v090-gold-shuibei.png"];
+      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+      await sleep(120);
+      shots["v091-gold-cny.png"] = await saveShot(mp, "v091-gold-cny.png");
+      shots["v089-gold.png"] = shots["v091-gold-cny.png"];
+      shots["v088-gold.png"] = shots["v091-gold-cny.png"];
+      shots["v084-gold.png"] = shots["v091-gold-cny.png"];
     }
 
-    // 0.8.9/0.9.0: Deep-blue × champagne gold unified private-bank hero + 国际金 /盎司 + 深圳水贝金实时参考条 + 5渠道比价直达 + zero overflow
+    // 0.9.1: Deep-blue × champagne gold unified private-bank hero + 3-way top switch [上海金 | 国际金 | 水贝金] + zero old .gold-pb-shuibei nested box
     {
+      const dGoldCny = await p.data();
       const pbHero = await p.$(".gold-pb-hero");
       const pbHeroRect = await getRect(pbHero);
+      const segWrapEl = await p.$(".gold-pb-seg");
+      const segWrapRect = await getRect(segWrapEl);
+      const exchangeEl = await p.$(".gold-pb-exchange");
+      const exchangeRect = await getRect(exchangeEl);
+      const exchangeTxt = exchangeEl ? ((await exchangeEl.text().catch(() => "")) || "").trim() : "";
       const pbMainText = ((await (await p.$(".gold-pb-main"))?.text().catch(() => "")) || "").trim();
       const pbPeerEl = await p.$(".gold-pb-peer");
       const pbPeerText = pbPeerEl ? ((await pbPeerEl.text().catch(() => "")) || "").trim() : "";
-      const shuibeiEl = await p.$(".gold-pb-shuibei");
-      const shuibeiRect = await getRect(shuibeiEl);
-      const shuibeiText = shuibeiEl ? ((await shuibeiEl.text().catch(() => "")) || "").trim() : "";
+      const oldShuibeiCount = (await p.$$(".gold-pb-shuibei")).length;
       const chanLuxuryEl = await p.$(".gold-chan-entry.gold-chan-luxury");
       const chanBadgeEl = await p.$(".gold-chan-badge");
       const goldOverflows = await checkRightEdgeOverflow(
         p,
-        [".gold-pb-hero", ".gold-pb-quote-row", ".gold-pb-peer", ".gold-pb-shuibei", ".gold-chan-entry", ".gold-panel", ".gold-parity-card"],
+        [".gold-pb-hero", ".gold-pb-topbar", ".gold-pb-seg", ".gold-pb-exchange", ".gold-pb-quote-row", ".gold-pb-peer", ".gold-pb-tip", ".gold-chan-entry", ".gold-panel", ".gold-parity-card"],
         winW,
       );
-      // Tap peer quote once to verify switching to 国际金 displays /盎司 on main & /克 on peer, then switch back to cny
+
+      // 3-segment toggle alignment [上海金 | 国际金 | 水贝金] + no collision with top-right exchange tag
+      const segBtns = await p.$$(".gold-quote-button");
+      const segLabels = (await Promise.all(segBtns.map((b) => b.text().catch(() => "")))).map((s) => s.trim());
+      const segRects = (await Promise.all(segBtns.map(getRect))).filter(Boolean);
+      const segTopSpread = segRects.length ? Math.max(...segRects.map((r) => r.top)) - Math.min(...segRects.map((r) => r.top)) : 999;
+      const segHeightSpread = segRects.length ? Math.max(...segRects.map((r) => r.height)) - Math.min(...segRects.map((r) => r.height)) : 999;
+      const segMaxRight = segRects.length ? Math.max(...segRects.map((r) => r.right)) : 999;
+      const exchangeClearOfSeg = Boolean(
+        segWrapRect
+          && exchangeRect
+          && exchangeRect.width > 20
+          && exchangeRect.height <= 28
+          && exchangeRect.left >= segWrapRect.right - 1
+          && exchangeRect.right <= (pbHeroRect ? pbHeroRect.right + 1 : winW + 2),
+      );
+      const segAligned3 =
+        segRects.length === 3
+        && segLabels[0] === "上海金"
+        && segLabels[1] === "国际金"
+        && segLabels[2] === "水贝金"
+        && segTopSpread <= 4
+        && segHeightSpread <= 4
+        && segMaxRight <= winW + 2
+        && exchangeClearOfSeg;
+
+      // Tap peer quote once to verify switching to 国际金 displays /盎司 on main & /克 on peer
       let usdSwitchOk = false;
       if (pbPeerEl) {
         await pbPeerEl.tap().catch(() => p.callMethod("switchGoldCurrency", { currentTarget: { dataset: { currency: "usd" } } }));
         await sleep(220);
         const mainUsdTxt = ((await (await p.$(".gold-pb-main"))?.text().catch(() => "")) || "").trim();
         const peerCnyTxt = ((await (await p.$(".gold-pb-peer"))?.text().catch(() => "")) || "").trim();
-        usdSwitchOk = mainUsdTxt.includes("/盎司") && peerCnyTxt.includes("/克");
-        await p.callMethod("switchGoldCurrency", { currentTarget: { dataset: { currency: "cny" } } });
-        await sleep(180);
+        usdSwitchOk = mainUsdTxt.includes("/盎司") && peerCnyTxt.includes("上海金") && peerCnyTxt.includes("/克");
       }
+
+      // Tap 水贝金 tab to verify 0.9.1 3rd mode: ¥791/克 + 香槟金较品牌金店省约对照卡 + 水贝金基准 · 上海金日K + zero old .gold-pb-shuibei
+      let shuibeiBtn = null;
+      for (const btn of segBtns) {
+        const curAttr = (await btn.attribute("data-currency").catch(() => "")) || "";
+        if (curAttr === "shuibei") {
+          shuibeiBtn = btn;
+          break;
+        }
+      }
+      if (shuibeiBtn) {
+        await shuibeiBtn.tap().catch(() => p.callMethod("switchGoldCurrency", { currentTarget: { dataset: { currency: "shuibei" } } }));
+      } else {
+        await p.callMethod("switchGoldCurrency", { currentTarget: { dataset: { currency: "shuibei" } } });
+      }
+      await sleep(280);
+      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+      await sleep(140);
+      if (saveScreenshots) {
+        shots["v091-gold-shuibei.png"] = await saveShot(mp, "v091-gold-shuibei.png");
+        shots["v090-gold-shuibei.png"] = shots["v091-gold-shuibei.png"];
+      }
+      const dGoldSb = await p.data();
+      const sbMainTxt = ((await (await p.$(".gold-pb-main"))?.text().catch(() => "")) || "").replace(/\s+/g, "");
+      const sbExEl = await p.$(".gold-pb-exchange");
+      const sbExRect = await getRect(sbExEl);
+      const sbExTxt = sbExEl ? ((await sbExEl.text().catch(() => "")) || "").trim() : "";
+      const sbPeerEl = await p.$(".gold-pb-peer.is-shuibei");
+      const sbPeerRect = await getRect(sbPeerEl);
+      const sbPeerTxt = sbPeerEl ? ((await sbPeerEl.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+      const sbHeroRect = await getRect(await p.$(".gold-pb-hero"));
+      const sbTipEl = await p.$(".gold-pb-tip");
+      const sbTipRect = await getRect(sbTipEl);
+      const sbTipTxt = sbTipEl ? ((await sbTipEl.text().catch(() => "")) || "").trim() : "";
+      const sbHeadlineTxt = ((await (await p.$(".gold-panel .gold-headline"))?.text().catch(() => "")) || "").trim();
+      const sbKlineImg = await p.$("#kstage-gold .gold-kline-img");
+      const sbKlineRect = await getRect(sbKlineImg);
+      const sbOldBoxCount = (await p.$$(".gold-pb-shuibei")).length;
+      const sbOverflows = await checkRightEdgeOverflow(
+        p,
+        [".gold-pb-hero", ".gold-pb-topbar", ".gold-pb-seg", ".gold-pb-exchange", ".gold-pb-quote-row", ".gold-pb-peer.is-shuibei", ".gold-pb-tip", ".gold-chan-entry", ".gold-panel"],
+        winW,
+      );
+      const cnyQuoteObj = (dGoldCny.goldQuotes || []).find((q) => q && q.id === "cny");
+      const cnyPriceNum = Number(cnyQuoteObj?.priceText);
+      const expectedSbPrice = Number.isFinite(cnyPriceNum) && cnyPriceNum > 0 ? String(Math.round(cnyPriceNum + 12)) : "791";
+      const sbExchangeClear = Boolean(
+        segWrapRect
+          && sbExRect
+          && sbExRect.height <= 28
+          && sbExRect.left >= segWrapRect.right - 1
+          && sbExRect.right <= (pbHeroRect ? pbHeroRect.right + 1 : winW + 2),
+      );
+      const sbTipSingleLine = Boolean(sbTipRect && sbTipRect.height > 8 && sbTipRect.height <= 28);
+      const sbHeroHeightLocked = Boolean(pbHeroRect && sbHeroRect && Math.abs(sbHeroRect.height - pbHeroRect.height) <= 4);
+      const goldShuibeiTabOk = Boolean(
+        dGoldSb.goldCurrency === "shuibei"
+          && sbOldBoxCount === 0
+          && sbMainTxt.includes(`¥${expectedSbPrice}/克`)
+          && sbExTxt.includes("深圳水贝")
+          && sbExTxt.includes("批发参考")
+          && sbExchangeClear
+          && sbPeerEl
+          && sbPeerRect
+          && sbPeerRect.width > 90
+          && sbPeerRect.right <= winW + 2
+          && sbPeerTxt.includes("较品牌金店")
+          && sbPeerTxt.includes("省约")
+          && sbPeerTxt.includes("比价")
+          && sbTipTxt.includes("上金所")
+          && sbTipTxt.includes("按克计价")
+          && sbTipSingleLine
+          && sbHeroHeightLocked
+          && sbHeadlineTxt === "水贝金基准 · 上海金日K"
+          && sbKlineRect
+          && sbKlineRect.width > 50
+          && sbKlineRect.height > 40
+          && sbOverflows.length === 0,
+      );
+
+      // Switch back to cny for subsequent gold checks
+      await p.callMethod("switchGoldCurrency", { currentTarget: { dataset: { currency: "cny" } } });
+      await sleep(180);
+
       const goldV089Ok = Boolean(
         pbHero
           && pbHeroRect
           && pbHeroRect.height >= 120
           && pbHeroRect.right <= winW + 2
+          && oldShuibeiCount === 0
           && pbMainText.includes("/克")
           && pbPeerText.includes("国际金")
           && pbPeerText.includes("/盎司")
@@ -780,41 +895,46 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
           && usdSwitchOk
           && goldOverflows.length === 0,
       );
-      const goldShuibeiOk = Boolean(
-        shuibeiEl
-          && shuibeiRect
-          && shuibeiRect.width > 200
-          && shuibeiRect.height >= 40
-          && shuibeiRect.right <= winW + 2
-          && shuibeiText.includes("深圳水贝金")
-          && /¥\d+/.test(shuibeiText)
-          && shuibeiText.includes("/克")
-          && shuibeiText.includes("较品牌金店约省")
-          && goldOverflows.length === 0,
-      );
       record("gold.v089_private_bank_hero_and_oz_unit", goldV089Ok, {
         heroHeight: pbHeroRect ? Math.round(pbHeroRect.height) : null,
+        oldShuibeiCount,
         pbMainText: pbMainText.replace(/\s+/g, " "),
         pbPeerText: pbPeerText.replace(/\s+/g, " "),
+        exchangeTxt,
         hasLuxuryChanBar: Boolean(chanLuxuryEl && chanBadgeEl),
         usdSwitchOk,
         goldOverflows,
       });
-      record("gold.v090_shuibei_realtime_strip", goldShuibeiOk, {
-        hasShuibei: Boolean(shuibeiEl),
-        rect: shuibeiRect ? { w: Math.round(shuibeiRect.width), h: Math.round(shuibeiRect.height), right: Math.round(shuibeiRect.right) } : null,
-        shuibeiText: shuibeiText.replace(/\s+/g, " "),
+      record("gold.v091_three_segment_toggle_aligned", segAligned3, {
+        count: segRects.length,
+        labels: segLabels,
+        segTopSpread,
+        segHeightSpread,
+        segMaxRight: Number(segMaxRight.toFixed(1)),
+        exchangeTxt,
+        exchangeRect: exchangeRect ? { left: Math.round(exchangeRect.left), right: Math.round(exchangeRect.right), h: Math.round(exchangeRect.height) } : null,
+        exchangeClearOfSeg,
+      });
+      record("gold.v091_shuibei_tab_and_kline_link", goldShuibeiTabOk, {
+        goldCurrency: dGoldSb.goldCurrency,
+        sbOldBoxCount,
+        expectedSbPrice,
+        sbMainTxt,
+        sbExTxt,
+        sbExchangeClear,
+        sbPeerTxt,
+        sbPeerRect: sbPeerRect ? { w: Math.round(sbPeerRect.width), h: Math.round(sbPeerRect.height), right: Math.round(sbPeerRect.right) } : null,
+        sbTipTxt,
+        sbTipHeight: sbTipRect ? Math.round(sbTipRect.height) : null,
+        sbTipSingleLine,
+        sbHeroHeight: sbHeroRect ? Math.round(sbHeroRect.height) : null,
+        cnyHeroHeight: pbHeroRect ? Math.round(pbHeroRect.height) : null,
+        sbHeroHeightLocked,
+        sbHeadlineTxt,
+        sbKlineSize: sbKlineRect ? { w: Math.round(sbKlineRect.width), h: Math.round(sbKlineRect.height) } : null,
+        sbOverflows,
       });
     }
-
-    // 2-segment toggle alignment
-    const segBtns = await p.$$(".gold-quote-button");
-    const segRects = (await Promise.all(segBtns.map(getRect))).filter(Boolean);
-    const segAligned = segRects.length === 2 &&
-      Math.abs(segRects[0].top - segRects[1].top) <= 4 &&
-      Math.abs(segRects[0].height - segRects[1].height) <= 4 &&
-      segRects[1].right <= winW + 2;
-    record("gold.two_segment_toggle_aligned", segAligned, { count: segRects.length, rects: segRects });
 
     // Unified thermometer card
     const thermCards = await p.$$(".gold-decision-card");
@@ -1498,110 +1618,175 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
   }
 
   // =========================================================================
-  // 9. COMMUNITY (pages/community/index) + iOS consultOnlyMode check
+  // 9. COMMUNITY (pages/community/index) — 0.9.1 Minimalist Private-Bank 2-Tier Switch + 3 Cards + ?tier=full + iOS zero-leak
   // =========================================================================
   {
+    const COMMUNITY_IOS_LEAK_RE = /¥|原价|现价|29,800|29800|99,800|99800|创始价|立涨|封顶|微信支付|扫码直付|扫码支付|立即支付|官方支付|付款|购买/;
+
     const p = await navReLaunch(mp, "/pages/community/index", 2000);
+    // Wait briefly for server seatReady so price renders as ¥xxx/年 rather than pending
+    const seatSettleEnd = Date.now() + 2600;
+    while (Date.now() < seatSettleEnd) {
+      const cd = await p.data().catch(() => ({}));
+      if (cd.seatReady) break;
+      await sleep(140);
+    }
     const dom = await inspectDom(mp, "community", winW);
     trackPageHealth("community", dom, 120);
-    if (saveScreenshots) shots["v086-community.png"] = await saveShot(mp, "v086-community.png");
 
-    // 0.8.9/0.9.0: Verify original price anchor (工具费原价 ¥29,800/人/年) + Tier 2 望岳家族全流程陪跑 (¥29,800/家/年 · 原价 ¥99,800/家/年), capture v090-community-dual.png
-    {
-      const commOrig = await p.data();
-      await p.setData({ isIos: false, consultOnlyMode: false, joinedGroup: false });
-      await sleep(180);
-      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
-      await sleep(120);
-      if (saveScreenshots) shots["v089-community.png"] = await saveShot(mp, "v089-community.png");
-      const originEl = await p.$(".cp-origin-price");
-      const footnoteEl = await p.$(".cp-ladder-footnote");
-      const originTxt = originEl ? ((await originEl.text().catch(() => "")) || "").trim() : "";
-      const footnoteTxt = footnoteEl ? ((await footnoteEl.text().catch(() => "")) || "").trim() : "";
-      const originRect = await getRect(originEl);
-      const footnoteRect = await getRect(footnoteEl);
-      const fullTierCard = await p.$(".cp-full-tier-card");
-      const fullTierRect = await getRect(fullTierCard);
-      const fullTierText = fullTierCard ? ((await fullTierCard.text().catch(() => "")) || "") : "";
-      const ftItemsCount = (await p.$$(".cp-full-tier-card .cp-ft-item")).length;
-      const ftOriginTxt = ((await (await p.$(".cp-ft-origin-price"))?.text().catch(() => "")) || "").trim();
-      const priceOverflows = await checkRightEdgeOverflow(
-        p,
-        [".community-pay-hero", ".cp-price-block", ".cp-origin-price", ".cp-ladder-footnote", ".cp-full-tier-card", ".cp-ft-price-block", ".cp-ft-item", ".cp-ft-cta"],
-        winW,
-      );
-      if (saveScreenshots && fullTierCard && fullTierRect) {
-        const dualScrollTop = fullTierRect.bottom > 736
-          ? Math.max(0, Math.round(fullTierRect.bottom - 736))
-          : 0;
-        if (dualScrollTop > 0) {
-          await mp.callWxMethod("pageScrollTo", { scrollTop: dualScrollTop, duration: 0 }).catch(() => {});
-          await sleep(200);
-        }
-        shots["v090-community-dual.png"] = await saveShot(mp, "v090-community-dual.png");
-        await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
-        await sleep(100);
-      }
-      // Verify tapping Tier 2 CTA opens岳老师 QR modal with 望岳全流程
-      await mp.mockWxMethod("setClipboardData", function (opts) {
-        if (opts && typeof opts.success === "function") opts.success({});
-      }).catch(() => {});
-      const ftCta = await p.$(".cp-ft-cta");
-      if (ftCta) await ftCta.tap().catch(() => p.callMethod("openFullProcessQr"));
-      else await p.callMethod("openFullProcessQr");
-      await sleep(220);
-      await mp.callWxMethod("hideToast").catch(() => {});
-      const dFtModal = await p.data();
-      const ftModalEl = await p.$(".qr-dialog");
-      const ftModalTxt = ftModalEl ? ((await ftModalEl.text().catch(() => "")) || "") : "";
-      const ftQrModalOk = Boolean(dFtModal.showConsultQr && ftModalEl && ftModalTxt.includes("望岳全流程"));
-      await p.callMethod("closePaidQr").catch(() => {});
-      await mp.restoreWxMethod("setClipboardData").catch(() => {});
-      record(
-        "community.v089_original_price_anchor_and_footnote",
-        originTxt === "工具费原价 ¥29,800/人/年"
-          && footnoteTxt.includes("¥29,800/人/年")
-          && footnoteTxt.includes("每下单1人立涨")
-          && Boolean(originRect && originRect.width > 60 && originRect.right <= winW + 2)
-          && Boolean(footnoteRect && footnoteRect.width > 120 && footnoteRect.right <= winW + 2)
-          && priceOverflows.length === 0,
-        {
-          originTxt,
-          footnoteTxt,
-          originRight: originRect ? Math.round(originRect.right) : null,
-          footnoteRight: footnoteRect ? Math.round(footnoteRect.right) : null,
-          priceOverflows,
-        },
-      );
-      record(
-        "community.v090_dual_tier_full_process_card",
-        Boolean(
-          fullTierCard
-            && fullTierRect
-            && fullTierRect.width > 240
-            && fullTierRect.right <= winW + 2
-            && fullTierText.includes("家族全流程陪跑")
-            && fullTierText.includes("29,800")
-            && fullTierText.includes("/家/年")
-            && ftOriginTxt === "原价 ¥99,800/家/年"
-            && ftItemsCount === 4
-            && ftQrModalOk
-            && priceOverflows.length === 0,
-        ),
-        {
-          hasCard: Boolean(fullTierCard),
-          rect: fullTierRect ? { top: Math.round(fullTierRect.top), w: Math.round(fullTierRect.width), h: Math.round(fullTierRect.height), right: Math.round(fullTierRect.right) } : null,
-          ftOriginTxt,
-          ftItemsCount,
-          ftQrModalOk,
-          priceOverflows,
-        },
-      );
-      await p.setData({ isIos: Boolean(commOrig.isIos), consultOnlyMode: Boolean(commOrig.consultOnlyMode), joinedGroup: Boolean(commOrig.joinedGroup) });
-      await sleep(100);
+    const commOrig = await p.data();
+    // 9a. Default tools tier (non-iOS): top 2-tab switch + single deep-blue .cp-luxury-hero + v091-community-tools.png
+    await p.setData({ isIos: false, consultOnlyMode: false, activeTier: "tools" });
+    await sleep(200);
+    await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+    await sleep(140);
+    if (saveScreenshots) {
+      shots["v091-community-tools.png"] = await saveShot(mp, "v091-community-tools.png");
+      shots["v089-community.png"] = shots["v091-community-tools.png"];
+      shots["v086-community.png"] = shots["v091-community-tools.png"];
     }
 
-    const pillars = (await p.$$(".cp-pillar-card")).length;
+    const tierTabs = await p.$$(".cp-tier-switch .cp-tier-tab");
+    const tierTabRects = (await Promise.all(tierTabs.map(getRect))).filter(Boolean);
+    const tierTabTexts = (await Promise.all(tierTabs.map((t) => t.text().catch(() => "")))).map((s) => s.replace(/\s+/g, " ").trim());
+    const tierSwitchOk =
+      tierTabRects.length === 2
+      && Math.abs(tierTabRects[0].top - tierTabRects[1].top) <= 4
+      && Math.abs(tierTabRects[0].height - tierTabRects[1].height) <= 4
+      && Math.abs(tierTabRects[0].width - tierTabRects[1].width) <= 8
+      && tierTabRects[1].right <= winW + 2
+      && tierTabTexts[0].includes("工具会员")
+      && tierTabTexts[1].includes("家族全流程");
+
+    const toolsHeroEl = await p.$(".cp-luxury-hero");
+    const toolsHeroCls = toolsHeroEl ? ((await toolsHeroEl.attribute("class").catch(() => "")) || "") : "";
+    const toolsHeroRect = await getRect(toolsHeroEl);
+    const toolsHeroTxt = toolsHeroEl ? ((await toolsHeroEl.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+    const originEl = await p.$(".cp-origin-price");
+    const originTxt = originEl ? ((await originEl.text().catch(() => "")) || "").trim() : "";
+    const originRect = await getRect(originEl);
+    const toolsOverflows = await checkRightEdgeOverflow(
+      p,
+      [".cp-tier-switch", ".cp-tier-tab", ".cp-luxury-hero", ".cp-hero-top", ".cp-origin-price", ".cp-gold-btn"],
+      winW,
+    );
+
+    record(
+      "community.v091_minimal_tools_tier_hero",
+      Boolean(
+        tierSwitchOk
+          && toolsHeroEl
+          && !toolsHeroCls.includes("is-prestige")
+          && toolsHeroRect
+          && toolsHeroRect.width > 240
+          && toolsHeroRect.right <= winW + 2
+          && toolsHeroTxt.includes("望岳 · 工具会员")
+          && toolsHeroTxt.includes("¥")
+          && originTxt === "工具费原价 ¥29,800/人/年"
+          && Boolean(originRect && originRect.right <= winW + 2)
+          && toolsOverflows.length === 0,
+      ),
+      {
+        tierSwitchOk,
+        tierTabTexts,
+        heroRect: toolsHeroRect ? { w: Math.round(toolsHeroRect.width), h: Math.round(toolsHeroRect.height), right: Math.round(toolsHeroRect.right) } : null,
+        originTxt,
+        toolsOverflows,
+      },
+    );
+
+    // 9b. Tap 家族全流程 tab -> black-gold .cp-luxury-hero.is-prestige + 2x2 grid + QR modal + v091-community-full.png
+    const fullTabBtn = tierTabs[1] || (await p.$(".cp-tier-tab[data-tier='full']"));
+    if (fullTabBtn) {
+      await fullTabBtn.tap().catch(() => p.callMethod("switchTier", { currentTarget: { dataset: { tier: "full" } } }));
+    } else {
+      await p.callMethod("switchTier", { currentTarget: { dataset: { tier: "full" } } });
+    }
+    await sleep(240);
+    await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+    await sleep(140);
+    if (saveScreenshots) {
+      shots["v091-community-full.png"] = await saveShot(mp, "v091-community-full.png");
+      shots["v090-community-dual.png"] = shots["v091-community-full.png"];
+    }
+
+    const dFullTap = await p.data();
+    const prestigeHero = await p.$(".cp-luxury-hero.is-prestige");
+    const prestigeRect = await getRect(prestigeHero);
+    const prestigeTxt = prestigeHero ? ((await prestigeHero.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+    const prestigeOriginTxt = ((await (await p.$(".cp-luxury-hero.is-prestige .cp-origin-price"))?.text().catch(() => "")) || "").trim();
+    const pgCells = await p.$$(".cp-prestige-grid .cp-pg-cell");
+    const pgRects = (await Promise.all(pgCells.map(getRect))).filter((r) => r && r.width > 0);
+    const pgCols = new Set(pgRects.map((r) => Math.round(r.left / 40))).size;
+    const pgRows = new Set(pgRects.map((r) => Math.round(r.top / 30))).size;
+    const prestigeOverflows = await checkRightEdgeOverflow(
+      p,
+      [".cp-luxury-hero.is-prestige", ".cp-prestige-grid", ".cp-pg-cell", ".cp-gold-btn"],
+      winW,
+    );
+
+    // Verify tapping Tier 2 gold CTA opens岳老师 QR modal with 望岳全流程
+    await mp.mockWxMethod("setClipboardData", function (opts) {
+      if (opts && typeof opts.success === "function") opts.success({});
+    }).catch(() => {});
+    const ftCta = await p.$(".cp-luxury-hero.is-prestige .cp-gold-btn");
+    if (ftCta) await ftCta.tap().catch(() => p.callMethod("openFullProcessQr"));
+    else await p.callMethod("openFullProcessQr");
+    await sleep(240);
+    await mp.callWxMethod("hideToast").catch(() => {});
+    const dFtModal = await p.data();
+    const ftModalEl = await p.$(".qr-dialog");
+    const ftModalImg = await p.$(".qr-dialog .qr-image");
+    const ftModalImgRect = await getRect(ftModalImg);
+    const ftModalTxt = ftModalEl ? ((await ftModalEl.text().catch(() => "")) || "") : "";
+    const ftQrModalOk = Boolean(
+      dFtModal.showConsultQr
+        && ftModalEl
+        && ftModalImgRect
+        && ftModalImgRect.width > 80
+        && ftModalImgRect.height > 80
+        && ftModalTxt.includes("望岳全流程"),
+    );
+    await p.callMethod("closePaidQr").catch(() => {});
+    await mp.restoreWxMethod("setClipboardData").catch(() => {});
+
+    record(
+      "community.v091_prestige_full_tier_2x2_and_qr",
+      Boolean(
+        dFullTap.activeTier === "full"
+          && prestigeHero
+          && prestigeRect
+          && prestigeRect.width > 240
+          && prestigeRect.right <= winW + 2
+          && prestigeTxt.includes("家族全流程")
+          && prestigeTxt.includes("29,800")
+          && prestigeTxt.includes("/家/年")
+          && prestigeOriginTxt === "原价 ¥99,800/家/年"
+          && prestigeTxt.includes("含工具会员全年权益")
+          && pgRects.length === 4
+          && pgCols === 2
+          && pgRows === 2
+          && ftQrModalOk
+          && prestigeOverflows.length === 0,
+      ),
+      {
+        activeTier: dFullTap.activeTier,
+        heroRect: prestigeRect ? { w: Math.round(prestigeRect.width), h: Math.round(prestigeRect.height), right: Math.round(prestigeRect.right) } : null,
+        prestigeOriginTxt,
+        pgCells: pgRects.length,
+        pgCols,
+        pgRows,
+        ftQrModalOk,
+        prestigeOverflows,
+      },
+    );
+
+    // 9c. Switch back to tools & verify lower cards: removed .cp-pillars/.cp-roi-card, 2x3 tool grid, 5-row compare, Yue WeChat bar + QR modal + v091-community-lower.png
+    await p.callMethod("switchTier", { currentTarget: { dataset: { tier: "tools" } } });
+    await sleep(200);
+
+    const legacyPillarsCount = (await p.$$(".cp-pillars, .cp-pillar-card")).length;
+    const legacyRoiCount = (await p.$$(".cp-roi-card, .cp-roi-row")).length;
     const cmpRows = (await p.$$(".cp-cmp-row")).length;
     const toolTileEls = await p.$$(".cp-tool-tile");
     const tileRects = (await Promise.all(toolTileEls.map(getRect))).filter((r) => r && r.width > 0);
@@ -1609,44 +1794,31 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const tileRows = new Set(tileRects.map((r) => Math.round(r.top / 30))).size;
     const tileMaxRight = tileRects.length ? Math.max(...tileRects.map((r) => r.right)) : 0;
     const toolGrid2x3Ok = tileRects.length === 6 && tileCols === 2 && tileRows === 3 && tileMaxRight <= winW + 2;
-    const roiRowCount = (await p.$$(".cp-roi-row")).length;
-    const dupCoverageCount = (dom.text.match(/覆盖\s*106只港股/g) || []).length;
-    const overflows = await checkRightEdgeOverflow(p, [".cp-pillar-card", ".cp-cmp-row", ".cp-tool-tile", ".cp-roi-row", ".community-consult-card"], winW);
-    record("community.layout_pillars_compare_2x3grid", pillars === 3 && cmpRows >= 6 && toolGrid2x3Ok && dupCoverageCount <= 1 && overflows.length === 0, {
-      pillars,
-      cmpRows,
-      roiRowCount,
-      toolTiles: tileRects.length,
-      tileCols,
-      tileRows,
-      tileMaxRight,
-      dupCoverageCount,
-      overflows,
-    });
-
-    // 0.8.8: Yue WeChat card + QR modal + zero 主理人/群主
-    const communityNoOldRole = !/主理人|群主/.test(dom.text);
-    const consultCard = await p.$(".community-consult-card");
-    const consultCardRect = await getRect(consultCard);
-    const consultCardText = consultCard ? ((await consultCard.text().catch(() => "")) || "") : "";
-    const consultCardOk = Boolean(
-      consultCard
-        && consultCardRect
-        && consultCardRect.width > 200
-        && consultCardRect.right <= winW + 2
-        && consultCardText.includes("添加岳老师微信 · 进群交流与线下见面")
-        && consultCardText.includes("yls8240"),
+    const lowerOverflows = await checkRightEdgeOverflow(
+      p,
+      [".cp-tools-card", ".cp-tool-tile", ".cp-compare-card", ".cp-cmp-row", ".cp-trust-line", ".cp-yue-btn"],
+      winW,
     );
-    if (saveScreenshots && consultCard && consultCardRect) {
-      await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(consultCardRect.top - 480)), duration: 0 }).catch(() => {});
-      await sleep(180);
-      shots["v088-community.png"] = await saveShot(mp, "v088-community.png");
+
+    const toolsCardEl = await p.$(".cp-tools-card");
+    const toolsCardRect = await getRect(toolsCardEl);
+    const yueBtnEl = await p.$(".cp-yue-btn");
+    const yueBtnRect = await getRect(yueBtnEl);
+    const yueBtnText = yueBtnEl ? ((await yueBtnEl.text().catch(() => "")) || "").trim() : "";
+    const communityNoOldRole = !/主理人|群主/.test(dom.text);
+
+    if (saveScreenshots && toolsCardRect) {
+      const lowerScrollTop = Math.max(0, Math.round(toolsCardRect.top - 12));
+      await mp.callWxMethod("pageScrollTo", { scrollTop: lowerScrollTop, duration: 0 }).catch(() => {});
+      await sleep(220);
+      shots["v091-community-lower.png"] = await saveShot(mp, "v091-community-lower.png");
+      shots["v088-community.png"] = shots["v091-community-lower.png"];
     }
+
     await mp.mockWxMethod("setClipboardData", function (opts) {
       if (opts && typeof opts.success === "function") opts.success({});
     }).catch(() => {});
-    const consultBody = await p.$(".consult-card-body");
-    if (consultBody) await consultBody.tap().catch(() => p.callMethod("openConsultQr"));
+    if (yueBtnEl) await yueBtnEl.tap().catch(() => p.callMethod("openConsultQr"));
     else await p.callMethod("openConsultQr");
     await sleep(240);
     await mp.callWxMethod("hideToast").catch(() => {});
@@ -1669,24 +1841,90 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     await mp.restoreWxMethod("setClipboardData").catch(() => {});
     await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
     await sleep(120);
-    record("community.v088_yue_wechat_card_and_modal", communityNoOldRole && consultCardOk && consultModalOk, {
-      communityNoOldRole,
-      consultCardOk,
-      consultModalOk,
-      modalImgSize: modalImgRect ? { w: Math.round(modalImgRect.width), h: Math.round(modalImgRect.height) } : null,
-    });
 
-    // iOS consultOnlyMode zero-price compliance check (including 99,800 / 29,800 / 原价 / 现价)
-    const origState = await p.data();
-    await p.setData({ isIos: true, consultOnlyMode: true });
-    await sleep(160);
-    const iosDom = await inspectDom(mp, "community-ios", winW);
-    const iosPriceLeak = IOS_PRICE_LEAK_RE.test(iosDom.text);
-    const iosOriginNodes = (await p.$$(".cp-origin-price, .cp-ladder-footnote, .cp-ft-price-block, .cp-ft-origin-price")).length;
-    const iosHasFullProcessHeadline = Boolean(await p.$(".cp-ft-ios-headline")) && iosDom.text.includes("望岳家族全流程 1v1 陪跑");
-    const iosHasYueCta = iosDom.text.includes("添加岳老师微信 · 进群交流与线下见面") && !/主理人|群主/.test(iosDom.text);
-    record("community.ios_consult_zero_price", !iosPriceLeak && iosOriginNodes === 0 && iosHasFullProcessHeadline && iosHasYueCta, { iosPriceLeak, iosOriginNodes, iosHasFullProcessHeadline, iosHasYueCta });
-    await p.setData({ isIos: Boolean(origState.isIos), consultOnlyMode: Boolean(origState.consultOnlyMode) });
+    record(
+      "community.v091_lower_cards_removed_bloat_and_yue_qr",
+      legacyPillarsCount === 0
+        && legacyRoiCount === 0
+        && toolGrid2x3Ok
+        && cmpRows === 5
+        && communityNoOldRole
+        && Boolean(yueBtnEl && yueBtnRect && yueBtnRect.width > 200 && yueBtnRect.right <= winW + 2 && yueBtnText.includes("添加岳老师微信 · 进群交流与线下见面"))
+        && consultModalOk
+        && lowerOverflows.length === 0,
+      {
+        legacyPillarsCount,
+        legacyRoiCount,
+        toolTiles: tileRects.length,
+        tileCols,
+        tileRows,
+        cmpRows,
+        communityNoOldRole,
+        yueBtnText,
+        consultModalOk,
+        lowerOverflows,
+      },
+    );
+
+    // 9d. Deep-link ?tier=full opens straight into 家族全流程 black-gold hero
+    {
+      const pFull = await navReLaunch(mp, "/pages/community/index?tier=full", 1200);
+      const dFullDeep = await pFull.data();
+      const hasPrestige = Boolean(await pFull.$(".cp-luxury-hero.is-prestige"));
+      const deepPgCount = (await pFull.$$(".cp-prestige-grid .cp-pg-cell")).length;
+      record("community.v091_query_tier_full_deeplink", dFullDeep.activeTier === "full" && hasPrestige && deepPgCount === 4, {
+        activeTier: dFullDeep.activeTier,
+        hasPrestige,
+        deepPgCount,
+      });
+
+      // 9e. iOS consultOnlyMode zero-price & zero-payment-word check across BOTH tools & full tabs
+      await pFull.setData({ isIos: true, consultOnlyMode: true, activeTier: "tools" });
+      await sleep(160);
+      const iosToolsDom = await inspectDom(mp, "community-ios-tools", winW);
+      const iosToolsLeak = COMMUNITY_IOS_LEAK_RE.test(iosToolsDom.text) || IOS_PRICE_LEAK_RE.test(iosToolsDom.text);
+      const iosToolsPriceNodes = (await pFull.$$(".cp-hero-price, .cp-origin-price")).length;
+      const iosToolsCopyOk =
+        iosToolsDom.text.includes("年度决策工具")
+        && iosToolsDom.text.includes("1v1 全家陪跑")
+        && iosToolsDom.text.includes("望岳年度会员")
+        && iosToolsDom.text.includes("添加岳老师微信")
+        && !/主理人|群主/.test(iosToolsDom.text);
+
+      await pFull.setData({ isIos: true, consultOnlyMode: true, activeTier: "full" });
+      await sleep(160);
+      const iosFullDom = await inspectDom(mp, "community-ios-full", winW);
+      const iosFullLeak = COMMUNITY_IOS_LEAK_RE.test(iosFullDom.text) || IOS_PRICE_LEAK_RE.test(iosFullDom.text);
+      const iosFullPriceNodes = (await pFull.$$(".cp-hero-price, .cp-origin-price")).length;
+      const iosFullHeadlineOk =
+        Boolean(await pFull.$(".cp-ios-title.is-gold"))
+        && iosFullDom.text.includes("望岳家族全流程 1v1 陪跑")
+        && !/主理人|群主/.test(iosFullDom.text);
+
+      record(
+        "community.ios_consult_zero_price",
+        !iosToolsLeak
+          && !iosFullLeak
+          && iosToolsPriceNodes === 0
+          && iosFullPriceNodes === 0
+          && iosToolsCopyOk
+          && iosFullHeadlineOk,
+        {
+          iosToolsLeak,
+          iosFullLeak,
+          iosToolsPriceNodes,
+          iosFullPriceNodes,
+          iosToolsCopyOk,
+          iosFullHeadlineOk,
+        },
+      );
+
+      await pFull.setData({
+        isIos: Boolean(commOrig.isIos),
+        consultOnlyMode: Boolean(commOrig.consultOnlyMode),
+        activeTier: "tools",
+      });
+    }
   }
 
   // =========================================================================

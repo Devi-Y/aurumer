@@ -2,7 +2,7 @@
   <!-- 首屏极简收银台卡（冷启动 <20人 用数据资产实力替代人数展示；iOS consultOnlyMode 零价格零支付） -->
   <view class="page-card community-pay-hero">
     <view class="cp-kicker-row">
-      <text class="cp-kicker">望岳 · 年度会员</text>
+      <text class="cp-kicker">望岳 · 工具会员</text>
       <text wx:if="{{!consultOnlyMode}}" class="cp-refund-pill">7天无理由全退 · 按天可退</text>
     </view>
 
@@ -24,12 +24,15 @@
             </view>
             <text wx:if="{{priceCny < originalPriceCny}}" class="cp-origin-price">{{originalPriceLabel}}</text>
           </view>
-          <view class="cp-seat-meta">
-            <text class="cp-seat-main">{{seatMainText}}</text>
-            <text class="cp-seat-sub">{{seatSubText}}</text>
+          <view class="cp-price-side">
+            <text class="cp-seat-pill">{{seatPillText}}</text>
+            <text wx:if="{{seatReady}}" class="cp-day-cost">折合 ¥{{perDayText}}/天</text>
           </view>
         </view>
-        <text wx:if="{{seatReady}}" class="cp-daily-anchor">{{dailyCostLine}}</text>
+        <view class="cp-seat-meta">
+          <text class="cp-seat-main">{{seatMainText}}</text>
+          <text class="cp-seat-sub">{{seatSubText}}</text>
+        </view>
         <view wx:if="{{seatReady}}" class="cp-step-track" aria-hidden="true">
           <block wx:for="{{ladderSteps}}" wx:key="seat">
             <text wx:if="{{index > 0}}" class="cp-step-arrow">→</text>
@@ -90,6 +93,51 @@
         </view>
       </view>
     </block>
+  </view>
+
+  <!-- 第二档 · 深海蓝×流金「家族全流程陪跑」专属私行卡（iOS consultOnlyMode 零价格零支付词） -->
+  <view wx:if="{{fullProcessTier}}" class="page-card cp-full-tier-card">
+    <view class="cp-ft-head">
+      <text class="cp-ft-kicker">{{fullProcessTier.kicker}}</text>
+      <text class="cp-ft-badge">{{fullProcessTier.badge}}</text>
+    </view>
+
+    <block wx:if="{{!consultOnlyMode}}">
+      <view class="cp-ft-price-block">
+        <view class="cp-ft-price-col">
+          <view class="cp-ft-now-wrap">
+            <text class="cp-ft-currency">¥</text>
+            <text class="cp-ft-price-num">{{fullProcessTier.priceText}}</text>
+            <text class="cp-ft-price-term">{{fullProcessTier.termUnit}}</text>
+          </view>
+          <text class="cp-ft-origin-price">{{fullProcessTier.originalPriceLabel}}</text>
+        </view>
+        <view class="cp-ft-tier-meta">
+          <text class="cp-ft-meta-tag">私行定制</text>
+          <text class="cp-ft-meta-sub">含工具会员全年权益</text>
+        </view>
+      </view>
+    </block>
+    <block wx:else>
+      <text class="cp-ft-ios-headline">{{fullProcessTier.iosHeadline}}</text>
+    </block>
+
+    <text class="cp-ft-subtitle">{{fullProcessTier.subtitle}}</text>
+
+    <view class="cp-ft-list">
+      <view wx:for="{{fullProcessTier.items}}" wx:key="no" class="cp-ft-item">
+        <text class="cp-ft-item-no">{{item.no}}</text>
+        <view class="cp-ft-item-copy">
+          <text class="cp-ft-item-title">{{item.title}}</text>
+          <text class="cp-ft-item-desc">{{item.desc}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="cp-ft-cta" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openFullProcessQr" role="button" aria-role="button">
+      <text class="cp-ft-cta-txt">{{fullProcessTier.ctaLabel}}</text>
+    </view>
+    <text class="cp-ft-remark-hint">点击即弹岳老师微信码并同步复制 · 备注「{{fullProcessTier.consultRemark}}」</text>
   </view>
 
   <!-- 2×3 先试后买交互工具直达矩阵（直接点进对应 Tab/子视图试算） -->
@@ -207,7 +255,8 @@
     <view class="qr-dialog" catchtap="keepPaidQrOpen">
       <text class="qr-title">长按扫码添加岳老师微信</text>
       <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <text class="qr-hint">备注「望岳交流」，添加即可进群交流与预约线下见面{{join && join.wechat ? ('（已同步复制微信号 ' + join.wechat + '）') : '（已同步复制微信号）'}}</text>
+      <view class="qr-remark-pill">添加请备注：{{consultQrRemark}}</view>
+      <text class="qr-hint">{{consultQrHint}}{{join && join.wechat ? ('（已同步复制微信号 ' + join.wechat + '）') : '（已同步复制微信号）'}}</text>
       <view wx:if="{{join && join.wechat}}" class="qr-copy-link" bindtap="copyWechat" aria-role="button">{{copiedWechatSuccess ? ('✓ 已复制微信号 ' + join.wechat) : ('复制微信号：' + join.wechat)}}</view>
       <view class="qr-close" bindtap="closePaidQr" aria-role="button">关闭</view>
     </view>

@@ -238,7 +238,7 @@ async function checkRightEdgeOverflow(page, selectors, winWidth = TARGET_VIEWPOR
   return overflows;
 }
 
-const IOS_PRICE_LEAK_RE = /¥\s?(?:298|398|498|598|698|798|898|998|29,800)|原价|创始价|立涨|封顶|立即微信支付|微信官方扫码|扫码支付|立即支付/;
+const IOS_PRICE_LEAK_RE = /¥\s?(?:298|398|498|598|698|798|898|998|29,800|29800|99,800|99800)|99,800|99800|29,800|29800|原价|现价|创始价|立涨|封顶|立即微信支付|微信官方扫码|扫码支付|立即支付/;
 
 async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog) {
   const checks = [];
@@ -478,6 +478,41 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     trackPageHealth("section-a-calendar", domCal, 80);
     const calCols = (await p.$$(".a-cal-bar-col")).length;
     record("a.calendar_tab_12months", calCols === 12, { calCols });
+
+    // 0.9.0: Bottom dual-channel private-bank delivery card (.delivery-card) + v090-a-delivery.png
+    {
+      await p.callMethod("switchASubTab", { currentTarget: { dataset: { id: "picks" } } });
+      await sleep(220);
+      const aDelivCard = await p.$(".delivery-card");
+      const aDelivRect = await getRect(aDelivCard);
+      const aDelivText = aDelivCard ? ((await aDelivCard.text().catch(() => "")) || "") : "";
+      const aDelivOverflows = await checkRightEdgeOverflow(p, [".delivery-card", ".delivery-row"], winW);
+      if (saveScreenshots && aDelivCard && aDelivRect) {
+        await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(aDelivRect.top - 420)), duration: 0 }).catch(() => {});
+        await sleep(200);
+        shots["v090-a-delivery.png"] = await saveShot(mp, "v090-a-delivery.png");
+        await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+        await sleep(100);
+      }
+      record(
+        "a.v090_delivery_dual_channel_card",
+        Boolean(
+          aDelivCard
+            && aDelivRect
+            && aDelivRect.width > 200
+            && aDelivRect.right <= winW + 2
+            && aDelivText.includes("A股买股买ETF与收息落地")
+            && aDelivText.includes("A股合作开户码")
+            && aDelivText.includes("加岳老师微信")
+            && aDelivOverflows.length === 0,
+        ),
+        {
+          hasCard: Boolean(aDelivCard),
+          rect: aDelivRect ? { top: Math.round(aDelivRect.top), w: Math.round(aDelivRect.width), h: Math.round(aDelivRect.height), right: Math.round(aDelivRect.right) } : null,
+          aDelivOverflows,
+        },
+      );
+    }
   }
 
   // =========================================================================
@@ -698,23 +733,27 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const dom = await inspectDom(mp, "section-gold", winW);
     trackPageHealth("section-gold", dom, 200);
     if (saveScreenshots) {
-      shots["v089-gold.png"] = await saveShot(mp, "v089-gold.png");
-      shots["v088-gold.png"] = shots["v089-gold.png"];
-      shots["v084-gold.png"] = shots["v089-gold.png"];
+      shots["v090-gold-shuibei.png"] = await saveShot(mp, "v090-gold-shuibei.png");
+      shots["v089-gold.png"] = shots["v090-gold-shuibei.png"];
+      shots["v088-gold.png"] = shots["v090-gold-shuibei.png"];
+      shots["v084-gold.png"] = shots["v090-gold-shuibei.png"];
     }
 
-    // 0.8.9: Deep-blue × champagne gold unified private-bank hero + 国际金 /盎司 + champagne channel bar + zero overflow
+    // 0.8.9/0.9.0: Deep-blue × champagne gold unified private-bank hero + 国际金 /盎司 + 深圳水贝金实时参考条 + 5渠道比价直达 + zero overflow
     {
       const pbHero = await p.$(".gold-pb-hero");
       const pbHeroRect = await getRect(pbHero);
       const pbMainText = ((await (await p.$(".gold-pb-main"))?.text().catch(() => "")) || "").trim();
       const pbPeerEl = await p.$(".gold-pb-peer");
       const pbPeerText = pbPeerEl ? ((await pbPeerEl.text().catch(() => "")) || "").trim() : "";
+      const shuibeiEl = await p.$(".gold-pb-shuibei");
+      const shuibeiRect = await getRect(shuibeiEl);
+      const shuibeiText = shuibeiEl ? ((await shuibeiEl.text().catch(() => "")) || "").trim() : "";
       const chanLuxuryEl = await p.$(".gold-chan-entry.gold-chan-luxury");
       const chanBadgeEl = await p.$(".gold-chan-badge");
       const goldOverflows = await checkRightEdgeOverflow(
         p,
-        [".gold-pb-hero", ".gold-pb-quote-row", ".gold-pb-peer", ".gold-chan-entry", ".gold-panel", ".gold-parity-card"],
+        [".gold-pb-hero", ".gold-pb-quote-row", ".gold-pb-peer", ".gold-pb-shuibei", ".gold-chan-entry", ".gold-panel", ".gold-parity-card"],
         winW,
       );
       // Tap peer quote once to verify switching to 国际金 displays /盎司 on main & /克 on peer, then switch back to cny
@@ -741,6 +780,18 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
           && usdSwitchOk
           && goldOverflows.length === 0,
       );
+      const goldShuibeiOk = Boolean(
+        shuibeiEl
+          && shuibeiRect
+          && shuibeiRect.width > 200
+          && shuibeiRect.height >= 40
+          && shuibeiRect.right <= winW + 2
+          && shuibeiText.includes("深圳水贝金")
+          && /¥\d+/.test(shuibeiText)
+          && shuibeiText.includes("/克")
+          && shuibeiText.includes("较品牌金店约省")
+          && goldOverflows.length === 0,
+      );
       record("gold.v089_private_bank_hero_and_oz_unit", goldV089Ok, {
         heroHeight: pbHeroRect ? Math.round(pbHeroRect.height) : null,
         pbMainText: pbMainText.replace(/\s+/g, " "),
@@ -748,6 +799,11 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         hasLuxuryChanBar: Boolean(chanLuxuryEl && chanBadgeEl),
         usdSwitchOk,
         goldOverflows,
+      });
+      record("gold.v090_shuibei_realtime_strip", goldShuibeiOk, {
+        hasShuibei: Boolean(shuibeiEl),
+        rect: shuibeiRect ? { w: Math.round(shuibeiRect.width), h: Math.round(shuibeiRect.height), right: Math.round(shuibeiRect.right) } : null,
+        shuibeiText: shuibeiText.replace(/\s+/g, " "),
       });
     }
 
@@ -807,6 +863,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         && goldChanRect.right <= winW + 2
         && goldChanText.includes("买金省钱对比")
         && goldChanText.includes("黄金ETF")
+        && goldChanText.includes("水贝金")
         && goldChanText.includes("金饰")
         && goldChanText.includes("去比价"),
     );
@@ -824,6 +881,68 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       shots["v087-section-gold.png"] = await saveShot(mp, "v087-section-gold.png");
       await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
       await sleep(100);
+    }
+
+    // 0.9.0: Bottom .delivery-card dual-channel closing loop + Yue QR modal trigger + v090-gold-delivery.png
+    {
+      const gDelivCard = await p.$(".delivery-card");
+      const gDelivRect = await getRect(gDelivCard);
+      const gDelivText = gDelivCard ? ((await gDelivCard.text().catch(() => "")) || "") : "";
+      const gDelivOverflows = await checkRightEdgeOverflow(p, [".delivery-card", ".delivery-row"], winW);
+      if (saveScreenshots && gDelivCard && gDelivRect) {
+        await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(gDelivRect.top - 420)), duration: 0 }).catch(() => {});
+        await sleep(200);
+        shots["v090-gold-delivery.png"] = await saveShot(mp, "v090-gold-delivery.png");
+      }
+      await mp.mockWxMethod("setClipboardData", function (opts) {
+        if (opts && typeof opts.success === "function") opts.success({});
+      }).catch(() => {});
+      const gOfflineRow = await p.$(".delivery-row.is-offline");
+      if (gOfflineRow) {
+        await gOfflineRow.tap().catch(() => p.callMethod("openYueQr", { currentTarget: { dataset: { remark: "水贝买金" } } }));
+      } else {
+        await p.callMethod("openYueQr", { currentTarget: { dataset: { remark: "水贝买金" } } });
+      }
+      await sleep(240);
+      await mp.callWxMethod("hideToast").catch(() => {});
+      const dGoldQr = await p.data();
+      const gQrDialog = await p.$(".yue-qr-dialog");
+      const gQrImg = await p.$(".yue-qr-dialog .yue-qr-img");
+      const gQrImgRect = await getRect(gQrImg);
+      const gQrText = gQrDialog ? ((await gQrDialog.text().catch(() => "")) || "") : "";
+      const gQrModalOk = Boolean(
+        dGoldQr.showYueQr === true
+          && gQrDialog
+          && gQrImgRect
+          && gQrImgRect.width > 80
+          && gQrImgRect.height > 80
+          && gQrText.includes("水贝买金"),
+      );
+      await p.callMethod("closeYueQr").catch(() => {});
+      await mp.restoreWxMethod("setClipboardData").catch(() => {});
+      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+      await sleep(120);
+      record(
+        "gold.v090_delivery_card_and_yue_qr_modal",
+        Boolean(
+          gDelivCard
+            && gDelivRect
+            && gDelivRect.width > 200
+            && gDelivRect.right <= winW + 2
+            && gDelivText.includes("买金落地 · 线上ETF与深圳水贝线下交付")
+            && gDelivText.includes("518880")
+            && gDelivText.includes("深圳水贝买金与线下见面")
+            && gDelivOverflows.length === 0
+            && gQrModalOk,
+        ),
+        {
+          hasCard: Boolean(gDelivCard),
+          rect: gDelivRect ? { top: Math.round(gDelivRect.top), w: Math.round(gDelivRect.width), h: Math.round(gDelivRect.height), right: Math.round(gDelivRect.right) } : null,
+          gDelivOverflows,
+          gQrModalOk,
+          qrImgSize: gQrImgRect ? { w: Math.round(gQrImgRect.width), h: Math.round(gQrImgRect.height) } : null,
+        },
+      );
     }
 
     // Switch 日K -> 走势 and verify non-zero pure-SVG <image> with 0 <canvas> nodes
@@ -892,7 +1011,8 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
             && destData.overviewSub === "goldchan"
             && destData.goldChan
             && Array.isArray(destData.goldChan.channels)
-            && destData.goldChan.channels.length === 4,
+            && destData.goldChan.channels.length === 5
+            && destData.goldChan.channels.some((c) => c && c.id === "shuibei"),
         ),
         {
           destPath: destPage ? destPage.path : "",
@@ -1307,6 +1427,74 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       loadedImgs,
       offerCtaCount: offerCtaEls.length,
     });
+
+    // 0.9.0: Bottom .guide-yue-bar closing strip + showYueQr QR modal check (+ v090-guide-delivery.png on a-open)
+    {
+      const yueBar = await p.$(".guide-yue-bar");
+      const yueBarRect = await getRect(yueBar);
+      const yueBarText = yueBar ? ((await yueBar.text().catch(() => "")) || "") : "";
+      const guideBarOverflows = await checkRightEdgeOverflow(p, [".guide-yue-bar"], winW);
+      if (saveScreenshots && topic === "a-open" && yueBar && yueBarRect) {
+        await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(yueBarRect.top - 480)), duration: 0 }).catch(() => {});
+        await sleep(200);
+        shots["v090-guide-delivery.png"] = await saveShot(mp, "v090-guide-delivery.png");
+      }
+      let qrModalOk = true;
+      let qrImgSize = null;
+      if (topic === "a-open") {
+        const beforeEx = exceptionLog.length;
+        const beforeErr = consoleLog.filter((m) => m.type === "error").length;
+        await mp.mockWxMethod("setClipboardData", function (opts) {
+          if (opts && typeof opts.success === "function") opts.success({});
+        }).catch(() => {});
+        if (yueBar) await yueBar.tap().catch(() => p.callMethod("openYueQr"));
+        else await p.callMethod("openYueQr");
+        await sleep(240);
+        await mp.callWxMethod("hideToast").catch(() => {});
+        const dQr = await p.data();
+        const qrDlg = await p.$(".yue-qr-dialog");
+        const qrImg = await p.$(".yue-qr-dialog .yue-qr-img");
+        const qrImgRect = await getRect(qrImg);
+        const qrTxt = qrDlg ? ((await qrDlg.text().catch(() => "")) || "") : "";
+        qrImgSize = qrImgRect ? { w: Math.round(qrImgRect.width), h: Math.round(qrImgRect.height) } : null;
+        const afterEx = exceptionLog.length;
+        const afterErr = consoleLog.filter((m) => m.type === "error").length;
+        qrModalOk = Boolean(
+          dQr.showYueQr === true
+            && qrDlg
+            && qrImgRect
+            && qrImgRect.width > 80
+            && qrImgRect.height > 80
+            && qrTxt.includes("A股开户")
+            && afterEx === beforeEx
+            && afterErr === beforeErr,
+        );
+        await p.callMethod("closeYueQr").catch(() => {});
+        await mp.restoreWxMethod("setClipboardData").catch(() => {});
+        await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+        await sleep(120);
+      }
+      record(
+        `guide.${topic}.v090_yue_bar_and_qr_modal`,
+        Boolean(
+          yueBar
+            && yueBarRect
+            && yueBarRect.width > 200
+            && yueBarRect.right <= winW + 2
+            && yueBarText.includes("添加岳老师微信")
+            && yueBarText.includes("深圳线下见面")
+            && guideBarOverflows.length === 0
+            && qrModalOk,
+        ),
+        {
+          hasBar: Boolean(yueBar),
+          rect: yueBarRect ? { top: Math.round(yueBarRect.top), w: Math.round(yueBarRect.width), h: Math.round(yueBarRect.height), right: Math.round(yueBarRect.right) } : null,
+          guideBarOverflows,
+          qrModalOk,
+          qrImgSize,
+        },
+      );
+    }
   }
 
   // =========================================================================
@@ -1318,11 +1506,11 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     trackPageHealth("community", dom, 120);
     if (saveScreenshots) shots["v086-community.png"] = await saveShot(mp, "v086-community.png");
 
-    // 0.8.9: Verify original price anchor (原价 ¥29,800/人/年) & ladder footnote in non-iOS mode, and capture v089-community.png
+    // 0.8.9/0.9.0: Verify original price anchor (工具费原价 ¥29,800/人/年) + Tier 2 望岳家族全流程陪跑 (¥29,800/家/年 · 原价 ¥99,800/家/年), capture v090-community-dual.png
     {
       const commOrig = await p.data();
-      await p.setData({ isIos: false, consultOnlyMode: false });
-      await sleep(160);
+      await p.setData({ isIos: false, consultOnlyMode: false, joinedGroup: false });
+      await sleep(180);
       await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
       await sleep(120);
       if (saveScreenshots) shots["v089-community.png"] = await saveShot(mp, "v089-community.png");
@@ -1332,14 +1520,46 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       const footnoteTxt = footnoteEl ? ((await footnoteEl.text().catch(() => "")) || "").trim() : "";
       const originRect = await getRect(originEl);
       const footnoteRect = await getRect(footnoteEl);
+      const fullTierCard = await p.$(".cp-full-tier-card");
+      const fullTierRect = await getRect(fullTierCard);
+      const fullTierText = fullTierCard ? ((await fullTierCard.text().catch(() => "")) || "") : "";
+      const ftItemsCount = (await p.$$(".cp-full-tier-card .cp-ft-item")).length;
+      const ftOriginTxt = ((await (await p.$(".cp-ft-origin-price"))?.text().catch(() => "")) || "").trim();
       const priceOverflows = await checkRightEdgeOverflow(
         p,
-        [".community-pay-hero", ".cp-price-block", ".cp-origin-price", ".cp-ladder-footnote"],
+        [".community-pay-hero", ".cp-price-block", ".cp-origin-price", ".cp-ladder-footnote", ".cp-full-tier-card", ".cp-ft-price-block", ".cp-ft-item", ".cp-ft-cta"],
         winW,
       );
+      if (saveScreenshots && fullTierCard && fullTierRect) {
+        const dualScrollTop = fullTierRect.bottom > 736
+          ? Math.max(0, Math.round(fullTierRect.bottom - 736))
+          : 0;
+        if (dualScrollTop > 0) {
+          await mp.callWxMethod("pageScrollTo", { scrollTop: dualScrollTop, duration: 0 }).catch(() => {});
+          await sleep(200);
+        }
+        shots["v090-community-dual.png"] = await saveShot(mp, "v090-community-dual.png");
+        await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+        await sleep(100);
+      }
+      // Verify tapping Tier 2 CTA opens岳老师 QR modal with 望岳全流程
+      await mp.mockWxMethod("setClipboardData", function (opts) {
+        if (opts && typeof opts.success === "function") opts.success({});
+      }).catch(() => {});
+      const ftCta = await p.$(".cp-ft-cta");
+      if (ftCta) await ftCta.tap().catch(() => p.callMethod("openFullProcessQr"));
+      else await p.callMethod("openFullProcessQr");
+      await sleep(220);
+      await mp.callWxMethod("hideToast").catch(() => {});
+      const dFtModal = await p.data();
+      const ftModalEl = await p.$(".qr-dialog");
+      const ftModalTxt = ftModalEl ? ((await ftModalEl.text().catch(() => "")) || "") : "";
+      const ftQrModalOk = Boolean(dFtModal.showConsultQr && ftModalEl && ftModalTxt.includes("望岳全流程"));
+      await p.callMethod("closePaidQr").catch(() => {});
+      await mp.restoreWxMethod("setClipboardData").catch(() => {});
       record(
         "community.v089_original_price_anchor_and_footnote",
-        originTxt === "原价 ¥29,800/人/年"
+        originTxt === "工具费原价 ¥29,800/人/年"
           && footnoteTxt.includes("¥29,800/人/年")
           && footnoteTxt.includes("每下单1人立涨")
           && Boolean(originRect && originRect.width > 60 && originRect.right <= winW + 2)
@@ -1353,7 +1573,31 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
           priceOverflows,
         },
       );
-      await p.setData({ isIos: Boolean(commOrig.isIos), consultOnlyMode: Boolean(commOrig.consultOnlyMode) });
+      record(
+        "community.v090_dual_tier_full_process_card",
+        Boolean(
+          fullTierCard
+            && fullTierRect
+            && fullTierRect.width > 240
+            && fullTierRect.right <= winW + 2
+            && fullTierText.includes("家族全流程陪跑")
+            && fullTierText.includes("29,800")
+            && fullTierText.includes("/家/年")
+            && ftOriginTxt === "原价 ¥99,800/家/年"
+            && ftItemsCount === 4
+            && ftQrModalOk
+            && priceOverflows.length === 0,
+        ),
+        {
+          hasCard: Boolean(fullTierCard),
+          rect: fullTierRect ? { top: Math.round(fullTierRect.top), w: Math.round(fullTierRect.width), h: Math.round(fullTierRect.height), right: Math.round(fullTierRect.right) } : null,
+          ftOriginTxt,
+          ftItemsCount,
+          ftQrModalOk,
+          priceOverflows,
+        },
+      );
+      await p.setData({ isIos: Boolean(commOrig.isIos), consultOnlyMode: Boolean(commOrig.consultOnlyMode), joinedGroup: Boolean(commOrig.joinedGroup) });
       await sleep(100);
     }
 
@@ -1432,15 +1676,16 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       modalImgSize: modalImgRect ? { w: Math.round(modalImgRect.width), h: Math.round(modalImgRect.height) } : null,
     });
 
-    // iOS consultOnlyMode zero-price compliance check
+    // iOS consultOnlyMode zero-price compliance check (including 99,800 / 29,800 / 原价 / 现价)
     const origState = await p.data();
     await p.setData({ isIos: true, consultOnlyMode: true });
-    await sleep(140);
+    await sleep(160);
     const iosDom = await inspectDom(mp, "community-ios", winW);
     const iosPriceLeak = IOS_PRICE_LEAK_RE.test(iosDom.text);
-    const iosOriginNodes = (await p.$$(".cp-origin-price, .cp-ladder-footnote")).length;
+    const iosOriginNodes = (await p.$$(".cp-origin-price, .cp-ladder-footnote, .cp-ft-price-block, .cp-ft-origin-price")).length;
+    const iosHasFullProcessHeadline = Boolean(await p.$(".cp-ft-ios-headline")) && iosDom.text.includes("望岳家族全流程 1v1 陪跑");
     const iosHasYueCta = iosDom.text.includes("添加岳老师微信 · 进群交流与线下见面") && !/主理人|群主/.test(iosDom.text);
-    record("community.ios_consult_zero_price", !iosPriceLeak && iosOriginNodes === 0 && iosHasYueCta, { iosPriceLeak, iosOriginNodes, iosHasYueCta });
+    record("community.ios_consult_zero_price", !iosPriceLeak && iosOriginNodes === 0 && iosHasFullProcessHeadline && iosHasYueCta, { iosPriceLeak, iosOriginNodes, iosHasFullProcessHeadline, iosHasYueCta });
     await p.setData({ isIos: Boolean(origState.isIos), consultOnlyMode: Boolean(origState.consultOnlyMode) });
   }
 
@@ -1543,14 +1788,19 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const meOriginEl = await p.$(".vpc-origin-price");
     const meFootnoteEl = await p.$(".me-ladder-footnote");
     const mePriceCard = await p.$(".vip-price-card");
+    const meFullTierCard = await p.$(".me-full-tier-card");
     const meOriginTxt = meOriginEl ? ((await meOriginEl.text().catch(() => "")) || "").trim() : "";
     const meFootnoteTxt = meFootnoteEl ? ((await meFootnoteEl.text().catch(() => "")) || "").trim() : "";
     const meOriginRect = await getRect(meOriginEl);
     const meFootnoteRect = await getRect(meFootnoteEl);
     const mePriceCardRect = await getRect(mePriceCard);
+    const meFullTierRect = await getRect(meFullTierCard);
+    const meFullTierText = meFullTierCard ? ((await meFullTierCard.text().catch(() => "")) || "") : "";
+    const meFullOriginTxt = ((await (await p.$(".mft-origin-price"))?.text().catch(() => "")) || "").trim();
+    const meFullTagCount = (await p.$$(".me-full-tier-card .mft-tag")).length;
     const mePriceOverflows = await checkRightEdgeOverflow(
       p,
-      [".vip-price-card", ".vpc-origin-price", ".me-ladder-footnote", ".me-yue-card"],
+      [".vip-price-card", ".vpc-origin-price", ".me-ladder-footnote", ".me-full-tier-card", ".mft-price-row", ".mft-tags", ".me-yue-card"],
       winW,
     );
     if (saveScreenshots) {
@@ -1566,6 +1816,13 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         await sleep(120);
       }
       shots["v089-me.png"] = await saveShot(mp, "v089-me.png");
+      if (meFullTierRect) {
+        // pages/me/index has ~91px top nav + ~84px bottom TabBar (~669px visible height): ensure FULL .me-full-tier-card + CTA row sit cleanly above TabBar
+        const dualScrollTop = Math.max(0, Math.round(meFullTierRect.bottom - 630));
+        await mp.callWxMethod("pageScrollTo", { scrollTop: dualScrollTop, duration: 0 }).catch(() => {});
+        await sleep(200);
+        shots["v090-me-dual.png"] = await saveShot(mp, "v090-me-dual.png");
+      }
       if (nonVipYueRect) {
         await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(nonVipYueRect.top - 520)), duration: 0 }).catch(() => {});
         await sleep(160);
@@ -1580,7 +1837,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     });
     record(
       "me.v089_original_price_anchor_and_footnote",
-      meOriginTxt === "原价 ¥29,800/人/年"
+      meOriginTxt === "工具费原价 ¥29,800/人/年"
         && meFootnoteTxt.includes("¥29,800/人/年")
         && meFootnoteTxt.includes("每下单1人立涨")
         && Boolean(meOriginRect && meOriginRect.width > 60 && meOriginRect.right <= winW + 2)
@@ -1594,14 +1851,37 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         mePriceOverflows,
       },
     );
+    record(
+      "me.v090_dual_tier_full_process_card",
+      Boolean(
+        meFullTierCard
+          && meFullTierRect
+          && meFullTierRect.width > 240
+          && meFullTierRect.right <= winW + 2
+          && meFullTierText.includes("家族全流程陪跑")
+          && meFullTierText.includes("29,800")
+          && meFullTierText.includes("/家/年")
+          && meFullOriginTxt === "原价 ¥99,800/家/年"
+          && meFullTagCount === 4
+          && mePriceOverflows.length === 0,
+      ),
+      {
+        hasCard: Boolean(meFullTierCard),
+        rect: meFullTierRect ? { top: Math.round(meFullTierRect.top), w: Math.round(meFullTierRect.width), h: Math.round(meFullTierRect.height), right: Math.round(meFullTierRect.right) } : null,
+        meFullOriginTxt,
+        meFullTagCount,
+        mePriceOverflows,
+      },
+    );
 
     await p.setData({ isIos: true, consultOnlyMode: true, joinedGroup: false });
-    await sleep(140);
+    await sleep(160);
     const iosDom = await inspectDom(mp, "me-ios", winW);
     const iosPriceLeak = IOS_PRICE_LEAK_RE.test(iosDom.text);
-    const meIosOriginNodes = (await p.$$(".vpc-origin-price, .me-ladder-footnote")).length;
+    const meIosOriginNodes = (await p.$$(".vpc-origin-price, .me-ladder-footnote, .mft-price-row, .mft-origin-price")).length;
+    const meIosHasFullHeadline = Boolean(await p.$(".mft-ios-headline")) && iosDom.text.includes("望岳家族全流程 1v1 陪跑");
     const meIosHasYueCta = iosDom.text.includes("添加岳老师微信 · 进群交流与线下见面") && !/主理人|群主/.test(iosDom.text);
-    record("me.ios_consult_zero_price", !iosPriceLeak && meIosOriginNodes === 0 && meIosHasYueCta, { iosPriceLeak, meIosOriginNodes, meIosHasYueCta });
+    record("me.ios_consult_zero_price", !iosPriceLeak && meIosOriginNodes === 0 && meIosHasFullHeadline && meIosHasYueCta, { iosPriceLeak, meIosOriginNodes, meIosHasFullHeadline, meIosHasYueCta });
     await p.setData({
       isIos: Boolean(origState.isIos),
       consultOnlyMode: Boolean(origState.consultOnlyMode),
@@ -1875,38 +2155,97 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       );
     }
 
-    // #14 0.8.7/0.8.8: 买金 4 种渠道省钱对比
+    // #14 0.9.0: 买金 5 种渠道省钱对比（含深圳水贝金 + 底部买金双闭环栏 + showYueQr 弹窗）
     await tapWsSub("overview", "goldchan");
     const dGoldChan = await p.data();
     const domGoldChan = await inspectDom(mp, "workspace-overview-goldchan", winW);
     trackPageHealth("workspace-overview-goldchan", domGoldChan, 80);
     const gcRows = (await p.$$(".ws-gc-row")).length;
+    const gcLanding = await p.$(".ws-gc-landing");
+    const gcLandingRect = await getRect(gcLanding);
+    const gcLandingText = gcLanding ? ((await gcLanding.text().catch(() => "")) || "") : "";
+    const gcOverflows = await checkRightEdgeOverflow(p, [".ws-gc-hero", ".ws-gc-row", ".ws-gc-landing", ".ws-gcl-btn"], winW);
     const gcPlainOk =
-      domGoldChan.text.includes("买金 4 种渠道省钱对比")
+      domGoldChan.text.includes("买金 5 种渠道省钱对比")
+      && domGoldChan.text.includes("深圳水贝金（源头实物）")
+      && domGoldChan.text.includes("实物省钱王")
       && !/金道比价|隐形摩擦/.test(domGoldChan.text);
+    const gcLandingOk = Boolean(
+      gcLanding
+        && gcLandingRect
+        && gcLandingRect.width > 220
+        && gcLandingRect.right <= winW + 2
+        && gcLandingText.includes("518880")
+        && gcLandingText.includes("水贝买金对接"),
+    );
+    if (saveScreenshots) {
+      // Visible height below 91px nav bar is ~753px: frame 深圳水贝金 + 5渠道 + bottom dual landing bar (.ws-gc-landing) cleanly inside v090-ws-gold5chan.png
+      if (gcLandingRect && gcLandingRect.bottom > 736) {
+        const gcScrollTop = Math.max(0, Math.round(gcLandingRect.bottom - 732));
+        await mp.callWxMethod("pageScrollTo", { scrollTop: gcScrollTop, duration: 0 }).catch(() => {});
+        await sleep(200);
+      }
+      shots["v090-ws-gold5chan.png"] = await saveShot(mp, "v090-ws-gold5chan.png");
+      shots["v088-ws-goldchan.png"] = shots["v090-ws-gold5chan.png"];
+      shots["v087-ws-goldchan.png"] = shots["v090-ws-gold5chan.png"];
+    }
+    // Verify tapping 水贝买金对接 opens showYueQr modal cleanly without error
+    await mp.mockWxMethod("setClipboardData", function (opts) {
+      if (opts && typeof opts.success === "function") opts.success({});
+    }).catch(() => {});
+    const gcGoldBtn = await p.$(".ws-gcl-btn.is-gold");
+    if (gcGoldBtn) {
+      await gcGoldBtn.tap().catch(() => p.callMethod("openYueQr", { currentTarget: { dataset: { remark: "水贝买金", from: "workspace_goldchan" } } }));
+    } else {
+      await p.callMethod("openYueQr", { currentTarget: { dataset: { remark: "水贝买金", from: "workspace_goldchan" } } });
+    }
+    await sleep(240);
+    await mp.callWxMethod("hideToast").catch(() => {});
+    const dWsQr = await p.data();
+    const wsQrDlg = await p.$(".ws-qr-dialog");
+    const wsQrImg = await p.$(".ws-qr-dialog .ws-qr-image");
+    const wsQrImgRect = await getRect(wsQrImg);
+    const wsQrTxt = wsQrDlg ? ((await wsQrDlg.text().catch(() => "")) || "") : "";
+    const wsQrOk = Boolean(
+      dWsQr.showYueQr === true
+        && wsQrDlg
+        && wsQrImgRect
+        && wsQrImgRect.width > 80
+        && wsQrImgRect.height > 80
+        && wsQrTxt.includes("水贝买金"),
+    );
+    await p.callMethod("closeYueQr").catch(() => {});
+    await mp.restoreWxMethod("setClipboardData").catch(() => {});
+    await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+    await sleep(120);
     record(
       "workspace.sub_overview_gold_channel_compare",
       Boolean(
         dGoldChan.goldChan
           && Array.isArray(dGoldChan.goldChan.channels)
-          && dGoldChan.goldChan.channels.length === 4
+          && dGoldChan.goldChan.channels.length === 5
+          && dGoldChan.goldChan.channels.some((c) => c && c.id === "shuibei")
+          && typeof dGoldChan.goldChan.shuibeiNote === "string"
+          && dGoldChan.goldChan.shuibeiNote.includes("深圳水贝金")
           && dGoldChan.goldChan.etfSaveVsJewelryCny > 0,
       )
-        && gcRows === 4
+        && gcRows === 5
         && gcPlainOk
-        && /买金 4 种渠道省钱对比|黄金ETF|立省/.test(domGoldChan.text),
+        && gcLandingOk
+        && wsQrOk
+        && gcOverflows.length === 0,
       {
         textLen: domGoldChan.textLen,
         gcRows,
         gcPlainOk,
+        gcLandingOk,
+        wsQrOk,
+        gcOverflows,
         headline: dGoldChan.goldChan?.headline || "",
+        shuibeiNote: dGoldChan.goldChan?.shuibeiNote || "",
         spotPriceText: dGoldChan.goldChan?.spotPriceText || "",
       },
     );
-    if (saveScreenshots) {
-      shots["v088-ws-goldchan.png"] = await saveShot(mp, "v088-ws-goldchan.png");
-      shots["v087-ws-goldchan.png"] = shots["v088-ws-goldchan.png"];
-    }
 
     await tapWsSub("overview", "stress");
     const dStress = await p.data();
@@ -2251,7 +2590,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     );
     if (saveScreenshots) shots["v086-ws-guru-diff.png"] = await saveShot(mp, "v086-ws-guru-diff.png");
 
-    // Workspace iOS consultOnlyMode zero-price compliance check across all 5 tabs
+    // Workspace iOS consultOnlyMode zero-price compliance check across all 5 tabs (+ overview:goldchan & ledger)
     const origWs = await p.data();
     await p.setData({ isIos: true, consultOnlyMode: true, joinedGroup: false });
     const iosLeakTabs = [];
@@ -2261,7 +2600,19 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       const iosDom = await inspectDom(mp, `workspace-ios-${tab}`, winW);
       if (IOS_PRICE_LEAK_RE.test(iosDom.text)) iosLeakTabs.push(tab);
     }
-    record("workspace.ios_consult_zero_price", iosLeakTabs.length === 0, { iosLeakTabs });
+    await p.callMethod("switchTab", { currentTarget: { dataset: { tab: "overview" } } });
+    await p.callMethod("switchSubTab", { currentTarget: { dataset: { tab: "overview", sub: "goldchan" } } });
+    await sleep(140);
+    const iosGoldChanDom = await inspectDom(mp, "workspace-ios-overview-goldchan", winW);
+    if (IOS_PRICE_LEAK_RE.test(iosGoldChanDom.text)) iosLeakTabs.push("overview:goldchan");
+    await p.callMethod("switchSubTab", { currentTarget: { dataset: { tab: "overview", sub: "ledger" } } });
+    await sleep(140);
+    const iosLedgerDom = await inspectDom(mp, "workspace-ios-overview-ledger", winW);
+    if (IOS_PRICE_LEAK_RE.test(iosLedgerDom.text)) iosLeakTabs.push("overview:ledger");
+    const wsOfflineStrip = await p.$(".ws-offline-strip");
+    const wsOfflineRect = await getRect(wsOfflineStrip);
+    const wsOfflineOk = Boolean(wsOfflineStrip && wsOfflineRect && wsOfflineRect.width > 200 && wsOfflineRect.right <= winW + 2);
+    record("workspace.ios_consult_zero_price", iosLeakTabs.length === 0 && wsOfflineOk, { iosLeakTabs, wsOfflineOk });
     await p.setData({
       isIos: Boolean(origWs.isIos),
       consultOnlyMode: Boolean(origWs.consultOnlyMode),

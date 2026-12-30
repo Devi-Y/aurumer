@@ -76,7 +76,7 @@
       <block wx:if="{{!consultOnlyMode}}">
         <view class="vip-price-card" bindtap="openCommunityDetail" role="button" aria-role="button">
           <view class="vpc-head-line">
-            <text class="vpc-kicker">望岳 · 年度会员</text>
+            <text class="vpc-kicker">望岳 · 工具会员</text>
             <text class="vpc-detail-link">明白账与权益对比 ›</text>
           </view>
           <view class="vpc-body">
@@ -120,7 +120,7 @@
         <view class="me-yue-card" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openConsultQrModal" role="button" aria-role="button">
           <view class="me-yue-main">
             <text class="me-yue-title">添加岳老师微信 · 进群交流与线下见面</text>
-            <text class="me-yue-sub">{{consultWechat ? ('微信号 ' + consultWechat + ' · 扫码或复制添加，备注「望岳交流」') : '长按扫码添加，备注「望岳交流」'}}</text>
+            <text class="me-yue-sub">{{consultWechat ? ('微信 ' + consultWechat + ' · 扫码添加，备注「望岳交流」') : '长按扫码添加，备注「望岳交流」'}}</text>
           </view>
           <text class="me-yue-pill">{{copiedWechat ? '✓ 已复制' : '扫码添加 ›'}}</text>
         </view>
@@ -145,6 +145,49 @@
         </view>
       </block>
     </block>
+
+    <!-- 第二档 · 家族全流程陪跑私行尊享卡（位于会员区下方、微信认证卡上方；iOS consultOnlyMode 零价格零支付词） -->
+    <view
+      wx:if="{{fullProcessTier}}"
+      class="me-full-tier-card"
+      hover-class="tap-active"
+      hover-start-time="0"
+      hover-stay-time="60"
+      bindtap="openFullProcessQrModal"
+      role="button"
+      aria-role="button"
+    >
+      <view class="mft-head">
+        <text class="mft-kicker">{{fullProcessTier.kicker}}</text>
+        <text class="mft-detail-link" catchtap="openCommunityDetail" role="button" aria-role="button">交付详情 ›</text>
+      </view>
+
+      <block wx:if="{{!consultOnlyMode}}">
+        <view class="mft-price-row">
+          <view class="mft-now-wrap">
+            <text class="mft-now-prefix">现价</text>
+            <text class="mft-now-currency">¥</text>
+            <text class="mft-now-num">{{fullProcessTier.priceText}}</text>
+            <text class="mft-now-unit">{{fullProcessTier.termUnit}}</text>
+          </view>
+          <text class="mft-origin-price">{{fullProcessTier.originalPriceLabel}}</text>
+        </view>
+      </block>
+      <block wx:else>
+        <text class="mft-ios-headline">{{fullProcessTier.iosHeadline}}</text>
+      </block>
+
+      <text class="mft-sub">{{fullProcessTier.subtitle}}</text>
+
+      <view class="mft-tags">
+        <text wx:for="{{fullProcessTier.items}}" wx:key="no" class="mft-tag">{{item.no}} {{item.title}}</text>
+      </view>
+
+      <view class="mft-cta-row">
+        <text class="mft-cta-note">{{fullProcessTier.badge}}</text>
+        <text class="mft-cta-pill">预约全流程 · 线下见面 ›</text>
+      </view>
+    </view>
 
     <view class="me-legal-row">
       <text class="me-legal-link" bindtap="openLegal" role="button" aria-role="button">《服务协议与隐私说明》</text>
@@ -249,7 +292,8 @@
     <view class="qr-dialog" catchtap="keepPaidQrOpen">
       <text class="qr-title">长按扫码添加岳老师微信</text>
       <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <text class="qr-hint">备注「望岳交流」，添加即可进群交流与预约线下见面{{consultWechat ? ('（已同步复制微信号 ' + consultWechat + '）') : ''}}</text>
+      <view class="qr-remark-pill">添加请备注：{{consultQrRemark}}</view>
+      <text class="qr-hint">{{consultQrHint}}{{consultWechat ? ('（已同步复制微信号 ' + consultWechat + '）') : ''}}</text>
       <view wx:if="{{consultWechat}}" class="me-sub-links" style="margin: 4rpx 0;">
         <text class="me-sub-link" bindtap="copyConsultWechat" role="button" aria-role="button">{{copiedWechat ? ('✓ 已复制微信号 ' + consultWechat) : ('复制微信号：' + consultWechat)}}</text>
       </view>

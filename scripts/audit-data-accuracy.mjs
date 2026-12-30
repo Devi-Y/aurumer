@@ -1050,33 +1050,95 @@ if (fs.existsSync(vipLedgerPath)) {
       scanPoisonStrings(fl, `vipLedger.familyLedger(${prof})`);
     }
 
-    // #14 0.8.7: 黄金 4 渠道买法比价器 (1万/5万/10万/30万 × 1年/3年/5年)
+    // #14 0.9.0: 黄金 5 渠道买法比价器（含深圳水贝金 · 1万/5万/10万/30万 × 1年/3年/5年）
     check(typeof vipLedger.calcGoldChannelCompare === "function", "[vip-ledger.js:#14] 必须导出 calcGoldChannelCompare");
     if (typeof vipLedger.calcGoldChannelCompare === "function") {
+      const gcGrid = new Map();
       for (const budgetWan of [1, 5, 10, 30]) {
         for (const horizonYears of [1, 3, 5]) {
           const gc = vipLedger.calcGoldChannelCompare(budgetWan, horizonYears, snapshot);
-          const channelsOk = Array.isArray(gc?.channels) && gc.channels.length === 4 && gc.channels.every((c) => (
+          gcGrid.set(`${budgetWan}_${horizonYears}`, gc);
+          const channelsOk = Array.isArray(gc?.channels) && gc.channels.length === 5 && gc.channels.every((c) => (
             c
               && Number.isFinite(c.grams) && c.grams > 0
               && Number.isFinite(c.netCny) && c.netCny > 0
               && Number.isFinite(c.frictionCny) && c.frictionCny >= 0
               && Number.isFinite(c.barPct) && c.barPct > 0 && c.barPct <= 100
           ));
+          const sortedMonotonicOk = channelsOk && gc.channels.every((c, idx) => (
+            idx === 0 || gc.channels[idx - 1].netCny >= c.netCny
+          ));
+          const shuibeiCh = Array.isArray(gc?.channels) ? gc.channels.find((c) => c && c.id === "shuibei") : null;
+          const jewelryCh = Array.isArray(gc?.channels) ? gc.channels.find((c) => c && c.id === "jewelry") : null;
+          const shuibeiOk = Boolean(
+            shuibeiCh
+              && jewelryCh
+              && shuibeiCh.isShuibei === true
+              && String(shuibeiCh.name || "").includes("深圳水贝金")
+              && String(shuibeiCh.tag || "").includes("实物省钱王")
+              && String(shuibeiCh.saveBadge || "").includes("比品牌金店省")
+              && shuibeiCh.netCny > jewelryCh.netCny
+              && shuibeiCh.grams > jewelryCh.grams
+              && Number.isFinite(gc.shuibeiBasePrice) && gc.shuibeiBasePrice > gc.spotPrice
+              && Number.isFinite(gc.shuibeiBuyPrice) && gc.shuibeiBuyPrice > gc.shuibeiBasePrice
+              && Number.isFinite(gc.shuibeiSaveVsJewelryCny) && gc.shuibeiSaveVsJewelryCny > 0
+              && Number.isFinite(gc.shuibeiExtraGramsVsJewelry) && gc.shuibeiExtraGramsVsJewelry > 0
+              && typeof gc.shuibeiNote === "string" && gc.shuibeiNote.includes("深圳水贝金") && gc.shuibeiNote.includes("省约"),
+          );
           check(
             Boolean(
               gc
                 && channelsOk
+                && sortedMonotonicOk
+                && shuibeiOk
                 && Number.isFinite(gc.spotPrice) && gc.spotPrice > 0
                 && Number.isFinite(gc.etf518880Price) && gc.etf518880Price > 0
                 && Number.isFinite(gc.etfSaveVsJewelryCny) && gc.etfSaveVsJewelryCny > 0
                 && Number.isFinite(gc.extraGramsVsJewelry) && gc.extraGramsVsJewelry > 0
                 && typeof gc.headline === "string" && gc.headline.includes("ETF") && gc.headline.includes("省约"),
             ),
-            `[vip-ledger.js:#14] calcGoldChannelCompare(${budgetWan}万, ${horizonYears}年) 必须产出 4 渠道实得克数/摩擦成本/净额与立省结论`,
+            `[vip-ledger.js:#14] calcGoldChannelCompare(${budgetWan}万, ${horizonYears}年) 必须产出 5 渠道（含深圳水贝金）单调排序、实得克数/摩擦成本/净额、shuibeiNote 与立省结论`,
           );
           scanPoisonStrings(gc, `vipLedger.goldChannel(${budgetWan}w_${horizonYears}y)`);
         }
+      }
+      // 12 组预算 × 年限跨组合单调一致性校验
+      for (const horizonYears of [1, 3, 5]) {
+        const budgets = [1, 5, 10, 30];
+        let budgetMonoOk = true;
+        for (let i = 1; i < budgets.length; i += 1) {
+          const prev = gcGrid.get(`${budgets[i - 1]}_${horizonYears}`);
+          const cur = gcGrid.get(`${budgets[i]}_${horizonYears}`);
+          if (!prev || !cur || !(cur.shuibeiSaveVsJewelryCny > prev.shuibeiSaveVsJewelryCny) || !(cur.etfSaveVsJewelryCny > prev.etfSaveVsJewelryCny)) {
+            budgetMonoOk = false;
+            break;
+          }
+          for (const chId of ["etf", "bank_acc", "bank_bar", "shuibei", "jewelry"]) {
+            const pCh = prev.channels.find((c) => c.id === chId);
+            const cCh = cur.channels.find((c) => c.id === chId);
+            if (!pCh || !cCh || !(cCh.netCny > pCh.netCny) || !(cCh.grams > pCh.grams)) {
+              budgetMonoOk = false;
+              break;
+            }
+          }
+        }
+        check(budgetMonoOk, `[vip-ledger.js:#14] 持有 ${horizonYears} 年下 1/5/10/30 万 5 渠道克数、净额与水贝立省额必须严格递增`);
+      }
+      for (const budgetWan of [1, 5, 10, 30]) {
+        const g1 = gcGrid.get(`${budgetWan}_1`);
+        const g3 = gcGrid.get(`${budgetWan}_3`);
+        const g5 = gcGrid.get(`${budgetWan}_5`);
+        const etf1 = g1?.channels?.find((c) => c.id === "etf");
+        const etf3 = g3?.channels?.find((c) => c.id === "etf");
+        const etf5 = g5?.channels?.find((c) => c.id === "etf");
+        const sb1 = g1?.channels?.find((c) => c.id === "shuibei");
+        const sb3 = g3?.channels?.find((c) => c.id === "shuibei");
+        const sb5 = g5?.channels?.find((c) => c.id === "shuibei");
+        const horizonMonoOk = Boolean(
+          etf1 && etf3 && etf5 && etf1.netCny > etf3.netCny && etf3.netCny > etf5.netCny
+            && sb1 && sb3 && sb5 && sb1.netCny === sb3.netCny && sb3.netCny === sb5.netCny,
+        );
+        check(horizonMonoOk, `[vip-ledger.js:#14] 预算 ${budgetWan} 万下 1/3/5 年 ETF 净额随管理费递减且水贝金 0 保管费净额恒定`);
       }
     }
 

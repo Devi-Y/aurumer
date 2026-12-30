@@ -4,6 +4,8 @@ const { freshnessBanner } = require("../../utils/freshness-ui");
 const { allItems, allAShareStockItems, findItem, findGuruQuote, groupDefinitions, shortCompanyName, shortOrgList, money, aShareDividendStability, tickerZhLabel, tickerShortZh, usPoolItems, usQualityEligibility } = require("../../utils/answers");
 const { getDividendStability } = require("../../utils/dividend-stability");
 const PRODUCT = require("../../config/product");
+const OFFERS = require("../../config/offers");
+const COMMUNITY = require("../../config/community");
 const {
   countTiles, usOrderState, usOrderLine, compareUsOrder, US_TRIGGERS,
   aOrderState, aOrderLine, compareAOrder, A_TRIGGERS, goldLevelNotes,
@@ -3918,7 +3920,26 @@ function buildGoldModule(snapshot) {
     silverSub: silverUsd != null ? `白银 $${silverUsd.toFixed(2)}/盎司` : "历史均值 65–75倍",
   } : null;
 
-  return { answerBar, quotes, perCurrency, parityLine: "", parityCard, compareTiles, macroItems, forceBars, spreadBadge, returnPills, goldGauge };
+  const shuibei = (domPriceNum != null && domPriceNum > 0) ? (() => {
+    const shuibeiBase = Number((domPriceNum + 12).toFixed(1));
+    const shuibeiRound = Math.round(shuibeiBase);
+    const brandRetail = Number((domPriceNum + 190).toFixed(1));
+    const savePerGram = Math.round(brandRetail - (shuibeiBase + 18));
+    return {
+      basePrice: shuibeiBase,
+      brandRetail,
+      savePerGram,
+      label: "深圳水贝金",
+      tag: "批发参考",
+      priceText: `¥${shuibeiRound}`,
+      unitText: "/克",
+      exactPriceText: `¥${shuibeiBase.toFixed(1)}/克`,
+      metaLine: `大盘+¥12 · 素圈工费约¥10–20/克 · 较品牌金店约省¥${savePerGram}/克`,
+      ctaText: "5渠道比价 ›",
+    };
+  })() : null;
+
+  return { answerBar, quotes, perCurrency, parityLine: "", parityCard, compareTiles, macroItems, forceBars, spreadBadge, returnPills, goldGauge, shuibei };
 }
 
 // 币种/周期切换只在这两个预计算好的结构里挑数据，不重新访问快照或重算——
@@ -5162,6 +5183,72 @@ const NEXT_LINKS = {
   guru: { id: "community", ask: "想继续交流？", go: "了解会员群", url: "/pages/community/index?from=section" },
 };
 
+const DELIVERY_CARDS = {
+  hk: {
+    kicker: "私行落地 · 双通道交付",
+    title: "港股打新落地与线下服务",
+    primaryId: "hk-open",
+    primaryTag: "自助落地",
+    primaryTitle: "港股合规渠道与打新指引",
+    primaryUrl: "/pages/guide/index?topic=hk-open&from=section",
+    offlineTag: "线下交付",
+    offlineTitle: "加岳老师微信 · 进群与线下交流",
+    remark: "港股打新",
+  },
+  us: {
+    kicker: "私行落地 · 双通道交付",
+    title: "美股配置落地与线下服务",
+    primaryId: "us-start",
+    primaryTag: "自助落地",
+    primaryTitle: "美股合规渠道与省税指引",
+    primaryUrl: "/pages/guide/index?topic=us-start&from=section",
+    offlineTag: "线下交付",
+    offlineTitle: "加岳老师微信 · 1v1方案与线下见面",
+    remark: "美股配置",
+  },
+  a: {
+    kicker: "私行落地 · 双通道交付",
+    title: "A股买股买ETF与收息落地",
+    primaryId: "a-open",
+    primaryTag: "自助落地",
+    primaryTitle: "A股合作开户码（买红利ETF/收息股）",
+    primaryUrl: "/pages/guide/index?topic=a-open&from=section",
+    offlineTag: "线下交付",
+    offlineTitle: "加岳老师微信 · 现金流规划与线下见面",
+    remark: "A股收息",
+  },
+  gold: {
+    kicker: "私行落地 · 线上 + 水贝线下",
+    title: "买金落地 · 线上ETF与深圳水贝线下交付",
+    primaryId: "a-open",
+    primaryTag: "线上买金",
+    primaryTitle: "A股开户买黄金ETF(518880)",
+    primaryUrl: "/pages/guide/index?topic=a-open&from=section",
+    offlineTag: "线下买水贝金",
+    offlineTitle: "加岳老师微信 · 深圳水贝买金与线下见面",
+    remark: "水贝买金",
+  },
+  guru: {
+    kicker: "私行落地 · 陪跑与线下交付",
+    title: "抄作业落地与家族全流程陪跑",
+    primaryId: "community",
+    primaryTag: "工具与全流程",
+    primaryTitle: "工具会员与家族全流程陪跑",
+    primaryUrl: "/pages/community/index?from=section",
+    offlineTag: "线下交付",
+    offlineTitle: "加岳老师微信 · 进群交流与线下见面",
+    remark: "名人跟单",
+  },
+};
+
+function resolveYueContact() {
+  const paidGroup = Array.isArray(OFFERS) ? OFFERS.find((item) => item && item.id === "paid-group") : null;
+  return {
+    wechat: paidGroup && paidGroup.copy ? String(paidGroup.copy) : "",
+    qrImage: COMMUNITY && COMMUNITY.wechatQrImage ? String(COMMUNITY.wechatQrImage) : "",
+  };
+}
+
 const SCENE_ENTRIES = {
   a: { id: "scene_a_cashflow", text: "家庭月领现金流规划 · 反推需要多少本金", url: "/pages/workspace/index?tab=today" },
   hk: { id: "scene_hk_ipo", text: "打新保本涨幅与借钱盈亏测算", url: "/pages/workspace/index?tab=ipo" },
@@ -5339,6 +5426,7 @@ Page({
     goldMacroItems: [],
     goldForceBars: [],
     goldActionCard: null,
+    goldShuibei: null,
     goldMacroOpen: false,
     goldSpreadBadge: "",
     goldReturnPills: [],
@@ -5395,6 +5483,12 @@ Page({
     answerSheet: null,
     sceneEntry: null,
     nextLink: null,
+    deliveryCard: null,
+    showYueQr: false,
+    yueQrImage: "",
+    yueWechat: "",
+    yueRemark: "",
+    yueCopied: false,
   },
   onLoad(options = {}) {
     const market = META[options.market] ? options.market : "hk";
@@ -5411,6 +5505,7 @@ Page({
       }))
       : [];
     const nextLink = market === "guru" && !PRODUCT.showPaidCommunity ? null : (NEXT_LINKS[market] || null);
+    const deliveryCard = DELIVERY_CARDS[market] || null;
     const sceneEntry = SCENE_ENTRIES[market] || null;
     const displayMode = getDisplayMode();
     const sectionPlainGuide = buildSectionPlainGuide(market);
@@ -5426,6 +5521,9 @@ Page({
       playbooks,
       sceneEntry,
       nextLink,
+      deliveryCard,
+      showYueQr: false,
+      yueCopied: false,
       displayMode,
       sectionPlainGuide,
     };
@@ -5717,6 +5815,7 @@ Page({
           goldParityCard: goldModule.parityCard || null,
           goldMacroItems: goldModule.macroItems || [],
           goldActionCard: goldView.actionCard || null,
+          goldShuibei: goldModule.shuibei || null,
           goldPeriod: goldView.period,
           goldZoneTone: goldView.zoneTone,
           goldCurrencyLabel: goldView.currencyLabel,
@@ -6885,10 +6984,57 @@ Page({
     openPage(url);
   },
   openNextLink() {
+    const card = this.data.deliveryCard;
     const link = this.data.nextLink;
-    if (!link) return;
-    track("path_open", { path: link.id, from: `section_${this.data.market}` });
-    openPage(link.url);
+    const url = (card && card.primaryUrl) || (link && link.url) || "";
+    const id = (card && card.primaryId) || (link && link.id) || "next";
+    if (!url) return;
+    track("path_open", { path: id, from: `section_${this.data.market}` });
+    openPage(url);
+  },
+  openYueQr(event) {
+    const contact = resolveYueContact();
+    const ds = (event && event.currentTarget && event.currentTarget.dataset) || {};
+    const card = this.data.deliveryCard;
+    const remark = String(ds.remark || (card && card.remark) || "望岳交流");
+    if (!contact.qrImage && !contact.wechat) {
+      wx.showToast({ title: "联系方式待更新", icon: "none" });
+      return;
+    }
+    this.setData({
+      showYueQr: true,
+      yueQrImage: contact.qrImage,
+      yueWechat: contact.wechat,
+      yueRemark: remark,
+      yueCopied: false,
+    });
+    track("offer_qr_open", { id: "paid-group", from: `section_${this.data.market}` });
+    if (contact.wechat && typeof wx !== "undefined" && wx && typeof wx.setClipboardData === "function") {
+      wx.setClipboardData({
+        data: contact.wechat,
+        success: () => {
+          this.setData({ yueCopied: true });
+          track("service_copy", { id: "paid-group", from: `section_${this.data.market}` });
+        },
+        fail: () => {},
+      });
+    }
+  },
+  copyYueWechat() {
+    const wechat = this.data.yueWechat || resolveYueContact().wechat;
+    if (!wechat) return;
+    wx.setClipboardData({
+      data: wechat,
+      success: () => {
+        this.setData({ yueCopied: true });
+        track("service_copy", { id: "paid-group", from: `section_${this.data.market}` });
+        wx.showToast({ title: `已复制微信号，请备注「${this.data.yueRemark || "望岳交流"}」`, icon: "none" });
+      },
+      fail: () => wx.showToast({ title: "复制失败", icon: "none" }),
+    });
+  },
+  closeYueQr() {
+    if (this.data.showYueQr) this.setData({ showYueQr: false });
   },
   goBack() {
     wx.navigateBack({ fail: () => goHome() });

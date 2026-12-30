@@ -242,8 +242,9 @@ Page({
     nickInitial: "岳",
     originalPriceCny: COMMUNITY.originalPriceCny || 29800,
     originalPriceText: COMMUNITY.originalPriceText || "¥29,800",
-    originalPriceLabel: COMMUNITY.originalPriceLabel || `原价 ${COMMUNITY.originalPriceText || "¥29,800"}/人/${COMMUNITY.termLabel || "年"}`,
+    originalPriceLabel: COMMUNITY.originalPriceLabel || `工具费原价 ${COMMUNITY.originalPriceText || "¥29,800"}/人/${COMMUNITY.termLabel || "年"}`,
     priceLadderRuleText: COMMUNITY.priceLadderRuleText || "第1位创始价 ¥298 起 · 每下单1人立涨 ¥100 · 封顶 ¥29,800/人/年",
+    fullProcessTier: COMMUNITY.fullProcessTier || null,
     termLabel: COMMUNITY.termLabel || "年",
     ...initLadder,
     countdownText: formatPromoCountdown(),
@@ -260,6 +261,8 @@ Page({
     qrImage: COMMUNITY.wechatQrImage || "",
     showQr: false,
     showConsultQr: false,
+    consultQrRemark: "望岳交流",
+    consultQrHint: "备注「望岳交流」，添加即可进群交流与预约线下见面",
     hasDirectPay: Boolean(RUNTIME && typeof RUNTIME.paymentApiUrl === "string" && /^https:\/\/[a-z0-9.-]+/i.test(RUNTIME.paymentApiUrl.trim())),
     consultWechat: "",
     copiedWechat: false,
@@ -784,7 +787,11 @@ Page({
 
   openConsultQrModal() {
     if (this.data.qrReady) {
-      this.setData({ showConsultQr: true });
+      this.setData({
+        showConsultQr: true,
+        consultQrRemark: "望岳交流",
+        consultQrHint: "备注「望岳交流」，添加即可进群交流与预约线下见面",
+      });
       track("offer_qr_open", { id: "paid-group", from: "me_free" });
       this.copyConsultWechat(true);
       return;
@@ -792,10 +799,27 @@ Page({
     this.copyConsultWechat(false);
   },
 
+  openFullProcessQrModal() {
+    const fp = this.data.fullProcessTier || COMMUNITY.fullProcessTier || {};
+    const remark = fp.consultRemark || "望岳全流程";
+    if (this.data.qrReady) {
+      this.setData({
+        showConsultQr: true,
+        consultQrRemark: remark,
+        consultQrHint: `备注「${remark}」，添加岳老师预约家族全流程陪跑与深圳线下见面`,
+      });
+      track("offer_qr_open", { id: "paid-group", from: "me_full_process" });
+      this.copyConsultWechat(true, `已复制微信号，添加请备注「${remark}」`);
+      return;
+    }
+    this.copyConsultWechat(false, `已复制微信号，添加请备注「${remark}」`);
+  },
+
   keepPaidQrOpen() {},
 
-  copyConsultWechat(fromModal = false) {
+  copyConsultWechat(fromModal = false, customToast = "") {
     const silentFallback = fromModal === true;
+    const toastTitle = typeof customToast === "string" && customToast ? customToast : "已复制岳老师微信号";
     if (!this.data.consultWechat || typeof wx === "undefined" || typeof wx.setClipboardData !== "function") {
       if (!silentFallback) openPage("/pages/community/index");
       return;
@@ -806,7 +830,7 @@ Page({
         this.setData({ copiedWechat: true });
         track("service_copy", { id: "paid-group", from: "me" });
         if (typeof wx.showToast === "function") {
-          wx.showToast({ title: "已复制岳老师微信号", icon: "none" });
+          wx.showToast({ title: toastTitle, icon: "none" });
         }
       },
     });

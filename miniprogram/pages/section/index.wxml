@@ -1522,6 +1522,30 @@
       </view>
 
       <text wx:if="{{goldActionCard && goldActionCard.shortTip}}" class="gold-short-tip gold-pb-tip">{{goldActionCard.shortTip}}</text>
+
+      <!-- 深圳水贝金实时参考条（大盘+¥12 · 素圈工费约¥10–20/克 · 较品牌金店约省¥160/克） -->
+      <view
+        wx:if="{{goldShuibei}}"
+        class="gold-pb-shuibei"
+        bindtap="openGoldChannelCompare"
+        hover-class="gold-pb-shuibei-tap" hover-start-time="0" hover-stay-time="60"
+        role="button"
+        aria-role="button"
+        aria-label="{{goldShuibei.label}} {{goldShuibei.priceText}}{{goldShuibei.unitText}}，{{goldShuibei.metaLine}}"
+      >
+        <view class="gold-sb-head">
+          <view class="gold-sb-left">
+            <text class="gold-sb-lbl">{{goldShuibei.label}}</text>
+            <text class="gold-sb-tag">{{goldShuibei.tag}}</text>
+            <view class="gold-sb-price-wrap">
+              <text class="gold-sb-price">{{goldShuibei.priceText}}</text>
+              <text class="gold-sb-unit">{{goldShuibei.unitText}}</text>
+            </view>
+          </view>
+          <text class="gold-sb-cta">{{goldShuibei.ctaText}}</text>
+        </view>
+        <text class="gold-sb-meta">{{goldShuibei.metaLine}}</text>
+      </view>
     </view>
 
     <!-- #14 温润香槟金专属比价条 -->
@@ -1531,14 +1555,14 @@
       hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
       role="button"
       aria-role="button"
-      aria-label="买金省钱对比，黄金ETF、积存金、金条、金饰怎么买最划算"
+      aria-label="买金省钱对比，黄金ETF、积存金、水贝金、金条、金饰怎么买最划算"
     >
       <view class="gold-chan-badge" aria-hidden="true">金</view>
       <view class="gold-chan-entry-body">
         <view class="gold-chan-entry-head">
           <text class="gold-chan-entry-title">买金省钱对比</text>
         </view>
-        <text class="gold-chan-entry-sub">黄金ETF / 积存金 / 金条 / 金饰怎么买最划算</text>
+        <text class="gold-chan-entry-sub">黄金ETF/积存金/水贝金/金条/金饰怎么买最省</text>
       </view>
       <text class="gold-chan-entry-cta" aria-hidden="true">去比价 ›</text>
     </view>
@@ -2178,16 +2202,43 @@
     <text class="scene-entry-arrow">›</text>
   </view>
 
-  <view
-    wx:if="{{nextLink}}"
-    class="next-link"
-    bindtap="openNextLink"
-    hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-    aria-role="link"
-    aria-label="{{nextLink.ask}}{{nextLink.go}}"
-  >
-    <text class="next-ask">{{nextLink.ask}}</text>
-    <text class="next-go">{{nextLink.go}} ›</text>
+  <!-- 0.9.0 私行行动落地与线下交付双通道闭环卡 -->
+  <view wx:if="{{deliveryCard}}" class="delivery-card">
+    <view class="delivery-head">
+      <text class="delivery-kicker">{{deliveryCard.kicker}}</text>
+      <text class="delivery-title">{{deliveryCard.title}}</text>
+    </view>
+    <view class="delivery-channels">
+      <view
+        class="delivery-row is-primary"
+        bindtap="openNextLink"
+        hover-class="delivery-row-tap" hover-start-time="0" hover-stay-time="60"
+        role="button"
+        aria-role="button"
+        aria-label="{{deliveryCard.primaryTag}}：{{deliveryCard.primaryTitle}}"
+      >
+        <view class="delivery-row-left">
+          <text class="delivery-tag is-primary">{{deliveryCard.primaryTag}}</text>
+          <text class="delivery-row-title is-primary">{{deliveryCard.primaryTitle}}</text>
+        </view>
+        <text class="delivery-row-go is-primary">去查看 ›</text>
+      </view>
+      <view
+        class="delivery-row is-offline"
+        data-remark="{{deliveryCard.remark}}"
+        bindtap="openYueQr"
+        hover-class="delivery-row-gold-tap" hover-start-time="0" hover-stay-time="60"
+        role="button"
+        aria-role="button"
+        aria-label="{{deliveryCard.offlineTag}}：{{deliveryCard.offlineTitle}}"
+      >
+        <view class="delivery-row-left">
+          <text class="delivery-tag is-offline">{{deliveryCard.offlineTag}}</text>
+          <text class="delivery-row-title is-offline">{{deliveryCard.offlineTitle}}</text>
+        </view>
+        <text class="delivery-row-go is-offline">扫码 ›</text>
+      </view>
+    </view>
   </view>
 
   <research-ad unit-id="{{sectionAdUnitId}}" />
@@ -2213,6 +2264,40 @@
       <view wx:if="{{answerSheet.confirmLabel}}" class="answer-sheet-foot">
         <view class="answer-sheet-confirm" role="button" bindtap="confirmAnswerSheet">{{answerSheet.confirmLabel}}</view>
       </view>
+    </view>
+  </view>
+
+  <!-- 按需挂载岳老师微信二维码弹窗（严格 wx:if="{{showYueQr}}"） -->
+  <view wx:if="{{showYueQr}}" class="yue-qr-mask" bindtap="closeYueQr" catchtouchmove="true">
+    <view class="yue-qr-dialog" catchtap="noop">
+      <text class="yue-qr-kicker">岳老师直连 · 1v1 与深圳线下见面</text>
+      <text class="yue-qr-title">长按识别添加岳老师微信</text>
+      <view wx:if="{{yueRemark}}" class="yue-qr-remark">
+        <text class="yue-qr-remark-text">添加请备注「{{yueRemark}}」</text>
+      </view>
+      <image
+        wx:if="{{yueQrImage}}"
+        class="yue-qr-img"
+        src="{{yueQrImage}}"
+        mode="widthFix"
+        show-menu-by-longpress="{{true}}"
+        aria-label="岳老师微信二维码"
+      />
+      <view
+        wx:if="{{yueWechat}}"
+        class="yue-qr-copy"
+        bindtap="copyYueWechat"
+        hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+        role="button"
+        aria-role="button"
+      >{{yueCopied ? ('✓ 已自动复制微信号 ' + yueWechat) : ('复制微信号：' + yueWechat)}}</view>
+      <view
+        class="yue-qr-close"
+        bindtap="closeYueQr"
+        hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+        role="button"
+        aria-role="button"
+      >关闭</view>
     </view>
   </view>
 

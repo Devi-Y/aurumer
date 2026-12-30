@@ -1,6 +1,23 @@
 const GUIDES = require("../../config/guides");
 const OFFERS = require("../../config/offers");
+const COMMUNITY = require("../../config/community");
 const { OFFICIAL_SOURCES } = require("../../utils/sources");
+
+const YUE_REMARK_BY_TOPIC = {
+  accounts: "港美股实操",
+  "hk-open": "港美股实操",
+  "us-start": "港美股实操",
+  "a-open": "A股开户",
+  info: "海外身份规划",
+};
+
+function resolveYueContact() {
+  const paidGroup = Array.isArray(OFFERS) ? OFFERS.find((item) => item && item.id === "paid-group") : null;
+  return {
+    wechat: paidGroup && paidGroup.copy ? String(paidGroup.copy) : "",
+    qrImage: COMMUNITY && COMMUNITY.wechatQrImage ? String(COMMUNITY.wechatQrImage) : "",
+  };
+}
 const { track } = require("../../utils/analytics");
 const { goHome, openPage } = require("../../utils/nav");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
@@ -157,6 +174,12 @@ Page({
     offerImageError: false,
     copiedSuccess: false,
     copiedChoiceId: "",
+    yueAvailable: false,
+    showYueQr: false,
+    yueQrImage: "",
+    yueWechat: "",
+    yueRemark: "",
+    yueCopied: false,
     sharePath: "",
     footerDisclaimer: FOOTER_DISCLAIMER,
   },
@@ -165,6 +188,7 @@ Page({
     const topic = GUIDES[rawTopic] ? rawTopic : "info";
     const guide = GUIDES[topic];
     const offer = buildOffer(guide);
+    const yueContact = resolveYueContact();
     wx.setNavigationBarTitle({ title: guide.title });
     this.setData({
       displayMode: getDisplayMode(),
@@ -179,6 +203,12 @@ Page({
       offer,
       copiedSuccess: false,
       copiedChoiceId: "",
+      yueAvailable: Boolean(yueContact.wechat && yueContact.qrImage),
+      showYueQr: false,
+      yueQrImage: "",
+      yueWechat: "",
+      yueRemark: YUE_REMARK_BY_TOPIC[topic] || "港美股实操",
+      yueCopied: false,
       sharePath: `/pages/guide/index?topic=${topic}`,
     });
     track("guide_open", { topic, from: String(options.from || "direct") });
@@ -258,6 +288,46 @@ Page({
   },
   onOfferImageError() {
     this.setData({ offerImageError: true });
+  },
+  noop() {},
+  openYueQr() {
+    const contact = resolveYueContact();
+    if (!contact.wechat && !contact.qrImage) return;
+    const remark = this.data.yueRemark || YUE_REMARK_BY_TOPIC[this.data.topic] || "港美股实操";
+    this.setData({
+      showYueQr: true,
+      yueQrImage: contact.qrImage,
+      yueWechat: contact.wechat,
+      yueRemark: remark,
+      yueCopied: false,
+    });
+    track("offer_qr_open", { id: "paid-group", from: `guide_${this.data.topic}` });
+    if (contact.wechat && typeof wx !== "undefined" && wx && typeof wx.setClipboardData === "function") {
+      wx.setClipboardData({
+        data: contact.wechat,
+        success: () => {
+          this.setData({ yueCopied: true });
+          track("service_copy", { id: "paid-group", from: `guide_${this.data.topic}` });
+        },
+        fail: () => {},
+      });
+    }
+  },
+  copyYueWechat() {
+    const wechat = this.data.yueWechat || resolveYueContact().wechat;
+    if (!wechat) return;
+    wx.setClipboardData({
+      data: wechat,
+      success: () => {
+        this.setData({ yueCopied: true });
+        track("service_copy", { id: "paid-group", from: `guide_${this.data.topic}` });
+        wx.showToast({ title: `已复制微信号，请备注「${this.data.yueRemark || "港美股实操"}」`, icon: "none" });
+      },
+      fail: () => wx.showToast({ title: "复制失败", icon: "none" }),
+    });
+  },
+  closeYueQr() {
+    if (this.data.showYueQr) this.setData({ showYueQr: false });
   },
   goBack() {
     wx.navigateBack({ fail: () => goHome() });

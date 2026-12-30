@@ -2358,7 +2358,7 @@
 
 /* ==================== 0.8.7 新增模块样式（零通配符/零裸伪类） ==================== */
 
-/* #14 黄金 4 渠道买法比价器 */
+/* #14 黄金 5 渠道买法比价器（含深圳水贝金） */
 .ws-gc-hero {
   margin-top: 20rpx;
   padding: 28rpx 26rpx 24rpx;
@@ -2382,6 +2382,38 @@
   font-size: 30rpx;
   font-weight: 820;
   line-height: 1.4;
+}
+
+.ws-gc-shuibei-note {
+  margin-top: 14rpx;
+  padding: 12rpx 16rpx;
+  border-radius: 14rpx;
+  background: rgba(230, 198, 135, 0.13);
+  border: 1rpx solid rgba(230, 198, 135, 0.32);
+  display: flex;
+  align-items: flex-start;
+  gap: 10rpx;
+}
+
+.ws-gc-sn-tag {
+  flex-shrink: 0;
+  margin-top: 2rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  background: rgba(230, 198, 135, 0.24);
+  color: #F4D89C;
+  font-size: 19rpx;
+  font-weight: 760;
+  white-space: nowrap;
+}
+
+.ws-gc-sn-txt {
+  flex: 1;
+  min-width: 0;
+  color: #F9E9C2;
+  font-size: 22rpx;
+  font-weight: 680;
+  line-height: 1.48;
 }
 
 .ws-gc-sub {
@@ -2411,6 +2443,11 @@
   border: 1px solid rgba(201, 163, 94, 0.5);
 }
 
+.ws-gc-row.is-shuibei {
+  background: #FDF9F0;
+  border: 1rpx solid rgba(197, 160, 89, 0.48);
+}
+
 .ws-gc-head {
   display: flex;
   align-items: center;
@@ -2428,7 +2465,7 @@
 
 .ws-gc-name {
   color: #102B48;
-  font-size: 25rpx;
+  font-size: 24rpx;
   font-weight: 820;
   white-space: nowrap;
 }
@@ -2444,7 +2481,32 @@
 .ws-gc-tag.is-etf { background: #EDF2F8; color: #102B48; }
 .ws-gc-tag.is-good { background: #ECFDF5; color: #15803D; }
 .ws-gc-tag.is-mid { background: #F6EFE0; color: #8C631E; }
+.ws-gc-tag.is-shuibei { background: linear-gradient(135deg, #F6E6C2 0%, #EED59F 100%); color: #6B4910; }
 .ws-gc-tag.is-warn { background: #FEF2F2; color: #B91C1C; }
+
+.ws-gc-save-row {
+  margin-top: 8rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+
+.ws-gc-save-pill {
+  padding: 3rpx 12rpx;
+  border-radius: 999rpx;
+  background: #F4E6C6;
+  color: #6B4910;
+  font-size: 20rpx;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-gc-save-sub {
+  color: #8C631E;
+  font-size: 20rpx;
+  font-weight: 620;
+}
 
 .ws-gc-grams {
   color: #102B48;
@@ -2470,7 +2532,8 @@
 
 .ws-gc-bar-net.is-etf { background: #102B48; }
 .ws-gc-bar-net.is-good { background: #1E5A4C; }
-.ws-gc-bar-net.is-mid { background: #C5A059; }
+.ws-gc-bar-net.is-mid { background: #9C7D46; }
+.ws-gc-bar-net.is-shuibei { background: linear-gradient(90deg, #D5B16B 0%, #B88B38 100%); }
 .ws-gc-bar-net.is-warn { background: #94A3B8; }
 
 .ws-gc-bar-loss {
@@ -2506,6 +2569,7 @@
 
 .ws-gc-fric.is-warn { color: #B91C1C; }
 .ws-gc-fric.is-good { color: #15803D; }
+.ws-gc-fric.is-shuibei { color: #8C631E; }
 
 .ws-gc-detail {
   display: block;
@@ -2513,6 +2577,158 @@
   color: #64748B;
   font-size: 20rpx;
   line-height: 1.45;
+}
+
+/* 0.9.0 买金双入口落地栏 & 家庭总账线下闭环轻条 & 岳老师微信按需弹窗 */
+.ws-gc-landing {
+  margin-top: 14rpx;
+  display: flex;
+  align-items: stretch;
+  gap: 12rpx;
+}
+
+.ws-gcl-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 16rpx 14rpx;
+  border-radius: 16rpx;
+  background: #F4F7FB;
+  border: 1rpx solid rgba(16, 43, 72, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  text-align: center;
+}
+
+.ws-gcl-btn.is-gold {
+  background: linear-gradient(135deg, #FCF6E8 0%, #F7EAD0 100%);
+  border: 1rpx solid rgba(201, 163, 94, 0.52);
+}
+
+.ws-gcl-title {
+  color: #102B48;
+  font-size: 22rpx;
+  font-weight: 780;
+  white-space: nowrap;
+}
+
+.ws-gcl-title.is-gold {
+  color: #6B4910;
+}
+
+.ws-gcl-sub {
+  color: #526378;
+  font-size: 20rpx;
+  font-weight: 660;
+  white-space: nowrap;
+}
+
+.ws-gcl-sub.is-gold {
+  color: #8C631E;
+}
+
+.ws-offline-strip {
+  margin-top: 16rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 14rpx;
+  background: linear-gradient(90deg, #FCF8F0 0%, #FAF4E6 100%);
+  border: 1rpx solid rgba(201, 163, 94, 0.42);
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.ws-offline-bar {
+  width: 6rpx;
+  height: 46rpx;
+  border-radius: 999rpx;
+  background: #C9A35E;
+  flex-shrink: 0;
+}
+
+.ws-offline-txt {
+  flex: 1;
+  min-width: 0;
+  color: #5C4216;
+  font-size: 22rpx;
+  font-weight: 680;
+  line-height: 1.5;
+}
+
+.ws-qr-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 35, 62, 0.62);
+}
+
+.ws-qr-dialog {
+  width: 600rpx;
+  max-width: 90vw;
+  box-sizing: border-box;
+  padding: 36rpx 32rpx 30rpx;
+  border-radius: 28rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(201, 163, 94, 0.35);
+  box-shadow: 0 20rpx 48rpx rgba(14, 35, 62, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.ws-qr-title {
+  color: #102B48;
+  font-size: 30rpx;
+  font-weight: 800;
+  text-align: center;
+}
+
+.ws-qr-image {
+  width: 100%;
+  border-radius: 16rpx;
+}
+
+.ws-qr-remark {
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
+  background: #FBF4E6;
+  border: 1rpx solid rgba(201, 163, 94, 0.45);
+  color: #6B4910;
+  font-size: 23rpx;
+  font-weight: 760;
+}
+
+.ws-qr-hint {
+  color: #475569;
+  font-size: 23rpx;
+  font-weight: 580;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.ws-qr-copy {
+  color: #8C631E;
+  font-size: 24rpx;
+  font-weight: 760;
+  padding: 6rpx 16rpx;
+}
+
+.ws-qr-close {
+  padding: 14rpx 48rpx;
+  border-radius: 999rpx;
+  background: #EDF2F8;
+  color: #102B48;
+  font-size: 26rpx;
+  font-weight: 760;
 }
 
 /* #1 增强：现金 1 手 vs 10 倍融资期望对照 */

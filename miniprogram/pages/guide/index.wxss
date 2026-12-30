@@ -852,3 +852,153 @@
   font-weight: 600;
   line-height: 1;
 }
+
+/* ==========================================================================
+   0.9.0 三大指引页线下交付闭环轻条 + 按需岳老师扫码弹窗
+   ========================================================================== */
+.guide-yue-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin: 0 22rpx 16rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(142deg, #0d223b 0%, #163e69 100%);
+  border: 1rpx solid rgba(224, 184, 121, 0.36);
+  box-shadow: 0 10rpx 24rpx rgba(13, 34, 59, 0.14);
+}
+
+.guide-yue-tap {
+  opacity: 0.92;
+}
+
+.guide-yue-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.guide-yue-ask {
+  color: rgba(232, 241, 250, 0.86);
+  font-size: 23rpx;
+  font-weight: 560;
+  line-height: 1.38;
+}
+
+.guide-yue-main {
+  color: #f5d396;
+  font-size: 27rpx;
+  font-weight: 760;
+  line-height: 1.38;
+}
+
+.guide-yue-arrow {
+  flex: none;
+  color: #f5d396;
+  font-size: 34rpx;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.yue-qr-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(9, 20, 36, 0.64);
+}
+
+.yue-qr-dialog {
+  box-sizing: border-box;
+  display: flex;
+  width: 610rpx;
+  max-width: 90vw;
+  padding: 36rpx 32rpx 30rpx;
+  flex-direction: column;
+  align-items: center;
+  gap: 18rpx;
+  border-radius: 28rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(200, 155, 94, 0.36);
+  box-shadow: 0 20rpx 50rpx rgba(9, 20, 36, 0.28);
+}
+
+.yue-qr-kicker {
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  background: #f7eedd;
+  color: #8c5a20;
+  font-size: 21rpx;
+  font-weight: 720;
+}
+
+.yue-qr-title {
+  color: #0e233e;
+  font-size: 32rpx;
+  font-weight: 800;
+  text-align: center;
+}
+
+.yue-qr-remark {
+  padding: 10rpx 22rpx;
+  border-radius: 14rpx;
+  background: #fbf4e7;
+  border: 1rpx solid rgba(200, 155, 94, 0.45);
+}
+
+.yue-qr-remark-text {
+  color: #7c4d12;
+  font-size: 25rpx;
+  font-weight: 760;
+}
+
+.yue-qr-img {
+  box-sizing: border-box;
+  width: 400rpx;
+  max-width: 100%;
+  padding: 10rpx;
+  border-radius: 18rpx;
+  border: 1rpx solid #ebe5da;
+  background: #ffffff;
+}
+
+.yue-qr-copy {
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  background: #f6efe2;
+  color: #8c5a20;
+  font-size: 24rpx;
+  font-weight: 720;
+  text-align: center;
+}
+
+.yue-qr-close {
+  margin-top: 4rpx;
+  padding: 14rpx 52rpx;
+  border-radius: 999rpx;
+  background: #edf2f8;
+  color: #102b48;
+  font-size: 27rpx;
+  font-weight: 740;
+}
+
+@media (max-width: 340px) {
+  .guide-yue-bar { margin-left: 14rpx; margin-right: 14rpx; padding: 18rpx 18rpx; }
+  .guide-yue-main { font-size: 25rpx; }
+}
+
+@media (min-width: 700px) {
+  .guide-yue-bar {
+    max-width: 820px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

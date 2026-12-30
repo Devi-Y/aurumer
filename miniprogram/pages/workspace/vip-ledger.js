@@ -4,7 +4,7 @@
  * 望岳 0.8.6 私行家庭资产总账与 9 大会员交互工具纯数学引擎（零 wx 依赖、可单元测试）。
  * 覆盖：
  *   #11 家庭「股/债/金/现金」私行总账驾驶舱 + 再平衡 (calcFamilyLedger)
- *   #14 黄金 4 渠道买法比价器 (calcGoldChannelCompare)
+ *   #14 黄金 5 渠道买法比价器（含深圳水贝金） (calcGoldChannelCompare)
  *   #15 股债金定投回撤压力测试 0%/10%/20% 黄金 (calcGoldStressTest)
  *   #23 《望岳家庭资产一页纸内参》实时生成 (buildFamilyOnePageDigest)
  *   #10 红利再投「10 年滚雪球」模拟器 (calcDividendSnowball)
@@ -333,7 +333,7 @@ function calcGoldStressTest(goldPctInput = 10, principalWanInput = 100, snapshot
 }
 
 /* ============================================================================
- * #14 黄金 4 渠道买法比价器（黄金ETF 518880 / 银行积存金 / 银行金条 / 品牌金饰）
+ * #14 黄金 5 渠道买法比价器（黄金ETF 518880 / 银行积存金 / 银行金条 / 深圳水贝金 / 品牌金饰）
  * ============================================================================ */
 
 const GOLD_CHANNEL_BUDGETS = [1, 5, 10, 30];
@@ -388,12 +388,23 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
   const barNetCny = Math.round(barGrams * barSellPrice);
   const barFrictionCny = Math.max(0, budgetCny - barNetCny);
 
-  // 4) 品牌首饰金：零售溢价工费约 ¥190/克 + 回收折损约 ¥12/克
+  // 4) 深圳水贝金（源头实物）：实时基准金价 + ¥12/克水贝基础点差 + ¥18/克素圈批发工费（合计 +¥30/克），回购大盘减 ¥5/克，0 年保管费
+  const shuibeiBasePrice = spotPrice + 12;
+  const shuibeiBuyPrice = spotPrice + 30;
+  const shuibeiSellPrice = Math.max(1, spotPrice - 5);
+  const shuibeiGrams = budgetCny / shuibeiBuyPrice;
+  const shuibeiNetCny = Math.round(shuibeiGrams * shuibeiSellPrice);
+  const shuibeiFrictionCny = Math.max(0, budgetCny - shuibeiNetCny);
+
+  // 5) 品牌首饰金：零售溢价工费约 ¥190/克 + 回收折损约 ¥12/克
   const jewBuyPrice = spotPrice + 190;
   const jewSellPrice = Math.max(1, spotPrice - 12);
   const jewGrams = budgetCny / jewBuyPrice;
   const jewNetCny = Math.round(jewGrams * jewSellPrice);
   const jewFrictionCny = Math.max(0, budgetCny - jewNetCny);
+
+  const shuibeiSaveVsJewelryCny = Math.max(0, jewFrictionCny - shuibeiFrictionCny);
+  const shuibeiExtraGramsVsJewelry = Math.max(0, Math.round((shuibeiGrams - jewGrams) * 10) / 10);
 
   const rawChannels = [
     {
@@ -401,6 +412,7 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
       name: "黄金ETF (518880)",
       shortName: "黄金ETF",
       tag: "0溢价 · 随买随卖",
+      saveBadge: "",
       unitBuyPrice: spotPrice,
       unitBuyPriceText: `参考价 ¥${spotPrice.toFixed(1)}/克 · 518880 ¥${etf518880Price.toFixed(3)}`,
       grams: etfGrams,
@@ -414,6 +426,7 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
       name: "银行积存金",
       shortName: "银行积存金",
       tag: "低差价 · 0年费",
+      saveBadge: "",
       unitBuyPrice: accBuyPrice,
       unitBuyPriceText: `约 ¥${accBuyPrice.toFixed(1)}/克（差价±¥2）`,
       grams: accGrams,
@@ -427,6 +440,7 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
       name: "银行投资金条",
       shortName: "银行金条",
       tag: "实物持有 · 稳健",
+      saveBadge: "",
       unitBuyPrice: barBuyPrice,
       unitBuyPriceText: `约 ¥${barBuyPrice.toFixed(1)}/克（工费+¥15）`,
       grams: barGrams,
@@ -436,22 +450,37 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
       tone: "mid",
     },
     {
+      id: "shuibei",
+      name: "深圳水贝金（源头实物）",
+      shortName: "深圳水贝金",
+      tag: "实物省钱王",
+      saveBadge: `比品牌金店省 ¥${formatInt(shuibeiSaveVsJewelryCny)}`,
+      unitBuyPrice: shuibeiBuyPrice,
+      unitBuyPriceText: `约 ¥${shuibeiBuyPrice.toFixed(1)}/克（点差+¥12 · 工费+¥18）`,
+      grams: shuibeiGrams,
+      frictionCny: shuibeiFrictionCny,
+      netCny: shuibeiNetCny,
+      feeDetail: `按克计价：大盘 + ¥12/克水贝点差 + ¥18/克素圈批发工费，回购大盘减 ¥5/克，0 年保管费（较品牌金店多得约 ${shuibeiExtraGramsVsJewelry.toFixed(1)} 克）`,
+      tone: "shuibei",
+    },
+    {
       id: "jewelry",
       name: "品牌首饰金",
       shortName: "品牌金饰",
       tag: "佩戴消费 · 高溢价",
+      saveBadge: "",
       unitBuyPrice: jewBuyPrice,
       unitBuyPriceText: `约 ¥${jewBuyPrice.toFixed(1)}/克（溢价+¥190）`,
       grams: jewGrams,
       frictionCny: jewFrictionCny,
       netCny: jewNetCny,
-      feeDetail: "品牌门店溢价与工费约 ¥190/克 + 回收折损约 ¥12/克，偏佩戴消费非配置",
+      feeDetail: "品牌门店溢价工费约 ¥190/克 + 回收折损约 ¥12/克，偏佩戴消费",
       tone: "warn",
     },
-  ];
+  ].sort((a, b) => (b.netCny - a.netCny) || (b.grams - a.grams));
 
   const maxFriction = Math.max(1, ...rawChannels.map((c) => c.frictionCny));
-  const bestChannel = rawChannels.reduce((best, cur) => (cur.frictionCny < best.frictionCny ? cur : best), rawChannels[0]);
+  const bestChannel = rawChannels[0];
 
   const channels = rawChannels.map((c) => {
     const gramsNum = Math.round(c.grams * 100) / 100;
@@ -461,9 +490,11 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
     const frictionBarPct = Math.max(4, Math.min(100, Math.round((c.frictionCny / maxFriction) * 100)));
     return {
       id: c.id,
+      key: c.id,
       name: c.name,
       shortName: c.shortName,
       tag: c.tag,
+      saveBadge: c.saveBadge || "",
       unitBuyPrice: Math.round(c.unitBuyPrice * 10) / 10,
       unitBuyPriceText: c.unitBuyPriceText,
       grams: gramsNum,
@@ -480,6 +511,7 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
       frictionBarPct,
       feeDetail: c.feeDetail,
       isBest: c.id === bestChannel.id,
+      isShuibei: c.id === "shuibei",
       tone: c.tone,
     };
   });
@@ -489,14 +521,16 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
   const budgetNumText = budgetWan.toFixed(1).replace(/\.0+$/, "");
   const budgetLabel = `${budgetNumText}万`;
   const headline = `买 ${budgetNumText} 万选黄金 ETF 比买品牌金饰立省约 ¥${formatInt(etfSaveVsJewelryCny)}`;
+  const shuibeiNote = `买实物首饰选深圳水贝金，比品牌金店立省约 ¥${formatInt(shuibeiSaveVsJewelryCny)}（按克计价 · 素圈工费约¥18/克）`;
   const subConclusion = horizonYears >= 3
-    ? `同预算下黄金 ETF 多得约 ${extraGramsVsJewelry.toFixed(1)} 克纯金；长持 ${horizonYears} 年场景下，银行积存金（无年费）与黄金 ETF（随时买卖）都是更省钱的买法。`
-    : `同预算下黄金 ETF 实得约 ${etfGrams.toFixed(1)} 克，比品牌金饰多得 ${extraGramsVsJewelry.toFixed(1)} 克纯金，变现也更方便。`;
+    ? `投资配置优先黄金 ETF / 银行积存金（多得约 ${extraGramsVsJewelry.toFixed(1)} 克）；买实物首饰选深圳水贝金比品牌金店多得约 ${shuibeiExtraGramsVsJewelry.toFixed(1)} 克纯金。`
+    : `同预算下黄金 ETF 实得约 ${etfGrams.toFixed(1)} 克（比品牌金饰多 ${extraGramsVsJewelry.toFixed(1)} 克）；买实物首饰选深圳水贝金多得约 ${shuibeiExtraGramsVsJewelry.toFixed(1)} 克纯金。`;
 
   const copyText = [
-    `【望岳 · 买金 4 种渠道省钱对比（${budgetLabel} · 持有 ${horizonYears} 年）】`,
+    `【望岳 · 买金 5 种渠道省钱对比（${budgetLabel} · 持有 ${horizonYears} 年）】`,
     headline,
-    `参考金价：上海金 Au99.99 ¥${spotPrice.toFixed(2)}/克 · 黄金ETF 518880 ${etf518880Name} ¥${etf518880Price.toFixed(3)}`,
+    shuibeiNote,
+    `参考金价：上海金 Au99.99 ¥${spotPrice.toFixed(2)}/克 · 黄金ETF 518880 ${etf518880Name} ¥${etf518880Price.toFixed(3)} · 深圳水贝参考 ¥${shuibeiBuyPrice.toFixed(1)}/克（含素圈工费）`,
     ...channels.map((c) => `- ${c.name}：实得 ${c.gramsText} · 费用损耗 ${c.frictionText}(${c.frictionPctText}) · 净剩 ${c.netText}`),
     "注：按当前金价静态测算买卖差价、工费与管理费，不含金价本身涨跌，不构成投资建议。",
   ].join("\n");
@@ -517,6 +551,12 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
     etf518880ChangeText: `${etf518880ChangePct >= 0 ? "+" : ""}${etf518880ChangePct.toFixed(2)}%`,
     etf518880Name,
     etfEstShares,
+    shuibeiBasePrice: Math.round(shuibeiBasePrice * 10) / 10,
+    shuibeiBuyPrice: Math.round(shuibeiBuyPrice * 10) / 10,
+    shuibeiSaveVsJewelryCny,
+    shuibeiSaveVsJewelryText: `¥${formatInt(shuibeiSaveVsJewelryCny)}`,
+    shuibeiExtraGramsVsJewelry,
+    shuibeiExtraGramsText: `+${shuibeiExtraGramsVsJewelry.toFixed(1)} 克`,
     etfSaveVsJewelryCny,
     etfSaveVsJewelryText: `¥${formatInt(etfSaveVsJewelryCny)}`,
     extraGramsVsJewelry,
@@ -524,8 +564,9 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
     bestChannelId: bestChannel.id,
     bestChannelName: bestChannel.name,
     headline,
+    shuibeiNote,
     subConclusion,
-    anchorNote: `参考金价：上海金 Au99.99 ¥${spotPrice.toFixed(2)}/克（${spotChangePct >= 0 ? "+" : ""}${spotChangePct.toFixed(2)}%）· 黄金ETF 518880 ¥${etf518880Price.toFixed(3)}`,
+    anchorNote: `参考金价：上海金 Au99.99 ¥${spotPrice.toFixed(2)}/克（${spotChangePct >= 0 ? "+" : ""}${spotChangePct.toFixed(2)}%）· 黄金ETF 518880 ¥${etf518880Price.toFixed(3)} · 水贝参考 ¥${shuibeiBuyPrice.toFixed(1)}/克`,
     channels,
     copyText,
   };

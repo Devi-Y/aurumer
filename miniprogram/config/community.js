@@ -7,7 +7,7 @@ module.exports = {
   nextPriceCny: 398,
   originalPriceCny: 29800,
   originalPriceText: "¥29,800",
-  originalPriceLabel: "原价 ¥29,800/人/年",
+  originalPriceLabel: "工具费原价 ¥29,800/人/年",
   priceLadderRuleText: "第1位创始价 ¥298 起 · 每下单1人立涨 ¥100 · 封顶 ¥29,800/人/年",
   priceCny: 298,
   founderTagText: "第1位入群享0.1折创始地板价",
@@ -197,4 +197,40 @@ module.exports = {
   checkoutEnabled: true,
   // 岳老师个人微信二维码；付款后自动弹出，亦可点底部微信卡片扫码添加交流。
   wechatQrImage: "/assets/offers/community-wechat.jpg",
+  // 第二档 · 望岳家族全流程陪跑（单一配置源；iOS consultOnlyMode 严禁展示任何价格与金额）
+  fullProcessTier: {
+    kicker: "望岳 · 家族全流程陪跑",
+    badge: "1v1 定制 · 全家全年交付",
+    originalPriceCny: 99800,
+    originalPriceLabel: "原价 ¥99,800/家/年",
+    priceCny: 29800,
+    priceText: "29,800",
+    termUnit: "/家/年",
+    subtitle: "港美A股与水贝买金 · 家庭现金流 · 海外身份 · 深圳线下见面",
+    iosHeadline: "望岳家族全流程 1v1 陪跑 · 含深圳线下见面",
+    items: [
+      {
+        no: "01",
+        title: "家庭定制路线图",
+        desc: "1v1 梳理港美A股、收息现金流与黄金配比，交付专属方案",
+      },
+      {
+        no: "02",
+        title: "买股买金实操落地",
+        desc: "港美 A 合规渠道解惑、深圳水贝看金验金防坑与线下对接",
+      },
+      {
+        no: "03",
+        title: "身份与跨境税费",
+        desc: "香港高才/优才 DIY 路径与续签规划、跨境红利省税自查",
+      },
+      {
+        no: "04",
+        title: "岳老师深圳线下见面",
+        desc: "全年 1v1 专属直连、季度复盘与线下闭门交流",
+      },
+    ],
+    ctaLabel: "添加岳老师微信 · 预约全流程与线下见面",
+    consultRemark: "望岳全流程",
+  },
 };

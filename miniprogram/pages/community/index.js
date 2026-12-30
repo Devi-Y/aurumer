@@ -53,7 +53,11 @@ function buildLadderView(paidCount) {
   const seatSubText = !hasCount || n < COLD_START_THRESHOLD
     ? (COMMUNITY.dataCoverageText || "覆盖 106只港股 · 50只美A核心 · 15家顶级机构")
     : `每增1人 +¥${step} · 365天不自动续费`;
-  const dailyCostLine = `折合 ¥${(priceCny / 365).toFixed(2)}/天 · 365天不自动续费 · 7天无理由全退`;
+  const seatPillText = !hasCount
+    ? "同步中"
+    : (n >= COLD_START_THRESHOLD ? `已有${n}个家庭加入` : `第${seatNumber}席创始名额`);
+  const perDayText = (priceCny / 365).toFixed(2);
+  const dailyCostLine = `折合 ¥${perDayText}/天 · 365天不自动续费 · 7天无理由全退`;
 
   let ladderSteps;
   if (n === 0) {
@@ -82,10 +86,12 @@ function buildLadderView(paidCount) {
     priceCny,
     nextPriceCny,
     priceLabel: `${priceCny} 元 / ${COMMUNITY.termLabel}`,
-    dailyCostText: n === 0 ? (COMMUNITY.dailyCostText || "每天仅 ¥0.82") : `每天约 ¥${(priceCny / 365).toFixed(2)}`,
+    dailyCostText: n === 0 ? (COMMUNITY.dailyCostText || "每天仅 ¥0.82") : `每天约 ¥${perDayText}`,
+    perDayText,
     dailyCostLine,
     seatBadge,
     displaySeatBadge,
+    seatPillText,
     seatMainText,
     seatSubText,
     ladderSteps,
@@ -146,8 +152,9 @@ Page({
     join: null,
     originalPriceCny: COMMUNITY.originalPriceCny || 29800,
     originalPriceText: COMMUNITY.originalPriceText || "¥29,800",
-    originalPriceLabel: COMMUNITY.originalPriceLabel || `原价 ${COMMUNITY.originalPriceText || "¥29,800"}/人/${COMMUNITY.termLabel || "年"}`,
+    originalPriceLabel: COMMUNITY.originalPriceLabel || `工具费原价 ${COMMUNITY.originalPriceText || "¥29,800"}/人/${COMMUNITY.termLabel || "年"}`,
     priceLadderRuleText: COMMUNITY.priceLadderRuleText || "第1位创始价 ¥298 起 · 每下单1人立涨 ¥100 · 封顶 ¥29,800/人/年",
+    fullProcessTier: COMMUNITY.fullProcessTier || null,
     stepPriceCny: COMMUNITY.stepPriceCny || 100,
     ...initialLadder,
     termLabel: COMMUNITY.termLabel,
@@ -165,6 +172,8 @@ Page({
     qrImage: COMMUNITY.wechatQrImage || "",
     showQr: false,
     showConsultQr: false,
+    consultQrRemark: "望岳交流",
+    consultQrHint: "备注「望岳交流」，添加即可进群交流与预约线下见面",
     copiedWechatSuccess: false,
     adminAllowed: false,
   },
@@ -408,10 +417,27 @@ Page({
   closePaidQr() { this.setData({ showQr: false, showConsultQr: false }); },
   openConsultQr() {
     if (this.data.qrReady) {
-      this.setData({ showConsultQr: true });
+      this.setData({
+        showConsultQr: true,
+        consultQrRemark: "望岳交流",
+        consultQrHint: "备注「望岳交流」，添加即可进群交流与预约线下见面",
+      });
       track("offer_qr_open", { id: OFFER_ID, from: "community" });
     }
     this.copyWechat();
+  },
+  openFullProcessQr() {
+    const fp = this.data.fullProcessTier || COMMUNITY.fullProcessTier || {};
+    const remark = fp.consultRemark || "望岳全流程";
+    if (this.data.qrReady) {
+      this.setData({
+        showConsultQr: true,
+        consultQrRemark: remark,
+        consultQrHint: `备注「${remark}」，添加岳老师预约家族全流程陪跑与深圳线下见面`,
+      });
+      track("offer_qr_open", { id: OFFER_ID, from: "community_full_process" });
+    }
+    this.copyWechat(`已复制微信号，添加请备注「${remark}」`);
   },
   keepPaidQrOpen() {},
   refreshOrder() { return this.refreshStatus(false); },
@@ -430,15 +456,16 @@ Page({
       fail: () => wx.showToast({ title: "复制失败", icon: "none" }),
     });
   },
-  copyWechat() {
+  copyWechat(arg) {
     const offer = OFFERS.find((item) => item && item.id === OFFER_ID);
     if (!offer || !offer.copy) return;
+    const customToast = typeof arg === "string" && arg ? arg : "";
     wx.setClipboardData({
       data: offer.copy,
       success: () => {
         this.setData({ copiedWechatSuccess: true });
         track("service_copy", { id: offer.id, from: "community" });
-        wx.showToast({ title: offer.toast || "已复制岳老师微信号", icon: "none" });
+        wx.showToast({ title: customToast || offer.toast || "已复制岳老师微信号", icon: "none" });
       },
       fail: () => wx.showToast({ title: "复制失败", icon: "none" }),
     });

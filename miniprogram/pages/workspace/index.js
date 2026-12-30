@@ -37,6 +37,8 @@ const {
   drawIpoScorecardPoster,
 } = require("./vip-poster");
 const communityService = require("../../services/community");
+const OFFERS = require("../../config/offers");
+const COMMUNITY = require("../../config/community");
 let RUNTIME = {};
 try { RUNTIME = require("../../config/runtime"); } catch (_) { RUNTIME = {}; }
 let getDisplayMode = () => "standard";
@@ -839,6 +841,15 @@ function buildWeeklyReview(overseasView) {
   };
 }
 
+function getYueContact() {
+  const offer = Array.isArray(OFFERS) ? OFFERS.find((item) => item && item.id === "paid-group") : null;
+  return {
+    wechat: (offer && offer.copy) || "",
+    toast: (offer && offer.toast) || "已复制岳老师微信号",
+    qrImage: (COMMUNITY && COMMUNITY.wechatQrImage) || "",
+  };
+}
+
 function getHkdToCny(snapshot) {
   const usdCny = Number(snapshot && snapshot.gold && snapshot.gold.quotes && snapshot.gold.quotes.usdCny && snapshot.gold.quotes.usdCny.price);
   if (Number.isFinite(usdCny) && usdCny > 5 && usdCny < 9) {
@@ -1024,6 +1035,15 @@ Page({
     // 离屏高清私行海报 Canvas 严格按需挂载门控
     posterCanvasActive: false,
     posterBusy: false,
+
+    // 岳老师微信二维码按需弹窗（动态读取 config/offers.js 与 config/community.js）
+    showYueQr: false,
+    yueQrImage: "",
+    yueWechat: "",
+    yueQrRemark: "",
+    yueQrTitle: "",
+    yueQrSub: "",
+    yueCopied: false,
 
     disclaimer: WORKSPACE_DISCLAIMER,
   },
@@ -1884,7 +1904,7 @@ Page({
     if (!opt) return;
     if (!this.data.joinedGroup && !opt.free) {
       this.setData({
-        goldChanLockPrompt: this.lockText(`${opt.label}买金 4 渠道省钱对比属年度会员权益 · 解锁年度会员 ›`),
+        goldChanLockPrompt: this.lockText(`${opt.label}买金 5 渠道省钱对比属年度会员权益 · 解锁年度会员 ›`),
       });
       return;
     }
@@ -1902,7 +1922,7 @@ Page({
   copyGoldChanCompare() {
     if (!this.data.joinedGroup) {
       this.setData({
-        goldChanLockPrompt: this.lockText("一键复制《买金 4 渠道省钱对比单》属年度会员权益 · 解锁年度会员 ›"),
+        goldChanLockPrompt: this.lockText("一键复制《买金 5 渠道省钱对比单》属年度会员权益 · 解锁年度会员 ›"),
       });
       return;
     }
@@ -1915,6 +1935,64 @@ Page({
         if (typeof wx.showToast === "function") wx.showToast({ title: "黄金比价单已复制", icon: "none" });
       },
     });
+  },
+
+  openGoldEtfGuide() {
+    track("guide_open", { topic: "a-open", from: "workspace_goldchan" });
+    openPage("/pages/guide/index?topic=a-open");
+  },
+
+  openYueQr(e) {
+    const ds = (e && e.currentTarget && e.currentTarget.dataset) || {};
+    const remark = String(ds.remark || "水贝买金");
+    const from = String(ds.from || "workspace");
+    const title = String(ds.title || "长按扫码添加岳老师微信");
+    const sub = String(ds.sub || "长按识别二维码或粘贴微信号添加，备注后由岳老师 1v1 对接");
+    const contact = getYueContact();
+    if (contact.qrImage) {
+      this.setData({
+        showYueQr: true,
+        yueQrImage: contact.qrImage,
+        yueWechat: contact.wechat,
+        yueQrRemark: remark,
+        yueQrTitle: title,
+        yueQrSub: sub,
+        yueCopied: false,
+      });
+      track("offer_qr_open", { id: "paid-group", from, remark });
+    }
+    if (contact.wechat && typeof wx !== "undefined" && typeof wx.setClipboardData === "function") {
+      wx.setClipboardData({
+        data: contact.wechat,
+        success: () => {
+          this.setData({ yueCopied: true });
+          track("service_copy", { id: "paid-group", from });
+          if (typeof wx.showToast === "function") {
+            wx.showToast({ title: `已复制微信号，备注「${remark}」`, icon: "none" });
+          }
+        },
+      });
+    }
+  },
+
+  copyYueWechat() {
+    const contact = getYueContact();
+    const wechat = contact.wechat || this.data.yueWechat;
+    if (!wechat || typeof wx === "undefined" || typeof wx.setClipboardData !== "function") return;
+    wx.setClipboardData({
+      data: wechat,
+      success: () => {
+        this.setData({ yueCopied: true });
+        track("service_copy", { id: "paid-group", from: "workspace_qr" });
+        if (typeof wx.showToast === "function") {
+          wx.showToast({ title: this.data.yueQrRemark ? `已复制微信号，备注「${this.data.yueQrRemark}」` : contact.toast, icon: "none" });
+        }
+      },
+    });
+  },
+
+  closeYueQr() {
+    this.setData({ showYueQr: false });
   },
 
   selectStressGoldPct(e) {
@@ -3024,6 +3102,7 @@ Page({
         cfLocalTotalText: "",
         radarSheet: null,
         ipoAddSheetOpen: false,
+        showYueQr: false,
       });
       if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
         wx.showToast({ title: "本机记录已清空", icon: "none" });

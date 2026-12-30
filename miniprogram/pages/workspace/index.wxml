@@ -135,12 +135,28 @@
       <view class="ws-action-row">
         <view class="ws-ghost-btn" bindtap="copyFamilyLedger" role="button" aria-role="button">{{joinedGroup ? '复制《家庭资产再平衡单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制再平衡单 (VIP)')}}</view>
       </view>
+
+      <!-- 全流程线下闭环轻条（iOS 零价格词完全合规） -->
+      <view
+        class="ws-offline-strip"
+        data-remark="望岳全流程"
+        data-from="workspace_ledger"
+        data-title="预约岳老师深圳线下见面"
+        data-sub="添加即可 1v1 梳理全家资产配置、水贝买金与海外身份全流程落地"
+        bindtap="openYueQr"
+        hover-class="ws-tap"
+        role="button"
+        aria-role="button"
+      >
+        <view class="ws-offline-bar"></view>
+        <text class="ws-offline-txt">需要全家 1v1 资产、买金与海外身份全流程落地？添加岳老师微信预约深圳线下见面 ›</text>
+      </view>
     </view>
 
-    <!-- Sub 0.1b: #14 买金 4 种渠道省钱对比 -->
+    <!-- Sub 0.1b: #14 买金 5 种渠道省钱对比（含深圳水贝金） -->
     <view wx:if="{{overviewSub === 'goldchan' && goldChan}}" class="ws-card">
       <view class="ws-panel-head">
-        <text class="ws-panel-title">买金 4 种渠道省钱对比</text>
+        <text class="ws-panel-title">买金 5 种渠道省钱对比</text>
         <text class="ws-panel-meta">沪金 {{goldChan.spotPriceText}}</text>
       </view>
 
@@ -181,23 +197,32 @@
         <text class="ws-gu-txt">{{goldChanLockPrompt}}</text>
       </view>
 
-      <!-- 醒目核心结论横幅 -->
+      <!-- 醒目核心结论横幅（双账：ETF省钱账 + 深圳水贝金实物账） -->
       <view class="ws-gc-hero">
         <text class="ws-gc-kicker">实算对比结论 · {{goldChan.budgetText}} × {{goldChan.horizonText}}</text>
         <text class="ws-gc-headline">{{goldChan.headline}}</text>
+        <view wx:if="{{goldChan.shuibeiNote}}" class="ws-gc-shuibei-note">
+          <text class="ws-gc-sn-tag">实物首饰</text>
+          <text class="ws-gc-sn-txt">{{goldChan.shuibeiNote}}</text>
+        </view>
         <view class="ws-be-divider"></view>
         <text class="ws-gc-sub">{{goldChan.subConclusion}}</text>
       </view>
 
-      <!-- 4 渠道横向比价明细卡片 -->
+      <!-- 5 渠道按真实净剩金额从高到低比价明细卡片 -->
       <view class="ws-gc-list">
-        <view wx:for="{{goldChan.channels}}" wx:key="id" class="ws-gc-row {{item.isBest ? 'is-best' : ''}}">
+        <view wx:for="{{goldChan.channels}}" wx:key="id" class="ws-gc-row {{item.isBest ? 'is-best' : ''}} {{item.isShuibei ? 'is-shuibei' : ''}}">
           <view class="ws-gc-head">
             <view class="ws-gc-name-wrap">
               <text class="ws-gc-name">{{item.name}}</text>
               <text class="ws-gc-tag is-{{item.tone}}">{{item.tag}}</text>
             </view>
             <text class="ws-gc-grams">实得 {{item.gramsText}}</text>
+          </view>
+
+          <view wx:if="{{item.saveBadge}}" class="ws-gc-save-row">
+            <text class="ws-gc-save-pill">{{item.saveBadge}}</text>
+            <text class="ws-gc-save-sub">源头按克批发 · 0年保管费</text>
           </view>
 
           <view class="ws-gc-bar-track">
@@ -216,7 +241,29 @@
       <text class="ws-ov-caution">{{goldChan.anchorNote}}。静态测算买卖差价、工费与管理费，不含金价本身涨跌。</text>
 
       <view class="ws-action-row">
-        <view class="ws-ghost-btn" bindtap="copyGoldChanCompare" role="button" aria-role="button">{{joinedGroup ? '复制《买金 4 渠道省钱对比单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制买金比价单 (VIP)')}}</view>
+        <view class="ws-ghost-btn" bindtap="copyGoldChanCompare" role="button" aria-role="button">{{joinedGroup ? '复制《买金 5 种渠道省钱对比单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制买金比价单 (VIP)')}}</view>
+      </view>
+
+      <!-- 买金线上 ETF & 深圳水贝线下对接双入口落地栏 -->
+      <view class="ws-gc-landing">
+        <view class="ws-gcl-btn" bindtap="openGoldEtfGuide" hover-class="ws-tap" role="button" aria-role="button">
+          <text class="ws-gcl-title">去开户买黄金ETF</text>
+          <text class="ws-gcl-sub">(518880) ›</text>
+        </view>
+        <view
+          class="ws-gcl-btn is-gold"
+          data-remark="水贝买金"
+          data-from="workspace_goldchan"
+          data-title="添加岳老师微信 · 水贝买金"
+          data-sub="深圳水贝源头行情核对、素圈选款防坑与线下见面买金对接"
+          bindtap="openYueQr"
+          hover-class="ws-tap"
+          role="button"
+          aria-role="button"
+        >
+          <text class="ws-gcl-title is-gold">加岳老师微信</text>
+          <text class="ws-gcl-sub is-gold">水贝买金对接 ›</text>
+        </view>
       </view>
     </view>
 
@@ -1845,6 +1892,18 @@
         <view class="ws-sheet-btn-sec" bindtap="openGuruSectionFromSheet" role="button" aria-role="button">名人持仓栏目 ›</view>
         <view class="ws-sheet-btn-pri" bindtap="closeRadarSheet" role="button" aria-role="button">知道了</view>
       </view>
+    </view>
+  </view>
+
+  <!-- 岳老师微信二维码弹窗（严格 wx:if 按需挂载，动态读取 config/offers.js 与 config/community.js） -->
+  <view wx:if="{{showYueQr}}" class="ws-qr-overlay" bindtap="closeYueQr">
+    <view class="ws-qr-dialog" catchtap="noop">
+      <text class="ws-qr-title">{{yueQrTitle || '长按扫码添加岳老师微信'}}</text>
+      <image wx:if="{{yueQrImage}}" class="ws-qr-image" src="{{yueQrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
+      <text wx:if="{{yueQrRemark}}" class="ws-qr-remark">添加请备注「{{yueQrRemark}}」</text>
+      <text class="ws-qr-hint">{{yueQrSub}}{{yueWechat ? ('（已同步复制微信号 ' + yueWechat + '）') : ''}}</text>
+      <view wx:if="{{yueWechat}}" class="ws-qr-copy" bindtap="copyYueWechat" role="button" aria-role="button">{{yueCopied ? ('✓ 已复制微信号 ' + yueWechat) : ('复制微信号：' + yueWechat)}}</view>
+      <view class="ws-qr-close" bindtap="closeYueQr" role="button" aria-role="button">关闭</view>
     </view>
   </view>
 

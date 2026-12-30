@@ -9669,9 +9669,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  gap: 14rpx;
   margin-top: 18rpx;
-  padding: 20rpx 22rpx;
+  padding: 20rpx 20rpx;
   border-radius: 22rpx;
   background: linear-gradient(135deg, #faf3e6 0%, #f5e9d3 100%);
   border: 1px solid #e3cca2;
@@ -9680,8 +9680,8 @@
 
 .gold-chan-badge {
   flex: none;
-  width: 58rpx;
-  height: 58rpx;
+  width: 56rpx;
+  height: 56rpx;
   border-radius: 16rpx;
   background: linear-gradient(135deg, #dfb874 0%, #b9893d 100%);
   color: #fffbf2;
@@ -9702,7 +9702,7 @@
 
 .gold-chan-luxury .gold-chan-entry-sub {
   color: #7d6238;
-  font-size: 22rpx;
+  font-size: 21rpx;
   font-weight: 540;
   line-height: 1.35;
 }
@@ -10422,12 +10422,323 @@
   color: #5b6776;
 }
 
+/* ==========================================================================
+   0.9.0 深圳水贝金实时参考条 + 全板块私行落地双通道卡 + 岳老师扫码弹窗
+   ========================================================================== */
+.gold-pb-shuibei {
+  margin-top: 18rpx;
+  padding: 16rpx 18rpx 15rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(135deg, rgba(229, 186, 115, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
+  border: 1rpx solid rgba(229, 186, 115, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.gold-pb-shuibei-tap {
+  background: linear-gradient(135deg, rgba(229, 186, 115, 0.26) 0%, rgba(255, 255, 255, 0.12) 100%);
+}
+
+.gold-sb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.gold-sb-left {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+  min-width: 0;
+  flex: 1;
+  flex-wrap: nowrap;
+}
+
+.gold-sb-lbl {
+  color: #ffffff;
+  font-size: 25rpx;
+  font-weight: 760;
+  white-space: nowrap;
+}
+
+.gold-sb-tag {
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  background: rgba(243, 207, 146, 0.18);
+  border: 1rpx solid rgba(243, 207, 146, 0.36);
+  color: #f4d398;
+  font-size: 19rpx;
+  font-weight: 660;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.gold-sb-price-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2rpx;
+  white-space: nowrap;
+}
+
+.gold-sb-price {
+  color: #f6d598;
+  font-size: 34rpx;
+  font-weight: 840;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.gold-sb-unit {
+  color: rgba(246, 213, 152, 0.88);
+  font-size: 20rpx;
+  font-weight: 640;
+}
+
+.gold-sb-cta {
+  flex: none;
+  color: #f5d293;
+  font-size: 21rpx;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gold-sb-meta {
+  display: block;
+  color: rgba(232, 241, 250, 0.84);
+  font-size: 21rpx;
+  font-weight: 520;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 0.9.0 私行行动落地与线下交付双通道闭环卡 ---------- */
+.delivery-card {
+  margin-top: 18rpx;
+  padding: 24rpx 24rpx 22rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(148deg, #0e2440 0%, #16375e 100%);
+  border: 1rpx solid rgba(224, 184, 121, 0.28);
+  box-shadow: 0 12rpx 28rpx rgba(14, 36, 64, 0.14);
+}
+
+.delivery-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.delivery-kicker {
+  color: #e9c687;
+  font-size: 21rpx;
+  font-weight: 720;
+  letter-spacing: 0.6rpx;
+}
+
+.delivery-title {
+  color: #ffffff;
+  font-size: 30rpx;
+  font-weight: 780;
+  line-height: 1.32;
+}
+
+.delivery-channels {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  margin-top: 18rpx;
+}
+
+.delivery-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 18rpx;
+}
+
+.delivery-row.is-primary {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1rpx solid rgba(255, 255, 255, 0.16);
+}
+
+.delivery-row.is-offline {
+  background: linear-gradient(135deg, #f3d7a3 0%, #e0b66d 100%);
+  border: 1rpx solid rgba(255, 244, 219, 0.65);
+  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.16);
+}
+
+.delivery-row-tap {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.delivery-row-gold-tap {
+  opacity: 0.92;
+}
+
+.delivery-row-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.delivery-tag {
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.delivery-tag.is-primary {
+  background: rgba(255, 255, 255, 0.14);
+  color: #dbe8f8;
+}
+
+.delivery-tag.is-offline {
+  background: #102a47;
+  color: #f6dcac;
+}
+
+.delivery-row-title {
+  font-size: 26rpx;
+  line-height: 1.35;
+}
+
+.delivery-row-title.is-primary {
+  color: #ffffff;
+  font-weight: 680;
+}
+
+.delivery-row-title.is-offline {
+  color: #0e233e;
+  font-weight: 780;
+}
+
+.delivery-row-go {
+  flex: none;
+  font-size: 23rpx;
+  white-space: nowrap;
+}
+
+.delivery-row-go.is-primary {
+  color: rgba(232, 241, 250, 0.88);
+  font-weight: 660;
+}
+
+.delivery-row-go.is-offline {
+  color: #0e233e;
+  font-weight: 800;
+}
+
+/* ---------- 按需挂载岳老师微信二维码弹窗 ---------- */
+.yue-qr-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(9, 20, 36, 0.64);
+}
+
+.yue-qr-dialog {
+  box-sizing: border-box;
+  display: flex;
+  width: 610rpx;
+  max-width: 90vw;
+  padding: 36rpx 32rpx 30rpx;
+  flex-direction: column;
+  align-items: center;
+  gap: 18rpx;
+  border-radius: 28rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(200, 155, 94, 0.36);
+  box-shadow: 0 20rpx 50rpx rgba(9, 20, 36, 0.28);
+}
+
+.yue-qr-kicker {
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  background: #f7eedd;
+  color: #8c5a20;
+  font-size: 21rpx;
+  font-weight: 720;
+}
+
+.yue-qr-title {
+  color: #0e233e;
+  font-size: 32rpx;
+  font-weight: 800;
+  text-align: center;
+}
+
+.yue-qr-remark {
+  padding: 10rpx 22rpx;
+  border-radius: 14rpx;
+  background: #fbf4e7;
+  border: 1rpx solid rgba(200, 155, 94, 0.45);
+}
+
+.yue-qr-remark-text {
+  color: #7c4d12;
+  font-size: 25rpx;
+  font-weight: 760;
+}
+
+.yue-qr-img {
+  box-sizing: border-box;
+  width: 400rpx;
+  max-width: 100%;
+  padding: 10rpx;
+  border-radius: 18rpx;
+  border: 1rpx solid #ebe5da;
+  background: #ffffff;
+}
+
+.yue-qr-copy {
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  background: #f6efe2;
+  color: #8c5a20;
+  font-size: 24rpx;
+  font-weight: 720;
+  text-align: center;
+}
+
+.yue-qr-close {
+  margin-top: 4rpx;
+  padding: 14rpx 52rpx;
+  border-radius: 999rpx;
+  background: #edf2f8;
+  color: #102b48;
+  font-size: 27rpx;
+  font-weight: 740;
+}
+
 @media (max-width: 340px) {
   .gold-pb-price { font-size: 46rpx; }
   .gold-pb-peer { padding: 10rpx 12rpx; }
   .gold-pb-peer-price { font-size: 22rpx; }
   .gold-pb-track-wrap .gold-lz-labels { font-size: 18rpx; }
+  .gold-sb-lbl { font-size: 23rpx; }
+  .gold-sb-tag { font-size: 18rpx; padding: 2rpx 8rpx; }
+  .gold-sb-price { font-size: 30rpx; }
+  .gold-sb-cta { font-size: 20rpx; }
+  .gold-sb-meta { font-size: 19rpx; }
   .gold-chan-badge { width: 48rpx; height: 48rpx; font-size: 23rpx; }
+  .delivery-card { padding: 20rpx 18rpx; }
+  .delivery-title { font-size: 27rpx; }
+  .delivery-row { padding: 14rpx 16rpx; }
+  .delivery-row-title { font-size: 24rpx; }
   .guru-pb-hero .guru-conc-name-hero { font-size: 28rpx; }
   .guru-pb-size { font-size: 30rpx; }
   .guru-pb-hero .guru-pb-donut-wrap,
@@ -10440,10 +10751,16 @@
 @media (min-width: 700px) {
   .gold-pb-price { font-size: 32px; }
   .gold-pb-peer-price { font-size: 15px; }
+  .gold-sb-lbl { font-size: 14px; }
+  .gold-sb-price { font-size: 20px; }
+  .gold-sb-meta { font-size: 12px; }
   .gold-chan-entry.gold-chan-luxury { padding: 14px 18px; }
   .gold-chan-luxury .gold-chan-entry-title { font-size: 15px; }
   .gold-chan-luxury .gold-chan-entry-sub { font-size: 13px; }
   .gold-chan-luxury .gold-chan-entry-cta { font-size: 13px; }
+  .delivery-card { max-width: 880px; margin-left: auto; margin-right: auto; padding: 18px 20px; border-radius: 18px; }
+  .delivery-title { font-size: 17px; }
+  .delivery-row-title { font-size: 14px; }
   .guru-pb-hero .guru-conc-name-hero { font-size: 18px; }
   .guru-pb-size { font-size: 20px; }
   .guru-hist-big { font-size: 26px; }

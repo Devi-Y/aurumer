@@ -312,7 +312,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const dom = await inspectDom(mp, "section-a", winW);
     trackPageHealth("section-a", dom, 200);
 
-    // Cold setData leanness: NO dead aStableList, NO duplicate sparkSrc on aPickList, NO SVG strings inside aFunds
+    // Cold setData leanness: 0.8.8 Xiji-style minimalist rows remove .a-dec-mid sparklines/5-dots; NO dead aStableList, NO sparkSrc/cleanSparkSrc on aPickList, NO SVG strings inside aFunds
     const hasDeadStableList = Array.isArray(d.aStableList) ? d.aStableList.length > 0 : Boolean(d.aStableList);
     const aPickList = Array.isArray(d.aPickList) ? d.aPickList : [];
     const dupSparkCount = aPickList.filter((row) => row && Boolean(row.sparkSrc)).length;
@@ -321,7 +321,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const aFundsHasSvg = /data:image\/svg\+xml|<svg\b/i.test(aFundsJson);
     record(
       "a.cold_setdata_lean_no_dead_fields",
-      !hasDeadStableList && aPickList.length >= 3 && dupSparkCount === 0 && cleanSparkCount >= 3 && !aFundsHasSvg,
+      !hasDeadStableList && aPickList.length >= 3 && dupSparkCount === 0 && cleanSparkCount === 0 && !aFundsHasSvg,
       {
         hasDeadStableList,
         aPickCount: aPickList.length,
@@ -355,48 +355,85 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       maxRight: maxTabRight,
     });
 
-    // Deep-Blue Cashflow card + 12-month bars + >= 3 stock rows with sparklines & zone badges above y = 844
+    // Deep-Blue Cashflow card (0.8.8 2-tier minimalist, default 10万, zero .a-pb-row3) + 12-month bars + >= 3 Xiji-style 2-col stock rows (zero .a-dec-mid) above y = 844
     const heroCard = (await p.$(".a-xiji-board")) || (await p.$(".a-cash-hero")) || (await p.$(".a-hero-card"));
     const heroRect = await getRect(heroCard);
     const monthBarEls = await p.$$(
       ".a-hero-bar, .a-month-bar, .a-cash-bar, .a-mbar, .a-bar-col, .a-cal-bar-col, [class*='month-bar'], [class*='mbar-col'], [class*='cash-bar']",
     );
     const has12Bars = monthBarEls.length >= 12 || Boolean(d.aCashHero && Array.isArray(d.aCashHero.monthBars) && d.aCashHero.monthBars.length === 12);
+    const removedMidCount = (await p.$$(".a-dec-mid")).length;
+    const removedRow3Count = (await p.$$(".a-pb-row3")).length;
 
     const rowEls = await p.$$(".a-row");
     let rowsAboveFold = 0;
-    let rowsWithSparkAndBadge = 0;
+    let rowsWithXijiLayout = 0;
     for (const row of rowEls) {
       const r = await getRect(row);
       if (r && r.top < TARGET_VIEWPORT_H) {
         rowsAboveFold += 1;
-        const spark = await row.$("image");
-        const sparkRect = spark ? await getRect(spark) : null;
-        const badge = await row.$(".a-zone-pill, .zone-dot-pill, .a-badge, .a-zone-badge, .plain-verdict, [class*='zone'], [class*='badge'], [class*='verdict']");
-        if (sparkRect && sparkRect.width > 0 && sparkRect.height > 0 && badge) {
-          rowsWithSparkAndBadge += 1;
+        const badge = await row.$(".a-zone-pill, .zone-dot-pill, .a-badge");
+        const yld = await row.$(".a-dec-yield");
+        const cash = await row.$(".a-dec-cash");
+        if (badge && yld && cash) {
+          rowsWithXijiLayout += 1;
         }
       }
     }
-    record("a.above_fold_hero_12bars_3rows", Boolean(heroRect && heroRect.height > 0) && has12Bars && rowsAboveFold >= 3 && rowsWithSparkAndBadge >= 3, {
+    const top5Tags = aPickList.slice(0, 5).map((r) => String(r?.actionTag || ""));
+    const top5FriendlyCount = top5Tags.filter((t) => t === "性价比高" || t === "价格适中").length;
+    const noOldExpensiveJargon = !dom.text.includes("偏贵等跌");
+    const aV088Ok =
+      d.aPrincipalWan === 10
+      && d.aPickFilter === "low"
+      && removedMidCount === 0
+      && removedRow3Count === 0
+      && top5FriendlyCount >= 3
+      && noOldExpensiveJargon
+      && dom.text.includes("10万约领")
+      && dom.text.includes("免税说明");
+    record("a.above_fold_hero_12bars_3rows", Boolean(heroRect && heroRect.height > 0) && has12Bars && rowsAboveFold >= 3 && rowsWithXijiLayout >= 3, {
       hasHero: Boolean(heroRect),
       heroHeight: heroRect?.height,
       monthBarsDom: monthBarEls.length,
       has12Bars,
       rowsTotal: rowEls.length,
       rowsAboveFold,
-      rowsWithSparkAndBadge,
+      rowsWithXijiLayout,
+    });
+    record("a.v088_xiji_default_10w_minimal", aV088Ok, {
+      aPrincipalWan: d.aPrincipalWan,
+      aPickFilter: d.aPickFilter,
+      removedMidCount,
+      removedRow3Count,
+      top5Tags,
+      top5FriendlyCount,
+      noOldExpensiveJargon,
     });
 
-    if (saveScreenshots) shots["v084-a.png"] = await saveShot(mp, "v084-a.png");
+    if (saveScreenshots) {
+      shots["v088-a.png"] = await saveShot(mp, "v088-a.png");
+      shots["v084-a.png"] = shots["v088-a.png"];
+    }
 
-    // Switch to 低位优先 pill
+    // Switch filter pills: 高股息 -> back to 高性价比 (0.8.8 default is low)
     const sortPills = await p.$$(".sort-pill, .a-sort-pill, [data-sort]");
+    let yieldPillTapped = false;
     let lowPillTapped = false;
+    for (const pill of sortPills) {
+      const ds = (await pill.attribute("data-sort").catch(() => "")) || "";
+      if (ds === "yield") {
+        await pill.tap();
+        await sleep(160);
+        yieldPillTapped = true;
+        break;
+      }
+    }
+    const rowsAfterYield = (await p.$$(".a-row")).length;
     for (const pill of sortPills) {
       const txt = (await pill.text().catch(() => "")) || "";
       const ds = (await pill.attribute("data-sort").catch(() => "")) || "";
-      if (txt.includes("低位") || /low|cheap|zone|buy/i.test(ds)) {
+      if (txt.includes("高性价比") || txt.includes("低位") || /low|cheap|zone|buy/i.test(ds)) {
         await pill.tap();
         await sleep(160);
         lowPillTapped = true;
@@ -404,18 +441,25 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       }
     }
     const rowsAfterLow = (await p.$$(".a-row")).length;
-    record("a.sort_low_first_pill", lowPillTapped && rowsAfterLow >= 3, { lowPillTapped, rowsAfterLow });
+    record("a.sort_low_first_pill", yieldPillTapped && lowPillTapped && rowsAfterYield >= 3 && rowsAfterLow >= 3, {
+      yieldPillTapped,
+      rowsAfterYield,
+      lowPillTapped,
+      rowsAfterLow,
+    });
 
-    // Switch to 红利ETF tab (3-ETF comparison + K-line)
+    // Switch to 红利ETF tab (3-ETF comparison + K-line + plain-language nudge)
     await p.callMethod("switchASubTab", { currentTarget: { dataset: { id: "etf" } } });
     await sleep(320);
     const domEtf = await inspectDom(mp, "section-a-etf", winW);
     trackPageHealth("section-a-etf", domEtf, 120);
     const has3Etfs = ["515180", "512890", "510880"].every((c) => domEtf.text.includes(c));
+    const hasEtfPlainGuide = domEtf.text.includes("不想挑个股，买一篮子红利 ETF 更省心");
     const etfKlineImg = (await p.$(".a-fund-kline-img")) || (await p.$("#kstage-afund image"));
     const etfKlineRect = await getRect(etfKlineImg);
-    record("a.etf_tab_3etfs_and_kline", has3Etfs && Boolean(etfKlineRect && etfKlineRect.width > 0 && etfKlineRect.height > 0), {
+    record("a.etf_tab_3etfs_and_kline", has3Etfs && hasEtfPlainGuide && Boolean(etfKlineRect && etfKlineRect.width > 0 && etfKlineRect.height > 0), {
       has3Etfs,
+      hasEtfPlainGuide,
       klineSize: etfKlineRect ? { w: etfKlineRect.width, h: etfKlineRect.height } : null,
     });
     if (saveScreenshots) shots["v084-a-etf.png"] = await saveShot(mp, "v084-a-etf.png");
@@ -437,7 +481,10 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const d = await p.data();
     const dom = await inspectDom(mp, "section-hk", winW);
     trackPageHealth("section-hk", dom, 120);
-    if (saveScreenshots) shots["v084-hk.png"] = await saveShot(mp, "v084-hk.png");
+    if (saveScreenshots) {
+      shots["v088-hk.png"] = await saveShot(mp, "v088-hk.png");
+      shots["v084-hk.png"] = shots["v088-hk.png"];
+    }
 
     const hkCards = await p.$$(".hk-stock-row");
     const cardHeights = [];
@@ -455,13 +502,38 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       noZhongQianJiaApply,
     });
 
+    // 0.8.8: HK plain copy + bottom scene-entry-bar exact text & zero truncation
+    const hkJargonBad = /打和点|融资打和|基石锁仓|无基石|破发复盘|1手\/大额签|中签价/.test(dom.text);
+    const sceneBarEl = await p.$(".scene-entry-bar");
+    const sceneTxtEl = await p.$(".scene-entry-bar .scene-entry-text");
+    const sceneBarRect = await getRect(sceneBarEl);
+    const sceneTxtRect = await getRect(sceneTxtEl);
+    const sceneTxt = ((await (sceneTxtEl || sceneBarEl)?.text().catch(() => "")) || "").trim();
+    const hkSceneOk =
+      sceneTxt === "打新保本涨幅与借钱盈亏测算"
+      && Boolean(sceneBarRect && sceneBarRect.width > 180 && sceneBarRect.height <= 60 && sceneBarRect.right <= winW + 2)
+      && Boolean(sceneTxtRect && sceneTxtRect.right <= winW + 2);
+    record("hk.v088_plain_copy_and_scene_entry", !hkJargonBad && hkSceneOk, {
+      hkJargonBad,
+      sceneTxt,
+      sceneBarRect: sceneBarRect ? { top: Math.round(sceneBarRect.top), w: Math.round(sceneBarRect.width), h: Math.round(sceneBarRect.height), right: Math.round(sceneBarRect.right) } : null,
+      sceneTxtRect: sceneTxtRect ? { w: Math.round(sceneTxtRect.width), h: Math.round(sceneTxtRect.height), right: Math.round(sceneTxtRect.right) } : null,
+    });
+    if (saveScreenshots && sceneBarEl && sceneBarRect && sceneBarRect.bottom > TARGET_VIEWPORT_H) {
+      await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(sceneBarRect.top - 520)), duration: 0 }).catch(() => {});
+      await sleep(160);
+      shots["v088-hk-bottom.png"] = await saveShot(mp, "v088-hk-bottom.png");
+      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+      await sleep(100);
+    }
+
     // Switch to 中签与战绩 tab
     await p.callMethod("switchHkSubTab", { currentTarget: { dataset: { id: "exit" } } });
     await sleep(280);
     const domExit = await inspectDom(mp, "section-hk-exit", winW);
     trackPageHealth("section-hk-exit", domExit, 100);
     const exitCard = (await p.$(".hk-exit-card")) || (await p.$(".hk-history-list")) || (await p.$(".hk-exit-row"));
-    const noZhongQianJiaExit = !domExit.text.includes("中签价");
+    const noZhongQianJiaExit = !/中签价|打和点|破发复盘/.test(domExit.text);
     record("hk.exit_tab_non_empty_no_zhongqianjia", Boolean(exitCard) && domExit.textLen > 100 && noZhongQianJiaExit, {
       hasExitCard: Boolean(exitCard),
       textLen: domExit.textLen,
@@ -478,7 +550,37 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const d = await p.data();
     const dom = await inspectDom(mp, "section-us", winW);
     trackPageHealth("section-us", dom, 250);
-    if (saveScreenshots) shots["v084-us.png"] = await saveShot(mp, "v084-us.png");
+    if (saveScreenshots) {
+      shots["v088-us.png"] = await saveShot(mp, "v088-us.png");
+      shots["v084-us.png"] = shots["v088-us.png"];
+    }
+
+    // 0.8.8: US plain Chinese 市盈率 & valuation labels + zero VIX/10Y + 宽基收息 ETF positioning
+    const usNoBarePe = !/\bPE\s*\d/.test(dom.text) && !dom.text.includes("偏贵等跌") && !dom.text.includes("VIX ") && !dom.text.includes("10Y美债");
+    const usHasPlainPe = dom.text.includes("市盈率");
+    const usHasPlainVerdict = /偏便宜|价格适中|短期偏高/.test(dom.text);
+    const usHasPlainMacro = dom.text.includes("恐慌指数") && dom.text.includes("10年美债");
+    record("us.v088_plain_pe_and_verdict_labels", usNoBarePe && usHasPlainPe && usHasPlainVerdict && usHasPlainMacro, {
+      usNoBarePe,
+      usHasPlainPe,
+      usHasPlainVerdict,
+      usHasPlainMacro,
+    });
+
+    // Switch to 宽基收息 tab to verify plain positioning lines
+    await p.callMethod("switchUsSubTab", { currentTarget: { dataset: { id: "etf" } } });
+    await sleep(300);
+    const domUsEtf = await inspectDom(mp, "section-us-etf", winW);
+    trackPageHealth("section-us-etf", domUsEtf, 120);
+    const usEtfRequiredRoles = ["稳跟美国大盘", "科技龙头", "季度稳派息", "月月领美元息"];
+    const usEtfMissingRoles = usEtfRequiredRoles.filter((kw) => !domUsEtf.text.includes(kw));
+    record("us.v088_etf_plain_positioning", usEtfMissingRoles.length === 0, {
+      missingRoles: usEtfMissingRoles,
+      etfSampleText: domUsEtf.text.slice(0, 260),
+    });
+    if (saveScreenshots) shots["v088-us-etf.png"] = await saveShot(mp, "v088-us-etf.png");
+    await p.callMethod("switchUsSubTab", { currentTarget: { dataset: { id: "seven" } } });
+    await sleep(220);
 
     // Single-line header check
     const idxTabs = await p.$$(".us-idx-tab");
@@ -588,7 +690,10 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const p = await tapHomeGridCell(mp, "gold", "pages/section/index", 1300);
     const dom = await inspectDom(mp, "section-gold", winW);
     trackPageHealth("section-gold", dom, 200);
-    if (saveScreenshots) shots["v084-gold.png"] = await saveShot(mp, "v084-gold.png");
+    if (saveScreenshots) {
+      shots["v088-gold.png"] = await saveShot(mp, "v088-gold.png");
+      shots["v084-gold.png"] = shots["v088-gold.png"];
+    }
 
     // 2-segment toggle alignment
     const segBtns = await p.$$(".gold-quote-button");
@@ -629,7 +734,12 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const goldAxisRes = await checkKlineYAxisAboveVolume(p, "#kstage-gold");
     record("gold.kline_yaxis_above_volume", goldAxisRes.ok, goldAxisRes);
 
-    // 0.8.7 #14: Gold section direct entry bar to 4-channel gold comparator + screenshot v087-section-gold.png
+    // 0.8.7/0.8.8 #14: Gold thermometer plain copy + direct entry bar "买金省钱对比" + zero /oz
+    const goldThermPlainOk =
+      dom.text.includes("低位可分批")
+      && dom.text.includes("中位宜定投")
+      && dom.text.includes("高位慎追涨")
+      && !/偏贵等跌|金道比价|\/oz\b/.test(dom.text);
     const goldChanEntry = await p.$(".gold-chan-entry");
     const goldChanRect = await getRect(goldChanEntry);
     const goldChanText = goldChanEntry ? ((await goldChanEntry.text().catch(() => "")) || "") : "";
@@ -639,10 +749,13 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         && goldChanRect.width > 160
         && goldChanRect.height > 28
         && goldChanRect.right <= winW + 2
-        && /4\s*渠道|比价/.test(goldChanText)
-        && /ETF|金饰/.test(goldChanText),
+        && goldChanText.includes("买金省钱对比")
+        && goldChanText.includes("黄金ETF")
+        && goldChanText.includes("金饰")
+        && goldChanText.includes("去比价"),
     );
-    record("gold.chan_compare_entry_visible", goldChanEntryOk, {
+    record("gold.chan_compare_entry_visible", goldChanEntryOk && goldThermPlainOk, {
+      goldThermPlainOk,
       hasEntry: Boolean(goldChanEntry),
       rect: goldChanRect ? { top: Math.round(goldChanRect.top), w: Math.round(goldChanRect.width), h: Math.round(goldChanRect.height), right: Math.round(goldChanRect.right) } : null,
       text: goldChanText.replace(/\s+/g, " ").trim().slice(0, 80),
@@ -1036,7 +1149,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const toolGrid2x3Ok = tileRects.length === 6 && tileCols === 2 && tileRows === 3 && tileMaxRight <= winW + 2;
     const roiRowCount = (await p.$$(".cp-roi-row")).length;
     const dupCoverageCount = (dom.text.match(/覆盖\s*106只港股/g) || []).length;
-    const overflows = await checkRightEdgeOverflow(p, [".cp-pillar-card", ".cp-cmp-row", ".cp-tool-tile", ".cp-roi-row"], winW);
+    const overflows = await checkRightEdgeOverflow(p, [".cp-pillar-card", ".cp-cmp-row", ".cp-tool-tile", ".cp-roi-row", ".community-consult-card"], winW);
     record("community.layout_pillars_compare_2x3grid", pillars === 3 && cmpRows >= 6 && toolGrid2x3Ok && dupCoverageCount <= 1 && overflows.length === 0, {
       pillars,
       cmpRows,
@@ -1049,13 +1162,66 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       overflows,
     });
 
+    // 0.8.8: Yue WeChat card + QR modal + zero 主理人/群主
+    const communityNoOldRole = !/主理人|群主/.test(dom.text);
+    const consultCard = await p.$(".community-consult-card");
+    const consultCardRect = await getRect(consultCard);
+    const consultCardText = consultCard ? ((await consultCard.text().catch(() => "")) || "") : "";
+    const consultCardOk = Boolean(
+      consultCard
+        && consultCardRect
+        && consultCardRect.width > 200
+        && consultCardRect.right <= winW + 2
+        && consultCardText.includes("添加岳老师微信 · 进群交流与线下见面")
+        && consultCardText.includes("yls8240"),
+    );
+    if (saveScreenshots && consultCard && consultCardRect) {
+      await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(consultCardRect.top - 480)), duration: 0 }).catch(() => {});
+      await sleep(180);
+      shots["v088-community.png"] = await saveShot(mp, "v088-community.png");
+    }
+    await mp.mockWxMethod("setClipboardData", function (opts) {
+      if (opts && typeof opts.success === "function") opts.success({});
+    }).catch(() => {});
+    const consultBody = await p.$(".consult-card-body");
+    if (consultBody) await consultBody.tap().catch(() => p.callMethod("openConsultQr"));
+    else await p.callMethod("openConsultQr");
+    await sleep(240);
+    await mp.callWxMethod("hideToast").catch(() => {});
+    const dConsultModal = await p.data();
+    const modalEl = await p.$(".qr-dialog");
+    const modalImg = await p.$(".qr-dialog .qr-image");
+    const modalImgRect = await getRect(modalImg);
+    const modalText = modalEl ? ((await modalEl.text().catch(() => "")) || "") : "";
+    const consultModalOk = Boolean(
+      dConsultModal.showConsultQr
+        && modalEl
+        && modalImgRect
+        && modalImgRect.width > 80
+        && modalImgRect.height > 80
+        && modalText.includes("长按扫码添加岳老师微信")
+        && modalText.includes("进群交流与预约线下见面"),
+    );
+    if (saveScreenshots) shots["v088-community-modal.png"] = await saveShot(mp, "v088-community-modal.png");
+    await p.callMethod("closePaidQr").catch(() => {});
+    await mp.restoreWxMethod("setClipboardData").catch(() => {});
+    await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+    await sleep(120);
+    record("community.v088_yue_wechat_card_and_modal", communityNoOldRole && consultCardOk && consultModalOk, {
+      communityNoOldRole,
+      consultCardOk,
+      consultModalOk,
+      modalImgSize: modalImgRect ? { w: Math.round(modalImgRect.width), h: Math.round(modalImgRect.height) } : null,
+    });
+
     // iOS consultOnlyMode zero-price compliance check
     const origState = await p.data();
     await p.setData({ isIos: true, consultOnlyMode: true });
     await sleep(140);
     const iosDom = await inspectDom(mp, "community-ios", winW);
     const iosPriceLeak = IOS_PRICE_LEAK_RE.test(iosDom.text);
-    record("community.ios_consult_zero_price", !iosPriceLeak, { iosPriceLeak });
+    const iosHasYueCta = iosDom.text.includes("添加岳老师微信 · 进群交流与线下见面") && !/主理人|群主/.test(iosDom.text);
+    record("community.ios_consult_zero_price", !iosPriceLeak && iosHasYueCta, { iosPriceLeak, iosHasYueCta });
     await p.setData({ isIos: Boolean(origState.isIos), consultOnlyMode: Boolean(origState.consultOnlyMode) });
   }
 
@@ -1087,12 +1253,92 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       perkSubLens,
     });
 
+    // 0.8.8: Me page Yue WeChat meetup entry + modal trigger + zero 主理人/群主
+    const meNoOldRole = !/主理人|群主/.test(dom.text);
+    const meHasMeetupPerk = dom.text.includes("进群交流与线下见面");
+    const meYueCard = (await p.$(".me-yue-card")) || (await p.$(".consult-mode-card"));
+    const meYueRect = await getRect(meYueCard);
+    const meYueText = meYueCard ? ((await meYueCard.text().catch(() => "")) || "") : "";
+    const meYueCardOk = Boolean(
+      meData.joinedGroup
+        || (meYueCard && meYueRect && meYueRect.right <= winW + 2 && meYueText.includes("添加岳老师微信 · 进群交流与线下见面")),
+    );
+    if (saveScreenshots) {
+      if (meYueRect && meYueRect.bottom > TARGET_VIEWPORT_H - 60) {
+        await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(meYueRect.top - 480)), duration: 0 }).catch(() => {});
+        await sleep(180);
+      }
+      shots["v088-me.png"] = await saveShot(mp, "v088-me.png");
+    }
+    await mp.mockWxMethod("setClipboardData", function (opts) {
+      if (opts && typeof opts.success === "function") opts.success({});
+    }).catch(() => {});
+    if (meYueCard && !meData.joinedGroup) {
+      await meYueCard.tap().catch(() => p.callMethod("openConsultQrModal"));
+    } else {
+      await p.callMethod("openConsultQrModal");
+    }
+    await sleep(240);
+    await mp.callWxMethod("hideToast").catch(() => {});
+    const meModalData = await p.data();
+    const meModalEl = await p.$(".qr-dialog");
+    const meModalImg = await p.$(".qr-dialog .qr-image");
+    const meModalImgRect = await getRect(meModalImg);
+    const meModalText = meModalEl ? ((await meModalEl.text().catch(() => "")) || "") : "";
+    const meModalOk = Boolean(
+      meModalData.showConsultQr
+        && meModalEl
+        && meModalImgRect
+        && meModalImgRect.width > 80
+        && meModalImgRect.height > 80
+        && meModalText.includes("长按扫码添加岳老师微信")
+        && meModalText.includes("进群交流与预约线下见面"),
+    );
+    if (saveScreenshots) shots["v088-me-modal.png"] = await saveShot(mp, "v088-me-modal.png");
+    await p.callMethod("closePaidQr").catch(() => {});
+    await mp.restoreWxMethod("setClipboardData").catch(() => {});
+    await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+    await sleep(120);
+    record("me.v088_yue_wechat_entry_and_modal", meNoOldRole && meHasMeetupPerk && meYueCardOk && meModalOk, {
+      meNoOldRole,
+      meHasMeetupPerk,
+      meYueCardOk,
+      meModalOk,
+      modalImgSize: meModalImgRect ? { w: Math.round(meModalImgRect.width), h: Math.round(meModalImgRect.height) } : null,
+    });
+
     const origState = await p.data();
+    // Verify non-VIP view also renders .me-yue-card cleanly without right-edge overflow
+    await p.setData({ isIos: false, consultOnlyMode: false, joinedGroup: false });
+    await sleep(160);
+    const nonVipYueEl = await p.$(".me-yue-card");
+    const nonVipYueRect = await getRect(nonVipYueEl);
+    const nonVipYueTxt = nonVipYueEl ? ((await nonVipYueEl.text().catch(() => "")) || "") : "";
+    const nonVipYueOk = Boolean(
+      nonVipYueEl
+        && nonVipYueRect
+        && nonVipYueRect.width > 200
+        && nonVipYueRect.right <= winW + 2
+        && nonVipYueTxt.includes("添加岳老师微信 · 进群交流与线下见面"),
+    );
+    if (saveScreenshots && nonVipYueRect) {
+      await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(nonVipYueRect.top - 520)), duration: 0 }).catch(() => {});
+      await sleep(160);
+      shots["v088-me-nonvip.png"] = await saveShot(mp, "v088-me-nonvip.png");
+      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+      await sleep(100);
+    }
+    record("me.v088_nonvip_yue_card_no_overflow", nonVipYueOk, {
+      hasCard: Boolean(nonVipYueEl),
+      rect: nonVipYueRect ? { w: Math.round(nonVipYueRect.width), h: Math.round(nonVipYueRect.height), right: Math.round(nonVipYueRect.right) } : null,
+    });
+
     await p.setData({ isIos: true, consultOnlyMode: true, joinedGroup: false });
     await sleep(140);
     const iosDom = await inspectDom(mp, "me-ios", winW);
     const iosPriceLeak = IOS_PRICE_LEAK_RE.test(iosDom.text);
-    record("me.ios_consult_zero_price", !iosPriceLeak, { iosPriceLeak });
+    const meIosHasYueCta = iosDom.text.includes("添加岳老师微信 · 进群交流与线下见面") && !/主理人|群主/.test(iosDom.text);
+    record("me.ios_consult_zero_price", !iosPriceLeak && meIosHasYueCta, { iosPriceLeak, meIosHasYueCta });
     await p.setData({
       isIos: Boolean(origState.isIos),
       consultOnlyMode: Boolean(origState.consultOnlyMode),
@@ -1294,17 +1540,21 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     );
     if (saveScreenshots) shots["v086-ws-cash10y.png"] = await saveShot(mp, "v086-ws-cash10y.png");
 
-    // Tab 0: overview -> ledger (家庭总账 #11), goldchan (金道比价 #14), stress (黄金压测 #15), digest (一页内参 #23)
+    // Tab 0: overview -> ledger (家庭总账 #11), goldchan (买金比价 #14), stress (黄金压测 #15), digest (一页内参 #23)
     await tapWsTab("overview");
     await tapWsSub("overview", "ledger");
     const ovSubEls = await p.$$(".ws-sub-bar .ws-sub-pill");
+    const ovSubLabels = (await Promise.all(ovSubEls.map((el) => el.text().catch(() => "")))).map((s) => s.trim());
     const ovSubRects = (await Promise.all(ovSubEls.map(getRect))).filter(Boolean);
+    const ovExpectedLabels = ["家庭总账", "买金比价", "黄金压测", "一页内参"];
     const ovSubSingleLine =
       ovSubRects.length === 4
+      && ovExpectedLabels.every((lbl, idx) => ovSubLabels[idx] === lbl)
       && Math.max(...ovSubRects.map((r) => r.top)) - Math.min(...ovSubRects.map((r) => r.top)) <= 4
       && Math.max(...ovSubRects.map((r) => r.right)) <= winW + 2;
     record("workspace.overview_4_subpills_single_line", ovSubSingleLine, {
       count: ovSubRects.length,
+      labels: ovSubLabels,
       maxRight: ovSubRects.length ? Math.round(Math.max(...ovSubRects.map((r) => r.right))) : 0,
     });
     const dLedger = await p.data();
@@ -1324,12 +1574,15 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     );
     if (saveScreenshots) shots["v086-ws-overview.png"] = await saveShot(mp, "v086-ws-overview.png");
 
-    // #14 0.8.7: Gold 4-channel comparator
+    // #14 0.8.7/0.8.8: 买金 4 种渠道省钱对比
     await tapWsSub("overview", "goldchan");
     const dGoldChan = await p.data();
     const domGoldChan = await inspectDom(mp, "workspace-overview-goldchan", winW);
     trackPageHealth("workspace-overview-goldchan", domGoldChan, 80);
     const gcRows = (await p.$$(".ws-gc-row")).length;
+    const gcPlainOk =
+      domGoldChan.text.includes("买金 4 种渠道省钱对比")
+      && !/金道比价|隐形摩擦/.test(domGoldChan.text);
     record(
       "workspace.sub_overview_gold_channel_compare",
       Boolean(
@@ -1339,15 +1592,20 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
           && dGoldChan.goldChan.etfSaveVsJewelryCny > 0,
       )
         && gcRows === 4
-        && /黄金 4 渠道|黄金ETF|立省/.test(domGoldChan.text),
+        && gcPlainOk
+        && /买金 4 种渠道省钱对比|黄金ETF|立省/.test(domGoldChan.text),
       {
         textLen: domGoldChan.textLen,
         gcRows,
+        gcPlainOk,
         headline: dGoldChan.goldChan?.headline || "",
         spotPriceText: dGoldChan.goldChan?.spotPriceText || "",
       },
     );
-    if (saveScreenshots) shots["v087-ws-goldchan.png"] = await saveShot(mp, "v087-ws-goldchan.png");
+    if (saveScreenshots) {
+      shots["v088-ws-goldchan.png"] = await saveShot(mp, "v088-ws-goldchan.png");
+      shots["v087-ws-goldchan.png"] = shots["v088-ws-goldchan.png"];
+    }
 
     await tapWsSub("overview", "stress");
     const dStress = await p.data();
@@ -1423,25 +1681,44 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       );
     }
 
-    // Tab 2: ipo -> calc (融资打和 + #1 现金1手 vs 10x 对照), ledger (我的账本 #2), audit (避雷红黑榜 #3)
+    // Tab 2: ipo -> calc (打新算账 + #1 现金1手 vs 10x 对照), ledger (我的账本 #2), audit (避雷红黑榜 #3)
     await tapWsTab("ipo");
     await tapWsSub("ipo", "calc");
     const dIpo = await p.data();
     const domIpo = await inspectDom(mp, "workspace-ipo", winW);
     trackPageHealth("workspace-ipo", domIpo, 80);
+    const ipoSubEls = await p.$$(".ws-sub-bar .ws-sub-pill");
+    const ipoSubLabels = (await Promise.all(ipoSubEls.map((el) => el.text().catch(() => "")))).map((s) => s.trim());
+    const ipoRateLabels = (Array.isArray(dIpo.ipoRateOptions) ? dIpo.ipoRateOptions : []).map((o) => String(o?.label || ""));
+    const ipoNoJargon = !/打和点|融资打和|FINI/.test(domIpo.text) && !/打和|FINI/.test(JSON.stringify(dIpo.ipoRateOptions || []));
+    const ipoPlainOk =
+      ipoSubLabels[0] === "打新算账"
+      && domIpo.text.includes("借钱打新涨多少才不亏")
+      && domIpo.text.includes("保本涨幅")
+      && domIpo.text.includes("保本卖价")
+      && ipoRateLabels.includes("免息打新(0%)")
+      && ipoNoJargon;
     const ipoListArr = Array.isArray(dIpo.ipoList) ? dIpo.ipoList : [];
     const ipoListBytes = Buffer.byteLength(JSON.stringify(ipoListArr), "utf8");
     const ipoTrimmedOk = Boolean(dIpo.ipoResult)
       && ipoListArr.length >= 1
       && ipoListBytes < 2048
       && ipoListArr.every((it) => it && !("klines" in it) && !("history" in it) && !("publicAnswer" in it));
-    record("workspace.tab_ipo_output", ipoTrimmedOk && domIpo.textLen > 80 && /打新|一手|手续费|盈亏|中签|冻资|利率/.test(domIpo.text), {
+    record("workspace.tab_ipo_output", ipoTrimmedOk && domIpo.textLen > 80 && /打新|一手|手续费|盈亏|中签|保本|利率/.test(domIpo.text), {
       textLen: domIpo.textLen,
       ipoListCount: ipoListArr.length,
       ipoListBytes,
       ipoTrimmedOk,
     });
-    if (saveScreenshots) shots["v084-ws-ipo.png"] = await saveShot(mp, "v084-ws-ipo.png");
+    record("workspace.v088_ipo_plain_copy", ipoPlainOk, {
+      ipoSubLabels,
+      ipoRateLabels,
+      ipoNoJargon,
+    });
+    if (saveScreenshots) {
+      shots["v088-ws-ipo.png"] = await saveShot(mp, "v088-ws-ipo.png");
+      shots["v084-ws-ipo.png"] = shots["v088-ws-ipo.png"];
+    }
 
     // #1 0.8.7: Cash 1-lot vs 10x margin expected return comparison card
     {

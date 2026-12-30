@@ -77,10 +77,10 @@ const FAMILY_DEFAULT_ALLOC = {
 };
 
 const FAMILY_SLEEVE_META = [
-  { key: "a", label: "A股收息", sub: "红利ETF · 现金奶牛", color: "#102B48" },
-  { key: "hkUs", label: "港美权益", sub: "宽基指数 · 全球龙头", color: "#2B5B84" },
+  { key: "a", label: "A股收息", sub: "红利ETF · 稳健收息股", color: "#102B48" },
+  { key: "hkUs", label: "港美股票", sub: "宽基指数 · 全球龙头", color: "#2B5B84" },
   { key: "gold", label: "黄金防守", sub: "上海金 · 黄金ETF", color: "#C5A059" },
-  { key: "cash", label: "现金短债", sub: "活期 · 美元/国债短久期", color: "#5E8C7A" },
+  { key: "cash", label: "现金短债", sub: "活期理财 · 美元/国债短债", color: "#5E8C7A" },
 ];
 
 const FAMILY_PROFILES = {
@@ -102,7 +102,7 @@ const FAMILY_PROFILES = {
     id: "growth",
     label: "全球进取",
     tag: "成长优先",
-    desc: "权益占比 75%（港美过半），适合能承受较大波动的长期资金。",
+    desc: "股票占比 75%（港美过半），适合能承受较大波动的长期资金。",
     targets: { a: 25, hkUs: 50, gold: 10, cash: 15 },
   },
 };
@@ -220,38 +220,38 @@ const GOLD_STRESS_TIERS = {
   0: {
     goldPct: 0,
     label: "0% 黄金",
-    mixLabel: "60% 权益 · 40% 债/现金 · 0% 黄金",
+    mixLabel: "60% 股票 · 40% 债与现金 · 0% 黄金",
     maxDrawdownPct: 21.4,
     volPct: 14.8,
     recoveryMonths: 18,
     bear2022Pct: -19.8,
     pullback2024Pct: -11.2,
     sharpeProxy: "0.58",
-    takeaway: "纯股债组合在 2022 股债双杀周期缺乏非相关性缓冲，回撤最深。",
+    takeaway: "纯股债组合在 2022 股债同跌周期缺少避险缓冲，最大跌幅最深。",
   },
   10: {
     goldPct: 10,
     label: "10% 黄金",
-    mixLabel: "54% 权益 · 36% 债/现金 · 10% 黄金",
+    mixLabel: "54% 股票 · 36% 债与现金 · 10% 黄金",
     maxDrawdownPct: 17.6,
     volPct: 12.9,
     recoveryMonths: 14,
     bear2022Pct: -15.9,
     pullback2024Pct: -8.5,
     sharpeProxy: "0.72",
-    takeaway: "配置 10% 黄金即显著平滑极端波动，历史最大回撤收窄 3.8 个百分点。",
+    takeaway: "配置 10% 黄金即可明显平滑极端波动，历史最大回撤收窄 3.8 个百分点。",
   },
   20: {
     goldPct: 20,
     label: "20% 黄金",
-    mixLabel: "48% 权益 · 32% 债/现金 · 20% 黄金",
+    mixLabel: "48% 股票 · 32% 债与现金 · 20% 黄金",
     maxDrawdownPct: 14.2,
     volPct: 11.4,
     recoveryMonths: 11,
     bear2022Pct: -12.4,
     pullback2024Pct: -6.1,
     sharpeProxy: "0.84",
-    takeaway: "20% 黄金防守力最强，极端熊市少亏约三分之一，修复周期缩短 7 个月。",
+    takeaway: "20% 黄金防守力最强，极端熊市少亏约三分之一，跌后回本提前 7 个月。",
   },
 };
 
@@ -298,7 +298,7 @@ function calcGoldStressTest(goldPctInput = 10, principalWanInput = 100, snapshot
     },
     {
       id: "pullback2024",
-      title: "近年权益急跌",
+      title: "近年股市急跌",
       baseText: `${base.pullback2024Pct.toFixed(1)}%`,
       curText: `${cur.pullback2024Pct.toFixed(1)}%`,
       diffText: goldPct === 0 ? "无缓冲" : `少跌 ${(Math.abs(base.pullback2024Pct) - Math.abs(cur.pullback2024Pct)).toFixed(1)}%`,
@@ -400,26 +400,26 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
       id: "etf",
       name: "黄金ETF (518880)",
       shortName: "黄金ETF",
-      tag: "0溢价 · T+0流动",
+      tag: "0溢价 · 随买随卖",
       unitBuyPrice: spotPrice,
-      unitBuyPriceText: `锚价 ¥${spotPrice.toFixed(1)}/克 · 518880 ¥${etf518880Price.toFixed(3)}`,
+      unitBuyPriceText: `参考价 ¥${spotPrice.toFixed(1)}/克 · 518880 ¥${etf518880Price.toFixed(3)}`,
       grams: etfGrams,
       frictionCny: etfFrictionCny,
       netCny: etfNetCny,
-      feeDetail: `0溢价 · 0.60%/年管理托管费×${horizonYears}年 · 0.02%佣金(约${formatInt(etfEstShares)}份)`,
+      feeDetail: `无溢价 · 年管理托管费 0.60%×${horizonYears}年 · 佣金约 0.02%（约${formatInt(etfEstShares)}份）`,
       tone: "etf",
     },
     {
       id: "bank_acc",
       name: "银行积存金",
       shortName: "银行积存金",
-      tag: "低点差 · 0年费",
+      tag: "低差价 · 0年费",
       unitBuyPrice: accBuyPrice,
-      unitBuyPriceText: `约 ¥${accBuyPrice.toFixed(1)}/克（点差±¥2）`,
+      unitBuyPriceText: `约 ¥${accBuyPrice.toFixed(1)}/克（差价±¥2）`,
       grams: accGrams,
       frictionCny: accFrictionCny,
       netCny: accNetCny,
-      feeDetail: "银行买卖合计约 ¥4/克点差，长期持有无年度管理费，支持按克定投",
+      feeDetail: "银行一买一卖差价约 ¥4/克，长持无年费，支持按克定投",
       tone: "good",
     },
     {
@@ -445,7 +445,7 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
       grams: jewGrams,
       frictionCny: jewFrictionCny,
       netCny: jewNetCny,
-      feeDetail: "品牌零售溢价及工费约 ¥190/克 + 二手回收折损约 ¥12/克，偏消费非配置",
+      feeDetail: "品牌门店溢价与工费约 ¥190/克 + 回收折损约 ¥12/克，偏佩戴消费非配置",
       tone: "warn",
     },
   ];
@@ -490,15 +490,15 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
   const budgetLabel = `${budgetNumText}万`;
   const headline = `买 ${budgetNumText} 万选黄金 ETF 比买品牌金饰立省约 ¥${formatInt(etfSaveVsJewelryCny)}`;
   const subConclusion = horizonYears >= 3
-    ? `同预算下黄金 ETF 多得约 ${extraGramsVsJewelry.toFixed(1)} 克纯金；长持 ${horizonYears} 年场景下，银行积存金（无年费）与黄金 ETF（T+0 场内高流动）均为低摩擦优选。`
-    : `同预算下黄金 ETF 实得约 ${etfGrams.toFixed(1)} 克，比品牌金饰多得 ${extraGramsVsJewelry.toFixed(1)} 克纯金，流动性更优。`;
+    ? `同预算下黄金 ETF 多得约 ${extraGramsVsJewelry.toFixed(1)} 克纯金；长持 ${horizonYears} 年场景下，银行积存金（无年费）与黄金 ETF（随时买卖）都是更省钱的买法。`
+    : `同预算下黄金 ETF 实得约 ${etfGrams.toFixed(1)} 克，比品牌金饰多得 ${extraGramsVsJewelry.toFixed(1)} 克纯金，变现也更方便。`;
 
   const copyText = [
-    `【望岳 · 黄金 4 渠道买法比价单（${budgetLabel} · 持有 ${horizonYears} 年）】`,
+    `【望岳 · 买金 4 种渠道省钱对比（${budgetLabel} · 持有 ${horizonYears} 年）】`,
     headline,
-    `参考锚价：上海金 Au99.99 ¥${spotPrice.toFixed(2)}/克 · 518880 ${etf518880Name} ¥${etf518880Price.toFixed(3)}`,
-    ...channels.map((c) => `- ${c.name}：实得 ${c.gramsText} · 摩擦 ${c.frictionText}(${c.frictionPctText}) · 净剩 ${c.netText}`),
-    "注：按当前金价水平静态测算买卖点差/工费/管理费摩擦，不含金价本身涨跌，不构成投资建议。",
+    `参考金价：上海金 Au99.99 ¥${spotPrice.toFixed(2)}/克 · 黄金ETF 518880 ${etf518880Name} ¥${etf518880Price.toFixed(3)}`,
+    ...channels.map((c) => `- ${c.name}：实得 ${c.gramsText} · 费用损耗 ${c.frictionText}(${c.frictionPctText}) · 净剩 ${c.netText}`),
+    "注：按当前金价静态测算买卖差价、工费与管理费，不含金价本身涨跌，不构成投资建议。",
   ].join("\n");
 
   return {
@@ -525,7 +525,7 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
     bestChannelName: bestChannel.name,
     headline,
     subConclusion,
-    anchorNote: `实时锚价：上海金 Au99.99 ¥${spotPrice.toFixed(2)}/克（${spotChangePct >= 0 ? "+" : ""}${spotChangePct.toFixed(2)}%）· 518880 ¥${etf518880Price.toFixed(3)}`,
+    anchorNote: `参考金价：上海金 Au99.99 ¥${spotPrice.toFixed(2)}/克（${spotChangePct >= 0 ? "+" : ""}${spotChangePct.toFixed(2)}%）· 黄金ETF 518880 ¥${etf518880Price.toFixed(3)}`,
     channels,
     copyText,
   };
@@ -597,7 +597,7 @@ function buildFamilyOnePageDigest(snapshot = null) {
       return r.weightText && r.weightText !== "已披露" ? `新进 · 仓位 ${r.weightText}` : "本季新进";
     }
     if (r.quadrant === "exit") {
-      return r.putCall ? `清仓(${r.putCall})` : "本季清仓";
+      return r.putCall ? `清仓(${r.putCall === "Put" ? "看跌期权" : "看涨期权"})` : "本季清仓";
     }
     if (/增持|加仓|减持|新进|清仓/.test(chg)) return chg;
     return `${r.quadrantLabel}${r.weightText && r.weightText !== "已披露" ? ` · ${r.weightText}` : ""}`;
@@ -634,7 +634,7 @@ function buildFamilyOnePageDigest(snapshot = null) {
       tone: goldChg > 0 ? "up" : (goldChg < 0 ? "down" : "flat"),
     },
     {
-      label: "美股 VIX 恐慌",
+      label: "美股恐慌指数(VIX)",
       value: Number.isFinite(vixVal) && vixVal > 0 ? vixVal.toFixed(2) : "15.80",
       sub: vixMood,
       tone: Number.isFinite(vixVal) && vixVal >= 24 ? "warn" : "ok",
@@ -642,7 +642,7 @@ function buildFamilyOnePageDigest(snapshot = null) {
     {
       label: "10年期美债",
       value: Number.isFinite(us10yVal) && us10yVal > 0 ? `${us10yVal.toFixed(2)}%` : "4.50%",
-      sub: "无风险锚",
+      sub: "利率基准",
       tone: "flat",
     },
     {
@@ -1125,20 +1125,20 @@ function buildIpoAuditAndSponsors(snapshot = null, selectedCode = "") {
     const estPublicM = offerPx > 0 && pubShares > 0 ? Math.round((offerPx * pubShares) / 1e5) / 10 : null; // HK$ million
     const stabilizer = String(target.stabilizingManager || "").trim();
 
-    // Light 1: 基石锁仓
+    // Light 1: 大机构锁仓(基石)
     let csLight = "amber";
-    let csBadge = "未披露基石";
-    let csDetail = "招股文件未披露明确基石锁仓比例，首日抛压全看公配情绪";
+    let csBadge = "未披露锁仓";
+    let csDetail = "招股书未披露大机构锁仓比例，上市首日主要看散户认购热度";
     if (Number.isFinite(csPct) && csPct >= 30) {
       csLight = "green";
       csBadge = `锁仓 ${csPct.toFixed(1)}%`;
-      csDetail = `基石占比 ≥30%${csNames.length ? `（${csNames.slice(0, 2).join("、")}等）` : ""}，筹码锁定度较好`;
+      csDetail = `大机构锁仓(基石) ≥30%${csNames.length ? `（${csNames.slice(0, 2).join("、")}等）` : ""}，筹码锁定度较好`;
     } else if ((Number.isFinite(csPct) && csPct > 0) || csNames.length > 0) {
       csLight = "amber";
-      csBadge = Number.isFinite(csPct) && csPct > 0 ? `锁仓 ${csPct.toFixed(1)}%` : `${csNames.length}家基石`;
+      csBadge = Number.isFinite(csPct) && csPct > 0 ? `锁仓 ${csPct.toFixed(1)}%` : `${csNames.length}家大机构`;
       csDetail = csNames.length
-        ? `基石包括 ${csNames.slice(0, 2).join("、")}，锁仓力度居中`
-        : "有一定基石托底，仍需关注最终公配热度";
+        ? `锁仓大机构包括 ${csNames.slice(0, 2).join("、")}，锁仓力度居中`
+        : "有一定大机构锁仓托底，仍需关注最终公开发售热度";
     }
 
     // Light 2: 保荐人历史胜率
@@ -1173,31 +1173,31 @@ function buildIpoAuditAndSponsors(snapshot = null, selectedCode = "") {
       indDetail = `历史 ${indStat.n} 只同赛道新股首日胜率 ${iWin}%，均值 ${iAvg >= 0 ? "+" : ""}${iAvg.toFixed(1)}%`;
     }
 
-    // Light 4: 稳价人 / 发行规模
+    // Light 4: 护盘稳价 / 发行规模
     let scaleLight = "amber";
     let scaleBadge = "规模适中";
-    let scaleDetail = "未披露独立稳价人，留意暗盘流动性与首日换手";
+    let scaleDetail = "未披露独立护盘机构，留意上市前夜暗盘流动性与首日换手";
     const hasRealStabilizer = Boolean(stabilizer && !/见历史|无|null/.test(stabilizer));
     if (hasRealStabilizer && (estPublicM === null || estPublicM <= 150)) {
       scaleLight = "green";
-      scaleBadge = `绿鞋 + 公配 ${estPublicM ? `${estPublicM}百万` : "中小盘"}`;
-      scaleDetail = `配备稳价人（${normalizeSponsorName(stabilizer) || stabilizer.slice(0, 8)}），护盘机制较完备`;
+      scaleBadge = `有护盘 · 约${estPublicM ? `${estPublicM}百万` : "中小盘"}`;
+      scaleDetail = `配备护盘机构（绿鞋：${normalizeSponsorName(stabilizer) || stabilizer.slice(0, 8)}），首日承接机制较完备`;
     } else if (estPublicM !== null && estPublicM <= 60) {
       scaleLight = "green";
-      scaleBadge = `公配约 ${estPublicM}M`;
+      scaleBadge = `发售约 ${estPublicM}百万`;
       scaleDetail = `公开发售盘子轻量（约 HK$${estPublicM}百万），资金撬动弹性较高`;
     } else if (estPublicM !== null && estPublicM > 150) {
       scaleLight = "amber";
-      scaleBadge = `公配约 ${estPublicM}M`;
+      scaleBadge = `发售约 ${estPublicM}百万`;
       scaleDetail = `公开发售体量偏大（约 HK$${estPublicM}百万），需警惕承接不足风险`;
     } else if (estPublicM !== null) {
       scaleLight = "amber";
-      scaleBadge = `公配约 ${estPublicM}M`;
-      scaleDetail = `公开发售规模约 HK$${estPublicM}百万，${hasRealStabilizer ? "含稳价安排" : "暂未披露独立绿鞋稳价人"}`;
+      scaleBadge = `发售约 ${estPublicM}百万`;
+      scaleDetail = `公开发售规模约 HK$${estPublicM}百万，${hasRealStabilizer ? "含护盘稳价安排" : "暂未披露独立护盘机构(绿鞋)"}`;
     }
 
     const checks = [
-      { id: "cornerstone", title: "基石锁仓", light: csLight, badge: csBadge, detail: csDetail },
+      { id: "cornerstone", title: "大机构锁仓(基石)", light: csLight, badge: csBadge, detail: csDetail },
       { id: "sponsor", title: "保荐人胜率", light: spLight, badge: spBadge, detail: spDetail },
       { id: "industry", title: "行业赛道胜率", light: indLight, badge: indBadge, detail: indDetail },
       { id: "scale", title: "稳价与盘子", light: scaleLight, badge: scaleBadge, detail: scaleDetail },
@@ -1241,7 +1241,7 @@ const TAX_STOCK_TYPES = {
     highRatePct: 20,
     lowLabel: "境外持牌户直投",
     lowRatePct: 10,
-    ruleSummary: "内地个人通过港股通持 H 股，股息统一预扣 20% 个人所得税；香港持牌户直投 H 股由发行人代扣 10% 企业预提税，息差 10%。",
+    ruleSummary: "内地账户通过港股通买 H 股，分红统一扣 20% 红利税；境外持牌账户直投只扣 10%，每年少扣一半。",
   },
   hk_red: {
     id: "hk_red",
@@ -1250,16 +1250,16 @@ const TAX_STOCK_TYPES = {
     highRatePct: 20,
     lowLabel: "境外持牌户直投",
     lowRatePct: 0,
-    ruleSummary: "汇丰、中电等香港本地股及部分红筹在境外户直投股息预扣为 0%，而港股通按 20%（部分红筹叠加预提税可达 28%）扣缴。",
+    ruleSummary: "汇丰、中电等香港本地股及部分红筹股，境外持牌账户直投分红 0% 扣税；港股通则要扣 20%（部分红筹叠加可达 28%）。",
   },
   us_w8: {
     id: "us_w8",
-    label: "美股 W-8BEN",
-    highLabel: "未填 W-8BEN",
+    label: "美股免多扣税(W-8BEN)",
+    highLabel: "未填免多扣税表(W-8BEN)",
     highRatePct: 30,
-    lowLabel: "已填 W-8BEN",
+    lowLabel: "已填免多扣税表(W-8BEN)",
     lowRatePct: 10,
-    ruleSummary: "中国内地税务居民签署 W-8BEN 表格享受中美税收协定 10% 美股股息预扣税（未签署默认扣 30%）；美股资本利得免美国联邦税。",
+    ruleSummary: "中国内地税务居民填好美股免多扣税表(W-8BEN)，股息只预扣 10%（未填默认扣 30%）；卖美股赚的价差免交美国联邦税。",
   },
 };
 
@@ -1267,7 +1267,7 @@ const CRS_183_QUESTIONS = [
   { id: "q_cn_183", label: "本年度在中国内地累计居住满 183 天", tag: "内地线" },
   { id: "q_hk_183", label: "本年度在香港或单一境外地区居住满 183 天", tag: "境外线" },
   { id: "q_overseas_acct", label: "持有境外银行或持牌券商账户且有股息/利息", tag: "涉外" },
-  { id: "q_tin_ready", label: "已备齐内地身份证号（TIN）用于 CRS 自我证明", tag: "CRS" },
+  { id: "q_tin_ready", label: "已备齐内地身份证号（即税务编号 TIN），用于跨境税务申报(CRS)", tag: "CRS" },
 ];
 
 function calcDividendTaxDiff(options = {}) {
@@ -1293,23 +1293,23 @@ function calcDividendTaxDiff(options = {}) {
 
   let crsHeadline = "内地税务居民常规口径";
   let crsTone = "navy";
-  let crsSummary = "在内地居住满 183 天通常认定为中国税收居民，境外账户金融信息按 CRS 框架交换，境外股息与利得须关注国内年度汇算合规口径。";
+  let crsSummary = "在内地住满 183 天通常属中国内地税务居民，境外账户金融信息会按跨境税务信息交换(CRS)规则同步，境外分红与收益须留意年度汇算合规要求。";
   if (inCn183 && inHk183) {
-    crsHeadline = "双边居住 · 需按加比规则判定";
+    crsHeadline = "两地均满 183 天 · 需看生活重心判定";
     crsTone = "warn";
-    crsSummary = "两地均满 183 天时，通常依永久性住所、重要利益中心与习惯性居处顺序判定税收居民归属，建议保留出入境记录并咨询持牌税务师。";
+    crsSummary = "两地均住满 183 天时，通常按永久住所、家庭及经济利益重心顺序判定税收居民归属，建议留存出入境记录并咨询持牌税务师。";
   } else if (!inCn183 && inHk183) {
-    crsHeadline = "非内地 183 天 · 核查住所标准";
+    crsHeadline = "非内地 183 天 · 仍需核查住所标准";
     crsTone = "gold";
-    crsSummary = "虽未在内地住满 183 天，但若内地仍有户籍/家庭经济利益中心，仍可能被认定为有住所居民；具体以税务机关口径为准。";
+    crsSummary = "虽未在内地住满 183 天，但若内地仍有户籍或家庭主要经济联系，仍可能被认定为内地税务居民；具体以税务机关口径为准。";
   } else if (hasOverseas) {
     crsHeadline = "涉及境外账户 · 建议留存完税凭证";
     crsTone = "gold";
-    crsSummary = "持有境外持牌券商/银行账户时，请如实填写 CRS 税务居民声明（TIN），妥善保存券商年度股息税单作为抵免凭证。";
+    crsSummary = "持有境外持牌券商/银行账户时，请如实填写跨境税务居民声明(CRS/TIN)，妥善保存券商年度股息税单作为抵免凭证。";
   }
 
   const copyText = [
-    "【望岳 · 跨境红利税差静态测算】",
+    "【望岳 · 港美股红利省税测算单】",
     `持仓本金：¥${formatWan(holdingWan, 0)} · 静态息率 ${yieldPct}%（年税前股息 ¥${formatInt(annualGrossCny)}）`,
     `标的口径：${cfg.label}`,
     `- ${cfg.highLabel}（${cfg.highRatePct}%）：年扣税 ¥${formatInt(highTaxAnnualCny)}`,
@@ -1584,7 +1584,7 @@ function buildGuruQuarterlyBoard(snapshot = null, options = {}) {
         canOpenDetail: link.canOpenDetail,
         weightNum: 0,
         weightText: "已清仓",
-        changeLabel: putCall ? `清仓(${putCall})` : "本季清仓",
+        changeLabel: putCall ? `清仓(${putCall === "Put" ? "看跌期权" : "看涨期权"})` : "本季清仓",
         putCall,
         reportDate,
       });
@@ -1621,13 +1621,13 @@ function buildGuruQuarterlyBoard(snapshot = null, options = {}) {
     `新进 ${counts.new} · 加仓 ${counts.add} · 减持 ${counts.trim} · 清仓 ${counts.exit}`,
     "",
     "▶ 本季新进（Top 6）：",
-    ...quadrants.new.slice(0, 6).map((r) => `  · ${r.guruName} 新进 ${fmtStock(r)} 仓位 ${r.weightText}${r.putCall ? ` [${r.putCall}]` : ""}`),
+    ...quadrants.new.slice(0, 6).map((r) => `  · ${r.guruName} 新进 ${fmtStock(r)} 仓位 ${r.weightText}${r.putCall ? ` [${r.putCall === "Put" ? "看跌期权" : "看涨期权"}]` : ""}`),
     "▶ 本季加仓（Top 6）：",
     ...quadrants.add.slice(0, 6).map((r) => `  · ${r.guruName} ${r.changeLabel} ${fmtStock(r)} 仓位 ${r.weightText}`),
     "▶ 本季减持/清仓（Top 6）：",
     ...[...quadrants.trim.slice(0, 3), ...quadrants.exit.slice(0, 3)].map((r) => `  · ${r.guruName} ${r.changeLabel} ${fmtStock(r)}`),
     "",
-    "注：据公开 13F 及公募季报整理，披露有滞后性，不构成跟随建议。",
+    "注：据公开机构持仓报告(13F)及公募季报整理，披露有滞后性，不构成跟随建议。",
   ].join("\n");
 
   return {

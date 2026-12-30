@@ -178,7 +178,7 @@ function plainSecFormBadge(rawForm) {
   if (s === "20-F" || s === "20-F/A") return "年度财报 (20-F)";
   if (s === "6-K" || s === "6-K/A") return "临时公告 (6-K)";
   if (s === "4") return "高管持股变动";
-  if (s === "13F-HR") return "机构持仓 (13F)";
+  if (s === "13F-HR") return "机构季报持仓(13F)";
   return s;
 }
 
@@ -330,8 +330,8 @@ function announceKindLabel(kind, reason) {
 
 function researchNoteShort(view = {}) {
   const state = String(view.state || "");
-  if (state === "complete") return "字段已齐";
-  if (state === "limited") return "字段不足";
+  if (state === "complete") return "公开资料齐全";
+  if (state === "limited") return "公开资料待补";
   if (state === "withdrawn") return "发行取消";
   if (state === "review") return "待再核验";
   const note = String(view.note || "").trim();
@@ -1297,7 +1297,7 @@ function buildHKView(base, item, snapshot) {
         ["公开发售", publicShares != null ? formatLarge(publicShares) : null],
         ["发售额估", publicValue != null ? `${formatLarge(publicValue)}港元` : null],
         ["公开认购", hasNumber(raw.publicOversubscription) ? `${Number(raw.publicOversubscription).toFixed(2)}倍` : null],
-        ["基石占比", hasNumber(raw.cornerstonePercent) ? `${Number(raw.cornerstonePercent).toFixed(1)}%` : null],
+        ["大机构锁仓(基石)", hasNumber(raw.cornerstonePercent) ? `${Number(raw.cornerstonePercent).toFixed(1)}%` : null],
       ], 14);
 
   base.highlights = ended
@@ -1352,13 +1352,13 @@ function buildHKView(base, item, snapshot) {
   const structureTiles = metricTilesVisual([
     ["保荐人", sponsors || null],
     ["承销商", underwriters || null],
-    ["稳定操作人", stabilizer || null],
-    ["基石投资者", cornerstones || null],
-    ["基石占比", hasNumber(raw.cornerstonePercent) ? `${Number(raw.cornerstonePercent).toFixed(1)}%` : null],
-    ["基石金额", hasNumber(raw.cornerstoneAmount) ? formatLarge(raw.cornerstoneAmount) : null],
+    ["护盘稳价机构", stabilizer || null],
+    ["大机构锁仓方(基石)", cornerstones || null],
+    ["大机构锁仓占比", hasNumber(raw.cornerstonePercent) ? `${Number(raw.cornerstonePercent).toFixed(1)}%` : null],
+    ["大机构锁仓金额", hasNumber(raw.cornerstoneAmount) ? formatLarge(raw.cornerstoneAmount) : null],
     ["A+H", raw.isAH === true ? "是" : (raw.isAH === false ? "否" : null)],
     ["所属行业", raw.industry || null],
-  ].filter((row) => row[1]), "中介与结构", "有披露才展示；空白字段不占位。");
+  ].filter((row) => row[1]), "中介与结构", "以港交所公开招股文件披露为准。");
 
   // 解析字段数、基石占比、一手中签、公开认购这些数字已经并入下面的雷达图；
   // 这里只留雷达图管不了的分类信息（状态/类型/文字说明/来源），不重复摆数字。
@@ -1444,7 +1444,7 @@ function buildHKView(base, item, snapshot) {
     const csPct = effectiveCsPct;
     const restPct = Math.max(0, 100 - csPct);
     const segs = [
-      { label: "基石机构锁仓", value: csPct, pctText: `${csPct.toFixed(1)}%`, color: "#133A63" },
+      { label: "大机构锁仓(基石)", value: csPct, pctText: `${csPct.toFixed(1)}%`, color: "#133A63" },
       { label: "公开及配售流通", value: restPct, pctText: `${restPct.toFixed(1)}%`, color: "#E2DCD0" },
     ];
     hkStructureDonut = withChartMeta({
@@ -1452,7 +1452,7 @@ function buildHKView(base, item, snapshot) {
       title: "全球发售锁仓结构",
       src: donutSvg(segs),
       centerMain: `${csPct.toFixed(0)}%`,
-      centerSub: "基石锁仓",
+      centerSub: "机构锁仓",
       legend: segs,
     });
   }
@@ -1489,10 +1489,10 @@ function buildHKView(base, item, snapshot) {
     ["招股价", offer != null ? `${offer.toFixed(2)}港元` : null],
     ["保荐人", sponsors || null],
     ["承销商", underwriters || null],
-    ["稳定操作人", stabilizer || null],
-    ["基石投资者", cornerstones || null],
-    ["基石金额", hasNumber(raw.cornerstoneAmount) ? formatLarge(raw.cornerstoneAmount) : null],
-    ["基石占比", hasNumber(raw.cornerstonePercent) ? `${Number(raw.cornerstonePercent).toFixed(2)}%` : null],
+    ["护盘稳价机构", stabilizer || null],
+    ["大机构锁仓方(基石)", cornerstones || null],
+    ["大机构锁仓金额", hasNumber(raw.cornerstoneAmount) ? formatLarge(raw.cornerstoneAmount) : null],
+    ["大机构锁仓占比", hasNumber(raw.cornerstonePercent) ? `${Number(raw.cornerstonePercent).toFixed(2)}%` : null],
     ["公开发售股数", publicShares != null ? formatLarge(publicShares) : null],
     ["公开发售额", publicValue != null ? `${formatLarge(publicValue)}港元` : null],
     ["公开认购", hasNumber(raw.publicOversubscription) ? `${Number(raw.publicOversubscription).toFixed(2)}倍` : null],
@@ -1516,8 +1516,8 @@ function buildHKView(base, item, snapshot) {
     ? (endedResultParts.length ? [{ title: "结果", body: endedResultParts.join(" · ") }] : [])
     : (deadlinePassed ? [] : [
         {
-          title: "融资申购",
-          body: hkLeverageEligible(item) ? "可考虑融资，仍只打1手" : "不适合融资，仅用现金1手",
+          title: "是否适合借钱打新",
+          body: hkLeverageEligible(item) ? "可考虑适度融资，仍建议控制仓位" : "不建议借钱融资，用现金打1手更稳妥",
         },
       ]);
   base.actions = [];
@@ -2127,7 +2127,7 @@ function buildUSView(base, item, snapshot) {
   const marginBars = solidVisual([
     cleanGm != null ? { label: "毛利率", value: clampBarPct(cleanGm), valueText: formatPercent(cleanGm) } : null,
     hasNumber(fund.profitMargin) ? { label: "利润率", value: clampBarPct(fund.profitMargin), valueText: formatPercent(fund.profitMargin) } : null,
-    hasNumber(fund.roe) ? { label: "股东回报", value: clampBarPct(fund.roe), valueText: formatPercent(fund.roe) } : null,
+    hasNumber(fund.roe) ? { label: "净资产收益率", value: clampBarPct(fund.roe), valueText: formatPercent(fund.roe) } : null,
   ].filter(Boolean), "利润率对照");
 
   const growthTiles = metricTilesVisual([
@@ -2148,8 +2148,8 @@ function buildUSView(base, item, snapshot) {
   ].filter((row) => row[1]), "期间现金流");
 
   const stockTiles = metricTilesVisual([
-    ["现金及等价物", hasNumber(fund.cashAndEquivalents) ? formatLarge(fund.cashAndEquivalents) : null],
-    ["现金+短投", cashValue != null ? formatLarge(cashValue) : null],
+    ["账面现金", hasNumber(fund.cashAndEquivalents) ? formatLarge(fund.cashAndEquivalents) : null],
+    ["现金与短期理财", cashValue != null ? formatLarge(cashValue) : null],
     ["短期投资", hasNumber(fund.shortTermInvestments) ? formatLarge(fund.shortTermInvestments) : null],
   ].filter((row) => row[1]), "现金存量");
 
@@ -2170,7 +2170,7 @@ function buildUSView(base, item, snapshot) {
   const usRank = poolRankVisual([
     { label: "毛利率", value: cleanGm, valueText: cleanGm != null ? formatPercent(cleanGm) : "", pool: usPoolOf("grossMargin") },
     { label: "利润率", value: fund.profitMargin, valueText: formatPercent(fund.profitMargin), pool: usPoolOf("profitMargin") },
-    { label: "股东回报", value: fund.roe, valueText: formatPercent(fund.roe), pool: usPoolOf("roe") },
+    { label: "净资产收益率", value: fund.roe, valueText: formatPercent(fund.roe), pool: usPoolOf("roe") },
     { label: "营收增长", value: fund.revenueGrowth, valueText: formatPercent(fund.revenueGrowth), pool: usPoolOf("revenueGrowth") },
     {
       label: "市盈率",
@@ -2373,25 +2373,25 @@ function buildUSView(base, item, snapshot) {
     // 财报期，于是一个 2025-12-31 的报告期被标成"数据截至"，读起来像是昨天的行情。
     // 行情和财报是两种日期，各自成行，缺哪个就少哪一行，不互相顶替。
     ["行情截至", dayText(raw.asOf)],
-    ["金额单位", fund.amountUnit === "USD" ? "美元（已规范化）" : null],
+    ["金额单位", fund.amountUnit === "USD" ? "美元" : null],
     ["近 60 日中位数", range ? money(range.median) : null],
     ["52周价格区间", (hasNumber(raw.low52w) && hasNumber(raw.high52w)) ? `$${Number(raw.low52w).toFixed(2)} – $${Number(raw.high52w).toFixed(2)}` : null],
     ["距52周高点", hasNumber(raw.drawdown52w) ? `${Number(raw.drawdown52w).toFixed(1)}%` : null],
     ["200日年线", hasNumber(raw.ma200) ? `$${Number(raw.ma200).toFixed(2)}${hasNumber(raw.ma200GapPct) ? `（${Number(raw.ma200GapPct) >= 0 ? "高于年线 +" : "低于年线 "}${Number(raw.ma200GapPct).toFixed(1)}%）` : ""}` : null],
     ["近1年涨跌", hasNumber(raw.return1y) ? formatPercent(raw.return1y) : null],
-    ["PEG成长估值", (hasNumber(fund.pe) && Number(fund.pe) > 0 && hasNumber(fund.revenueGrowth) && Number(fund.revenueGrowth) >= 5) ? `${(Number(fund.pe) / Number(fund.revenueGrowth)).toFixed(2)}（市盈率÷营收增速）` : null],
-    ["股息率(TTM)", hasNumber(raw.dividendYield) && Number(raw.dividendYield) > 0 ? `${Number(raw.dividendYield).toFixed(2)}%` : null],
+    ["成长性价比(PEG)", (hasNumber(fund.pe) && Number(fund.pe) > 0 && hasNumber(fund.revenueGrowth) && Number(fund.revenueGrowth) >= 5) ? `${(Number(fund.pe) / Number(fund.revenueGrowth)).toFixed(2)}（市盈率÷营收增速）` : null],
+    ["近12个月股息率", hasNumber(raw.dividendYield) && Number(raw.dividendYield) > 0 ? `${Number(raw.dividendYield).toFixed(2)}%` : null],
     ["自由现金流收益率", (fcfValue != null && hasNumber(fund.marketCap) && Number(fund.marketCap) > 0) ? `${((fcfValue / Number(fund.marketCap)) * 100).toFixed(2)}%` : null],
     ["样本交易日", range ? `${range.count}个` : null],
     ["成交量比", hasNumber(raw.volumeRatio) ? `${Number(raw.volumeRatio).toFixed(2)}倍` : null],
     ["营收增长", hasNumber(fund.revenueGrowth) ? formatPercent(fund.revenueGrowth) : null],
     ["毛利率", cleanGm != null ? formatPercent(cleanGm) : null],
     ["利润率", hasNumber(fund.profitMargin) ? formatPercent(fund.profitMargin) : null],
-    ["股东回报", hasNumber(fund.roe) ? formatPercent(fund.roe) : null],
+    ["净资产收益率", hasNumber(fund.roe) ? formatPercent(fund.roe) : null],
     ["净利润", hasNumber(fund.netIncome) ? formatLarge(fund.netIncome) : null],
     ["经营现金流", ocfValue != null ? formatLarge(ocfValue) : null],
-    ["现金及等价物", hasNumber(fund.cashAndEquivalents) ? formatLarge(fund.cashAndEquivalents) : null],
-    ["现金+短投", cashValue != null ? formatLarge(cashValue) : null],
+    ["账面现金", hasNumber(fund.cashAndEquivalents) ? formatLarge(fund.cashAndEquivalents) : null],
+    ["现金与短期理财", cashValue != null ? formatLarge(cashValue) : null],
     ["短期投资", hasNumber(fund.shortTermInvestments) ? formatLarge(fund.shortTermInvestments) : null],
     ["市盈率", hasNumber(fund.pe) ? `${Number(fund.pe).toFixed(1)}倍` : null],
     ["市值", hasNumber(fund.marketCap) ? formatLarge(fund.marketCap) : null],
@@ -2435,7 +2435,7 @@ function buildUSView(base, item, snapshot) {
     const peNum = Number(fund.pe);
     snapshotBars.push({
       key: "pe",
-      label: "市盈率 PE",
+      label: "市盈率",
       valueText: `${peNum.toFixed(1)}倍`,
       percent: Math.max(10, Math.min(96, Math.round((peNum / 60) * 100))),
       tone: peNum <= 25 ? "good" : (peNum >= 45 ? "warn" : "plain"),
@@ -2461,7 +2461,7 @@ function buildUSView(base, item, snapshot) {
   }
   const filingBody = usFilings.length
     ? formatFilingLine(usFilings, 3)
-    : (snapshotBars.length ? "" : "近期无已收录 SEC 公告。");
+    : (snapshotBars.length ? "" : "近期无已收录官方财报公告。");
   base.dynamics = {
     event,
     eventVerified,
@@ -2693,7 +2693,7 @@ function buildAShareView(base, item, snapshot) {
     isBank
       ? ["归母净利润", hasNumber(financials.netProfit) ? formatLarge(financials.netProfit) : null]
       : ["自由现金流", hasNumber(cleanFcf) ? formatLarge(cleanFcf) : null],
-    ["股东回报", hasNumber(financials.roe) ? formatPercent(financials.roe) : null],
+    ["净资产收益率", hasNumber(financials.roe) ? formatPercent(financials.roe) : null],
     hasNumber(raw.marketCap) ? ["总市值", `¥${formatLarge(raw.marketCap)}`] : null,
     ["每股分红（税前）", dividendText],
     ["分红所属年度", historical ? `${historical.year}年` : null],
@@ -2706,7 +2706,7 @@ function buildAShareView(base, item, snapshot) {
     ...(stabilityInfo.score != null ? [{ label: "近5年稳定性", value: `${stabilityInfo.score}分` }] : [{ label: "分红年度", value: `${historical.year}年` }]),
     ...(!isBank && hasNumber(cleanCc)
       ? [{ label: "现金利润比", value: `${Number(cleanCc).toFixed(2)}倍` }]
-      : (hasNumber(financials.roe) ? [{ label: "股东回报", value: formatPercent(financials.roe) }] : [])),
+      : (hasNumber(financials.roe) ? [{ label: "净资产收益率", value: formatPercent(financials.roe) }] : [])),
     { label: "历史报价", value: money(historical.price, "¥") },
   ] : [{ label: "历史股息率", value: "资料待核" }];
   base.pageHelp = "";
@@ -2792,11 +2792,17 @@ function buildAShareView(base, item, snapshot) {
     else if (/^\d{4}-06-30$/.test(basis)) basisShort = `${basis.slice(0, 4)}中报`;
     else if (/^\d{4}-09-30$/.test(basis)) basisShort = `${basis.slice(0, 4)}三季报`;
     else if (/^\d{4}-03-31$/.test(basis)) basisShort = `${basis.slice(0, 4)}一季报`;
+    const perTen = Number(d.perTenSharesRmb);
+    const perShare = perTen / 10;
+    const rawPlan = String(d.plan || `10派${perTen.toFixed(2)}元`).replace(/\(.*?\)|（.*?）/g, "").trim();
+    const planText = Number.isFinite(perTen) && perTen > 0
+      ? `每10股派 ¥${perTen.toFixed(2)}（每股 ¥${perShare.toFixed(2)}）`
+      : rawPlan;
     return {
       key: `dist-${idx}-${d.exDividendDate}`,
       exDate: String(d.exDividendDate),
       basisShort,
-      planText: String(d.plan || `10派${Number(d.perTenSharesRmb).toFixed(2)}元`).replace(/\(.*?\)|（.*?）/g, "").trim(),
+      planText,
     };
   });
   const priceBand = solidVisual([
@@ -2808,13 +2814,13 @@ function buildAShareView(base, item, snapshot) {
     ? metricTilesVisual([
         ["归母净利润", formatLarge(financials.netProfit)],
         ["营业总收入", formatLarge(financials.revenue)],
-        ["股东回报", formatPercent(financials.roe)],
+        ["净资产收益率", formatPercent(financials.roe)],
         ["净利润同比", formatPercent(financials.netProfitGrowth)],
       ].filter((row) => row[1] && row[1] !== "暂缺"), "盈利与资本回报")
     : metricTilesVisual([
         ["自由现金流", formatLarge(cleanFcf)],
         ["现金利润比", hasNumber(cleanCc) ? `${Number(cleanCc).toFixed(2)}` : null],
-        ["股东回报", formatPercent(financials.roe)],
+        ["净资产收益率", formatPercent(financials.roe)],
         ["经营现金流", formatLarge(cleanOcf)],
       ].filter((row) => row[1] && row[1] !== "暂缺"), "现金与质量");
   const cashStructureBars = !isBank
@@ -2839,7 +2845,7 @@ function buildAShareView(base, item, snapshot) {
       title: `${financials.payoutYear || "最近"}年度利润派息结构`,
       src: donutSvg(segs),
       centerMain: `${Math.round(pr)}%`,
-      centerSub: "派息率",
+      centerSub: "分红比例",
       legend: segs,
     });
   }
@@ -2920,7 +2926,7 @@ function buildAShareView(base, item, snapshot) {
     aDualFinVisual,
     solidVisual([
       hasNumber(financials.revenueGrowth) ? { label: "营收增长", value: financials.revenueGrowth, valueText: formatPercent(financials.revenueGrowth) } : null,
-      hasNumber(financials.roe) ? { label: "股东回报", value: financials.roe, valueText: formatPercent(financials.roe) } : null,
+      hasNumber(financials.roe) ? { label: "净资产收益率", value: financials.roe, valueText: formatPercent(financials.roe) } : null,
     ].filter(Boolean), "成长质量"),
   ].filter(Boolean);
 
@@ -2974,13 +2980,13 @@ function buildAShareView(base, item, snapshot) {
     ["营收增长", hasNumber(financials.revenueGrowth) ? formatPercent(financials.revenueGrowth) : null],
     ["净利润", hasNumber(financials.netProfit) ? formatLarge(financials.netProfit) : null],
     ["净利润增长", hasNumber(financials.netProfitGrowth) ? formatPercent(financials.netProfitGrowth) : null],
-    ["股东回报", hasNumber(financials.roe) ? formatPercent(financials.roe) : null],
+    ["净资产收益率", hasNumber(financials.roe) ? formatPercent(financials.roe) : null],
     ["资料来源", raw.priceSource || raw.source],
   ]);
   base.analysis = [
     { title: "计算口径", body: historical ? `${historical.year}年度税前分红 ÷ ${historical.priceAsOf} 报价` : "资料不全，暂不计算历史股息率" },
     isBank
-      ? { title: "盈利口径", body: `归母净利 ${formatLarge(financials.netProfit)} · ROE ${formatPercent(financials.roe)}` }
+      ? { title: "盈利口径", body: `归母净利 ${formatLarge(financials.netProfit)} · 净资产收益率 ${formatPercent(financials.roe)}` }
       : { title: "现金流", body: `经营 ${formatLarge(cleanOcf)} · 自由 ${formatLarge(cleanFcf)}` },
   ].filter(Boolean);
   base.actions = [];
@@ -3090,7 +3096,7 @@ function buildGuruStockView(base, item, snapshot) {
     ["标的名称", base.title],
     ["交易代码", sym],
     ["交易市场", mktLabel],
-    ["计价币种", raw.currency || (srcMkt === "hk" ? "HKD" : (srcMkt === "a" ? "CNY" : "USD"))],
+    ["计价币种", (raw.currency === "HKD" || srcMkt === "hk") ? "港元(HKD)" : ((raw.currency === "CNY" || srcMkt === "a") ? "人民币(CNY)" : "美元(USD)")],
     ["最新报价", fmtPx(price)],
     ["昨收参考", hasNumber(raw.previousClose) ? fmtPx(raw.previousClose) : null],
     ["区间最低", lo52 != null ? fmtPx(lo52) : null],
@@ -3217,11 +3223,11 @@ function buildGuruView(base, item, snapshot) {
     base.actions = [];
     base.riskItems = [
       { title: "披露滞后", body: "公开持仓为季度或月度历史快照，不代表当前实时仓位。" },
-      { title: "只含多头", body: "公开申报不含空头与衍生品对冲头寸。" },
+      { title: "不含做空对冲", body: "公开申报不含空头与衍生品对冲头寸。" },
     ];
     base.risk = base.riskItems.map((entry) => `${entry.title}：${entry.body}`).join(" ");
     base.pageHelp = "";
-    base.sourceNote = "公开事实整理 · 各机构最新 13F 及定期报告";
+    base.sourceNote = "公开事实整理 · 各机构最新季度持仓报告(13F)及定期报告";
     return;
   }
   const profile = raw.profile || {};
@@ -3439,8 +3445,8 @@ function buildGuruView(base, item, snapshot) {
       body: lagDays == null ? "公开持仓非实时仓位。" : `公布于 ${lagDays} 天前，期间或已调仓。`,
     },
     {
-      title: "只含多头",
-      body: "公开申报不含空头与衍生品对冲。",
+      title: "不含做空对冲",
+      body: "公开申报不含空头与衍生品对冲头寸。",
     },
   ];
   base.risk = base.riskItems.map((entry) => `${entry.title}：${entry.body}`).join(" ");
@@ -3518,7 +3524,7 @@ function buildGoldView(base, item) {
     ["国际金", hasNumber(international.price) ? `${Number(international.price).toFixed(0)}` : "暂缺"],
     ["人民币金收盘", hasNumber(domestic.price) ? `${Number(domestic.price).toFixed(2)}` : "暂缺"],
     [aboveLowLabel, aboveLow != null ? pct(aboveLow) : null],
-    ["GLD", hasNumber(etf.price) ? `${Number(etf.price).toFixed(1)}` : "暂缺"],
+    ["美股黄金ETF(GLD)", hasNumber(etf.price) ? `$${Number(etf.price).toFixed(1)}` : "暂缺"],
     ["美元兑人民币", hasNumber(usdCny.price) ? `${Number(usdCny.price).toFixed(2)}` : "暂缺"],
     ["近20个交易日涨跌", pct(returns.day20)],
     ["近60个交易日涨跌", pct(returns.day60)],
@@ -3638,8 +3644,8 @@ function buildGoldView(base, item) {
   const goldDualLine = alignedIntl.length >= 10
     ? buildDualLineCompareVisual(alignedIntl, alignedCny, {
         title: `近${alignedIntl.length}个重叠交易日国内外金价对比`,
-        selfName: "国际金(USD)",
-        benchName: "上海金(CNY)",
+        selfName: "国际金(美元)",
+        benchName: "上海金(人民币)",
       })
     : null;
 
@@ -3683,19 +3689,27 @@ function buildGoldView(base, item) {
     ].filter((row) => row[1]), "价格观察区"),
   ].filter(Boolean);
 
+  const plainGoldUnit = (unit, fallback) => {
+    const u = String(unit || fallback || "").trim();
+    if (/USD\/oz/i.test(u)) return "美元/盎司";
+    if (/CNY\/g/i.test(u)) return "元/克";
+    return u;
+  };
+  const intlUnitLabel = plainGoldUnit(international.currency, "美元/盎司");
+  const domUnitLabel = plainGoldUnit(domestic.currency, "元/克");
   base.facts = compactFacts([
     ["样本判断", action],
     ["国际金观察分", Number.isFinite(internationalScore) ? `${internationalScore}` : null],
     ["人民币金观察分", Number.isFinite(domesticScore) ? `${domesticScore}` : null],
-    ["国际金价", hasNumber(international.price) ? `${Number(international.price).toFixed(1)}${international.currency || "USD/oz"}` : null],
+    ["国际金价", hasNumber(international.price) ? `${Number(international.price).toFixed(1)} ${intlUnitLabel}` : null],
     ["国际金涨跌", hasNumber(international.changePercent) ? formatPercent(international.changePercent) : null],
     ["国际金截至", dayText(international.asOf)],
-    ["人民币金价", hasNumber(domestic.price) ? `${Number(domestic.price).toFixed(2)}${domestic.currency || "CNY/g"}` : null],
+    ["人民币金价", hasNumber(domestic.price) ? `${Number(domestic.price).toFixed(2)} ${domUnitLabel}` : null],
     ["人民币金涨跌", hasNumber(domestic.changePercent) ? formatPercent(domestic.changePercent) : null],
     ["人民币金收盘日", dayText(domestic.asOf)],
-    ["GLD", hasNumber(etf.price) ? `${Number(etf.price).toFixed(2)}·${formatPercent(etf.changePercent)}` : null],
+    ["美股黄金ETF(GLD)", hasNumber(etf.price) ? `$${Number(etf.price).toFixed(2)} · ${formatPercent(etf.changePercent)}` : null],
     ["美元兑人民币", hasNumber(usdCny.price) ? `${Number(usdCny.price).toFixed(2)}` : null],
-    ["国际金折算克价", parity ? `${parity.parity}CNY/g` : null],
+    ["国际金折算克价", parity ? `${parity.parity} 元/克` : null],
     ["上海金折溢价", parity ? `${parity.premium >= 0 ? "+" : ""}${parity.premium}%` : null],
     ["折算口径", parity ? parity.formula : null],
     ["国际金观察低位", buyIntl],
@@ -3704,9 +3718,9 @@ function buildGoldView(base, item) {
     ["人民币金观察低位", buyCny],
     ["人民币金观察上沿", sellCny],
     ["人民币金风险下沿", riskCny],
-    ["国际金样本", internationalRange ? `${internationalRange.count}个·${rangeText(internationalRange, international.currency || "USD/oz")}` : null],
-    ["人民币金样本", domesticRange ? `${domesticRange.count}个·${rangeText(domesticRange, domestic.currency || "CNY/g")}` : null],
-    ["历史样本区间", internationalRange ? rangeText(internationalRange, international.currency || "USD/oz") : null],
+    ["国际金样本", internationalRange ? `${internationalRange.count}个 · ${rangeText(internationalRange, intlUnitLabel)}` : null],
+    ["人民币金样本", domesticRange ? `${domesticRange.count}个 · ${rangeText(domesticRange, domUnitLabel)}` : null],
+    ["历史样本区间", internationalRange ? rangeText(internationalRange, intlUnitLabel) : null],
     ...(gold.indicators || []).slice(0, 8).map((entry) => [entry.label, formatGoldIndicator(entry)]),
   ]);
   // 持有观察/观察上沿/现价这三项，「依据」tab 的「价格观察区」图表和 facts
@@ -3830,7 +3844,7 @@ function buildOverview(base, item) {
     priceCard = metricTilesVisual([
       ["当前阶段", stageLabel],
       [watchLabel, watchValue],
-      ["基石占比", hasNumber(raw.cornerstonePercent) ? `${Number(raw.cornerstonePercent).toFixed(1)}%` : null],
+      ["大机构锁仓(基石)", hasNumber(raw.cornerstonePercent) ? `${Number(raw.cornerstonePercent).toFixed(1)}%` : null],
       ["所属行业", raw.industry || null],
     ], "阶段与关键节点");
   } else if (item.market === "guru") {
@@ -3917,10 +3931,10 @@ function buildOverview(base, item) {
     }
     if (isBank) {
       if (hasNumber(fin.netProfit) || hasNumber(fin.roe)) {
-        keyFacts.push(`归母净利润 ${formatLarge(fin.netProfit)}${hasNumber(fin.roe) ? `，股东回报 ${formatPercent(fin.roe)}` : ""}`);
+        keyFacts.push(`归母净利润 ${formatLarge(fin.netProfit)}${hasNumber(fin.roe) ? `，净资产收益率 ${formatPercent(fin.roe)}` : ""}`);
       }
     } else if (hasNumber(fin.freeCashFlow) || hasNumber(fin.operatingCashFlow)) {
-      keyFacts.push(`经营现金流 ${formatLarge(fin.operatingCashFlow)}，自由现金流 ${formatLarge(fin.freeCashFlow)}${hasNumber(fin.roe) ? `，股东回报 ${formatPercent(fin.roe)}` : ""}`);
+      keyFacts.push(`经营现金流 ${formatLarge(fin.operatingCashFlow)}，自由现金流 ${formatLarge(fin.freeCashFlow)}${hasNumber(fin.roe) ? `，净资产收益率 ${formatPercent(fin.roe)}` : ""}`);
     }
   } else if (item.market === "us") {
     const fin = raw.fund || {};
@@ -4108,7 +4122,7 @@ function buildSourceLinks(item, snapshot) {
       if (!filing.sourceUrl) continue;
       own.push({
         id: `us-filing-${filing.filingDate}-${filing.form}`,
-        name: `${formatFiling(filing)}（SEC ${filing.form} 原文）`,
+        name: `${formatFiling(filing)}（美国证监会 ${filing.form} 原文）`,
         url: filing.sourceUrl,
       });
     }
@@ -4818,19 +4832,19 @@ function detailView(item, snapshot) {
     base._heroDailyPoints = dPack ? dPack.points : [];
     base._heroWeeklyPoints = wPack ? wPack.points : [];
     base.heroKlineDailyLegend = dMeta ? {
-      ma5Text: dMeta.ma5 != null ? `MA5 ${fmtK(dMeta.ma5)}` : "",
-      ma20Text: dMeta.ma20 != null ? `MA20 ${fmtK(dMeta.ma20)}` : "",
+      ma5Text: dMeta.ma5 != null ? `5日均 ${fmtK(dMeta.ma5)}` : "",
+      ma20Text: dMeta.ma20 != null ? `20日均 ${fmtK(dMeta.ma20)}` : "",
     } : null;
     base.heroKlineWeeklyLegend = wMeta ? {
-      ma5Text: wMeta.ma5 != null ? `MA5 ${fmtK(wMeta.ma5)}` : "",
-      ma20Text: wMeta.ma20 != null ? `MA20 ${fmtK(wMeta.ma20)}` : "",
+      ma5Text: wMeta.ma5 != null ? `5周均 ${fmtK(wMeta.ma5)}` : "",
+      ma20Text: wMeta.ma20 != null ? `20周均 ${fmtK(wMeta.ma20)}` : "",
     } : null;
     const kCard = dSrc ? withChartMeta({
       kind: "line",
       title: item.market === "hk" ? "上市后日K蜡烛与发行价对照图" : "近期日K蜡烛与双均线量能图",
       src: dSrc,
       lowLabel: dMeta ? `区间低 ${fmtK(dMeta.low)}` : "",
-      latestLabel: kBuyRef && item.market === "hk" ? `发行价 ${fmtK(kBuyRef)}` : (dMeta && dMeta.ma20 != null ? `MA20 ${fmtK(dMeta.ma20)}` : ""),
+      latestLabel: kBuyRef && item.market === "hk" ? `发行价 ${fmtK(kBuyRef)}` : (dMeta && dMeta.ma20 != null ? `20日均线 ${fmtK(dMeta.ma20)}` : ""),
       highLabel: dMeta ? `区间高 ${fmtK(dMeta.high)}` : "",
     }) : null;
     if (kCard && Array.isArray(base.trendCharts)) {
@@ -4865,7 +4879,7 @@ function buildScreenKeyStats(base, item, snapshot) {
       ? (hasNumber(fund.freeCashFlow) ? Number(fund.freeCashFlow) : (ocf != null && capex != null ? ocf - capex : null))
       : null;
     push(out, "总市值", hasNumber(fund.marketCap) ? `$${formatLarge(fund.marketCap)}` : "");
-    push(out, "市盈率 PE", hasNumber(fund.pe) && Number(fund.pe) > 0 ? `${Number(fund.pe).toFixed(1)}倍` : "");
+    push(out, "市盈率", hasNumber(fund.pe) && Number(fund.pe) > 0 ? `${Number(fund.pe).toFixed(1)}倍` : "");
     push(out, "营收增速", hasNumber(fund.revenueGrowth) ? formatPercent(fund.revenueGrowth) : "");
     if (gm != null && hasNumber(fund.profitMargin)) {
       push(out, "毛利/净利率", `${Number(gm).toFixed(0)}% / ${Number(fund.profitMargin).toFixed(0)}%`);
@@ -4874,7 +4888,7 @@ function buildScreenKeyStats(base, item, snapshot) {
     }
     push(out, "52周高低", (hasNumber(raw.low52w) && hasNumber(raw.high52w)) ? `$${Number(raw.low52w).toFixed(0)}–$${Number(raw.high52w).toFixed(0)}` : "");
     if (fcf != null) push(out, "自由现金流", `${fcf < 0 ? "-" : ""}$${formatLarge(Math.abs(fcf))}`);
-    else if (hasNumber(fund.roe)) push(out, "净资产回报", formatPercent(fund.roe));
+    else if (hasNumber(fund.roe)) push(out, "净资产收益率", formatPercent(fund.roe));
     else if (hasNumber(raw.return1y)) push(out, "近1年涨跌", formatPercent(raw.return1y));
   } else if (item.market === "us" && raw.assetType === "etf") {
     if (raw.isIndex) {
@@ -4930,7 +4944,7 @@ function buildScreenKeyStats(base, item, snapshot) {
     if (hasNumber(raw.pe) && hasNumber(raw.pb)) {
       push(out, "市盈/市净率", `${Number(raw.pe).toFixed(1)} / ${Number(raw.pb).toFixed(2)}倍`);
     } else if (hasNumber(raw.pb)) {
-      push(out, "市净率 PB", `${Number(raw.pb).toFixed(2)}倍`);
+      push(out, "市净率", `${Number(raw.pb).toFixed(2)}倍`);
     }
     push(out, "总市值", hasNumber(raw.marketCap) ? `¥${formatLarge(raw.marketCap)}` : "");
   } else if (item.market === "hk") {
@@ -4943,7 +4957,7 @@ function buildScreenKeyStats(base, item, snapshot) {
       push(out, "首日涨跌", hasNumber(rev.firstDayChange) ? formatPercent(rev.firstDayChange) : "");
       push(out, "公开超购", hasNumber(raw.publicOversubscription) ? `${Math.round(Number(raw.publicOversubscription)).toLocaleString("en-US")}倍` : "");
       push(out, "一手中签", hasNumber(raw.oneLotRate) ? `${Number(raw.oneLotRate).toFixed(1)}%` : "");
-      push(out, "基石锁仓", hasNumber(raw.cornerstonePercent) ? `${Number(raw.cornerstonePercent).toFixed(1)}%` : "");
+      push(out, "大机构锁仓", hasNumber(raw.cornerstonePercent) ? `${Number(raw.cornerstonePercent).toFixed(1)}%` : "");
     } else {
       const spShort = normalizeDetailSponsorShort((Array.isArray(raw.sponsorNames) && raw.sponsorNames[0]) || raw.sponsor || "");
       const csCount = cleanDetailCornerstones(raw.cornerstoneInvestors).length;
@@ -4952,7 +4966,7 @@ function buildScreenKeyStats(base, item, snapshot) {
         : null;
       push(out, "招股价", raw.offerPrice ? `HK$${String(raw.offerPrice).replace(/港元|HK\$/gi, "").trim()}` : "");
       push(out, "一手本金", hasNumber(raw.entryFee) ? `HK$${Math.round(Number(raw.entryFee)).toLocaleString("en-US")}${lot ? `(${lot.replace(/股$/, "")}股)` : ""}` : "");
-      push(out, "基石锁仓", hasNumber(raw.cornerstonePercent) ? `${Number(raw.cornerstonePercent).toFixed(1)}%${csCount ? `·${csCount}家` : ""}` : (csCount ? `${csCount}家基石` : ""));
+      push(out, "大机构锁仓", hasNumber(raw.cornerstonePercent) ? `${Number(raw.cornerstonePercent).toFixed(1)}%${csCount ? `·${csCount}家` : ""}` : (csCount ? `${csCount}家大机构` : ""));
       push(out, "公开发售", pubLots ? `${pubLots.toLocaleString("en-US")}手` : (hasNumber(raw.publicOfferShares) ? `${formatLarge(raw.publicOfferShares)}股` : ""));
       push(out, "主保荐人", spShort || "");
       const dl = raw.offerDeadline ? String(raw.offerDeadline).slice(5) : "";
@@ -5096,7 +5110,7 @@ function buildHeroVisualMeta(base, item, snapshot) {
       const heroGm = cleanUsGrossMargin(displayCode, fund.grossMargin);
       if (tag) heroTags.push(tag);
       heroTags.push("1股起买");
-      if (hasNumber(fund.pe) && Number(fund.pe) > 0) heroTags.push(`市盈 ${Number(fund.pe).toFixed(0)}倍`);
+      if (hasNumber(fund.pe) && Number(fund.pe) > 0) heroTags.push(`市盈率 ${Number(fund.pe).toFixed(0)}倍`);
       if (heroGm != null) heroTags.push(`毛利 ${Number(heroGm).toFixed(0)}%`);
     }
     const closes = (Array.isArray(raw.history) ? raw.history : [])
@@ -5534,7 +5548,7 @@ function buildPeerCompare(snapshot, item) {
       return {
         id: row.id,
         name: shortCompanyName(row.name, row.code, 5),
-        metric1: hasNumber(f.pe) && Number(f.pe) > 0 ? `市盈 ${Number(f.pe).toFixed(0)}倍` : row.code,
+        metric1: hasNumber(f.pe) && Number(f.pe) > 0 ? `市盈率 ${Number(f.pe).toFixed(0)}倍` : row.code,
         metric2: peerGm != null ? `毛利 ${Number(peerGm).toFixed(0)}%` : "",
       };
     });
@@ -6183,13 +6197,13 @@ Page({
       mode: m,
       lotsText: `${lots}手（每手${calc.lotSize}）`,
       principalText: `HK$${principal.toLocaleString("en-US")}`,
-      costNote: isMargin ? `约 HK$${extraCost} 融资利息` : "HK$0 现金免息",
+      costNote: isMargin ? `约 HK$${extraCost} 借钱利息` : "HK$0 现金免息",
       breakevenText: `约 +${breakevenPct.toFixed(1)}%`,
       up10Text: fmtHkSigned(gain10),
       down10Text: `-HK$${loss10.toLocaleString("en-US")}`,
       scenarios: [
         { key: "d10", label: "首日 -10%", valText: `-HK$${loss10.toLocaleString("en-US")}`, tone: "down" },
-        { key: "be", label: "打平回本", valText: `+${breakevenPct.toFixed(1)}%`, tone: "flat" },
+        { key: "be", label: "保本涨幅", valText: `+${breakevenPct.toFixed(1)}%`, tone: "flat" },
         { key: "u10", label: "首日 +10%", valText: fmtHkSigned(gain10), tone: "up" },
         { key: "u25", label: "首日 +25%", valText: fmtHkSigned(gain25), tone: "up" },
       ],

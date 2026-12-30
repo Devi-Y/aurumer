@@ -1,7 +1,7 @@
 <view class="page-shell qr-pay-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
   <view class="qp-hero">
-    <text class="qp-hero-title">{{(redeemOnly || consultOnlyMode) ? '开通码激活 · 主理人协助' : '微信官方扫码 · 自动核验开通'}}</text>
-    <text class="qp-hero-sub">{{(redeemOnly || consultOnlyMode) ? '输入开通码即刻激活，或添加主理人微信交流' : '保存官方付款码至微信扫一扫支付，秒级自动开通'}}</text>
+    <text class="qp-hero-title">{{(redeemOnly || consultOnlyMode) ? '开通码激活 · 岳老师协助' : '微信官方扫码 · 自动核验开通'}}</text>
+    <text class="qp-hero-sub">{{(redeemOnly || consultOnlyMode) ? '输入开通码即刻激活，或添加岳老师微信进群交流与线下见面' : '保存官方付款码至微信扫一扫支付，秒级自动开通'}}</text>
   </view>
 
   <view wx:if="{{!redeemOnly && !consultOnlyMode}}" class="page-card qp-main-card">
@@ -12,7 +12,7 @@
 
     <view class="qp-qr-box">
       <view wx:if="{{loading}}" class="qp-loading">正在核对实时席位并生成付款码…</view>
-      <view wx:elif="{{paidDone}}" class="qp-loading">✓ 当前微信已开通年度会员，请长按弹窗二维码进群</view>
+      <view wx:elif="{{paidDone}}" class="qp-loading">✓ 当前微信已开通年度会员，请长按弹窗添加岳老师微信进群</view>
       <view wx:elif="{{errMsg}}" class="qp-err-box">
         <text class="qp-err-txt">{{errMsg}}</text>
         <button class="qp-btn ghost" bindtap="reloadOrder">重新生成官方付款码</button>
@@ -31,7 +31,7 @@
     <button wx:if="{{orderId && !paidDone && !loading}}" class="qp-btn secondary" loading="{{checking}}" bindtap="checkPaidNow">我已支付，刷新开通状态</button>
 
     <view wx:if="{{codeUrl && !paidDone}}" class="qp-guide-box">
-      <text class="qp-gb-row">① 保存付款码 → ② 微信右上角「+ → 扫一扫 → 相册」付款 → ③ 切回本页自动弹群主码</text>
+      <text class="qp-gb-row">① 保存付款码 → ② 微信右上角「+ → 扫一扫 → 相册」付款 → ③ 切回本页自动弹岳老师微信码</text>
     </view>
   </view>
 
@@ -41,7 +41,7 @@
       <input
         class="qp-rc-input"
         value="{{inviteCode}}"
-        placeholder="输入主理人发放的开通码"
+        placeholder="输入岳老师发放的开通码"
         placeholder-class="qp-rc-ph"
         bindinput="onCodeInput"
         confirm-type="done"
@@ -52,8 +52,8 @@
   </view>
 
   <view wx:if="{{wxId}}" class="page-card qp-help-card">
-    <text class="qp-hc-txt">主理人微信协助{{visitorCodeText ? '（识别码 ' + visitorCodeText + '）' : ''}}</text>
-    <button class="qp-btn outline" bindtap="copyWx">复制主理人微信号 {{wxId}}</button>
+    <text class="qp-hc-txt">添加岳老师微信 · 进群交流与线下见面{{visitorCodeText ? '（识别码 ' + visitorCodeText + '）' : ''}}</text>
+    <button class="qp-btn outline" bindtap="copyWx">复制岳老师微信号 {{wxId}}</button>
   </view>
 
   <view class="page-nav">
@@ -63,9 +63,9 @@
 
   <view wx:if="{{paidDone && qrReady}}" class="qr-overlay" bindtap="closeGroupQr">
     <view class="qr-dialog" catchtap="noop">
-      <text class="qr-title">✓ 已开通！长按二维码 2 秒进群</text>
+      <text class="qr-title">✓ 已开通！长按扫码添加岳老师微信</text>
       <image class="qr-image" src="{{groupQrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <text class="qr-hint">添加群主后第一时间拉你进望岳年度会员群</text>
+      <text class="qr-hint">备注「望岳会员」，通过后安排进群交流与预约线下见面</text>
       <view class="qr-close" bindtap="closeGroupQr" role="button" aria-role="button">完成并返回</view>
     </view>
   </view>

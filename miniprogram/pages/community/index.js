@@ -135,7 +135,7 @@ Page({
     paymentEnabled: true,
     consultOnlyMode: initIos,
     heroTitle: COMMUNITY.title || "望岳 · 全球资产与家庭现金流会员",
-    heroSubtitle: COMMUNITY.subtitle || "6大交互决策工具 · 跨境税费核验 · 主理人365天1v1答疑",
+    heroSubtitle: COMMUNITY.subtitle || "6大决策工具 · 岳老师365天1v1答疑 · 进群交流与线下见面",
     dataCoverageText: COMMUNITY.dataCoverageText || "覆盖 106只港股 · 50只美A核心 · 15家顶级机构",
     toolPreviews: COMMUNITY.toolPreviews || [],
     roiRows: COMMUNITY.roiRows || [],
@@ -168,7 +168,9 @@ Page({
   },
   onLoad(options = {}) {
     const offer = OFFERS.find((item) => item && item.id === OFFER_ID);
-    const join = offer && offer.copy ? { label: offer.label || "复制微信号", disclosure: offer.disclosure || "" } : null;
+    const join = offer && offer.copy
+      ? { label: offer.label || "添加岳老师微信 · 进群交流与线下见面", wechat: offer.copy, disclosure: offer.disclosure || "" }
+      : null;
     const cachedCount = peekCachedJoinedCount();
     const isIos = Boolean(communityService.isIosPlatform && communityService.isIosPlatform());
     this.setData({
@@ -204,7 +206,7 @@ Page({
       const order = rawOrder && rawOrder.paid && !(state && state.verificationPending) && rawOrder.fulfillment
         ? { ...rawOrder, endsText: displayBeijing(rawOrder.fulfillment.endsAt) } : rawOrder;
       const checkoutReady = Boolean(!consultOnlyMode && COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage && state && state.checkoutReady);
-      const nextNote = checkoutReady ? "" : (COMMUNITY.checkoutEnabled ? "当前暂未开放付款，可先了解服务约定或添加微信咨询。" : "暂未开放付款，可先了解服务与退款约定。");
+      const nextNote = checkoutReady ? "" : (COMMUNITY.checkoutEnabled ? "当前暂未开放付款，可先了解服务约定或添加岳老师微信交流。" : "暂未开放付款，可先了解服务与退款约定。");
       const joinedRaw = Number(state && state.joinedCount);
       const validJoined = state && state.joinedCount !== null && state.joinedCount !== undefined && Number.isInteger(joinedRaw) && joinedRaw >= 0
         ? joinedRaw
@@ -305,7 +307,7 @@ Page({
   async buy() {
     if (this.data.paying) return;
     if (this.data.consultOnlyMode) {
-      this.copyWechat();
+      this.openConsultQr();
       return;
     }
     const hadSeatBefore = Boolean(this.data.seatReady && this.data.joinedCount !== null);
@@ -323,7 +325,7 @@ Page({
         }
       }
       if (this.data.consultOnlyMode) {
-        this.copyWechat();
+        this.openConsultQr();
         return;
       }
       if ((!this.data.checkoutReady && !this.data.channelFallbackPay) || (this.data.order && this.data.order.paid) || this.data.verificationPending || !this.data.seatReady) {
@@ -383,14 +385,14 @@ Page({
       } else if (channelDown) {
         this.openConsultQr();
         if (typeof wx.showToast === "function") {
-          wx.showToast({ title: "收银通道升级中，可添加主理人微信", icon: "none", duration: 2600 });
+          wx.showToast({ title: "收银通道升级中，可添加岳老师微信", icon: "none", duration: 2600 });
         }
       } else if (typeof wx.showModal === "function") {
         wx.showModal({
           title: iosBlocked ? "当前端暂不支持直付" : "微信支付未完成",
           content: iosBlocked
-            ? "钱未扣除，可点下方复制微信号由主理人协助处理。"
-            : (msg ? `${msg}（钱未扣除，也可点下方复制微信号咨询主理人）` : "钱未扣除，请稍后重试；如已付款请点刷新状态。"),
+            ? "钱未扣除，可点下方添加岳老师微信由岳老师协助处理。"
+            : (msg ? `${msg}（钱未扣除，也可点下方添加岳老师微信交流）` : "钱未扣除，请稍后重试；如已付款请点刷新状态。"),
           showCancel: false,
         });
       }
@@ -405,6 +407,7 @@ Page({
   openConsultQr() {
     if (this.data.qrReady) {
       this.setData({ showConsultQr: true });
+      track("offer_qr_open", { id: OFFER_ID, from: "community" });
     }
     this.copyWechat();
   },
@@ -433,7 +436,7 @@ Page({
       success: () => {
         this.setData({ copiedWechatSuccess: true });
         track("service_copy", { id: offer.id, from: "community" });
-        wx.showToast({ title: offer.toast || "已复制", icon: "none" });
+        wx.showToast({ title: offer.toast || "已复制岳老师微信号", icon: "none" });
       },
       fail: () => wx.showToast({ title: "复制失败", icon: "none" }),
     });
@@ -462,12 +465,12 @@ Page({
   },
   onShareAppMessage() {
     track("share_tap", { page: "community" });
-    return { title: "年度会员群｜望岳", path: "/pages/community/index" };
+    return { title: "望岳年度会员 · 进群交流与线下见面", path: "/pages/community/index" };
   },
   onShareTimeline() {
-    return { title: "年度会员群｜望岳" };
+    return { title: "望岳年度会员 · 进群交流与线下见面" };
   },
   onAddToFavorites() {
-    return { title: "年度会员群｜望岳" };
+    return { title: "望岳年度会员 · 进群交流与线下见面" };
   },
 });

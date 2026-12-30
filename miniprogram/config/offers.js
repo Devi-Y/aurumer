@@ -13,10 +13,10 @@ module.exports = [
     id: "paid-group",
     icon: "/assets/home/group.svg",
     title: "会员群",
-    label: "复制微信号",
+    label: "添加岳老师微信 · 进群交流与线下见面",
     copy: "yls8240",
-    toast: "已复制，去微信添加朋友",
-    disclosure: "群主微信，添加后可先咨询详情。",
+    toast: "已复制岳老师微信号，长按扫码或去微信添加",
+    disclosure: "岳老师个人微信（yls8240），添加可进群交流与预约线下见面。",
   },
   {
     id: "open-account",

@@ -43,8 +43,8 @@
       <view class="cp-paid-box">
         <text class="cp-paid-badge">✓ 已开通年度会员</text>
         <text wx:if="{{order.paid && !verificationPending && order.endsText}}" class="cp-paid-meta">有效期至 {{order.endsText}}</text>
-        <text wx:else class="cp-paid-meta">已确认开通，请打开二维码加群主进群</text>
-        <button wx:if="{{qrReady}}" class="wxpay-btn" bindtap="openPaidQr">打开群主微信二维码</button>
+        <text wx:else class="cp-paid-meta">已确认开通，请打开二维码添加岳老师微信进群与预约线下见面</text>
+        <button wx:if="{{qrReady}}" class="wxpay-btn" bindtap="openPaidQr">打开岳老师微信二维码</button>
         <view class="cp-order-foot">
           <text wx:if="{{order.orderId}}" class="sec-muted">订单 {{order.orderId}}</text>
           <text wx:if="{{order.orderId}}" class="inline-link" bindtap="copyOrderId" aria-role="button">复制单号</text>
@@ -54,7 +54,7 @@
     </block>
 
     <block wx:elif="{{consultOnlyMode}}">
-      <button wx:if="{{join}}" class="wxpay-btn" bindtap="copyWechat">{{copiedWechatSuccess ? '✓ 已复制主理人微信' : '添加主理人微信交流'}}</button>
+      <button wx:if="{{join}}" class="wxpay-btn" bindtap="openConsultQr">{{copiedWechatSuccess ? '✓ 已复制岳老师微信 · 点此扫码' : '添加岳老师微信 · 进群交流与线下见面'}}</button>
       <view class="cp-alt-pay-line" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openRedeemOnly" role="button" aria-role="button">
         <text class="cp-alt-pay-txt">已有开通码？点此激活 ›</text>
       </view>
@@ -67,7 +67,7 @@
         <text class="cp-alt-pay-txt">无法支付？换扫码直付 / 开通码 ›</text>
       </view>
       <view class="cp-legal-row">
-        <text class="join-disclosure">付款即弹群主二维码 · 满18周岁同意</text>
+        <text class="join-disclosure">付款即弹岳老师微信码 · 满18周岁同意</text>
         <text class="inline-link" bindtap="openTerms" aria-role="button">《服务与退款约定》</text>
       </view>
     </block>
@@ -167,15 +167,17 @@
   </view>
 
   <view wx:if="{{join}}" class="page-card community-consult-card">
-    <view class="consult-row" bindtap="copyWechat" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="{{join.label}}">
-      <view class="consult-left">
-        <text class="consult-title">添加主理人微信交流</text>
-        <text class="join-disclosure">{{join.disclosure}}</text>
+    <view class="consult-card-body" bindtap="openConsultQr" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" role="button" aria-role="button" aria-label="{{join.label}}">
+      <view class="consult-top-row">
+        <text class="consult-kicker">岳老师直连 · 365天陪伴</text>
+        <text class="consult-action">{{copiedWechatSuccess ? '✓ 已复制 · 扫码 ›' : '扫码添加 ›'}}</text>
       </view>
-      <text class="consult-action">{{copiedWechatSuccess ? '✓ 已复制' : '复制微信号 ›'}}</text>
+      <text class="consult-title">添加岳老师微信 · 进群交流与线下见面</text>
+      <text class="consult-sub">微信号 {{join.wechat}} · 长按扫码或复制添加，备注「望岳交流」</text>
+      <text class="consult-disclosure">{{join.disclosure}}</text>
     </view>
     <view wx:if="{{adminAllowed}}" class="admin-row">
-      <text class="inline-link" bindtap="openAdmin" aria-role="button">群务管理 ›</text>
+      <text class="consult-admin-link" bindtap="openAdmin" aria-role="button">群务管理 ›</text>
     </view>
   </view>
 
@@ -190,18 +192,19 @@
 
   <view wx:if="{{showQr && order.paid && !verificationPending}}" class="qr-overlay" bindtap="closePaidQr">
     <view class="qr-dialog" catchtap="keepPaidQrOpen">
-      <text class="qr-title">长按二维码 2 秒，添加群主进群</text>
+      <text class="qr-title">长按扫码添加岳老师微信</text>
       <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <text class="qr-hint">通过后第一时间拉你进年度会员群</text>
+      <text class="qr-hint">备注「望岳会员」，通过后安排进群交流与预约线下见面</text>
       <view class="qr-close" bindtap="closePaidQr" aria-role="button">关闭</view>
     </view>
   </view>
 
   <view wx:if="{{showConsultQr}}" class="qr-overlay" bindtap="closePaidQr">
     <view class="qr-dialog" catchtap="keepPaidQrOpen">
-      <text class="qr-title">长按扫码添加主理人微信</text>
+      <text class="qr-title">长按扫码添加岳老师微信</text>
       <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <text class="qr-hint">备注「望岳交流」添加主理人（已同步复制微信号）</text>
+      <text class="qr-hint">备注「望岳交流」，添加即可进群交流与预约线下见面{{join && join.wechat ? ('（已同步复制微信号 ' + join.wechat + '）') : '（已同步复制微信号）'}}</text>
+      <view wx:if="{{join && join.wechat}}" class="qr-copy-link" bindtap="copyWechat" aria-role="button">{{copiedWechatSuccess ? ('✓ 已复制微信号 ' + join.wechat) : ('复制微信号：' + join.wechat)}}</view>
       <view class="qr-close" bindtap="closePaidQr" aria-role="button">关闭</view>
     </view>
   </view>

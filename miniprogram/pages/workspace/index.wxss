@@ -225,6 +225,15 @@
   gap: 8rpx;
 }
 
+.ws-pill-row-wrap {
+  flex-wrap: wrap;
+}
+
+.ws-pill-row-wrap .ws-pill {
+  flex: 1 1 auto;
+  padding: 0 16rpx;
+}
+
 .ws-filter-row {
   margin-bottom: 8rpx;
 }

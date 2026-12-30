@@ -21,12 +21,12 @@
     <view wx:if="{{joinedGroup}}" class="mem-active-card page-card" bindtap="openPaidQr" role="button" aria-role="button">
       <view class="mem-progress-head">
         <text class="mem-progress-title">✓ 望岳年度会员</text>
-        <text class="mem-progress-meta">{{remainingDays !== null ? ('剩 ' + remainingDays + ' 天 · 群主二维码 ›') : '群主二维码 ›'}}</text>
+        <text class="mem-progress-meta">{{remainingDays !== null ? ('剩 ' + remainingDays + ' 天 · 岳老师微信码 ›') : '岳老师微信码 ›'}}</text>
       </view>
       <view class="mem-progress-track">
         <view class="mem-progress-fill" style="width: {{expiryProgressPct}}%;"></view>
       </view>
-      <text class="mem-progress-sub">{{joinedExpiry ? ('有效期至 ' + joinedExpiry + ' · 6大工具已全量解锁') : '6大交互决策工具与会员群权益已全量解锁'}}</text>
+      <text class="mem-progress-sub">{{joinedExpiry ? ('有效期至 ' + joinedExpiry + ' · 6大工具与岳老师陪伴已全量解锁') : '6大决策工具 · 岳老师进群交流与线下见面权益已全量解锁'}}</text>
     </view>
 
     <!-- 6项真正会员专属工具与陪伴入口（零免费看板重复充数） -->
@@ -61,11 +61,12 @@
       <block wx:if="{{consultOnlyMode}}">
         <view class="vip-price-card consult-mode-card">
           <view class="vpc-badge">望岳 · 全球资产与家庭现金流会员</view>
-          <text class="consult-mode-title">6大交互决策工具 · 跨境税费核验 · 主理人365天1v1答疑</text>
-          <text class="consult-mode-desc">当前端暂不提供在线支付，可先免费试算上方工具，或添加主理人微信交流及使用开通码激活。</text>
-          <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="copyConsultWechat" role="button" aria-role="button">
-            {{copiedWechat ? '✓ 已复制主理人微信，去微信添加' : ('添加主理人微信交流' + (consultWechat ? '（' + consultWechat + '）' : ''))}}
+          <text class="consult-mode-title">6大决策工具 · 岳老师365天1v1答疑 · 进群交流与线下见面</text>
+          <text class="consult-mode-desc">可先免费试算上方 6 大工具，或一键添加岳老师微信进群交流、预约线下见面及使用开通码激活。</text>
+          <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openConsultQrModal" role="button" aria-role="button">
+            {{copiedWechat ? '✓ 已复制岳老师微信 · 点此扫码添加' : '添加岳老师微信 · 进群交流与线下见面'}}
           </view>
+          <text wx:if="{{consultWechat}}" class="consult-wechat-hint">微信号 {{consultWechat}} · 点击即弹二维码并自动复制，备注「望岳交流」</text>
           <view class="alt-pay-bar" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openRedeemOnly" role="button" aria-role="button">
             <text class="alt-pay-txt">已有开通码？点此直接激活权益 ›</text>
           </view>
@@ -114,9 +115,15 @@
           <text class="alt-pay-txt">无法支付？换扫码直付 / 开通码 ›</text>
         </view>
 
+        <view class="me-yue-card" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openConsultQrModal" role="button" aria-role="button">
+          <view class="me-yue-main">
+            <text class="me-yue-title">添加岳老师微信 · 进群交流与线下见面</text>
+            <text class="me-yue-sub">{{consultWechat ? ('微信号 ' + consultWechat + ' · 扫码或复制添加，备注「望岳交流」') : '长按扫码添加，备注「望岳交流」'}}</text>
+          </view>
+          <text class="me-yue-pill">{{copiedWechat ? '✓ 已复制' : '扫码添加 ›'}}</text>
+        </view>
+
         <view class="me-sub-links">
-          <text class="me-sub-link" bindtap="copyConsultWechat" role="button" aria-role="button">{{copiedWechat ? '✓ 已复制群主微信' : '咨询群主微信 ›'}}</text>
-          <text class="me-sub-dot">·</text>
           <text class="me-sub-link" bindtap="openTerms" role="button" aria-role="button">《服务与退款约定》</text>
         </view>
 
@@ -206,7 +213,7 @@
           maxlength="32"
           focus="{{contactFocus}}"
           value="{{wxContact}}"
-          placeholder="选填：方便添加群主快速核对入群"
+          placeholder="选填：方便添加岳老师微信快速核对入群"
           placeholder-class="ps-ph"
           bindinput="onContactInput"
           bindfocus="onInputFocus"
@@ -222,24 +229,27 @@
     </view>
   </view>
 
-  <!-- 付款成功后自动弹出群主微信二维码 -->
+  <!-- 付款成功后自动弹出岳老师微信二维码 -->
   <view wx:if="{{showQr && joinedGroup}}" class="qr-overlay" bindtap="closePaidQr">
     <view class="qr-dialog" catchtap="keepPaidQrOpen">
-      <text class="qr-title">长按二维码 2 秒，添加群主进群</text>
+      <text class="qr-title">长按扫码添加岳老师微信</text>
       <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <text class="qr-hint">通过后第一时间拉你进望岳年度会员群</text>
+      <text class="qr-hint">备注「望岳会员」，通过后安排进群交流与预约线下见面</text>
+      <view wx:if="{{consultWechat}}" class="me-sub-links" style="margin: 4rpx 0;">
+        <text class="me-sub-link" bindtap="copyConsultWechat" role="button" aria-role="button">{{copiedWechat ? ('✓ 已复制微信号 ' + consultWechat) : ('复制微信号：' + consultWechat)}}</text>
+      </view>
       <view class="qr-close" bindtap="closePaidQr" role="button" aria-role="button">关闭</view>
     </view>
   </view>
 
-  <!-- 咨询弹窗 -->
+  <!-- 岳老师微信交流二维码弹窗 -->
   <view wx:if="{{showConsultQr}}" class="qr-overlay" bindtap="closePaidQr">
     <view class="qr-dialog" catchtap="keepPaidQrOpen">
-      <text class="qr-title">长按扫码加主理人微信交流</text>
+      <text class="qr-title">长按扫码添加岳老师微信</text>
       <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <text class="qr-hint">备注「望岳交流」添加主理人（24小时内响应）</text>
-      <view wx:if="{{consultWechat}}" class="me-sub-links" style="margin: 12rpx 0 8rpx;">
-        <text class="me-sub-link" bindtap="copyConsultWechat" role="button" aria-role="button">{{copiedWechat ? '✓ 已复制微信号' : ('点此复制微信号：' + consultWechat)}}</text>
+      <text class="qr-hint">备注「望岳交流」，添加即可进群交流与预约线下见面{{consultWechat ? ('（已同步复制微信号 ' + consultWechat + '）') : ''}}</text>
+      <view wx:if="{{consultWechat}}" class="me-sub-links" style="margin: 4rpx 0;">
+        <text class="me-sub-link" bindtap="copyConsultWechat" role="button" aria-role="button">{{copiedWechat ? ('✓ 已复制微信号 ' + consultWechat) : ('复制微信号：' + consultWechat)}}</text>
       </view>
       <view class="qr-close" bindtap="closePaidQr" role="button" aria-role="button">关闭</view>
     </view>

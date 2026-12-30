@@ -3975,15 +3975,16 @@
 
 .us-etf-meta-line {
   display: flex;
-  margin-top: 6rpx;
+  margin-top: 4rpx;
   align-items: center;
-  gap: 10rpx;
-  flex-wrap: wrap;
+  gap: 8rpx;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .us-etf-spark {
-  width: 112rpx;
-  height: 40rpx;
+  width: 96rpx;
+  height: 36rpx;
   flex: none;
 }
 
@@ -7940,7 +7941,7 @@
 
 .a-pb-hero {
   margin-top: 16rpx;
-  padding: 22rpx 26rpx 18rpx;
+  padding: 24rpx 26rpx 20rpx;
   border-radius: 24rpx;
   background: linear-gradient(145deg, #102B48 0%, #19426C 100%);
   box-shadow: 0 12rpx 28rpx rgba(16, 43, 72, 0.18);
@@ -7951,12 +7952,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12rpx;
+  gap: 10rpx;
 }
 
 .a-pb-lbl {
   color: rgba(232, 241, 250, 0.85);
-  font-size: 24rpx;
+  font-size: 23rpx;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -7968,7 +7969,7 @@
 }
 
 .a-pb-pill {
-  padding: 6rpx 16rpx;
+  padding: 6rpx 14rpx;
   border-radius: 999rpx;
   background: rgba(255, 255, 255, 0.12);
   color: rgba(241, 245, 249, 0.9);
@@ -7986,10 +7987,10 @@
 
 .a-pb-row2 {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16rpx;
-  margin-top: 16rpx;
+  margin-top: 18rpx;
 }
 
 .a-pb-cash-col {
@@ -8008,25 +8009,27 @@
 
 .a-pb-annual {
   color: #ffffff;
-  font-size: 46rpx;
+  font-size: 52rpx;
   font-weight: 820;
-  line-height: 1.08;
-  letter-spacing: -0.5rpx;
+  line-height: 1.06;
+  letter-spacing: -0.6rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .a-pb-unit {
-  color: rgba(242, 210, 155, 0.9);
+  color: rgba(242, 210, 155, 0.92);
   font-size: 24rpx;
   font-weight: 640;
 }
 
-.a-pb-sub {
-  color: rgba(226, 236, 247, 0.82);
-  font-size: 23rpx;
+.a-pb-subline {
+  display: block;
+  margin-top: 12rpx;
+  color: rgba(232, 241, 250, 0.88);
+  font-size: 22rpx;
   font-weight: 560;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .a-pb-rhythm {
@@ -8083,104 +8086,21 @@
   font-weight: 700;
 }
 
-.a-pb-row3 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18rpx;
-  margin-top: 16rpx;
-  padding-top: 14rpx;
-  border-top: 1rpx solid rgba(255, 255, 255, 0.12);
-}
-
-.a-pb-bond-bars {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
-}
-
-.a-pb-bbar-line {
-  display: flex;
-  align-items: center;
-  gap: 10rpx;
-}
-
-.a-pb-bbar-k {
-  flex: none;
-  width: 176rpx;
-  color: rgba(248, 250, 252, 0.94);
-  font-size: 21rpx;
-  font-weight: 640;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.a-pb-bbar-k.is-muted {
-  color: rgba(214, 226, 240, 0.72);
-  font-weight: 540;
-}
-
-.a-pb-bbar-track {
-  flex: 1;
-  min-width: 0;
-  height: 10rpx;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
-}
-
-.a-pb-bbar-fill {
-  height: 100%;
-  border-radius: 999rpx;
-}
-
-.a-pb-bbar-fill.is-gold {
-  background: linear-gradient(90deg, #D4A45B 0%, #F0CE91 100%);
-}
-
-.a-pb-bbar-fill.is-slate {
-  background: rgba(203, 213, 225, 0.45);
-}
-
-.a-pb-bond-extra {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2rpx;
-}
-
-.a-pb-extra-k {
-  color: rgba(214, 226, 240, 0.72);
-  font-size: 20rpx;
-  font-weight: 540;
-}
-
-.a-pb-extra-v {
-  color: #F2D29B;
-  font-size: 26rpx;
-  font-weight: 780;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .a-pb-row4 {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12rpx;
-  margin-top: 14rpx;
-  padding-top: 12rpx;
-  border-top: 1rpx solid rgba(255, 255, 255, 0.12);
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.14);
 }
 
 .a-pb-upcoming {
   flex: 1;
   min-width: 0;
   color: #F6DCAC;
-  font-size: 22rpx;
+  font-size: 21rpx;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -8233,7 +8153,7 @@
   margin-top: 12rpx;
 }
 
-/* 3列决策股票行 */
+/* 极简2列息记风股票行 */
 .a-dec-list {
   margin-top: 14rpx !important;
   padding: 6rpx 24rpx 10rpx !important;
@@ -8244,9 +8164,9 @@
   flex-direction: row !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 12rpx !important;
+  gap: 20rpx !important;
   margin: 0 !important;
-  padding: 18rpx 0 !important;
+  padding: 22rpx 0 !important;
   border-radius: 0 !important;
   border: none !important;
   border-top: 1rpx solid #efece6 !important;
@@ -8263,28 +8183,28 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4rpx;
+  gap: 8rpx;
 }
 
 .a-dec-l1 {
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  gap: 10rpx;
   min-width: 0;
 }
 
 .a-dec-l1 .a-rank {
-  width: 30rpx;
-  height: 30rpx;
-  line-height: 30rpx;
+  width: 32rpx;
+  height: 32rpx;
+  line-height: 32rpx;
   font-size: 21rpx;
   flex: none;
 }
 
 .a-dec-l1 .a-stock-name {
   color: #102437;
-  font-size: 28rpx;
-  font-weight: 740;
+  font-size: 30rpx;
+  font-weight: 760;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -8292,7 +8212,7 @@
 
 .a-zone-pill {
   flex: none;
-  padding: 2rpx 10rpx;
+  padding: 3rpx 12rpx;
   border-radius: 8rpx;
   font-size: 20rpx;
   font-weight: 700;
@@ -8321,8 +8241,8 @@
 }
 
 .a-dec-l2 {
-  color: #7b8794;
-  font-size: 22rpx;
+  color: #6b7684;
+  font-size: 23rpx;
   font-weight: 540;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -8330,83 +8250,32 @@
   text-overflow: ellipsis;
 }
 
-.a-dec-l3 {
-  color: #64748b;
-  font-size: 21rpx;
-  font-weight: 560;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.a-dec-l3.is-upcoming {
+.a-dec-l2.is-upcoming {
   color: #8a5618;
   font-weight: 660;
 }
 
-.a-dec-mid {
-  flex: none;
-  width: 100rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8rpx;
-}
-
-.a-dec-spark {
-  display: block;
-  width: 96rpx;
-  height: 34rpx;
-}
-
-.a-dec-dots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6rpx;
-}
-
-.a-dec-dot {
-  width: 9rpx;
-  height: 9rpx;
-  border-radius: 50%;
-  background: #cbd5e1;
-}
-
-.a-dec-dot.is-ok {
-  background: #198f5e;
-}
-
-.a-dec-dot.is-cut {
-  background: #d97706;
-}
-
-.a-dec-dot.is-miss {
-  background: #cbd5e1;
-}
-
 .a-dec-right {
   flex: none;
-  min-width: 158rpx;
+  min-width: 176rpx;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 3rpx;
+  gap: 4rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .a-dec-yield {
   color: #133a63;
-  font-size: 31rpx;
-  font-weight: 800;
-  line-height: 1.15;
+  font-size: 34rpx;
+  font-weight: 820;
+  line-height: 1.12;
 }
 
 .a-dec-cash {
   color: #52606d;
-  font-size: 21rpx;
-  font-weight: 600;
+  font-size: 22rpx;
+  font-weight: 620;
   white-space: nowrap;
 }
 
@@ -8463,9 +8332,35 @@
   line-height: 1.48;
 }
 
-/* 红利ETF 3只横比卡 */
-.a-etf-cmp-card {
+/* 红利ETF 大白话引导条 + 3只横比卡 */
+.a-etf-guide {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
   margin-top: 16rpx;
+  padding: 16rpx 22rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(135deg, #f6f8fb 0%, #fdfbf6 100%);
+  border: 1rpx solid rgba(19, 58, 99, 0.08);
+}
+
+.a-etf-guide-dot {
+  flex: none;
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: #c5a059;
+}
+
+.a-etf-guide-text {
+  color: #133a63;
+  font-size: 24rpx;
+  font-weight: 660;
+  line-height: 1.4;
+}
+
+.a-etf-cmp-card {
+  margin-top: 12rpx;
   padding: 22rpx 24rpx 12rpx;
   border-radius: 24rpx;
   background: #ffffff;
@@ -8841,7 +8736,7 @@
 
 .us-macro-hairline-text {
   color: #5b6877;
-  font-size: 22rpx;
+  font-size: 21rpx;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -8908,13 +8803,19 @@
 }
 
 .us-flat-list .us-stock-row.is-clean-row {
-  gap: 10rpx !important;
+  gap: 14rpx !important;
+}
+
+.us-flat-list .us-stock-row.is-clean-row .us-row-name-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 4rpx;
 }
 
 .us-flat-list .us-spark {
-  flex: 0 0 88rpx !important;
-  width: 88rpx !important;
-  height: 36rpx !important;
+  flex: 0 0 76rpx !important;
+  width: 76rpx !important;
+  height: 34rpx !important;
 }
 
 .us-name-verdict-line {
@@ -8968,7 +8869,8 @@
 }
 
 .us-flat-list .plain-sub-meta {
-  font-size: 21rpx;
+  font-size: 20rpx;
+  letter-spacing: -0.2rpx;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -9294,12 +9196,21 @@
 
 .gold-chan-entry-sub {
   color: #6b7684;
-  font-size: 23rpx;
+  font-size: 22rpx;
   font-weight: 540;
   line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.gold-chan-entry-cta {
+  flex: none;
+  color: #9e732b;
+  font-size: 23rpx;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .gold-chan-entry-arrow {
@@ -9308,6 +9219,56 @@
   font-size: 34rpx;
   font-weight: 500;
   line-height: 1;
+}
+
+/* 0.8.8 港股申购结论灯 + 黄金三段标尺精细对齐 */
+.hk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.hk-badge-dot {
+  flex: none;
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.hk-badge.tone-worth .hk-badge-dot {
+  background: #4ade80;
+}
+
+.hk-badge.tone-caution .hk-badge-dot {
+  background: #d97706;
+}
+
+.hk-badge.tone-avoid .hk-badge-dot {
+  background: #dc2626;
+}
+
+.hk-badge.tone-settled .hk-badge-dot {
+  background: #94a3b8;
+}
+
+.hk-pb-th .hk-pb-c2 {
+  font-size: 21rpx;
+}
+
+.gold-lz-labels {
+  font-size: 21rpx;
+  gap: 8rpx;
+}
+
+.gold-lz-labels text {
+  white-space: nowrap;
+}
+
+.us-etf-role {
+  font-size: 22rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .guru-overlap-right,
@@ -9356,8 +9317,13 @@
 @media (max-width: 340px) {
   .guru-q-pill { font-size: 21rpx; padding: 9rpx 4rpx; }
   .guru-q-summary { display: none; }
+  .a-pb-pill { padding: 5rpx 11rpx; font-size: 20rpx; }
+  .a-pb-annual { font-size: 44rpx; }
+  .a-pb-subline { font-size: 20rpx; }
+  .gold-lz-labels { font-size: 19rpx; }
   .gold-chan-entry-title { font-size: 25rpx; }
-  .gold-chan-entry-sub { font-size: 21rpx; }
+  .gold-chan-entry-sub { font-size: 20rpx; }
+  .gold-chan-entry-cta { font-size: 21rpx; }
 }
 
 @media (min-width: 700px) {
@@ -9365,7 +9331,11 @@
   .guru-q-badge { font-size: 11px; }
   .guru-q-who, .guru-q-wt { font-size: 12px; }
   .guru-q-chg, .inline-vip-link-text { font-size: 14px; }
+  .a-pb-annual { font-size: 32px; }
+  .a-pb-subline { font-size: 13px; }
+  .a-etf-guide-text { font-size: 14px; }
   .gold-chan-entry.gold-flat-card { padding: 14px 18px !important; }
   .gold-chan-entry-title { font-size: 15px; }
   .gold-chan-entry-sub { font-size: 13px; }
+  .gold-chan-entry-cta { font-size: 13px; }
 }

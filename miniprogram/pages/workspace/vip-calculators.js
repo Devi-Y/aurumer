@@ -117,7 +117,7 @@ const CASHFLOW_STRATEGIES = {
 const US_SLEEVE_META = {
   SGOV: { name: "SGOV 美元短债", fallbackYield: 3.66, fallbackPrice: 100.37, months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], w8Tax: 0 },
   SCHD: { name: "SCHD 美股红利", fallbackYield: 3.03, fallbackPrice: 34.93, months: [3, 6, 9, 12], w8Tax: 0.10 },
-  O: { name: "O 月息REITs", fallbackYield: 5.41, fallbackPrice: 60.10, months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], w8Tax: 0.10 },
+  O: { name: "O 月息房产信托", fallbackYield: 5.41, fallbackPrice: 60.10, months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], w8Tax: 0.10 },
   JEPQ: { name: "JEPQ 纳指月息", fallbackYield: 12.66, fallbackPrice: 55.58, months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], w8Tax: 0.10 },
 };
 
@@ -644,11 +644,11 @@ function buildCashVs10xComparison({
 
   let verdict = "";
   if (marginExpectedNetHkd > cashExpectedNetHkd && marginExpectedNetHkd > 0) {
-    verdict = `按${tierLabel}历史中位数（首日 ${fmtGain} / 一手中签 ${oneLotRatePct.toFixed(1)}%），10倍融资放大期望收益至 ${formatSignedInt(marginExpectedNetHkd, "HK$")}，但单手中签打和线提高 ${breakevenDiffPct.toFixed(2)}%。`;
+    verdict = `按${tierLabel}历史中位数（首日 ${fmtGain} / 一手中签 ${oneLotRatePct.toFixed(1)}%），10倍融资可把期望收益放大至 ${formatSignedInt(marginExpectedNetHkd, "HK$")}，但单手中签保本线也抬高 ${breakevenDiffPct.toFixed(2)}%。`;
   } else if (marginExpectedNetHkd <= 0 && cashExpectedNetHkd >= 0) {
-    verdict = `按${tierLabel}历史中位数（首日 ${fmtGain}），10倍融资借资成本 HK$${formatInt(marginCost10xHkd)} 拉高打和线 ${breakevenDiffPct.toFixed(2)}%，现金 1 手零借资摩擦更稳健。`;
+    verdict = `按${tierLabel}历史中位数（首日 ${fmtGain}），10倍融资的借钱费用 HK$${formatInt(marginCost10xHkd)} 拉高保本线 ${breakevenDiffPct.toFixed(2)}%，现金 1 手零借钱成本更稳妥。`;
   } else {
-    verdict = `按${tierLabel}历史中位数（首日 ${fmtGain}），10倍融资打和线提高 ${breakevenDiffPct.toFixed(2)}%，破发风险下建议严控杠杆或审慎观望。`;
+    verdict = `按${tierLabel}历史中位数（首日 ${fmtGain}），10倍融资保本线提高 ${breakevenDiffPct.toFixed(2)}%，破发风险下建议少借钱或先观望。`;
   }
 
   return {
@@ -663,7 +663,7 @@ function buildCashVs10xComparison({
     breakevenDiffText: `+${breakevenDiffPct.toFixed(2)}%`,
     cash: {
       title: "现金 1 手",
-      tag: "零借资 · 低打和",
+      tag: "零借钱 · 低保本线",
       ownCapitalHkd: cashOwnHkd,
       ownCapitalText: `HK$${formatInt(cashOwnHkd)}`,
       feeHkd: cashFeeIfWin,
@@ -757,7 +757,7 @@ function calcHkIpoBreakeven(ipo = {}, options = {}) {
   const scenarioDefs = [
     { key: "m10", label: "-10%", pct: -10, isBreakeven: false },
     { key: "m5", label: "-5%", pct: -5, isBreakeven: false },
-    { key: "be", label: "打和点", pct: breakevenGainPct, isBreakeven: true },
+    { key: "be", label: "保本线", pct: breakevenGainPct, isBreakeven: true },
     { key: "p10", label: "+10%", pct: 10, isBreakeven: false },
     { key: "p25", label: "+25%", pct: 25, isBreakeven: false },
     { key: "p50", label: "+50%", pct: 50, isBreakeven: false },
@@ -773,7 +773,7 @@ function calcHkIpoBreakeven(ipo = {}, options = {}) {
     const tone = sc.isBreakeven ? "be" : (netHkd > 0 ? "up" : (netHkd < 0 ? "down" : "flat"));
     return {
       key: sc.key,
-      label: sc.isBreakeven ? `打和 +${breakevenGainPct.toFixed(2)}%` : sc.label,
+      label: sc.isBreakeven ? `保本 +${breakevenGainPct.toFixed(2)}%` : sc.label,
       shortLabel: sc.label,
       pct: sc.pct,
       price,
@@ -789,7 +789,7 @@ function calcHkIpoBreakeven(ipo = {}, options = {}) {
 
   const hist = extractHkHistorySummary(options.historyStats);
   let riskTone = "info";
-  let riskNote = "按港交所 FINI 规则静态测算，不含暗盘与首日涨跌预测。";
+  let riskNote = "按港交所现行新股认购规则静态测算，不含暗盘与首日涨跌预测。";
   if (hist && hist.sampleCount > 0) {
     const fmtMed = (v) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`);
     const coolMed = hist.coolFirstMedian;
@@ -797,10 +797,10 @@ function calcHkIpoBreakeven(ipo = {}, options = {}) {
     const coolThreshold = Number.isFinite(coolMed) ? Math.max(2.5, coolMed) : 3.0;
     if (breakevenGainPct > coolThreshold && leverage > 1) {
       riskTone = "warn";
-      riskNote = `历史样本对照（${hist.sampleCount}只）：超购不足千倍中位首日 ${fmtMed(coolMed)}（${hist.coolPositive}/${hist.coolCount}收正），当前杠杆需涨超 +${breakevenGainPct.toFixed(2)}% 方可打和，请审慎评估融资摩擦成本。`;
+      riskNote = `历史样本对照（${hist.sampleCount}只）：认购不足千倍中位首日 ${fmtMed(coolMed)}（${hist.coolPositive}/${hist.coolCount}收正），当前借钱打新需涨超 +${breakevenGainPct.toFixed(2)}% 即可保本，请审慎评估借钱利息成本。`;
     } else {
       riskTone = "info";
-      riskNote = `历史样本对照（${hist.sampleCount}只）：超购≥1000倍中位首日 ${fmtMed(hotMed)}（${hist.hotPositive}/${hist.hotCount}收正），不足千倍中位 ${fmtMed(coolMed)}（${hist.coolPositive}/${hist.coolCount}收正）。`;
+      riskNote = `历史样本对照（${hist.sampleCount}只）：热门超购≥1000倍中位首日 ${fmtMed(hotMed)}（${hist.hotPositive}/${hist.hotCount}收正），不足千倍中位 ${fmtMed(coolMed)}（${hist.coolPositive}/${hist.coolCount}收正）。`;
     }
   }
 
@@ -862,7 +862,7 @@ function calcHkIpoBreakeven(ipo = {}, options = {}) {
 const QMAS_12_CRITERIA = [
   { id: "q_age", group: "年龄", label: "年龄 50 岁或以下" },
   { id: "q_degree", group: "学历", label: "合资格大学硕士或博士学位" },
-  { id: "q_stem", group: "学历", label: "学位属 STEM（科技/工程/数学）" },
+  { id: "q_stem", group: "学历", label: "学位属理工科(STEM：科技/工程/数学)" },
   { id: "q_lang_bi", group: "语文", label: "具备两种语言良好读写口语" },
   { id: "q_lang_en", group: "语文", label: "具备良好英文书写及口语能力" },
   { id: "q_exp_5y", group: "工作", label: "≥5年学位程度全职工作经验" },
@@ -877,8 +877,8 @@ const QMAS_12_CRITERIA = [
 const RENEWAL_COMPLIANCE_ITEMS = [
   { id: "addr_home", tag: "两址", title: "在港惯常住所凭证", detail: "香港租约/房产证及近3个月水电煤/网络账单" },
   { id: "addr_office", tag: "两址", title: "实体办公或雇主地址", detail: "雇主香港实体办公地址或自雇独立商业租约" },
-  { id: "doc_tax", tag: "两单", title: "香港税单与薪资凭证", detail: "薪俸税评税通知书 / IR56B / 审计报告" },
-  { id: "doc_bank", tag: "两单", title: "同名银行与强积金结单", detail: "MPF供款记录、发薪流水、同名港卡月结单" },
+  { id: "doc_tax", tag: "两单", title: "香港税单与薪资凭证", detail: "薪俸税评税通知书 / 雇主报税表(IR56B) / 审计报告" },
+  { id: "doc_bank", tag: "两单", title: "同名银行与强积金结单", detail: "强积金(MPF)供款记录、发薪流水、同名港卡月结单" },
   { id: "doc_stay", tag: "居住", title: "通常居住与出入境记录", detail: "定期赴港往来记录及在港生活联系凭证" },
   { id: "doc_renew", tag: "窗口", title: "期满前4周至3月递交续签", detail: "提前核对逗留期限，避免断签重计7年" },
 ];
@@ -1124,7 +1124,7 @@ function calcOverseasPlan(options = {}) {
       rows: [
         { label: `官方7年行政签证费（${familySize}人）`, value: `约 HK$${formatInt(official7yFamilyHkd)}（¥${formatInt(official7yFamilyCny)}）` },
         { label: "公司注册/年审审计费", value: "HK$0（无需开公司）" },
-        { label: "核心续签核验点", value: "真实受雇合约 + 市场水平薪资 + MPF + 薪俸税单" },
+        { label: "核心续签核验点", value: "真实受雇合约 + 市场水平薪资 + 强积金(MPF) + 薪俸税单" },
       ],
       totalRangeText: `7年直接行政费约 ¥${(official7yFamilyCny / 10000).toFixed(2)}万（不含在港日常食宿通勤）`,
       caution: "核心在于雇主真实运营与本人按时缴纳强积金及薪俸税，保留完整出入境及住址记录。",
@@ -1136,7 +1136,7 @@ function calcOverseasPlan(options = {}) {
       rows: [
         { label: `官方7年行政签证费（${familySize}人）`, value: `约 HK$${formatInt(official7yFamilyHkd)}（¥${formatInt(official7yFamilyCny)}）` },
         { label: "公司注册+秘书年审+做账审计", value: "约 HK$1.5万–3万/年（7年约 HK$10.5万–21万）" },
-        { label: "真实办公/业务/MPF与薪俸", value: "约 HK$6万–18万/年（视实际业务流水而定）" },
+        { label: "真实办公/业务/强积金与薪俸", value: "约 HK$6万–18万/年（视实际业务流水而定）" },
       ],
       totalRangeText: "7年综合维持成本约 ¥45万–¥130万+（显著高于申请费，须提前算清）",
       caution: "入境处严查空壳挂靠：自雇须具备真实香港办公地址、真实合同流水、经审计财报及合理雇员/强积金记录。",
@@ -1160,12 +1160,12 @@ function calcOverseasPlan(options = {}) {
   const taxComparison = [
     {
       id: "us_w8",
-      market: "美股（W-8BEN）",
+      market: "美股免多扣税(W-8BEN)",
       capGains: "利得 0%",
-      dividendRule: "股息预扣 10%（未填表 30%）",
+      dividendRule: "填表股息预扣 10%（未填 30%）",
       estTaxCny: Math.round(sampleDividendCny * 0.10),
       estTaxText: `约 ¥${formatInt(sampleDividendCny * 0.10)}/年`,
-      tip: "SGOV 等美国短债 ETF 符合 QII 条件通常豁免预扣税",
+      tip: "SGOV 等美国短债 ETF 通常符合免税条件，股息豁免预扣税",
     },
     {
       id: "hk_direct",
@@ -1634,10 +1634,12 @@ function buildSmartMoneyRadar(snapshot, options = {}) {
 
     const putHolders = bucket.optionHolders.filter((o) => o.putCall === "Put");
     const callHolders = bucket.optionHolders.filter((o) => o.putCall === "Call");
-    const optionWarning = hasPutOption ? "含Put期权，非做多" : (hasCallOption ? "含Call期权（非正股）" : "");
+    const optionWarning = hasPutOption
+      ? "看跌期权（对冲或看空，勿当正股抄作业）"
+      : (hasCallOption ? "看涨期权（非正股持仓，注意波动风险）" : "");
     const optionDetail = putHolders.length
-      ? `${putHolders.map((o) => `${o.shortName}持Put ${o.weight}%`).join("、")}，已剔除出做多共识`
-      : (callHolders.length ? `${callHolders.map((o) => `${o.shortName}持Call ${o.weight}%`).join("、")}，未计入正股共识` : "");
+      ? `${putHolders.map((o) => `${o.shortName}持有看跌期权 ${o.weight}%`).join("、")}，已从做多共识中剔除`
+      : (callHolders.length ? `${callHolders.map((o) => `${o.shortName}持有看涨期权 ${o.weight}%`).join("、")}，未计入正股共识` : "");
 
     let zoneBadge = "";
     let zoneTone = "mid";

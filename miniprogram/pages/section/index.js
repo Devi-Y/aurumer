@@ -171,7 +171,7 @@ const META = {
   hk: {
     title: "港股打新",
     // 副标题跟着今日答案那五问走：上新、值得打、避雷、暗盘、首日。
-    one: "上新 / 值得打 / 避雷 / 暗盘 / 首日",
+    one: "上新 / 值得打 / 避雷 / 上市前夜暗盘 / 首日",
     tone: "hk",
     icon: "/assets/home/hk.svg",
     kicker: "新股申购",
@@ -287,19 +287,19 @@ function normalizeHkSponsorShort(rawName) {
 // 一行是钱数还共用一个「基石」，读者分不清哪个是哪个。
 function hkCornerstoneStat(raw) {
   const percent = finiteOrNull(raw.cornerstonePercent);
-  if (percent != null && percent > 0) return { label: "机构锁仓", value: `${percent.toFixed(1)}%`, pct: Math.max(0, Math.min(100, Math.round(percent))) };
+  if (percent != null && percent > 0) return { label: "大机构锁仓", value: `${percent.toFixed(1)}%`, pct: Math.max(0, Math.min(100, Math.round(percent))) };
   const match = String(raw.cornerstoneAmount || "").replace(/,/g, "").match(/([\d.]+)\s*(百万|亿)/);
   const value = match ? Number(match[1]) * (match[2] === "亿" ? 1e8 : 1e6) : NaN;
   if (Number.isFinite(value) && value > 0) {
     return {
-      label: "机构锁仓",
+      label: "大机构锁仓",
       value: value >= 1e8 ? `HK$${(value / 1e8).toFixed(1)}亿` : `HK$${Math.round(value / 1e4)}万`,
     };
   }
   if (raw.prospectusExtracted === false) {
-    return { label: "机构锁仓", value: "待核招股书", pct: 0 };
+    return { label: "大机构锁仓", value: "待核招股书", pct: 0 };
   }
-  return { label: "机构锁仓", value: "无基石", pct: 0 };
+  return { label: "大机构锁仓", value: "无大机构锁仓", pct: 0 };
 }
 
 function hkTone(group) {
@@ -364,7 +364,7 @@ function buildHkModule(snapshot) {
     const lotTag = /^\d+$/.test(lotRaw) ? `一手${lotRaw}股` : "";
     const stabMgr = String(raw.stabilizingManager || "").trim();
     const hasGreenShoe = Boolean(stabMgr && !/^(无|暂无|不适用|待披露|待核|见历史|—|-)/i.test(stabMgr));
-    const tagPills = [indTag, sponsorClean ? `保荐 ${sponsorClean}` : "", hasGreenShoe ? "绿鞋(破发护盘)" : "", lotTag].filter(Boolean).slice(0, 4);
+    const tagPills = [indTag, sponsorClean ? `保荐 ${sponsorClean}` : "", hasGreenShoe ? "绿鞋护盘" : "", lotTag].filter(Boolean).slice(0, 4);
     const compactPills = [sponsorShort2 ? `${sponsorShort2}保荐` : "", indTag].filter(Boolean).slice(0, 2);
     const listingOffset = hkDeadlineOffset(raw.listingDate);
     const codeNorm = normHkCode(raw.rawCode || item.code || item.id);
@@ -406,7 +406,7 @@ function buildHkModule(snapshot) {
     }
     const csNames = cleanCornerstoneNames(raw.cornerstoneInvestors);
     const cornerstoneLine = csNames.length
-      ? `基石：${csNames.slice(0, 2).join("、")}${csNames.length > 2 ? ` 等${csNames.length}家` : ""}`
+      ? `大机构锁仓：${csNames.slice(0, 2).join("、")}${csNames.length > 2 ? ` 等${csNames.length}家` : ""}`
       : "";
     const scheduleParts = [];
     if (raw.offerStart && deadline && deadlineOffset != null) {
@@ -448,7 +448,7 @@ function buildHkModule(snapshot) {
     const decisionScore = rawDecScore != null
       ? Math.max(12, Math.min(100, Math.round(Number(rawDecScore))))
       : null;
-    // 现金申购打和参考价：发行价 × (1 + 1.0085% HKEX认购规费 + 0.15% 卖出摩擦 ≈ 1.0116)
+    // 现金申购保本涨幅参考：发行价 × (1 + 1.0085% HKEX认购规费 + 0.15% 卖出摩擦 ≈ 1.0116，即涨约 +1.2% 保本)
     const cashBreakeven = offer != null && offer > 0 ? offer * 1.0116 : null;
     const cashBreakevenVal = cashBreakeven != null
       ? `${cashBreakeven >= 100 ? cashBreakeven.toFixed(1) : cashBreakeven.toFixed(2)}港元`
@@ -459,7 +459,7 @@ function buildHkModule(snapshot) {
             return {
               key: "stage",
               label: "当前阶段",
-              value: listingOffset === 0 ? "今日挂牌盯首日" : "已截止·盯暗盘",
+              value: listingOffset === 0 ? "今日挂牌盯首日" : "已截止·盯前夜暗盘",
               tone: verdictTone || "caution",
             };
           }
@@ -467,8 +467,8 @@ function buildHkModule(snapshot) {
           if (dr.key === "exit" || /中签.*价/.test(rawLbl)) {
             return {
               key: dr.key,
-              label: "打和参考",
-              value: cashBreakevenVal || "待定发行价",
+              label: "保本涨幅",
+              value: cashBreakevenVal ? `+1.2% (${cashBreakevenVal})` : "约+1.2%",
               tone: "plain",
             };
           }
@@ -496,7 +496,7 @@ function buildHkModule(snapshot) {
       compactPills,
       stageSteps,
       badgeText: verdictBadge,
-      statusLabel: !closed && deadlineOffset != null ? (deadlineOffset === 0 ? "今日截止" : "即将截止") : verdictBadge,
+      statusLabel: verdictBadge,
       tone: verdictTone,
       reason: item.one || "招股资料仅供参考，请核对最新公告",
       deadlineLabel: deadlineOffset == null ? "截止日期待核" : `截止 ${String(deadline).slice(0, 10)}`,
@@ -513,7 +513,7 @@ function buildHkModule(snapshot) {
       decisionScore,
       decisionRows: hkDecision ? hkDecision.cardDecisionRows : [],
       shortChips,
-      breakevenText: breakevenVal ? `打和参考 ${breakevenVal}` : "",
+      breakevenText: breakevenVal ? `保本涨幅 +1.2% · ${breakevenVal}` : "",
       compactStats,
       stats: [
         { label: "发行价", value: offerDisplay },
@@ -683,7 +683,7 @@ function buildHkModule(snapshot) {
       { key: "big", label: "大涨≥20%", count: bigUp, color: "#D9483B" },
       { key: "mild", label: "微涨0–20%", count: mildUp, color: "#C89B5E" },
       ...(flatN > 0 ? [{ key: "flat", label: "持平", count: flatN, color: "#94A3B8" }] : []),
-      { key: "drop", label: "破发<0%", count: dropN, color: "#198F5E" },
+      { key: "drop", label: "跌破发行价", count: dropN, color: "#198F5E" },
     ].filter((d) => d.count > 0).map((d) => ({
       ...d,
       countText: `${d.count}只`,
@@ -768,7 +768,7 @@ function buildHkModule(snapshot) {
     });
 
   const stageDefs = [
-    { key: "greyMarketChange", label: "前夜暗盘" },
+    { key: "greyMarketChange", label: "上市前夜暗盘" },
     { key: "firstDayChange", label: "上市首日" },
     { key: "fiveDayChange", label: "首周五日" },
     { key: "fiveDayHighChange", label: "首周冲高" },
@@ -919,7 +919,7 @@ function buildSectionPlainGuide(market) {
     return {
       tag: "看图说明",
       shortHint: "申购结论 · 0息1手 · 首日分位",
-      whatText: "看什么：申购港股新股（未中签全额退本金），博取暗盘或首日差价。",
+      whatText: "看什么：申购港股新股（未中签全额退本金），博取上市前夜暗盘或首日差价。",
       howText: "怎么用：①看「申购结论」定打不打 → ②优先多户现金1手(0息) → ③中签对照参考位分批止盈。",
     };
   }
@@ -928,15 +928,15 @@ function buildSectionPlainGuide(market) {
       tag: "看图说明",
       shortHint: "宽基ETF定投 · 30只龙头高低位置",
       whatText: "看什么：上方为美股三大指数与低费率宽基ETF；下方为30只核心美股高低位置。",
-      howText: "怎么用：求稳优先定投 VOO/QQQ/SCHD；单只个股标「偏便宜」分批看，标「偏高/偏贵」不追。",
+      howText: "怎么用：求稳优先定投 VOO/QQQ/SCHD；单只个股标「偏便宜」分批看，标「短期偏高」不追。",
     };
   }
   if (market === "a") {
     return {
       tag: "看图说明",
       shortHint: "本金年领试算 · 红利ETF与20只收息股",
-      whatText: "看什么：精选3只红利ETF与20只高现金分红龙头，点 1万–50万 实时换算预计年领股息。",
-      howText: "怎么用：挑「稳分红」里「偏便宜」标的或红利ETF分批攒；除息日前买入享当期分红，满1年免红利税。",
+      whatText: "看什么：精选3只红利ETF与20只高现金分红龙头，点 1万–100万 实时换算预计年领股息。",
+      howText: "怎么用：挑「高性价比」里标的或买一篮子红利ETF分批攒；除息日前买入享当期分红，满1年免红利税。",
     };
   }
   if (market === "gold") {
@@ -1142,7 +1142,7 @@ function usOrderFields(item, signal) {
     verdictBadge = "跌破警戒 · 先观望";
     verdictTone = "avoid";
   } else if (order.state === "sell") {
-    verdictBadge = "偏贵 · 分批止盈区";
+    verdictBadge = "短期偏高 · 分批止盈区";
     verdictTone = "caution";
   } else if (order.noBuy || (signal && signal.tone === "bad")) {
     verdictBadge = "风险偏高 · 暂不追";
@@ -1172,7 +1172,7 @@ function usFactChips(item, spark) {
   const chips = [];
   const pe = finiteOrNull(fund.pe);
   const revG = finiteOrNull(fund.revenueGrowth);
-  if (pe != null && pe > 0) chips.push({ label: `市盈 ${pe.toFixed(0)}倍`, tone: "plain" });
+  if (pe != null && pe > 0) chips.push({ label: `市盈率 ${pe.toFixed(0)}倍`, tone: "plain" });
   if (revG != null) chips.push({ label: `营收 ${signedPct(revG, 1)}`, tone: revG >= 0 ? "up" : "down" });
   if (spark && spark.hasSpark && spark.sparkChangeText) {
     chips.push({ label: `${spark.sparkDays}日 ${spark.sparkChangeText}`, tone: spark.sparkTone || "plain" });
@@ -1380,25 +1380,25 @@ function usStockRow(item, sparkCache = null, guruMap = null) {
   const highPeNearHigh = pe != null && pe > 32 && dd52 != null && dd52 > -8 && curPrice != null && ma200 != null && curPrice > ma200;
   let guardedVerdictTone = rawOrderFields.verdictTone;
   let guardedVerdictBadge = rawOrderFields.verdictBadge;
-  let shortVerdict = "适中";
+  let shortVerdict = "价格适中";
   if (rawOrderFields.verdictBadge === "数据待更新") {
     shortVerdict = sortPos60 != null
-      ? (sortPos60 <= 28 ? "偏低" : (sortPos60 >= 75 ? "偏高" : "适中"))
+      ? (sortPos60 <= 28 ? "近3月偏低" : (sortPos60 >= 75 ? "短期偏高" : "价格适中"))
       : "休市";
   } else if (highPeNearHigh && rawOrderFields.verdictTone === "worth") {
-    shortVerdict = ord && ord.state === "sell" ? "偏贵" : "适中";
+    shortVerdict = ord && ord.state === "sell" ? "短期偏高" : "价格适中";
     guardedVerdictTone = "caution";
     guardedVerdictBadge = "估值不低 · 观望";
   } else if (rawOrderFields.verdictTone === "worth") shortVerdict = "偏便宜";
-  else if (rawOrderFields.verdictTone === "avoid") shortVerdict = "偏高";
-  else if (ord && ord.state === "sell") shortVerdict = "偏贵";
+  else if (rawOrderFields.verdictTone === "avoid") shortVerdict = "短期偏高";
+  else if (ord && ord.state === "sell") shortVerdict = "短期偏高";
   const subParts = [item.code];
-  if (pe != null && pe > 0 && pe < 250) subParts.push(`PE ${Math.round(pe)}x`);
+  if (pe != null && pe > 0 && pe < 250) subParts.push(`市盈率${Math.round(pe)}倍`);
   if (dd52 != null && dd52 <= -1) subParts.push(`距高${Math.round(dd52)}%`);
   const rowSubPrefix = subParts.filter(Boolean).join(" · ");
   const hardMetaParts = [];
   if (capChip) hardMetaParts.push(`市值 ${capChip}`);
-  if (pe != null && pe > 0) hardMetaParts.push(`PE ${pe.toFixed(0)}倍`);
+  if (pe != null && pe > 0) hardMetaParts.push(`市盈率 ${pe.toFixed(0)}倍`);
   if (revG != null) hardMetaParts.push(`营收 ${signedPct(revG, 0)}`);
   if (hasVisualTrack && buyShort) hardMetaParts.push(`低吸 ${buyShort}`);
   else if (guruChip) hardMetaParts.push(guruChip);
@@ -1422,9 +1422,9 @@ function usStockRow(item, sparkCache = null, guruMap = null) {
     lo60Text: lo60 != null ? `$${lo60.toFixed(0)}` : "",
     hi60Text: hi60 != null ? `$${hi60.toFixed(0)}` : "",
     pos60Pct: sortPos60 != null ? sortPos60 : 50,
-    posChip: sortPos60 != null ? (sortPos60 <= 25 ? "近3月偏便宜" : (sortPos60 >= 75 ? "近3月偏贵" : "近3月适中")) : "",
+    posChip: sortPos60 != null ? (sortPos60 <= 25 ? "近3月偏便宜" : (sortPos60 >= 75 ? "近3月偏高" : "近3月适中")) : "",
     posTone: sortPos60 != null ? (sortPos60 <= 25 ? "cool" : (sortPos60 >= 75 ? "warn" : "plain")) : "plain",
-    peChip: pe != null && pe > 0 ? `市盈 ${pe.toFixed(0)}倍` : "",
+    peChip: pe != null && pe > 0 ? `市盈率 ${pe.toFixed(0)}倍` : "",
     capChip,
     gmText: gm != null ? `${gm.toFixed(1)}%` : "—",
     gmBar: gm != null ? Math.max(8, Math.min(100, Math.round(gm))) : 0,
@@ -1639,12 +1639,12 @@ function buildUsModule(snapshot) {
   let _sectorDonut = null;
 
   const ETF_ROLE_META = {
-    VOO: { zhName: "标普500", role: "美股大盘底仓" },
-    QQQ: { zhName: "纳指100", role: "科技龙头宽基" },
-    SCHD: { zhName: "美股红利", role: "美股红利现金流" },
-    JEPQ: { zhName: "纳指高息", role: "月度派息ETF" },
-    O: { zhName: "月月收租股", role: "商业地产月息" },
-    SGOV: { zhName: "美元短债", role: "美元活钱管理" },
+    VOO: { zhName: "标普500", role: "稳跟美国大盘" },
+    QQQ: { zhName: "纳指100", role: "科技龙头" },
+    SCHD: { zhName: "美股红利", role: "季度稳派息" },
+    JEPQ: { zhName: "纳指高息", role: "科技股月月领息" },
+    O: { zhName: "月月收租股", role: "商业地产月月派息" },
+    SGOV: { zhName: "美元短债", role: "月月领美元息" },
   };
   const gm = (snapshot && snapshot.globalMarkets) || getBundledGlobalMarkets() || {};
   const gmIndices = gm.indices || {};
@@ -1709,12 +1709,12 @@ function buildUsModule(snapshot) {
   const vixPx = finiteOrNull(vixObj && vixObj.price);
   if (vixPx != null && vixPx > 0) {
     const vixMood = vixPx < 18 ? "温和" : (vixPx >= 25 ? "偏高" : "中性");
-    macroStripParts.push(`VIX ${vixPx.toFixed(1)} ${vixMood}`);
+    macroStripParts.push(`恐慌指数 ${vixPx.toFixed(1)}(${vixMood})`);
   }
   const us10yObj = gmIndices.us10y;
   const us10yPx = finiteOrNull(us10yObj && us10yObj.price);
   if (us10yPx != null && us10yPx > 0) {
-    macroStripParts.push(`10Y美债 ${us10yPx.toFixed(2)}%`);
+    macroStripParts.push(`10年美债 ${us10yPx.toFixed(2)}%`);
   }
   if (nextMacro && nextMacro.date) {
     macroStripParts.push(`下次议息 ${String(nextMacro.date).slice(5, 10)}`);
@@ -1763,6 +1763,8 @@ function buildUsModule(snapshot) {
       return {
         symbol: sym,
         zhName: meta.zhName,
+        shortRole: meta.role,
+        plainRoleLine: er != null && er >= 0 ? `${meta.role} · 年费${er.toFixed(2)}%` : (ret1yTag ? `${meta.role} · ${ret1yTag}` : meta.role),
         role: er != null ? `${meta.role} · 年费${er.toFixed(2)}%` : meta.role,
         feeAndReturn: [erTag, ret1yTag].filter(Boolean).join(" · "),
         hasPos52,
@@ -1781,9 +1783,9 @@ function buildUsModule(snapshot) {
   const coreEtfList = etfList.filter((e) => coreEtfSymbols.has(e.symbol));
   const resolvedCoreEtfs = coreEtfList.length >= 3 ? coreEtfList.slice(0, 3) : etfList.slice(0, 3);
   const etfTriCompare = [
-    { sym: "VOO", sub: "标普大盘", kind: "ret" },
-    { sym: "QQQ", sub: "科技纳指", kind: "ret" },
-    { sym: "SGOV", sub: "美元短债", kind: "yield" },
+    { sym: "VOO", sub: "稳跟美国大盘", kind: "ret" },
+    { sym: "QQQ", sub: "科技龙头", kind: "ret" },
+    { sym: "SGOV", sub: "月月领美元息", kind: "yield" },
   ].map((spec) => {
     const hit = etfList.find((e) => e.symbol === spec.sym);
     if (!hit) return null;
@@ -2127,13 +2129,13 @@ function aVerdictFields(raw, stability, fresh) {
       order: null,
     };
   }
-  let verdictBadge = stability != null && stability >= 75 ? "分红稳 · 价适中" : "股息适中 · 观察";
+  let verdictBadge = stability != null && stability >= 75 ? "分红稳 · 价格适中" : "价格适中 · 观察";
   let verdictTone = "caution";
   if (plan.zone === "add") {
-    verdictBadge = stability != null && stability >= 75 ? "分红稳 · 偏便宜" : "高股息 · 偏便宜";
+    verdictBadge = stability != null && stability >= 75 ? "分红稳 · 性价比高" : "高股息 · 性价比高";
     verdictTone = "worth";
   } else if (plan.zone === "trim") {
-    verdictBadge = "股价偏高 · 等回调";
+    verdictBadge = "短期偏高 · 等回调";
     verdictTone = "avoid";
   }
   const gapNote = order && order.state === "buy"
@@ -2202,27 +2204,44 @@ function buildACleanSpark(raw) {
 function buildAStabilityNote(raw, item, depth, stabilityDetail, stability, upcomingByCode) {
   const cleanCode = String(item.code || item.id || "").replace(/\.(SH|SZ)$/i, "");
   const up = upcomingByCode && upcomingByCode.get(cleanCode);
+  const payMonthsPlain = depth && Array.isArray(depth.payoutMonths) && depth.payoutMonths.length
+    ? `${depth.payoutMonths.join("/")}月发钱`
+    : "";
   if (up && up.exMd) {
     const tail = stabilityDetail && stabilityDetail.decreaseCount === 0 ? " · 5年0减息" : "";
-    return { stabilityNote: `${up.exMd}将除息${tail}`, hasUpcomingEx: true };
+    return {
+      stabilityNote: `${up.exMd}将除息${tail}`,
+      plainSubline: [cleanCode, `${up.exMd}将除息`, payMonthsPlain].filter(Boolean).join(" · "),
+      hasUpcomingEx: true,
+    };
   }
   const decCount = stabilityDetail && stabilityDetail.decreaseCount != null ? stabilityDetail.decreaseCount : null;
+  let consecPlain = "";
+  let stabilityNote = "";
   if (cleanCode === "600938" || (stability == null && depth.consec >= 3 && depth.consec <= 4 && decCount === 0)) {
-    return { stabilityNote: `回A连派${depth.consec || 4}年`, hasUpcomingEx: false };
+    stabilityNote = `回A连派${depth.consec || 4}年`;
+    consecPlain = `回A连续分红${depth.consec || 4}年`;
+  } else if (cleanCode === "600011" || (stability == null && depth.consec >= 2 && depth.consec <= 4)) {
+    stabilityNote = `近${depth.consec || 3}年恢复`;
+    consecPlain = `近${depth.consec || 3}年恢复分红`;
+  } else if (depth.consec >= 5 && decCount === 0) {
+    stabilityNote = `连派${depth.consec}年 · 5年0减息`;
+    consecPlain = depth.consec >= 10 ? "连续分红10+年" : `连续分红${depth.consec}年`;
+  } else if (depth.consec >= 4 && depth.isMulti) {
+    stabilityNote = `连派${depth.consec}年 · 一年2派`;
+    consecPlain = depth.consec >= 10 ? "连续分红10+年" : `连续分红${depth.consec}年`;
+  } else if (depth.consec >= 3) {
+    stabilityNote = decCount > 0 ? `连派${depth.consec}年 · 5年${decCount}次减息` : `连派${depth.consec}年`;
+    consecPlain = depth.consec >= 10 ? "连续分红10+年" : `连续分红${depth.consec}年`;
+  } else {
+    stabilityNote = shortTagFor("a", item.id, item.code, raw && raw.industry);
+    consecPlain = stabilityNote;
   }
-  if (cleanCode === "600011" || (stability == null && depth.consec >= 2 && depth.consec <= 4)) {
-    return { stabilityNote: `近${depth.consec || 3}年恢复`, hasUpcomingEx: false };
-  }
-  if (depth.consec >= 5 && decCount === 0) {
-    return { stabilityNote: `连派${depth.consec}年 · 5年0减息`, hasUpcomingEx: false };
-  }
-  if (depth.consec >= 4 && depth.isMulti) {
-    return { stabilityNote: `连派${depth.consec}年 · 一年2派`, hasUpcomingEx: false };
-  }
-  if (depth.consec >= 3) {
-    return { stabilityNote: decCount > 0 ? `连派${depth.consec}年 · 5年${decCount}次减息` : `连派${depth.consec}年`, hasUpcomingEx: false };
-  }
-  return { stabilityNote: shortTagFor("a", item.id, item.code, raw && raw.industry), hasUpcomingEx: false };
+  return {
+    stabilityNote,
+    plainSubline: [cleanCode, payMonthsPlain, consecPlain].filter(Boolean).join(" · "),
+    hasUpcomingEx: false,
+  };
 }
 
 function computeA1yPosAndAction(raw, plan, yPct, fresh) {
@@ -2251,20 +2270,20 @@ function computeA1yPosAndAction(raw, plan, yPct, fresh) {
   if (!fresh) {
     return { pos1y, actionTag: "待更新", actionTone: "settled" };
   }
-  // 诚实估值状态：与 yieldImpliedPlan 的 zone 口径严格一致，高于参考偏贵价诚实标「偏贵等跌」
+  // 诚实估值状态：与 yieldImpliedPlan 的 zone 口径严格一致，高于参考偏贵价稳重标「短期偏高」
   if (plan && plan.zone === "trim") {
-    return { pos1y, actionTag: "偏贵等跌", actionTone: "avoid" };
+    return { pos1y, actionTag: "短期偏高", actionTone: "avoid" };
   }
   if (
     (plan && plan.zone === "add")
     || (pos1y != null && pos1y <= 35 && (yPct == null || yPct >= 3.2))
   ) {
-    return { pos1y, actionTag: "适合攒股", actionTone: "worth" };
+    return { pos1y, actionTag: "性价比高", actionTone: "worth" };
   }
   if (pos1y != null && pos1y >= 85 && (yPct == null || yPct < 4.5)) {
-    return { pos1y, actionTag: "偏贵等跌", actionTone: "avoid" };
+    return { pos1y, actionTag: "短期偏高", actionTone: "avoid" };
   }
-  return { pos1y, actionTag: "持有收息", actionTone: "caution" };
+  return { pos1y, actionTag: "价格适中", actionTone: "caution" };
 }
 
 function aRankedList(items, lens, fresh = true, upcomingByCode = null) {
@@ -2295,7 +2314,7 @@ function aRankedList(items, lens, fresh = true, upcomingByCode = null) {
       const pricePos = pos1y;
       const priceZone = plan ? plan.zone : "";
       const annualPer10kText = yPct != null ? `投10万年领 ¥${Math.round(yPct * 1000).toLocaleString("en-US")}` : "";
-      const cashShortText = yPct != null ? `10万年领 ¥${Math.round(yPct * 1000).toLocaleString("en-US")}` : "";
+      const cashShortText = yPct != null ? `10万约领 ¥${Math.round(yPct * 1000).toLocaleString("en-US")}/年` : "";
       const yieldHeroText = yPct != null ? `${yPct.toFixed(2)}%` : "—";
       const shortZone = actionTag;
       const buyShort = plan ? `¥${plan.addPrice.toFixed(1)}` : "";
@@ -2307,7 +2326,7 @@ function aRankedList(items, lens, fresh = true, upcomingByCode = null) {
         : (recordedYears >= 5 && stabilityDetail.decreaseCount === 0
           ? "5年稳派"
           : (depth.consec >= 4 ? `连派${depth.consec}年` : (recordedYears >= 3 ? `${recordedYears}年派息` : shortTagFor("a", item.id, item.code, raw.industry))));
-      const { stabilityNote, hasUpcomingEx } = buildAStabilityNote(raw, item, depth, stabilityDetail, stability, upcomingByCode);
+      const { stabilityNote, plainSubline, hasUpcomingEx } = buildAStabilityNote(raw, item, depth, stabilityDetail, stability, upcomingByCode);
       const dataChips = [];
       if (depth.isMulti) dataChips.push("一年多派");
       if (lens === "stable5" && historicalYield) dataChips.push(`股息 ${historicalYield.yieldPercent.toFixed(2)}%`);
@@ -2322,6 +2341,7 @@ function aRankedList(items, lens, fresh = true, upcomingByCode = null) {
         shortTag: shortTagFor("a", item.id, item.code, raw.industry),
         stableTag,
         stabilityNote,
+        plainSubline,
         hasUpcomingEx,
         payoutMonthsTag: depth.payoutMonthsTag,
         payoutMonths: depth.payoutMonths,
@@ -2335,7 +2355,6 @@ function aRankedList(items, lens, fresh = true, upcomingByCode = null) {
         buyShort,
         sellShort,
         dataChips,
-        cleanSparkSrc: buildACleanSpark(raw),
         badgeText: item.badge,
         tone: aTone(item.group),
         verdictBadge,
@@ -2382,7 +2401,7 @@ function lifeExpenseHint(annualRmb) {
   return `月均约领 ¥${Math.round(amt / 12).toLocaleString("en-US")} 买菜零花`;
 }
 
-function buildLifeSummaryLine(list, wan = 1) {
+function buildLifeSummaryLine(list, wan = 10) {
   const yields = (Array.isArray(list) ? list : [])
     .map((r) => (r.historicalYield != null ? r.historicalYield : r.sortYield))
     .filter((v) => v != null && Number.isFinite(v) && v > 0);
@@ -2393,7 +2412,7 @@ function buildLifeSummaryLine(list, wan = 1) {
   return `投${wan}万均领 ¥${annual.toLocaleString("en-US")}/年${life ? ` · ${life}` : ""}`;
 }
 
-function formatPrincipalIncome(yieldPct, wan = 1) {
+function formatPrincipalIncome(yieldPct, wan = 10) {
   if (!Number.isFinite(yieldPct) || yieldPct <= 0) return "";
   const annual = Math.round(yieldPct * 100 * wan);
   if (wan <= 1) return `投1万年息 ¥${annual.toLocaleString("en-US")}`;
@@ -2401,7 +2420,7 @@ function formatPrincipalIncome(yieldPct, wan = 1) {
   return `投${wan}万年领 ¥${annual.toLocaleString("en-US")} · 月均 ¥${monthly.toLocaleString("en-US")}`;
 }
 
-function buildACashHero(list, wan = 1, bondYield10y = null) {
+function buildACashHero(list, wan = 10, bondYield10y = null) {
   const yields = (Array.isArray(list) ? list : [])
     .map((r) => (r.historicalYield != null ? r.historicalYield : r.sortYield))
     .filter((v) => v != null && Number.isFinite(v) && v > 0);
@@ -2413,9 +2432,10 @@ function buildACashHero(list, wan = 1, bondYield10y = null) {
   let bondSpreadText = "";
   let bondSpreadShort = "";
   let bondVisual = null;
+  let extraRmb = null;
   if (y10 != null && y10 > 0 && avgY > y10) {
     const spread = avgY - y10;
-    const extraRmb = Math.round(spread * 100 * wan);
+    extraRmb = Math.round(spread * 100 * wan);
     bondSpreadText = `较10年国债(${y10.toFixed(2)}%)息差 +${spread.toFixed(2)}% · 年多领 ¥${extraRmb.toLocaleString("en-US")}`;
     bondSpreadShort = `高于10年国债 +${spread.toFixed(2)}%`;
     bondVisual = {
@@ -2427,6 +2447,9 @@ function buildACashHero(list, wan = 1, bondYield10y = null) {
       extraBadge: `+¥${extraRmb.toLocaleString("en-US")}/年`,
     };
   }
+  const heroSubline = extraRmb != null && extraRmb > 0
+    ? `月均约 ¥${monthly.toLocaleString("en-US")} · 均息 ${avgY.toFixed(2)}% · 比10年国债多领 +¥${extraRmb.toLocaleString("en-US")}/年`
+    : `月均约 ¥${monthly.toLocaleString("en-US")} · 均息 ${avgY.toFixed(2)}%`;
   const monthHits = new Array(12).fill(0);
   for (const r of (Array.isArray(list) ? list : [])) {
     const ms = Array.isArray(r && r.payoutMonths) ? r.payoutMonths : [];
@@ -2444,6 +2467,8 @@ function buildACashHero(list, wan = 1, bondYield10y = null) {
     annualText: `¥${annual.toLocaleString("en-US")}`,
     monthlyText: `¥${monthly.toLocaleString("en-US")}`,
     avgYieldText: `${avgY.toFixed(2)}%`,
+    heroSubline,
+    bondExtraText: extraRmb != null && extraRmb > 0 ? `+¥${extraRmb.toLocaleString("en-US")}/年` : "",
     bondSpreadText,
     bondSpreadShort,
     bondVisual,
@@ -2460,9 +2485,30 @@ function withPrincipalWan(list, wan = 10) {
     return {
       ...row,
       annualPer10kText: y != null ? formatPrincipalIncome(y, safeWan) : row.annualPer10kText,
-      cashShortText: annual != null ? `${safeWan}万年领 ¥${annual.toLocaleString("en-US")}` : (row.cashShortText || ""),
+      cashShortText: annual != null ? `${safeWan}万约领 ¥${annual.toLocaleString("en-US")}/年` : (row.cashShortText || ""),
     };
   });
+}
+
+// 收息选股列表首屏极简瘦身：列表页仅保留左右两列所需字段，彻底省掉 SVG 折线与无标点阵 setData。
+function slimAPickRows(list) {
+  return (Array.isArray(list) ? list : []).map((r) => ({
+    id: r.id,
+    rank: r.rank,
+    name: r.name,
+    codeShort: r.codeShort,
+    plainSubline: r.plainSubline || [r.codeShort, r.payoutMonthsTag, r.stabilityNote].filter(Boolean).join(" · "),
+    hasUpcomingEx: Boolean(r.hasUpcomingEx),
+    actionTag: r.actionTag,
+    actionTone: r.actionTone,
+    yieldHeroText: r.yieldHeroText,
+    cashShortText: r.cashShortText,
+    priceText: r.priceText,
+    changeText: r.changeText,
+    changeTone: r.changeTone,
+    historicalYield: r.historicalYield,
+    sortYield: r.sortYield,
+  }));
 }
 
 function extractRecentAnnualDistributions(raw) {
@@ -2490,7 +2536,7 @@ function extractRecentAnnualDistributions(raw) {
         month: Number(exDate.slice(5, 7)),
         periodKind,
         perTen,
-        plan: String((d && d.plan) || `10派${perTen.toFixed(2)}元`).replace(/\(.*?\)|（.*?）/g, "").trim(),
+        plan: `每10股发¥${perTen.toFixed(2)}`,
       });
     }
   }
@@ -2511,10 +2557,10 @@ function extractRecentAnnualDistributions(raw) {
 
 function cleanUpcomingPlanText(detail, status) {
   const raw = String(detail || "").replace(/\s+/g, "");
-  const tenMatch = raw.match(/10派\s*([0-9.]+)\s*元/);
-  if (tenMatch) return `10派${Number(tenMatch[1]).toFixed(2)}元（含税）`;
+  const tenMatch = raw.match(/10派\s*([0-9.]+)\s*元?/);
+  if (tenMatch) return `每10股发¥${Number(tenMatch[1]).toFixed(2)}（含税）`;
   const perShare = raw.match(/每股派发现金红利\s*([0-9.]+)\s*元/);
-  if (perShare) return `10派${(Number(perShare[1]) * 10).toFixed(2)}元（含税）`;
+  if (perShare) return `每10股发¥${(Number(perShare[1]) * 10).toFixed(2)}（含税）`;
   const ratioMatch = raw.match(/(?:不低于|不超过|占)[^0-9]{0,8}([0-9]{1,2}(?:\.[0-9]+)?)%/);
   if (ratioMatch) return `拟现金分红比例 ${ratioMatch[1]}%`;
   if (raw.includes("中期")) return "拟实施中期现金分红";
@@ -2543,7 +2589,7 @@ function buildADividendCalendar(items, snapshot) {
     if (String(u.status || "").includes("实施分配") && !isFutureDated && !u.isUpcoming) continue;
     const cleanId = String(u.targetId || u.code || "").replace(/\.(SH|SZ)$/i, "");
     const tenMatch = String(u.detail || "").replace(/\s+/g, "").match(/10派\s*([0-9.]+)\s*元?/);
-    const shortPlan = tenMatch ? `10派${Number(tenMatch[1]).toFixed(2)}` : cleanUpcomingPlanText(u.detail, u.status);
+    const shortPlan = tenMatch ? `每10股发¥${Number(tenMatch[1]).toFixed(2)}` : cleanUpcomingPlanText(u.detail, u.status);
     upcomingRows.push({
       key: u.id || `${cleanId}-${u.date || ""}`,
       id: cleanId,
@@ -2580,7 +2626,7 @@ function buildADividendCalendar(items, snapshot) {
         exDate: d.exDate,
         dayNum: String(d.exDate || "").slice(8, 10) || "--",
         monthLabel: `${Number(String(d.exDate || "").slice(5, 7)) || d.month}月`,
-        planShort: d.plan || `10派${d.perTen.toFixed(2)}元`,
+        planShort: d.plan || `每10股发¥${d.perTen.toFixed(2)}`,
         dps,
         price,
         singleYieldPct,
@@ -2632,7 +2678,7 @@ function buildADividendCalendar(items, snapshot) {
   };
 }
 
-function formatCalendarRows(rows, wan = 1) {
+function formatCalendarRows(rows, wan = 10) {
   return (Array.isArray(rows) ? rows : []).map((r) => {
     let cashNote = "";
     if (r.price != null && r.price > 0 && r.dps > 0) {
@@ -2640,7 +2686,7 @@ function formatCalendarRows(rows, wan = 1) {
       cashNote = `投${wan}万单次约领 ¥${cash.toLocaleString("en-US")}`;
     }
     const dpsPlainText = r.dps != null && Number(r.dps) > 0
-      ? `每股分 ¥${Number(r.dps).toFixed(2)}（${r.planShort}）`
+      ? `每10股发¥${(Number(r.dps) * 10).toFixed(2)}`
       : r.planShort;
     return {
       ...r,
@@ -2692,7 +2738,7 @@ function buildAModule(snapshot) {
     if (String(u.status || "").includes("实施分配") && !isFutureDated && !u.isUpcoming) continue;
     const cleanId = String(u.targetId || u.code || "").replace(/\.(SH|SZ)$/i, "");
     const tenMatch = String(u.detail || "").replace(/\s+/g, "").match(/10派\s*([0-9.]+)\s*元?/);
-    const shortPlan = tenMatch ? `10派${Number(tenMatch[1]).toFixed(2)}` : cleanUpcomingPlanText(u.detail, u.status);
+    const shortPlan = tenMatch ? `每10股发¥${Number(tenMatch[1]).toFixed(2)}` : cleanUpcomingPlanText(u.detail, u.status);
     const exMd = isFutureDated ? exDate.slice(5, 10) : "";
     if (cleanId && !upcomingByCode.has(cleanId)) {
       upcomingByCode.set(cleanId, { id: cleanId, name: u.name || cleanId, exMd, shortPlan, isFutureDated });
@@ -2702,8 +2748,8 @@ function buildAModule(snapshot) {
         id: cleanId,
         isFutureDated,
         text: isFutureDated
-          ? `即将除息：${u.name || cleanId} ${exMd} (${shortPlan})`
-          : `待除息预案：${u.name || cleanId} (${shortPlan})`,
+          ? `近期发钱预告：${u.name || cleanId} ${exMd} 除息 · ${shortPlan}`
+          : `近期发钱预告：${u.name || cleanId} · ${shortPlan}`,
       };
     }
   }
@@ -2947,7 +2993,7 @@ function aAllModule(items, fresh, upcomingByCode = null) {
       const yPct = historicalYield ? historicalYield.yieldPercent : null;
       const { pos1y, actionTag, actionTone } = computeA1yPosAndAction(raw, plan, yPct, fresh);
       const annualPer10kText = yPct != null ? `投10万年领 ¥${Math.round(yPct * 1000).toLocaleString("en-US")}` : "";
-      const cashShortText = yPct != null ? `10万年领 ¥${Math.round(yPct * 1000).toLocaleString("en-US")}` : "";
+      const cashShortText = yPct != null ? `10万约领 ¥${Math.round(yPct * 1000).toLocaleString("en-US")}/年` : "";
       const yieldHeroText = yPct != null ? `${yPct.toFixed(2)}%` : "—";
       const shortZone = actionTag;
       const hasPricePos = pos1y != null;
@@ -2962,7 +3008,7 @@ function aAllModule(items, fresh, upcomingByCode = null) {
         : (recYears >= 5 && stabilityDetail.decreaseCount === 0
           ? "5年稳派"
           : (depth.consec >= 4 ? `连派${depth.consec}年` : (recYears >= 3 ? `${recYears}年派息` : shortTagFor("a", item.id, item.code, raw.industry))));
-      const { stabilityNote, hasUpcomingEx } = buildAStabilityNote(raw, item, depth, stabilityDetail, stability, upcomingByCode);
+      const { stabilityNote, plainSubline, hasUpcomingEx } = buildAStabilityNote(raw, item, depth, stabilityDetail, stability, upcomingByCode);
       const pbVal = finiteOrNull(raw.pb);
       const peVal = finiteOrNull(raw.pe);
       const roeVal = finiteOrNull(raw.financials && raw.financials.roe);
@@ -2970,7 +3016,7 @@ function aAllModule(items, fresh, upcomingByCode = null) {
       const dataChips = [];
       if (historicalYield) dataChips.push(`股息 ${historicalYield.yieldPercent.toFixed(2)}%`);
       if (pbVal != null && pbVal > 0) dataChips.push(`市净 ${pbVal.toFixed(2)}倍`);
-      else if (peVal != null && peVal > 0) dataChips.push(`市盈 ${peVal.toFixed(1)}倍`);
+      else if (peVal != null && peVal > 0) dataChips.push(`市盈率 ${peVal.toFixed(1)}倍`);
       if (payoutVal != null && payoutVal > 0) dataChips.push(`派息率 ${Math.round(payoutVal)}%`);
       else if (roeVal != null && roeVal > 0) dataChips.push(`ROE ${roeVal.toFixed(1)}%`);
       return {
@@ -2982,6 +3028,7 @@ function aAllModule(items, fresh, upcomingByCode = null) {
         shortTag: shortTagFor("a", item.id, item.code, raw.industry),
         stableTag,
         stabilityNote,
+        plainSubline,
         hasUpcomingEx,
         payoutMonthsTag: depth.payoutMonthsTag,
         payoutMonths: depth.payoutMonths,
@@ -2999,7 +3046,6 @@ function aAllModule(items, fresh, upcomingByCode = null) {
         dataChips,
         factSummary: factParts.join(" · "),
         yearDots: buildDividendDots(raw),
-        cleanSparkSrc: buildACleanSpark(raw),
         sortYield: historicalYield ? historicalYield.yieldPercent : null,
         sortStability: stability != null ? Number(stability) : null,
         sortPb: pbVal,
@@ -3389,11 +3435,11 @@ function buildGoldModule(snapshot) {
         verdictTitle: `${periodWord}第 ${pctRank}% 历史分位${md ? `（按 ${md} 收盘）` : ""}`,
         verdictTone: "settled",
         dotPct: Math.max(6, Math.min(94, Math.round(pctRank))),
-        shortPctText: `${periodWord}第${pctRank}%分位`,
+        shortPctText: `收盘 ${prefix}${p.toFixed(digits)} · ${periodWord}第${pctRank}%分位`,
         subText: `最新收盘 ${prefix}${p.toFixed(digits)}${unitShort} · 休市期间展示客观历史分位`,
-        leftNote: `${periodWord}低位`,
-        midNote: `收盘 ${prefix}${p.toFixed(digits)}`,
-        rightNote: `${periodWord}高位`,
+        leftNote: "低位可分批",
+        midNote: "中位宜定投",
+        rightNote: "高位慎追涨",
         lowRange: "",
         highRange: "",
       };
@@ -3435,11 +3481,11 @@ function buildGoldModule(snapshot) {
       verdictTitle,
       verdictTone,
       dotPct: gaugePct,
-      shortPctText: pctRank != null ? `${periodWord}第${pctRank}%分位` : "",
+      shortPctText: pctRank != null ? `现价 ${prefix}${p.toFixed(digits)} · ${periodWord}第${pctRank}%分位` : `现价 ${prefix}${p.toFixed(digits)}`,
       subText: `现价 ${prefix}${p.toFixed(digits)}${unitShort}${pctRank != null ? ` · ${periodWord}第 ${pctRank}% 分位` : ""}`,
-      leftNote: wHi != null ? `便宜 ≤${prefix}${wHi.toFixed(digits)}` : "便宜区",
-      midNote: `现价 ${prefix}${p.toFixed(digits)}`,
-      rightNote: uLo != null ? `偏贵 ≥${prefix}${uLo.toFixed(digits)}` : "偏贵区",
+      leftNote: wHi != null ? `低位可分批 ≤${prefix}${wHi.toFixed(digits)}` : "低位可分批",
+      midNote: "中位宜定投",
+      rightNote: uLo != null ? `高位慎追涨 ≥${prefix}${uLo.toFixed(digits)}` : "高位慎追涨",
       lowRange,
       highRange,
     };
@@ -3479,8 +3525,8 @@ function buildGoldModule(snapshot) {
     let activeTone = "caution";
     let statusLabel = "持有观察";
     let shortTip = prefix === "¥"
-      ? "观望区 · 不急追高，回调优先积存金/ETF"
-      : "观望区 · 不急追高，回调再分批布局";
+      ? "中位宜定投 · 不急追涨，优先银行积存金或黄金ETF"
+      : "中位宜定投 · 不急追涨，回调再分批布局";
     let headline = "当前建议：持有观察 · 暂不追高一把买";
     let emptyRule = `等跌进 ${prefix}${lowRange}${unitShort} 再分批买（现价 ${pText}，别追高）`;
     let holderRule = `守住 ${rText} 继续拿；涨到 ${uText} 以上再分批卖`;
@@ -3489,7 +3535,7 @@ function buildGoldModule(snapshot) {
       activeKey = "sell";
       activeTone = "avoid";
       statusLabel = "分批止盈";
-      shortTip = "偏贵区 · 勿追高，已有仓位可分批止盈";
+      shortTip = "高位慎追涨 · 勿追高，已有仓位可分批止盈";
       headline = "当前建议：分批止盈 · 已进偏贵区勿追买";
       emptyRule = `现价偏高先别买，耐心等回落至 ${wHiText} 附近再看`;
       holderRule = `已进 ${prefix}${highRange}${unitShort} 止盈区，可分批卖 1/3 锁利`;
@@ -3497,7 +3543,7 @@ function buildGoldModule(snapshot) {
       activeKey = "hold";
       activeTone = "avoid";
       statusLabel = "先看企稳";
-      shortTip = "触及警戒线 · 勿急接飞刀，等企稳再分批";
+      shortTip = "触及下方支撑 · 先看企稳，勿急抄底";
       headline = "当前建议：先看企稳 · 已触及下方警戒位";
       emptyRule = `短线跌破 ${rText} 先别急接飞刀，等止跌企稳再分批`;
       holderRule = `触及警戒线 ${rText}，重仓者控仓位、轻仓者观望`;
@@ -3507,8 +3553,8 @@ function buildGoldModule(snapshot) {
         activeTone = "caution";
         statusLabel = "低位观察";
         shortTip = prefix === "¥"
-          ? "低位偏弱 · 等待更好价格，优先积存金/ETF避工费"
-          : "低位偏弱 · 宏观承压，小步观察勿重仓";
+          ? "低位偏弱 · 等待企稳再分批，优先积存金/黄金ETF省工费"
+          : "低位偏弱 · 宏观承压，小步观察等企稳";
         headline = "当前建议：低位观察 · 价处低位但宏观偏弱";
         emptyRule = `价格已进 ${prefix}${lowRange}${unitShort} 低位，但综合评分 ${Math.round(macroScore)} 分偏弱，宜小步试探勿重仓`;
         holderRule = `低位区无需恐慌清仓，守住 ${rText} 观察宏观拐点`;
@@ -3517,8 +3563,8 @@ function buildGoldModule(snapshot) {
         activeTone = "worth";
         statusLabel = "分批买入";
         shortTip = prefix === "¥"
-          ? "低吸区 · 优先银行积存金/黄金ETF，避工费"
-          : "低吸区 · 可分批配置黄金ETF (GLD/IAU)";
+          ? "低位可分批 · 优先银行积存金/黄金ETF，避开金店工费"
+          : "低位可分批 · 可分批配置黄金ETF (GLD/IAU)";
         headline = "当前建议：分批买入 · 已进入低吸观察区";
         emptyRule = `已在 ${prefix}${lowRange}${unitShort} 低吸区，分 2–3 批买（选积存金/ETF）`;
         holderRule = `低位区无需恐慌卖出，守住 ${rText} 安心持有`;
@@ -3528,8 +3574,8 @@ function buildGoldModule(snapshot) {
       if (gapPct <= 2.0 || (pctRank != null && pctRank <= 25)) {
         headline = `当前建议：持有观察 · 距低吸区仅差 ${gapPct.toFixed(1)}%`;
         shortTip = prefix === "¥"
-          ? "近低吸区 · 回调优先积存金/ETF，避工费"
-          : `距低吸区仅差 ${gapPct.toFixed(1)}%，逢低分批关注`;
+          ? "近低位区 · 中位宜定投，回调可分批买积存金/ETF"
+          : `近低位区 · 距低位仅差 ${gapPct.toFixed(1)}%，中位宜定投`;
       }
     }
 
@@ -3863,7 +3909,7 @@ function buildGoldModule(snapshot) {
     etfTone: etf518Chg == null ? "flat" : (etf518Chg > 0.05 ? "up" : (etf518Chg < -0.05 ? "down" : "flat")),
     silverLabel: "白银 / 金银比",
     silverValue: gsrVal != null && gsrVal > 0 ? `${gsrVal.toFixed(1)}倍` : (silverUsd != null ? `$${silverUsd.toFixed(2)}` : "—"),
-    silverSub: silverUsd != null ? `白银 $${silverUsd.toFixed(2)}/oz` : "历史均值 65–75倍",
+    silverSub: silverUsd != null ? `白银 $${silverUsd.toFixed(2)}/盎司` : "历史均值 65–75倍",
   } : null;
 
   return { answerBar, quotes, perCurrency, parityLine: "", parityCard, compareTiles, macroItems, forceBars, spreadBadge, returnPills, goldGauge };
@@ -4239,10 +4285,10 @@ function buildGuruModule(snapshot) {
       ? st.history.map((e) => Number(e && e.close != null ? e.close : e)).filter((v) => Number.isFinite(v) && v > 0)
       : [];
     const priceChip = px != null ? `$${px.toFixed(px >= 100 ? 0 : 1)}` : "";
-    const valChip = pe != null && pe > 0 && pe < 250 ? `PE ${pe.toFixed(0)}倍` : (dd != null && dd <= -5 ? `距高${dd.toFixed(0)}%` : "");
+    const valChip = pe != null && pe > 0 && pe < 250 ? `市盈率 ${pe.toFixed(0)}倍` : (dd != null && dd <= -5 ? `距高${dd.toFixed(0)}%` : "");
     const bits = [];
     if (px != null) bits.push(`现价 $${px.toFixed(px >= 100 ? 0 : 1)}`);
-    if (pe != null && pe > 0 && pe < 250) bits.push(`PE ${pe.toFixed(0)}倍`);
+    if (pe != null && pe > 0 && pe < 250) bits.push(`市盈率 ${pe.toFixed(0)}倍`);
     if (dd != null && dd <= -5) bits.push(`距高点${dd.toFixed(0)}%`);
     if (bits.length) {
       let _spark = null;
@@ -5044,10 +5090,11 @@ const NEXT_LINKS = {
 };
 
 const SCENE_ENTRIES = {
-  a: { id: "scene_a_cashflow", text: "按目标月领反推配置与 12 月收息日历", url: "/pages/workspace/index?tab=today" },
-  hk: { id: "scene_hk_ipo", text: "算一算融资打和点与 6 档杠杆盈亏", url: "/pages/workspace/index?tab=ipo" },
-  gold: { id: "scene_gold_stress", text: "测一测配 10%/20% 黄金能帮家庭少亏多少", url: "/pages/workspace/index?tab=overview&sub=stress" },
-  guru: { id: "scene_guru_watch", text: "聪明钱 × 低估区交叉雷达", url: "/pages/workspace/index?tab=watch" },
+  a: { id: "scene_a_cashflow", text: "家庭月领现金流规划 · 反推需要多少本金", url: "/pages/workspace/index?tab=today" },
+  hk: { id: "scene_hk_ipo", text: "打新保本涨幅与借钱盈亏测算", url: "/pages/workspace/index?tab=ipo" },
+  us: { id: "scene_us_overview", text: "家庭全球资产总账 · 港美A股与黄金配比测算", url: "/pages/workspace/index?tab=overview" },
+  gold: { id: "scene_gold_stress", text: "黄金抗跌测算 · 配 10%/20% 黄金少亏多少", url: "/pages/workspace/index?tab=overview&sub=stress" },
+  guru: { id: "scene_guru_watch", text: "顶级机构低估共识雷达 · 哪些好公司正便宜", url: "/pages/workspace/index?tab=watch" },
 };
 
 // 跨页内存缓存：同一份快照版本内反复进出某栏目时直接命中，零重复计算。
@@ -5164,9 +5211,9 @@ Page({
     usHotHint: "",
     usFilingsList: [],
     usFilingsCount: 0,
-    // A股收息专属：3大主Tab（收息选股/红利ETF/派息月历）+ 选股内4轻量胶囊（稳分红/高股息/低位优先/全部20只）
+    // A股收息专属：3大主Tab（收息选股/红利ETF/派息月历）+ 选股内4轻量胶囊（高性价比/高股息/稳分红/全部20只）
     aSubTab: "picks",
-    aPickFilter: "stable",
+    aPickFilter: "low",
     aPickList: [],
     aPickTotal: 0,
     aShowAllPicks: false,
@@ -5370,7 +5417,7 @@ Page({
           id: "settled",
           group: "settled",
           title: "申购结束观察",
-          help: settledCount > 0 ? `已配发 ${settledCount} 只 · 暗盘/首日观察中` : "暂无已配发新股",
+          help: settledCount > 0 ? `已配发 ${settledCount} 只 · 上市前夜暗盘/首日观察中` : "暂无已配发新股",
           enabled: settledCount > 0,
         },
       ];
@@ -5528,9 +5575,9 @@ Page({
         const aModule = cached.aModule;
         this._aModule = aModule;
         const wan = this.data.aPrincipalWan || 10;
-        const pickFilter = this.data.aPickFilter || "stable";
+        const pickFilter = this.data.aPickFilter || "low";
         const pickSource = this.resolveAPickPool(aModule, pickFilter);
-        const pickWithWan = withPrincipalWan(pickSource, wan);
+        const pickWithWan = slimAPickRows(withPrincipalWan(pickSource, wan));
         this._aPickFull = pickWithWan;
         const showAllP = this.data.aShowAllPicks || pickFilter === "stable" || pickFilter === "yield";
         const isEtfTab = this.data.aSubTab === "etf";
@@ -5995,9 +6042,9 @@ Page({
     const mod = this._aModule;
     const wan = this.data.aPrincipalWan || 10;
     if (id === "picks" && mod) {
-      const pickFilter = this.data.aPickFilter || "stable";
+      const pickFilter = this.data.aPickFilter || "low";
       const pool = this.resolveAPickPool(mod, pickFilter);
-      const listW = withPrincipalWan(pool, wan);
+      const listW = slimAPickRows(withPrincipalWan(pool, wan));
       this._aPickFull = listW;
       const showAllP = this.data.aShowAllPicks || pickFilter === "stable" || pickFilter === "yield";
       patch.aPickList = showAllP ? listW : listW.slice(0, 8);
@@ -6032,12 +6079,12 @@ Page({
     track("section_tab", { market: "a", tab: String(id) });
   },
   switchAPickFilter(event) {
-    const filterId = String(event.currentTarget.dataset.filter || "stable");
+    const filterId = String(event.currentTarget.dataset.filter || "low");
     if (filterId === this.data.aPickFilter) return;
     const mod = this._aModule;
     const wan = this.data.aPrincipalWan || 10;
     const pool = this.resolveAPickPool(mod, filterId);
-    const listW = withPrincipalWan(pool, wan);
+    const listW = slimAPickRows(withPrincipalWan(pool, wan));
     this._aPickFull = listW;
     const showAllP = filterId === "stable" || filterId === "yield";
     this.setData({
@@ -6077,7 +6124,7 @@ Page({
     const tax10 = Math.round(annualNum * 0.1);
     this.setData({
       answerSheet: {
-        title: "A股红利税免税规则",
+        title: "A股红利税免税说明",
         lines: [
           { key: "t1", text: "持股 ≤ 1个月：红利税 20%（卖出时补扣）" },
           { key: "t2", text: "持股 1个月 ~ 1年：红利税 10%（卖出时补扣）" },
@@ -6102,7 +6149,7 @@ Page({
     track("section_tab", { market: "a", tab: `cal_${m}` });
   },
   selectAPrincipal(event) {
-    const wan = Number(event.currentTarget.dataset.wan) || 1;
+    const wan = Number(event.currentTarget.dataset.wan) || 10;
     if (wan === this.data.aPrincipalWan) return;
     const mod = this._aModule;
     const patch = { aPrincipalWan: wan };
@@ -6114,18 +6161,17 @@ Page({
         const y = row.historicalYield != null ? row.historicalYield : row.sortYield;
         if (y != null && Number.isFinite(y) && y > 0) {
           const annual = Math.round(y * 100 * safeWan);
-          patch[`${fieldKey}[${idx}].annualPer10kText`] = formatPrincipalIncome(y, safeWan);
-          patch[`${fieldKey}[${idx}].cashShortText`] = `${safeWan}万年领 ¥${annual.toLocaleString("en-US")}`;
+          patch[`${fieldKey}[${idx}].cashShortText`] = `${safeWan}万约领 ¥${annual.toLocaleString("en-US")}/年`;
         }
       });
     };
     if (mod) {
       const tab = this.data.aSubTab;
-      const pickFilter = this.data.aPickFilter || "stable";
+      const pickFilter = this.data.aPickFilter || "low";
       const activePool = this.resolveAPickPool(mod, pickFilter);
       patch.aLifeSummary = buildLifeSummaryLine(activePool, wan);
       patch.aCashHero = buildACashHero(activePool, wan, mod.bondYield10y);
-      if (Array.isArray(this._aPickFull)) this._aPickFull = withPrincipalWan(this._aPickFull, wan);
+      if (Array.isArray(this._aPickFull)) this._aPickFull = slimAPickRows(withPrincipalWan(this._aPickFull, wan));
       patchListCashFields("aPickList", this.data.aPickList);
       if (tab === "calendar") {
         const cal = mod.calendar;
@@ -6203,7 +6249,7 @@ Page({
     const filterId = String(event.currentTarget.dataset.filter || "all");
     if (filterId === this.data.aAllFilter) return;
     const all = (this._aModule && this._aModule.allList) || this._aAllList || [];
-    const wan = this.data.aPrincipalWan || 1;
+    const wan = this.data.aPrincipalWan || 10;
     const fullA = withPrincipalWan(this.applyAView(all, filterId, this.data.aAllSort), wan);
     this._aAllList = fullA;
     this.setData({
@@ -6219,14 +6265,15 @@ Page({
     const all = (this._aModule && this._aModule.allList) || this._aAllList || [];
     const wan = this.data.aPrincipalWan || 10;
     const fullA = withPrincipalWan(this.applyAView(all, this.data.aAllFilter, sortId), wan);
+    const slimFullA = slimAPickRows(fullA);
     this._aAllList = fullA;
-    this._aPickFull = fullA;
+    this._aPickFull = slimFullA;
     this.setData({
       aAllSort: sortId,
       aAllTotal: fullA.length,
       aAllShown: this.data.aShowAllPool ? fullA : fullA.slice(0, 8),
-      aPickTotal: fullA.length,
-      aPickList: this.data.aShowAllPicks ? fullA : fullA.slice(0, 8),
+      aPickTotal: slimFullA.length,
+      aPickList: this.data.aShowAllPicks ? slimFullA : slimFullA.slice(0, 8),
     });
     track("section_tab", { market: "a", tab: `sort_${sortId}` });
   },

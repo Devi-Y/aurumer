@@ -506,7 +506,7 @@
         </view>
         <text wx:if="{{view.dynamics.heat}}" class="module-answer">{{view.dynamics.heat}}</text>
         <view class="section-card" wx:if="{{view.dynamics.filingCards && view.dynamics.filingCards.length}}">
-          <text class="block-title">SEC 公开公告</text>
+          <text class="block-title">美国证监会公开公告</text>
           <view
             wx:for="{{view.dynamics.filingCards}}"
             wx:key="key"
@@ -584,12 +584,12 @@
             <view class="div-calc-metric">
               <text class="div-calc-k">年度税前分红</text>
               <text class="div-calc-v">{{dividendCalcView.cashText}}</text>
-              <text class="div-life-tag">息覆生活 · {{dividendCalcView.lifeTag}}</text>
+              <text class="div-life-tag">分红体感 · {{dividendCalcView.lifeTag}}</text>
             </view>
             <view class="div-calc-metric">
               <text class="div-calc-k">{{dividendCalcView.costLabel}}</text>
               <text class="div-calc-v is-sub">{{dividendCalcView.costText}}</text>
-              <text class="div-sub-tag">{{dividendCalcView.costDiffText}} · {{dividendYears || 1}}年摊薄至 {{dividendCalcView.dilutedCostText}}/{{dividendCalcView.unitWord || '股'}}</text>
+              <text class="div-sub-tag">{{dividendCalcView.costDiffText}} · 领息{{dividendYears || 1}}年每股成本降至 {{dividendCalcView.dilutedCostText}}</text>
             </view>
           </view>
           <view class="drip-box">
@@ -613,7 +613,7 @@
                   <text class="drip-v is-green">{{dividendCalcView.dripCashText}}</text>
                 </view>
                 <view class="drip-stat">
-                  <text class="drip-k">相对本金息率</text>
+                  <text class="drip-k">届时年化息率</text>
                   <text class="drip-v is-blue">{{dividendCalcView.yocText}}</text>
                 </view>
               </view>
@@ -626,7 +626,7 @@
         <view wx:else class="module-empty">当前没有足够的分红数据。</view>
         <view wx:if="{{moreChartsExpanded && view.recentDistributions && view.recentDistributions.length}}" class="section-card dist-log-card">
           <view class="div-calc-head">
-            <text class="block-title">近期历次除息派现记录</text>
+            <text class="block-title">近期历次分红除息记录</text>
             <text class="div-calc-year">官方分红方案</text>
           </view>
           <view wx:for="{{view.recentDistributions}}" wx:key="key" class="dist-log-row">
@@ -646,7 +646,7 @@
         <text class="module-title">申购参考</text>
         <view wx:if="{{view.hkDecision}}" class="section-card hk-sub-advice-card">
           <view class="ref-plan-head">
-            <text class="block-title">中签率与杠杆建议</text>
+            <text class="block-title">中签率与申购方式建议</text>
             <text class="verdict-stamp tone-{{view.hkDecision.leverageTone}}">{{view.hkDecision.leverageShort}}</text>
           </view>
           <view class="hk-visual-kv-grid">
@@ -662,7 +662,7 @@
         </view>
         <view wx:if="{{hkIpoCalcView}}" class="section-card div-calc-card hk-calc-card">
           <view class="div-calc-head">
-            <text class="block-title">打新本金与回本算账</text>
+            <text class="block-title">打新本金与保本算账</text>
             <text class="div-calc-year">{{hkIpoCalcView.lotsText}}</text>
           </view>
           <view class="div-calc-pills hk-calc-pills">
@@ -677,9 +677,9 @@
               <text class="div-sub-tag">{{hkIpoCalcView.costNote}}</text>
             </view>
             <view class="div-calc-metric">
-              <text class="div-calc-k">中1手回本涨幅</text>
+              <text class="div-calc-k">中1手保本涨幅</text>
               <text class="div-calc-v is-blue">{{hkIpoCalcView.breakevenText}}</text>
-              <text class="div-sub-tag">含规费与融资息</text>
+              <text class="div-sub-tag">含手续费与借钱利息</text>
             </view>
           </view>
           <view wx:if="{{hkIpoCalcView.scenarios && hkIpoCalcView.scenarios.length}}" class="ipo-scen-strip">

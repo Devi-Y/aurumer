@@ -117,14 +117,17 @@
                 <text class="hk-cmp-code">{{item.code}}</text>
               </view>
               <view class="hk-cmp-head-right">
-                <text class="hk-badge tone-{{item.tone}}">{{item.statusLabel}}</text>
+                <view class="hk-badge tone-{{item.tone}}">
+                  <text class="hk-badge-dot" aria-hidden="true"></text>
+                  <text>{{item.statusLabel}}</text>
+                </view>
                 <text class="hk-cmp-more">详情 ›</text>
               </view>
             </view>
 
             <view wx:if="{{item.compactPills && item.compactPills.length}}" class="hk-cmp-pills">
               <text wx:for="{{item.compactPills}}" wx:for-item="pill" wx:key="*this" class="hk-cmp-pill">{{pill}}</text>
-              <text class="hk-cmp-window">{{item.applyWindowText}}</text>
+              <text class="hk-cmp-window">{{item.deadlineLabel || item.applyWindowText}}</text>
             </view>
 
             <view class="hk-cmp-stat-row">
@@ -136,11 +139,11 @@
 
             <view wx:if="{{item.decisionScore || item.breakevenText}}" class="hk-cmp-score-line">
               <view wx:if="{{item.decisionScore}}" class="hk-score-meter is-compact" aria-hidden="true">
-                <text class="hk-score-k">评分</text>
+                <text class="hk-score-k">五维评分</text>
                 <view class="hk-score-track"><view class="hk-score-fill tone-{{item.tone}}" style="width: {{item.decisionScore}}%;"></view></view>
                 <text class="hk-score-v">{{item.decisionScore}}分</text>
               </view>
-              <text class="hk-cmp-be">{{item.breakevenText || '已截止 · 盯暗盘'}}</text>
+              <text class="hk-cmp-be">{{item.breakevenText || '已截止 · 盯上市前夜暗盘'}}</text>
             </view>
           </block>
 
@@ -148,9 +151,12 @@
             <view class="hk-row-between">
               <view class="hk-row-name-wrap">
                 <text class="hk-stock-name">{{item.name}}</text>
-                <text class="hk-stock-subline">{{item.code}} · {{item.applyWindowText || item.deadlineLabel}}</text>
+                <text class="hk-stock-subline">{{item.code}} · {{item.deadlineLabel}}{{item.countdownPill ? ' · ' + item.countdownPill : ''}}</text>
               </view>
-              <text class="hk-badge tone-{{item.tone}}">{{item.statusLabel}}</text>
+              <view class="hk-badge tone-{{item.tone}}">
+                <text class="hk-badge-dot" aria-hidden="true"></text>
+                <text>{{item.statusLabel}}</text>
+              </view>
             </view>
 
             <view wx:if="{{item.compactPills && item.compactPills.length}}" class="hk-cmp-pills">
@@ -315,7 +321,7 @@
       <!-- 对标富途牛牛 × 涨乐全球通：前夜暗盘 · 首日 · 首周三阶段胜率与均涨对比图 -->
       <view wx:if="{{hkStageCompare.length}}" class="hk-stage-cmp-box">
         <view class="guru-conc-head">
-          <text class="guru-conc-title">暗盘 · 首日 · 首周全周期对照</text>
+          <text class="guru-conc-title">上市前夜暗盘 · 首日 · 首周全周期对照</text>
           <text class="guru-conc-sum">历史样本客观统计</text>
         </view>
         <view class="hk-stage-cmp-rows">
@@ -380,12 +386,12 @@
         <text class="sort-pill {{hkHistorySort === 'latest' ? 'is-active' : ''}}" data-sort="latest" bindtap="sortHkHistory" aria-role="button">按最新</text>
         <text class="sort-pill {{hkHistorySort === 'firstDay' ? 'is-active' : ''}}" data-sort="firstDay" bindtap="sortHkHistory" aria-role="button">首日涨幅榜</text>
         <text class="sort-pill {{hkHistorySort === 'pnl' ? 'is-active' : ''}}" data-sort="pnl" bindtap="sortHkHistory" aria-role="button">一手赚钱榜</text>
-        <text class="sort-pill {{hkHistorySort === 'drop' ? 'is-active' : ''}}" data-sort="drop" bindtap="sortHkHistory" aria-role="button">破发复盘</text>
+        <text class="sort-pill {{hkHistorySort === 'drop' ? 'is-active' : ''}}" data-sort="drop" bindtap="sortHkHistory" aria-role="button">跌破发行价</text>
       </view>
       <view wx:if="{{hkHistoryRows.length}}" class="hk-scoreboard">
         <view class="hk-sb-head">
           <text class="hk-sb-col-name">已上市新股</text>
-          <text class="hk-sb-col-num">暗盘</text>
+          <text class="hk-sb-col-num">前夜暗盘</text>
           <text class="hk-sb-col-num">首日</text>
           <text class="hk-sb-col-pnl">打中一手</text>
         </view>
@@ -483,7 +489,7 @@
         <view wx:if="{{hkPlaybook.tierTable.length}}" class="hk-pb-table">
           <view class="hk-pb-th">
             <text class="hk-pb-c1">抢购热度</text>
-            <text class="hk-pb-c2">1手/大额签</text>
+            <text class="hk-pb-c2">1手/大额中签率</text>
             <text class="hk-pb-c2">首日胜率</text>
             <text class="hk-pb-c3">申购策略</text>
           </view>
@@ -670,11 +676,7 @@
                 <text class="code-pill">{{item.symbol}}</text>
               </view>
               <view class="us-etf-meta-line">
-                <text class="us-etf-role">{{item.feeAndReturn || item.role}}</text>
-                <view wx:if="{{item.hasPos52}}" class="mini-pos-track" aria-hidden="true">
-                  <view class="mini-pos-fill" style="width: {{item.pos52Pct}}%;"></view>
-                  <view class="mini-pos-dot tone-{{item.pos52Tone}}" style="left: {{item.pos52Pct}}%;"></view>
-                </view>
+                <text class="us-etf-role">{{item.plainRoleLine || item.role || item.feeAndReturn}}</text>
               </view>
             </view>
             <image wx:if="{{item.sparkSrc}}" class="us-etf-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
@@ -918,7 +920,7 @@
         </view>
         <view class="guru-conc-head">
           <text class="guru-conc-title">美股 6 大宽基与月派高息 ETF</text>
-          <text class="guru-conc-sum">费率 · 息率 · 52周高低位置</text>
+          <text class="guru-conc-sum">定位 · 年费 · 实时息率</text>
         </view>
         <view
           wx:for="{{usEtfList}}"
@@ -937,11 +939,7 @@
               <text wx:if="{{item.yieldText}}" class="a-action-pill tone-worth">{{item.yieldText}}</text>
             </view>
             <view class="us-etf-meta-line">
-              <text class="us-etf-role">{{item.feeAndReturn || item.role}}</text>
-              <view wx:if="{{item.hasPos52}}" class="mini-pos-track is-etf-pos" aria-hidden="true">
-                <view class="mini-pos-fill" style="width: {{item.pos52Pct}}%;"></view>
-                <view class="mini-pos-dot tone-{{item.pos52Tone}}" style="left: {{item.pos52Pct}}%;"></view>
-              </view>
+              <text class="us-etf-role">{{item.plainRoleLine || item.role || item.feeAndReturn}}</text>
             </view>
           </view>
           <image wx:if="{{item.sparkSrc}}" class="us-etf-spark" src="{{item.sparkSrc}}" mode="scaleToFill" aria-hidden="true"></image>
@@ -1121,15 +1119,15 @@
     </view>
 
     <block wx:if="{{aSubTab === 'picks'}}">
-      <!-- 深海蓝私行现金流主卡：投入本金 + 大号年领 & 12月微柱图 + 国债息差双进度条 + 近期除息/免税规则 -->
+      <!-- 深海蓝私行现金流主卡（极简2层呼吸感：本金与年领+12月微柱+一句息差副标 / 近期发钱预告与免税说明） -->
       <view wx:if="{{aCashHero}}" class="a-pb-hero a-cash-hero">
         <view class="a-pb-row1">
           <text class="a-pb-lbl">投入本金</text>
           <view class="a-pb-pills">
             <text class="a-pb-pill {{aPrincipalWan === 1 ? 'is-active' : ''}}" data-wan="1" bindtap="selectAPrincipal" aria-role="button">1万</text>
-            <text class="a-pb-pill {{aPrincipalWan === 5 ? 'is-active' : ''}}" data-wan="5" bindtap="selectAPrincipal" aria-role="button">5万</text>
             <text class="a-pb-pill {{aPrincipalWan === 10 ? 'is-active' : ''}}" data-wan="10" bindtap="selectAPrincipal" aria-role="button">10万</text>
             <text class="a-pb-pill {{aPrincipalWan === 50 ? 'is-active' : ''}}" data-wan="50" bindtap="selectAPrincipal" aria-role="button">50万</text>
+            <text class="a-pb-pill {{aPrincipalWan === 100 ? 'is-active' : ''}}" data-wan="100" bindtap="selectAPrincipal" aria-role="button">100万</text>
           </view>
         </view>
 
@@ -1139,7 +1137,6 @@
               <text class="a-pb-annual">{{aCashHero.annualText}}</text>
               <text class="a-pb-unit">/年</text>
             </view>
-            <text class="a-pb-sub">月均 {{aCashHero.monthlyText}} · 均息 {{aCashHero.avgYieldText}}</text>
           </view>
           <view
             wx:if="{{aCashHero.rhythmBars && aCashHero.rhythmBars.length}}"
@@ -1165,38 +1162,19 @@
           </view>
         </view>
 
-        <view wx:if="{{aCashHero.bondVisual}}" class="a-pb-row3">
-          <view class="a-pb-bond-bars">
-            <view class="a-pb-bbar-line">
-              <text class="a-pb-bbar-k">收息组合 {{aCashHero.avgYieldText}}</text>
-              <view class="a-pb-bbar-track">
-                <view class="a-pb-bbar-fill is-gold" style="width: {{aCashHero.bondVisual.equityPct}}%;"></view>
-              </view>
-            </view>
-            <view class="a-pb-bbar-line">
-              <text class="a-pb-bbar-k is-muted">10年国债 {{aCashHero.bondVisual.bondYieldText}}</text>
-              <view class="a-pb-bbar-track">
-                <view class="a-pb-bbar-fill is-slate" style="width: {{aCashHero.bondVisual.bondPct}}%;"></view>
-              </view>
-            </view>
-          </view>
-          <view class="a-pb-bond-extra">
-            <text class="a-pb-extra-k">比国债多领</text>
-            <text class="a-pb-extra-v">{{aCashHero.bondVisual.extraBadge}}</text>
-          </view>
-        </view>
+        <text class="a-pb-subline">{{aCashHero.heroSubline}}</text>
 
         <view class="a-pb-row4">
-          <text class="a-pb-upcoming" bindtap="openAUpcomingStock">{{aUpcomingHero ? aUpcomingHero.text : '全年多月除息 · 点右上柱图查派息月历'}}</text>
-          <text class="a-pb-tax-btn" catchtap="openADividendTaxSheet" role="button" aria-role="button">免税规则 ⓘ</text>
+          <text class="a-pb-upcoming" bindtap="openAUpcomingStock">{{aUpcomingHero ? aUpcomingHero.text : '全年多月发钱 · 点右上柱图查派息月历'}}</text>
+          <text class="a-pb-tax-btn" catchtap="openADividendTaxSheet" role="button" aria-role="button">免税说明 ⓘ</text>
         </view>
       </view>
 
-      <!-- 4个轻量筛选胶囊（单行居中，零折行） -->
+      <!-- 4个轻量筛选胶囊（默认高性价比，单行居中，零折行） -->
       <view class="a-pick-pills">
-        <text class="a-pick-pill a-sort-pill {{aPickFilter === 'stable' ? 'is-active' : ''}}" data-filter="stable" data-sort="stable" bindtap="switchAPickFilter" role="button" aria-role="button">稳分红</text>
+        <text class="a-pick-pill a-sort-pill {{aPickFilter === 'low' ? 'is-active' : ''}}" data-filter="low" data-sort="low" bindtap="switchAPickFilter" role="button" aria-role="button">高性价比</text>
         <text class="a-pick-pill a-sort-pill {{aPickFilter === 'yield' ? 'is-active' : ''}}" data-filter="yield" data-sort="yield" bindtap="switchAPickFilter" role="button" aria-role="button">高股息</text>
-        <text class="a-pick-pill a-sort-pill {{aPickFilter === 'low' ? 'is-active' : ''}}" data-filter="low" data-sort="low" bindtap="switchAPickFilter" role="button" aria-role="button">低位优先</text>
+        <text class="a-pick-pill a-sort-pill {{aPickFilter === 'stable' ? 'is-active' : ''}}" data-filter="stable" data-sort="stable" bindtap="switchAPickFilter" role="button" aria-role="button">稳分红</text>
         <text class="a-pick-pill a-sort-pill {{aPickFilter === 'all' ? 'is-active' : ''}}" data-filter="all" data-sort="all" bindtap="switchAPickFilter" role="button" aria-role="button">全部20只</text>
       </view>
 
@@ -1207,7 +1185,7 @@
         <text class="sort-pill {{aAllSort === 'pb' ? 'is-active' : ''}}" data-sort="pb" bindtap="sortAAll" aria-role="button">市净率低</text>
       </view>
 
-      <!-- 3列决策股票行：左（排名+名称+买点胶囊+代码月份+连派说明）/ 中（60日折线+5年稳派点阵）/ 右（股息率+动态年领+现价涨跌） -->
+      <!-- 极简2列息记风股票行：左（排名+名称+状态签 / 1行大白话副标）| 右（年化息率+动态年领+现价涨跌） -->
       <view class="a-rows a-flat-card a-dec-list" wx:if="{{aPickList.length}}">
         <view
           wx:for="{{aPickList}}"
@@ -1225,16 +1203,7 @@
               <text class="a-stock-name">{{item.name}}</text>
               <text class="a-zone-pill tone-{{item.actionTone}}">{{item.actionTag}}</text>
             </view>
-            <text class="a-dec-l2">{{item.codeShort}}{{item.payoutMonthsTag ? ' · ' + item.payoutMonthsTag : ''}}</text>
-            <text class="a-dec-l3 {{item.hasUpcomingEx ? 'is-upcoming' : ''}}">{{item.stabilityNote}}</text>
-          </view>
-
-          <view class="a-dec-mid" aria-hidden="true">
-            <image wx:if="{{item.cleanSparkSrc}}" class="a-dec-spark" src="{{item.cleanSparkSrc}}" mode="scaleToFill"></image>
-            <view wx:else class="a-dec-spark"></view>
-            <view wx:if="{{item.yearDots && item.yearDots.length}}" class="a-dec-dots">
-              <view wx:for="{{item.yearDots}}" wx:for-item="dot" wx:key="year" class="a-dec-dot is-{{dot.state}}"></view>
-            </view>
+            <text class="a-dec-l2 {{item.hasUpcomingEx ? 'is-upcoming' : ''}}">{{item.plainSubline}}</text>
           </view>
 
           <view class="a-dec-right">
@@ -1258,7 +1227,7 @@
         </view>
 
         <view class="a-etf-nudge" bindtap="jumpToAFundKline" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" role="button" aria-role="button">
-          <text class="a-etf-nudge-txt">不想选个股？对比 3 只红利ETF（年息最高 {{aEtfTopYieldText}}）</text>
+          <text class="a-etf-nudge-txt">不想挑个股？买一篮子红利ETF更省心（年息最高 {{aEtfTopYieldText}}）</text>
           <text class="a-etf-nudge-go">›</text>
         </view>
       </view>
@@ -1271,9 +1240,9 @@
           <text class="a-calc-label">投入本金</text>
           <view class="a-calc-pills">
             <text class="a-calc-pill {{aPrincipalWan === 1 ? 'is-active' : ''}}" data-wan="1" bindtap="selectAPrincipal" aria-role="button">1万</text>
-            <text class="a-calc-pill {{aPrincipalWan === 5 ? 'is-active' : ''}}" data-wan="5" bindtap="selectAPrincipal" aria-role="button">5万</text>
             <text class="a-calc-pill {{aPrincipalWan === 10 ? 'is-active' : ''}}" data-wan="10" bindtap="selectAPrincipal" aria-role="button">10万</text>
             <text class="a-calc-pill {{aPrincipalWan === 50 ? 'is-active' : ''}}" data-wan="50" bindtap="selectAPrincipal" aria-role="button">50万</text>
+            <text class="a-calc-pill {{aPrincipalWan === 100 ? 'is-active' : ''}}" data-wan="100" bindtap="selectAPrincipal" aria-role="button">100万</text>
           </view>
         </view>
       </view>
@@ -1383,6 +1352,10 @@
     </block>
 
     <block wx:if="{{aSubTab === 'etf'}}">
+      <view class="a-etf-guide">
+        <text class="a-etf-guide-dot" aria-hidden="true"></text>
+        <text class="a-etf-guide-text">不想挑个股，买一篮子红利 ETF 更省心</text>
+      </view>
       <!-- 顶部 3 只主力红利 ETF 横向对比白卡（点击联动切换下方交互式 K 线） -->
       <view wx:if="{{aFunds.length}}" class="a-etf-cmp-card a-flat-card">
         <view class="a-etf-cmp-head">
@@ -1528,16 +1501,16 @@
       hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
       role="button"
       aria-role="button"
-      aria-label="黄金 4 渠道买法比价，ETF、积存金、金条、金饰立算省多少"
+      aria-label="买金省钱对比，黄金ETF、积存金、金条、金饰怎么买最划算"
     >
       <view class="gold-chan-entry-body">
         <view class="gold-chan-entry-head">
           <text class="gold-chan-entry-dot" aria-hidden="true"></text>
-          <text class="gold-chan-entry-title">黄金 4 渠道买法比价</text>
+          <text class="gold-chan-entry-title">买金省钱对比</text>
         </view>
-        <text class="gold-chan-entry-sub">ETF / 积存金 / 金条 / 金饰立算省多少</text>
+        <text class="gold-chan-entry-sub">黄金ETF / 积存金 / 金条 / 金饰怎么买最划算</text>
       </view>
-      <text class="gold-chan-entry-arrow" aria-hidden="true">›</text>
+      <text class="gold-chan-entry-cta" aria-hidden="true">去比价 ›</text>
     </view>
 
     <!-- 极简K线卡：无冗长均线表头、无按住滑动文字提示 -->

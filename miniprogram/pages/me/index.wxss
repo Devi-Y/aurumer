@@ -267,6 +267,14 @@
   line-height: 1.55;
 }
 
+.consult-wechat-hint {
+  font-size: 22rpx;
+  color: #8C631E;
+  font-weight: 640;
+  text-align: center;
+  line-height: 1.45;
+}
+
 .vpc-badge {
   position: absolute;
   top: -18rpx;
@@ -469,6 +477,50 @@
   font-weight: 700;
   color: #8C631E;
   text-align: center;
+}
+
+.me-yue-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(180deg, #FFFDF8 0%, #FBF4E4 100%);
+  border: 1rpx solid rgba(197, 160, 89, 0.48);
+}
+
+.me-yue-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.me-yue-title {
+  color: #102B48;
+  font-size: 26rpx;
+  font-weight: 820;
+  line-height: 1.3;
+}
+
+.me-yue-sub {
+  color: #8C631E;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.me-yue-pill {
+  flex-shrink: 0;
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: #102B48;
+  color: #F5DFBB;
+  font-size: 22rpx;
+  font-weight: 780;
+  white-space: nowrap;
 }
 
 .me-sub-links {
@@ -875,6 +927,7 @@ button.ps-avatar-card:not([size='mini']) {
   color: #102B48;
   font-size: 30rpx;
   font-weight: 800;
+  text-align: center;
 }
 
 .qr-image {
@@ -883,8 +936,10 @@ button.ps-avatar-card:not([size='mini']) {
 }
 
 .qr-hint {
-  color: #64748B;
+  color: #475569;
   font-size: 24rpx;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .qr-close {

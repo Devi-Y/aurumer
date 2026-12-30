@@ -581,49 +581,79 @@
 
 .community-consult-card {
   display: flex;
-  margin: 0 22rpx 12rpx;
-  padding: 24rpx 28rpx;
+  margin: 0 22rpx 14rpx;
+  padding: 28rpx;
   flex-direction: column;
-  gap: 10rpx;
+  gap: 12rpx;
   border-radius: 24rpx;
-  background: #ffffff;
-  border: 1rpx solid #EFECE6;
+  background: linear-gradient(135deg, #102B48 0%, #193D66 100%);
+  border: 1rpx solid rgba(197, 160, 89, 0.52);
+  box-shadow: 0 12rpx 28rpx rgba(16, 43, 72, 0.14);
 }
 
-.consult-row {
+.consult-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.consult-top-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  gap: 12rpx;
 }
 
-.consult-left {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  flex-direction: column;
-  gap: 4rpx;
+.consult-kicker {
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  background: rgba(197, 160, 89, 0.18);
+  border: 1rpx solid rgba(245, 223, 187, 0.34);
+  color: #F5DFBB;
+  font-size: 21rpx;
+  font-weight: 740;
 }
 
 .consult-title {
-  color: #102B48;
-  font-size: 28rpx;
-  font-weight: 760;
+  color: #FFFDF8;
+  font-size: 30rpx;
+  font-weight: 820;
+  line-height: 1.32;
+}
+
+.consult-sub {
+  color: #F5DFBB;
+  font-size: 23rpx;
+  font-weight: 620;
+  line-height: 1.48;
+}
+
+.consult-disclosure {
+  color: rgba(226, 236, 250, 0.76);
+  font-size: 21rpx;
+  line-height: 1.45;
 }
 
 .consult-action {
   flex: none;
-  padding: 10rpx 20rpx;
+  padding: 10rpx 22rpx;
   border-radius: 999rpx;
-  background: #F6EFE0;
+  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
   color: #102B48;
-  font-size: 24rpx;
-  font-weight: 740;
+  font-size: 23rpx;
+  font-weight: 820;
+  white-space: nowrap;
 }
 
 .admin-row {
-  padding-top: 10rpx;
-  border-top: 1rpx solid #EFECE6;
+  padding-top: 12rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.16);
+}
+
+.consult-admin-link {
+  color: #F5DFBB;
+  font-size: 24rpx;
+  font-weight: 720;
 }
 
 .sec-muted,
@@ -676,9 +706,17 @@
 
 .qr-hint {
   color: #334155;
-  font-size: 26rpx;
+  font-size: 25rpx;
   font-weight: 600;
+  line-height: 1.5;
   text-align: center;
+}
+
+.qr-copy-link {
+  color: #8C631E;
+  font-size: 24rpx;
+  font-weight: 740;
+  padding: 6rpx 16rpx;
 }
 
 .qr-close {

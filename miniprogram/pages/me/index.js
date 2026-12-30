@@ -43,8 +43,8 @@ const VIP_PERKS = Array.isArray(COMMUNITY.mePerks) && COMMUNITY.mePerks.length
       iconKey: "perkShield",
       highlight: true,
       kind: "tool",
-      title: "家庭总账与一页内参",
-      sub: "股债金配比 · 黄金压测与内参",
+      title: "家庭总账与买金比价",
+      sub: "股债金总账 · 买金比价与内参",
       url: "/pages/workspace/index?tab=overview",
     },
     {
@@ -59,16 +59,16 @@ const VIP_PERKS = Array.isArray(COMMUNITY.mePerks) && COMMUNITY.mePerks.length
       id: "ipo",
       iconKey: "perkLedger",
       kind: "tool",
-      title: "打新账本与红黑榜",
-      sub: "融资打和 · 战绩账本与保荐榜",
+      title: "打新算账与避雷红黑榜",
+      sub: "打新保本测算 · 账本与保荐榜",
       url: "/pages/workspace/index?tab=ipo",
     },
     {
       id: "overseas",
       iconKey: "perkGlobe",
       kind: "tool",
-      title: "高才与红利税差清单",
-      sub: "7年账 · 红利税差与行前清单",
+      title: "高才成本与红利省税",
+      sub: "7年账 · 红利省税与行前清单",
       url: "/pages/workspace/index?tab=overseas",
     },
     {
@@ -83,8 +83,8 @@ const VIP_PERKS = Array.isArray(COMMUNITY.mePerks) && COMMUNITY.mePerks.length
       id: "club",
       iconKey: "perkClub",
       kind: "club",
-      title: "会员群与主理人1v1",
-      sub: "招股暗盘提醒 · 365天答疑",
+      title: "进群交流与线下见面",
+      sub: "添加岳老师微信·同频圈与线下聚会",
       url: "/pages/community/index",
     },
   ];
@@ -698,7 +698,7 @@ Page({
       return;
     }
     if (this.data.consultOnlyMode) {
-      this.copyConsultWechat();
+      this.openConsultQrModal();
       return;
     }
     const hadSeatBefore = Boolean(this.data.seatReady && this.data.joinedCount !== null);
@@ -719,7 +719,7 @@ Page({
       return;
     }
     if (this.data.consultOnlyMode) {
-      this.copyConsultWechat();
+      this.openConsultQrModal();
       return;
     }
     if (!this.data.seatReady || this.data.joinedCount === null) {
@@ -781,16 +781,18 @@ Page({
     if (this.data.qrReady) {
       this.setData({ showConsultQr: true });
       track("offer_qr_open", { id: "paid-group", from: "me_free" });
+      this.copyConsultWechat(true);
       return;
     }
-    openPage("/pages/community/index");
+    this.copyConsultWechat(false);
   },
 
   keepPaidQrOpen() {},
 
-  copyConsultWechat() {
+  copyConsultWechat(fromModal = false) {
+    const silentFallback = fromModal === true;
     if (!this.data.consultWechat || typeof wx === "undefined" || typeof wx.setClipboardData !== "function") {
-      openPage("/pages/community/index");
+      if (!silentFallback) openPage("/pages/community/index");
       return;
     }
     wx.setClipboardData({
@@ -798,7 +800,9 @@ Page({
       success: () => {
         this.setData({ copiedWechat: true });
         track("service_copy", { id: "paid-group", from: "me" });
-        wx.showToast({ title: "已复制主理人微信号", icon: "none" });
+        if (typeof wx.showToast === "function") {
+          wx.showToast({ title: "已复制岳老师微信号", icon: "none" });
+        }
       },
     });
   },
@@ -829,6 +833,6 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: "望岳｜个人中心与年度陪伴群", path: "/pages/index/index" };
+    return { title: "望岳｜个人中心 · 进群交流与线下见面", path: "/pages/index/index" };
   },
 });

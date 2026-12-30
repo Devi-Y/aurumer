@@ -162,7 +162,7 @@ const IPO_OWN_CAP_OPTIONS = [
 ];
 
 const IPO_RATE_OPTIONS = [
-  { id: 0, label: "0% FINI" },
+  { id: 0, label: "免息打新(0%)" },
   { id: 3.88, label: "3.88%" },
   { id: 5.5, label: "5.50%" },
 ];
@@ -231,14 +231,14 @@ const TAXDIFF_YIELD_OPTIONS = [
 const TAXDIFF_TYPE_OPTIONS = [
   { id: "hk_h", label: "港股 H 股" },
   { id: "hk_red", label: "红筹/港本地" },
-  { id: "us_w8", label: "美股 W-8BEN" },
+  { id: "us_w8", label: "美股免多扣税(W-8BEN)" },
 ];
 
 const RADAR_FILTER_OPTIONS = [
-  { id: "all", label: "全部交叉", free: true },
+  { id: "all", label: "全部标的", free: true },
   { id: "consensus", label: "≥2家共识", free: false },
   { id: "low", label: "低位≤35%", free: false },
-  { id: "added", label: "季报增持", free: false },
+  { id: "added", label: "季报加仓", free: false },
 ];
 
 const GURU_QUADRANT_OPTIONS = [
@@ -1852,7 +1852,7 @@ Page({
     if (!opt) return;
     if (!this.data.joinedGroup && !opt.free) {
       this.setData({
-        goldChanLockPrompt: this.lockText(`${opt.label}档位黄金 4 渠道精算属年度会员权益 · 解锁年度会员 ›`),
+        goldChanLockPrompt: this.lockText(`${opt.label}买金 4 渠道省钱对比属年度会员权益 · 解锁年度会员 ›`),
       });
       return;
     }
@@ -1870,7 +1870,7 @@ Page({
   copyGoldChanCompare() {
     if (!this.data.joinedGroup) {
       this.setData({
-        goldChanLockPrompt: this.lockText("一键复制《黄金 4 渠道买法比价单》属年度会员权益 · 解锁年度会员 ›"),
+        goldChanLockPrompt: this.lockText("一键复制《买金 4 渠道省钱对比单》属年度会员权益 · 解锁年度会员 ›"),
       });
       return;
     }
@@ -2214,7 +2214,7 @@ Page({
     if (!opt) return;
     if (!this.data.joinedGroup && !opt.free) {
       this.setData({
-        ipoLockPrompt: this.lockText(`${opt.label}杠杆盈亏矩阵属年度会员权益 · 解锁年度会员 ›`),
+        ipoLockPrompt: this.lockText(`${opt.label}借钱打新盈亏测算属年度会员权益 · 解锁年度会员 ›`),
       });
       return;
     }
@@ -2249,7 +2249,7 @@ Page({
     const opt = IPO_LOTS_OPTIONS.find((x) => x.id === lots);
     if (!opt) return;
     if (!this.data.joinedGroup && !opt.free) {
-      this.setData({ ipoLockPrompt: this.lockText("多手中签盈亏矩阵属年度会员权益 · 解锁年度会员 ›") });
+      this.setData({ ipoLockPrompt: this.lockText("多手中签盈亏一览属年度会员权益 · 解锁年度会员 ›") });
       return;
     }
     const patch = this.buildIpoPatch(this._snapshot, { ipoLotsWon: opt.id });
@@ -2484,7 +2484,7 @@ Page({
     if (!opt) return;
     if (!this.data.joinedGroup && !opt.free) {
       this.setData({
-        tdLockPrompt: this.lockText(`${opt.label}跨境红利税差多档测算属年度会员权益 · 解锁年度会员 ›`),
+        tdLockPrompt: this.lockText(`${opt.label}港美股省税多档测算属年度会员权益 · 解锁年度会员 ›`),
       });
       return;
     }
@@ -2526,7 +2526,7 @@ Page({
   copyTaxDiffReport() {
     if (!this.data.joinedGroup) {
       this.setData({
-        tdLockPrompt: this.lockText("复制《跨境红利税差对照单》属年度会员权益 · 解锁年度会员 ›"),
+        tdLockPrompt: this.lockText("复制《港美股红利省税测算单》属年度会员权益 · 解锁年度会员 ›"),
       });
       return;
     }
@@ -2536,7 +2536,7 @@ Page({
       data: text,
       success: () => {
         track("workspace_export", { kind: "tax_diff" });
-        if (typeof wx.showToast === "function") wx.showToast({ title: "红利税差单已复制", icon: "none" });
+        if (typeof wx.showToast === "function") wx.showToast({ title: "省税测算单已复制", icon: "none" });
       },
     });
   },
@@ -2608,7 +2608,7 @@ Page({
   copyGuruDiffBoard() {
     if (!this.data.joinedGroup) {
       this.setData({
-        guruDiffLockPrompt: this.lockText("一键复制《15家大佬季报变动对比单》属年度会员权益 · 解锁年度会员 ›"),
+        guruDiffLockPrompt: this.lockText("一键复制《15家大佬季报抄作业单》属年度会员权益 · 解锁年度会员 ›"),
       });
       return;
     }
@@ -2816,7 +2816,7 @@ Page({
       "【望岳 · 私行会员工具舱全部记录导出】",
       `家庭总账：${fl.totalText}（${fl.profileLabel} · ${fl.healthLabel}）`,
       cf ? `现金流：${cf.summaryText}` : "",
-      ipo ? `港股打新：${ipo.name} (${ipo.code}) ${ipo.leverage}倍 打和 ${ipo.breakevenGainText}（${ipo.breakevenPriceText}）` : "",
+      ipo ? `港股打新：${ipo.name} (${ipo.code}) ${ipo.leverage === 1 ? "现金" : `${ipo.leverage}倍融资`} 保本涨幅 ${ipo.breakevenGainText}（保本卖价 ${ipo.breakevenPriceText}）` : "",
       ov ? `身份税费：${ov.match.title} · 官方7年行政费 ${ov.fees.family7yText}` : "",
       "自选雷达：",
       ...(watchLines.length ? watchLines : ["- 暂无自定义自选"]),

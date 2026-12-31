@@ -184,7 +184,9 @@ function buildHomeBootPayload(snap) {
   );
   const listings = (snap?.hk?.listings || []).filter((l) => {
     if (!l || l.withdrawn) return false;
+    const d = String(l.offerDeadline || l.offerEnd || "").slice(0, 10);
     const ld = String(l.listingDate || "").slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(ld) && ld < todayCn && (!d || d < todayCn)) return false;
     const codeKey = normalizeHkCodeKey(l.code || l.rawCode || l.stockCode);
     if (codeKey && settledHkCodes.has(codeKey) && /^\d{4}-\d{2}-\d{2}$/.test(ld) && ld <= todayCn) return false;
     return true;

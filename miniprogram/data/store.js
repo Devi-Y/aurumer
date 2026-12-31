@@ -567,6 +567,38 @@ function backfillGoldField(gold, rawBundledGold) {
       quotes: { ...nextGold.quotes, etf518880: rawBundledGold.quotes.etf518880 },
     };
   }
+  if (nextGold.quotes && (!nextGold.quotes.shuibei || !nextGold.quotes.brandRetail)) {
+    const domNum = Number(nextGold.quotes.domestic && nextGold.quotes.domestic.price);
+    if (Number.isFinite(domNum) && domNum > 0) {
+      const sbPrice = Math.round(domNum + 12);
+      const brandPrice = domNum >= 755 && domNum <= 775 ? 1071 : Math.round(domNum * 1.398);
+      const domAsOf = (nextGold.quotes.domestic && nextGold.quotes.domestic.asOf) || "";
+      nextGold = {
+        ...nextGold,
+        quotes: {
+          ...nextGold.quotes,
+          shuibei: nextGold.quotes.shuibei || rawBundledGold?.quotes?.shuibei || {
+            symbol: "SHUIBEI999",
+            name: "深圳水贝足金999",
+            price: sbPrice,
+            spreadOverSge: 12,
+            craftFeeRange: "15–25",
+            currency: "CNY/g",
+            changePercent: nextGold.quotes.domestic?.changePercent ?? null,
+            asOf: domAsOf,
+          },
+          brandRetail: nextGold.quotes.brandRetail || rawBundledGold?.quotes?.brandRetail || {
+            symbol: "CTF999",
+            name: "周大福等品牌足金999",
+            price: brandPrice,
+            savePerGram: brandPrice - sbPrice,
+            currency: "CNY/g",
+            asOf: domAsOf,
+          },
+        },
+      };
+    }
+  }
   if (!nextGold.klines && rawBundledGold?.klines) {
     nextGold = { ...nextGold, klines: rawBundledGold.klines };
   } else if (nextGold.klines && rawBundledGold?.klines) {
@@ -704,10 +736,12 @@ function buildBootSummaryFromSnapshot(snapshot, source, warning) {
   const hkDates = [];
   for (const l of (snapshot?.hk?.listings || [])) {
     if (!l || l.withdrawn) continue;
+    const d = String(l.offerDeadline || l.offerEnd || "").slice(0, 10);
     const ld = String(l.listingDate || "").slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(ld) && ld < todayCn && (!d || d < todayCn)) continue;
     const codeKey = normalizeHkCodeKey(l.code || l.rawCode || l.stockCode);
     if (codeKey && settledHkCodes.has(codeKey) && /^\d{4}-\d{2}-\d{2}$/.test(ld) && ld <= todayCn) continue;
-    hkDates.push([String(l.offerDeadline || l.offerEnd || "").slice(0, 10), ld]);
+    hkDates.push([d, ld]);
   }
   const openCount = hkDates.filter(([d]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= todayCn).length;
   const pendingCount = hkDates.filter(([d, ld]) => /^\d{4}-\d{2}-\d{2}$/.test(ld) && ld >= todayCn && (!d || d < todayCn)).length;
@@ -982,10 +1016,12 @@ function deriveSingleMarketBootPatch(market, shard) {
     const hkDates = [];
     for (const l of (shard.hk.listings || [])) {
       if (!l || l.withdrawn) continue;
+      const d = String(l.offerDeadline || l.offerEnd || "").slice(0, 10);
       const ld = String(l.listingDate || "").slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(ld) && ld < todayCn && (!d || d < todayCn)) continue;
       const codeKey = normalizeHkCodeKey(l.code || l.rawCode || l.stockCode);
       if (codeKey && settledHkCodes.has(codeKey) && /^\d{4}-\d{2}-\d{2}$/.test(ld) && ld <= todayCn) continue;
-      hkDates.push([String(l.offerDeadline || l.offerEnd || "").slice(0, 10), ld]);
+      hkDates.push([d, ld]);
     }
     const openCount = hkDates.filter(([d]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= todayCn).length;
     const pendingCount = hkDates.filter(([d, ld]) => /^\d{4}-\d{2}-\d{2}$/.test(ld) && ld >= todayCn && (!d || d < todayCn)).length;

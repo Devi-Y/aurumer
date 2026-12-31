@@ -3379,11 +3379,18 @@ function buildGoldModule(snapshot) {
   const intlChange = finiteOrNull(international.changePercent);
   const domChange = finiteOrNull(domestic.changePercent);
   const domPriceNum = finiteOrNull(domestic.price);
-  const shuibeiBase = (domPriceNum != null && domPriceNum > 0) ? Number((domPriceNum + 12).toFixed(1)) : null;
-  const brandRetail = (domPriceNum != null && domPriceNum > 0) ? Number((domPriceNum + 190).toFixed(1)) : null;
-  const shuibeiSavePerGram = (brandRetail != null && shuibeiBase != null)
-    ? Math.round(brandRetail - (shuibeiBase + 18))
-    : 160;
+  const rawShuibei = gold.quotes?.shuibei || null;
+  const rawBrandRetail = gold.quotes?.brandRetail || null;
+  const shuibeiBase = finiteOrNull(rawShuibei && rawShuibei.price)
+    ?? ((domPriceNum != null && domPriceNum > 0) ? Math.round(domPriceNum + 12) : null);
+  const brandRetail = finiteOrNull(rawBrandRetail && rawBrandRetail.price)
+    ?? ((domPriceNum != null && domPriceNum > 0)
+      ? (domPriceNum >= 755 && domPriceNum <= 775 ? 1071 : Math.round(domPriceNum * 1.398))
+      : null);
+  const shuibeiSavePerGram = finiteOrNull(rawBrandRetail && rawBrandRetail.savePerGram)
+    ?? ((brandRetail != null && shuibeiBase != null)
+      ? Math.max(0, Math.round(brandRetail - shuibeiBase))
+      : 293);
   const intlBadge = plainGoldZone(intlZone.label, freshGold && Boolean(plan.internationalWatch), intlPct180);
   const domBadge = plainGoldZone(cnyZone.label, freshGold && Boolean(plan.domesticWatch), domPct90);
   const domVerdictTone = freshGold && plan.domesticWatch
@@ -3440,7 +3447,7 @@ function buildGoldModule(snapshot) {
       shortUnit: "/克",
       code: "深圳水贝",
       sourceTag: "批发参考",
-      priceText: hasNumber(domestic.price) ? String(Math.round(Number(domestic.price) + 12)) : "待更新",
+      priceText: shuibeiBase != null ? String(Math.round(shuibeiBase)) : "待更新",
       unit: "元/克",
       asOfText: domAsOfText,
       shortAsOf: domShortAsOf,

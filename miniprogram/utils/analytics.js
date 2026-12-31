@@ -74,6 +74,7 @@ const ALLOWED = new Set([
   "page_dwell",
   "ad_load",
   "ad_error",
+  "au_perf",
 ]);
 
 const VISIT_KEY = "aurum_last_home_visit_day";
@@ -385,6 +386,123 @@ function buildRouteWithOptions(route, options) {
   return pairs.length > 0 ? `${clean}?${pairs.join("&")}` : clean;
 }
 
+
+let perfObsReady = false;
+let appLaunchMs = 0;
+let currentNetType = "";
+const wxPerfByBaseRoute = {};
+const CONTENT_READY_KEYS = [
+  "heroPoints",
+  "cards",
+  "items",
+  "rows",
+  "detail",
+  "goldCard",
+  "list",
+  "sections",
+  "plans",
+  "holdings",
+  "digest",
+  "institutions",
+];
+
+function cleanBaseRoute(p) {
+  return String(p || "").replace(/^\/+/, "").split("?")[0];
+}
+
+function initPerfObserverOnce() {
+  if (perfObsReady) return;
+  perfObsReady = true;
+  try {
+    if (typeof wx !== "undefined" && wx && typeof wx.getPerformance === "function") {
+      const pf = wx.getPerformance();
+      if (pf && typeof pf.createObserver === "function") {
+        pf.createObserver((entryList) => {
+          const entries = (entryList && typeof entryList.getEntries === "function" && entryList.getEntries()) || [];
+          for (let i = 0; i < entries.length; i += 1) {
+            const e = entries[i];
+            const d = Math.round(Number(e && e.duration) || 0);
+            const k = cleanBaseRoute(e && e.path);
+            if (e && e.name === "appLaunch" && d > 0) {
+              appLaunchMs = d;
+            } else if (k && e && (e.name === "route" || e.name === "firstRender") && d >= 0) {
+              const slot = wxPerfByBaseRoute[k] || (wxPerfByBaseRoute[k] = {});
+              slot[e.name === "route" ? "rt" : "fr"] = d;
+            }
+          }
+        }).observe({ entryTypes: ["navigation", "render"] });
+      }
+    }
+  } catch (_) {}
+  try {
+    if (typeof wx !== "undefined" && wx) {
+      if (typeof wx.getNetworkType === "function") {
+        wx.getNetworkType({
+          success(res) {
+            if (res && res.networkType) currentNetType = String(res.networkType);
+          },
+        });
+      }
+      if (typeof wx.onNetworkStatusChange === "function") {
+        wx.onNetworkStatusChange((res) => {
+          if (res && res.networkType) currentNetType = String(res.networkType);
+        });
+      }
+    }
+  } catch (_) {}
+}
+
+function checkPerfPatchReady(st, patch) {
+  if (!patch || typeof patch !== "object") return 0;
+  if (patch.loadError === true || patch.loadFailed === true) return 2;
+  if (patch.loading === true) {
+    st.waiting = true;
+    return 0;
+  }
+  if (patch.loading === false && st.waiting) return 1;
+  for (let i = 0; i < CONTENT_READY_KEYS.length; i += 1) {
+    const v = patch[CONTENT_READY_KEYS[i]];
+    if (v && typeof v === "object" && (Array.isArray(v) ? v.length > 0 : Object.keys(v).length > 0)) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+function flushPagePerfSample(st) {
+  if (!st || st.sent || !st.fullRoute || st.r === null) return;
+  st.sent = true;
+  if (st.timer && typeof clearTimeout === "function") {
+    clearTimeout(st.timer);
+    st.timer = null;
+  }
+  if (!hasWxRequest()) return;
+  const slot = wxPerfByBaseRoute[st.baseRoute] || {};
+  delete wxPerfByBaseRoute[st.baseRoute];
+  const meta = {
+    app: "wangyue",
+    event: "au_perf",
+    r: st.r,
+    os: getDeviceOs(),
+  };
+  if (st.left) meta.left = st.left;
+  if (slot.rt) meta.rt = slot.rt;
+  if (slot.fr) meta.fr = slot.fr;
+  if (appLaunchMs > 0) {
+    meta.launch = appLaunchMs;
+    appLaunchMs = 0;
+  }
+  if (currentNetType) meta.net = currentNetType;
+  enqueueRemoteEvent({
+    type: "perf",
+    page: st.fullRoute,
+    timestamp: Date.now(),
+    anonymousId: getAnonId(),
+    sessionId: getSessionId(),
+    meta,
+  });
+}
+
 function installPageHooks() {
   if (pageHooksInstalled || typeof Page !== "function") return;
   pageHooksInstalled = true;
@@ -393,20 +511,77 @@ function installPageHooks() {
   Page = function wrappedAurumPage(config) {
     if (!config || typeof config !== "object") return rawPage(config);
     const origOnLoad = config.onLoad;
+    const origOnReady = config.onReady;
     const origOnShow = config.onShow;
     const origOnHide = config.onHide;
     const origOnUnload = config.onUnload;
     const origShare = config.onShareAppMessage;
 
     config.onLoad = function hookedOnLoad(options) {
+      initPerfObserverOnce();
       const baseRoute = this && this.route ? String(this.route).replace(/^\/+/, "") : "";
       const fullRoute = buildRouteWithOptions(baseRoute, options);
-      if (this) this.__auFullRoute = fullRoute;
+      if (this) {
+        this.__auFullRoute = fullRoute;
+        const perfSt = {
+          t0: Date.now(),
+          baseRoute: cleanBaseRoute(baseRoute),
+          fullRoute: fullRoute || baseRoute || "pages/index/index",
+          waiting: Boolean(this.data && this.data.loading === true),
+          r: null,
+          left: 0,
+          sent: false,
+          timer: null,
+        };
+        this.__auPerf = perfSt;
+        const rawSetData = this.setData;
+        if (typeof rawSetData === "function" && !this.__auPerfSetDataWrapped) {
+          Object.defineProperty(this, "__auPerfSetDataWrapped", { value: true, enumerable: false });
+          this.setData = function perfTrackedSetData(patch, cb) {
+            if (perfSt.r === null) {
+              const code = checkPerfPatchReady(perfSt, patch);
+              if (code > 0) {
+                perfSt.r = code === 1 ? Math.max(1, Date.now() - perfSt.t0) : -3;
+                if (perfSt.timer && typeof clearTimeout === "function") clearTimeout(perfSt.timer);
+                if (typeof setTimeout === "function") {
+                  perfSt.timer = setTimeout(() => flushPagePerfSample(perfSt), 1200);
+                } else {
+                  flushPagePerfSample(perfSt);
+                }
+              }
+            }
+            return rawSetData.call(this, patch, cb);
+          };
+        }
+        if (typeof setTimeout === "function") {
+          perfSt.timer = setTimeout(() => {
+            if (perfSt.r === null && perfSt.waiting) {
+              perfSt.r = -1;
+              flushPagePerfSample(perfSt);
+            }
+          }, 15000);
+        }
+      }
       if (fullRoute) currentRoute = fullRoute;
       if (options && (options.ch || options.f)) {
         setLaunch({ path: fullRoute, query: options });
       }
       if (typeof origOnLoad === "function") return origOnLoad.call(this, options);
+      return undefined;
+    };
+
+    config.onReady = function hookedOnReady() {
+      const perfSt = this && this.__auPerf;
+      if (perfSt && perfSt.r === null && !perfSt.waiting) {
+        perfSt.r = Math.max(1, Date.now() - perfSt.t0);
+        if (perfSt.timer && typeof clearTimeout === "function") clearTimeout(perfSt.timer);
+        if (typeof setTimeout === "function") {
+          perfSt.timer = setTimeout(() => flushPagePerfSample(perfSt), 800);
+        } else {
+          flushPagePerfSample(perfSt);
+        }
+      }
+      if (typeof origOnReady === "function") return origOnReady.call(this);
       return undefined;
     };
 
@@ -448,6 +623,14 @@ function installPageHooks() {
     };
 
     const recordLeave = function recordPageLeave() {
+      const perfSt = this && this.__auPerf;
+      if (perfSt && !perfSt.sent) {
+        if (perfSt.r === null && (perfSt.waiting || Date.now() - perfSt.t0 >= 400)) {
+          perfSt.r = -2;
+          perfSt.left = Date.now() - perfSt.t0;
+        }
+        if (perfSt.r !== null) flushPagePerfSample(perfSt);
+      }
       if (autoEnterTimer && typeof clearTimeout === "function") {
         clearTimeout(autoEnterTimer);
         autoEnterTimer = null;

@@ -1,7 +1,7 @@
 {
   "status": "partial",
-  "updatedAt": "2027-01-01T08:21:15.221Z",
-  "durationMs": 24485,
+  "updatedAt": "2027-01-01T23:17:49.853Z",
+  "durationMs": 12167,
   "sources": [
     {
       "id": "yahoo",
@@ -83,8 +83,8 @@
       "name": "东方财富 A股公开财务数据",
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "advisory": true,
-      "ok": false,
-      "error": "Only 17 A-share fundamentals returned"
+      "ok": true,
+      "error": null
     },
     {
       "id": "tencent-a-fund",
@@ -19747,16 +19747,6 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm"
       },
       {
-        "symbol": "ARM",
-        "form": "6-K",
-        "filingDate": "2026-12-23",
-        "items": "",
-        "labels": [
-          "境外发行人公告"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000161/arm-20261223.htm"
-      },
-      {
         "symbol": "TSM",
         "form": "6-K",
         "filingDate": "2026-12-23",
@@ -19765,6 +19755,16 @@
           "境外发行人公告"
         ],
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000884/tsm-monthend6kx20261223.htm"
+      },
+      {
+        "symbol": "ARM",
+        "form": "6-K",
+        "filingDate": "2026-12-23",
+        "items": "",
+        "labels": [
+          "境外发行人公告"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000161/arm-20261223.htm"
       },
       {
         "symbol": "CRWD",
@@ -19920,16 +19920,6 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-20261209.htm"
       },
       {
-        "symbol": "META",
-        "form": "8-K",
-        "filingDate": "2026-12-08",
-        "items": "5.02",
-        "labels": [
-          "董事或高管变动"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm"
-      },
-      {
         "symbol": "AMD",
         "form": "8-K",
         "filingDate": "2026-12-08",
@@ -19938,6 +19928,16 @@
           "董事或高管变动"
         ],
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000223/amd-20261202.htm"
+      },
+      {
+        "symbol": "META",
+        "form": "8-K",
+        "filingDate": "2026-12-08",
+        "items": "5.02",
+        "labels": [
+          "董事或高管变动"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm"
       },
       {
         "symbol": "TSLA",
@@ -20045,7 +20045,7 @@
       "NVDA": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
@@ -20054,7 +20054,7 @@
       "AAPL": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -20063,16 +20063,7 @@
       "GOOGL": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
-        "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
-        "truncated": false
-      },
-      "AMZN": {
-        "status": "complete",
-        "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
@@ -20081,25 +20072,16 @@
       "MSFT": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
         "truncated": false
       },
-      "AVGO": {
+      "AMZN": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
-        "error": null,
-        "matchedCount": 2,
-        "returnedCount": 2,
-        "truncated": false
-      },
-      "META": {
-        "status": "complete",
-        "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
@@ -20108,16 +20090,34 @@
       "AMD": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
         "truncated": false
       },
+      "META": {
+        "status": "complete",
+        "since": "2026-12-02",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
+        "error": null,
+        "matchedCount": 1,
+        "returnedCount": 1,
+        "truncated": false
+      },
+      "AVGO": {
+        "status": "complete",
+        "since": "2026-12-02",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
+        "error": null,
+        "matchedCount": 2,
+        "returnedCount": 2,
+        "truncated": false
+      },
       "PLTR": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -20126,43 +20126,16 @@
       "TSLA": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
         "truncated": false
       },
-      "ARM": {
-        "status": "complete",
-        "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
-        "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
-        "truncated": false
-      },
       "ASML": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
-        "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
-        "truncated": false
-      },
-      "TSM": {
-        "status": "complete",
-        "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
-        "error": null,
-        "matchedCount": 4,
-        "returnedCount": 3,
-        "truncated": true
-      },
-      "COIN": {
-        "status": "complete",
-        "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -20171,34 +20144,34 @@
       "SMCI": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
         "truncated": false
       },
-      "V": {
+      "TSM": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
+        "error": null,
+        "matchedCount": 4,
+        "returnedCount": 3,
+        "truncated": true
+      },
+      "COIN": {
+        "status": "complete",
+        "since": "2026-12-02",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
         "truncated": false
       },
-      "MA": {
+      "ARM": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
-        "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
-        "truncated": false
-      },
-      "CRWD": {
-        "status": "complete",
-        "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
@@ -20207,16 +20180,43 @@
       "MSTR": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 5,
         "returnedCount": 3,
         "truncated": true
       },
+      "CRWD": {
+        "status": "complete",
+        "since": "2026-12-02",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
+        "error": null,
+        "matchedCount": 1,
+        "returnedCount": 1,
+        "truncated": false
+      },
+      "V": {
+        "status": "complete",
+        "since": "2026-12-02",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
+        "error": null,
+        "matchedCount": 0,
+        "returnedCount": 0,
+        "truncated": false
+      },
       "NOW": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
+        "error": null,
+        "matchedCount": 0,
+        "returnedCount": 0,
+        "truncated": false
+      },
+      "MA": {
+        "status": "complete",
+        "since": "2026-12-02",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -20225,7 +20225,7 @@
       "SHOP": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -20234,25 +20234,16 @@
       "SNOW": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 3,
         "returnedCount": 3,
         "truncated": false
       },
-      "ORCL": {
-        "status": "complete",
-        "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
-        "error": null,
-        "matchedCount": 2,
-        "returnedCount": 2,
-        "truncated": false
-      },
       "CRM": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
@@ -20261,7 +20252,34 @@
       "NFLX": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
+        "error": null,
+        "matchedCount": 0,
+        "returnedCount": 0,
+        "truncated": false
+      },
+      "ORCL": {
+        "status": "complete",
+        "since": "2026-12-02",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
+        "error": null,
+        "matchedCount": 2,
+        "returnedCount": 2,
+        "truncated": false
+      },
+      "UBER": {
+        "status": "complete",
+        "since": "2026-12-02",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
+        "error": null,
+        "matchedCount": 0,
+        "returnedCount": 0,
+        "truncated": false
+      },
+      "BRK.B": {
+        "status": "complete",
+        "since": "2026-12-02",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 0,
         "returnedCount": 0,
@@ -20270,34 +20288,16 @@
       "LLY": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 1,
         "returnedCount": 1,
         "truncated": false
       },
-      "BRK.B": {
-        "status": "complete",
-        "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
-        "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
-        "truncated": false
-      },
-      "UBER": {
-        "status": "complete",
-        "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
-        "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
-        "truncated": false
-      },
       "COST": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
@@ -20306,7 +20306,7 @@
       "JPM": {
         "status": "complete",
         "since": "2026-12-02",
-        "fetchedAt": "2027-01-01T08:20:50.781Z",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
         "error": null,
         "matchedCount": 2,
         "returnedCount": 2,
@@ -20319,12 +20319,12 @@
         "facts": [],
         "reason": "未核实比特币表格的期间、单位和完整数据行",
         "filingDate": "2026-12-28",
-        "fetchedAt": "2027-01-01T08:21:02.845Z",
+        "fetchedAt": "2027-01-01T23:17:49.466Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm",
-        "checkedAt": "2027-01-01T08:21:02.845Z",
+        "checkedAt": "2027-01-01T23:17:49.466Z",
         "reused": false
       },
       "MA": {
@@ -20333,7 +20333,7 @@
         "scope": "recent-event-filings",
         "sourceUrl": null,
         "filingDate": null,
-        "fetchedAt": "2027-01-01T08:21:02.845Z",
+        "fetchedAt": "2027-01-01T23:17:49.466Z",
         "facts": [],
         "priceCausation": "not_established",
         "reason": "本轮未收录事件公告，不能据此判断公司没有事件"
@@ -20344,7 +20344,7 @@
         "scope": "recent-event-filings",
         "sourceUrl": null,
         "filingDate": null,
-        "fetchedAt": "2027-01-01T08:21:02.845Z",
+        "fetchedAt": "2027-01-01T23:17:49.466Z",
         "facts": [],
         "priceCausation": "not_established",
         "reason": "本轮未收录事件公告，不能据此判断公司没有事件"
@@ -20354,12 +20354,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-09",
-        "fetchedAt": "2027-01-01T08:21:02.845Z",
+        "fetchedAt": "2027-01-01T23:17:49.466Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm",
-        "checkedAt": "2027-01-01T08:21:02.845Z",
+        "checkedAt": "2027-01-01T23:17:49.466Z",
         "reused": false
       },
       "MSFT": {
@@ -20367,12 +20367,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-09",
-        "fetchedAt": "2027-01-01T08:21:02.845Z",
+        "fetchedAt": "2027-01-01T23:17:49.466Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm",
-        "checkedAt": "2027-01-01T08:21:02.845Z",
+        "checkedAt": "2027-01-01T23:17:49.466Z",
         "reused": false
       },
       "AAPL": {
@@ -20381,7 +20381,7 @@
         "scope": "recent-event-filings",
         "sourceUrl": null,
         "filingDate": null,
-        "fetchedAt": "2027-01-01T08:21:02.845Z",
+        "fetchedAt": "2027-01-01T23:17:49.466Z",
         "facts": [],
         "priceCausation": "not_established",
         "reason": "本轮未收录事件公告，不能据此判断公司没有事件"
@@ -20391,12 +20391,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-29",
-        "fetchedAt": "2027-01-01T08:21:02.845Z",
+        "fetchedAt": "2027-01-01T23:17:49.466Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000091/goog-20261224.htm",
-        "checkedAt": "2027-01-01T08:21:02.845Z",
+        "checkedAt": "2027-01-01T23:17:49.466Z",
         "reused": false
       },
       "AMZN": {
@@ -20404,12 +20404,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-04",
-        "fetchedAt": "2027-01-01T08:21:02.845Z",
+        "fetchedAt": "2027-01-01T23:17:49.466Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000110465926134848/tm2631152d1_8k.htm",
-        "checkedAt": "2027-01-01T08:21:02.845Z",
+        "checkedAt": "2027-01-01T23:17:49.466Z",
         "reused": false
       },
       "META": {
@@ -20417,12 +20417,12 @@
         "facts": [],
         "reason": "未完整核实股权结构调整、派股比例与生效条件",
         "filingDate": "2026-12-08",
-        "fetchedAt": "2027-01-01T08:21:02.845Z",
+        "fetchedAt": "2027-01-01T23:17:49.466Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm",
-        "checkedAt": "2027-01-01T08:21:02.845Z",
+        "checkedAt": "2027-01-01T23:17:49.466Z",
         "reused": false
       },
       "TSLA": {
@@ -20430,12 +20430,12 @@
         "facts": [],
         "reason": "尚无经过验证的正文事件解析规则；不以公告类别代替事实",
         "filingDate": "2026-12-07",
-        "fetchedAt": "2027-01-01T08:21:02.845Z",
+        "fetchedAt": "2027-01-01T23:17:49.466Z",
         "priceCausation": "not_established",
         "state": "unknown",
         "scope": "recent-event-filings",
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077532/tsla-20261207.htm",
-        "checkedAt": "2027-01-01T08:21:02.845Z",
+        "checkedAt": "2027-01-01T23:17:49.466Z",
         "reused": false
       }
     },
@@ -101011,6 +101011,173 @@
         "upcomingDividends": []
       },
       {
+        "symbol": "600941",
+        "period": "2025年报",
+        "dividendYield": 5.2,
+        "sustainableDividendYield": 4.9,
+        "dividendScore": 93,
+        "industry": "通信运营 / 现金牛",
+        "buyZoneLow": null,
+        "buyZoneHigh": null,
+        "code": "600941.SH",
+        "reportDate": "2025-12-31",
+        "operatingCashFlow": 232919000000,
+        "capitalExpenditure": 156951000000,
+        "freeCashFlow": 75968000000,
+        "freeCashFlowMargin": 7.23,
+        "cashConversion": 1.7,
+        "revenue": 1050187000000,
+        "revenueGrowth": 0.91,
+        "netProfit": 137095000000,
+        "netProfitGrowth": -0.92,
+        "roe": 9.9,
+        "eps": 6.35,
+        "bps": 64.37,
+        "revenueHistory": [
+          {
+            "period": "2025",
+            "value": 1050187000000
+          },
+          {
+            "period": "2024",
+            "value": 1040759000000
+          },
+          {
+            "period": "2023",
+            "value": 1009309000000
+          },
+          {
+            "period": "2022",
+            "value": 937259000000
+          }
+        ],
+        "netProfitHistory": [
+          {
+            "period": "2025",
+            "value": 137095000000
+          },
+          {
+            "period": "2024",
+            "value": 138373000000
+          },
+          {
+            "period": "2023",
+            "value": 131766000000
+          },
+          {
+            "period": "2022",
+            "value": 125459000000
+          }
+        ],
+        "source": "东方财富公开财务数据",
+        "dividendHistory": [
+          {
+            "year": "2022",
+            "perTenSharesRmb": 39.881,
+            "distributions": [
+              {
+                "exDividendDate": "2022-09-06",
+                "noticeDate": "2022-08-31",
+                "reportBasis": "2022-06-30",
+                "perTenSharesRmb": 18.942,
+                "plan": "10派18.942元(含税,扣税后17.0478元)"
+              },
+              {
+                "exDividendDate": "2022-06-01",
+                "noticeDate": "2022-05-26",
+                "reportBasis": "2021-12-31",
+                "perTenSharesRmb": 20.939,
+                "plan": "10派20.939元(含税,扣税后18.8451元)"
+              }
+            ]
+          },
+          {
+            "year": "2023",
+            "perTenSharesRmb": 42.043,
+            "distributions": [
+              {
+                "exDividendDate": "2023-09-01",
+                "noticeDate": "2023-08-26",
+                "reportBasis": "2023-06-30",
+                "perTenSharesRmb": 22.247,
+                "plan": "10派22.247元(含税,扣税后20.0223元)"
+              },
+              {
+                "exDividendDate": "2023-06-07",
+                "noticeDate": "2023-06-01",
+                "reportBasis": "2022-12-31",
+                "perTenSharesRmb": 19.796,
+                "plan": "10派19.796元(含税,扣税后17.8164元)"
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "perTenSharesRmb": 45.638,
+            "distributions": [
+              {
+                "exDividendDate": "2024-09-02",
+                "noticeDate": "2024-08-27",
+                "reportBasis": "2024-06-30",
+                "perTenSharesRmb": 23.789,
+                "plan": "10派23.789元(含税,扣税后21.4101元)"
+              },
+              {
+                "exDividendDate": "2024-06-06",
+                "noticeDate": "2024-05-31",
+                "reportBasis": "2023-12-31",
+                "perTenSharesRmb": 21.849,
+                "plan": "10派21.849元(含税,扣税后19.6641元)"
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "perTenSharesRmb": 47.941,
+            "distributions": [
+              {
+                "exDividendDate": "2025-09-01",
+                "noticeDate": "2025-08-26",
+                "reportBasis": "2025-06-30",
+                "perTenSharesRmb": 25.025,
+                "plan": "10派25.025元(含税,扣税后22.5225元)"
+              },
+              {
+                "exDividendDate": "2025-06-06",
+                "noticeDate": "2025-05-30",
+                "reportBasis": "2024-12-31",
+                "perTenSharesRmb": 22.916,
+                "plan": "10派22.916元(含税,扣税后20.6244元)"
+              }
+            ]
+          },
+          {
+            "year": "2026",
+            "perTenSharesRmb": 47.112,
+            "distributions": [
+              {
+                "exDividendDate": "2026-09-30",
+                "noticeDate": "2026-09-21",
+                "reportBasis": "2026-06-30",
+                "perTenSharesRmb": 25.1,
+                "plan": "10派25.10元(含税,扣税后22.59元)"
+              },
+              {
+                "exDividendDate": "2026-06-05",
+                "noticeDate": "2026-05-29",
+                "reportBasis": "2025-12-31",
+                "perTenSharesRmb": 22.012,
+                "plan": "10派22.012元(含税,扣税后19.8108元)"
+              }
+            ]
+          }
+        ],
+        "dividendHistorySource": "东方财富公开分红送配数据",
+        "payoutRatio": 74.1,
+        "payoutYear": "2025",
+        "upcomingDividends": []
+      },
+      {
         "symbol": "601398",
         "period": "2025年报",
         "dividendYield": 5.6,
@@ -103007,6 +103174,501 @@
         "payoutRatio": 44.5,
         "payoutYear": "2025",
         "upcomingDividends": []
+      },
+      {
+        "symbol": "000651",
+        "period": "2025年报",
+        "dividendYield": 5.8,
+        "sustainableDividendYield": 4.8,
+        "dividendScore": 78,
+        "industry": "家电 / 白电",
+        "buyZoneLow": null,
+        "buyZoneHigh": null,
+        "code": "000651.SZ",
+        "reportDate": "2025-12-31",
+        "operatingCashFlow": 46383114754.02,
+        "capitalExpenditure": 1717311068.1,
+        "freeCashFlow": 44665803685.92,
+        "freeCashFlowMargin": 26.1,
+        "cashConversion": 1.6,
+        "revenue": 171118161275.41,
+        "revenueGrowth": -9.96,
+        "netProfit": 29003103411.66,
+        "netProfitGrowth": -9.89,
+        "roe": 20.3,
+        "eps": 5.2,
+        "bps": 26.05,
+        "revenueHistory": [
+          {
+            "period": "2025",
+            "value": 171118161275
+          },
+          {
+            "period": "2024",
+            "value": 190038071605
+          },
+          {
+            "period": "2023",
+            "value": 205018123834
+          },
+          {
+            "period": "2022",
+            "value": 190150672542
+          }
+        ],
+        "netProfitHistory": [
+          {
+            "period": "2025",
+            "value": 29003103412
+          },
+          {
+            "period": "2024",
+            "value": 32184570372
+          },
+          {
+            "period": "2023",
+            "value": 29017387604
+          },
+          {
+            "period": "2022",
+            "value": 24506623782
+          }
+        ],
+        "source": "东方财富公开财务数据",
+        "dividendHistory": [
+          {
+            "year": "1996",
+            "perTenSharesRmb": 0,
+            "distributions": [
+              {
+                "exDividendDate": "1996-12-30",
+                "noticeDate": "1996-12-20",
+                "reportBasis": "1995-12-31",
+                "perTenSharesRmb": 0,
+                "plan": "10送10.00"
+              }
+            ]
+          },
+          {
+            "year": "1997",
+            "perTenSharesRmb": 10,
+            "distributions": [
+              {
+                "exDividendDate": "1997-11-18",
+                "noticeDate": "1997-11-07",
+                "reportBasis": "1996-12-31",
+                "perTenSharesRmb": 10,
+                "plan": "10派10.00元(含税,扣税后8.1494元)"
+              }
+            ]
+          },
+          {
+            "year": "1998",
+            "perTenSharesRmb": 0,
+            "distributions": [
+              {
+                "exDividendDate": "1998-09-11",
+                "noticeDate": "1998-09-04",
+                "reportBasis": "1998-06-30",
+                "perTenSharesRmb": 0,
+                "plan": "10转10.00"
+              }
+            ]
+          },
+          {
+            "year": "1999",
+            "perTenSharesRmb": 4,
+            "distributions": [
+              {
+                "exDividendDate": "1999-06-21",
+                "noticeDate": "1999-06-15",
+                "reportBasis": "1998-12-31",
+                "perTenSharesRmb": 4,
+                "plan": "10派4.00元(含税,扣税后3.3134元)"
+              }
+            ]
+          },
+          {
+            "year": "2000",
+            "perTenSharesRmb": 4,
+            "distributions": [
+              {
+                "exDividendDate": "2000-06-13",
+                "noticeDate": "2000-06-06",
+                "reportBasis": "1999-12-31",
+                "perTenSharesRmb": 4,
+                "plan": "10派4.00元(含税,扣税后3.20元)"
+              }
+            ]
+          },
+          {
+            "year": "2001",
+            "perTenSharesRmb": 4,
+            "distributions": [
+              {
+                "exDividendDate": "2001-06-05",
+                "noticeDate": "2001-05-29",
+                "reportBasis": "2000-12-31",
+                "perTenSharesRmb": 4,
+                "plan": "10转5.00派4.00元(含税,扣税后3.20元)"
+              }
+            ]
+          },
+          {
+            "year": "2002",
+            "perTenSharesRmb": 3,
+            "distributions": [
+              {
+                "exDividendDate": "2002-06-13",
+                "noticeDate": "2002-06-06",
+                "reportBasis": "2001-12-31",
+                "perTenSharesRmb": 3,
+                "plan": "10派3.00元(含税,扣税后2.40元)"
+              }
+            ]
+          },
+          {
+            "year": "2003",
+            "perTenSharesRmb": 3.2,
+            "distributions": [
+              {
+                "exDividendDate": "2003-06-27",
+                "noticeDate": "2003-06-20",
+                "reportBasis": "2002-12-31",
+                "perTenSharesRmb": 3.2,
+                "plan": "10派3.20元(含税,扣税后2.56元)"
+              }
+            ]
+          },
+          {
+            "year": "2004",
+            "perTenSharesRmb": 3.3,
+            "distributions": [
+              {
+                "exDividendDate": "2004-06-30",
+                "noticeDate": "2004-06-24",
+                "reportBasis": "2003-12-31",
+                "perTenSharesRmb": 3.3,
+                "plan": "10派3.30元(含税,扣税后2.64元)"
+              }
+            ]
+          },
+          {
+            "year": "2005",
+            "perTenSharesRmb": 3.8,
+            "distributions": [
+              {
+                "exDividendDate": "2005-04-08",
+                "noticeDate": "2005-04-01",
+                "reportBasis": "2004-12-31",
+                "perTenSharesRmb": 3.8,
+                "plan": "10派3.80元(含税,扣税后3.04元)"
+              }
+            ]
+          },
+          {
+            "year": "2006",
+            "perTenSharesRmb": 4,
+            "distributions": [
+              {
+                "exDividendDate": "2006-07-11",
+                "noticeDate": "2006-07-05",
+                "reportBasis": "2005-12-31",
+                "perTenSharesRmb": 4,
+                "plan": "10转5.00派4.00元(含税,扣税后3.60元)"
+              }
+            ]
+          },
+          {
+            "year": "2008",
+            "perTenSharesRmb": 3,
+            "distributions": [
+              {
+                "exDividendDate": "2008-07-14",
+                "noticeDate": "2008-07-08",
+                "reportBasis": "2007-12-31",
+                "perTenSharesRmb": 3,
+                "plan": "10转5.00派3.00元(含税,扣税后2.70元)"
+              }
+            ]
+          },
+          {
+            "year": "2009",
+            "perTenSharesRmb": 3,
+            "distributions": [
+              {
+                "exDividendDate": "2009-06-03",
+                "noticeDate": "2009-05-26",
+                "reportBasis": "2008-12-31",
+                "perTenSharesRmb": 3,
+                "plan": "10转5.00派3.00元(含税,扣税后2.70元)"
+              }
+            ]
+          },
+          {
+            "year": "2010",
+            "perTenSharesRmb": 5,
+            "distributions": [
+              {
+                "exDividendDate": "2010-07-13",
+                "noticeDate": "2010-07-06",
+                "reportBasis": "2009-12-31",
+                "perTenSharesRmb": 5,
+                "plan": "10送5.00派5.00元(含税,扣税后4.00元)"
+              }
+            ]
+          },
+          {
+            "year": "2011",
+            "perTenSharesRmb": 3,
+            "distributions": [
+              {
+                "exDividendDate": "2011-05-31",
+                "noticeDate": "2011-05-24",
+                "reportBasis": "2010-12-31",
+                "perTenSharesRmb": 3,
+                "plan": "10派3.00元(含税,扣税后2.70元)"
+              }
+            ]
+          },
+          {
+            "year": "2012",
+            "perTenSharesRmb": 5,
+            "distributions": [
+              {
+                "exDividendDate": "2012-07-06",
+                "noticeDate": "2012-06-29",
+                "reportBasis": "2011-12-31",
+                "perTenSharesRmb": 5,
+                "plan": "10派5.00元(含税,扣税后4.50元)"
+              }
+            ]
+          },
+          {
+            "year": "2013",
+            "perTenSharesRmb": 10,
+            "distributions": [
+              {
+                "exDividendDate": "2013-07-11",
+                "noticeDate": "2013-07-03",
+                "reportBasis": "2012-12-31",
+                "perTenSharesRmb": 10,
+                "plan": "10派10.00元(含税,扣税后9.00元)"
+              }
+            ]
+          },
+          {
+            "year": "2014",
+            "perTenSharesRmb": 15,
+            "distributions": [
+              {
+                "exDividendDate": "2014-06-06",
+                "noticeDate": "2014-05-28",
+                "reportBasis": "2013-12-31",
+                "perTenSharesRmb": 15,
+                "plan": "10派15.00元(含税,扣税后13.50元)"
+              }
+            ]
+          },
+          {
+            "year": "2015",
+            "perTenSharesRmb": 30,
+            "distributions": [
+              {
+                "exDividendDate": "2015-07-03",
+                "noticeDate": "2015-06-25",
+                "reportBasis": "2014-12-31",
+                "perTenSharesRmb": 30,
+                "plan": "10转10.00派30.00元(含税,扣税后27.00元)"
+              }
+            ]
+          },
+          {
+            "year": "2016",
+            "perTenSharesRmb": 15,
+            "distributions": [
+              {
+                "exDividendDate": "2016-07-07",
+                "noticeDate": "2016-07-01",
+                "reportBasis": "2015-12-31",
+                "perTenSharesRmb": 15,
+                "plan": "10派15.00元(含税,扣税后13.50元)"
+              }
+            ]
+          },
+          {
+            "year": "2017",
+            "perTenSharesRmb": 18,
+            "distributions": [
+              {
+                "exDividendDate": "2017-07-05",
+                "noticeDate": "2017-06-29",
+                "reportBasis": "2016-12-31",
+                "perTenSharesRmb": 18,
+                "plan": "10派18.00元(含税,扣税后16.20元)"
+              }
+            ]
+          },
+          {
+            "year": "2019",
+            "perTenSharesRmb": 21,
+            "distributions": [
+              {
+                "exDividendDate": "2019-08-06",
+                "noticeDate": "2019-07-31",
+                "reportBasis": "2018-12-31",
+                "perTenSharesRmb": 15,
+                "plan": "10派15.00元(含税,扣税后13.50元)"
+              },
+              {
+                "exDividendDate": "2019-02-25",
+                "noticeDate": "2019-02-19",
+                "reportBasis": "2018-06-30",
+                "perTenSharesRmb": 6,
+                "plan": "10派6.00元(含税,扣税后5.40元)"
+              }
+            ]
+          },
+          {
+            "year": "2020",
+            "perTenSharesRmb": 22,
+            "distributions": [
+              {
+                "exDividendDate": "2020-11-12",
+                "noticeDate": "2020-11-06",
+                "reportBasis": "2020-06-30",
+                "perTenSharesRmb": 10,
+                "plan": "10派10.00元(含税,扣税后9.00元)"
+              },
+              {
+                "exDividendDate": "2020-06-11",
+                "noticeDate": "2020-06-04",
+                "reportBasis": "2019-12-31",
+                "perTenSharesRmb": 12,
+                "plan": "10派12.00元(含税,扣税后10.80元)"
+              }
+            ]
+          },
+          {
+            "year": "2021",
+            "perTenSharesRmb": 30,
+            "distributions": [
+              {
+                "exDividendDate": "2021-08-23",
+                "noticeDate": "2021-08-14",
+                "reportBasis": "2020-12-31",
+                "perTenSharesRmb": 30,
+                "plan": "10派30.00元(含税,扣税后27.00元)"
+              }
+            ]
+          },
+          {
+            "year": "2022",
+            "perTenSharesRmb": 30,
+            "distributions": [
+              {
+                "exDividendDate": "2022-08-05",
+                "noticeDate": "2022-07-29",
+                "reportBasis": "2021-12-31",
+                "perTenSharesRmb": 20,
+                "plan": "10派20.00元(含税,扣税后18.00元)"
+              },
+              {
+                "exDividendDate": "2022-04-08",
+                "noticeDate": "2022-03-31",
+                "reportBasis": "2021-06-30",
+                "perTenSharesRmb": 10,
+                "plan": "10派10.00元(含税,扣税后9.00元)"
+              }
+            ]
+          },
+          {
+            "year": "2023",
+            "perTenSharesRmb": 20,
+            "distributions": [
+              {
+                "exDividendDate": "2023-08-09",
+                "noticeDate": "2023-08-02",
+                "reportBasis": "2022-12-31",
+                "perTenSharesRmb": 10,
+                "plan": "10派10.00元(含税,扣税后9.00元)"
+              },
+              {
+                "exDividendDate": "2023-02-27",
+                "noticeDate": "2023-02-21",
+                "reportBasis": "2022-06-30",
+                "perTenSharesRmb": 10,
+                "plan": "10派10.00元(含税,扣税后9.00元)"
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "perTenSharesRmb": 23.8,
+            "distributions": [
+              {
+                "exDividendDate": "2024-08-28",
+                "noticeDate": "2024-08-22",
+                "reportBasis": "2023-12-31",
+                "perTenSharesRmb": 23.8,
+                "plan": "10派23.80元(含税,扣税后21.42元)"
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "perTenSharesRmb": 30,
+            "distributions": [
+              {
+                "exDividendDate": "2025-08-29",
+                "noticeDate": "2025-08-22",
+                "reportBasis": "2024-12-31",
+                "perTenSharesRmb": 20,
+                "plan": "10派20.00元(含税,扣税后18.00元)"
+              },
+              {
+                "exDividendDate": "2025-05-15",
+                "noticeDate": "2025-05-09",
+                "reportBasis": "2024-06-30",
+                "perTenSharesRmb": 10,
+                "plan": "10派10.00元(含税,扣税后9.00元)"
+              }
+            ]
+          },
+          {
+            "year": "2026",
+            "perTenSharesRmb": 30,
+            "distributions": [
+              {
+                "exDividendDate": "2026-08-27",
+                "noticeDate": "2026-08-21",
+                "reportBasis": "2025-12-31",
+                "perTenSharesRmb": 20,
+                "plan": "10派20.00元(含税,扣税后18.00元)"
+              },
+              {
+                "exDividendDate": "2026-01-23",
+                "noticeDate": "2026-01-16",
+                "reportBasis": "2025-09-30",
+                "perTenSharesRmb": 10,
+                "plan": "10派10.00元(含税,扣税后9.00元)"
+              }
+            ]
+          }
+        ],
+        "dividendHistorySource": "东方财富公开分红送配数据",
+        "payoutRatio": 57.7,
+        "payoutYear": "2025",
+        "upcomingDividends": [
+          {
+            "reportBasis": "2026-09-30",
+            "progress": "股东大会决议通过",
+            "exDividendDate": null,
+            "noticeDate": "2026-10-27",
+            "perTenSharesRmb": 10,
+            "plan": "10派10.00元(含税)"
+          }
+        ]
       },
       {
         "symbol": "600585",
@@ -106758,668 +107420,6 @@
         "upcomingDividends": []
       },
       {
-        "symbol": "600941",
-        "period": "2025年报",
-        "dividendYield": 5.2,
-        "sustainableDividendYield": 4.9,
-        "dividendScore": 93,
-        "industry": "通信运营 / 现金牛",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
-        "code": "600941.SH",
-        "reportDate": "2025-12-31",
-        "operatingCashFlow": 232919000000,
-        "capitalExpenditure": 156951000000,
-        "freeCashFlow": 75968000000,
-        "freeCashFlowMargin": 7.23,
-        "cashConversion": 1.7,
-        "revenue": 1050187000000,
-        "revenueGrowth": 0.91,
-        "netProfit": 137095000000,
-        "netProfitGrowth": -0.92,
-        "roe": 9.9,
-        "eps": 6.35,
-        "bps": 64.37,
-        "revenueHistory": [
-          {
-            "period": "2025",
-            "value": 1050187000000
-          },
-          {
-            "period": "2024",
-            "value": 1040759000000
-          },
-          {
-            "period": "2023",
-            "value": 1009309000000
-          },
-          {
-            "period": "2022",
-            "value": 937259000000
-          }
-        ],
-        "netProfitHistory": [
-          {
-            "period": "2025",
-            "value": 137095000000
-          },
-          {
-            "period": "2024",
-            "value": 138373000000
-          },
-          {
-            "period": "2023",
-            "value": 131766000000
-          },
-          {
-            "period": "2022",
-            "value": 125459000000
-          }
-        ],
-        "source": "东方财富公开财务数据",
-        "dividendHistory": [
-          {
-            "year": "2022",
-            "perTenSharesRmb": 39.881,
-            "distributions": [
-              {
-                "exDividendDate": "2022-09-06",
-                "noticeDate": "2022-08-31",
-                "reportBasis": "2022-06-30",
-                "perTenSharesRmb": 18.942,
-                "plan": "10派18.942元(含税,扣税后17.0478元)"
-              },
-              {
-                "exDividendDate": "2022-06-01",
-                "noticeDate": "2022-05-26",
-                "reportBasis": "2021-12-31",
-                "perTenSharesRmb": 20.939,
-                "plan": "10派20.939元(含税,扣税后18.8451元)"
-              }
-            ]
-          },
-          {
-            "year": "2023",
-            "perTenSharesRmb": 42.043,
-            "distributions": [
-              {
-                "exDividendDate": "2023-09-01",
-                "noticeDate": "2023-08-26",
-                "reportBasis": "2023-06-30",
-                "perTenSharesRmb": 22.247,
-                "plan": "10派22.247元(含税,扣税后20.0223元)"
-              },
-              {
-                "exDividendDate": "2023-06-07",
-                "noticeDate": "2023-06-01",
-                "reportBasis": "2022-12-31",
-                "perTenSharesRmb": 19.796,
-                "plan": "10派19.796元(含税,扣税后17.8164元)"
-              }
-            ]
-          },
-          {
-            "year": "2024",
-            "perTenSharesRmb": 45.638,
-            "distributions": [
-              {
-                "exDividendDate": "2024-09-02",
-                "noticeDate": "2024-08-27",
-                "reportBasis": "2024-06-30",
-                "perTenSharesRmb": 23.789,
-                "plan": "10派23.789元(含税,扣税后21.4101元)"
-              },
-              {
-                "exDividendDate": "2024-06-06",
-                "noticeDate": "2024-05-31",
-                "reportBasis": "2023-12-31",
-                "perTenSharesRmb": 21.849,
-                "plan": "10派21.849元(含税,扣税后19.6641元)"
-              }
-            ]
-          },
-          {
-            "year": "2025",
-            "perTenSharesRmb": 47.941,
-            "distributions": [
-              {
-                "exDividendDate": "2025-09-01",
-                "noticeDate": "2025-08-26",
-                "reportBasis": "2025-06-30",
-                "perTenSharesRmb": 25.025,
-                "plan": "10派25.025元(含税,扣税后22.5225元)"
-              },
-              {
-                "exDividendDate": "2025-06-06",
-                "noticeDate": "2025-05-30",
-                "reportBasis": "2024-12-31",
-                "perTenSharesRmb": 22.916,
-                "plan": "10派22.916元(含税,扣税后20.6244元)"
-              }
-            ]
-          },
-          {
-            "year": "2026",
-            "perTenSharesRmb": 47.112,
-            "distributions": [
-              {
-                "exDividendDate": "2026-09-30",
-                "noticeDate": "2026-09-21",
-                "reportBasis": "2026-06-30",
-                "perTenSharesRmb": 25.1,
-                "plan": "10派25.10元(含税,扣税后22.59元)"
-              },
-              {
-                "exDividendDate": "2026-06-05",
-                "noticeDate": "2026-05-29",
-                "reportBasis": "2025-12-31",
-                "perTenSharesRmb": 22.012,
-                "plan": "10派22.012元(含税,扣税后19.8108元)"
-              }
-            ]
-          }
-        ],
-        "dividendHistorySource": "东方财富公开分红送配数据",
-        "payoutRatio": 74.1,
-        "payoutYear": "2025",
-        "upcomingDividends": []
-      },
-      {
-        "symbol": "000651",
-        "period": "2025年报",
-        "dividendYield": 5.8,
-        "sustainableDividendYield": 4.8,
-        "dividendScore": 78,
-        "industry": "家电 / 白电",
-        "buyZoneLow": null,
-        "buyZoneHigh": null,
-        "code": "000651.SZ",
-        "reportDate": "2025-12-31",
-        "operatingCashFlow": 46383114754.02,
-        "capitalExpenditure": 1717311068.1,
-        "freeCashFlow": 44665803685.92,
-        "freeCashFlowMargin": 26.1,
-        "cashConversion": 1.6,
-        "revenue": 171118161275.41,
-        "revenueGrowth": -9.96,
-        "netProfit": 29003103411.66,
-        "netProfitGrowth": -9.89,
-        "roe": 20.3,
-        "eps": 5.2,
-        "bps": 26.05,
-        "revenueHistory": [
-          {
-            "period": "2025",
-            "value": 171118161275
-          },
-          {
-            "period": "2024",
-            "value": 190038071605
-          },
-          {
-            "period": "2023",
-            "value": 205018123834
-          },
-          {
-            "period": "2022",
-            "value": 190150672542
-          }
-        ],
-        "netProfitHistory": [
-          {
-            "period": "2025",
-            "value": 29003103412
-          },
-          {
-            "period": "2024",
-            "value": 32184570372
-          },
-          {
-            "period": "2023",
-            "value": 29017387604
-          },
-          {
-            "period": "2022",
-            "value": 24506623782
-          }
-        ],
-        "source": "东方财富公开财务数据",
-        "dividendHistory": [
-          {
-            "year": "1996",
-            "perTenSharesRmb": 0,
-            "distributions": [
-              {
-                "exDividendDate": "1996-12-30",
-                "noticeDate": "1996-12-20",
-                "reportBasis": "1995-12-31",
-                "perTenSharesRmb": 0,
-                "plan": "10送10.00"
-              }
-            ]
-          },
-          {
-            "year": "1997",
-            "perTenSharesRmb": 10,
-            "distributions": [
-              {
-                "exDividendDate": "1997-11-18",
-                "noticeDate": "1997-11-07",
-                "reportBasis": "1996-12-31",
-                "perTenSharesRmb": 10,
-                "plan": "10派10.00元(含税,扣税后8.1494元)"
-              }
-            ]
-          },
-          {
-            "year": "1998",
-            "perTenSharesRmb": 0,
-            "distributions": [
-              {
-                "exDividendDate": "1998-09-11",
-                "noticeDate": "1998-09-04",
-                "reportBasis": "1998-06-30",
-                "perTenSharesRmb": 0,
-                "plan": "10转10.00"
-              }
-            ]
-          },
-          {
-            "year": "1999",
-            "perTenSharesRmb": 4,
-            "distributions": [
-              {
-                "exDividendDate": "1999-06-21",
-                "noticeDate": "1999-06-15",
-                "reportBasis": "1998-12-31",
-                "perTenSharesRmb": 4,
-                "plan": "10派4.00元(含税,扣税后3.3134元)"
-              }
-            ]
-          },
-          {
-            "year": "2000",
-            "perTenSharesRmb": 4,
-            "distributions": [
-              {
-                "exDividendDate": "2000-06-13",
-                "noticeDate": "2000-06-06",
-                "reportBasis": "1999-12-31",
-                "perTenSharesRmb": 4,
-                "plan": "10派4.00元(含税,扣税后3.20元)"
-              }
-            ]
-          },
-          {
-            "year": "2001",
-            "perTenSharesRmb": 4,
-            "distributions": [
-              {
-                "exDividendDate": "2001-06-05",
-                "noticeDate": "2001-05-29",
-                "reportBasis": "2000-12-31",
-                "perTenSharesRmb": 4,
-                "plan": "10转5.00派4.00元(含税,扣税后3.20元)"
-              }
-            ]
-          },
-          {
-            "year": "2002",
-            "perTenSharesRmb": 3,
-            "distributions": [
-              {
-                "exDividendDate": "2002-06-13",
-                "noticeDate": "2002-06-06",
-                "reportBasis": "2001-12-31",
-                "perTenSharesRmb": 3,
-                "plan": "10派3.00元(含税,扣税后2.40元)"
-              }
-            ]
-          },
-          {
-            "year": "2003",
-            "perTenSharesRmb": 3.2,
-            "distributions": [
-              {
-                "exDividendDate": "2003-06-27",
-                "noticeDate": "2003-06-20",
-                "reportBasis": "2002-12-31",
-                "perTenSharesRmb": 3.2,
-                "plan": "10派3.20元(含税,扣税后2.56元)"
-              }
-            ]
-          },
-          {
-            "year": "2004",
-            "perTenSharesRmb": 3.3,
-            "distributions": [
-              {
-                "exDividendDate": "2004-06-30",
-                "noticeDate": "2004-06-24",
-                "reportBasis": "2003-12-31",
-                "perTenSharesRmb": 3.3,
-                "plan": "10派3.30元(含税,扣税后2.64元)"
-              }
-            ]
-          },
-          {
-            "year": "2005",
-            "perTenSharesRmb": 3.8,
-            "distributions": [
-              {
-                "exDividendDate": "2005-04-08",
-                "noticeDate": "2005-04-01",
-                "reportBasis": "2004-12-31",
-                "perTenSharesRmb": 3.8,
-                "plan": "10派3.80元(含税,扣税后3.04元)"
-              }
-            ]
-          },
-          {
-            "year": "2006",
-            "perTenSharesRmb": 4,
-            "distributions": [
-              {
-                "exDividendDate": "2006-07-11",
-                "noticeDate": "2006-07-05",
-                "reportBasis": "2005-12-31",
-                "perTenSharesRmb": 4,
-                "plan": "10转5.00派4.00元(含税,扣税后3.60元)"
-              }
-            ]
-          },
-          {
-            "year": "2008",
-            "perTenSharesRmb": 3,
-            "distributions": [
-              {
-                "exDividendDate": "2008-07-14",
-                "noticeDate": "2008-07-08",
-                "reportBasis": "2007-12-31",
-                "perTenSharesRmb": 3,
-                "plan": "10转5.00派3.00元(含税,扣税后2.70元)"
-              }
-            ]
-          },
-          {
-            "year": "2009",
-            "perTenSharesRmb": 3,
-            "distributions": [
-              {
-                "exDividendDate": "2009-06-03",
-                "noticeDate": "2009-05-26",
-                "reportBasis": "2008-12-31",
-                "perTenSharesRmb": 3,
-                "plan": "10转5.00派3.00元(含税,扣税后2.70元)"
-              }
-            ]
-          },
-          {
-            "year": "2010",
-            "perTenSharesRmb": 5,
-            "distributions": [
-              {
-                "exDividendDate": "2010-07-13",
-                "noticeDate": "2010-07-06",
-                "reportBasis": "2009-12-31",
-                "perTenSharesRmb": 5,
-                "plan": "10送5.00派5.00元(含税,扣税后4.00元)"
-              }
-            ]
-          },
-          {
-            "year": "2011",
-            "perTenSharesRmb": 3,
-            "distributions": [
-              {
-                "exDividendDate": "2011-05-31",
-                "noticeDate": "2011-05-24",
-                "reportBasis": "2010-12-31",
-                "perTenSharesRmb": 3,
-                "plan": "10派3.00元(含税,扣税后2.70元)"
-              }
-            ]
-          },
-          {
-            "year": "2012",
-            "perTenSharesRmb": 5,
-            "distributions": [
-              {
-                "exDividendDate": "2012-07-06",
-                "noticeDate": "2012-06-29",
-                "reportBasis": "2011-12-31",
-                "perTenSharesRmb": 5,
-                "plan": "10派5.00元(含税,扣税后4.50元)"
-              }
-            ]
-          },
-          {
-            "year": "2013",
-            "perTenSharesRmb": 10,
-            "distributions": [
-              {
-                "exDividendDate": "2013-07-11",
-                "noticeDate": "2013-07-03",
-                "reportBasis": "2012-12-31",
-                "perTenSharesRmb": 10,
-                "plan": "10派10.00元(含税,扣税后9.00元)"
-              }
-            ]
-          },
-          {
-            "year": "2014",
-            "perTenSharesRmb": 15,
-            "distributions": [
-              {
-                "exDividendDate": "2014-06-06",
-                "noticeDate": "2014-05-28",
-                "reportBasis": "2013-12-31",
-                "perTenSharesRmb": 15,
-                "plan": "10派15.00元(含税,扣税后13.50元)"
-              }
-            ]
-          },
-          {
-            "year": "2015",
-            "perTenSharesRmb": 30,
-            "distributions": [
-              {
-                "exDividendDate": "2015-07-03",
-                "noticeDate": "2015-06-25",
-                "reportBasis": "2014-12-31",
-                "perTenSharesRmb": 30,
-                "plan": "10转10.00派30.00元(含税,扣税后27.00元)"
-              }
-            ]
-          },
-          {
-            "year": "2016",
-            "perTenSharesRmb": 15,
-            "distributions": [
-              {
-                "exDividendDate": "2016-07-07",
-                "noticeDate": "2016-07-01",
-                "reportBasis": "2015-12-31",
-                "perTenSharesRmb": 15,
-                "plan": "10派15.00元(含税,扣税后13.50元)"
-              }
-            ]
-          },
-          {
-            "year": "2017",
-            "perTenSharesRmb": 18,
-            "distributions": [
-              {
-                "exDividendDate": "2017-07-05",
-                "noticeDate": "2017-06-29",
-                "reportBasis": "2016-12-31",
-                "perTenSharesRmb": 18,
-                "plan": "10派18.00元(含税,扣税后16.20元)"
-              }
-            ]
-          },
-          {
-            "year": "2019",
-            "perTenSharesRmb": 21,
-            "distributions": [
-              {
-                "exDividendDate": "2019-08-06",
-                "noticeDate": "2019-07-31",
-                "reportBasis": "2018-12-31",
-                "perTenSharesRmb": 15,
-                "plan": "10派15.00元(含税,扣税后13.50元)"
-              },
-              {
-                "exDividendDate": "2019-02-25",
-                "noticeDate": "2019-02-19",
-                "reportBasis": "2018-06-30",
-                "perTenSharesRmb": 6,
-                "plan": "10派6.00元(含税,扣税后5.40元)"
-              }
-            ]
-          },
-          {
-            "year": "2020",
-            "perTenSharesRmb": 22,
-            "distributions": [
-              {
-                "exDividendDate": "2020-11-12",
-                "noticeDate": "2020-11-06",
-                "reportBasis": "2020-06-30",
-                "perTenSharesRmb": 10,
-                "plan": "10派10.00元(含税,扣税后9.00元)"
-              },
-              {
-                "exDividendDate": "2020-06-11",
-                "noticeDate": "2020-06-04",
-                "reportBasis": "2019-12-31",
-                "perTenSharesRmb": 12,
-                "plan": "10派12.00元(含税,扣税后10.80元)"
-              }
-            ]
-          },
-          {
-            "year": "2021",
-            "perTenSharesRmb": 30,
-            "distributions": [
-              {
-                "exDividendDate": "2021-08-23",
-                "noticeDate": "2021-08-14",
-                "reportBasis": "2020-12-31",
-                "perTenSharesRmb": 30,
-                "plan": "10派30.00元(含税,扣税后27.00元)"
-              }
-            ]
-          },
-          {
-            "year": "2022",
-            "perTenSharesRmb": 30,
-            "distributions": [
-              {
-                "exDividendDate": "2022-08-05",
-                "noticeDate": "2022-07-29",
-                "reportBasis": "2021-12-31",
-                "perTenSharesRmb": 20,
-                "plan": "10派20.00元(含税,扣税后18.00元)"
-              },
-              {
-                "exDividendDate": "2022-04-08",
-                "noticeDate": "2022-03-31",
-                "reportBasis": "2021-06-30",
-                "perTenSharesRmb": 10,
-                "plan": "10派10.00元(含税,扣税后9.00元)"
-              }
-            ]
-          },
-          {
-            "year": "2023",
-            "perTenSharesRmb": 20,
-            "distributions": [
-              {
-                "exDividendDate": "2023-08-09",
-                "noticeDate": "2023-08-02",
-                "reportBasis": "2022-12-31",
-                "perTenSharesRmb": 10,
-                "plan": "10派10.00元(含税,扣税后9.00元)"
-              },
-              {
-                "exDividendDate": "2023-02-27",
-                "noticeDate": "2023-02-21",
-                "reportBasis": "2022-06-30",
-                "perTenSharesRmb": 10,
-                "plan": "10派10.00元(含税,扣税后9.00元)"
-              }
-            ]
-          },
-          {
-            "year": "2024",
-            "perTenSharesRmb": 23.8,
-            "distributions": [
-              {
-                "exDividendDate": "2024-08-28",
-                "noticeDate": "2024-08-22",
-                "reportBasis": "2023-12-31",
-                "perTenSharesRmb": 23.8,
-                "plan": "10派23.80元(含税,扣税后21.42元)"
-              }
-            ]
-          },
-          {
-            "year": "2025",
-            "perTenSharesRmb": 30,
-            "distributions": [
-              {
-                "exDividendDate": "2025-08-29",
-                "noticeDate": "2025-08-22",
-                "reportBasis": "2024-12-31",
-                "perTenSharesRmb": 20,
-                "plan": "10派20.00元(含税,扣税后18.00元)"
-              },
-              {
-                "exDividendDate": "2025-05-15",
-                "noticeDate": "2025-05-09",
-                "reportBasis": "2024-06-30",
-                "perTenSharesRmb": 10,
-                "plan": "10派10.00元(含税,扣税后9.00元)"
-              }
-            ]
-          },
-          {
-            "year": "2026",
-            "perTenSharesRmb": 30,
-            "distributions": [
-              {
-                "exDividendDate": "2026-08-27",
-                "noticeDate": "2026-08-21",
-                "reportBasis": "2025-12-31",
-                "perTenSharesRmb": 20,
-                "plan": "10派20.00元(含税,扣税后18.00元)"
-              },
-              {
-                "exDividendDate": "2026-01-23",
-                "noticeDate": "2026-01-16",
-                "reportBasis": "2025-09-30",
-                "perTenSharesRmb": 10,
-                "plan": "10派10.00元(含税,扣税后9.00元)"
-              }
-            ]
-          }
-        ],
-        "dividendHistorySource": "东方财富公开分红送配数据",
-        "payoutRatio": 57.7,
-        "payoutYear": "2025",
-        "upcomingDividends": [
-          {
-            "reportBasis": "2026-09-30",
-            "progress": "股东大会决议通过",
-            "exDividendDate": null,
-            "noticeDate": "2026-10-27",
-            "perTenSharesRmb": 10,
-            "plan": "10派10.00元(含税)"
-          }
-        ]
-      },
-      {
         "symbol": "600019",
         "period": "2025年报",
         "dividendYield": 4.5,
@@ -108893,14 +108893,14 @@
             "close": 1.401
           }
         ],
-        "retrievedAt": "2027-01-01T08:21:15.202Z",
+        "retrievedAt": "2027-01-01T23:17:49.311Z",
         "dataStatus": "live",
         "historyStatus": "live",
         "historyFallbackReason": null,
         "fallbackAt": "2026-10-29T02:27:38.336Z",
         "annualDividend": 0.061,
         "dividendYield": 4.35,
-        "return1y": 7.1,
+        "return1y": 6.7,
         "klines": [
           [
             1.407,
@@ -109645,7 +109645,7 @@
         "asOf": "2026-12-31",
         "source": "腾讯证券公开行情",
         "priceSource": "腾讯证券公开行情",
-        "retrievedAt": "2027-01-01T08:21:15.220Z",
+        "retrievedAt": "2027-01-01T23:17:49.310Z",
         "dataStatus": "live",
         "historyStatus": "live",
         "priceAsOf": "2026-12-31T08:14:48.000Z",
@@ -111185,7 +111185,7 @@
             65
           ]
         ],
-        "return1y": 8.2,
+        "return1y": 7.1,
         "weekKlines": [
           [
             1.163,
@@ -111405,7 +111405,7 @@
         "asOf": "2026-12-31",
         "source": "腾讯证券公开行情",
         "priceSource": "腾讯证券公开行情",
-        "retrievedAt": "2027-01-01T08:21:15.216Z",
+        "retrievedAt": "2027-01-01T23:17:49.852Z",
         "dataStatus": "live",
         "historyStatus": "live",
         "priceAsOf": "2026-12-31T08:14:48.000Z",
@@ -112947,7 +112947,7 @@
         ],
         "annualDividend": 0.143,
         "dividendYield": 4.06,
-        "return1y": 16.4,
+        "return1y": 15.7,
         "weekKlines": [
           [
             3.274,
@@ -113162,7 +113162,7 @@
   },
   "gold": {
     "status": "partial",
-    "updatedAt": "2027-01-01T08:20:57.133Z",
+    "updatedAt": "2027-01-01T23:17:43.719Z",
     "quotes": {
       "international": {
         "symbol": "GC=F",
@@ -113194,9 +113194,9 @@
       },
       "usdCny": {
         "symbol": "USD/CNY",
-        "price": 6.67,
-        "changePercent": -0.6,
-        "asOf": "2027-01-01T08:07:45.000Z"
+        "price": 6.65,
+        "changePercent": -0.76,
+        "asOf": "2027-01-01T23:16:11.000Z"
       },
       "silver": {
         "symbol": "SI=F",
@@ -113262,7 +113262,7 @@
       {
         "id": "domesticPremium",
         "label": "上海金折算溢价",
-        "value": -0.16,
+        "value": 0.14,
         "unit": "%",
         "asOf": "2026-12-31",
         "note": "比较 Au99.99 与国际金价人民币折算值。"
@@ -113276,7 +113276,7 @@
       }
     ],
     "answer": {
-      "score": 53,
+      "score": 51,
       "scores": {
         "international": {
           "score": 44,
@@ -113289,12 +113289,11 @@
           ]
         },
         "domestic": {
-          "score": 66,
+          "score": 62,
           "label": "人民币金观察分",
           "basis": "上海金价格位置、人民币汇率与国内折溢价",
           "signals": [
-            "人民币金回到近 30 个交易日相对低位",
-            "上海金低于国际金人民币折算价"
+            "人民币金回到近 30 个交易日相对低位"
           ]
         }
       },
@@ -118646,7 +118645,7 @@
       "reportDate": "2026-11-30",
       "filingDate": "2026-11-30",
       "previousReportDate": null,
-      "portfolioValue": 302975452,
+      "portfolioValue": 303214637,
       "portfolioValueCurrency": "USD",
       "fundSizeOriginal": "£239.2m",
       "holdings": [
@@ -118724,7 +118723,7 @@
       "reportDate": "2026-11-30",
       "filingDate": "2026-11-30",
       "previousReportDate": null,
-      "portfolioValue": 1397170100,
+      "portfolioValue": 1398273100,
       "portfolioValueCurrency": "USD",
       "fundSizeOriginal": "£1,103m",
       "holdings": [
@@ -124063,7 +124062,7 @@
     }
   },
   "globalMarkets": {
-    "updatedAt": "2027-01-01T08:21:19.502Z",
+    "updatedAt": "2027-01-01T23:17:54.064Z",
     "insight": {
       "title": "今日市场解读",
       "summary": "全球股市震荡分化，上证指数偏强（+0.76%），高息与龙头抗跌"
@@ -127309,7 +127308,7 @@
         "changePercent": 0.09,
         "return1y": 65364.75,
         "amountYi": 294,
-        "asOf": "2026-12-30",
+        "asOf": "2026-12-31",
         "series": [
           5.39,
           5.61,
@@ -127557,16 +127556,10 @@
           3.55,
           3.42,
           3.44,
+          3.46,
           3528.55
         ],
         "klines": [
-          [
-            4.48,
-            4.48,
-            4.42,
-            4.44,
-            24
-          ],
           [
             4.42,
             4.43,
@@ -128119,214 +128112,217 @@
             3.42,
             3.46,
             52
+          ],
+          [
+            3.45,
+            3.45,
+            3.45,
+            3.45,
+            0
           ]
         ],
         "weekKlines": [
           [
-            4.63,
-            4.7,
-            4.5,
-            4.57,
-            55
-          ],
-          [
-            4.55,
-            4.55,
-            4.27,
-            4.33,
-            51
-          ],
-          [
-            4.3,
-            4.5,
-            4.15,
-            4.42,
-            76
-          ],
-          [
-            4.43,
-            4.77,
-            4.37,
-            4.63,
-            67
-          ],
-          [
-            4.63,
-            4.81,
-            4.48,
-            4.53,
-            73
-          ],
-          [
-            4.61,
-            4.75,
-            4.5,
-            4.54,
-            87
-          ],
-          [
-            4.55,
-            4.82,
-            4.53,
-            4.73,
-            77
-          ],
-          [
-            4.76,
-            4.85,
-            4.69,
-            4.77,
-            63
-          ],
-          [
-            4.8,
-            4.84,
-            4.61,
             4.62,
-            58
-          ],
-          [
-            4.67,
-            4.73,
-            4.57,
-            4.67,
-            53
-          ],
-          [
-            4.61,
-            4.61,
-            4.46,
-            4.52,
+            4.7,
+            4.48,
+            4.51,
             45
           ],
           [
-            4.49,
-            4.55,
-            4.37,
-            4.48,
-            38
-          ],
-          [
-            4.48,
-            4.48,
-            4.17,
-            4.24,
-            38
-          ],
-          [
-            4.21,
-            4.33,
-            4.17,
-            4.32,
-            43
-          ],
-          [
-            4.33,
-            4.42,
-            4.16,
-            4.24,
-            35
+            4.51,
+            4.51,
+            4.15,
+            4.18,
+            62
           ],
           [
             4.23,
-            4.27,
-            4.02,
-            4.09,
-            30
+            4.5,
+            4.23,
+            4.46,
+            62
           ],
           [
-            4.14,
+            4.42,
+            4.77,
+            4.4,
+            4.59,
+            63
+          ],
+          [
+            4.58,
+            4.81,
+            4.48,
+            4.65,
+            76
+          ],
+          [
+            4.67,
+            4.75,
+            4.5,
+            4.62,
+            72
+          ],
+          [
+            4.64,
+            4.82,
+            4.58,
+            4.78,
+            71
+          ],
+          [
+            4.8,
+            4.85,
+            4.69,
+            4.82,
+            60
+          ],
+          [
+            4.84,
+            4.84,
+            4.61,
+            4.7,
+            50
+          ],
+          [
+            4.68,
+            4.71,
+            4.49,
+            4.5,
+            49
+          ],
+          [
+            4.51,
+            4.58,
+            4.44,
+            4.53,
+            40
+          ],
+          [
+            4.51,
+            4.54,
+            4.37,
+            4.44,
+            34
+          ],
+          [
+            4.42,
+            4.43,
             4.17,
-            3.99,
-            4.08,
-            30
+            4.24,
+            38
+          ],
+          [
+            4.26,
+            4.35,
+            4.17,
+            4.34,
+            38
+          ],
+          [
+            4.38,
+            4.42,
+            4.16,
+            4.2,
+            32
+          ],
+          [
+            4.2,
+            4.2,
+            4.02,
+            4.14,
+            26
+          ],
+          [
+            4.12,
+            4.15,
+            3.97,
+            4.05,
+            31
           ],
           [
             4.06,
             4.16,
-            3.95,
-            3.98,
-            36
+            3.91,
+            3.92,
+            32
           ],
           [
-            4,
-            4.03,
+            3.88,
+            3.88,
             3.7,
-            3.72,
-            51
-          ],
-          [
-            3.75,
-            3.82,
-            3.63,
-            3.8,
+            3.78,
             49
           ],
           [
             3.77,
+            3.86,
+            3.63,
+            3.85,
+            48
+          ],
+          [
+            3.9,
             4.08,
-            3.72,
-            4,
-            47
+            3.9,
+            3.94,
+            41
           ],
           [
-            3.96,
-            3.98,
-            3.64,
-            3.68,
-            43
+            3.91,
+            3.92,
+            3.62,
+            3.66,
+            41
           ],
           [
-            3.67,
-            3.69,
-            3.33,
-            3.39,
-            92
-          ],
-          [
-            3.39,
-            3.61,
+            3.63,
+            3.63,
             3.3,
-            3.51,
+            3.31,
             100
           ],
           [
-            3.49,
-            3.53,
-            3.36,
-            3.48,
-            78
+            3.38,
+            3.61,
+            3.35,
+            3.47,
+            84
           ],
           [
-            3.44,
+            3.47,
+            3.51,
+            3.36,
+            3.45,
+            74
+          ],
+          [
+            3.43,
             3.59,
             3.38,
-            3.52,
-            79
+            3.48,
+            73
           ],
           [
             3.48,
-            3.58,
-            3.42,
-            3.49,
-            59
+            3.59,
+            3.46,
+            3.52,
+            52
           ],
           [
-            3.51,
-            3.59,
+            3.55,
+            3.55,
             3.41,
-            3.46,
-            49
+            3.45,
+            35
           ]
         ],
         "recentBars": [
           {
-            "date": "12-16",
-            "pct": 0
-          },
-          {
             "date": "12-17",
-            "pct": 0.29
+            "pct": 0
           },
           {
             "date": "12-18",
@@ -128359,6 +128355,10 @@
           {
             "date": "12-30",
             "pct": 0.58
+          },
+          {
+            "date": "12-31",
+            "pct": -0.29
           }
         ]
       },
@@ -132642,10 +132642,10 @@
         "shortName": "美元兑人民币",
         "code": "USD/CNY",
         "digits": 4,
-        "price": 6.665,
-        "change": -0.0402,
-        "changePercent": -0.6,
-        "return1y": -4.48,
+        "price": 6.6543,
+        "change": -0.0509,
+        "changePercent": -0.76,
+        "return1y": -4.63,
         "amountYi": null,
         "asOf": "2027-01-01",
         "series": [
@@ -132900,7 +132900,7 @@
           6.7052,
           6.7052,
           6.7052,
-          6.665
+          6.6543
         ],
         "recentBars": [
           {
@@ -132941,7 +132941,7 @@
           },
           {
             "date": "01-01",
-            "pct": -0.6
+            "pct": -0.76
           }
         ]
       },
@@ -132952,10 +132952,10 @@
         "shortName": "港币兑人民币",
         "code": "HKD/CNY",
         "digits": 4,
-        "price": 0.8494,
-        "change": -0.0063,
-        "changePercent": -0.74,
-        "return1y": -5.03,
+        "price": 0.8497,
+        "change": -0.006,
+        "changePercent": -0.7,
+        "return1y": -5,
         "amountYi": null,
         "asOf": "2027-01-01",
         "series": [
@@ -133210,7 +133210,7 @@
           0.8557,
           0.8557,
           0.8557,
-          0.8494
+          0.8497
         ],
         "recentBars": [
           {
@@ -133251,7 +133251,7 @@
           },
           {
             "date": "01-01",
-            "pct": -0.74
+            "pct": -0.7
           }
         ]
       },
@@ -133262,10 +133262,10 @@
         "shortName": "欧元兑美元",
         "code": "EUR/USD",
         "digits": 4,
-        "price": 1.0552,
-        "change": -0.0045,
-        "changePercent": -0.42,
-        "return1y": -9.37,
+        "price": 1.0544,
+        "change": -0.0053,
+        "changePercent": -0.5,
+        "return1y": -9.44,
         "amountYi": null,
         "asOf": "2027-01-01",
         "series": [
@@ -133520,7 +133520,7 @@
           1.0676,
           1.0629,
           1.0597,
-          1.0552
+          1.0544
         ],
         "recentBars": [
           {
@@ -133561,7 +133561,7 @@
           },
           {
             "date": "01-01",
-            "pct": -0.42
+            "pct": -0.5
           }
         ]
       },
@@ -135029,6 +135029,19 @@
           "status": "现金派息"
         },
         {
+          "id": "div-a-600941.SH-2026-09-30",
+          "date": "2026-09-30",
+          "month": "2026-09",
+          "day": "30",
+          "weekday": "周三",
+          "market": "a",
+          "targetId": "600941",
+          "name": "中国移动",
+          "code": "600941.SH",
+          "detail": "分红派息：每股 2.51 元",
+          "status": "除权派息"
+        },
+        {
           "id": "div-a-600585.SH-2026-09-30",
           "date": "2026-09-30",
           "month": "2026-09",
@@ -135052,19 +135065,6 @@
           "name": "中国石化",
           "code": "600028.SH",
           "detail": "分红派息：每股 0.105 元",
-          "status": "除权派息"
-        },
-        {
-          "id": "div-a-600941.SH-2026-09-30",
-          "date": "2026-09-30",
-          "month": "2026-09",
-          "day": "30",
-          "weekday": "周三",
-          "market": "a",
-          "targetId": "600941",
-          "name": "中国移动",
-          "code": "600941.SH",
-          "detail": "分红派息：每股 2.51 元",
           "status": "除权派息"
         },
         {
@@ -135722,5 +135722,5 @@
       ]
     }
   },
-  "revisionAt": "2027-01-01T08:21:19.506Z"
+  "revisionAt": "2027-01-01T23:17:54.068Z"
 }

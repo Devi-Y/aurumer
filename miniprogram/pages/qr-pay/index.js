@@ -7,6 +7,7 @@ let getDisplayMode = () => "standard";
 try { ({ getDisplayMode } = require("../../utils/display-mode")); } catch (_) {}
 
 const LADDER_CACHE_KEY = "wangchao_community_ladder_v1";
+const VIP_CACHE_KEY = "wangchao_community_vip_v1";
 
 function stepPriceCny(paidCount = 0) {
   const base = Number(COMMUNITY.priceCny) || 298;
@@ -67,6 +68,8 @@ function writeBase64Png(orderId, dataUrl) {
 Page({
   data: {
     displayMode: getDisplayMode(),
+    isIos: false,
+    // 仅由云端紧急开关 paymentEnabled === false 触发，全平台统一走微信官方扫码直付
     consultOnlyMode: false,
     redeemOnly: false,
     seatReady: false,
@@ -90,7 +93,6 @@ Page({
   onLoad(query = {}) {
     this._entry = String(query.entry || "qr_pay");
     const isIos = Boolean(community.isIosPlatform && community.isIosPlatform());
-    const forceRedeem = isIos || String(query.mode || "") === "redeem";
     const offer = OFFERS.find((item) => item && item.id === "paid-group");
     const joinedCount = peekCachedJoinedCount();
     const hasCount = Number.isInteger(joinedCount) && joinedCount >= 0;
@@ -98,26 +100,16 @@ Page({
     const vText = formatCodeText(community.getVisitorCode ? community.getVisitorCode() : "");
     this.setData({
       displayMode: getDisplayMode(),
-      consultOnlyMode: isIos,
-      redeemOnly: forceRedeem,
+      isIos,
+      consultOnlyMode: false,
+      redeemOnly: false,
       seatReady: hasCount,
       seatNumber: hasCount ? joinedCount + 1 : 1,
       priceCny,
       visitorCodeText: vText,
       wxId: (offer && offer.copy) || "",
-      loading: !forceRedeem,
+      loading: true,
     });
-    if (forceRedeem) {
-      if (community.ensureLogin) {
-        community.ensureLogin().then((authRes) => {
-          const nextCode = formatCodeText((authRes && authRes.visitorCode) || (community.getVisitorCode && community.getVisitorCode()));
-          if (nextCode && nextCode !== this.data.visitorCodeText) {
-            this.setData({ visitorCodeText: nextCode });
-          }
-        }).catch(() => {});
-      }
-      return;
-    }
     this.createOrder();
   },
 
@@ -163,7 +155,7 @@ Page({
       if (this._unloaded || this._reqSeq !== reqSeq) return;
       if (st && st.paymentEnabled === false) {
         this.setData({
-          redeemOnly: true,
+          consultOnlyMode: true,
           loading: false,
           visitorCodeText: formatCodeText(st.visitorCode) || this.data.visitorCodeText,
         });
@@ -185,18 +177,18 @@ Page({
       });
       if (this._unloaded || this._reqSeq !== reqSeq) return;
       if (res && res.paymentEnabled === false) {
-        this.setData({ redeemOnly: true, loading: false });
+        this.setData({ consultOnlyMode: true, loading: false });
         return;
       }
       if (res && res.alreadyPaid) {
-        this.onPaidSuccess(res.orderId || "");
+        this.onPaidSuccess(res.orderId || "", { alreadyPaid: true });
         return;
       }
       const checkout = (res && res.checkout) || {};
       const rawQr = checkout.qrDataUrl || "";
       const oid = (res && res.orderId) || "";
       if (!oid || !rawQr) {
-        throw new Error("暂时未能生成官方付款码，可使用下方开通码激活或复制微信号由群主秒开");
+        throw new Error("暂时未能生成微信官方付款码，请点击重试或复制微信号联系岳老师协助");
       }
       const localSrc = writeBase64Png(oid, rawQr);
       const nextPrice = res.amountFen ? Math.round(Number(res.amountFen) / 100) : this.data.priceCny;
@@ -226,15 +218,15 @@ Page({
     } catch (err) {
       if (this._unloaded || this._reqSeq !== reqSeq) return;
       if (err && err.code === "PAYMENT_DISABLED") {
-        this.setData({ redeemOnly: true, loading: false });
+        this.setData({ consultOnlyMode: true, loading: false });
         return;
       }
       const channelDown = community.isChannelUnavailableError && community.isChannelUnavailableError(err);
       this.setData({
         loading: false,
         errMsg: channelDown
-          ? "官方扫码收银台正在同步开通，你可直接在下方输入主理人发放的开通码立即激活会员。"
-          : ((err && err.message) || "生成官方付款码失败，请重试或使用下方开通码激活"),
+          ? "微信官方扫码收银台正在同步，请稍后重试或添加岳老师微信协助。"
+          : ((err && err.message) || "生成官方付款码失败，请点击重试或添加岳老师微信协助"),
       });
     }
   },
@@ -276,9 +268,22 @@ Page({
     this.pollOnce(true);
   },
 
-  onPaidSuccess(orderId) {
+  onPaidSuccess(orderId, opts = {}) {
     if (this.data.paidDone) return;
     this.clearPoll();
+    // Bug-3: 付款成功后立即写入本地 VIP 缓存并推进阶梯席位缓存，返回「我的/会员沟通」秒同步
+    try {
+      if (typeof wx !== "undefined" && typeof wx.setStorageSync === "function") {
+        wx.setStorageSync(VIP_CACHE_KEY, {
+          paid: true,
+          orderId: String(orderId || ""),
+          at: Date.now(),
+        });
+      }
+    } catch (_) {}
+    if (!(opts && opts.alreadyPaid) && Number.isInteger(this.data.seatNumber) && this.data.seatNumber >= 1) {
+      saveCachedJoinedCount(this.data.seatNumber);
+    }
     track("pay_ok", {
       price: Number(this.data.priceCny) || 298,
       seat: Number(this.data.seatNumber) || 1,

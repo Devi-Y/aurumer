@@ -362,10 +362,14 @@ assert(
 assert(detailSource.includes("国际观察分") && detailSource.includes("人民币观察分"), "黄金详情缺少双观察分展示");
 assert(indexSource.includes("pages/section/index"), "小程序首页仍未进入原生二级页");
 assert(allRegisteredPages.includes("pages/member/index"), "小程序仍应保留会员页路由");
-// 首页年费条（我的会员）已按产品要求撤掉（2026-09-29）；开通入口改由详情页的会员功能承担，
-// 这里认详情页仍能进会员页，同时要求首页不再挂会员入口。
+// 首页年费条（我的会员）已按产品要求撤掉（2026-09-29）；0.9.2 起详情页会员入口统一切向
+// /pages/community/index?from=detail，彻底消除退休的 /pages/member/index 死链（Bug-5）。
 assert(!indexSource.includes("pages/member/index") && !indexTemplate.includes("member-bar"), "首页不应再挂年费会员条");
-assert(detailSource.includes('openPage("/pages/member/index")'), "撤掉首页年费条后，详情页必须仍能进入会员页");
+assert(
+  detailSource.includes('openPage("/pages/community/index?from=detail")')
+    && !detailSource.includes('openPage("/pages/member/index")'),
+  "撤掉首页年费条后，详情页必须直达 /pages/community/index?from=detail 且不得残留 /pages/member/index 死链",
+);
 assert(
   appStyles.includes("width: 100%")
     && appStyles.includes("min-height: 100vh")

@@ -61,8 +61,8 @@ function getDividendStability(raw = {}, options = {}) {
   const source = financials.dividendHistorySource || "";
   const asOf = dayOf(options.asOf || raw.snapshotUpdatedAt || raw.priceAsOf || raw.asOf || Date.now());
   const windowYears = 5;
-  const latestYear = asOf ? Number(asOf.slice(0, 4)) - 1 : null;
-  const expectedYears = latestYear === null ? [] : Array.from({ length: windowYears }, (_, index) => latestYear - windowYears + 1 + index);
+  const calendarLatestYear = asOf ? Number(asOf.slice(0, 4)) - 1 : null;
+  const asOfMonth = asOf ? Number(asOf.slice(5, 7)) : null;
   const excluded = [];
   const events = new Map();
   const conflicts = new Set();
@@ -143,6 +143,24 @@ function getDividendStability(raw = {}, options = {}) {
     shareBasisComparable: !nonComparableYears.has(year.year),
   }));
   const yearMap = new Map(years.map((year) => [year.year, year]));
+  // A-share annual dividends for fiscal year (Y - 1) are typically approved and
+  // paid between May and August of calendar year Y. Before September, if (Y - 1)
+  // has not yet completed a year-end distribution (and has no data conflict),
+  // keep the 5-year window anchored on (Y - 2) so year boundaries (2026->2027->2028)
+  // never wipe out completed 5-year dividend histories.
+  let latestYear = calendarLatestYear;
+  if (
+    calendarLatestYear !== null
+    && asOfMonth !== null
+    && asOfMonth <= 8
+    && !conflicts.has(calendarLatestYear)
+    && !(yearMap.get(calendarLatestYear) && yearMap.get(calendarLatestYear).complete)
+  ) {
+    latestYear = calendarLatestYear - 1;
+  }
+  const expectedYears = latestYear === null
+    ? []
+    : Array.from({ length: windowYears }, (_, index) => latestYear - windowYears + 1 + index);
   const window = expectedYears.map((year) => yearMap.get(year) || { year, perTenSharesRmb: null, perShareRmb: null, distributionCount: 0, complete: false, records: [] });
   const missingYears = window.filter((year) => year.distributionCount === 0).map((year) => year.year);
   const incompleteYears = window.filter((year) => year.distributionCount > 0 && !year.complete).map((year) => year.year);

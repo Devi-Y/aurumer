@@ -774,7 +774,7 @@
 
 .sec-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 20rpx;
   padding: 18rpx 0;
@@ -791,6 +791,7 @@
   color: #64748b;
   font-size: 25rpx;
   font-weight: 600;
+  line-height: 1.42;
 }
 
 .sec-row-v {
@@ -799,11 +800,11 @@
   color: #10233e;
   font-size: 25rpx;
   font-weight: 700;
+  line-height: 1.42;
   text-align: right;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .sec-links {
@@ -833,7 +834,8 @@
   padding: 20rpx 26rpx;
   border-radius: 20rpx;
   background: #ffffff;
-  border: 1rpx solid rgba(19, 58, 99, 0.1);
+  border: 1rpx solid rgba(198, 159, 98, 0.36);
+  box-shadow: 0 4rpx 14rpx rgba(16, 36, 55, 0.03);
 }
 
 .guide-scene-text {
@@ -854,8 +856,63 @@
 }
 
 /* ==========================================================================
-   0.9.0 三大指引页线下交付闭环轻条 + 按需岳老师扫码弹窗
+   0.9.2 轻奢珠光白 × 5rpx 香槟金细竖线 线下交付闭环条 + 黄金ETF上下文条
    ========================================================================== */
+.offer-way.is-compact-way {
+  font-size: 23rpx;
+  color: #64748b;
+}
+
+.offer-disclosure.is-merged-disclosure {
+  padding: 12rpx 0 6rpx;
+  border-top: 1rpx solid #eef1f6;
+  font-size: 22rpx;
+  line-height: 1.45;
+  color: #7b8794;
+}
+
+.offer-gold-context {
+  padding: 12rpx 16rpx;
+  border-radius: 14rpx;
+  background: #fcfaf5;
+  border: 1rpx solid rgba(198, 159, 98, 0.36);
+  color: #8c5a20;
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.offer-etf-note {
+  padding: 10rpx 16rpx;
+  border-radius: 12rpx;
+  background: #f8fafc;
+  border: 1rpx solid #e8edf4;
+}
+
+.offer-etf-note-txt {
+  color: #334155;
+  font-size: 23rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.offer-gold-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12rpx 18rpx;
+  border-radius: 14rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(198, 159, 98, 0.42);
+}
+
+.offer-gold-back-txt {
+  color: #8c5a20;
+  font-size: 24rpx;
+  font-weight: 720;
+  line-height: 1.35;
+}
+
 .guide-yue-bar {
   display: flex;
   align-items: center;
@@ -864,13 +921,21 @@
   margin: 0 22rpx 16rpx;
   padding: 22rpx 24rpx;
   border-radius: 22rpx;
-  background: linear-gradient(142deg, #0d223b 0%, #163e69 100%);
-  border: 1rpx solid rgba(224, 184, 121, 0.36);
-  box-shadow: 0 10rpx 24rpx rgba(13, 34, 59, 0.14);
+  background: #ffffff;
+  border: 1rpx solid rgba(198, 159, 98, 0.30);
+  box-shadow: 0 6rpx 18rpx rgba(16, 36, 55, 0.035);
 }
 
 .guide-yue-tap {
-  opacity: 0.92;
+  background: #fcfaf6;
+}
+
+.guide-yue-accent {
+  flex: none;
+  width: 5rpx;
+  height: 52rpx;
+  border-radius: 999rpx;
+  background: #C89B5E;
 }
 
 .guide-yue-body {
@@ -881,26 +946,31 @@
   gap: 6rpx;
 }
 
-.guide-yue-ask {
-  color: rgba(232, 241, 250, 0.86);
-  font-size: 23rpx;
-  font-weight: 560;
-  line-height: 1.38;
-}
-
 .guide-yue-main {
-  color: #f5d396;
-  font-size: 27rpx;
-  font-weight: 760;
+  color: #102437;
+  font-size: 26rpx;
+  font-weight: 740;
   line-height: 1.38;
 }
 
-.guide-yue-arrow {
+.guide-yue-ask {
+  color: #64748b;
+  font-size: 23rpx;
+  font-weight: 540;
+  line-height: 1.38;
+}
+
+.guide-yue-pill {
   flex: none;
-  color: #f5d396;
-  font-size: 34rpx;
-  font-weight: 600;
-  line-height: 1;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: #fcf8f0;
+  border: 1rpx solid rgba(198, 159, 98, 0.45);
+  color: #8c5a20;
+  font-size: 23rpx;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
 .yue-qr-mask {

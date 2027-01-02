@@ -164,10 +164,14 @@ test("dual-channel payment routes direct v3 HTTP first, falls back to cloudPay, 
     true,
   );
   const template = readFileSync(new URL("../miniprogram/pages/community/index.wxml", import.meta.url), "utf8");
-  assert.match(template, /立即微信支付 ¥\{\{priceCny\}\} 加入会员群/);
+  assert.match(template, /立即微信支付 ¥\{\{priceCny\}\} 开通（1年）/);
+  assert.doesNotMatch(template, /开通码|兑换码/);
   const meTemplate = readFileSync(new URL("../miniprogram/pages/me/index.wxml", import.meta.url), "utf8");
   assert.match(meTemplate, /立即微信支付 ¥' \+ priceCny \+ ' 加入年度会员群/);
-  assert.match(meTemplate, /换扫码直付 \/ 开通码/);
+  assert.match(meTemplate, /银行卡限额？换微信官方扫码直付/);
+  assert.doesNotMatch(meTemplate, /开通码|兑换码/);
+  assert.equal(community.originalPriceLabel, "工具费原价 ¥29,800/人/年");
+  assert.match(community.priceLadderRuleText, /创始打折 ¥298 起 · 每下单1人立涨 ¥100 · 不自动续费/);
 
   // 4) 1:1 问岳 startMembershipPayment：支付成功后主动轮询查单确认，支付异常弹「换扫码支付」跳转 /pages/qr-pay/index（不再强弹个人转账码）
   let modalShown = null;
@@ -286,7 +290,21 @@ test("0.8.1 S-P0-3/P0-4: Me drawer syncs 96px Base64 avatar & #XXXXXX code, remo
   assert.equal(mePage.data.avatarUrl, "data:image/jpeg;base64,QUJDREVGRw==");
   assert.equal(savedProfilePayload.avatarUrl, "data:image/jpeg;base64,QUJDREVGRw==");
 
-  // 3) 服务端提审开关 paymentEnabled=false 或 iOS 平台自动进入 consultOnlyMode
+  // 3) 0.9.2：全平台（含 iOS）默认走正常微信支付；仅服务端应急开关 paymentEnabled=false 才进入 consultOnlyMode
+  let iosMePage;
+  const iosMockSvc = { ...mockSvc, isIosPlatform: () => true, status: async () => ({ checkoutReady: true, paymentEnabled: true, jsapiReady: true, nativeQrReady: true, joinedCount: 2, order: null }) };
+  vm.runInNewContext(meJsSrc, {
+    Page: (p) => { iosMePage = p; iosMePage.data = { ...p.data }; iosMePage.setData = (v) => Object.assign(iosMePage.data, v); },
+    require: (id) => (id === "../../services/community" ? iosMockSvc : id === "../../utils/analytics" ? { track() {} } : localRequire(id)),
+    wx: { getStorageSync: () => null, setStorageSync: () => {}, showLoading() {}, hideLoading() {}, showToast() {} },
+    setInterval: () => 1, clearInterval() {}, setTimeout() {}, clearTimeout() {},
+  });
+  iosMePage.onLoad();
+  await iosMePage.refreshGroupState(false);
+  assert.equal(iosMePage.data.isIos, true);
+  assert.equal(iosMePage.data.consultOnlyMode, false, "0.9.2: iOS must use normal WeChat Pay when paymentEnabled=true");
+  assert.equal(iosMePage.data.checkoutReady, true);
+
   statusResolver = null;
   const reviewTask = mePage.refreshGroupState(false);
   statusResolver({ checkoutReady: true, paymentEnabled: false, joinedCount: 2, order: null });

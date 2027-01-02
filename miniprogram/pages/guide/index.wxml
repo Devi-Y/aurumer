@@ -19,7 +19,7 @@
           <text class="channel-badge">{{item.title}}</text>
           <text class="offer-head is-compact-head">{{item.broker}} ›</text>
         </view>
-        <text wx:if="{{item.disclosure}}" class="offer-disclosure">{{item.disclosure}}</text>
+        <text class="offer-way is-compact-way">{{item.way}}</text>
       </view>
       <view
         class="offer-pill-btn {{copiedChoiceId === item.offerId ? 'is-done' : ''}}"
@@ -31,6 +31,7 @@
         aria-label="{{item.actionLabel}}"
       >{{copiedChoiceId === item.offerId ? '✓ 已复制' : '复制网址'}}</view>
     </view>
+    <text wx:if="{{choicesDisclosure}}" class="offer-disclosure is-merged-disclosure">{{choicesDisclosure}}</text>
   </view>
 
   <view wx:if="{{offer}}" class="page-card offer-card is-top-channel">
@@ -46,9 +47,23 @@
     </block>
 
     <block wx:elif="{{offer.mode === 'image'}}">
+      <text wx:if="{{goldContextHint}}" class="offer-gold-context">{{goldContextHint}}</text>
       <text class="offer-way">{{offer.body}}</text>
       <image class="offer-qr" src="{{offer.image}}" mode="widthFix" show-menu-by-longpress="{{true}}" bindload="onOfferImageLoad" binderror="onOfferImageError" aria-label="开户联系二维码" />
       <text wx:if="{{offerImageError}}" class="offer-note">二维码加载失败，请返回重试。</text>
+      <view wx:if="{{aOpenTagNote}}" class="offer-etf-note">
+        <text class="offer-etf-note-txt">{{aOpenTagNote}}</text>
+      </view>
+      <view
+        wx:if="{{fromGold}}"
+        class="offer-gold-back"
+        bindtap="openGoldCompare"
+        hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+        role="button"
+        aria-role="button"
+      >
+        <text class="offer-gold-back-txt">返回买金 5 渠道比价 / 深圳水贝线下 ›</text>
+      </view>
       <text class="offer-disclosure">{{offer.disclosure}}</text>
     </block>
 
@@ -174,7 +189,7 @@
     </view>
   </view>
 
-  <!-- 0.9.0 线下交付闭环轻条：折叠清单下方、页脚上方 -->
+  <!-- 0.9.2 轻奢珠光白 × 5rpx 香槟金细竖线 线下交付闭环条 -->
   <view
     wx:if="{{yueAvailable}}"
     class="guide-yue-bar"
@@ -182,13 +197,14 @@
     hover-class="guide-yue-tap" hover-start-time="0" hover-stay-time="60"
     role="button"
     aria-role="button"
-    aria-label="实操有疑问或需家族全流程定制？添加岳老师微信，1v1交流与深圳线下见面"
+    aria-label="{{yueBarAsk}}{{yueBarMain}}"
   >
+    <view class="guide-yue-accent" aria-hidden="true"></view>
     <view class="guide-yue-body">
-      <text class="guide-yue-ask">实操有疑问或需家族全流程定制？</text>
-      <text class="guide-yue-main">添加岳老师微信 · 1v1 交流与深圳线下见面</text>
+      <text class="guide-yue-main">{{yueBarMain}}</text>
+      <text class="guide-yue-ask">{{yueBarAsk}}</text>
     </view>
-    <text class="guide-yue-arrow" aria-hidden="true">›</text>
+    <text class="guide-yue-pill" aria-hidden="true">扫码 ›</text>
   </view>
 
   <view class="page-footer">

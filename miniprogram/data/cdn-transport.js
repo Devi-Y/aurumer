@@ -2,6 +2,7 @@
 // 兼容旧版动态代理 /aurum/api/live-snapshot 与腾讯云静态存储）。
 // 支持 boot.json (~500B 极速摘要)、{hk,us,a,gold,guru}.json 按需分片与 full.json 全量快照 + ETag 304 协商缓存。
 const CDN_TIMEOUT_MS = 8000;
+const STATIC_SLICE_CACHE_VERSION = "092";
 const etagByKey = Object.create(null);
 
 const STATIC_SLICE_FILES = {
@@ -47,7 +48,9 @@ function resolveCdnRequestUrl(url, { market = "", force = false } = {}) {
   const trimmed = String(url || "").trim();
   const normalizedMarket = String(market || "").trim().toLowerCase();
   if (isStaticSliceBaseUrl(trimmed)) {
-    const cleanBase = trimmed.split("?")[0].replace(/\/+$/, "");
+    const qIdx = trimmed.indexOf("?");
+    const cleanBase = (qIdx >= 0 ? trimmed.slice(0, qIdx) : trimmed).replace(/\/+$/, "");
+    const existingQuery = qIdx >= 0 ? trimmed.slice(qIdx + 1) : "";
     if (force) {
       const forceApiUrl = cleanBase.replace(/\/(?:mp\/)?aurum\/snapshot$/i, "/aurum/api/live-snapshot");
       return appendQuery(forceApiUrl, {
@@ -56,7 +59,11 @@ function resolveCdnRequestUrl(url, { market = "", force = false } = {}) {
       });
     }
     const fileName = STATIC_SLICE_FILES[normalizedMarket || "full"] || "full.json";
-    return `${cleanBase}/${fileName}`;
+    const fileUrl = `${cleanBase}/${fileName}${existingQuery ? `?${existingQuery}` : ""}`;
+    if (/\/mp\/aurum\/snapshot$/i.test(cleanBase) && !/(?:^|&)v=/.test(existingQuery)) {
+      return appendQuery(fileUrl, { v: STATIC_SLICE_CACHE_VERSION });
+    }
+    return fileUrl;
   }
   return appendQuery(trimmed, {
     ...(normalizedMarket ? { market: normalizedMarket } : {}),

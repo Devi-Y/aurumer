@@ -516,6 +516,190 @@ async function fetchEastmoneyMutualFundScale(fundCode) {
   }
 }
 
+async function fetchCboeVixForRepair() {
+  try {
+    const resp = await fetch("https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv", { signal: AbortSignal.timeout(8_000) });
+    if (!resp.ok) return null;
+    const lines = (await resp.text()).trim().split(/\r?\n/).slice(1);
+    const rows = [];
+    for (const line of lines) {
+      const [dt, , , , c] = line.split(",");
+      const dm = String(dt || "").trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      const close = Number(c);
+      if (dm && Number.isFinite(close) && close > 0) rows.push({ date: `${dm[3]}-${dm[1]}-${dm[2]}`, close: Number(close.toFixed(2)) });
+    }
+    if (!rows.length) return null;
+    const last = rows.at(-1);
+    const prev = rows.length >= 2 ? rows.at(-2) : null;
+    return {
+      key: "vix", market: "macro", name: "VIX恐慌指数", shortName: "VIX", code: "^VIX", digits: 2,
+      price: last.close,
+      change: prev ? Number((last.close - prev.close).toFixed(2)) : 0,
+      changePercent: prev && prev.close > 0 ? Number((((last.close - prev.close) / prev.close) * 100).toFixed(2)) : 0,
+      asOf: last.date,
+      series: rows.slice(-252).map((r) => r.close),
+      source: "CBOE 官方 VIX 历史",
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchUsTreasury10YForRepair() {
+  const curYear = new Date().getUTCFullYear();
+  for (const yr of [curYear, curYear - 1]) {
+    try {
+      const url = `https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${yr}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${yr}&page&_format=csv`;
+      const resp = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8_000) });
+      if (!resp.ok) continue;
+      const lines = (await resp.text()).trim().split(/\r?\n/);
+      if (lines.length < 2 || !/Date/i.test(lines[0])) continue;
+      const headers = lines[0].split(",").map((h) => h.replace(/"/g, "").trim());
+      const i10 = headers.findIndex((h) => /^10\s*Yr$/i.test(h));
+      const i2 = headers.findIndex((h) => /^2\s*Yr$/i.test(h));
+      if (i10 < 0) continue;
+      const rows = [];
+      for (let i = 1; i < lines.length; i += 1) {
+        const cols = lines[i].split(",").map((c) => c.replace(/"/g, "").trim());
+        const dm = String(cols[0] || "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        const y10 = Number(cols[i10]);
+        if (!dm || !Number.isFinite(y10) || y10 <= 0) continue;
+        const y2 = i2 >= 0 && Number.isFinite(Number(cols[i2])) ? Number(cols[i2]) : null;
+        rows.push({ date: `${dm[3]}-${dm[1]}-${dm[2]}`, y10: Number(y10.toFixed(2)), y2: y2 ? Number(y2.toFixed(2)) : null });
+      }
+      if (!rows.length) continue;
+      rows.sort((a, b) => a.date.localeCompare(b.date));
+      const last = rows.at(-1);
+      const prev = rows.length >= 2 ? rows.at(-2) : null;
+      return {
+        key: "us10y", market: "macro", name: "10年美债收益率", shortName: "10Y美债", code: "^TNX", digits: 2,
+        price: last.y10,
+        change: prev ? Number((last.y10 - prev.y10).toFixed(2)) : 0,
+        changePercent: prev && prev.y10 > 0 ? Number((((last.y10 - prev.y10) / prev.y10) * 100).toFixed(2)) : 0,
+        ...(last.y2 != null ? { yield2y: last.y2, spread10y2y: Number((last.y10 - last.y2).toFixed(2)) } : {}),
+        asOf: last.date,
+        series: rows.slice(-252).map((r) => r.y10),
+        source: "美国财政部 Daily Yield Curve",
+      };
+    } catch {}
+  }
+  return null;
+}
+
+async function fetchCsIndexMapForRepair() {
+  const map = new Map();
+  await Promise.allSettled(["000922", "H30269", "000015"].map(async (code) => {
+    try {
+      const r = await fetch(`https://www.csindex.com.cn/csindex-home/perf/index-perf-oneday?indexCode=${code}`, {
+        headers: { "User-Agent": "Mozilla/5.0", Referer: "https://www.csindex.com.cn/" },
+        signal: AbortSignal.timeout(6_000),
+      });
+      if (!r.ok) return;
+      const hdr = (await r.json())?.data?.intraDayHeader;
+      if (hdr && Number(hdr.current) > 0) {
+        map.set(code, {
+          code,
+          close: Number(Number(hdr.current).toFixed(2)),
+          change: Number.isFinite(Number(hdr.change)) ? Number(Number(hdr.change).toFixed(2)) : null,
+          changePct: Number.isFinite(Number(hdr.changePct)) ? Number(Number(hdr.changePct).toFixed(2)) : null,
+          tradeDate: String(hdr.tradeDate || "").slice(0, 10),
+          source: "中证指数官网",
+        });
+      }
+    } catch {}
+  }));
+  return map;
+}
+
+async function fetchRepairMonthlyK(emSecid, tcSym, yahooSym, limit = 130) {
+  if (emSecid) {
+    try {
+      const r = await fetch(`https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${encodeURIComponent(emSecid)}&fields1=f1,f2,f3,f4&fields2=f51,f53&klt=103&fqt=1&end=20500101&lmt=${limit}`, {
+        headers: { "User-Agent": "Mozilla/5.0", Referer: "https://quote.eastmoney.com/" },
+        signal: AbortSignal.timeout(6_500),
+      });
+      if (r.ok) {
+        const pts = ((await r.json())?.data?.klines || []).map((row) => {
+          const [dt, c] = String(row || "").split(",");
+          return /^\d{4}-\d{2}-\d{2}$/.test(dt || "") && Number(c) > 0 ? { date: dt, ym: dt.slice(0, 7), close: Number(c) } : null;
+        }).filter(Boolean);
+        if (pts.length >= 13) return pts;
+      }
+    } catch {}
+  }
+  if (tcSym) {
+    try {
+      const r = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/usfqkline/get?param=${encodeURIComponent(tcSym)},month,,,${limit},qfq`, { signal: AbortSignal.timeout(6_500) });
+      if (r.ok) {
+        const d = (await r.json())?.data?.[tcSym];
+        const pts = (d?.qfqmonth || d?.month || []).map((b) => {
+          const dt = String(b?.[0] || "").slice(0, 10);
+          return /^\d{4}-\d{2}-\d{2}$/.test(dt) && Number(b?.[2]) > 0 ? { date: dt, ym: dt.slice(0, 7), close: Number(b[2]) } : null;
+        }).filter(Boolean);
+        if (pts.length >= 13) return pts;
+      }
+    } catch {}
+  }
+  if (yahooSym) {
+    try {
+      const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSym)}?interval=1mo&range=10y`, {
+        headers: { "user-agent": "Mozilla/5.0" },
+        signal: AbortSignal.timeout(7_500),
+      });
+      if (r.ok) {
+        const res0 = (await r.json())?.chart?.result?.[0];
+        const ts = res0?.timestamp || [];
+        const adj = res0?.indicators?.adjclose?.[0]?.adjclose || [];
+        const cl = res0?.indicators?.quote?.[0]?.close || [];
+        const byYm = new Map();
+        for (let i = 0; i < ts.length; i += 1) {
+          const v = Number(adj[i] ?? cl[i]);
+          if (Number(ts[i]) > 0 && v > 0) {
+            const dt = new Date(Number(ts[i]) * 1000).toISOString().slice(0, 10);
+            byYm.set(dt.slice(0, 7), { date: dt, ym: dt.slice(0, 7), close: v });
+          }
+        }
+        const pts = [...byYm.values()].sort((a, b) => a.ym.localeCompare(b.ym));
+        if (pts.length >= 13) return pts;
+      }
+    } catch {}
+  }
+  return null;
+}
+
+function calcRepairHorizons(points) {
+  const sorted = (points || []).slice().sort((a, b) => a.ym.localeCompare(b.ym));
+  const last = sorted.at(-1);
+  if (!last || sorted.length < 13) return null;
+  const shiftYm = (ym, back) => {
+    const [y, m] = ym.split("-").map(Number);
+    const d = new Date(Date.UTC(y, m - 1 - back, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  };
+  const byYm = new Map(sorted.map((p) => [p.ym, p]));
+  const pick = (yrs) => byYm.get(shiftYm(last.ym, yrs * 12)) || byYm.get(shiftYm(last.ym, yrs * 12 - 1)) || byYm.get(shiftYm(last.ym, yrs * 12 + 1)) || sorted[sorted.length - 1 - yrs * 12] || null;
+  const horizons = {};
+  for (const years of [1, 3, 5, 10]) {
+    const base = pick(years);
+    if (!base || !(base.close > 0)) continue;
+    const ratio = last.close / base.close;
+    const totalPct = Number(((ratio - 1) * 100).toFixed(1));
+    horizons[`${years}y`] = { totalPct, cagrPct: years === 1 ? totalPct : Number(((Math.pow(ratio, 1 / years) - 1) * 100).toFixed(1)), years };
+  }
+  if (!horizons["1y"]) return null;
+  const recent = sorted.slice(-121);
+  const n = recent.length;
+  const keepIdx = new Set([0, n - 1]);
+  for (const back of [12, 36, 60, 120]) if (n - 1 - back >= 0) keepIdx.add(n - 1 - back);
+  for (let i = n - 1; i >= Math.max(0, n - 37); i -= 2) keepIdx.add(i);
+  for (let i = Math.max(0, n - 37); i >= 0; i -= 4) keepIdx.add(i);
+  return {
+    asOf: last.date,
+    horizons,
+    monthlyCloses: [...keepIdx].sort((a, b) => a - b).map((i) => ({ date: recent[i].ym, close: Number(recent[i].close.toFixed(2)) })),
+  };
+}
+
 export async function repairAndEnrichSnapshotFile(filePath) {
   const snap = JSON.parse(await readFile(filePath, "utf8"));
   const aCodes = (snap.aShare?.quotes || []).map((q) => q.code);
@@ -526,12 +710,15 @@ export async function repairAndEnrichSnapshotFile(filePath) {
     if (v) Object.assign(q, v);
     if (q.dataStatus === "live" && q.fallbackReason) delete q.fallbackReason;
   }
-  const [tcExtraMap, danjuanMap, vixIdx, us10yIdx] = await Promise.all([
+  const [tcExtraMap, danjuanMap, csIndexMap, cboeVix, usTreasury10y] = await Promise.all([
     fetchTencentRawQuotes(["sh515180", "sh512890", "sh510880", "sh518880"]),
     fetchDanjuanIndexValuationMap(),
-    fetchYahooScalarIndex({ key: "vix", market: "macro", symbol: "^VIX", name: "VIX恐慌指数", shortName: "VIX", code: "^VIX", digits: 2 }),
-    fetchYahooScalarIndex({ key: "us10y", market: "macro", symbol: "^TNX", name: "10年美债收益率", shortName: "10Y美债", code: "^TNX", digits: 2 }),
+    fetchCsIndexMapForRepair(),
+    fetchCboeVixForRepair(),
+    fetchUsTreasury10YForRepair(),
   ]);
+  const vixIdx = cboeVix || await fetchYahooScalarIndex({ key: "vix", market: "macro", symbol: "^VIX", name: "VIX恐慌指数", shortName: "VIX", code: "^VIX", digits: 2 });
+  const us10yIdx = usTreasury10y || await fetchYahooScalarIndex({ key: "us10y", market: "macro", symbol: "^TNX", name: "10年美债收益率", shortName: "10Y美债", code: "^TNX", digits: 2 });
 
   if (snap.aShare) {
     if (!Array.isArray(snap.aShare.funds)) snap.aShare.funds = [];
@@ -587,6 +774,8 @@ export async function repairAndEnrichSnapshotFile(filePath) {
           fund.dividendYieldSource = `${spec.trackingIndex}(${spec.trackingIndexCode})股息率（基金分红滚入净值）`;
         }
       }
+      const csBench = csIndexMap.get(spec.trackingIndexCode);
+      if (csBench) fund.trackingIndexBenchmark = csBench;
     }
   }
 
@@ -594,6 +783,33 @@ export async function repairAndEnrichSnapshotFile(filePath) {
     if (!snap.globalMarkets.indices || typeof snap.globalMarkets.indices !== "object") snap.globalMarkets.indices = {};
     if (vixIdx && Number(vixIdx.price) > 0) snap.globalMarkets.indices.vix = vixIdx;
     if (us10yIdx && Number(us10yIdx.price) > 0) snap.globalMarkets.indices.us10y = us10yIdx;
+    // 补齐美股三大指数 10Y 月K 含息复权 investReturns（若尚未存在则抓取）
+    const repairInvSpecs = [
+      { key: "spx", etfSymbol: "VOO", etfLabel: "标普500 (VOO)", em: "107.VOO", tc: "usVOO.AM", idxEm: "100.SPX", idxTc: "usINX" },
+      { key: "ixic", etfSymbol: "QQQ", etfLabel: "纳指100 (QQQ)", em: "105.QQQ", tc: "usQQQ.OQ", idxEm: "100.NDX", idxTc: "usIXIC" },
+      { key: "dji", etfSymbol: "DIA", etfLabel: "道琼斯 (DIA)", em: "107.DIA", tc: "usDIA.AM", idxEm: "100.DJIA", idxTc: "usDJI" },
+    ];
+    for (const sp of repairInvSpecs) {
+      const idxObj = snap.globalMarkets.indices[sp.key];
+      if (!idxObj || idxObj.investReturns?.horizons?.["10y"]) continue;
+      let usedIdx = false;
+      let pts = await fetchRepairMonthlyK(sp.em, sp.tc, sp.etfSymbol, 130);
+      if (!pts) {
+        usedIdx = true;
+        pts = await fetchRepairMonthlyK(sp.idxEm, sp.idxTc, null, 130);
+      }
+      const calc = pts ? calcRepairHorizons(pts) : null;
+      if (calc) {
+        idxObj.investReturns = {
+          etfSymbol: sp.etfSymbol,
+          etfLabel: sp.etfLabel,
+          basis: usedIdx ? "按价格指数历史回测（不含股息）" : "按对应ETF原币含息复权历史回测",
+          asOf: calc.asOf,
+          horizons: calc.horizons,
+          monthlyCloses: calc.monthlyCloses,
+        };
+      }
+    }
   }
 
   if (snap.gold && snap.gold.quotes) {

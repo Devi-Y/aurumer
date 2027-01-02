@@ -231,27 +231,81 @@
       </view>
       <text wx:else class="hero-asof">{{dataAsOf || '读取历史资料'}}</text>
 
-      <!-- 富途 × TradingView 同款首屏交互式 日K / 周K / 走势主图（叠加 MA5/MA20 双均线、量能柱与高低参考虚线） -->
-      <view wx:if="{{view.hasHeroKline}}" class="hero-kline-box">
+      <!-- Apple Stocks 风格首屏默认极简渐变面积走势图 + 一键切 日K/周K 蜡烛图 -->
+      <view wx:if="{{view.hasHeroTrend || view.hasHeroKline}}" class="hero-kline-box">
         <view class="hero-kline-bar">
-          <view class="det-kmode-pills">
-            <text class="det-kmode-pill {{(heroChartMode === 'dayK' || (heroChartMode === 'weekK' && view.hasHeroWeekKline === false)) ? 'is-active' : ''}}" data-mode="dayK" bindtap="switchHeroChartMode" role="button" aria-role="button">日K</text>
-            <text wx:if="{{view.hasHeroWeekKline !== false}}" class="det-kmode-pill {{heroChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="switchHeroChartMode" role="button" aria-role="button">周K</text>
-            <text class="det-kmode-pill {{heroChartMode === 'line' ? 'is-active' : ''}}" data-mode="line" bindtap="switchHeroChartMode" role="button" aria-role="button">走势</text>
+          <view wx:if="{{heroChartMode === 'line' && view.heroTrend}}" class="hero-trend-head">
+            <text class="hero-trend-period-lbl">{{view.heroTrend.header}}</text>
+            <text class="hero-trend-chg tone-{{view.heroTrend.direction}}">{{view.heroTrend.changePctText}}</text>
           </view>
-          <view wx:if="{{heroChartMode !== 'line'}}" class="det-kma-legend" aria-hidden="true">
-            <block wx:if="{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false && view.heroKlineWeeklyLegend}}">
-              <text wx:if="{{view.heroKlineWeeklyLegend.ma5Text}}" class="det-kma is-ma5">{{view.heroKlineWeeklyLegend.ma5Text}}</text>
-              <text wx:if="{{view.heroKlineWeeklyLegend.ma20Text}}" class="det-kma is-ma20">{{view.heroKlineWeeklyLegend.ma20Text}}</text>
-            </block>
-            <block wx:elif="{{view.heroKlineDailyLegend}}">
-              <text wx:if="{{view.heroKlineDailyLegend.ma5Text}}" class="det-kma is-ma5">{{view.heroKlineDailyLegend.ma5Text}}</text>
-              <text wx:if="{{view.heroKlineDailyLegend.ma20Text}}" class="det-kma is-ma20">{{view.heroKlineDailyLegend.ma20Text}}</text>
-            </block>
+          <view wx:elif="{{heroChartMode !== 'line'}}" class="det-ksub-pills">
+            <text class="det-ksub-pill {{(heroChartMode === 'dayK' || view.hasHeroWeekKline === false) ? 'is-active' : ''}}" data-mode="dayK" bindtap="switchHeroChartMode" role="button" aria-role="button">日K</text>
+            <text wx:if="{{view.hasHeroWeekKline !== false}}" class="det-ksub-pill {{heroChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="switchHeroChartMode" role="button" aria-role="button">周K</text>
+          </view>
+          <view class="det-kmode-pills">
+            <text
+              wx:for="{{view.heroTrendPills}}"
+              wx:key="id"
+              class="det-kmode-pill {{heroChartMode === 'line' && heroTrendPeriod === item.id ? 'is-active' : ''}}"
+              data-period="{{item.id}}"
+              bindtap="switchHeroTrendPeriod"
+              role="button"
+              aria-role="button"
+            >{{item.label}}</text>
+            <text
+              wx:if="{{view.hasHeroKline}}"
+              class="det-kmode-pill {{heroChartMode !== 'line' ? 'is-active' : ''}}"
+              data-mode="dayK"
+              bindtap="switchHeroChartMode"
+              role="button"
+              aria-role="button"
+            >日K</text>
           </view>
         </view>
+        <view wx:if="{{heroChartMode !== 'line'}}" class="det-kma-legend is-row" aria-hidden="true">
+          <block wx:if="{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false && view.heroKlineWeeklyLegend}}">
+            <text wx:if="{{view.heroKlineWeeklyLegend.ma5Text}}" class="det-kma is-ma5">{{view.heroKlineWeeklyLegend.ma5Text}}</text>
+            <text wx:if="{{view.heroKlineWeeklyLegend.ma20Text}}" class="det-kma is-ma20">{{view.heroKlineWeeklyLegend.ma20Text}}</text>
+          </block>
+          <block wx:elif="{{view.heroKlineDailyLegend}}">
+            <text wx:if="{{view.heroKlineDailyLegend.ma5Text}}" class="det-kma is-ma5">{{view.heroKlineDailyLegend.ma5Text}}</text>
+            <text wx:if="{{view.heroKlineDailyLegend.ma20Text}}" class="det-kma is-ma20">{{view.heroKlineDailyLegend.ma20Text}}</text>
+          </block>
+        </view>
+
+        <!-- 默认极简渐变面积走势舞台（支持大白话滑动查价） -->
         <view
-          wx:if="{{heroChartMode !== 'line' && (((heroChartMode === 'dayK' || (heroChartMode === 'weekK' && view.hasHeroWeekKline === false)) && view.heroKlineDailySrc) || (heroChartMode === 'weekK' && view.hasHeroWeekKline !== false && view.heroKlineWeeklySrc))}}"
+          wx:if="{{heroChartMode === 'line' && view.heroTrend && view.heroTrend.src}}"
+          id="det-tstage"
+          class="kline-stage trend-stage"
+          bindtouchstart="onHeroTrendTouch"
+          catchtouchmove="onHeroTrendTouch"
+          bindtap="onHeroTrendTouch"
+          bindtouchend="onHeroTrendEnd"
+          bindtouchcancel="onHeroTrendEnd"
+        >
+          <view wx:if="{{heroTrendHover}}" class="kline-hover-bar">
+            <text class="kline-hover-date">{{heroTrendHover.dateText}}</text>
+            <text class="kline-hover-ohlc">收盘 {{heroTrendHover.closeText}}</text>
+            <text class="kline-hover-chg tone-{{heroTrendHover.tone}}">较起点 {{heroTrendHover.pctText}}</text>
+          </view>
+          <image
+            class="hero-trend-img"
+            src="{{view.heroTrend.src}}"
+            mode="scaleToFill"
+            aria-hidden="true"
+          ></image>
+          <view wx:if="{{heroTrendHover}}" class="kline-crosshair" style="left: {{heroTrendHover.xPct}}%;" aria-hidden="true"></view>
+          <view class="hero-trend-meta" aria-hidden="true">
+            <text class="hero-trend-date">{{view.heroTrend.startDateText}}</text>
+            <text class="hero-trend-extrema">最高 {{view.heroTrend.highText}} · 最低 {{view.heroTrend.lowText}}</text>
+            <text class="hero-trend-date">{{view.heroTrend.endDateText}}</text>
+          </view>
+        </view>
+
+        <!-- 专业交互式 日K / 周K 蜡烛图舞台 -->
+        <view
+          wx:elif="{{heroChartMode !== 'line' && (((heroChartMode === 'dayK' || (heroChartMode === 'weekK' && view.hasHeroWeekKline === false)) && view.heroKlineDailySrc) || (heroChartMode === 'weekK' && view.hasHeroWeekKline !== false && view.heroKlineWeeklySrc))}}"
           id="det-kstage"
           class="kline-stage"
           bindtouchstart="onHeroKlineTouch"

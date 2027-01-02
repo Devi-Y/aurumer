@@ -3,7 +3,7 @@ let _rawOfflineBundle = null;
 let _homeBoot = null;
 try { _homeBoot = require("./home-boot"); } catch (error) { _homeBoot = null; }
 
-const { degradeStaleActions, compareSnapshotVersions, weekdayAgeMs, isActionFresh, describeStaleReason } = require("../utils/action-freshness");
+const { degradeStaleActions, compareSnapshotVersions, weekdayAgeMs, tradingAgeMs, isActionFresh, describeStaleReason } = require("../utils/action-freshness");
 
 const rawShardBundleCache = Object.create(null);
 function loadRawBundledShard(name) {
@@ -1204,8 +1204,41 @@ function formatSnapshotDate(value) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-function freshnessKind(snapshot, baseSource, warning) {
-  const age = weekdayAgeMs(snapshot && snapshot.updatedAt);
+function sourceBelongsToMarket(sourceId, market) {
+  const id = String(sourceId || "").toLowerCase();
+  if (!id || !market) return true;
+  if (market === "gold") return id.startsWith("gold-") || id.includes("sge") || id.includes("sina-gold") || id.includes("cftc");
+  if (market === "us") return id === "yahoo" || id === "nasdaq" || id === "sec-filings" || id.startsWith("us-") || id.includes("cboe") || id.includes("treasury") || id.includes("eastmoney-us") || id.includes("tencent-us");
+  if (market === "hk") return id.startsWith("hkex") || id.startsWith("hk-") || id.includes("aastocks") || id.includes("xiatou");
+  if (market === "a") return id.startsWith("tencent-a") || id.startsWith("eastmoney-a") || id.startsWith("a-") || id.includes("csindex");
+  if (market === "guru") return id === "sec" || id.includes("guru") || id.includes("trustnet") || id.includes("value-partners") || id.includes("fidelity") || id.includes("jpm");
+  return true;
+}
+
+function isMarketPartial(snapshot, market) {
+  if (!snapshot || snapshot.status !== "partial") return false;
+  const m = normalizeMarketOption(market);
+  if (!m) return true;
+  const sources = Array.isArray(snapshot.sources) ? snapshot.sources : [];
+  const failedPrimary = sources.filter((s) => s && s.ok === false && !s.advisory);
+  const failedAny = failedPrimary.length ? failedPrimary : sources.filter((s) => s && s.ok === false);
+  if (failedAny.length) {
+    return failedAny.some((s) => sourceBelongsToMarket(s.id, m));
+  }
+  if (!snapshot.__isLazySharded) {
+    if (m === "gold" && snapshot.gold && snapshot.gold.status === "partial") return true;
+    if (snapshot.gold && snapshot.gold.status === "partial") return m === "gold";
+  } else if (m === "gold") {
+    if (snapshot.gold && snapshot.gold.status === "partial") return true;
+  }
+  return true;
+}
+
+function freshnessKind(snapshot, baseSource, warning, market = "") {
+  const m = normalizeMarketOption(market);
+  const age = typeof tradingAgeMs === "function"
+    ? tradingAgeMs(snapshot && snapshot.updatedAt, m)
+    : weekdayAgeMs(snapshot && snapshot.updatedAt);
   const warnText = String(warning || "");
   if (baseSource === "缓存回退" || UPSTREAM_DOWN_RE.test(warnText)) {
     return "cached";
@@ -1213,7 +1246,7 @@ function freshnessKind(snapshot, baseSource, warning) {
   if (age > STALE_MAX_AGE_MS) {
     return baseSource === "离线备用数据" ? "offline" : "stale";
   }
-  if (snapshot.status === "partial") return "partial";
+  if (snapshot && snapshot.status === "partial" && isMarketPartial(snapshot, m)) return "partial";
   if (baseSource === "离线备用数据" || baseSource === "自动更新") {
     return "fresh";
   }
@@ -1221,9 +1254,9 @@ function freshnessKind(snapshot, baseSource, warning) {
   return "fresh";
 }
 
-function sourceLabel(snapshot, baseSource, warning) {
+function sourceLabel(snapshot, baseSource, warning, market = "") {
   const stamp = formatSnapshotDate(snapshot && snapshot.updatedAt);
-  const kind = freshnessKind(snapshot, baseSource, warning);
+  const kind = freshnessKind(snapshot, baseSource, warning, market);
   if (kind === "fresh") {
     return baseSource === "离线备用数据"
       ? `离线备用数据 · ${stamp}`
@@ -1571,9 +1604,13 @@ function isRemoteNewerOrEqual(next, current) {
 }
 
 const CDN_ACCEPT_MAX_AGE_MS = 30 * 60 * 60 * 1000;
-function isCdnCurrent(snapshot) {
+function isCdnCurrent(snapshot, market = "") {
   const updatedAt = snapshot && snapshot.updatedAt;
-  return Number.isFinite(Date.parse(updatedAt)) && weekdayAgeMs(updatedAt) <= CDN_ACCEPT_MAX_AGE_MS;
+  if (!Number.isFinite(Date.parse(updatedAt))) return false;
+  const age = typeof tradingAgeMs === "function"
+    ? tradingAgeMs(updatedAt, normalizeMarketOption(market))
+    : weekdayAgeMs(updatedAt);
+  return age <= CDN_ACCEPT_MAX_AGE_MS;
 }
 
 function isMarketShardFreshInMemory(market, now) {
@@ -1709,7 +1746,7 @@ function fetchLatest(force, options = {}) {
           checkedAt: Date.now(),
         };
         const isNewer = !memorySnapshot || compareSnapshotVersions(bData, memorySnapshot) > 0;
-        const mergedBoot = persistBootSummaryOnly(bData, memorySnapshot, "自动更新", "");
+        const mergedBoot = isNewer ? persistBootSummaryOnly(bData, memorySnapshot, "自动更新", "") : null;
         if (isNewer && mergedBoot) {
           const updatedSnap = createBootUpdatedSnapshot(memorySnapshot, mergedBoot);
           if (updatedSnap && isUsableSnapshot(updatedSnap)) {
@@ -1792,7 +1829,7 @@ function fetchLatest(force, options = {}) {
             bootFetchedAt = Date.now();
             if (bootRes && bootRes.ok) {
               bootFetchTtlMs = REMOTE_TTL_MS;
-              if (bootRes.unchanged && localMarketVer && isCdnCurrent({ updatedAt: localMarketVer })) {
+              if (bootRes.unchanged && localMarketVer && isCdnCurrent({ updatedAt: localMarketVer }, market)) {
                 return bootRes;
               }
               const bData = bootRes.data;
@@ -1802,10 +1839,12 @@ function fetchLatest(force, options = {}) {
                   revisionAt: bData.revisionAt || bData.updatedAt,
                   checkedAt: Date.now(),
                 };
-                if (bData.subs) persistBootSummaryOnly(bData, memorySnapshot, "自动更新", "");
+                if (bData.subs && (!memorySnapshot || compareSnapshotVersions(bData, memorySnapshot) > 0)) {
+                  persistBootSummaryOnly(bData, memorySnapshot, "自动更新", "");
+                }
                 needFetchMarketShard = !localMarketVer
                   || compareSnapshotVersions(bData, { updatedAt: localMarketVer }) > 0;
-                if (!needFetchMarketShard && isCdnCurrent({ updatedAt: localMarketVer })) {
+                if (!needFetchMarketShard && isCdnCurrent({ updatedAt: localMarketVer }, market)) {
                   return {
                     ok: true,
                     unchanged: true,
@@ -1822,7 +1861,7 @@ function fetchLatest(force, options = {}) {
               needFetchMarketShard = true;
             }
           }
-          if (!needFetchMarketShard && localMarketVer && isCdnCurrent({ updatedAt: localMarketVer })) {
+          if (!needFetchMarketShard && localMarketVer && isCdnCurrent({ updatedAt: localMarketVer }, market)) {
             return {
               ok: true,
               unchanged: true,
@@ -1835,11 +1874,14 @@ function fetchLatest(force, options = {}) {
         const rawShardRes = await cdnTransport.fetchSnapshotFromCdn(cdnUrl, cdnFetchOpts);
         const shardNormalized = normalizeCdnPayload(rawShardRes, memorySnapshot);
         if (shardNormalized && shardNormalized.ok) {
-          if (shardNormalized.unchanged && isUsableSnapshot(memorySnapshot) && isCdnCurrent({ updatedAt: localMarketVer })) {
-            return shardNormalized;
-          }
-          if (!shardNormalized.unchanged && isUsableSnapshot(shardNormalized.data)) {
-            if (isCdnCurrent(shardNormalized.data) && isRemoteNewerOrEqual(shardNormalized.data, { updatedAt: localMarketVer })) {
+          if (shardNormalized.unchanged && isUsableSnapshot(memorySnapshot)) {
+            if (isCdnCurrent({ updatedAt: localMarketVer }, market)) {
+              return shardNormalized;
+            }
+            // 健康 HTTP 304 绝不当作网络故障抛错：作为有效 cdnFallback 保留现有快照并冷静评估新鲜度
+            cdnFallback = shardNormalized;
+          } else if (!shardNormalized.unchanged && isUsableSnapshot(shardNormalized.data)) {
+            if (isCdnCurrent(shardNormalized.data, market) && isRemoteNewerOrEqual(shardNormalized.data, { updatedAt: localMarketVer })) {
               return shardNormalized;
             }
             cdnFallback = shardNormalized;
@@ -1922,11 +1964,16 @@ function fetchLatest(force, options = {}) {
         const rawCdnResult = raceWinner ? raceWinner.res : null;
         const cdnResult = normalizeCdnPayload(rawCdnResult, memorySnapshot);
         if (cdnResult && cdnResult.ok) {
-          if (cdnResult.unchanged && isUsableSnapshot(memorySnapshot) && isCdnCurrent(memorySnapshot)) {
-            if (cdnResult.cache === "cdn-already-newer" && canUseCloud) {
-              cdnFallback = cdnResult;
+          if (cdnResult.unchanged && isUsableSnapshot(memorySnapshot)) {
+            if (isCdnCurrent(memorySnapshot)) {
+              if (cdnResult.cache === "cdn-already-newer" && canUseCloud) {
+                cdnFallback = cdnResult;
+              } else {
+                return cdnResult;
+              }
             } else {
-              return cdnResult;
+              // 健康 HTTP 304 绝不误判为上游故障：设为 cdnFallback 保留现有快照
+              cdnFallback = cdnResult;
             }
           } else if (!cdnResult.unchanged && isUsableSnapshot(cdnResult.data)) {
             if (isCdnCurrent(cdnResult.data) && isRemoteNewerOrEqual(cdnResult.data, memorySnapshot)) return cdnResult;
@@ -2057,12 +2104,12 @@ function loadSnapshot(onUpdate, onComplete, options = {}) {
   memorySnapshot = initialSnapshot;
   let deliveredKey = "";
   if (isUsableSnapshot(initialSnapshot)) {
-    const initialKind = freshnessKind(initialSnapshot, initialSource, initialWarning);
+    const initialKind = freshnessKind(initialSnapshot, initialSource, initialWarning, market);
     deliveredKey = snapshotVersionKey(initialSnapshot, initialKind, market);
     onUpdate(
       initialSnapshot,
-      sourceLabel(initialSnapshot, initialSource, initialWarning),
-      { warning: initialWarning, kind: initialKind, versionKey: deliveredKey },
+      sourceLabel(initialSnapshot, initialSource, initialWarning, market),
+      { warning: initialWarning, kind: initialKind, versionKey: deliveredKey, market },
     );
   }
   const force = Boolean(opts.force);
@@ -2082,13 +2129,13 @@ function loadSnapshot(onUpdate, onComplete, options = {}) {
     fetchLatest(force, { bootOnly, market })
       .then((latest) => {
         if (!latest || latest.reused || !isUsableSnapshot(latest.snapshot)) return;
-        const nextKind = freshnessKind(latest.snapshot, latest.source, latest.warning);
+        const nextKind = freshnessKind(latest.snapshot, latest.source, latest.warning, market);
         const nextKey = snapshotVersionKey(latest.snapshot, nextKind, market);
         if (latest.unchanged && nextKey === deliveredKey && !force) return;
         onUpdate(
           latest.snapshot,
-          sourceLabel(latest.snapshot, latest.source, latest.warning),
-          { warning: latest.warning || "", kind: nextKind, versionKey: nextKey },
+          sourceLabel(latest.snapshot, latest.source, latest.warning, market),
+          { warning: latest.warning || "", kind: nextKind, versionKey: nextKey, market },
         );
       })
       .finally(() => {

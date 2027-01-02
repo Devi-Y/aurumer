@@ -539,8 +539,8 @@
        涨跌算出来的 heatDriver 说明「为什么热」，不编发布会剧情。每行下面那条参考价
        跟详情页「下单参考」卡同一个价，数据过期时整条不显示。 -->
   <view wx:if="{{market === 'us'}}" class="page-card us-card">
-    <!-- 极简三大美股指数卡：仅留指数切换 + 大数字 + 周期切换 + 干净K线 -->
-    <view wx:if="{{usIndexBoard}}" class="us-index-board">
+    <!-- 0.9.2 美股深海蓝私行复利回报主卡（A股收息同款深海蓝视觉锚点） -->
+    <view wx:if="{{usIndexBoard}}" class="us-index-board us-pb-hero">
       <view class="us-idx-top-row">
         <view class="us-idx-tabs">
           <text
@@ -553,48 +553,135 @@
             aria-role="button"
           >{{item.name}}</text>
         </view>
-        <text class="us-idx-detail-cue" bindtap="openUsIndexDetail" role="button" aria-role="button" aria-label="查看当前指数详情">详情 ›</text>
-      </view>
-
-      <view class="us-idx-hero-head is-inline-head">
         <view
-          class="us-idx-hero-num-row"
+          class="us-idx-hero-num-row us-pb-live-quote"
           bindtap="openUsIndexDetail"
           hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
           role="button"
           aria-role="button"
           aria-label="查看{{usIndexBoard.name}}详情"
         >
-          <text class="us-idx-big-price">{{usIndexBoard.priceText}}</text>
-          <text class="us-idx-big-delta tone-{{usIndexBoard.tone}}">{{usIndexBoard.shortDeltaText || usIndexBoard.deltaText}}</text>
-        </view>
-        <view class="kmode-pills">
-          <text wx:if="{{usIndexBoard.hasKline}}" class="kmode-pill {{usIndexBoard.chartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" catchtap="selectUsIndexChartMode" role="button" aria-role="button">日K</text>
-          <text wx:if="{{usIndexBoard.hasKline}}" class="kmode-pill {{usIndexBoard.chartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" catchtap="selectUsIndexChartMode" role="button" aria-role="button">周K</text>
-          <text class="kmode-pill {{usIndexBoard.chartMode === 'line3m' ? 'is-active' : ''}}" data-mode="line3m" catchtap="selectUsIndexChartMode" role="button" aria-role="button">3月</text>
-          <text class="kmode-pill {{usIndexBoard.chartMode === 'line1y' ? 'is-active' : ''}}" data-mode="line1y" catchtap="selectUsIndexChartMode" role="button" aria-role="button">1年</text>
+          <text class="us-idx-big-price us-pb-quote-px">{{usIndexBoard.priceText}}</text>
+          <text class="us-idx-big-delta us-pb-quote-chg tone-{{usIndexBoard.tone}}">{{usIndexBoard.shortDeltaText || usIndexBoard.deltaText}}</text>
         </view>
       </view>
 
-      <block wx:if="{{usIndexBoard.chartSrc}}">
-        <view
-          wx:if="{{usIndexBoard.isKlineMode}}"
-          id="kstage-us"
-          class="kline-stage"
-          data-ktarget="us"
-          bindtouchstart="onSectionKlineTouch"
-          catchtouchmove="onSectionKlineTouch"
-          bindtap="onSectionKlineTouch"
-          bindtouchend="onSectionKlineEnd"
-          bindtouchcancel="onSectionKlineEnd"
-        >
-          <view wx:if="{{klineHover && klineHover.target === 'us'}}" class="kline-hover-bar">
-            <text class="kline-hover-date">{{klineHover.dateText}}</text>
-            <text class="kline-hover-ohlc">开{{klineHover.openText}} 高{{klineHover.highText}} 低{{klineHover.lowText}} 收{{klineHover.closeText}}</text>
-            <text class="kline-hover-chg tone-{{klineHover.tone}}">{{klineHover.chgText}}</text>
+      <block wx:if="{{usIndexBoard.returnHero}}">
+        <view class="us-pb-ctrl-row">
+          <text class="us-pb-lbl">投入本金</text>
+          <view class="us-pb-pills">
+            <text
+              wx:for="{{usIndexBoard.returnHero.principalOptions}}"
+              wx:key="wan"
+              class="us-pb-pill {{item.active ? 'is-active' : ''}}"
+              data-wan="{{item.wan}}"
+              bindtap="selectUsPrincipal"
+              role="button"
+              aria-role="button"
+            >{{item.label}}</text>
           </view>
-          <image class="us-idx-area-img is-kline" src="{{usIndexBoard.chartSrc}}" mode="scaleToFill" aria-hidden="true"></image>
-          <view wx:if="{{klineHover && klineHover.target === 'us'}}" class="kline-crosshair" style="left: {{klineHover.xPct}}%;" aria-hidden="true"></view>
+        </view>
+
+        <view class="us-pb-ctrl-row is-second">
+          <text class="us-pb-lbl">回测周期</text>
+          <view class="us-pb-pills">
+            <text
+              wx:for="{{usIndexBoard.returnHero.horizonOptions}}"
+              wx:key="key"
+              class="us-pb-pill {{item.active ? 'is-active' : ''}} {{!item.available ? 'is-dim' : ''}}"
+              data-horizon="{{item.key}}"
+              bindtap="selectUsHorizon"
+              role="button"
+              aria-role="button"
+            >{{item.label}}</text>
+          </view>
+        </view>
+
+        <view class="us-pb-result">
+          <text class="us-pb-prompt">{{usIndexBoard.returnHero.heroPrompt}}</text>
+          <view class="us-pb-figure-row">
+            <text class="us-pb-final">{{usIndexBoard.returnHero.finalText}}</text>
+            <view class="us-pb-profit-col">
+              <text class="us-pb-profit tone-{{usIndexBoard.returnHero.profitTone}}">{{usIndexBoard.returnHero.profitPrefix}} {{usIndexBoard.returnHero.profitText}}</text>
+              <text class="us-pb-cagr">{{usIndexBoard.returnHero.cagrText}}</text>
+            </view>
+          </view>
+          <text wx:if="{{usIndexBoard.returnHero.horizonFallbackNote}}" class="us-pb-fallback-note">{{usIndexBoard.returnHero.horizonFallbackNote}}</text>
+        </view>
+
+        <view wx:if="{{usIndexBoard.returnHero.compareBars.length}}" class="us-pb-compare">
+          <text class="us-pb-cmp-title">{{usIndexBoard.returnHero.compareTitle}}</text>
+          <view
+            wx:for="{{usIndexBoard.returnHero.compareBars}}"
+            wx:key="key"
+            class="us-pb-cmp-row {{item.isActive ? 'is-active' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="selectUsIndexKey"
+            hover-class="us-pb-cmp-tap" hover-start-time="0" hover-stay-time="60"
+            role="button"
+            aria-role="button"
+            aria-label="切换查看{{item.label}}，约变{{item.finalText}}"
+          >
+            <text class="us-pb-cmp-name">{{item.label}}</text>
+            <view class="us-pb-cmp-track">
+              <view class="us-pb-cmp-fill {{item.isActive ? 'is-gold' : ''}}" style="width: {{item.barPct}}%;"></view>
+            </view>
+            <text class="us-pb-cmp-val">{{item.finalText}}</text>
+            <text class="us-pb-cmp-pct tone-{{item.pctTone}}">{{item.pctText}}</text>
+          </view>
+        </view>
+
+        <view class="us-pb-foot">
+          <text class="us-pb-disclaimer">{{usIndexBoard.returnHero.disclaimer}}</text>
+          <text class="us-idx-detail-cue us-pb-detail-link" bindtap="openUsIndexDetail" role="button" aria-role="button" aria-label="查看当前指数详情">详情 ›</text>
+        </view>
+      </block>
+    </view>
+
+    <!-- 紧贴主卡下方的纯白极简渐变面积走势图卡 + 宏观风向细线栏 -->
+    <view wx:if="{{usIndexBoard && usIndexBoard.chartSrc}}" class="us-trend-card">
+      <view class="trend-card-head">
+        <view class="trend-card-left">
+          <text class="trend-card-name">{{usIndexBoard.shortName || usIndexBoard.name}}</text>
+          <text wx:if="{{!usIndexBoard.isKlineMode && usIndexBoard.trendMeta}}" class="trend-card-ret is-{{usIndexBoard.trendMeta.changeTone}}">{{usIndexBoard.trendMeta.changeText}}</text>
+          <view wx:elif="{{usIndexBoard.isKlineMode}}" class="kline-sub-toggle">
+            <text class="kline-sub-pill {{usIndexBoard.chartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" bindtap="selectUsIndexChartMode" role="button" aria-role="button">日K</text>
+            <text class="kline-sub-pill {{usIndexBoard.chartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="selectUsIndexChartMode" role="button" aria-role="button">周K</text>
+          </view>
+        </view>
+        <view class="kmode-pills">
+          <text
+            wx:for="{{usIndexBoard.returnHero.horizonOptions}}"
+            wx:key="key"
+            class="kmode-pill {{!usIndexBoard.isKlineMode && usIndexBoard.horizonKey === item.key ? 'is-active' : ''}}"
+            data-horizon="{{item.key}}"
+            catchtap="selectUsHorizon"
+            role="button"
+            aria-role="button"
+          >{{item.label}}</text>
+          <text wx:if="{{usIndexBoard.hasKline}}" class="kmode-pill {{usIndexBoard.isKlineMode ? 'is-active' : ''}}" data-mode="dayK" catchtap="selectUsIndexChartMode" role="button" aria-role="button">日K</text>
+        </view>
+      </view>
+
+      <view
+        id="kstage-us"
+        class="kline-stage"
+        data-ktarget="us"
+        bindtouchstart="onSectionKlineTouch"
+        catchtouchmove="onSectionKlineTouch"
+        bindtap="onSectionKlineTouch"
+        bindtouchend="onSectionKlineEnd"
+        bindtouchcancel="onSectionKlineEnd"
+      >
+        <view wx:if="{{klineHover && klineHover.target === 'us'}}" class="kline-hover-bar">
+          <text class="kline-hover-date">{{klineHover.dateText}}</text>
+          <text wx:if="{{klineHover.isTrend}}" class="kline-hover-ohlc">收盘 {{klineHover.closeText}}</text>
+          <text wx:else class="kline-hover-ohlc">开{{klineHover.openText}} 高{{klineHover.highText}} 低{{klineHover.lowText}} 收{{klineHover.closeText}}</text>
+          <text class="kline-hover-chg tone-{{klineHover.tone}}">{{klineHover.isTrend ? klineHover.pctText : klineHover.chgText}}</text>
+        </view>
+        <image class="us-idx-area-img {{usIndexBoard.isKlineMode ? 'is-kline' : 'is-trend'}}" src="{{usIndexBoard.chartSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+        <view wx:if="{{klineHover && klineHover.target === 'us'}}" class="kline-crosshair" style="left: {{klineHover.xPct}}%;" aria-hidden="true"></view>
+        <block wx:if="{{usIndexBoard.isKlineMode}}">
           <view wx:if="{{usIndexBoard.klineAxis && usIndexBoard.klineAxis.yTicks}}" class="kline-y-axis" aria-hidden="true">
             <text wx:for="{{usIndexBoard.klineAxis.yTicks}}" wx:key="index" class="kline-y-tick">{{item}}</text>
           </view>
@@ -602,9 +689,13 @@
             <text>{{usIndexBoard.klineAxis.startDate}}</text>
             <text>{{usIndexBoard.klineAxis.endDate}}</text>
           </view>
+        </block>
+        <view wx:elif="{{usIndexBoard.trendMeta}}" class="trend-meta-strip">
+          <text class="trend-meta-hilo">{{usIndexBoard.trendMeta.highLabel}} · {{usIndexBoard.trendMeta.lowLabel}}</text>
+          <text wx:if="{{usIndexBoard.trendMeta.dateRangeText}}" class="trend-meta-dates">{{usIndexBoard.trendMeta.dateRangeText}}</text>
         </view>
-        <image wx:else class="us-idx-area-img" src="{{usIndexBoard.chartSrc}}" mode="scaleToFill" bindtap="openUsIndexDetail" aria-hidden="true"></image>
-      </block>
+      </view>
+
       <view wx:if="{{usIndexBoard.macroStripText}}" class="us-macro-hairline">
         <text class="us-macro-hairline-text">{{usIndexBoard.macroStripText}}</text>
       </view>
@@ -1410,13 +1501,25 @@
             <text class="a-fund-price">{{aFund.priceText}}</text>
             <text class="a-fund-change is-{{aFund.changeTone}}">{{aFund.changeText}}</text>
           </view>
-          <view wx:if="{{aFund.hasKline}}" class="kmode-pills">
-            <text class="kmode-pill {{aFundChartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" catchtap="switchAFundChartMode" role="button" aria-role="button">日K</text>
-            <text class="kmode-pill {{aFundChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" catchtap="switchAFundChartMode" role="button" aria-role="button">周K</text>
-            <text class="kmode-pill {{aFundChartMode === 'line' ? 'is-active' : ''}}" data-mode="line" catchtap="switchAFundChartMode" role="button" aria-role="button">走势</text>
+          <view class="kmode-pills">
+            <text class="kmode-pill {{aFundChartMode === 'line1m' ? 'is-active' : ''}}" data-mode="line1m" catchtap="switchAFundChartMode" role="button" aria-role="button">1月</text>
+            <text class="kmode-pill {{(aFundChartMode === 'line3m' || aFundChartMode === 'line') ? 'is-active' : ''}}" data-mode="line3m" catchtap="switchAFundChartMode" role="button" aria-role="button">3月</text>
+            <text class="kmode-pill {{aFundChartMode === 'line1y' ? 'is-active' : ''}}" data-mode="line1y" catchtap="switchAFundChartMode" role="button" aria-role="button">1年</text>
+            <text wx:if="{{aFund.hasKline}}" class="kmode-pill {{aFund.isKlineMode ? 'is-active' : ''}}" data-mode="dayK" catchtap="switchAFundChartMode" role="button" aria-role="button">日K</text>
           </view>
         </view>
-        <block wx:if="{{aFund.hasKline && aFundChartMode !== 'line'}}">
+        <view wx:if="{{!aFund.isKlineMode && aFund.activeTrend}}" class="trend-card-subbar">
+          <text class="trend-card-ret is-{{aFund.activeTrend.changeTone}}">{{aFund.activeTrend.changeText}}</text>
+          <text class="trend-card-hint">滑动查每日收盘</text>
+        </view>
+        <view wx:elif="{{aFund.isKlineMode}}" class="trend-card-subbar">
+          <view class="kline-sub-toggle">
+            <text class="kline-sub-pill {{aFundChartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" catchtap="switchAFundChartMode" role="button" aria-role="button">日K</text>
+            <text class="kline-sub-pill {{aFundChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" catchtap="switchAFundChartMode" role="button" aria-role="button">周K</text>
+          </view>
+          <text class="trend-card-hint">滑动查当日开高低收</text>
+        </view>
+        <block wx:if="{{aFund.hasKline && aFund.isKlineMode}}">
           <view
             id="kstage-afund"
             class="kline-stage"
@@ -1440,6 +1543,30 @@
             <view wx:if="{{(aFundChartMode === 'weekK' ? aFund.weekKAxis : aFund.dayKAxis)}}" class="kline-x-axis" aria-hidden="true">
               <text>{{aFundChartMode === 'weekK' ? aFund.weekKAxis.startDate : aFund.dayKAxis.startDate}}</text>
               <text>{{aFundChartMode === 'weekK' ? aFund.weekKAxis.endDate : aFund.dayKAxis.endDate}}</text>
+            </view>
+          </view>
+        </block>
+        <block wx:elif="{{aFund.activeTrend && aFund.activeTrend.src}}">
+          <view
+            id="kstage-afund"
+            class="kline-stage"
+            data-ktarget="afund"
+            catchtouchstart="onSectionKlineTouch"
+            catchtouchmove="onSectionKlineTouch"
+            catchtap="onSectionKlineTouch"
+            catchtouchend="onSectionKlineEnd"
+            catchtouchcancel="onSectionKlineEnd"
+          >
+            <view wx:if="{{klineHover && klineHover.target === 'afund'}}" class="kline-hover-bar">
+              <text class="kline-hover-date">{{klineHover.dateText}}</text>
+              <text class="kline-hover-ohlc">收盘 {{klineHover.closeText}}</text>
+              <text class="kline-hover-chg tone-{{klineHover.tone}}">{{klineHover.pctText}}</text>
+            </view>
+            <image class="a-fund-trend-img" src="{{aFund.activeTrend.src}}" mode="scaleToFill" aria-hidden="true"></image>
+            <view wx:if="{{klineHover && klineHover.target === 'afund'}}" class="kline-crosshair" style="left: {{klineHover.xPct}}%;" aria-hidden="true"></view>
+            <view class="trend-meta-strip">
+              <text class="trend-meta-hilo">{{aFund.activeTrend.highLabel}} · {{aFund.activeTrend.lowLabel}}</text>
+              <text wx:if="{{aFund.activeTrend.dateRangeText}}" class="trend-meta-dates">{{aFund.activeTrend.dateRangeText}}</text>
             </view>
           </view>
         </block>
@@ -1560,17 +1687,29 @@
       <text class="gold-chan-entry-cta" aria-hidden="true">去比价 ›</text>
     </view>
 
-    <!-- 极简K线卡：无冗长均线表头、无按住滑动文字提示 -->
+    <!-- 0.9.2 黄金极简渐变面积走势图卡（默认近3月面积图，最右保留日K/周K） -->
     <view class="gold-panel gold-flat-card">
       <view class="gold-row-sub">
         <view class="gold-chart-title-wrap">
-          <text class="gold-headline">{{goldCurrency === 'shuibei' ? '水贝金基准 · 上海金' : (goldCurrency === 'cny' ? '上海金' : '国际金')}}{{goldChartMode === 'dayK' ? '日K' : (goldChartMode === 'weekK' ? '周K' : '走势')}}</text>
-          <text wx:if="{{goldChartMode === 'line' && goldChart}}" class="gold-change is-{{goldChart.changeTone}}">{{goldChart.changeText}}</text>
+          <text class="gold-headline">{{goldCurrency === 'shuibei' ? '水贝基准' : (goldCurrency === 'cny' ? '上海金' : '国际金')}}</text>
+          <text wx:if="{{goldChartMode === 'line' && goldChart}}" class="trend-card-ret is-{{goldChart.changeTone}}">{{goldChart.changeText}}</text>
+          <view wx:elif="{{goldHasKline && goldChartMode !== 'line'}}" class="kline-sub-toggle">
+            <text class="kline-sub-pill {{goldChartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" bindtap="switchGoldChartMode" role="button" aria-role="button">日K</text>
+            <text class="kline-sub-pill {{goldChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="switchGoldChartMode" role="button" aria-role="button">周K</text>
+          </view>
         </view>
-        <view class="kmode-pills" wx:if="{{goldHasKline}}">
-          <text class="kmode-pill {{goldChartMode === 'dayK' ? 'is-active' : ''}}" data-mode="dayK" bindtap="switchGoldChartMode" role="button" aria-role="button">日K</text>
-          <text class="kmode-pill {{goldChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="switchGoldChartMode" role="button" aria-role="button">周K</text>
-          <text class="kmode-pill {{goldChartMode === 'line' ? 'is-active' : ''}}" data-mode="line" bindtap="switchGoldChartMode" role="button" aria-role="button">走势</text>
+        <view class="kmode-pills">
+          <text
+            wx:for="{{goldPeriods}}"
+            wx:key="id"
+            class="kmode-pill {{goldChartMode === 'line' && goldPeriod === item.id ? 'is-active' : ''}}"
+            data-mode="line"
+            data-period="{{item.id}}"
+            bindtap="switchGoldChartMode"
+            role="button"
+            aria-role="button"
+          >{{item.label}}</text>
+          <text wx:if="{{goldHasKline}}" class="kmode-pill {{goldChartMode !== 'line' ? 'is-active' : ''}}" data-mode="dayK" bindtap="switchGoldChartMode" role="button" aria-role="button">日K</text>
         </view>
       </view>
 
@@ -1602,23 +1741,28 @@
         </view>
       </block>
       <block wx:else>
-        <view wx:if="{{goldPeriods.length}}" class="gold-periods is-inline-periods">
-          <text
-            wx:for="{{goldPeriods}}"
-            wx:key="id"
-            class="gold-period {{goldPeriod === item.id ? 'is-active' : ''}}"
-            data-period="{{item.id}}"
-            bindtap="switchGoldPeriod"
-            hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-            aria-role="button"
-            aria-selected="{{goldPeriod === item.id}}"
-          >{{item.label}}</text>
-        </view>
         <view wx:if="{{goldChart && goldChart.src}}" class="gold-chart">
-          <image class="gold-chart-img" src="{{goldChart.src}}" mode="scaleToFill" aria-hidden="true"></image>
-          <view class="gold-chart-minmax">
-            <text>{{goldChart.lowLabel}}</text>
-            <text>{{goldChart.highLabel}}</text>
+          <view
+            id="kstage-gold"
+            class="kline-stage"
+            data-ktarget="gold"
+            bindtouchstart="onSectionKlineTouch"
+            catchtouchmove="onSectionKlineTouch"
+            bindtap="onSectionKlineTouch"
+            bindtouchend="onSectionKlineEnd"
+            bindtouchcancel="onSectionKlineEnd"
+          >
+            <view wx:if="{{klineHover && klineHover.target === 'gold'}}" class="kline-hover-bar">
+              <text class="kline-hover-date">{{klineHover.dateText}}</text>
+              <text class="kline-hover-ohlc">收盘 {{klineHover.closeText}}</text>
+              <text class="kline-hover-chg tone-{{klineHover.tone}}">{{klineHover.pctText}}</text>
+            </view>
+            <image class="gold-chart-img" src="{{goldChart.src}}" mode="scaleToFill" aria-hidden="true"></image>
+            <view wx:if="{{klineHover && klineHover.target === 'gold'}}" class="kline-crosshair" style="left: {{klineHover.xPct}}%;" aria-hidden="true"></view>
+          </view>
+          <view class="trend-meta-strip">
+            <text class="trend-meta-hilo">{{goldChart.highLabel}} · {{goldChart.lowLabel}}</text>
+            <text wx:if="{{goldChart.dateRangeText}}" class="trend-meta-dates">{{goldChart.dateRangeText}}</text>
           </view>
         </view>
         <text wx:else class="gold-chart-empty">{{goldChartNote}}</text>
@@ -1863,7 +2007,27 @@
 
     <block wx:if="{{guruSubTab === 'holdings'}}">
       <block wx:if="{{guruInstitutionList.length}}">
-        <!-- 横向 15 家大佬切换胶囊：保留 美/港/A 微标，选中态温润香槟金描边 + 深海蓝底 -->
+        <!-- 0.9.2 轻量排序条（默认 | 按年化排）+ 横向 15 家大佬胶囊（带已核验年化微标） -->
+        <view class="guru-pills-head">
+          <text class="guru-pills-summary">{{guruInstitutionList.length}}家机构 · {{guruRatedCount}}家含公开长期年化</text>
+          <view class="guru-pill-sort">
+            <text
+              class="guru-pill-sort-btn {{guruPillSort === 'default' ? 'is-active' : ''}}"
+              data-sort="default"
+              bindtap="switchGuruPillSort"
+              role="button"
+              aria-role="button"
+            >默认</text>
+            <text
+              class="guru-pill-sort-btn {{guruPillSort === 'annualized' ? 'is-active' : ''}}"
+              data-sort="annualized"
+              bindtap="switchGuruPillSort"
+              role="button"
+              aria-role="button"
+            >按年化排</text>
+          </view>
+        </view>
+
         <scroll-view class="guru-pills" scroll-x="true" scroll-into-view="gph-{{guruInstitutionId}}" enable-flex="true" show-scrollbar="false" enhanced="true">
           <view class="guru-pills-inner">
             <view
@@ -1879,11 +2043,12 @@
             >
               <text wx:if="{{item.marketBadge}}" class="guru-pill-mkt is-{{item.marketGroup}}">{{item.marketBadge}}</text>
               <text class="guru-pill-name">{{item.pillName || item.name}}</text>
+              <text wx:if="{{item.hasPerf}}" class="guru-pill-perf">{{item.perfText}}</text>
             </view>
           </view>
         </scroll-view>
 
-        <!-- 深海蓝私行大佬档案主卡：左侧档案+风格+香槟金规模+动作摘要 / 右侧高对比深蓝环图 -->
+        <!-- 深海蓝私行大佬档案主卡：头部档案+环图 / 中部双柱业绩看板（历史年化 × 近1年参考）/ 底部规模与行业分布 -->
         <view wx:if="{{guruConcentration}}" class="guru-conc-box guru-pb-hero" aria-hidden="true">
           <view class="guru-pb-top">
             <view class="guru-pb-info">
@@ -1894,9 +2059,9 @@
                 </view>
               </view>
               <text wx:if="{{guruStyleTag}}" class="guru-pb-style">{{guruStyleTag}}</text>
-              <view class="guru-pb-size-row">
-                <text class="guru-pb-size">{{guruConcentration.fundSizeText ? '规模 ' + guruConcentration.fundSizeText : (guruConcentration.totalCountText || '')}}</text>
-                <text wx:if="{{guruConcentration.fundSizeText && guruConcentration.totalCountText}}" class="guru-pb-count">{{guruConcentration.totalCountText}}</text>
+              <view class="guru-pb-meta-line">
+                <text wx:if="{{guruConcentration.fundSizeText}}" class="guru-pb-meta-item">规模 {{guruConcentration.fundSizeText}}</text>
+                <text wx:if="{{guruConcentration.totalCountText}}" class="guru-pb-meta-item">{{guruConcentration.totalCountText}}</text>
               </view>
               <text wx:if="{{guruConcentration.activitySummary}}" class="guru-pb-activity">{{guruConcentration.activitySummary}}</text>
             </view>
@@ -1908,6 +2073,22 @@
               </view>
             </view>
           </view>
+
+          <view wx:if="{{guruYieldBoard}}" class="guru-yield-board">
+            <view class="guru-yield-col">
+              <text class="guru-yield-k">{{guruYieldBoard.leftLabel}}</text>
+              <text class="guru-yield-v tone-{{guruYieldBoard.leftTone}}">{{guruYieldBoard.leftValue}}</text>
+              <text wx:if="{{guruYieldBoard.leftSub}}" class="guru-yield-sub">{{guruYieldBoard.leftSub}}</text>
+            </view>
+            <view class="guru-yield-vdiv" aria-hidden="true"></view>
+            <view class="guru-yield-col">
+              <text class="guru-yield-k">{{guruYieldBoard.rightLabel}}</text>
+              <text class="guru-yield-v tone-{{guruYieldBoard.rightTone}}">{{guruYieldBoard.rightValue}}</text>
+              <text wx:if="{{guruYieldBoard.rightSub}}" class="guru-yield-sub">{{guruYieldBoard.rightSub}}</text>
+            </view>
+          </view>
+          <text wx:if="{{guruYieldBoard && guruYieldBoard.honestyCue}}" class="guru-pb-honesty">{{guruYieldBoard.honestyCue}}</text>
+
           <view wx:if="{{guruConcentration.legend && guruConcentration.legend.length}}" class="guru-conc-legend guru-pb-sectors">
             <view wx:for="{{guruConcentration.legend}}" wx:key="key" class="guru-conc-key">
               <view class="guru-conc-dot" style="background: {{item.color}};"></view>
@@ -1916,6 +2097,7 @@
             </view>
           </view>
           <text wx:if="{{guruFilingNote}}" class="guru-filing-note guru-pb-note">{{guruFilingNote}}</text>
+          <text wx:if="{{guruYieldBoard && guruYieldBoard.basisNote}}" class="guru-pb-basis">{{guruYieldBoard.basisNote}}</text>
         </view>
 
         <!-- 富途/Dataroma 风格极简重仓榜：2 档快捷筛选 + 序号标 + 彩色动作胶囊 + 极细占比进度条 -->
@@ -2036,6 +2218,7 @@
             >
               <text wx:if="{{item.marketBadge}}" class="guru-pill-mkt is-{{item.marketGroup}}">{{item.marketBadge}}</text>
               <text class="guru-pill-name">{{item.pillName || item.name}}</text>
+              <text wx:if="{{item.hasPerf}}" class="guru-pill-perf">{{item.perfText}}</text>
             </view>
           </view>
         </scroll-view>
@@ -2195,11 +2378,11 @@
     <text class="scene-entry-arrow">›</text>
   </view>
 
-  <!-- 0.9.0 私行行动落地与线下交付双通道闭环卡 -->
+  <!-- 0.9.2 Apple × 私行轻奢珠光白双栏落地卡（无黑底、无亮黄套盒，保留类名兼容门禁） -->
   <view wx:if="{{deliveryCard}}" class="delivery-card">
     <view class="delivery-head">
-      <text class="delivery-kicker">{{deliveryCard.kicker}}</text>
       <text class="delivery-title">{{deliveryCard.title}}</text>
+      <text class="delivery-kicker">{{deliveryCard.kicker}}</text>
     </view>
     <view class="delivery-channels">
       <view
@@ -2210,12 +2393,11 @@
         aria-role="button"
         aria-label="{{deliveryCard.primaryTag}}：{{deliveryCard.primaryTitle}}"
       >
-        <view class="delivery-row-left">
-          <text class="delivery-tag is-primary">{{deliveryCard.primaryTag}}</text>
-          <text class="delivery-row-title is-primary">{{deliveryCard.primaryTitle}}</text>
-        </view>
+        <text class="delivery-tag is-primary">{{deliveryCard.primaryTag}}</text>
+        <text class="delivery-row-title is-primary">{{deliveryCard.primaryTitle}}</text>
         <text class="delivery-row-go is-primary">去查看 ›</text>
       </view>
+      <view class="delivery-vdiv" aria-hidden="true"></view>
       <view
         class="delivery-row is-offline"
         data-remark="{{deliveryCard.remark}}"
@@ -2225,11 +2407,9 @@
         aria-role="button"
         aria-label="{{deliveryCard.offlineTag}}：{{deliveryCard.offlineTitle}}"
       >
-        <view class="delivery-row-left">
-          <text class="delivery-tag is-offline">{{deliveryCard.offlineTag}}</text>
-          <text class="delivery-row-title is-offline">{{deliveryCard.offlineTitle}}</text>
-        </view>
-        <text class="delivery-row-go is-offline">扫码 ›</text>
+        <text class="delivery-tag is-offline">{{deliveryCard.offlineTag}}</text>
+        <text class="delivery-row-title is-offline">{{deliveryCard.offlineTitle}}</text>
+        <text class="delivery-row-go is-offline">微信扫码 ›</text>
       </view>
     </view>
   </view>

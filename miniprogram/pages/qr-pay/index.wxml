@@ -1,12 +1,12 @@
 <view class="page-shell qr-pay-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
   <view class="qp-hero">
-    <text class="qp-hero-title">{{(redeemOnly || consultOnlyMode) ? '开通码激活 · 岳老师协助' : '微信官方扫码 · 自动核验开通'}}</text>
-    <text class="qp-hero-sub">{{(redeemOnly || consultOnlyMode) ? '输入开通码即刻激活，或添加岳老师微信进群交流与线下见面' : '保存官方付款码至微信扫一扫支付，秒级自动开通'}}</text>
+    <text class="qp-hero-title">{{consultOnlyMode ? '添加岳老师微信 · 进群与线下见面' : '微信官方扫码直付'}}</text>
+    <text class="qp-hero-sub">{{consultOnlyMode ? '当前暂未开放线上支付，可添加岳老师微信进群交流与预约线下见面' : '保存官方付款码至微信扫一扫支付，系统自动核验开通'}}</text>
   </view>
 
-  <view wx:if="{{!redeemOnly && !consultOnlyMode}}" class="page-card qp-main-card">
+  <view wx:if="{{!consultOnlyMode}}" class="page-card qp-main-card">
     <view class="qp-plan-head">
-      <text class="qp-plan-name">全球资产与家庭现金流会员（{{seatReady ? ('第' + seatNumber + '位席位') : '席位核对中…'}}）</text>
+      <text class="qp-plan-name">望岳年度工具会员（{{seatReady ? ('第' + seatNumber + '位席位') : '席位核对中…'}}）</text>
       <text class="qp-plan-term">365天</text>
     </view>
 
@@ -32,22 +32,6 @@
 
     <view wx:if="{{codeUrl && !paidDone}}" class="qp-guide-box">
       <text class="qp-gb-row">① 保存付款码 → ② 微信右上角「+ → 扫一扫 → 相册」付款 → ③ 切回本页自动弹岳老师微信码</text>
-    </view>
-  </view>
-
-  <view class="page-card qp-redeem-card">
-    <text class="qp-rc-title">开通码激活</text>
-    <view class="qp-rc-row">
-      <input
-        class="qp-rc-input"
-        value="{{inviteCode}}"
-        placeholder="输入岳老师发放的开通码"
-        placeholder-class="qp-rc-ph"
-        bindinput="onCodeInput"
-        confirm-type="done"
-        bindconfirm="redeemCode"
-      />
-      <button class="qp-rc-btn" loading="{{redeeming}}" bindtap="redeemCode">立即激活</button>
     </view>
   </view>
 

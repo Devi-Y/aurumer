@@ -2579,7 +2579,7 @@
   line-height: 1.45;
 }
 
-/* 0.9.0 买金双入口落地栏 & 家庭总账线下闭环轻条 & 岳老师微信按需弹窗 */
+/* 0.9.2 轻奢珠光白对齐：买金双入口落地栏 & 家庭总账线下闭环轻条 */
 .ws-gc-landing {
   margin-top: 14rpx;
   display: flex;
@@ -2592,8 +2592,9 @@
   min-width: 0;
   padding: 16rpx 14rpx;
   border-radius: 16rpx;
-  background: #F4F7FB;
+  background: #FFFFFF;
   border: 1rpx solid rgba(16, 43, 72, 0.14);
+  box-shadow: 0 4rpx 14rpx rgba(16, 36, 55, 0.03);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2603,58 +2604,59 @@
 }
 
 .ws-gcl-btn.is-gold {
-  background: linear-gradient(135deg, #FCF6E8 0%, #F7EAD0 100%);
-  border: 1rpx solid rgba(201, 163, 94, 0.52);
+  background: #FCFBF7;
+  border: 1rpx solid rgba(198, 159, 98, 0.45);
 }
 
 .ws-gcl-title {
-  color: #102B48;
+  color: #102437;
   font-size: 22rpx;
-  font-weight: 780;
+  font-weight: 760;
   white-space: nowrap;
 }
 
 .ws-gcl-title.is-gold {
-  color: #6B4910;
+  color: #8C5A20;
 }
 
 .ws-gcl-sub {
-  color: #526378;
+  color: #64748B;
   font-size: 20rpx;
-  font-weight: 660;
+  font-weight: 620;
   white-space: nowrap;
 }
 
 .ws-gcl-sub.is-gold {
-  color: #8C631E;
+  color: #8C5A20;
 }
 
 .ws-offline-strip {
   margin-top: 16rpx;
-  padding: 16rpx 18rpx;
-  border-radius: 14rpx;
-  background: linear-gradient(90deg, #FCF8F0 0%, #FAF4E6 100%);
-  border: 1rpx solid rgba(201, 163, 94, 0.42);
+  padding: 18rpx 20rpx;
+  border-radius: 16rpx;
+  background: #FFFFFF;
+  border: 1rpx solid rgba(198, 159, 98, 0.30);
+  box-shadow: 0 6rpx 18rpx rgba(16, 36, 55, 0.035);
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 14rpx;
 }
 
 .ws-offline-bar {
-  width: 6rpx;
-  height: 46rpx;
+  width: 5rpx;
+  height: 48rpx;
   border-radius: 999rpx;
-  background: #C9A35E;
+  background: #C89B5E;
   flex-shrink: 0;
 }
 
 .ws-offline-txt {
   flex: 1;
   min-width: 0;
-  color: #5C4216;
+  color: #102437;
   font-size: 22rpx;
-  font-weight: 680;
-  line-height: 1.5;
+  font-weight: 660;
+  line-height: 1.48;
 }
 
 .ws-qr-overlay {

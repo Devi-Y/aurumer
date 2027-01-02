@@ -28,7 +28,6 @@
 }
 
 .qp-main-card,
-.qp-redeem-card,
 .qp-help-card {
   margin-bottom: 18rpx;
   padding: 26rpx;
@@ -190,50 +189,6 @@
   line-height: 1.55;
 }
 
-.qp-rc-title {
-  font-size: 27rpx;
-  font-weight: 800;
-  color: #13294b;
-}
-
-.qp-rc-row {
-  display: flex;
-  align-items: center;
-  gap: 14rpx;
-}
-
-.qp-rc-input {
-  flex: 1;
-  min-width: 0;
-  height: 84rpx;
-  padding: 0 22rpx;
-  border-radius: 18rpx;
-  background: #f4f6fa;
-  color: #13294b;
-  font-size: 26rpx;
-}
-
-.qp-rc-ph {
-  color: #94a3b8;
-}
-
-.qp-rc-btn {
-  flex-shrink: 0;
-  min-width: 176rpx;
-  height: 84rpx;
-  line-height: 84rpx;
-  padding: 0 26rpx;
-  border-radius: 18rpx;
-  background: linear-gradient(135deg, #d59e47, #bc832d);
-  color: #ffffff;
-  font-size: 26rpx;
-  font-weight: 800;
-}
-
-.qp-rc-btn::after {
-  border: none;
-}
-
 .qp-hc-txt {
   font-size: 25rpx;
   color: #475569;
@@ -244,10 +199,6 @@
   .qp-pay-qr {
     width: 330rpx;
     height: 330rpx;
-  }
-  .qp-rc-row {
-    flex-direction: column;
-    align-items: stretch;
   }
 }
 

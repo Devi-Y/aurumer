@@ -193,6 +193,16 @@ function saveCachedJoinedCount(joinedCount) {
   } catch (_) {}
 }
 
+function peekCachedVip() {
+  try {
+    if (typeof wx !== "undefined" && typeof wx.getStorageSync === "function") {
+      const cached = wx.getStorageSync(VIP_CACHE_KEY);
+      if (cached && typeof cached.paid === "boolean") return cached;
+    }
+  } catch (_) {}
+  return null;
+}
+
 function formatPromoCountdown(endIso) {
   const now = Date.now();
   let endMs = Date.parse(endIso || COMMUNITY.promotionEndsAt || "2027-12-31T23:59:59+08:00");
@@ -228,7 +238,8 @@ Page({
     })),
     isIos: initIos,
     paymentEnabled: true,
-    consultOnlyMode: initIos,
+    // 仅由云端紧急开关 paymentEnabled === false 触发，全平台统一走正常微信支付
+    consultOnlyMode: false,
     quickLogged: false,
     quickLogging: false,
     profileSheetShow: false,
@@ -243,12 +254,14 @@ Page({
     originalPriceCny: COMMUNITY.originalPriceCny || 29800,
     originalPriceText: COMMUNITY.originalPriceText || "¥29,800",
     originalPriceLabel: COMMUNITY.originalPriceLabel || `工具费原价 ${COMMUNITY.originalPriceText || "¥29,800"}/人/${COMMUNITY.termLabel || "年"}`,
-    priceLadderRuleText: COMMUNITY.priceLadderRuleText || "第1位创始价 ¥298 起 · 每下单1人立涨 ¥100 · 封顶 ¥29,800/人/年",
+    priceLadderRuleText: COMMUNITY.priceLadderRuleText || "创始打折 ¥298 起 · 每下单1人立涨 ¥100 · 不自动续费",
     fullProcessTier: COMMUNITY.fullProcessTier || null,
     termLabel: COMMUNITY.termLabel || "年",
     ...initLadder,
     countdownText: formatPromoCountdown(),
     checkoutReady: false,
+    jsapiReady: true,
+    nativeQrReady: false,
     canPayConfig: Boolean(COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage),
     paying: false,
     checking: false,
@@ -271,17 +284,23 @@ Page({
   onLoad() {
     const offer = OFFERS.find((x) => x && x.id === "paid-group");
     const cachedCount = peekCachedJoinedCount();
+    const cachedVip = peekCachedVip();
     const isIos = Boolean(community.isIosPlatform && community.isIosPlatform());
     const vText = formatCodeText(community.getVisitorCode ? community.getVisitorCode() : "");
-    this.setData({
+    const initPatch = {
       displayMode: getDisplayMode(),
       isIos,
-      consultOnlyMode: isIos || !this.data.paymentEnabled,
+      consultOnlyMode: !this.data.paymentEnabled,
       consultWechat: (offer && offer.copy) || "",
       visitorCodeText: vText,
       ...buildLadderState(cachedCount),
       countdownText: formatPromoCountdown(),
-    });
+    };
+    if (cachedVip && cachedVip.paid) {
+      initPatch.joinedGroup = true;
+      if (cachedVip.orderId) initPatch.orderId = cachedVip.orderId;
+    }
+    this.setData(initPatch);
   },
 
   onShow() {
@@ -294,6 +313,7 @@ Page({
     }
     const qp = readQuickProfile();
     const cachedCount = peekCachedJoinedCount();
+    const cachedVip = peekCachedVip();
     const vText = formatCodeText((community.getVisitorCode && community.getVisitorCode()) || qp.uidCode);
     const patch = {
       displayMode: getDisplayMode(),
@@ -305,14 +325,25 @@ Page({
       nickInitial: qp.nick ? qp.nick.slice(0, 1) : (qp.connected ? "微" : "岳"),
       countdownText: formatPromoCountdown(),
     };
-    if (cachedCount !== null && !this.data.seatReady) {
+    // Bug-3: 无条件同步本地最新阶梯价与 VIP 状态缓存，并在 VIP 状态变化时绕过 20s 节流立刻强刷云端
+    if (cachedCount !== null) {
       Object.assign(patch, buildLadderState(cachedCount));
+    }
+    let vipChanged = false;
+    if (cachedVip && typeof cachedVip.paid === "boolean") {
+      if (cachedVip.paid !== this.data.joinedGroup) {
+        vipChanged = true;
+        patch.joinedGroup = cachedVip.paid;
+        if (cachedVip.orderId) patch.orderId = cachedVip.orderId;
+      } else if (cachedVip.at && this._lastCloudSyncAt && cachedVip.at > this._lastCloudSyncAt) {
+        vipChanged = true;
+      }
     }
     this.setData(patch);
 
     if (this.data.hasDirectPay) {
       const nowMs = Date.now();
-      if (!this._lastCloudSyncAt || nowMs - this._lastCloudSyncAt > 20000) {
+      if (!this._lastCloudSyncAt || vipChanged || nowMs - this._lastCloudSyncAt > 20000) {
         this._lastCloudSyncAt = nowMs;
         this.syncIdentityAndStatus();
       }
@@ -431,7 +462,9 @@ Page({
       if (!state) return;
       this._statusResolved = true;
       const paymentEnabled = state.paymentEnabled !== false;
-      const consultOnlyMode = Boolean(this.data.isIos || !paymentEnabled);
+      const consultOnlyMode = !paymentEnabled;
+      const jsapiReady = typeof state.jsapiReady === "boolean" ? state.jsapiReady : true;
+      const nativeQrReady = Boolean(state.nativeQrReady);
       const joinedRaw = Number(state.joinedCount);
       const validJoined = state.joinedCount !== null && state.joinedCount !== undefined && Number.isInteger(joinedRaw) && joinedRaw >= 0
         ? joinedRaw
@@ -442,7 +475,11 @@ Page({
       const isPaid = Boolean(rawOrder && rawOrder.paid && !state.verificationPending);
       try {
         if (typeof wx !== "undefined" && typeof wx.setStorageSync === "function") {
-          wx.setStorageSync(VIP_CACHE_KEY, { paid: isPaid, at: Date.now() });
+          wx.setStorageSync(VIP_CACHE_KEY, {
+            paid: isPaid,
+            orderId: isPaid && rawOrder && rawOrder.orderId ? rawOrder.orderId : "",
+            at: Date.now(),
+          });
         }
       } catch (_) {}
       const expiry = isPaid && rawOrder.fulfillment && rawOrder.fulfillment.endsAt
@@ -451,7 +488,12 @@ Page({
       const expProg = isPaid
         ? computeExpiryProgress(rawOrder && rawOrder.fulfillment)
         : { remainingDays: null, expiryProgressPct: 100 };
-      const checkoutReady = Boolean(!consultOnlyMode && COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage && state.checkoutReady);
+      const checkoutReady = Boolean(
+        !consultOnlyMode
+          && COMMUNITY.checkoutEnabled
+          && COMMUNITY.wechatQrImage
+          && (state.checkoutReady || state.jsapiReady || state.nativeQrReady),
+      );
       if (state.profile || state.visitorCode) {
         this.applyRemoteProfile(state.profile || null, state.visitorCode);
       }
@@ -460,6 +502,8 @@ Page({
         paymentEnabled,
         consultOnlyMode,
         checkoutReady,
+        jsapiReady,
+        nativeQrReady,
         checking: false,
         joinedGroup: isPaid,
         joinedExpiry: expiry,
@@ -739,12 +783,19 @@ Page({
     const confirmedSeat = await this.confirmSeatIfChanged(hadSeatBefore, priceBefore);
     if (!confirmedSeat) return;
 
-    this.setData({ paying: true });
     track("pay_click", {
       page: "me",
       price: this.data.priceCny,
       seat: this.data.seatNumber,
     });
+
+    // Bug-1: JSAPI 暂不可用但官方扫码直付就绪时，直接静默跳转官方扫码页，杜绝报错弹窗
+    if (!this.data.jsapiReady && this.data.nativeQrReady) {
+      openPage("/pages/qr-pay/index?entry=me_annual");
+      return;
+    }
+
+    this.setData({ paying: true });
     try {
       const res = await community.startMembershipPayment({
         entry: "me_annual",
@@ -842,6 +893,10 @@ Page({
 
   openCommunityDetail() {
     openPage("/pages/community/index");
+  },
+
+  openFullProcessDetail() {
+    openPage("/pages/community/index?tier=full");
   },
 
   openPerkEntry(e) {

@@ -40,7 +40,7 @@ function buildLadderView(paidCount) {
       : `当前第${seatNumber}席创始名额 · 下一席立涨 ¥${step}`);
   const heroSeatTag = !hasCount
     ? "席位同步中"
-    : (priceCny >= cap ? "标准年费" : `第${seatNumber}席 · 每人涨¥${step}`);
+    : (priceCny >= cap ? "标准年费" : `第${seatNumber}席 · 每单涨¥${step}`);
 
   return {
     seatReady: hasCount,
@@ -73,6 +73,16 @@ function saveCachedJoinedCount(joinedCount) {
   } catch (_) {}
 }
 
+function peekCachedVip() {
+  try {
+    if (typeof wx !== "undefined" && typeof wx.getStorageSync === "function") {
+      const cached = wx.getStorageSync(VIP_CACHE_KEY);
+      if (cached && typeof cached.paid === "boolean") return cached;
+    }
+  } catch (_) {}
+  return null;
+}
+
 function hasDirectPayGateway() {
   return Boolean(
     RUNTIME
@@ -93,9 +103,12 @@ Page({
     displayMode: getDisplayMode(),
     isIos: initIos,
     paymentEnabled: true,
-    consultOnlyMode: initIos,
+    // 仅由云端紧急开关 paymentEnabled === false 触发，全平台（含 iOS 与安卓）统一走正常微信支付
+    consultOnlyMode: false,
     activeTier: "tools",
     heroSubtitle: COMMUNITY.subtitle || "6大私行决策工具 · 岳老师进群交流与线下见面",
+    heroCheckItems: COMMUNITY.heroCheckItems || [],
+    toolsHubUrl: COMMUNITY.toolsHubUrl || "",
     toolPreviews: COMMUNITY.toolPreviews || [],
     pillars: COMMUNITY.pillars || [],
     compareRows: COMMUNITY.compareRows || [],
@@ -104,7 +117,7 @@ Page({
     originalPriceCny: COMMUNITY.originalPriceCny || 29800,
     originalPriceText: COMMUNITY.originalPriceText || "¥29,800",
     originalPriceLabel: COMMUNITY.originalPriceLabel || `工具费原价 ${COMMUNITY.originalPriceText || "¥29,800"}/人/${COMMUNITY.termLabel || "年"}`,
-    priceLadderRuleText: COMMUNITY.priceLadderRuleText || "第1位创始价 ¥298 起 · 每下单1人立涨 ¥100 · 封顶 ¥29,800/人/年",
+    priceLadderRuleText: COMMUNITY.priceLadderRuleText || "创始打折 ¥298 起 · 每下单1人立涨 ¥100 · 不自动续费",
     fullProcessTier: COMMUNITY.fullProcessTier || null,
     stepPriceCny: COMMUNITY.stepPriceCny || 100,
     ...initialLadder,
@@ -113,6 +126,8 @@ Page({
     purchaseNote: COMMUNITY.checkoutEnabled ? "正在核对支付状态…" : "暂未开放付款，可先咨询。",
     footerDisclaimer: FOOTER_DISCLAIMER,
     checkoutReady: false,
+    jsapiReady: true,
+    nativeQrReady: false,
     channelFallbackPay: false,
     paying: false,
     checking: false,
@@ -133,16 +148,21 @@ Page({
       ? { label: offer.label || "添加岳老师微信 · 进群交流与线下见面", wechat: offer.copy, disclosure: offer.disclosure || "" }
       : null;
     const cachedCount = peekCachedJoinedCount();
+    const cachedVip = peekCachedVip();
     const isIos = Boolean(communityService.isIosPlatform && communityService.isIosPlatform());
     const initialTier = options && String(options.tier || "").toLowerCase() === "full" ? "full" : "tools";
-    this.setData({
+    const initPatch = {
       displayMode: getDisplayMode(),
       isIos,
-      consultOnlyMode: isIos || !this.data.paymentEnabled,
+      consultOnlyMode: !this.data.paymentEnabled,
       activeTier: initialTier,
       join,
       ...buildLadderView(cachedCount),
-    });
+    };
+    if (cachedVip && cachedVip.paid && !this.data.order) {
+      initPatch.order = { paid: true, orderId: cachedVip.orderId || "" };
+    }
+    this.setData(initPatch);
     track("community_open", { from: String(options.from || "direct") });
     if (communityService.ensureLogin && typeof setTimeout === "function") {
       setTimeout(() => communityService.ensureLogin(), 16);
@@ -151,7 +171,18 @@ Page({
   },
   onShow() {
     const mode = getDisplayMode();
-    if (mode !== this.data.displayMode) this.setData({ displayMode: mode });
+    const cachedCount = peekCachedJoinedCount();
+    const cachedVip = peekCachedVip();
+    const patch = {};
+    if (mode !== this.data.displayMode) patch.displayMode = mode;
+    if (cachedCount !== null && cachedCount !== this.data.joinedCount) {
+      Object.assign(patch, buildLadderView(cachedCount));
+    }
+    if (cachedVip && cachedVip.paid && !(this.data.order && this.data.order.paid)) {
+      patch.order = { paid: true, orderId: cachedVip.orderId || "" };
+      patch.verificationPending = false;
+    }
+    if (Object.keys(patch).length) this.setData(patch);
     if (this.hasShown && (hasDirectPayGateway() || (typeof wx !== "undefined" && wx.cloud)) && !this.data.paying) this.refreshStatus(false);
     this.hasShown = true;
   },
@@ -165,16 +196,27 @@ Page({
     if (tier === this.data.activeTier) return;
     this.setData({ activeTier: tier });
   },
+  switchToFullTier() {
+    if (this.data.activeTier !== "full") this.setData({ activeTier: "full" });
+  },
   refreshStatus(openAfterPaid = false, attempt = 0) {
     this.setData({ checking: true });
     const req = communityService.status().then((state) => {
       this._statusResolved = true;
       const paymentEnabled = !state || state.paymentEnabled !== false;
-      const consultOnlyMode = Boolean(this.data.isIos || !paymentEnabled);
+      const consultOnlyMode = !paymentEnabled;
+      const jsapiReady = state && typeof state.jsapiReady === "boolean" ? state.jsapiReady : true;
+      const nativeQrReady = Boolean(state && state.nativeQrReady);
       const rawOrder = (state && state.order) || null;
       const order = rawOrder && rawOrder.paid && !(state && state.verificationPending) && rawOrder.fulfillment
         ? { ...rawOrder, endsText: displayBeijing(rawOrder.fulfillment.endsAt) } : rawOrder;
-      const checkoutReady = Boolean(!consultOnlyMode && COMMUNITY.checkoutEnabled && COMMUNITY.wechatQrImage && state && state.checkoutReady);
+      const checkoutReady = Boolean(
+        !consultOnlyMode
+          && COMMUNITY.checkoutEnabled
+          && COMMUNITY.wechatQrImage
+          && state
+          && (state.checkoutReady || state.jsapiReady || state.nativeQrReady),
+      );
       const nextNote = checkoutReady ? "" : (COMMUNITY.checkoutEnabled ? "当前暂未开放付款，可先了解服务约定或添加岳老师微信交流。" : "暂未开放付款，可先了解服务与退款约定。");
       const joinedRaw = Number(state && state.joinedCount);
       const validJoined = state && state.joinedCount !== null && state.joinedCount !== undefined && Number.isInteger(joinedRaw) && joinedRaw >= 0
@@ -185,7 +227,11 @@ Page({
       const isPaidVerified = Boolean(order && order.paid && !(state && state.verificationPending));
       try {
         if (typeof wx !== "undefined" && typeof wx.setStorageSync === "function") {
-          wx.setStorageSync(VIP_CACHE_KEY, { paid: isPaidVerified, at: Date.now() });
+          wx.setStorageSync(VIP_CACHE_KEY, {
+            paid: isPaidVerified,
+            orderId: isPaidVerified && order && order.orderId ? order.orderId : "",
+            at: Date.now(),
+          });
         }
       } catch (_) {}
       const ordStatus = String((order && order.status) || "");
@@ -208,6 +254,8 @@ Page({
         paymentEnabled,
         consultOnlyMode,
         checkoutReady,
+        jsapiReady,
+        nativeQrReady,
         channelFallbackPay: false,
         order,
         verificationPending: Boolean(state && state.verificationPending),
@@ -311,6 +359,13 @@ Page({
       price: Number(this.data.priceCny) || 298,
       seat: Number(this.data.seatNumber) || 1,
     });
+
+    // Bug-1: JSAPI 暂不可用但官方扫码直付就绪时，直接静默跳转官方扫码页，杜绝报错弹窗
+    if (!this.data.jsapiReady && this.data.nativeQrReady) {
+      openPage("/pages/qr-pay/index?entry=community_page");
+      return;
+    }
+
     this.setData({ paying: true });
     if (typeof communityService.startMembershipPayment === "function") {
       const offer = OFFERS.find((item) => item && item.id === OFFER_ID);
@@ -432,15 +487,15 @@ Page({
   openTerms() {
     openPage("/pages/community-terms/index");
   },
+  openToolsHub() {
+    if (this.data.toolsHubUrl) openPage(this.data.toolsHubUrl);
+  },
   openPreview(e) {
     const url = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.url;
     if (url) openPage(url);
   },
   openQrPay() {
     openPage("/pages/qr-pay/index?entry=community_alt");
-  },
-  openRedeemOnly() {
-    openPage("/pages/qr-pay/index?entry=community_redeem&mode=redeem");
   },
   openLegal() {
     openPage("/pages/legal/index");

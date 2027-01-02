@@ -12,6 +12,7 @@ const CONFIRM_GAP_MS = 1000;
 let loginPromise = null;
 let http404CooldownUntil = 0;
 let remoteOffersMem = null;
+let anonIdMem = "";
 
 function hasHttpPayApi() {
   if (http404CooldownUntil > Date.now()) return false;
@@ -86,16 +87,34 @@ function getFormattedVisitorCode() {
   return formatVisitorCode(getVisitorCode());
 }
 
+function generateAnonFallbackId() {
+  const randPart = Math.floor(Math.random() * 0x1000000).toString(16).padStart(6, "0");
+  const timePart = (Date.now() & 0xffffff).toString(16).padStart(6, "0");
+  const mixed = ((parseInt(randPart, 16) ^ parseInt(timePart, 16)) >>> 0).toString(16).padStart(6, "0");
+  return mixed.slice(-6).toUpperCase();
+}
+
 function getAnonFallbackId() {
   const v = getVisitorCode();
   if (v) return v;
   try {
     if (typeof wx !== "undefined" && typeof wx.getStorageSync === "function") {
       const anon = String(wx.getStorageSync(ANON_KEY) || "").replace(/[^A-Za-z0-9]/g, "");
-      if (anon) return anon.slice(-6).toUpperCase();
+      if (anon.length >= 6) {
+        anonIdMem = anon.slice(-6).toUpperCase();
+        return anonIdMem;
+      }
     }
   } catch (_) {}
-  return "";
+  if (anonIdMem) return anonIdMem;
+  const generated = generateAnonFallbackId();
+  anonIdMem = generated;
+  try {
+    if (typeof wx !== "undefined" && typeof wx.setStorageSync === "function") {
+      wx.setStorageSync(ANON_KEY, generated);
+    }
+  } catch (_) {}
+  return generated;
 }
 
 function writeVisitorCode(code) {
@@ -208,13 +227,17 @@ async function callHttpPayOnce(action, data = {}, forceFreshLogin = false) {
   }
   const headers = { "content-type": "application/json" };
   if (sessionToken) headers.Authorization = `Bearer ${sessionToken}`;
+  const reqBody = { action, sessionToken, wxCode, ...data };
+  if (!sessionToken && (action === "communityStatus" || action === "authLogin") && !reqBody.anonId) {
+    reqBody.anonId = getAnonFallbackId();
+  }
   const response = await new Promise((resolve, reject) => {
     wx.request({
       url,
       method: "POST",
       timeout: 10000,
       header: headers,
-      data: { action, sessionToken, wxCode, ...data },
+      data: reqBody,
       success: resolve,
       fail: reject,
     });
@@ -384,9 +407,8 @@ const syncProfile = saveProfile;
 
 function openQrFallback(entry = "pay_fallback") {
   if (typeof wx !== "undefined" && wx && typeof wx.navigateTo === "function") {
-    const redeemOnly = isIosPlatform() ? "&mode=redeem" : "";
     wx.navigateTo({
-      url: `/pages/qr-pay/index?entry=${encodeURIComponent(entry)}${redeemOnly}`,
+      url: `/pages/qr-pay/index?entry=${encodeURIComponent(entry)}`,
     });
   }
 }
@@ -499,8 +521,8 @@ async function startMembershipPayment(opts = {}) {
       wx.showModal({
         title: iosBlocked ? "暂不支持直接支付" : "支付没能完成",
         content: channelDown
-          ? "钱没有扣。直付收银台正在同步，点「换扫码支付」可使用官方扫码或输入开通码立即激活（也可复制微信号由群主协助秒开）。"
-          : "钱没有扣。① 若收银台提示该卡不可用，请切换「零钱 / 储蓄卡」；② 点「换扫码支付」可保存官方付款码扫码秒开（或加群主微信协助）。",
+          ? "钱没有扣。直付收银台正在同步，点「换扫码支付」可使用微信官方付款码立即开通（也可复制微信号联系岳老师协助）。"
+          : "钱没有扣。① 若收银台提示该卡不可用，请切换「零钱 / 储蓄卡」；② 点「换扫码支付」可保存微信官方付款码扫码开通（或加岳老师微信协助）。",
         confirmText: "换扫码支付",
         cancelText: consultWechat ? "复制微信" : "关闭",
         showCancel: true,

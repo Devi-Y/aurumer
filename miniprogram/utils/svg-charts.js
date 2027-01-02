@@ -1370,6 +1370,186 @@ function meUiIcons() {
   };
 }
 
+/**
+ * Apple Stocks × 蚂蚁财富风格极简渐变面积走势图 (trendAreaSvg)
+ * 粗滑单调样条线（零过冲、精准穿过高低点）+ 柔和垂直渐变 + 首日虚线 + 高低点圆点 + 可选参考虚线。
+ */
+function trendAreaSvg(values, options = {}) {
+  const o = options && typeof options === "object" ? options : {};
+  const series = (Array.isArray(values) ? values : [])
+    .map((v) => Number(v && typeof v === "object" ? (v.close != null ? v.close : v.value) : v))
+    .filter(Number.isFinite);
+  if (series.length < 2) return "";
+
+  const width = Number(o.width) > 40 ? Number(o.width) : 640;
+  const height = Number(o.height) > 40 ? Number(o.height) : 220;
+  const isDark = o.theme === "dark";
+  const positiveColor = o.positiveColor || "#D84A3A";
+  const negativeColor = o.negativeColor || "#198F5E";
+  const flatColor = o.flatColor || "#64748B";
+  const darkAccent = o.darkAccent || "#E5BE82";
+  const showBaseline = o.showBaseline !== false;
+  const showExtrema = o.showExtrema !== false;
+  const padTop = Number.isFinite(Number(o.padTop)) ? Number(o.padTop) : 18;
+  const padBottom = Number.isFinite(Number(o.padBottom)) ? Number(o.padBottom) : 18;
+  const padLeft = Number.isFinite(Number(o.padLeft)) ? Number(o.padLeft) : 10;
+  const padRight = Number.isFinite(Number(o.padRight)) ? Number(o.padRight) : 10;
+
+  const firstVal = series[0];
+  const lastVal = series[series.length - 1];
+  const eps = Math.max(1e-9, Math.abs(firstVal) * 1e-6);
+  const diff = lastVal - firstVal;
+  const lineColor = o.stroke
+    || (isDark ? darkAccent : (diff > eps ? positiveColor : (diff < -eps ? negativeColor : flatColor)));
+
+  let dataLo = Infinity, dataHi = -Infinity, hiIdx = 0, loIdx = 0;
+  for (let i = 0; i < series.length; i += 1) {
+    if (series[i] > dataHi) { dataHi = series[i]; hiIdx = i; }
+    if (series[i] < dataLo) { dataLo = series[i]; loIdx = i; }
+  }
+  const dataSpan = Math.max(dataHi - dataLo, Math.abs(dataHi) * 0.002, 1e-6);
+  const refMin = Math.min(dataLo * 0.80, dataLo - dataSpan * 0.65);
+  const refMax = Math.max(dataHi * 1.20, dataHi + dataSpan * 0.65);
+  const inRangeRef = (raw) => {
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 && n >= refMin && n <= refMax ? n : null;
+  };
+  const buy = inRangeRef(o.buyPrice);
+  const sell = inRangeRef(o.sellPrice);
+  const lo = Math.min(dataLo, buy ?? dataLo, sell ?? dataLo);
+  const hi = Math.max(dataHi, buy ?? dataHi, sell ?? dataHi);
+  const span = Math.max(hi - lo, Math.abs(hi) * 0.002, 1e-6);
+
+  const plotW = Math.max(20, width - padLeft - padRight);
+  const plotH = Math.max(20, height - padTop - padBottom);
+  const stepX = plotW / (series.length - 1);
+  const yAt = (v) => padTop + (1 - (v - lo) / span) * plotH;
+  const pts = series.map((v, i) => [padLeft + i * stepX, yAt(v)]);
+
+  // Fritsch-Carlson 单调三次样条：严格过点且零极值过冲
+  const n = pts.length;
+  const sec = pts.slice(0, -1).map((p, i) => (pts[i + 1][1] - p[1]) / Math.max(1e-6, pts[i + 1][0] - p[0]));
+  const m = new Array(n);
+  m[0] = sec[0];
+  m[n - 1] = sec[n - 2];
+  for (let i = 1; i < n - 1; i += 1) m[i] = sec[i - 1] * sec[i] <= 0 ? 0 : (sec[i - 1] + sec[i]) * 0.5;
+  for (let i = 0; i < n - 1; i += 1) {
+    if (Math.abs(sec[i]) < 1e-9) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / sec[i], b = m[i + 1] / sec[i], r2 = a * a + b * b;
+    if (r2 > 9) { const t = 3 / Math.sqrt(r2); m[i] = t * a * sec[i]; m[i + 1] = t * b * sec[i]; }
+  }
+  let linePath = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+  for (let i = 0; i < n - 1; i += 1) {
+    const dx = pts[i + 1][0] - pts[i][0];
+    linePath += `C${f1(pts[i][0] + dx / 3)} ${f1(pts[i][1] + (m[i] * dx) / 3)} ${f1(pts[i + 1][0] - dx / 3)} ${f1(pts[i + 1][1] - (m[i + 1] * dx) / 3)} ${f1(pts[i + 1][0])} ${f1(pts[i + 1][1])}`;
+  }
+  const areaBottom = Math.min(height - 2, height - padBottom + 10);
+  const areaPath = `${linePath}L${f1(pts[n - 1][0])} ${f1(areaBottom)}L${f1(pts[0][0])} ${f1(areaBottom)}Z`;
+  const rightEdge = width - padRight;
+  const defs = `<defs><linearGradient id="taG" x1="0" y1="0" x2="0" y2="1">`
+    + `<stop offset="0%" stop-color="${lineColor}" stop-opacity="${isDark ? "0.30" : "0.22"}"/>`
+    + `<stop offset="72%" stop-color="${lineColor}" stop-opacity="${isDark ? "0.04" : "0.03"}"/>`
+    + `<stop offset="100%" stop-color="${lineColor}" stop-opacity="0"/></linearGradient></defs>`;
+  const baseline = showBaseline
+    ? `<line x1="${f1(padLeft)}" y1="${f1(pts[0][1])}" x2="${f1(rightEdge)}" y2="${f1(pts[0][1])}" stroke="${isDark ? "#FFFFFF" : "#CBD5E1"}" stroke-width="1.2" stroke-dasharray="4 4" stroke-opacity="${isDark ? "0.32" : "0.85"}"/>`
+    : "";
+  const refLines = (buy !== null ? `<line x1="${f1(padLeft)}" y1="${f1(yAt(buy))}" x2="${f1(rightEdge)}" y2="${f1(yAt(buy))}" stroke="#198F5E" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="${isDark ? "0.55" : "0.68"}"/>` : "")
+    + (sell !== null ? `<line x1="${f1(padLeft)}" y1="${f1(yAt(sell))}" x2="${f1(rightEdge)}" y2="${f1(yAt(sell))}" stroke="${isDark ? "#F3D7A3" : "#C89B5E"}" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="${isDark ? "0.60" : "0.75"}"/>` : "");
+  const dotFill = isDark ? "#133254" : "#FFFFFF";
+  const markers = (showExtrema && hiIdx !== loIdx
+    ? `<circle cx="${f1(pts[hiIdx][0])}" cy="${f1(pts[hiIdx][1])}" r="4.2" fill="${dotFill}" stroke="${isDark ? darkAccent : positiveColor}" stroke-width="2.2"/>`
+      + `<circle cx="${f1(pts[loIdx][0])}" cy="${f1(pts[loIdx][1])}" r="4.2" fill="${dotFill}" stroke="${isDark ? "#93C5FD" : "#133A63"}" stroke-width="2.2"/>`
+    : "")
+    + `<circle cx="${f1(pts[n - 1][0])}" cy="${f1(pts[n - 1][1])}" r="3.6" fill="${lineColor}" stroke="${dotFill}" stroke-width="1.8"/>`;
+
+  return toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
+    + `${defs}${baseline}${refLines}<path d="${areaPath}" fill="url(#taG)"/>`
+    + `<path d="${linePath}" fill="none" stroke="${lineColor}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>${markers}</svg>`);
+}
+
+function formatTrendDateLabel(rawDate) {
+  const s = String(rawDate || "").trim();
+  const ymd = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (ymd) return `${ymd[2]}-${ymd[3]}`;
+  return s;
+}
+
+function buildTrendInteractive(points, options = {}) {
+  const o = options && typeof options === "object" ? options : {};
+  const width = Number(o.width) > 40 ? Number(o.width) : 640;
+  const padLeft = Number.isFinite(Number(o.padLeft)) ? Number(o.padLeft) : 10;
+  const padRight = Number.isFinite(Number(o.padRight)) ? Number(o.padRight) : 10;
+  const unitPrefix = o.unitPrefix != null ? String(o.unitPrefix) : (o.prefix != null ? String(o.prefix) : "");
+  const endMatch = String(o.endDate || "").match(/(\d{4}-\d{2}-\d{2})/);
+  const baseIso = endMatch ? endMatch[1] : "";
+
+  const rawList = points && !Array.isArray(points) && Array.isArray(points.values)
+    ? points.values.map((v, i) => ({ date: (points.dates && points.dates[i]) || "", close: v }))
+    : (Array.isArray(points) ? points.map((p) => (p && typeof p === "object"
+      ? (Array.isArray(p) ? { date: p[0] || "", close: p[1] } : { date: p.date || p.time || p.asOf || "", close: p.close != null ? p.close : p.value })
+      : { date: "", close: p })) : []);
+  const valid = rawList.map((r) => ({ date: String(r.date || "").trim(), close: Number(r.close) })).filter((r) => Number.isFinite(r.close));
+  if (valid.length < 2) {
+    return { src: "", count: 0, firstVal: null, lastVal: null, changePct: 0, changePctText: "", direction: "flat", highVal: null, lowVal: null, highDate: "", lowDate: "", startDate: "", endDate: "", xRatioList: [], points: [] };
+  }
+
+  const n = valid.length;
+  const hasExplicitDates = valid.some((r) => Boolean(r.date));
+  const normalized = valid.map((r, i) => ({
+    date: r.date || (!hasExplicitDates && baseIso ? (n - 1 - i === 0 ? baseIso.slice(5, 10) : stepTradingDateBack(baseIso, n - 1 - i)) : ""),
+    close: r.close,
+  }));
+  const closes = normalized.map((p) => p.close);
+  const src = trendAreaSvg(closes, o);
+  const firstVal = closes[0], lastVal = closes[n - 1];
+  const changePct = firstVal !== 0 ? Math.round(((lastVal - firstVal) / Math.abs(firstVal)) * 10000) / 100 : 0;
+  const eps = Math.max(1e-9, Math.abs(firstVal) * 1e-6);
+  const direction = (lastVal - firstVal) > eps ? "up" : ((lastVal - firstVal) < -eps ? "down" : "flat");
+  const fmtPct = (v) => { const r = Math.abs(v) < 0.05 ? 0 : v; return `${r > 0 ? "+" : ""}${r.toFixed(1)}%`; };
+  const digits = Number.isInteger(o.digits) ? o.digits : (Math.abs(lastVal) >= 1000 ? 0 : (Math.abs(lastVal) < 10 ? 3 : 2));
+  const fmtClose = (v) => `${unitPrefix}${Math.abs(v) >= 10000 && digits === 0 ? Math.round(v).toLocaleString("en-US") : v.toFixed(digits)}`;
+
+  let highVal = -Infinity, lowVal = Infinity, highDate = "", lowDate = "";
+  const plotW = Math.max(20, width - padLeft - padRight);
+  const stepX = plotW / (n - 1);
+  const xRatioList = [];
+  const outPoints = normalized.map((item, i) => {
+    if (item.close > highVal) { highVal = item.close; highDate = item.date; }
+    if (item.close < lowVal) { lowVal = item.close; lowDate = item.date; }
+    const ratio = (padLeft + i * stepX) / width;
+    xRatioList.push(Number(ratio.toFixed(4)));
+    const pctFromStart = firstVal !== 0 ? Math.round(((item.close - firstVal) / Math.abs(firstVal)) * 10000) / 100 : 0;
+    return {
+      index: i,
+      date: item.date,
+      dateText: formatTrendDateLabel(item.date) || `第${i + 1}点`,
+      close: item.close,
+      closeText: fmtClose(item.close),
+      pctFromStart,
+      pctText: fmtPct(pctFromStart),
+      tone: pctFromStart > 0.01 ? "up" : (pctFromStart < -0.01 ? "down" : "flat"),
+      xPct: Number((ratio * 100).toFixed(1)),
+    };
+  });
+
+  return {
+    src, count: n, firstVal, lastVal, changePct, changePctText: fmtPct(changePct), direction,
+    highVal, lowVal, highText: fmtClose(highVal), lowText: fmtClose(lowVal),
+    highDate, lowDate, startDate: normalized[0].date, endDate: normalized[n - 1].date,
+    startDateText: formatTrendDateLabel(normalized[0].date), endDateText: formatTrendDateLabel(normalized[n - 1].date),
+    xRatioList, points: outPoints,
+  };
+}
+
+function pickTrendPoint(points, touchX, rectLeft = 16, rectWidth = 310, { width = 640, padLeft = 10, padRight = 10 } = {}) {
+  if (!Array.isArray(points) || !points.length || !Number.isFinite(Number(touchX))) return null;
+  const w = Number(rectWidth) > 40 ? Number(rectWidth) : 310;
+  const left = Number.isFinite(Number(rectLeft)) ? Number(rectLeft) : 16;
+  const ratio = Math.max(0, Math.min(1, (Number(touchX) - (left + (w * padLeft) / width)) / Math.max(20, (w * (width - padLeft - padRight)) / width)));
+  const pt = points[Math.max(0, Math.min(points.length - 1, Math.round(ratio * (points.length - 1))))];
+  return pt ? { active: true, ...pt } : null;
+}
+
 module.exports = {
   PALETTE,
   toDataUri,
@@ -1390,6 +1570,9 @@ module.exports = {
   homeHeroArtSvg,
   hkHeroSkylineSvg,
   marketAreaSvg,
+  trendAreaSvg,
+  buildTrendInteractive,
+  pickTrendPoint,
   flowBarsSvg,
   normalizeKlineBars,
   aggregateWeeklyKlines,

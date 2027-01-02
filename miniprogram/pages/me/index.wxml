@@ -62,14 +62,11 @@
         <view class="vip-price-card consult-mode-card">
           <view class="vpc-badge">望岳 · 全球资产与家庭现金流会员</view>
           <text class="consult-mode-title">6大决策工具 · 岳老师365天1v1答疑 · 进群交流与线下见面</text>
-          <text class="consult-mode-desc">可先免费试算上方 6 大工具，或一键添加岳老师微信进群交流、预约线下见面及使用开通码激活。</text>
+          <text class="consult-mode-desc">可先免费试算上方 6 大工具，或一键添加岳老师微信进群交流与预约线下见面。</text>
           <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openConsultQrModal" role="button" aria-role="button">
             {{copiedWechat ? '✓ 已复制岳老师微信 · 点此扫码添加' : '添加岳老师微信 · 进群交流与线下见面'}}
           </view>
           <text wx:if="{{consultWechat}}" class="consult-wechat-hint">微信号 {{consultWechat}} · 点击即弹二维码并自动复制，备注「望岳交流」</text>
-          <view class="alt-pay-bar" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openRedeemOnly" role="button" aria-role="button">
-            <text class="alt-pay-txt">已有开通码？点此直接激活权益 ›</text>
-          </view>
         </view>
       </block>
 
@@ -114,7 +111,7 @@
         </view>
 
         <view class="alt-pay-line" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openQrPay" role="button" aria-role="button">
-          <text class="alt-pay-txt">无法支付？换扫码直付 / 开通码 ›</text>
+          <text class="alt-pay-txt">银行卡限额？换微信官方扫码直付 ›</text>
         </view>
 
         <view class="me-yue-card" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openConsultQrModal" role="button" aria-role="button">
@@ -159,7 +156,7 @@
     >
       <view class="mft-head">
         <text class="mft-kicker">{{fullProcessTier.kicker}}</text>
-        <text class="mft-detail-link" catchtap="openCommunityDetail" role="button" aria-role="button">交付详情 ›</text>
+        <text class="mft-detail-link" catchtap="openFullProcessDetail" role="button" aria-role="button">交付详情 ›</text>
       </view>
 
       <block wx:if="{{!consultOnlyMode}}">

@@ -191,11 +191,44 @@ test("malformed history entries and boolean amounts cannot become numeric divide
   assert.ok(result.excluded.some((record) => record.reason === "invalid-record"));
 });
 
-test("fiscal window follows the China market date at the New Year boundary", () => {
-  const result = getDividendStability(rawFixture(), { asOf: "2026-12-31T18:00:00Z" });
-  assert.equal(result.asOf, "2027-01-01");
-  assert.equal(result.endYear, 2026);
-  assert.equal(result.score, null);
+test("fiscal window follows the China market date and rolls cleanly across New Year boundaries", () => {
+  // 2026-12-31T18:00:00Z is 2027-01-01 02:00 in Beijing: before A-share FY2026 annual
+  // dividends are paid (May-Aug), the 5-year window stays anchored on completed FY2021-2025.
+  const jan1 = getDividendStability(rawFixture(), { asOf: "2026-12-31T18:00:00Z" });
+  assert.equal(jan1.asOf, "2027-01-01");
+  assert.equal(jan1.endYear, 2025);
+  assert.deepEqual(jan1.expectedYears, [2021, 2022, 2023, 2024, 2025]);
+  assert.equal(jan1.score, 100);
+
+  // Once FY2026 year-end dividend IS implemented on 2027-01-01, China-date conversion decides
+  // whether exDividendDate=2027-01-01 is included (UTC+8 2027-01-01 -> FY2026) or future (UTC+8 2026-12-31).
+  const with2026 = rawFixture();
+  with2026.financials.dividendHistory.push({
+    year: "2027",
+    distributions: [distribution(2026, 15, { exDividendDate: "2027-01-01", noticeDate: "2026-12-25" })],
+  });
+  const dec31Bj = getDividendStability(with2026, { asOf: "2026-12-31T15:00:00Z" });
+  assert.equal(dec31Bj.asOf, "2026-12-31");
+  assert.equal(dec31Bj.endYear, 2025);
+  assert.ok(dec31Bj.excluded.some((e) => e.year === 2026 && e.reason === "future-ex-date"));
+  const jan1Bj = getDividendStability(with2026, { asOf: "2026-12-31T18:00:00Z" });
+  assert.equal(jan1Bj.asOf, "2027-01-01");
+  assert.equal(jan1Bj.endYear, 2026);
+  assert.deepEqual(jan1Bj.expectedYears, [2022, 2023, 2024, 2025, 2026]);
+  assert.equal(jan1Bj.score, 100);
+
+  // After August (Sept 1 onwards), FY2026 becomes strictly mandatory: missing FY2026 yields null.
+  const sept1 = getDividendStability(rawFixture(), { asOf: "2027-08-31T18:00:00Z" });
+  assert.equal(sept1.asOf, "2027-09-01");
+  assert.equal(sept1.endYear, 2026);
+  assert.deepEqual(sept1.missingYears, [2026]);
+  assert.equal(sept1.score, null);
+
+  // 2027 -> 2028 boundary stays rock-solid too.
+  const jan2028 = getDividendStability(with2026, { asOf: "2028-01-02" });
+  assert.equal(jan2028.endYear, 2026);
+  assert.deepEqual(jan2028.expectedYears, [2022, 2023, 2024, 2025, 2026]);
+  assert.equal(jan2028.score, 100);
 });
 
 test("real 20-stock snapshot keeps year gaps and future distributions visible", () => {

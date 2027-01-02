@@ -162,8 +162,12 @@ function buildOffer(guide) {
 Page({
   data: {
     displayMode: "simple",
-    detailsOpen: true,
+    detailsOpen: false,
     topic: "",
+    fromGold: false,
+    goldContextHint: "",
+    aOpenTagNote: "",
+    choicesDisclosure: "",
     title: "",
     lead: "",
     guidePills: [],
@@ -175,6 +179,8 @@ Page({
     copiedSuccess: false,
     copiedChoiceId: "",
     yueAvailable: false,
+    yueBarAsk: "实操有疑问或需家族全流程定制？",
+    yueBarMain: "添加岳老师微信 · 1v1 交流与深圳线下见面",
     showYueQr: false,
     yueQrImage: "",
     yueWechat: "",
@@ -186,32 +192,51 @@ Page({
   onLoad(options = {}) {
     const rawTopic = options.topic || options.type || "";
     const topic = GUIDES[rawTopic] ? rawTopic : "info";
+    const fromRaw = String(options.from || "direct");
+    const fromGold = Boolean(topic === "a-open" && fromRaw.toLowerCase() === "gold");
     const guide = GUIDES[topic];
     const offer = buildOffer(guide);
+    const choices = buildChoices(guide);
     const yueContact = resolveYueContact();
+    const choicesDisclosure = choices.length
+      ? "仅作公开持牌机构信息索引，不构成跨境证券开户招揽；中国大陆居民不适用任何推荐计划，仅限符合当地监管资格人士自主核验。"
+      : "";
+    const yueBarAsk = topic === "a-open"
+      ? (fromGold ? "想买深圳水贝实物金或做家庭黄金配比？" : "需现金流规划、水贝买金或深圳面聊？")
+      : "实操有疑问或需家族全流程定制？";
+    const yueBarMain = topic === "a-open"
+      ? "岳老师 1v1 现金流规划 / 水贝买金 / 深圳线下见面"
+      : "添加岳老师微信 · 1v1 交流与深圳线下见面";
+    const yueRemark = fromGold ? "水贝买金" : (YUE_REMARK_BY_TOPIC[topic] || "港美股实操");
     wx.setNavigationBarTitle({ title: guide.title });
     this.setData({
       displayMode: getDisplayMode(),
-      detailsOpen: true,
+      detailsOpen: false,
       topic,
+      fromGold,
+      goldContextHint: fromGold ? "开好 A 股账户后，场内直接搜 518880 买黄金 ETF，免金店工费" : "",
+      aOpenTagNote: topic === "a-open" && !fromGold ? "一户通用：可买红利ETF (515180/512890) 与黄金ETF (518880)，均免印花税" : "",
+      choicesDisclosure,
       title: guide.title,
       lead: guide.lead || "",
       guidePills: GUIDE_PILLS[topic] || [],
       guideVisual: buildGuideVisual(topic),
       sections: buildSections(guide),
-      choices: buildChoices(guide),
+      choices,
       offer,
       copiedSuccess: false,
       copiedChoiceId: "",
       yueAvailable: Boolean(yueContact.wechat && yueContact.qrImage),
+      yueBarAsk,
+      yueBarMain,
       showYueQr: false,
       yueQrImage: "",
       yueWechat: "",
-      yueRemark: YUE_REMARK_BY_TOPIC[topic] || "港美股实操",
+      yueRemark,
       yueCopied: false,
       sharePath: `/pages/guide/index?topic=${topic}`,
     });
-    track("guide_open", { topic, from: String(options.from || "direct") });
+    track("guide_open", { topic, from: fromRaw });
   },
   onShow() {
     const mode = getDisplayMode();
@@ -338,6 +363,10 @@ Page({
   openOverseasTool() {
     track("path_open", { path: "workspace_overseas", from: `guide_${this.data.topic}` });
     openPage("/pages/workspace/index?tab=overseas");
+  },
+  openGoldCompare() {
+    track("path_open", { path: "workspace_goldchan", from: `guide_${this.data.topic}` });
+    openPage("/pages/workspace/index?tab=overview&sub=goldchan");
   },
   openLegal() {
     openPage("/pages/legal/index");

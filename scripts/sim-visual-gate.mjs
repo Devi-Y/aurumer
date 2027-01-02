@@ -238,7 +238,7 @@ async function checkRightEdgeOverflow(page, selectors, winWidth = TARGET_VIEWPOR
   return overflows;
 }
 
-const IOS_PRICE_LEAK_RE = /¥\s?(?:298|398|498|598|698|798|898|998|29,800|29800|99,800|99800)|99,800|99800|29,800|29800|原价|现价|创始价|立涨|封顶|立即微信支付|微信官方扫码|扫码支付|立即支付/;
+const IOS_PRICE_LEAK_RE = /¥\s?(?:298|398|498|598|698|798|898|998|29,800|29800|99,800|99800)(?![\d.]|\s*\/克)|99,800|99800|29,800|29800|原价|现价|创始价|立涨|封顶|立即微信支付|微信官方扫码|扫码支付|立即支付/;
 
 async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog) {
   const checks = [];
@@ -289,6 +289,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const home = await navReLaunch(mp, "/pages/index/index", 1400);
     const dom = await inspectDom(mp, "home", winW);
     trackPageHealth("home", dom, 80);
+    if (saveScreenshots) shots["v092-home.png"] = await saveShot(mp, "v092-home.png");
     record("home.no_forbidden_copy", !dom.text.includes("全球视野"), { hasGlobalVision: dom.text.includes("全球视野") });
 
     await home.callMethod("onSearchFocus");
@@ -419,8 +420,9 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     });
 
     if (saveScreenshots) {
-      shots["v088-a.png"] = await saveShot(mp, "v088-a.png");
-      shots["v084-a.png"] = shots["v088-a.png"];
+      shots["v092-a-cash-hero.png"] = await saveShot(mp, "v092-a-cash-hero.png");
+      shots["v088-a.png"] = shots["v092-a-cash-hero.png"];
+      shots["v084-a.png"] = shots["v092-a-cash-hero.png"];
     }
 
     // Switch filter pills: 高股息 -> back to 高性价比 (0.8.8 default is low)
@@ -455,21 +457,47 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       rowsAfterLow,
     });
 
-    // Switch to 红利ETF tab (3-ETF comparison + K-line + plain-language nudge)
+    // Switch to 红利ETF tab (0.9.2 default 3M area trend chart + 3-ETF comparison + 日K toggle)
     await p.callMethod("switchASubTab", { currentTarget: { dataset: { id: "etf" } } });
     await sleep(320);
     const domEtf = await inspectDom(mp, "section-a-etf", winW);
+    const dEtf = await p.data();
     trackPageHealth("section-a-etf", domEtf, 120);
     const has3Etfs = ["515180", "512890", "510880"].every((c) => domEtf.text.includes(c));
     const hasEtfPlainGuide = domEtf.text.includes("不想挑个股，买一篮子红利 ETF 更省心");
-    const etfKlineImg = (await p.$(".a-fund-kline-img")) || (await p.$("#kstage-afund image"));
+    const etfTrendImg = (await p.$(".a-fund-trend-img")) || (await p.$("#kstage-afund image"));
+    const etfTrendSrc = etfTrendImg ? ((await etfTrendImg.attribute("src").catch(() => "")) || "") : "";
+    const etfTrendRect = await getRect(etfTrendImg);
+    const etfZeroCanvas = (await p.$$("canvas")).length === 0;
+    if (saveScreenshots) {
+      shots["v092-a-etf-trend.png"] = await saveShot(mp, "v092-a-etf-trend.png");
+      shots["v084-a-etf.png"] = shots["v092-a-etf-trend.png"];
+    }
+    // Verify switching ETF area trend -> 日K renders OHLC kline cleanly, then restore line3m
+    await p.callMethod("switchAFundChartMode", { currentTarget: { dataset: { mode: "dayK" } } });
+    await sleep(220);
+    const etfKlineImg = await p.$(".a-fund-kline-img");
     const etfKlineRect = await getRect(etfKlineImg);
-    record("a.etf_tab_3etfs_and_kline", has3Etfs && hasEtfPlainGuide && Boolean(etfKlineRect && etfKlineRect.width > 0 && etfKlineRect.height > 0), {
-      has3Etfs,
-      hasEtfPlainGuide,
-      klineSize: etfKlineRect ? { w: etfKlineRect.width, h: etfKlineRect.height } : null,
-    });
-    if (saveScreenshots) shots["v084-a-etf.png"] = await saveShot(mp, "v084-a-etf.png");
+    await p.callMethod("switchAFundChartMode", { currentTarget: { dataset: { mode: "line3m" } } });
+    await sleep(160);
+    record(
+      "a.etf_tab_3etfs_and_kline",
+      has3Etfs
+        && hasEtfPlainGuide
+        && dEtf.aFundChartMode === "line3m"
+        && etfZeroCanvas
+        && etfTrendSrc.startsWith("data:image/svg+xml;base64,")
+        && Boolean(etfTrendRect && etfTrendRect.width > 50 && etfTrendRect.height > 40)
+        && Boolean(etfKlineRect && etfKlineRect.width > 50 && etfKlineRect.height > 40),
+      {
+        has3Etfs,
+        hasEtfPlainGuide,
+        aFundChartMode: dEtf.aFundChartMode,
+        etfZeroCanvas,
+        trendSize: etfTrendRect ? { w: Math.round(etfTrendRect.width), h: Math.round(etfTrendRect.height) } : null,
+        klineSize: etfKlineRect ? { w: Math.round(etfKlineRect.width), h: Math.round(etfKlineRect.height) } : null,
+      },
+    );
 
     // Switch to 派息月历 tab
     await p.callMethod("switchASubTab", { currentTarget: { dataset: { id: "calendar" } } });
@@ -479,18 +507,27 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const calCols = (await p.$$(".a-cal-bar-col")).length;
     record("a.calendar_tab_12months", calCols === 12, { calCols });
 
-    // 0.9.0: Bottom dual-channel private-bank delivery card (.delivery-card) + v090-a-delivery.png
+    // 0.9.2: Pearl-White 2-column private-bank delivery card (.delivery-card) + v092-a-delivery.png
     {
       await p.callMethod("switchASubTab", { currentTarget: { dataset: { id: "picks" } } });
       await sleep(220);
       const aDelivCard = await p.$(".delivery-card");
       const aDelivRect = await getRect(aDelivCard);
       const aDelivText = aDelivCard ? ((await aDelivCard.text().catch(() => "")) || "") : "";
+      const aDelivPrimaryRect = await getRect(await p.$(".delivery-card .delivery-row.is-primary"));
+      const aDelivOfflineRect = await getRect(await p.$(".delivery-card .delivery-row.is-offline"));
+      const aDelivSideBySide = Boolean(
+        aDelivPrimaryRect
+          && aDelivOfflineRect
+          && Math.abs(aDelivPrimaryRect.top - aDelivOfflineRect.top) <= 6
+          && aDelivOfflineRect.left >= aDelivPrimaryRect.right - 2,
+      );
       const aDelivOverflows = await checkRightEdgeOverflow(p, [".delivery-card", ".delivery-row"], winW);
       if (saveScreenshots && aDelivCard && aDelivRect) {
         await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(aDelivRect.top - 420)), duration: 0 }).catch(() => {});
         await sleep(200);
-        shots["v090-a-delivery.png"] = await saveShot(mp, "v090-a-delivery.png");
+        shots["v092-a-delivery.png"] = await saveShot(mp, "v092-a-delivery.png");
+        shots["v090-a-delivery.png"] = shots["v092-a-delivery.png"];
         await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
         await sleep(100);
       }
@@ -501,13 +538,15 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
             && aDelivRect
             && aDelivRect.width > 200
             && aDelivRect.right <= winW + 2
-            && aDelivText.includes("A股买股买ETF与收息落地")
-            && aDelivText.includes("A股合作开户码")
-            && aDelivText.includes("加岳老师微信")
+            && aDelivSideBySide
+            && aDelivText.includes("A股收息 · 落地服务")
+            && aDelivText.includes("合作低佣码")
+            && aDelivText.includes("岳老师微信")
             && aDelivOverflows.length === 0,
         ),
         {
           hasCard: Boolean(aDelivCard),
+          aDelivSideBySide,
           rect: aDelivRect ? { top: Math.round(aDelivRect.top), w: Math.round(aDelivRect.width), h: Math.round(aDelivRect.height), right: Math.round(aDelivRect.right) } : null,
           aDelivOverflows,
         },
@@ -524,8 +563,36 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const dom = await inspectDom(mp, "section-hk", winW);
     trackPageHealth("section-hk", dom, 120);
     if (saveScreenshots) {
-      shots["v088-hk.png"] = await saveShot(mp, "v088-hk.png");
-      shots["v084-hk.png"] = shots["v088-hk.png"];
+      shots["v092-hk.png"] = await saveShot(mp, "v092-hk.png");
+      shots["v088-hk.png"] = shots["v092-hk.png"];
+      shots["v084-hk.png"] = shots["v092-hk.png"];
+    }
+
+    // 0.9.2: Verify postponed HKEX IPOs (03671/03257) are filtered out & Pearl-White Delivery Card renders cleanly
+    {
+      const hkHasPostponed = /03671|03257/.test(dom.text);
+      const hkHas02887 = dom.text.includes("02887");
+      const hkDelivCard = await p.$(".delivery-card");
+      const hkDelivRect = await getRect(hkDelivCard);
+      const hkDelivPrimary = await getRect(await p.$(".delivery-card .delivery-row.is-primary"));
+      const hkDelivOffline = await getRect(await p.$(".delivery-card .delivery-row.is-offline"));
+      const hkDelivSideBySide = Boolean(
+        hkDelivPrimary && hkDelivOffline && Math.abs(hkDelivPrimary.top - hkDelivOffline.top) <= 6,
+      );
+      const hkDelivOverflows = await checkRightEdgeOverflow(p, [".delivery-card", ".delivery-row"], winW);
+      if (saveScreenshots && hkDelivCard && hkDelivRect) {
+        await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(hkDelivRect.top - 420)), duration: 0 }).catch(() => {});
+        await sleep(200);
+        shots["v092-hk-delivery.png"] = await saveShot(mp, "v092-hk-delivery.png");
+        await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+        await sleep(100);
+      }
+      record("hk.v092_postponed_filtered_and_pearl_delivery", !hkHasPostponed && hkHas02887 && hkDelivSideBySide && hkDelivOverflows.length === 0, {
+        hkHasPostponed,
+        hkHas02887,
+        hkDelivSideBySide,
+        hkDelivOverflows,
+      });
     }
 
     const hkCards = await p.$$(".hk-stock-row");
@@ -574,7 +641,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     await sleep(280);
     const domExit = await inspectDom(mp, "section-hk-exit", winW);
     trackPageHealth("section-hk-exit", domExit, 100);
-    const exitCard = (await p.$(".hk-exit-card")) || (await p.$(".hk-history-list")) || (await p.$(".hk-exit-row"));
+    const exitCard = (await p.$(".hk-exit-card")) || (await p.$(".hk-scoreboard")) || (await p.$(".hk-stage-cmp-box")) || (await p.$(".hk-hist-summary")) || (await p.$(".hk-history-list")) || (await p.$(".hk-exit-row"));
     const noZhongQianJiaExit = !/中签价|打和点|破发复盘/.test(domExit.text);
     record("hk.exit_tab_non_empty_no_zhongqianjia", Boolean(exitCard) && domExit.textLen > 100 && noZhongQianJiaExit, {
       hasExitCard: Boolean(exitCard),
@@ -593,8 +660,67 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const dom = await inspectDom(mp, "section-us", winW);
     trackPageHealth("section-us", dom, 250);
     if (saveScreenshots) {
-      shots["v088-us.png"] = await saveShot(mp, "v088-us.png");
-      shots["v084-us.png"] = shots["v088-us.png"];
+      shots["v092-us-hero-trend.png"] = await saveShot(mp, "v092-us-hero-trend.png");
+      shots["v088-us.png"] = shots["v092-us-hero-trend.png"];
+      shots["v084-us.png"] = shots["v092-us-hero-trend.png"];
+    }
+
+    // 0.9.2: US Deep-Navy Compound Return Hero Card + white default Area Trend Chart below
+    {
+      const pbHero = await p.$(".us-index-board.us-pb-hero");
+      const pbHeroRect = await getRect(pbHero);
+      const finalEl = await p.$(".us-pb-final");
+      const finalTxt5y = ((await finalEl?.text().catch(() => "")) || "").trim();
+      const cagrTxt = ((await (await p.$(".us-pb-cagr"))?.text().catch(() => "")) || "").trim();
+      const cmpRows = await p.$$(".us-pb-cmp-row");
+      const trendCard = await p.$(".us-trend-card");
+      const trendImg = await p.$(".us-trend-card .us-idx-area-img.is-trend");
+      const trendSrc = trendImg ? ((await trendImg.attribute("src").catch(() => "")) || "") : "";
+      const trendRect = await getRect(trendImg);
+      const usZeroCanvas = (await p.$$("canvas")).length === 0;
+      const usHeroOverflows = await checkRightEdgeOverflow(
+        p,
+        [".us-index-board.us-pb-hero", ".us-pb-cmp-row", ".us-trend-card"],
+        winW,
+      );
+      // Verify horizon switch 5y -> 10y dynamically updates compound return figure, then restore 5y
+      await p.callMethod("selectUsHorizon", { currentTarget: { dataset: { horizon: "10y" } } });
+      await sleep(220);
+      const finalTxt10y = ((await (await p.$(".us-pb-final"))?.text().catch(() => "")) || "").trim();
+      await p.callMethod("selectUsHorizon", { currentTarget: { dataset: { horizon: "5y" } } });
+      await sleep(180);
+      record(
+        "us.v092_pb_return_hero_and_area_trend",
+        Boolean(
+          pbHero
+            && pbHeroRect
+            && pbHeroRect.width > 240
+            && pbHeroRect.right <= winW + 2
+            && finalTxt5y.length >= 2
+            && finalTxt10y.length >= 2
+            && finalTxt10y !== finalTxt5y
+            && cagrTxt.includes("%")
+            && cmpRows.length === 3
+            && trendCard
+            && d.usIndexBoard?.isKlineMode === false
+            && usZeroCanvas
+            && trendSrc.startsWith("data:image/svg+xml;base64,")
+            && trendRect
+            && trendRect.width > 50
+            && trendRect.height > 40
+            && usHeroOverflows.length === 0,
+        ),
+        {
+          finalTxt5y,
+          finalTxt10y,
+          cagrTxt,
+          cmpRowCount: cmpRows.length,
+          isKlineMode: d.usIndexBoard?.isKlineMode,
+          usZeroCanvas,
+          trendRect: trendRect ? { w: Math.round(trendRect.width), h: Math.round(trendRect.height) } : null,
+          usHeroOverflows,
+        },
+      );
     }
 
     // 0.8.8: US plain Chinese 市盈率 & valuation labels + zero VIX/10Y + 宽基收息 ETF positioning
@@ -642,9 +768,13 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       usTabSingleLine,
     });
 
-    // K-line .kline-y-axis bottom stays above bottom 25% volume zone
+    // 0.9.2: US defaults to area trend chart; switch to 日K and verify .kline-y-axis stays above bottom 25% volume zone, then restore 5y trend
+    await p.callMethod("selectUsIndexChartMode", { currentTarget: { dataset: { mode: "dayK" } } });
+    await sleep(240);
     const klineAxisRes = await checkKlineYAxisAboveVolume(p, "#kstage-us");
     record("us.kline_yaxis_above_volume", klineAxisRes.ok, klineAxisRes);
+    await p.callMethod("selectUsHorizon", { currentTarget: { dataset: { horizon: "5y" } } });
+    await sleep(160);
 
     // Mag 7 AAPL NOT labeled 偏便宜
     const aaplData = (d.usSevenList || []).find((r) => String(r.id || r.code || "").toUpperCase() === "AAPL");
@@ -735,10 +865,11 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     if (saveScreenshots) {
       await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
       await sleep(120);
-      shots["v091-gold-cny.png"] = await saveShot(mp, "v091-gold-cny.png");
-      shots["v089-gold.png"] = shots["v091-gold-cny.png"];
-      shots["v088-gold.png"] = shots["v091-gold-cny.png"];
-      shots["v084-gold.png"] = shots["v091-gold-cny.png"];
+      shots["v092-gold-trend.png"] = await saveShot(mp, "v092-gold-trend.png");
+      shots["v091-gold-cny.png"] = shots["v092-gold-trend.png"];
+      shots["v089-gold.png"] = shots["v092-gold-trend.png"];
+      shots["v088-gold.png"] = shots["v092-gold-trend.png"];
+      shots["v084-gold.png"] = shots["v092-gold-trend.png"];
     }
 
     // 0.9.1: Deep-blue × champagne gold unified private-bank hero + 3-way top switch [上海金 | 国际金 | 水贝金] + zero old .gold-pb-shuibei nested box
@@ -816,8 +947,9 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
       await sleep(140);
       if (saveScreenshots) {
-        shots["v091-gold-shuibei.png"] = await saveShot(mp, "v091-gold-shuibei.png");
-        shots["v090-gold-shuibei.png"] = shots["v091-gold-shuibei.png"];
+        shots["v092-gold-shuibei.png"] = await saveShot(mp, "v092-gold-shuibei.png");
+        shots["v091-gold-shuibei.png"] = shots["v092-gold-shuibei.png"];
+        shots["v090-gold-shuibei.png"] = shots["v092-gold-shuibei.png"];
       }
       const dGoldSb = await p.data();
       const sbMainTxt = ((await (await p.$(".gold-pb-main"))?.text().catch(() => "")) || "").replace(/\s+/g, "");
@@ -832,8 +964,14 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       const sbTipRect = await getRect(sbTipEl);
       const sbTipTxt = sbTipEl ? ((await sbTipEl.text().catch(() => "")) || "").trim() : "";
       const sbHeadlineTxt = ((await (await p.$(".gold-panel .gold-headline"))?.text().catch(() => "")) || "").trim();
+      const sbTrendImg = (await p.$("#kstage-gold .gold-chart-img")) || (await p.$("#kstage-gold image"));
+      const sbTrendRect = await getRect(sbTrendImg);
+      await p.callMethod("switchGoldChartMode", { currentTarget: { dataset: { mode: "dayK" } } });
+      await sleep(220);
       const sbKlineImg = await p.$("#kstage-gold .gold-kline-img");
       const sbKlineRect = await getRect(sbKlineImg);
+      await p.callMethod("switchGoldChartMode", { currentTarget: { dataset: { mode: "line", period: "quarter" } } });
+      await sleep(160);
       const sbOldBoxCount = (await p.$$(".gold-pb-shuibei")).length;
       const sbOverflows = await checkRightEdgeOverflow(
         p,
@@ -854,6 +992,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       const sbHeroHeightLocked = Boolean(pbHeroRect && sbHeroRect && Math.abs(sbHeroRect.height - pbHeroRect.height) <= 4);
       const goldShuibeiTabOk = Boolean(
         dGoldSb.goldCurrency === "shuibei"
+          && dGoldSb.goldChartMode === "line"
           && sbOldBoxCount === 0
           && sbMainTxt.includes(`¥${expectedSbPrice}/克`)
           && sbExTxt.includes("深圳水贝")
@@ -870,7 +1009,10 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
           && sbTipTxt.includes("按克计价")
           && sbTipSingleLine
           && sbHeroHeightLocked
-          && sbHeadlineTxt === "水贝金基准 · 上海金日K"
+          && sbHeadlineTxt === "水贝基准"
+          && sbTrendRect
+          && sbTrendRect.width > 50
+          && sbTrendRect.height > 40
           && sbKlineRect
           && sbKlineRect.width > 50
           && sbKlineRect.height > 40
@@ -962,9 +1104,13 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       distinctRows,
     });
 
-    // Gold K-line Y-axis above bottom 25% volume zone
+    // 0.9.2: Gold defaults to area trend chart; switch to 日K to verify .kline-y-axis stays above bottom 25% volume zone, then restore line mode
+    await p.callMethod("switchGoldChartMode", { currentTarget: { dataset: { mode: "dayK" } } });
+    await sleep(240);
     const goldAxisRes = await checkKlineYAxisAboveVolume(p, "#kstage-gold");
     record("gold.kline_yaxis_above_volume", goldAxisRes.ok, goldAxisRes);
+    await p.callMethod("switchGoldChartMode", { currentTarget: { dataset: { mode: "line", period: "quarter" } } });
+    await sleep(180);
 
     // 0.8.7/0.8.8 #14: Gold thermometer plain copy + direct entry bar "买金省钱对比" + zero /oz
     const goldThermPlainOk =
@@ -1003,16 +1149,24 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       await sleep(100);
     }
 
-    // 0.9.0: Bottom .delivery-card dual-channel closing loop + Yue QR modal trigger + v090-gold-delivery.png
+    // 0.9.2: Pearl-White 2-column .delivery-card closing loop + Yue QR modal trigger + v092-gold-delivery.png
     {
       const gDelivCard = await p.$(".delivery-card");
       const gDelivRect = await getRect(gDelivCard);
       const gDelivText = gDelivCard ? ((await gDelivCard.text().catch(() => "")) || "") : "";
+      const gDelivPrimaryRect = await getRect(await p.$(".delivery-card .delivery-row.is-primary"));
+      const gDelivOfflineRect = await getRect(await p.$(".delivery-card .delivery-row.is-offline"));
+      const gDelivSideBySide = Boolean(
+        gDelivPrimaryRect
+          && gDelivOfflineRect
+          && Math.abs(gDelivPrimaryRect.top - gDelivOfflineRect.top) <= 6,
+      );
       const gDelivOverflows = await checkRightEdgeOverflow(p, [".delivery-card", ".delivery-row"], winW);
       if (saveScreenshots && gDelivCard && gDelivRect) {
         await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(gDelivRect.top - 420)), duration: 0 }).catch(() => {});
         await sleep(200);
-        shots["v090-gold-delivery.png"] = await saveShot(mp, "v090-gold-delivery.png");
+        shots["v092-gold-delivery.png"] = await saveShot(mp, "v092-gold-delivery.png");
+        shots["v090-gold-delivery.png"] = shots["v092-gold-delivery.png"];
       }
       await mp.mockWxMethod("setClipboardData", function (opts) {
         if (opts && typeof opts.success === "function") opts.success({});
@@ -1049,14 +1203,16 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
             && gDelivRect
             && gDelivRect.width > 200
             && gDelivRect.right <= winW + 2
-            && gDelivText.includes("买金落地 · 线上ETF与深圳水贝线下交付")
+            && gDelivSideBySide
+            && gDelivText.includes("买金落地 · 线上 + 水贝")
             && gDelivText.includes("518880")
-            && gDelivText.includes("深圳水贝买金与线下见面")
+            && gDelivText.includes("深圳水贝买金")
             && gDelivOverflows.length === 0
             && gQrModalOk,
         ),
         {
           hasCard: Boolean(gDelivCard),
+          gDelivSideBySide,
           rect: gDelivRect ? { top: Math.round(gDelivRect.top), w: Math.round(gDelivRect.width), h: Math.round(gDelivRect.height), right: Math.round(gDelivRect.right) } : null,
           gDelivOverflows,
           gQrModalOk,
@@ -1152,8 +1308,44 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const dom = await inspectDom(mp, "section-guru", winW);
     trackPageHealth("section-guru", dom, 200);
     if (saveScreenshots) {
-      shots["v089-guru-holdings.png"] = await saveShot(mp, "v089-guru-holdings.png");
-      shots["v084-guru.png"] = shots["v089-guru-holdings.png"];
+      shots["v092-guru-yield.png"] = await saveShot(mp, "v092-guru-yield.png");
+      shots["v089-guru-holdings.png"] = shots["v092-guru-yield.png"];
+      shots["v084-guru.png"] = shots["v092-guru-yield.png"];
+    }
+
+    // 0.9.2: Guru Verified Yield Board inside deep-blue hero + yield pills + sort toggle
+    {
+      const yieldBoard = await p.$(".guru-yield-board");
+      const yieldBoardRect = await getRect(yieldBoard);
+      const yieldBoardTxt = yieldBoard ? ((await yieldBoard.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+      const pillPerfEls = await p.$$(".guru-pills .guru-pill-perf");
+      const yieldOverflows = await checkRightEdgeOverflow(p, [".guru-yield-board", ".guru-pills-head"], winW);
+      await p.callMethod("switchGuruPillSort", { currentTarget: { dataset: { sort: "annualized" } } });
+      await sleep(180);
+      const dSorted = await p.data();
+      await p.callMethod("switchGuruPillSort", { currentTarget: { dataset: { sort: "default" } } });
+      await sleep(140);
+      record(
+        "guru.v092_yield_board_and_sort_toggle",
+        Boolean(
+          yieldBoard
+            && yieldBoardRect
+            && yieldBoardRect.width > 200
+            && yieldBoardRect.right <= winW + 2
+            && yieldBoardTxt.includes("历史年化")
+            && yieldBoardTxt.includes("近1年")
+            && pillPerfEls.length >= 6
+            && dSorted.guruPillSort === "annualized"
+            && yieldOverflows.length === 0,
+        ),
+        {
+          hasYieldBoard: Boolean(yieldBoard),
+          yieldBoardTxt,
+          pillPerfCount: pillPerfEls.length,
+          sortedMode: dSorted.guruPillSort,
+          yieldOverflows,
+        },
+      );
     }
 
     // 0.8.9: Private-bank deep-blue guru dossier hero + style tag + dark donut + 全部重仓|本季新进/加仓 filter + rank badges
@@ -1323,9 +1515,9 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
   const hkDetailId = hkListingsSnap || "hk-history-06800";
 
   const detailTargets = [
-    { key: "NVDA", url: "/pages/detail/index?market=us&id=NVDA", shot: "v084-detail.png", checkSnowflake: true, snowflakeShot: "v086-detail-snowflake.png" },
+    { key: "NVDA", url: "/pages/detail/index?market=us&id=NVDA", shot: "v092-detail-nvda.png", legacyShot: "v084-detail.png", checkTrend: true, checkSnowflake: true, snowflakeShot: "v086-detail-snowflake.png" },
     { key: "AAPL", url: "/pages/detail/index?market=us&id=AAPL" },
-    { key: "600900", url: "/pages/detail/index?market=a&id=600900", checkSnowflake: true },
+    { key: "600900", url: "/pages/detail/index?market=a&id=600900", shot: "v092-detail-600900.png", checkSnowflake: true },
     { key: "512890", url: "/pages/detail/index?market=a&id=512890" },
     { key: "0700.HK", url: "/pages/detail/index?market=guru-stock&id=0700.HK", checkSnowflake: true, expectSnowflakeTitle: "五维行情与共识雪花图", snowflakeShot: "v087-detail-tencent-snow.png" },
     { key: "gold:track", url: "/pages/detail/index?market=gold&id=track", checkDynamics: true },
@@ -1342,6 +1534,43 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
 
     if (saveScreenshots && dt.shot) {
       shots[dt.shot] = await saveShot(mp, dt.shot);
+      if (dt.legacyShot) shots[dt.legacyShot] = shots[dt.shot];
+    }
+
+    if (dt.checkTrend) {
+      const detTrendImg = await p.$(".hero-trend-img");
+      const detTrendSrc = detTrendImg ? ((await detTrendImg.attribute("src").catch(() => "")) || "") : "";
+      const detTrendRect = await getRect(detTrendImg);
+      const detZeroCanvas = (await p.$$("canvas")).length === 0;
+      const detWarnBanner = await p.$(".freshness-banner.tone-warn");
+      await p.callMethod("switchHeroChartMode", { currentTarget: { dataset: { mode: "dayK" } } });
+      await sleep(200);
+      const detKlineImg = await p.$(".hero-kline-img");
+      const detKlineRect = await getRect(detKlineImg);
+      await p.callMethod("switchHeroChartMode", { currentTarget: { dataset: { mode: "line" } } });
+      await sleep(160);
+      record(
+        `detail.${dt.key}.v092_default_area_trend_and_kline_toggle`,
+        Boolean(
+          d.heroChartMode === "line"
+            && detZeroCanvas
+            && !detWarnBanner
+            && detTrendSrc.startsWith("data:image/svg+xml;base64,")
+            && detTrendRect
+            && detTrendRect.width > 50
+            && detTrendRect.height > 40
+            && detKlineRect
+            && detKlineRect.width > 50
+            && detKlineRect.height > 40,
+        ),
+        {
+          heroChartMode: d.heroChartMode,
+          detZeroCanvas,
+          hasWarnBanner: Boolean(detWarnBanner),
+          trendSize: detTrendRect ? { w: Math.round(detTrendRect.width), h: Math.round(detTrendRect.height) } : null,
+          klineSize: detKlineRect ? { w: Math.round(detKlineRect.width), h: Math.round(detKlineRect.height) } : null,
+        },
+      );
     }
 
     if (dt.checkSnowflake) {
@@ -1533,13 +1762,32 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       : (offerCtaEls.length >= 1 && (Boolean(d.offer) || (d.choices || []).length >= 1));
     const ok =
       d.topic === topic &&
-      d.detailsOpen === true &&
+      d.detailsOpen === false &&
       d.offerImageError === false &&
       (d.sections || []).length >= 1 &&
       hasOfferEntry;
-    record(`guide.${topic}.expanded_and_offer_ready`, ok, {
+    // Verify tapping fold bar expands & collapses cleanly
+    let foldToggleOk = false;
+    const foldBar = await p.$(".guide-fold-bar");
+    if (foldBar) {
+      await foldBar.tap().catch(() => p.callMethod("toggleGuideDetails"));
+      await sleep(180);
+      const dExpanded = await p.data();
+      const secCards = (await p.$$(".section-list .sec")).length;
+      await foldBar.tap().catch(() => p.callMethod("toggleGuideDetails"));
+      await sleep(140);
+      const dCollapsed = await p.data();
+      foldToggleOk = dExpanded.detailsOpen === true && secCards >= 1 && dCollapsed.detailsOpen === false;
+    }
+    if (saveScreenshots && topic === "a-open") {
+      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+      await sleep(140);
+      shots["v092-guide-aopen.png"] = await saveShot(mp, "v092-guide-aopen.png");
+    }
+    record(`guide.${topic}.collapsed_default_and_offer_ready`, ok && foldToggleOk, {
       topic: d.topic,
       detailsOpen: d.detailsOpen,
+      foldToggleOk,
       offerMode: d.offer ? d.offer.mode : ((d.choices || []).length ? "choices" : "none"),
       needsQrImg,
       offerImageError: d.offerImageError,
@@ -1601,7 +1849,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
             && yueBarRect
             && yueBarRect.width > 200
             && yueBarRect.right <= winW + 2
-            && yueBarText.includes("添加岳老师微信")
+            && yueBarText.includes("岳老师")
             && yueBarText.includes("深圳线下见面")
             && guideBarOverflows.length === 0
             && qrModalOk,
@@ -1635,15 +1883,16 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     trackPageHealth("community", dom, 120);
 
     const commOrig = await p.data();
-    // 9a. Default tools tier (non-iOS): top 2-tab switch + single deep-blue .cp-luxury-hero + v091-community-tools.png
+    // 9a. Default tools tier (all OS normal WeChat Pay): top 2-tab switch + 1-screen deep-blue .cp-luxury-hero + v092-community-tools.png
     await p.setData({ isIos: false, consultOnlyMode: false, activeTier: "tools" });
     await sleep(200);
     await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
     await sleep(140);
     if (saveScreenshots) {
-      shots["v091-community-tools.png"] = await saveShot(mp, "v091-community-tools.png");
-      shots["v089-community.png"] = shots["v091-community-tools.png"];
-      shots["v086-community.png"] = shots["v091-community-tools.png"];
+      shots["v092-community-tools.png"] = await saveShot(mp, "v092-community-tools.png");
+      shots["v091-community-tools.png"] = shots["v092-community-tools.png"];
+      shots["v089-community.png"] = shots["v092-community-tools.png"];
+      shots["v086-community.png"] = shots["v092-community-tools.png"];
     }
 
     const tierTabs = await p.$$(".cp-tier-switch .cp-tier-tab");
@@ -1662,9 +1911,11 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const toolsHeroCls = toolsHeroEl ? ((await toolsHeroEl.attribute("class").catch(() => "")) || "") : "";
     const toolsHeroRect = await getRect(toolsHeroEl);
     const toolsHeroTxt = toolsHeroEl ? ((await toolsHeroEl.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+    const checkRowsCount = (await p.$$(".cp-check-list .cp-check-row")).length;
     const originEl = await p.$(".cp-origin-price");
     const originTxt = originEl ? ((await originEl.text().catch(() => "")) || "").trim() : "";
     const originRect = await getRect(originEl);
+    const noInviteClutter = !/开通码|兑换码/.test(dom.text);
     const toolsOverflows = await checkRightEdgeOverflow(
       p,
       [".cp-tier-switch", ".cp-tier-tab", ".cp-luxury-hero", ".cp-hero-top", ".cp-origin-price", ".cp-gold-btn"],
@@ -1672,30 +1923,36 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     );
 
     record(
-      "community.v091_minimal_tools_tier_hero",
+      "community.v092_one_screen_tools_tier_hero",
       Boolean(
         tierSwitchOk
           && toolsHeroEl
           && !toolsHeroCls.includes("is-prestige")
           && toolsHeroRect
           && toolsHeroRect.width > 240
+          && toolsHeroRect.height <= 680
           && toolsHeroRect.right <= winW + 2
+          && checkRowsCount === 3
           && toolsHeroTxt.includes("望岳 · 工具会员")
           && toolsHeroTxt.includes("¥")
+          && toolsHeroTxt.includes("创始打折 ¥298 起")
           && originTxt === "工具费原价 ¥29,800/人/年"
+          && noInviteClutter
           && Boolean(originRect && originRect.right <= winW + 2)
           && toolsOverflows.length === 0,
       ),
       {
         tierSwitchOk,
         tierTabTexts,
+        checkRowsCount,
+        noInviteClutter,
         heroRect: toolsHeroRect ? { w: Math.round(toolsHeroRect.width), h: Math.round(toolsHeroRect.height), right: Math.round(toolsHeroRect.right) } : null,
         originTxt,
         toolsOverflows,
       },
     );
 
-    // 9b. Tap 家族全流程 tab -> black-gold .cp-luxury-hero.is-prestige + 2x2 grid + QR modal + v091-community-full.png
+    // 9b. Tap 家族全流程 tab -> black-gold .cp-luxury-hero.is-prestige + 4 vertical rows + QR modal + v092-community-full.png
     const fullTabBtn = tierTabs[1] || (await p.$(".cp-tier-tab[data-tier='full']"));
     if (fullTabBtn) {
       await fullTabBtn.tap().catch(() => p.callMethod("switchTier", { currentTarget: { dataset: { tier: "full" } } }));
@@ -1706,8 +1963,9 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
     await sleep(140);
     if (saveScreenshots) {
-      shots["v091-community-full.png"] = await saveShot(mp, "v091-community-full.png");
-      shots["v090-community-dual.png"] = shots["v091-community-full.png"];
+      shots["v092-community-full.png"] = await saveShot(mp, "v092-community-full.png");
+      shots["v091-community-full.png"] = shots["v092-community-full.png"];
+      shots["v090-community-dual.png"] = shots["v092-community-full.png"];
     }
 
     const dFullTap = await p.data();
@@ -1715,13 +1973,11 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const prestigeRect = await getRect(prestigeHero);
     const prestigeTxt = prestigeHero ? ((await prestigeHero.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
     const prestigeOriginTxt = ((await (await p.$(".cp-luxury-hero.is-prestige .cp-origin-price"))?.text().catch(() => "")) || "").trim();
-    const pgCells = await p.$$(".cp-prestige-grid .cp-pg-cell");
-    const pgRects = (await Promise.all(pgCells.map(getRect))).filter((r) => r && r.width > 0);
-    const pgCols = new Set(pgRects.map((r) => Math.round(r.left / 40))).size;
-    const pgRows = new Set(pgRects.map((r) => Math.round(r.top / 30))).size;
+    const plRows = await p.$$(".cp-prestige-list .cp-pl-row");
+    const plRects = (await Promise.all(plRows.map(getRect))).filter((r) => r && r.width > 0);
     const prestigeOverflows = await checkRightEdgeOverflow(
       p,
-      [".cp-luxury-hero.is-prestige", ".cp-prestige-grid", ".cp-pg-cell", ".cp-gold-btn"],
+      [".cp-luxury-hero.is-prestige", ".cp-prestige-list", ".cp-pl-row", ".cp-gold-btn"],
       winW,
     );
 
@@ -1751,7 +2007,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     await mp.restoreWxMethod("setClipboardData").catch(() => {});
 
     record(
-      "community.v091_prestige_full_tier_2x2_and_qr",
+      "community.v092_prestige_full_tier_rows_and_qr",
       Boolean(
         dFullTap.activeTier === "full"
           && prestigeHero
@@ -1763,9 +2019,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
           && prestigeTxt.includes("/家/年")
           && prestigeOriginTxt === "原价 ¥99,800/家/年"
           && prestigeTxt.includes("含工具会员全年权益")
-          && pgRects.length === 4
-          && pgCols === 2
-          && pgRows === 2
+          && plRects.length === 4
           && ftQrModalOk
           && prestigeOverflows.length === 0,
       ),
@@ -1773,53 +2027,34 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         activeTier: dFullTap.activeTier,
         heroRect: prestigeRect ? { w: Math.round(prestigeRect.width), h: Math.round(prestigeRect.height), right: Math.round(prestigeRect.right) } : null,
         prestigeOriginTxt,
-        pgCells: pgRects.length,
-        pgCols,
-        pgRows,
+        plRows: plRects.length,
         ftQrModalOk,
         prestigeOverflows,
       },
     );
 
-    // 9c. Switch back to tools & verify lower cards: removed .cp-pillars/.cp-roi-card, 2x3 tool grid, 5-row compare, Yue WeChat bar + QR modal + v091-community-lower.png
+    // 9c. Switch back to tools & verify 1-screen cleanup: old 6-card tool grid / 5-row compare removed, outside strip + consult QR modal intact
     await p.callMethod("switchTier", { currentTarget: { dataset: { tier: "tools" } } });
     await sleep(200);
 
     const legacyPillarsCount = (await p.$$(".cp-pillars, .cp-pillar-card")).length;
     const legacyRoiCount = (await p.$$(".cp-roi-card, .cp-roi-row")).length;
-    const cmpRows = (await p.$$(".cp-cmp-row")).length;
-    const toolTileEls = await p.$$(".cp-tool-tile");
-    const tileRects = (await Promise.all(toolTileEls.map(getRect))).filter((r) => r && r.width > 0);
-    const tileCols = new Set(tileRects.map((r) => Math.round(r.left / 40))).size;
-    const tileRows = new Set(tileRects.map((r) => Math.round(r.top / 30))).size;
-    const tileMaxRight = tileRects.length ? Math.max(...tileRects.map((r) => r.right)) : 0;
-    const toolGrid2x3Ok = tileRects.length === 6 && tileCols === 2 && tileRows === 3 && tileMaxRight <= winW + 2;
+    const legacyToolsGridCount = (await p.$$(".cp-tools-card, .cp-tool-tile")).length;
+    const legacyCompareCount = (await p.$$(".cp-compare-card, .cp-cmp-row")).length;
+    const outsideStripEl = await p.$(".cp-outside-strip");
+    const outsideStripRect = await getRect(outsideStripEl);
+    const outsideStripTxt = outsideStripEl ? ((await outsideStripEl.text().catch(() => "")) || "").trim() : "";
     const lowerOverflows = await checkRightEdgeOverflow(
       p,
-      [".cp-tools-card", ".cp-tool-tile", ".cp-compare-card", ".cp-cmp-row", ".cp-trust-line", ".cp-yue-btn"],
+      [".cp-outside-strip", ".cp-foot-row", ".cp-compact-nav"],
       winW,
     );
-
-    const toolsCardEl = await p.$(".cp-tools-card");
-    const toolsCardRect = await getRect(toolsCardEl);
-    const yueBtnEl = await p.$(".cp-yue-btn");
-    const yueBtnRect = await getRect(yueBtnEl);
-    const yueBtnText = yueBtnEl ? ((await yueBtnEl.text().catch(() => "")) || "").trim() : "";
     const communityNoOldRole = !/主理人|群主/.test(dom.text);
-
-    if (saveScreenshots && toolsCardRect) {
-      const lowerScrollTop = Math.max(0, Math.round(toolsCardRect.top - 12));
-      await mp.callWxMethod("pageScrollTo", { scrollTop: lowerScrollTop, duration: 0 }).catch(() => {});
-      await sleep(220);
-      shots["v091-community-lower.png"] = await saveShot(mp, "v091-community-lower.png");
-      shots["v088-community.png"] = shots["v091-community-lower.png"];
-    }
 
     await mp.mockWxMethod("setClipboardData", function (opts) {
       if (opts && typeof opts.success === "function") opts.success({});
     }).catch(() => {});
-    if (yueBtnEl) await yueBtnEl.tap().catch(() => p.callMethod("openConsultQr"));
-    else await p.callMethod("openConsultQr");
+    await p.callMethod("openConsultQr");
     await sleep(240);
     await mp.callWxMethod("hideToast").catch(() => {});
     const dConsultModal = await p.data();
@@ -1843,24 +2078,22 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     await sleep(120);
 
     record(
-      "community.v091_lower_cards_removed_bloat_and_yue_qr",
+      "community.v092_one_screen_cleanup_and_yue_qr",
       legacyPillarsCount === 0
         && legacyRoiCount === 0
-        && toolGrid2x3Ok
-        && cmpRows === 5
+        && legacyToolsGridCount === 0
+        && legacyCompareCount === 0
         && communityNoOldRole
-        && Boolean(yueBtnEl && yueBtnRect && yueBtnRect.width > 200 && yueBtnRect.right <= winW + 2 && yueBtnText.includes("添加岳老师微信 · 进群交流与线下见面"))
+        && Boolean(outsideStripEl && outsideStripRect && outsideStripRect.width > 180 && outsideStripRect.right <= winW + 2 && outsideStripTxt.includes("工具舱"))
         && consultModalOk
         && lowerOverflows.length === 0,
       {
         legacyPillarsCount,
         legacyRoiCount,
-        toolTiles: tileRects.length,
-        tileCols,
-        tileRows,
-        cmpRows,
+        legacyToolsGridCount,
+        legacyCompareCount,
         communityNoOldRole,
-        yueBtnText,
+        outsideStripTxt,
         consultModalOk,
         lowerOverflows,
       },
@@ -1871,22 +2104,24 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       const pFull = await navReLaunch(mp, "/pages/community/index?tier=full", 1200);
       const dFullDeep = await pFull.data();
       const hasPrestige = Boolean(await pFull.$(".cp-luxury-hero.is-prestige"));
-      const deepPgCount = (await pFull.$$(".cp-prestige-grid .cp-pg-cell")).length;
-      record("community.v091_query_tier_full_deeplink", dFullDeep.activeTier === "full" && hasPrestige && deepPgCount === 4, {
+      const deepPlCount = (await pFull.$$(".cp-prestige-list .cp-pl-row")).length;
+      record("community.v092_query_tier_full_deeplink", dFullDeep.activeTier === "full" && hasPrestige && deepPlCount === 4, {
         activeTier: dFullDeep.activeTier,
         hasPrestige,
-        deepPgCount,
+        deepPlCount,
       });
 
-      // 9e. iOS consultOnlyMode zero-price & zero-payment-word check across BOTH tools & full tabs
+      // 9e. Normal WeChat Pay on all OS (including iOS when paymentEnabled !== false) + server killswitch consultOnlyMode zero-price check across BOTH tabs
+      const iosNormalPayOk = commOrig.paymentEnabled === false ? true : commOrig.consultOnlyMode === false;
+
       await pFull.setData({ isIos: true, consultOnlyMode: true, activeTier: "tools" });
       await sleep(160);
       const iosToolsDom = await inspectDom(mp, "community-ios-tools", winW);
       const iosToolsLeak = COMMUNITY_IOS_LEAK_RE.test(iosToolsDom.text) || IOS_PRICE_LEAK_RE.test(iosToolsDom.text);
       const iosToolsPriceNodes = (await pFull.$$(".cp-hero-price, .cp-origin-price")).length;
       const iosToolsCopyOk =
-        iosToolsDom.text.includes("年度决策工具")
-        && iosToolsDom.text.includes("1v1 全家陪跑")
+        iosToolsDom.text.includes("工具会员")
+        && iosToolsDom.text.includes("家族全流程")
         && iosToolsDom.text.includes("望岳年度会员")
         && iosToolsDom.text.includes("添加岳老师微信")
         && !/主理人|群主/.test(iosToolsDom.text);
@@ -1902,14 +2137,16 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         && !/主理人|群主/.test(iosFullDom.text);
 
       record(
-        "community.ios_consult_zero_price",
-        !iosToolsLeak
+        "community.ios_normal_pay_and_server_killswitch_zero_price",
+        iosNormalPayOk
+          && !iosToolsLeak
           && !iosFullLeak
           && iosToolsPriceNodes === 0
           && iosFullPriceNodes === 0
           && iosToolsCopyOk
           && iosFullHeadlineOk,
         {
+          iosNormalPayOk,
           iosToolsLeak,
           iosFullLeak,
           iosToolsPriceNodes,
@@ -2076,8 +2313,9 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     record(
       "me.v089_original_price_anchor_and_footnote",
       meOriginTxt === "工具费原价 ¥29,800/人/年"
-        && meFootnoteTxt.includes("¥29,800/人/年")
+        && meFootnoteTxt.includes("创始打折")
         && meFootnoteTxt.includes("每下单1人立涨")
+        && !/开通码|兑换码/.test(dom.text)
         && Boolean(meOriginRect && meOriginRect.width > 60 && meOriginRect.right <= winW + 2)
         && Boolean(meFootnoteRect && meFootnoteRect.width > 120 && meFootnoteRect.right <= winW + 2)
         && mePriceOverflows.length === 0,

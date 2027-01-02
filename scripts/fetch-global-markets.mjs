@@ -26,6 +26,14 @@ const YAHOO_INDICES = [
   { key: "usdcnh", market: "fx", symbol: "CNY=X", tencent: "", name: "美元/人民币", shortName: "美元兑人民币", code: "USD/CNY", digits: 4 },
   { key: "hkdcny", market: "fx", symbol: "HKDCNY=X", tencent: "", name: "港币/人民币", shortName: "港币兑人民币", code: "HKD/CNY", digits: 4 },
   { key: "eurusd", market: "fx", symbol: "EURUSD=X", tencent: "", name: "欧元/美元", shortName: "欧元兑美元", code: "EUR/USD", digits: 4 },
+  { key: "vix", market: "macro", symbol: "^VIX", tencent: "", name: "VIX恐慌指数", shortName: "VIX", code: "^VIX", digits: 2 },
+  { key: "us10y", market: "macro", symbol: "^TNX", tencent: "", name: "10年美债收益率", shortName: "10Y美债", code: "^TNX", digits: 2 },
+];
+
+const US_INVEST_RETURN_SPECS = [
+  { key: "spx", etfSymbol: "VOO", etfLabel: "标普500 (VOO)", emSecid: "107.VOO", tcSym: "usVOO.AM", indexEmSecid: "100.SPX", indexTcSym: "usINX" },
+  { key: "ixic", etfSymbol: "QQQ", etfLabel: "纳指100 (QQQ)", emSecid: "105.QQQ", tcSym: "usQQQ.OQ", indexEmSecid: "100.NDX", indexTcSym: "usIXIC" },
+  { key: "dji", etfSymbol: "DIA", etfLabel: "道琼斯 (DIA)", emSecid: "107.DIA", tcSym: "usDIA.AM", indexEmSecid: "100.DJIA", indexTcSym: "usDJI" },
 ];
 
 const GLOBAL_DIV_TICKERS = [
@@ -221,12 +229,257 @@ function buildMarketInsight(byKey) {
   };
 }
 
+async function fetchEastMoneyMonthlyK(secid, limit = 130) {
+  try {
+    const url = `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${encodeURIComponent(secid)}&fields1=f1,f2,f3,f4&fields2=f51,f53&klt=103&fqt=1&end=20500101&lmt=${limit}`;
+    const resp = await fetch(url, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+        Referer: "https://quote.eastmoney.com/",
+      },
+      signal: AbortSignal.timeout(7_000),
+    });
+    if (!resp.ok) return null;
+    const json = await resp.json();
+    const pts = (json?.data?.klines || [])
+      .map((row) => {
+        const [dt, cStr] = String(row || "").split(",");
+        const close = Number(cStr);
+        return /^\d{4}-\d{2}-\d{2}$/.test(dt || "") && Number.isFinite(close) && close > 0
+          ? { date: dt, ym: dt.slice(0, 7), close }
+          : null;
+      })
+      .filter(Boolean);
+    return pts.length >= 13 ? pts : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchTencentUsK(tcSym, freq = "month", limit = 130) {
+  try {
+    const url = `https://web.ifzq.gtimg.cn/appstock/app/usfqkline/get?param=${encodeURIComponent(tcSym)},${freq},,,${limit},qfq`;
+    const resp = await fetch(url, { signal: AbortSignal.timeout(7_000) });
+    if (!resp.ok) return null;
+    const json = await resp.json();
+    const d = json?.data?.[tcSym];
+    const bars = d?.[`qfq${freq}`] || d?.[freq] || [];
+    const pts = bars
+      .map((b) => {
+        const dt = String(b?.[0] || "").slice(0, 10);
+        const open = Number(b?.[1]);
+        const close = Number(b?.[2]);
+        const high = Number(b?.[3]);
+        const low = Number(b?.[4]);
+        const volume = Number(b?.[5]);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dt) || !Number.isFinite(close) || close <= 0) return null;
+        return {
+          date: dt,
+          ym: dt.slice(0, 7),
+          open: Number.isFinite(open) && open > 0 ? open : close,
+          high: Math.max(Number.isFinite(high) && high > 0 ? high : close, close),
+          low: Math.min(Number.isFinite(low) && low > 0 ? low : close, close),
+          close,
+          volume: Number.isFinite(volume) && volume > 0 ? volume : 0,
+        };
+      })
+      .filter(Boolean);
+    return pts.length >= (freq === "month" ? 13 : 20) ? pts : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchYahooMonthlyAdj(symbol) {
+  try {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1mo&range=10y`;
+    const resp = await fetch(url, {
+      headers: { "user-agent": "Mozilla/5.0 (compatible; AurumGlobal/1.0)" },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!resp.ok) return null;
+    const json = await resp.json();
+    const res0 = json?.chart?.result?.[0];
+    const tsList = Array.isArray(res0?.timestamp) ? res0.timestamp : [];
+    const adj = res0?.indicators?.adjclose?.[0]?.adjclose || [];
+    const closes = res0?.indicators?.quote?.[0]?.close || [];
+    const byYm = new Map();
+    for (let i = 0; i < tsList.length; i += 1) {
+      const ts = Number(tsList[i]);
+      const val = Number(adj[i] ?? closes[i]);
+      if (!Number.isFinite(ts) || !Number.isFinite(val) || val <= 0) continue;
+      const dt = new Date(ts * 1000).toISOString().slice(0, 10);
+      byYm.set(dt.slice(0, 7), { date: dt, ym: dt.slice(0, 7), close: val });
+    }
+    const pts = [...byYm.values()].sort((a, b) => a.ym.localeCompare(b.ym));
+    return pts.length >= 13 ? pts : null;
+  } catch {
+    return null;
+  }
+}
+
+function buildInvestReturnsObject(spec, points, usedIndexFallback = false) {
+  const sorted = points.slice().sort((a, b) => a.ym.localeCompare(b.ym));
+  const last = sorted.at(-1);
+  if (!last || sorted.length < 13) return null;
+  const shiftYm = (ym, back) => {
+    const [y, m] = ym.split("-").map(Number);
+    const d = new Date(Date.UTC(y, m - 1 - back, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  };
+  const byYm = new Map(sorted.map((p) => [p.ym, p]));
+  const pickPoint = (years) =>
+    byYm.get(shiftYm(last.ym, years * 12))
+    || byYm.get(shiftYm(last.ym, years * 12 - 1))
+    || byYm.get(shiftYm(last.ym, years * 12 + 1))
+    || sorted[sorted.length - 1 - years * 12]
+    || null;
+  const horizons = {};
+  for (const years of [1, 3, 5, 10]) {
+    const base = pickPoint(years);
+    if (!base || !(base.close > 0)) continue;
+    const ratio = last.close / base.close;
+    const totalPct = Number(((ratio - 1) * 100).toFixed(1));
+    const cagrPct = years === 1 ? totalPct : Number(((Math.pow(ratio, 1 / years) - 1) * 100).toFixed(1));
+    horizons[`${years}y`] = { totalPct, cagrPct, years };
+  }
+  if (!horizons["1y"]) return null;
+  const recent = sorted.slice(-121);
+  const n = recent.length;
+  const keepIdx = new Set([0, n - 1]);
+  for (const back of [12, 36, 60, 120]) if (n - 1 - back >= 0) keepIdx.add(n - 1 - back);
+  for (let i = n - 1; i >= Math.max(0, n - 37); i -= 2) keepIdx.add(i);
+  for (let i = Math.max(0, n - 37); i >= 0; i -= 4) keepIdx.add(i);
+  const monthlyCloses = [...keepIdx]
+    .sort((a, b) => a - b)
+    .map((i) => ({ date: recent[i].ym, close: Number(recent[i].close.toFixed(2)) }));
+  return {
+    etfSymbol: spec.etfSymbol,
+    etfLabel: spec.etfLabel,
+    basis: usedIndexFallback ? "按价格指数历史回测（不含股息）" : "按对应ETF原币含息复权历史回测",
+    asOf: last.date,
+    horizons,
+    monthlyCloses,
+  };
+}
+
+async function fetchCboeVix() {
+  try {
+    const resp = await fetch("https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv", { signal: AbortSignal.timeout(8_000) });
+    if (!resp.ok) return null;
+    const lines = (await resp.text()).trim().split(/\r?\n/).slice(1);
+    const rows = [];
+    for (const line of lines) {
+      const [dt, , , , c] = line.split(",");
+      const dm = String(dt || "").trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      const close = Number(c);
+      if (dm && Number.isFinite(close) && close > 0) rows.push({ date: `${dm[3]}-${dm[1]}-${dm[2]}`, close: Number(close.toFixed(2)) });
+    }
+    if (!rows.length) return null;
+    const last = rows.at(-1);
+    const prev = rows.length >= 2 ? rows.at(-2) : null;
+    return {
+      price: last.close,
+      change: prev ? Number((last.close - prev.close).toFixed(2)) : 0,
+      changePercent: prev && prev.close > 0 ? Number((((last.close - prev.close) / prev.close) * 100).toFixed(2)) : 0,
+      asOf: last.date,
+      series: rows.slice(-252).map((r) => r.close),
+      source: "CBOE 官方 VIX 历史",
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchUsTreasury10Y() {
+  const curYear = new Date().getUTCFullYear();
+  for (const yr of [curYear, curYear - 1]) {
+    try {
+      const url = `https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${yr}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${yr}&page&_format=csv`;
+      const resp = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8_000) });
+      if (!resp.ok) continue;
+      const lines = (await resp.text()).trim().split(/\r?\n/);
+      if (lines.length < 2 || !/Date/i.test(lines[0])) continue;
+      const headers = lines[0].split(",").map((h) => h.replace(/"/g, "").trim());
+      const i10 = headers.findIndex((h) => /^10\s*Yr$/i.test(h));
+      const i2 = headers.findIndex((h) => /^2\s*Yr$/i.test(h));
+      if (i10 < 0) continue;
+      const rows = [];
+      for (let i = 1; i < lines.length; i += 1) {
+        const cols = lines[i].split(",").map((c) => c.replace(/"/g, "").trim());
+        const dm = String(cols[0] || "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        const y10 = Number(cols[i10]);
+        if (!dm || !Number.isFinite(y10) || y10 <= 0) continue;
+        const y2 = i2 >= 0 && Number.isFinite(Number(cols[i2])) ? Number(cols[i2]) : null;
+        rows.push({ date: `${dm[3]}-${dm[1]}-${dm[2]}`, y10: Number(y10.toFixed(2)), y2: y2 ? Number(y2.toFixed(2)) : null });
+      }
+      if (!rows.length) continue;
+      rows.sort((a, b) => a.date.localeCompare(b.date));
+      const last = rows.at(-1);
+      const prev = rows.length >= 2 ? rows.at(-2) : null;
+      return {
+        price: last.y10,
+        change: prev ? Number((last.y10 - prev.y10).toFixed(2)) : 0,
+        changePercent: prev && prev.y10 > 0 ? Number((((last.y10 - prev.y10) / prev.y10) * 100).toFixed(2)) : 0,
+        yield2y: last.y2,
+        spread10y2y: last.y2 != null ? Number((last.y10 - last.y2).toFixed(2)) : null,
+        asOf: last.date,
+        series: rows.slice(-252).map((r) => r.y10),
+        source: "美国财政部 Daily Yield Curve",
+      };
+    } catch {}
+  }
+  return null;
+}
+
+async function fetchCnbcMacroBatch() {
+  try {
+    const url = `https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=${encodeURIComponent("US10Y|.VIX|.SPX|.IXIC|.DJI|CN10Y-GB")}&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1`;
+    const resp = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(7_000) });
+    if (!resp.ok) return new Map();
+    const json = await resp.json();
+    const list = json?.FormattedQuoteResult?.FormattedQuote || [];
+    const map = new Map();
+    for (const q of Array.isArray(list) ? list : [list]) {
+      const price = Number.parseFloat(String(q?.last || "").replace(/[,%]/g, ""));
+      if (!q?.symbol || !Number.isFinite(price) || price <= 0) continue;
+      const chg = Number.parseFloat(String(q.change || "").replace(/[,%]/g, ""));
+      const pct = Number.parseFloat(String(q.change_pct || "").replace(/[,%]/g, ""));
+      const dm = String(q.last_time || "").match(/(\d{4}-\d{2}-\d{2})/);
+      map.set(q.symbol, {
+        price,
+        change: Number.isFinite(chg) ? chg : 0,
+        changePercent: Number.isFinite(pct) ? Number(pct.toFixed(2)) : 0,
+        asOf: dm ? dm[1] : new Date().toISOString().slice(0, 10),
+      });
+    }
+    return map;
+  } catch {
+    return new Map();
+  }
+}
+
 export async function buildGlobalMarkets() {
   const snap = JSON.parse(await readFile(snapshotPath, "utf8"));
-  const tencentMap = await fetchTencentQuotes(YAHOO_INDICES.map((x) => x.tencent).filter(Boolean));
+  const prevIdx = snap.globalMarkets?.indices || {};
+  const [tencentMap, cboeVix, usTreasury10y, cnbcMap] = await Promise.all([
+    fetchTencentQuotes(YAHOO_INDICES.map((x) => x.tencent).filter(Boolean)),
+    fetchCboeVix(),
+    fetchUsTreasury10Y(),
+    fetchCnbcMacroBatch(),
+  ]);
   const byKey = new Map();
+  const CNBC_KEY_MAP = { vix: ".VIX", us10y: "US10Y", spx: ".SPX", ixic: ".IXIC", dji: ".DJI" };
 
   for (const cfg of YAHOO_INDICES) {
+    if (cfg.key === "vix" && cboeVix) {
+      byKey.set("vix", { ...cfg, ...cboeVix, recentBars: [] });
+      continue;
+    }
+    if (cfg.key === "us10y" && usTreasury10y) {
+      byKey.set("us10y", { ...cfg, ...usTreasury10y, recentBars: [] });
+      continue;
+    }
     try {
       const y = await fetchYahooSeries(cfg.symbol, cfg.digits, false);
       const tc = cfg.tencent ? tencentMap.get(cfg.tencent) : null;
@@ -250,8 +503,8 @@ export async function buildGlobalMarkets() {
       const return1y = series.length >= 20 && series[0] > 0
         ? Number((((price - series[0]) / series[0]) * 100).toFixed(2))
         : null;
-      const idxKlines = toCompactKlines(y.bars, 75, price, cfg.digits);
-      const idxWeekKlines = toWeeklyCompactKlines(y.bars, 28, price, cfg.digits);
+      const idxKlines = cfg.market !== "fx" && cfg.market !== "macro" ? toCompactKlines(y.bars, 75, price, cfg.digits) : [];
+      const idxWeekKlines = cfg.market !== "fx" && cfg.market !== "macro" ? toWeeklyCompactKlines(y.bars, 28, price, cfg.digits) : [];
       byKey.set(cfg.key, {
         key: cfg.key,
         market: cfg.market,
@@ -275,8 +528,65 @@ export async function buildGlobalMarkets() {
         }),
       });
     } catch (err) {
-      console.warn(`[global-markets] ${cfg.key} 抓取失败: ${err.message}`);
+      const tc = cfg.tencent ? tencentMap.get(cfg.tencent) : null;
+      const cnbcQ = CNBC_KEY_MAP[cfg.key] ? cnbcMap.get(CNBC_KEY_MAP[cfg.key]) : null;
+      const factor = 10 ** cfg.digits;
+      const tcUsBars = cfg.market === "us" && cfg.tencent ? await fetchTencentUsK(cfg.tencent, "day", 260) : null;
+      if (tcUsBars && tcUsBars.length >= 20) {
+        const last = tcUsBars.at(-1);
+        const prev = tcUsBars.at(-2);
+        const price = tc?.price ?? cnbcQ?.price ?? last.close;
+        const series = tcUsBars.slice(-252).map((b) => b.close);
+        series[series.length - 1] = price;
+        const return1y = series[0] > 0 ? Number((((price - series[0]) / series[0]) * 100).toFixed(2)) : null;
+        const idxKlines = toCompactKlines(tcUsBars, 75, price, cfg.digits);
+        const idxWeekKlines = toWeeklyCompactKlines(tcUsBars, 28, price, cfg.digits);
+        byKey.set(cfg.key, {
+          ...cfg,
+          price: Math.round(price * factor) / factor,
+          change: tc?.change ?? cnbcQ?.change ?? (prev ? Math.round((price - prev.close) * factor) / factor : 0),
+          changePercent: tc?.changePercent ?? cnbcQ?.changePercent ?? (prev?.close > 0 ? Number((((price - prev.close) / prev.close) * 100).toFixed(2)) : 0),
+          ...(return1y != null ? { return1y } : {}),
+          amountYi: tc?.amountYi || null,
+          asOf: last.date,
+          series,
+          ...(idxKlines.length >= 10 ? { klines: idxKlines } : {}),
+          ...(idxWeekKlines.length >= 6 ? { weekKlines: idxWeekKlines } : {}),
+          recentBars: tcUsBars.slice(-10).map((b, idx, arr) => {
+            const p = idx > 0 ? arr[idx - 1].close : b.close;
+            return { date: b.date.slice(5), pct: p > 0 ? Number((((b.close - p) / p) * 100).toFixed(2)) : 0 };
+          }),
+        });
+      } else if (cnbcQ || tc || prevIdx[cfg.key]) {
+        const base = prevIdx[cfg.key] || { ...cfg, series: [], recentBars: [] };
+        const px = tc?.price ?? cnbcQ?.price ?? base.price;
+        byKey.set(cfg.key, {
+          ...base,
+          ...(px ? { price: Math.round(px * factor) / factor } : {}),
+          ...(tc?.change != null || cnbcQ?.change != null ? { change: Math.round((tc?.change ?? cnbcQ.change) * factor) / factor } : {}),
+          ...(tc?.changePercent != null || cnbcQ?.changePercent != null ? { changePercent: Number((tc?.changePercent ?? cnbcQ.changePercent).toFixed(2)) } : {}),
+          ...(cnbcQ?.asOf ? { asOf: cnbcQ.asOf } : {}),
+        });
+      } else {
+        console.warn(`[global-markets] ${cfg.key} 抓取失败: ${err.message}`);
+      }
     }
+  }
+
+  // 美股三大指数 10 年月K含息复权 investReturns（东财优先 -> 腾讯美股 -> Yahoo -> 指数回退）
+  for (const spec of US_INVEST_RETURN_SPECS) {
+    const idxObj = byKey.get(spec.key);
+    if (!idxObj) continue;
+    let usedIndexFallback = false;
+    let pts = await fetchEastMoneyMonthlyK(spec.emSecid, 130);
+    if (!pts) pts = await fetchTencentUsK(spec.tcSym, "month", 130);
+    if (!pts) pts = await fetchYahooMonthlyAdj(spec.etfSymbol);
+    if (!pts) {
+      usedIndexFallback = true;
+      pts = (await fetchEastMoneyMonthlyK(spec.indexEmSecid, 130)) || (await fetchTencentUsK(spec.indexTcSym, "month", 130));
+    }
+    const invRet = pts ? buildInvestReturnsObject(spec, pts, usedIndexFallback) : (prevIdx[spec.key]?.investReturns || null);
+    if (invRet) idxObj.investReturns = invRet;
   }
 
   // 黄金双指数直接取自已核验 live-snapshot 黄金模块

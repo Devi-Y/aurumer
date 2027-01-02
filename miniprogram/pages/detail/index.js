@@ -48,6 +48,9 @@ const {
   klineSvg,
   buildKlineInteractive,
   pickKlinePoint,
+  trendAreaSvg,
+  buildTrendInteractive,
+  pickTrendPoint,
 } = require("../../utils/svg-charts");
 
 const LOCAL_B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -4741,8 +4744,18 @@ function detailView(item, snapshot) {
   let kPrefix = "$";
   let kDigits = 2;
   const freshSnap = !snapshot || snapshot.actionsFresh !== false;
-  if (item.market === "us" && Array.isArray(raw.history) && raw.history.length >= 10) {
-    const uCloses = raw.history.map((e) => Number(e && e.close != null ? e.close : e)).filter((v) => Number.isFinite(v) && v > 0);
+  const extractTrendPoints = (list) => (Array.isArray(list) ? list : [])
+    .map((e) => {
+      if (Array.isArray(e)) return { date: String(e[5] || ""), close: Number(e[3]) };
+      if (e && typeof e === "object") return { date: String(e.date || e.time || ""), close: Number(e.close != null ? e.close : e.value) };
+      return { date: "", close: Number(e) };
+    })
+    .filter((p) => Number.isFinite(p.close) && p.close > 0);
+  let heroTrendPointsAll = [];
+  if (item.market === "us") {
+    const uHistPts = extractTrendPoints(Array.isArray(raw.history) && raw.history.length ? raw.history : raw.series);
+    const uKlinePts = extractTrendPoints(raw.klines);
+    heroTrendPointsAll = uHistPts.length >= uKlinePts.length ? uHistPts : uKlinePts;
     const uPlan = freshSnap && raw.actionsFresh !== false ? raw.pricePlan : null;
     const buyLv = uPlan && hasNumber(uPlan.buy) && !(base.orderPlan && base.orderPlan.rows?.[0]?.value === "暂不设低接位") ? Number(uPlan.buy) : null;
     const sellLv = uPlan && Array.isArray(uPlan.sell) && hasNumber(uPlan.sell[0]) ? Number(uPlan.sell[0]) : null;
@@ -4750,29 +4763,27 @@ function detailView(item, snapshot) {
     kSellRef = sellLv;
     kPrefix = raw.isIndex ? "" : "$";
     kDigits = raw.isIndex ? 0 : (raw.price >= 100 ? 1 : 2);
-    if (uCloses.length >= 10) {
-      heroSpark = zoneSparklineSvg(sampleSeries(uCloses, 60), { buyPrice: buyLv, sellPrice: sellLv });
+    if (heroTrendPointsAll.length >= 2) {
       if (buyLv) heroSparkLegend.push({ tone: "buy", text: `低位 ${money(buyLv)}` });
       if (sellLv) heroSparkLegend.push({ tone: "sell", text: `高位 ${money(sellLv)}` });
     }
-  } else if (item.market === "a" && Array.isArray(raw.history) && raw.history.length >= 10) {
-    const aCloses = raw.history.map((e) => Number(e && e.close != null ? e.close : e)).filter((v) => Number.isFinite(v) && v > 0);
+  } else if (item.market === "a") {
+    const aHistPts = extractTrendPoints(raw.history);
+    const aKlinePts = extractTrendPoints(raw.klines);
+    heroTrendPointsAll = aHistPts.length >= aKlinePts.length ? aHistPts : aKlinePts;
     const aPlan = (freshSnap && raw.assetType !== "fund") ? yieldImpliedPlan(raw) : null;
     kBuyRef = aPlan ? aPlan.addPrice : null;
     kSellRef = aPlan ? aPlan.trimPrice : null;
     kPrefix = "¥";
     kDigits = raw.assetType === "fund" ? 3 : 2;
-    if (aCloses.length >= 10) {
-      heroSpark = zoneSparklineSvg(sampleSeries(aCloses, 60), { buyPrice: kBuyRef, sellPrice: kSellRef });
-      if (aPlan) {
-        heroSparkLegend = [
-          { tone: "buy", text: `高息低位 ${money(aPlan.addPrice, "¥")}` },
-          { tone: "sell", text: `低息高位 ${money(aPlan.trimPrice, "¥")}` },
-        ];
-      }
+    if (heroTrendPointsAll.length >= 2 && aPlan) {
+      heroSparkLegend = [
+        { tone: "buy", text: `高息低位 ${money(aPlan.addPrice, "¥")}` },
+        { tone: "sell", text: `低息高位 ${money(aPlan.trimPrice, "¥")}` },
+      ];
     }
   } else if (item.market === "gold") {
-    const intlRows = (historicalGoldSeries(raw, "international").rows || []).map((r) => Number(r.close)).filter((v) => Number.isFinite(v) && v > 0);
+    heroTrendPointsAll = extractTrendPoints(historicalGoldSeries(raw, "international").rows || []);
     const gPlan = freshSnap ? goldPlanView(raw.answer && raw.answer.pricePlan) : null;
     const gBuy = gPlan?.internationalWatch ? Number(gPlan.internationalWatch.high ?? gPlan.internationalWatch.low) : null;
     const gSell = gPlan?.internationalUpper ? Number(gPlan.internationalUpper.low ?? gPlan.internationalUpper.high) : null;
@@ -4780,36 +4791,89 @@ function detailView(item, snapshot) {
     kSellRef = gSell;
     kPrefix = "$";
     kDigits = 0;
-    if (intlRows.length >= 10) {
-      heroSpark = zoneSparklineSvg(sampleSeries(intlRows, 60), { buyPrice: gBuy, sellPrice: gSell });
+    if (heroTrendPointsAll.length >= 2) {
       if (gBuy) heroSparkLegend.push({ tone: "buy", text: `偏低 $${gBuy.toFixed(0)}` });
       if (gSell) heroSparkLegend.push({ tone: "sell", text: `上沿 $${gSell.toFixed(0)}` });
     }
-  } else if (item.market === "guru-stock" && Array.isArray(raw.history) && raw.history.length >= 5) {
-    const gCloses = raw.history.map((v) => Number(v && typeof v === "object" ? v.close : v)).filter((v) => Number.isFinite(v) && v > 0);
+  } else if (item.market === "guru-stock") {
+    const gHistPts = extractTrendPoints(raw.history);
+    const gKlinePts = extractTrendPoints(raw.klines);
+    heroTrendPointsAll = gHistPts.length >= gKlinePts.length ? gHistPts : gKlinePts;
     kPrefix = raw.currencyPrefix || (raw.currency === "HKD" ? "HK$" : (raw.currency === "CNY" ? "¥" : "$"));
     kDigits = 2;
-    if (gCloses.length >= 5) {
-      heroSpark = zoneSparklineSvg(sampleSeries(gCloses, 60), {});
-    }
   } else if (item.market === "hk" && Array.isArray(raw.klines) && raw.klines.length >= 3) {
-    const hkCloses = raw.klines.map((b) => Number(b && b[3])).filter((v) => Number.isFinite(v) && v > 0);
+    heroTrendPointsAll = extractTrendPoints(raw.klines);
     const offerRef = hasNumber(raw.offerPriceValue) && Number(raw.offerPriceValue) > 0 ? Number(raw.offerPriceValue) : null;
     kBuyRef = offerRef;
     kPrefix = "HK$";
     kDigits = 2;
-    if (hkCloses.length >= 3) {
-      heroSpark = zoneSparklineSvg(sampleSeries(hkCloses, 60), { buyPrice: offerRef });
-      if (offerRef) heroSparkLegend.push({ tone: "buy", text: `发行价 HK$${offerRef.toFixed(2)}` });
+    if (heroTrendPointsAll.length >= 3 && offerRef) {
+      heroSparkLegend.push({ tone: "buy", text: `发行价 HK$${offerRef.toFixed(2)}` });
     }
   }
+
+  const heroEndIso = String(raw.priceAsOf || raw.asOf || (snapshot && snapshot.updatedAt) || "");
+  if (heroTrendPointsAll.length >= 2) {
+    const isLongHist = heroTrendPointsAll.length >= 120;
+    const periodDefs = isLongHist
+      ? [
+          { id: "1m", label: "1月", header: "近1月", count: 22 },
+          { id: "3m", label: "3月", header: "近3月", count: 65 },
+          { id: "1y", label: "1年", header: "近1年", count: 252 },
+        ]
+      : (heroTrendPointsAll.length > 25
+        ? [
+            { id: "1m", label: "1月", header: "近1月", count: 22 },
+            { id: "all", label: "全部", header: "近阶段", count: heroTrendPointsAll.length },
+          ]
+        : [
+            { id: "all", label: "全部", header: item.market === "hk" ? "上市以来" : "近阶段", count: heroTrendPointsAll.length },
+          ]);
+    const defaultPeriod = isLongHist ? "3m" : "all";
+    const trendMap = Object.create(null);
+    for (const def of periodDefs) {
+      const sliced = heroTrendPointsAll.slice(-def.count);
+      const pack = buildTrendInteractive(sliced, {
+        width: 640,
+        height: 220,
+        theme: "light",
+        buyPrice: kBuyRef,
+        sellPrice: kSellRef,
+        unitPrefix: kPrefix,
+        digits: kDigits,
+        endDate: heroEndIso,
+      });
+      if (pack && pack.src) {
+        trendMap[def.id] = { id: def.id, label: def.label, header: def.header, ...pack };
+      }
+    }
+    const defPack = trendMap[defaultPeriod] || trendMap[periodDefs[0].id] || null;
+    if (defPack) {
+      base.hasHeroTrend = true;
+      base.heroTrendDefaultPeriod = defPack.id;
+      base.heroTrendPills = periodDefs.filter((d) => Boolean(trendMap[d.id])).map((d) => ({ id: d.id, label: d.label }));
+      base._heroTrendMap = trendMap;
+      base.heroTrend = {
+        id: defPack.id,
+        header: defPack.header,
+        src: defPack.src,
+        changePctText: defPack.changePctText,
+        direction: defPack.direction,
+        highText: defPack.highText,
+        lowText: defPack.lowText,
+        startDateText: defPack.startDateText,
+        endDateText: defPack.endDateText,
+      };
+      heroSpark = defPack.src;
+    }
+  }
+
   const rawHeroKlines = item.market === "gold"
     ? ((raw.klines && raw.klines.international) || (snapshot && snapshot.gold && snapshot.gold.klines && snapshot.gold.klines.international) || [])
     : ((item.market === "us" || item.market === "a" || item.market === "hk" || item.market === "guru-stock") && Array.isArray(raw.klines) ? raw.klines : []);
   const minHeroKlines = (item.market === "hk" || item.market === "guru-stock") ? 3 : 8;
   if (Array.isArray(rawHeroKlines) && rawHeroKlines.length >= minHeroKlines) {
     const fmtK = (v) => `${kPrefix}${Number(v).toFixed(kDigits)}`;
-    const heroEndIso = String(raw.priceAsOf || raw.asOf || (snapshot && snapshot.updatedAt) || "");
     const dSrc = klineSvg(rawHeroKlines, { width: 640, height: 204, maxBars: 42, buyPrice: kBuyRef, sellPrice: kSellRef });
     const dPack = buildKlineInteractive(rawHeroKlines, { width: 640, height: 204, maxBars: 42, endDate: heroEndIso, buyPrice: kBuyRef, sellPrice: kSellRef, prefix: kPrefix, digits: kDigits });
     const dMeta = computeKlineMeta(rawHeroKlines, 42);
@@ -4839,20 +4903,6 @@ function detailView(item, snapshot) {
       ma5Text: wMeta.ma5 != null ? `5周均 ${fmtK(wMeta.ma5)}` : "",
       ma20Text: wMeta.ma20 != null ? `20周均 ${fmtK(wMeta.ma20)}` : "",
     } : null;
-    const kCard = dSrc ? withChartMeta({
-      kind: "line",
-      title: item.market === "hk" ? "上市后日K蜡烛与发行价对照图" : "近期日K蜡烛与双均线量能图",
-      src: dSrc,
-      lowLabel: dMeta ? `区间低 ${fmtK(dMeta.low)}` : "",
-      latestLabel: kBuyRef && item.market === "hk" ? `发行价 ${fmtK(kBuyRef)}` : (dMeta && dMeta.ma20 != null ? `20日均线 ${fmtK(dMeta.ma20)}` : ""),
-      highLabel: dMeta ? `区间高 ${fmtK(dMeta.high)}` : "",
-    }) : null;
-    if (kCard && Array.isArray(base.trendCharts)) {
-      base.trendCharts.unshift(kCard);
-    }
-    if (kCard && item.market === "hk" && Array.isArray(base.sellCharts)) {
-      base.sellCharts.unshift(kCard);
-    }
   }
   base.heroSpark = heroSpark;
   base.heroSparkLegend = heroSparkLegend;
@@ -5571,7 +5621,22 @@ function buildShareCardText(view, dataAsOf) {
   return lines.filter(Boolean).join("\n");
 }
 
-function slimViewForSetData(view, activeModule = "overview", heroChartMode = "dayK") {
+function buildHeroTrendDisplay(pack) {
+  if (!pack || !pack.src) return null;
+  return {
+    id: pack.id,
+    header: pack.header || "走势",
+    src: pack.src,
+    changePctText: pack.changePctText || "",
+    direction: pack.direction || "flat",
+    highText: pack.highText || "",
+    lowText: pack.lowText || "",
+    startDateText: pack.startDateText || "",
+    endDateText: pack.endDateText || "",
+  };
+}
+
+function slimViewForSetData(view, activeModule = "overview", heroChartMode = "line", heroTrendPeriod = "") {
   if (!view || typeof view !== "object") return {};
   const {
     charts,
@@ -5589,6 +5654,7 @@ function slimViewForSetData(view, activeModule = "overview", heroChartMode = "da
     usPriceChart,
     _heroDailyPoints,
     _heroWeeklyPoints,
+    _heroTrendMap,
     ...slim
   } = view;
   const needsEvidence = ["evidence", "finance", "research", "source", "risk", "summary"].includes(activeModule);
@@ -5603,12 +5669,24 @@ function slimViewForSetData(view, activeModule = "overview", heroChartMode = "da
   if (activeModule !== "dynamics" || slim.dynamics === undefined) {
     slim.dynamics = null;
   }
-  if (slim.hasHeroKline) {
-    const showWeek = heroChartMode === "weekK" && slim.hasHeroWeekKline !== false;
-    const showLine = heroChartMode === "line";
+  if (_heroTrendMap) {
+    const pKey = (heroTrendPeriod && _heroTrendMap[heroTrendPeriod])
+      ? heroTrendPeriod
+      : (view.heroTrendDefaultPeriod || "3m");
+    slim.heroTrend = buildHeroTrendDisplay(_heroTrendMap[pKey]);
+  }
+  if (slim.hasHeroKline || slim.hasHeroTrend) {
+    const showLine = heroChartMode === "line" && Boolean(slim.hasHeroTrend);
+    const showWeek = !showLine && heroChartMode === "weekK" && slim.hasHeroWeekKline !== false;
+    const showDay = !showLine && !showWeek;
     if (!showWeek) slim.heroKlineWeeklySrc = "";
-    if (!showLine) slim.heroSpark = "";
-    if (showWeek || showLine) slim.heroKlineDailySrc = "";
+    if (!showDay) slim.heroKlineDailySrc = "";
+    if (showLine) {
+      slim.heroSpark = "";
+    } else if (slim.heroTrend) {
+      slim.heroTrend = { ...slim.heroTrend, src: "" };
+      slim.heroSpark = "";
+    }
   }
   return slim;
 }
@@ -5692,7 +5770,9 @@ Page({
     dividendCalcView: null,
     hkCalcMode: "cash1",
     hkIpoCalcView: null,
-    heroChartMode: "dayK",
+    heroChartMode: "line",
+    heroTrendPeriod: "3m",
+    heroTrendHover: null,
     heroKlineHover: null,
     displayMode: "simple",
     posterBusy: false,
@@ -5702,21 +5782,91 @@ Page({
   },
   togglePricePlan() { this.setData({ pricePlanOpen: !this.data.pricePlanOpen }); },
   toggleOverviewMore() { this.setData({ overviewMoreOpen: !this.data.overviewMoreOpen }); },
+  switchHeroTrendPeriod(event) {
+    const period = String(event.currentTarget.dataset.period || "");
+    const full = this._fullView;
+    const pack = period && full && full._heroTrendMap && full._heroTrendMap[period];
+    if (!pack) return;
+    if (this.data.heroChartMode === "line" && this.data.heroTrendPeriod === period && this.data.view.heroTrend && this.data.view.heroTrend.src) return;
+    this.setData({
+      heroChartMode: "line",
+      heroTrendPeriod: period,
+      heroTrendHover: null,
+      heroKlineHover: null,
+      "view.heroTrend": buildHeroTrendDisplay(pack),
+    });
+  },
   switchHeroChartMode(event) {
     const mode = String(event.currentTarget.dataset.mode || "dayK");
     if (!mode || mode === this.data.heroChartMode) return;
-    const patch = { heroChartMode: mode, heroKlineHover: null };
+    const patch = { heroChartMode: mode, heroKlineHover: null, heroTrendHover: null };
     const full = this._fullView;
-    if (full && full.hasHeroKline) {
+    if (mode === "line") {
+      const pKey = (full && full._heroTrendMap && full._heroTrendMap[this.data.heroTrendPeriod])
+        ? this.data.heroTrendPeriod
+        : (full && full.heroTrendDefaultPeriod);
+      const pack = pKey && full && full._heroTrendMap && full._heroTrendMap[pKey];
+      if (pack) {
+        patch.heroTrendPeriod = pKey;
+        patch["view.heroTrend"] = buildHeroTrendDisplay(pack);
+      } else if (full && full.heroSpark && !this.data.view.heroSpark) {
+        patch["view.heroSpark"] = full.heroSpark;
+      }
+    } else if (full && full.hasHeroKline) {
       if (mode === "weekK" && full.hasHeroWeekKline !== false && full.heroKlineWeeklySrc && !this.data.view.heroKlineWeeklySrc) {
         patch["view.heroKlineWeeklySrc"] = full.heroKlineWeeklySrc;
-      } else if (mode === "line" && full.heroSpark && !this.data.view.heroSpark) {
-        patch["view.heroSpark"] = full.heroSpark;
       } else if ((mode === "dayK" || (mode === "weekK" && full.hasHeroWeekKline === false)) && full.heroKlineDailySrc && !this.data.view.heroKlineDailySrc) {
         patch["view.heroKlineDailySrc"] = full.heroKlineDailySrc;
       }
     }
     this.setData(patch);
+  },
+  onHeroTrendTouch(event) {
+    if (this.data.heroChartMode !== "line") return;
+    const full = this._fullView;
+    const pack = full && full._heroTrendMap && full._heroTrendMap[this.data.heroTrendPeriod];
+    const points = (pack && pack.points) || [];
+    if (!points.length) return;
+    const touch = (event.touches && event.touches[0])
+      || (event.changedTouches && event.changedTouches[0])
+      || event.detail;
+    const clientX = touch && (touch.clientX ?? touch.pageX ?? touch.x);
+    if (clientX == null || !Number.isFinite(Number(clientX))) return;
+    if (this._heroTrendHideTimer) {
+      clearTimeout(this._heroTrendHideTimer);
+      this._heroTrendHideTimer = null;
+    }
+    const applyPick = (rect) => {
+      if (!rect || !(rect.width > 0)) return;
+      const picked = pickTrendPoint(points, Number(clientX), rect.left, rect.width);
+      if (!picked) return;
+      if (this.data.heroTrendHover && this.data.heroTrendHover.index === picked.index) return;
+      this.setData({ heroTrendHover: picked });
+    };
+    if (this._heroTrendRect && this._heroTrendRect.width > 0) {
+      applyPick(this._heroTrendRect);
+      return;
+    }
+    if (typeof wx !== "undefined" && wx && typeof wx.createSelectorQuery === "function") {
+      wx.createSelectorQuery()
+        .in(this)
+        .select("#det-tstage")
+        .boundingClientRect((rect) => {
+          if (rect && rect.width > 0) {
+            this._heroTrendRect = rect;
+            applyPick(rect);
+          }
+        })
+        .exec();
+    }
+  },
+  onHeroTrendEnd() {
+    if (!this.data.heroTrendHover) return;
+    if (this._heroTrendHideTimer) clearTimeout(this._heroTrendHideTimer);
+    this._heroTrendHideTimer = setTimeout(() => {
+      this._heroTrendHideTimer = null;
+      if (this.data.heroTrendHover) this.setData({ heroTrendHover: null });
+    }, 2400);
   },
   onHeroKlineTouch(event) {
     if (this.data.heroChartMode === "line") return;
@@ -5768,6 +5918,7 @@ Page({
   },
   onUnload() {
     if (this._heroKlineHideTimer) clearTimeout(this._heroKlineHideTimer);
+    if (this._heroTrendHideTimer) clearTimeout(this._heroTrendHideTimer);
   },
   onLoad(options = {}) {
     this._detailItem = null;
@@ -5775,6 +5926,7 @@ Page({
     this._trackedDetailKey = "";
     this._renderedKey = "";
     this._heroKlineRect = null;
+    this._heroTrendRect = null;
     this._skipFirstShow = true;
     const displayMode = getDisplayMode();
     const market = options.market || "hk";
@@ -5821,6 +5973,10 @@ Page({
         loadError: "",
         snapshotReviewAt,
       });
+      if (typeof wx !== "undefined" && wx && typeof wx.canIUse === "function" && typeof setTimeout === "function") {
+        setTimeout(() => this.refresh(), 0);
+        return;
+      }
     }
     this.refresh();
   },
@@ -5882,10 +6038,14 @@ Page({
       if (!force && this._renderedKey && versionKey && versionKey === this._renderedKey) return;
       this._renderedKey = versionKey;
       this._latestSnapshot = snapshot;
-      const freshness = freshnessBanner(source, meta.kind);
       const reqMarket = this._targetMarket || this.data.market;
       const reqId = this._targetId != null ? this._targetId : this.data.id;
       let dataAsOf = marketReferenceAsOf(snapshot, reqMarket, meta.kind);
+      let freshness = freshnessBanner(source, meta.kind, {
+        market: reqMarket,
+        updatedAt: snapshot && snapshot.updatedAt,
+        closeDate: dataAsOf,
+      });
       try {
         const item = findItem(snapshot, reqMarket, reqId);
         if (!item) {
@@ -5902,6 +6062,11 @@ Page({
           return;
         }
         dataAsOf = marketReferenceAsOf(snapshot, item.market, meta.kind, item);
+        freshness = freshnessBanner(source, meta.kind, {
+          market: item.market,
+          updatedAt: snapshot && snapshot.updatedAt,
+          closeDate: dataAsOf,
+        });
         const view = getCachedDetailView(item, snapshot, versionKey);
         this._detailItem = item;
         this._fullView = view;
@@ -5909,6 +6074,12 @@ Page({
         const activeModule = this.data.ready && (view.modules || []).some((m) => m.id === this.data.activeModule)
           ? this.data.activeModule
           : firstModuleId;
+        const effectivePeriod = (view._heroTrendMap && view._heroTrendMap[this.data.heroTrendPeriod])
+          ? this.data.heroTrendPeriod
+          : (view.heroTrendDefaultPeriod || "3m");
+        const effectiveChartMode = (!view.hasHeroTrend && view.hasHeroKline && this.data.heroChartMode === "line")
+          ? "dayK"
+          : this.data.heroChartMode;
         const fullCharts = chartsForModule(view, activeModule);
         const isCapped = CAPPED_CHART_MODULES.has(activeModule);
         const peerNav = buildPeerNav(snapshot, item);
@@ -5920,7 +6091,10 @@ Page({
           ready: true,
           loading: false,
           loadError: "",
-          view: slimViewForSetData(view, activeModule, this.data.heroChartMode),
+          heroChartMode: effectiveChartMode,
+          heroTrendPeriod: effectivePeriod,
+          heroTrendHover: null,
+          view: slimViewForSetData(view, activeModule, effectiveChartMode, effectivePeriod),
           peerNav,
           starred: isQuickStarred(item.market, item.id),
           dividendCalcView: view.dividendCalc ? this.formatDividendCalc(view.dividendCalc, this.data.dividendShares, this.data.dividendYears, this.data.dividendCostMode) : null,
@@ -6386,7 +6560,7 @@ Page({
   },
   openMember() {
     track("member_open", { from: "detail" });
-    openPage("/pages/member/index");
+    openPage("/pages/community/index?from=detail");
   },
   openWorkspace() {
     this.openSnapshotSheet();
@@ -6542,7 +6716,7 @@ Page({
             content: (error.message || "公开答案仍免费。会员用于持续跟踪、决策快照与节点提醒。") + "\n\n刚才只是预览，尚未保存成功。",
             confirmText: "查看会员",
             success: (result) => {
-              if (result.confirm) openPage("/pages/member/index");
+              if (result.confirm) openPage("/pages/community/index?from=detail");
             },
           });
           return;

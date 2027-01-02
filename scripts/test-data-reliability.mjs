@@ -869,27 +869,36 @@ test("0.8.6 cdn-transport resolves ESA edge-cacheable .json slice URLs, bypasses
         opts.success({
           statusCode: 200,
           data: { updatedAt: "2026-12-29T12:28:35.100Z", guruQuotes: { "00700.HK": { price: 510 } } },
-          header: { ETag: opts.url.endsWith("/boot.json") ? 'W/"boot-v1"' : 'W/"slice-v1"' },
+          header: { ETag: /\/boot\.json(?:\?|$)/.test(opts.url) ? 'W/"boot-v1"' : 'W/"slice-v1"' },
         });
       },
     },
   });
 
-  // 1. Both /mp/aurum/snapshot and /aurum/snapshot are valid sharded static-slice base URLs
+  // 1. Both /mp/aurum/snapshot (?v=092 ESA cache key) and /aurum/snapshot are valid sharded static-slice base URLs
   for (const base of ["https://wenyue-sz.com/mp/aurum/snapshot", "https://wenyue-sz.com/aurum/snapshot"]) {
+    const vSuffix = base.endsWith("/mp/aurum/snapshot") ? "?v=092" : "";
     assert.equal(transport.isValidCdnUrl(base), true);
     assert.equal(transport.isStaticSliceBaseUrl(base), true);
     assert.equal(transport.isShardedCdnUrl(base), true);
-    assert.equal(transport.resolveCdnRequestUrl(base, { market: "boot" }), `${base}/boot.json`);
-    assert.equal(transport.resolveCdnRequestUrl(base, { market: "hk" }), `${base}/hk.json`);
-    assert.equal(transport.resolveCdnRequestUrl(base, { market: "us" }), `${base}/us.json`);
-    assert.equal(transport.resolveCdnRequestUrl(base, { market: "a" }), `${base}/a.json`);
-    assert.equal(transport.resolveCdnRequestUrl(base, { market: "gold" }), `${base}/gold.json`);
-    assert.equal(transport.resolveCdnRequestUrl(base, { market: "guru" }), `${base}/guru.json`);
-    assert.equal(transport.resolveCdnRequestUrl(base, {}), `${base}/full.json`);
+    assert.equal(transport.resolveCdnRequestUrl(base, { market: "boot" }), `${base}/boot.json${vSuffix}`);
+    assert.equal(transport.resolveCdnRequestUrl(base, { market: "hk" }), `${base}/hk.json${vSuffix}`);
+    assert.equal(transport.resolveCdnRequestUrl(base, { market: "us" }), `${base}/us.json${vSuffix}`);
+    assert.equal(transport.resolveCdnRequestUrl(base, { market: "a" }), `${base}/a.json${vSuffix}`);
+    assert.equal(transport.resolveCdnRequestUrl(base, { market: "gold" }), `${base}/gold.json${vSuffix}`);
+    assert.equal(transport.resolveCdnRequestUrl(base, { market: "guru" }), `${base}/guru.json${vSuffix}`);
+    assert.equal(transport.resolveCdnRequestUrl(base, {}), `${base}/full.json${vSuffix}`);
     const forceUrl = transport.resolveCdnRequestUrl(base, { market: "a", force: true });
     assert.match(forceUrl, /^https:\/\/wenyue-sz\.com\/aurum\/api\/live-snapshot\?market=a&t=\d+$/);
   }
+  assert.equal(
+    transport.resolveCdnRequestUrl("https://wenyue-sz.com/mp/aurum/snapshot?foo=1", { market: "boot" }),
+    "https://wenyue-sz.com/mp/aurum/snapshot/boot.json?foo=1&v=092",
+  );
+  assert.equal(
+    transport.resolveCdnRequestUrl("https://wenyue-sz.com/mp/aurum/snapshot?v=custom", { market: "boot" }),
+    "https://wenyue-sz.com/mp/aurum/snapshot/boot.json?v=custom",
+  );
 
   // 2. Legacy dynamic API URL and single .json URL remain 100% compatible
   assert.equal(transport.isShardedCdnUrl("https://wenyue-sz.com/aurum/api/live-snapshot"), true);
@@ -904,7 +913,7 @@ test("0.8.6 cdn-transport resolves ESA edge-cacheable .json slice URLs, bypasses
   const edgeBase = "https://wenyue-sz.com/mp/aurum/snapshot";
   const boot1 = await transport.fetchBootFromCdn(edgeBase);
   assert.equal(boot1.ok, true);
-  assert.equal(requestedUrls.at(-1), `${edgeBase}/boot.json`);
+  assert.equal(requestedUrls.at(-1), `${edgeBase}/boot.json?v=092`);
 
   const boot2 = await transport.fetchBootFromCdn(edgeBase, { clientUpdatedAt: "2026-12-29T12:28:35.100Z" });
   assert.equal(boot2.ok, true);
@@ -914,7 +923,7 @@ test("0.8.6 cdn-transport resolves ESA edge-cacheable .json slice URLs, bypasses
 
   const guruRes = await transport.fetchSnapshotFromCdn(edgeBase, { market: "guru" });
   assert.equal(guruRes.ok, true);
-  assert.equal(requestedUrls.at(-1), `${edgeBase}/guru.json`);
+  assert.equal(requestedUrls.at(-1), `${edgeBase}/guru.json?v=092`);
   assert.equal(guruRes.data.guruQuotes["00700.HK"].price, 510);
 
   const forcedFull = await transport.fetchSnapshotFromCdn(edgeBase, { force: true });
@@ -931,7 +940,7 @@ test("0.8.6 cdn-transport resolves ESA edge-cacheable .json slice URLs, bypasses
     wx: {
       request(opts) {
         storeUrls.push(opts.url);
-        if (opts.url.endsWith("/boot.json")) {
+        if (/\/boot\.json(?:\?|$)/.test(opts.url)) {
           opts.success({
             statusCode: 200,
             data: { kind: "boot", status: "live", updatedAt: newer.updatedAt, revisionAt: newer.updatedAt, subs: { guru: "15家大佬持仓" } },
@@ -939,7 +948,7 @@ test("0.8.6 cdn-transport resolves ESA edge-cacheable .json slice URLs, bypasses
           });
           return;
         }
-        if (opts.url.endsWith("/guru.json")) {
+        if (/\/guru\.json(?:\?|$)/.test(opts.url)) {
           opts.success({
             statusCode: 200,
             data: {
@@ -985,8 +994,8 @@ test("0.8.6 cdn-transport resolves ESA edge-cacheable .json slice URLs, bypasses
     const out = [];
     e2eStore.loadSnapshot((s, src, m) => out.push({ snapshot: s, source: src, meta: m }), () => resolve(out), { market: "guru" });
   });
-  assert.ok(storeUrls.includes(`${edgeBase}/boot.json`), "store must check static boot.json first");
-  assert.ok(storeUrls.includes(`${edgeBase}/guru.json`), "store must fetch static guru.json slice");
+  assert.ok(storeUrls.includes(`${edgeBase}/boot.json?v=092`), "store must check static boot.json?v=092 first");
+  assert.ok(storeUrls.includes(`${edgeBase}/guru.json?v=092`), "store must fetch static guru.json?v=092 slice");
   assert.equal(guruUpdates.at(-1).snapshot.guruQuotes["00700.HK"].price, 525.5, "guru.json guruQuotes must propagate through store");
 
   await new Promise((resolve) => {

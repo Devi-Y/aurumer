@@ -10466,129 +10466,178 @@
 }
 
 /* ==========================================================================
-   0.9.0 全板块私行落地双通道卡 + 岳老师扫码弹窗
+   0.9.2 全板块轻奢珠光白双栏落地卡（Apple × 私行极简风格）+ 岳老师扫码弹窗
    ========================================================================== */
-/* ---------- 0.9.0 私行行动落地与线下交付双通道闭环卡 ---------- */
 .delivery-card {
   margin-top: 18rpx;
-  padding: 24rpx 24rpx 22rpx;
+  padding: 22rpx 24rpx 20rpx;
   border-radius: 24rpx;
-  background: linear-gradient(148deg, #0e2440 0%, #16375e 100%);
-  border: 1rpx solid rgba(224, 184, 121, 0.28);
-  box-shadow: 0 12rpx 28rpx rgba(14, 36, 64, 0.14);
+  background: linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%);
+  border: 1rpx solid rgba(198, 159, 98, 0.28);
+  box-shadow: 0 6rpx 20rpx rgba(16, 36, 55, 0.038);
 }
 
 .delivery-head {
   display: flex;
-  flex-direction: column;
-  gap: 6rpx;
-}
-
-.delivery-kicker {
-  color: #e9c687;
-  font-size: 21rpx;
-  font-weight: 720;
-  letter-spacing: 0.6rpx;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #efebe2;
 }
 
 .delivery-title {
-  color: #ffffff;
-  font-size: 30rpx;
-  font-weight: 780;
-  line-height: 1.32;
+  color: #102437;
+  font-size: 26rpx;
+  font-weight: 740;
+  line-height: 1.3;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.delivery-kicker {
+  color: #9a743b;
+  font-size: 21rpx;
+  font-weight: 640;
+  letter-spacing: 0.4rpx;
+  white-space: nowrap;
+  flex: none;
 }
 
 .delivery-channels {
   display: flex;
-  flex-direction: column;
-  gap: 14rpx;
-  margin-top: 18rpx;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  margin-top: 16rpx;
+}
+
+.delivery-vdiv {
+  width: 1rpx;
+  margin: 6rpx 20rpx;
+  background: #efebe2;
+  flex: none;
 }
 
 .delivery-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14rpx;
-  padding: 18rpx 20rpx;
-  border-radius: 18rpx;
-}
-
-.delivery-row.is-primary {
-  background: rgba(255, 255, 255, 0.10);
-  border: 1rpx solid rgba(255, 255, 255, 0.16);
-}
-
-.delivery-row.is-offline {
-  background: linear-gradient(135deg, #f3d7a3 0%, #e0b66d 100%);
-  border: 1rpx solid rgba(255, 244, 219, 0.65);
-  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.16);
-}
-
-.delivery-row-tap {
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.delivery-row-gold-tap {
-  opacity: 0.92;
-}
-
-.delivery-row-left {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6rpx;
-  flex: 1;
-  min-width: 0;
+  justify-content: space-between;
+  gap: 8rpx;
+  padding: 8rpx 6rpx;
+  border-radius: 12rpx;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.delivery-row.is-primary,
+.delivery-row.is-offline {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.delivery-row-tap {
+  background: #f4f7fb !important;
+}
+
+.delivery-row-gold-tap {
+  background: #fbf6ec !important;
 }
 
 .delivery-tag {
-  padding: 2rpx 12rpx;
-  border-radius: 999rpx;
-  font-size: 20rpx;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 21rpx;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 .delivery-tag.is-primary {
-  background: rgba(255, 255, 255, 0.14);
-  color: #dbe8f8;
+  background: transparent;
+  color: #3b6e9c;
 }
 
 .delivery-tag.is-offline {
-  background: #102a47;
-  color: #f6dcac;
+  background: transparent;
+  color: #9a6b26;
 }
 
 .delivery-row-title {
-  font-size: 26rpx;
-  line-height: 1.35;
+  font-size: 25rpx;
+  font-weight: 700;
+  line-height: 1.38;
+  color: #102437;
 }
 
-.delivery-row-title.is-primary {
-  color: #ffffff;
-  font-weight: 680;
-}
-
+.delivery-row-title.is-primary,
 .delivery-row-title.is-offline {
-  color: #0e233e;
-  font-weight: 780;
+  color: #102437;
+  font-weight: 700;
 }
 
 .delivery-row-go {
+  margin-top: 4rpx;
   flex: none;
   font-size: 23rpx;
+  font-weight: 680;
   white-space: nowrap;
 }
 
 .delivery-row-go.is-primary {
-  color: rgba(232, 241, 250, 0.88);
-  font-weight: 660;
+  color: #133a63;
 }
 
 .delivery-row-go.is-offline {
-  color: #0e233e;
-  font-weight: 800;
+  color: #8c5a20;
+}
+
+/* 大字模式（适老化）下自动堆叠为极简细线双行，零拥挤零套盒 */
+.mode-large .delivery-channels {
+  flex-direction: column;
+  margin-top: 6rpx;
+}
+
+.mode-large .delivery-vdiv {
+  display: none;
+}
+
+.mode-large .delivery-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 16rpx 4rpx;
+  border-radius: 0;
+}
+
+.mode-large .delivery-row.is-offline {
+  border-top: 1rpx solid #efebe2;
+}
+
+.mode-large .delivery-tag {
+  font-size: 24rpx;
+  flex: none;
+}
+
+.mode-large .delivery-row-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+}
+
+.mode-large .delivery-row-go {
+  margin-top: 0;
+  font-size: 26rpx;
 }
 
 /* ---------- 按需挂载岳老师微信二维码弹窗 ---------- */
@@ -10679,6 +10728,624 @@
   font-weight: 740;
 }
 
+/* ==========================================================================
+   0.9.2 美股深海蓝复利回报主卡 + 全板块极简渐变面积走势卡 + 名人收益率双柱看板
+   ========================================================================== */
+
+/* ---------- 1. 美股深海蓝私行复利回报主卡 (.us-index-board.us-pb-hero) ---------- */
+.us-index-board.us-pb-hero {
+  margin: 0 0 16rpx !important;
+  padding: 24rpx 24rpx 20rpx !important;
+  gap: 14rpx !important;
+  border-radius: 26rpx !important;
+  background: linear-gradient(145deg, #102B48 0%, #19426C 100%) !important;
+  border: 1rpx solid rgba(224, 184, 121, 0.28) !important;
+  box-shadow: 0 14rpx 30rpx rgba(16, 43, 72, 0.20) !important;
+  color: #ffffff;
+}
+
+.us-pb-hero .us-idx-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+  flex-wrap: nowrap;
+  padding-bottom: 14rpx;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.12);
+}
+
+.us-pb-hero .us-idx-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  flex-shrink: 0;
+}
+
+.us-pb-hero .us-idx-tab {
+  padding: 6rpx 13rpx !important;
+  border-radius: 999rpx !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: rgba(241, 245, 249, 0.88) !important;
+  font-size: 22rpx !important;
+  font-weight: 660 !important;
+  white-space: nowrap;
+}
+
+.us-pb-hero .us-idx-tab.is-active {
+  background: #E0B879 !important;
+  color: #102B48 !important;
+  font-weight: 780 !important;
+}
+
+.us-pb-live-quote {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6rpx;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.us-pb-hero .us-idx-big-price.us-pb-quote-px {
+  font-size: 25rpx !important;
+  font-weight: 760 !important;
+  color: #ffffff !important;
+  line-height: 1.2 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.us-pb-hero .us-idx-big-delta.us-pb-quote-chg {
+  font-size: 21rpx !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.us-pb-hero .us-pb-quote-chg.tone-up { color: #ff9c92 !important; }
+.us-pb-hero .us-pb-quote-chg.tone-down { color: #5de2a5 !important; }
+.us-pb-hero .us-pb-quote-chg.tone-flat { color: rgba(226, 236, 247, 0.78) !important; }
+
+.us-pb-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+}
+
+.us-pb-ctrl-row.is-second {
+  margin-top: -2rpx;
+}
+
+.us-pb-lbl {
+  color: rgba(232, 241, 250, 0.80);
+  font-size: 22rpx;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.us-pb-pills {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.us-pb-pill {
+  padding: 5rpx 15rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.11);
+  color: rgba(241, 245, 249, 0.90);
+  font-size: 22rpx;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.us-pb-pill.is-active {
+  background: #E0B879;
+  color: #102B48;
+  font-weight: 780;
+}
+
+.us-pb-pill.is-dim {
+  opacity: 0.56;
+}
+
+.us-pb-result {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  margin-top: 4rpx;
+}
+
+.us-pb-prompt {
+  color: rgba(232, 241, 250, 0.84);
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.us-pb-figure-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.us-pb-final {
+  color: #ffffff;
+  font-size: 54rpx;
+  font-weight: 840;
+  line-height: 1.06;
+  letter-spacing: -0.6rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+.us-pb-profit-col {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+
+.us-pb-profit {
+  font-size: 24rpx;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+}
+
+.us-pb-profit.tone-up { color: #ff9c92; }
+.us-pb-profit.tone-down { color: #5de2a5; }
+.us-pb-profit.tone-flat { color: rgba(232, 241, 250, 0.88); }
+
+.us-pb-cagr {
+  padding: 3rpx 12rpx;
+  border-radius: 999rpx;
+  background: rgba(224, 184, 121, 0.18);
+  color: #f6dcac;
+  font-size: 21rpx;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.us-pb-fallback-note {
+  color: #f6dcac;
+  font-size: 20rpx;
+  font-weight: 560;
+  line-height: 1.35;
+}
+
+.us-pb-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  margin-top: 4rpx;
+  padding: 14rpx 14rpx 12rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1rpx solid rgba(255, 255, 255, 0.10);
+}
+
+.us-pb-cmp-title {
+  color: rgba(232, 241, 250, 0.76);
+  font-size: 20rpx;
+  font-weight: 620;
+  margin-bottom: 2rpx;
+}
+
+.us-pb-cmp-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 8rpx 10rpx;
+  border-radius: 12rpx;
+  border: 1rpx solid transparent;
+}
+
+.us-pb-cmp-row.is-active {
+  background: rgba(224, 184, 121, 0.14);
+  border-color: rgba(224, 184, 121, 0.34);
+}
+
+.us-pb-cmp-tap {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.us-pb-cmp-name {
+  flex: none;
+  width: 172rpx;
+  color: rgba(241, 245, 249, 0.90);
+  font-size: 21rpx;
+  font-weight: 640;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.us-pb-cmp-row.is-active .us-pb-cmp-name {
+  color: #f6dcac;
+  font-weight: 740;
+}
+
+.us-pb-cmp-track {
+  flex: 1;
+  min-width: 60rpx;
+  height: 12rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.us-pb-cmp-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.us-pb-cmp-fill.is-gold {
+  background: linear-gradient(90deg, #d8a95f 0%, #f5d89e 100%);
+}
+
+.us-pb-cmp-val {
+  flex: none;
+  width: 102rpx;
+  text-align: right;
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 740;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.us-pb-cmp-pct {
+  flex: none;
+  width: 86rpx;
+  text-align: right;
+  font-size: 21rpx;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.us-pb-cmp-pct.tone-up { color: #ff9c92; }
+.us-pb-cmp-pct.tone-down { color: #5de2a5; }
+.us-pb-cmp-pct.tone-flat { color: rgba(226, 236, 247, 0.78); }
+
+.us-pb-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-top: 2rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.12);
+}
+
+.us-pb-disclaimer {
+  flex: 1;
+  min-width: 0;
+  color: rgba(226, 236, 247, 0.62);
+  font-size: 19rpx;
+  line-height: 1.38;
+}
+
+.us-pb-detail-link {
+  flex: none;
+  color: #f3cf92 !important;
+  font-size: 22rpx !important;
+  font-weight: 720 !important;
+  white-space: nowrap;
+}
+
+/* ---------- 2. 紧贴主卡下方的白底极简面积走势卡 & 全站统一走势头/高低条 ---------- */
+.us-trend-card {
+  margin: 0 0 20rpx;
+  padding: 22rpx 24rpx 18rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(15, 41, 71, 0.06);
+  box-shadow: 0 6rpx 20rpx rgba(15, 41, 71, 0.032);
+}
+
+.trend-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+  margin-bottom: 12rpx;
+  flex-wrap: nowrap;
+}
+
+.trend-card-left {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.trend-card-name {
+  color: #102437;
+  font-size: 26rpx;
+  font-weight: 760;
+  white-space: nowrap;
+}
+
+.trend-card-ret {
+  font-size: 26rpx;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.trend-card-ret.is-up { color: #d84a3a; }
+.trend-card-ret.is-down { color: #198f5e; }
+.trend-card-ret.is-flat { color: #64748b; }
+
+.trend-card-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  margin-top: 8rpx;
+  margin-bottom: 8rpx;
+}
+
+.trend-card-hint {
+  color: #8b95a5;
+  font-size: 20rpx;
+  white-space: nowrap;
+}
+
+.kline-sub-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.kline-sub-pill {
+  padding: 3rpx 12rpx;
+  border-radius: 999rpx;
+  background: #f1f4f8;
+  color: #5b6877;
+  font-size: 20rpx;
+  font-weight: 660;
+  white-space: nowrap;
+}
+
+.kline-sub-pill.is-active {
+  background: #133a63;
+  color: #ffffff;
+}
+
+.us-trend-card .kmode-pills,
+.gold-panel .kmode-pills,
+.a-fund-card .kmode-pills {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2rpx;
+  padding: 4rpx !important;
+  border-radius: 12rpx !important;
+  background: #f2efe9 !important;
+}
+
+.us-trend-card .kmode-pill,
+.gold-panel .kmode-pill,
+.a-fund-card .kmode-pill {
+  padding: 5rpx 11rpx !important;
+  border-radius: 9rpx !important;
+  font-size: 21rpx !important;
+  font-weight: 660 !important;
+  white-space: nowrap;
+}
+
+.us-idx-area-img.is-trend,
+.a-fund-trend-img {
+  width: 100%;
+  height: 220rpx;
+  display: block;
+  border-radius: 12rpx;
+}
+
+.gold-panel .gold-chart {
+  margin-top: 10rpx;
+}
+
+.gold-panel .gold-chart-img {
+  width: 100%;
+  height: 220rpx;
+  display: block;
+  border-radius: 12rpx;
+}
+
+.trend-meta-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  margin-top: 8rpx;
+  padding: 0 4rpx;
+  color: #64748b;
+  font-size: 21rpx;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-meta-hilo {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trend-meta-dates {
+  flex: none;
+  color: #8b95a5;
+  white-space: nowrap;
+}
+
+.us-trend-card .us-macro-hairline {
+  margin-top: 14rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx solid #efece6;
+}
+
+/* ---------- 3. 名人持仓：年化微标胶囊 + 排序条 + 双柱业绩看板 ---------- */
+.guru-pills-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  margin: 10rpx 0 8rpx;
+}
+
+.guru-pills-summary {
+  color: #64748b;
+  font-size: 21rpx;
+  font-weight: 580;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guru-pill-sort {
+  display: inline-flex;
+  align-items: center;
+  padding: 3rpx;
+  border-radius: 999rpx;
+  background: #f2efe9;
+  gap: 2rpx;
+  flex-shrink: 0;
+}
+
+.guru-pill-sort-btn {
+  padding: 5rpx 14rpx;
+  border-radius: 999rpx;
+  color: #5b6877;
+  font-size: 21rpx;
+  font-weight: 660;
+  white-space: nowrap;
+}
+
+.guru-pill-sort-btn.is-active {
+  background: #133a63;
+  color: #ffffff;
+  font-weight: 740;
+}
+
+.guru-pills .guru-pill-perf {
+  color: #9a6b26;
+  font-size: 20rpx;
+  font-weight: 740;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.guru-pills .guru-pill.is-active .guru-pill-perf {
+  color: #f5d79e;
+}
+
+.guru-pb-meta-line {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.guru-pb-meta-item {
+  color: rgba(232, 241, 250, 0.86);
+  font-size: 22rpx;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.guru-yield-board {
+  display: flex;
+  align-items: stretch;
+  margin-top: 16rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1rpx solid rgba(224, 184, 121, 0.24);
+}
+
+.guru-yield-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.guru-yield-vdiv {
+  width: 1rpx;
+  margin: 4rpx 16rpx;
+  background: rgba(255, 255, 255, 0.16);
+  flex: none;
+}
+
+.guru-yield-k {
+  color: rgba(226, 236, 247, 0.78);
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.guru-yield-v {
+  font-size: 34rpx;
+  font-weight: 820;
+  line-height: 1.18;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guru-yield-v.tone-gold { color: #f3cf92; }
+.guru-yield-v.tone-up { color: #ff9c92; }
+.guru-yield-v.tone-down { color: #5de2a5; }
+.guru-yield-v.tone-muted {
+  color: rgba(232, 241, 250, 0.90);
+  font-size: 27rpx;
+  font-weight: 740;
+}
+
+.guru-yield-sub {
+  color: rgba(226, 236, 247, 0.72);
+  font-size: 19rpx;
+  font-weight: 540;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guru-pb-honesty {
+  display: block;
+  margin-top: 10rpx;
+  padding: 7rpx 14rpx;
+  border-radius: 10rpx;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
+  font-size: 20rpx;
+  font-weight: 620;
+  line-height: 1.38;
+}
+
+.guru-pb-basis {
+  display: block;
+  margin-top: 10rpx;
+  color: rgba(226, 236, 247, 0.56);
+  font-size: 19rpx;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
 @media (max-width: 340px) {
   .gold-pb-seg .gold-quote-button.gold-pb-seg-btn { min-width: 90rpx; padding: 6rpx 12rpx; }
   .gold-pb-seg-lbl { font-size: 21rpx; }
@@ -10693,11 +11360,30 @@
   .gold-panel .gold-headline { font-size: 25rpx; }
   .gold-chan-badge { width: 48rpx; height: 48rpx; font-size: 23rpx; }
   .delivery-card { padding: 20rpx 18rpx; }
-  .delivery-title { font-size: 27rpx; }
-  .delivery-row { padding: 14rpx 16rpx; }
-  .delivery-row-title { font-size: 24rpx; }
+  .delivery-title { font-size: 25rpx; }
+  .delivery-channels { flex-direction: column; margin-top: 6rpx; }
+  .delivery-vdiv { display: none; }
+  .delivery-row { flex-direction: row; align-items: center; justify-content: space-between; padding: 14rpx 4rpx; border-radius: 0; gap: 10rpx; }
+  .delivery-row.is-offline { border-top: 1rpx solid #efebe2; }
+  .delivery-row-title { flex: 1; min-width: 0; font-size: 24rpx; }
+  .delivery-row-go { margin-top: 0; font-size: 22rpx; }
+  .us-pb-hero { padding: 20rpx 18rpx 18rpx !important; }
+  .us-pb-hero .us-idx-tab { padding: 5rpx 10rpx !important; font-size: 20rpx !important; }
+  .us-pb-hero .us-idx-big-price.us-pb-quote-px { font-size: 22rpx !important; }
+  .us-pb-hero .us-idx-big-delta.us-pb-quote-chg { font-size: 19rpx !important; }
+  .us-pb-pill { padding: 5rpx 11rpx; font-size: 20rpx; }
+  .us-pb-final { font-size: 46rpx; }
+  .us-pb-cmp-name { width: 146rpx; font-size: 20rpx; }
+  .us-pb-cmp-val { width: 90rpx; font-size: 20rpx; }
+  .us-pb-cmp-pct { width: 76rpx; font-size: 19rpx; }
+  .us-trend-card .kmode-pill,
+  .gold-panel .kmode-pill,
+  .a-fund-card .kmode-pill { padding: 4rpx 8rpx !important; font-size: 19rpx !important; }
+  .trend-card-name, .trend-card-ret { font-size: 23rpx; }
   .guru-pb-hero .guru-conc-name-hero { font-size: 28rpx; }
   .guru-pb-size { font-size: 30rpx; }
+  .guru-yield-v { font-size: 28rpx; }
+  .guru-yield-v.tone-muted { font-size: 24rpx; }
   .guru-pb-hero .guru-pb-donut-wrap,
   .guru-pb-hero .guru-conc-donut-img { width: 126rpx !important; height: 126rpx !important; }
   .guru-holds-filter { padding: 7rpx 12rpx; font-size: 20rpx; }
@@ -10718,10 +11404,12 @@
   .gold-chan-luxury .gold-chan-entry-title { font-size: 15px; }
   .gold-chan-luxury .gold-chan-entry-sub { font-size: 13px; }
   .gold-chan-luxury .gold-chan-entry-cta { font-size: 13px; }
-  .delivery-card { max-width: 880px; margin-left: auto; margin-right: auto; padding: 18px 20px; border-radius: 18px; }
-  .delivery-title { font-size: 17px; }
+  .delivery-card { max-width: 880px; margin-left: auto; margin-right: auto; padding: 16px 20px; border-radius: 18px; }
+  .delivery-title { font-size: 16px; }
   .delivery-row-title { font-size: 14px; }
+  .us-pb-final { font-size: 34px; }
   .guru-pb-hero .guru-conc-name-hero { font-size: 18px; }
   .guru-pb-size { font-size: 20px; }
+  .guru-yield-v { font-size: 22px; }
   .guru-hist-big { font-size: 26px; }
 }

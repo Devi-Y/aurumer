@@ -119,8 +119,8 @@
       "id": "gold-sge",
       "name": "上海黄金交易所 Au99.99",
       "url": "https://www.sge.com.cn/sjzx/quotation_daily_new",
-      "ok": true,
-      "error": null
+      "ok": false,
+      "error": "SGE returned an empty declared history page"
     }
   ],
   "us": {
@@ -19747,16 +19747,6 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm"
       },
       {
-        "symbol": "ARM",
-        "form": "6-K",
-        "filingDate": "2026-12-23",
-        "items": "",
-        "labels": [
-          "境外发行人公告"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000161/arm-20261223.htm"
-      },
-      {
         "symbol": "TSM",
         "form": "6-K",
         "filingDate": "2026-12-23",
@@ -19765,6 +19755,16 @@
           "境外发行人公告"
         ],
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000884/tsm-monthend6kx20261223.htm"
+      },
+      {
+        "symbol": "ARM",
+        "form": "6-K",
+        "filingDate": "2026-12-23",
+        "items": "",
+        "labels": [
+          "境外发行人公告"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000161/arm-20261223.htm"
       },
       {
         "symbol": "CRWD",
@@ -19920,16 +19920,6 @@
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-20261209.htm"
       },
       {
-        "symbol": "META",
-        "form": "8-K",
-        "filingDate": "2026-12-08",
-        "items": "5.02",
-        "labels": [
-          "董事或高管变动"
-        ],
-        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm"
-      },
-      {
         "symbol": "AMD",
         "form": "8-K",
         "filingDate": "2026-12-08",
@@ -19938,6 +19928,16 @@
           "董事或高管变动"
         ],
         "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000223/amd-20261202.htm"
+      },
+      {
+        "symbol": "META",
+        "form": "8-K",
+        "filingDate": "2026-12-08",
+        "items": "5.02",
+        "labels": [
+          "董事或高管变动"
+        ],
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm"
       },
       {
         "symbol": "TSLA",
@@ -20056,13 +20056,13 @@
         "returnedCount": 1,
         "truncated": false
       },
-      "PLTR": {
+      "META": {
         "status": "complete",
         "since": "2026-12-03",
         "fetchedAt": "2027-01-02T10:11:22.717Z",
         "error": null,
-        "matchedCount": 0,
-        "returnedCount": 0,
+        "matchedCount": 1,
+        "returnedCount": 1,
         "truncated": false
       },
       "META": {
@@ -20101,13 +20101,22 @@
         "returnedCount": 2,
         "truncated": false
       },
-      "ARM": {
+      "PLTR": {
         "status": "complete",
         "since": "2026-12-03",
         "fetchedAt": "2027-01-02T10:11:22.717Z",
         "error": null,
-        "matchedCount": 1,
-        "returnedCount": 1,
+        "matchedCount": 0,
+        "returnedCount": 0,
+        "truncated": false
+      },
+      "TSLA": {
+        "status": "complete",
+        "since": "2026-12-02",
+        "fetchedAt": "2027-01-01T23:17:37.733Z",
+        "error": null,
+        "matchedCount": 2,
+        "returnedCount": 2,
         "truncated": false
       },
       "COIN": {
@@ -114569,8 +114578,8 @@
         "id": "gold-sge",
         "name": "上海黄金交易所 Au99.99",
         "url": "https://www.sge.com.cn/sjzx/quotation_daily_new",
-        "ok": true,
-        "error": null
+        "ok": false,
+        "error": "SGE returned an empty declared history page"
       }
     ],
     "klines": {
@@ -134079,7 +134088,7 @@
           },
           {
             "date": "12-18",
-            "pct": 0.55
+            "pct": 0
           },
           {
             "date": "12-21",

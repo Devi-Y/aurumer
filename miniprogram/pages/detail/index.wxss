@@ -179,8 +179,12 @@
 
 .apple-stat-k {
   flex: none;
+  width: 100%;
+  overflow: hidden;
   color: #64748b;
   font-size: 24rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .apple-stat-v {
@@ -1187,7 +1191,7 @@
 .action-row + .action-row,
 .analysis-block + .analysis-block { border-top: 1rpx solid #edeef0; }
 .fact-row text:first-child,
-.action-row text:first-child { width: 170rpx; flex: none; color: #73767c; }
+.action-row text:first-child { width: 170rpx; flex: none; color: #73767c; white-space: nowrap; }
 .fact-row text:last-child,
 .action-row text:last-child {
   min-width: 0;
@@ -1701,6 +1705,7 @@
   color: #133a63;
   font-size: 24rpx;
   font-weight: 660;
+  white-space: nowrap;
 }
 
 .peer-nav-name {
@@ -1720,6 +1725,7 @@
   font-size: 24rpx;
   font-weight: 620;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* 韭圈儿式一键研报分享条 */
@@ -1903,6 +1909,7 @@
   font-size: 24rpx;
   font-weight: 620;
   text-align: center;
+  white-space: nowrap;
 }
 
 .div-calc-pill.is-active {
@@ -1931,6 +1938,7 @@
 .div-calc-k {
   color: #64748b;
   font-size: 24rpx;
+  white-space: nowrap;
 }
 
 .div-calc-v {
@@ -1938,6 +1946,9 @@
   font-size: 32rpx;
   font-weight: 740;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .div-calc-v.is-sub {
@@ -2005,6 +2016,7 @@
 .period-label {
   color: #64748b;
   font-size: 24rpx;
+  white-space: nowrap;
 }
 
 .period-val {
@@ -2012,6 +2024,7 @@
   font-size: 24rpx;
   font-weight: 720;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .period-val.is-up { color: #c2412d; }
@@ -2266,19 +2279,27 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 12rpx;
 }
 
 .health-bar-k {
+  min-width: 0;
+  overflow: hidden;
   color: #475569;
   font-size: 25rpx;
   font-weight: 660;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .health-bar-v {
+  flex: none;
   color: #0f172a;
   font-size: 26rpx;
   font-weight: 760;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .health-bar-v.tone-good { color: #133a63; }
@@ -2367,6 +2388,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: nowrap;
   gap: 12rpx;
   margin-bottom: 10rpx;
 }
@@ -2375,9 +2397,10 @@
   flex: none;
   padding: 6rpx 16rpx;
   border-radius: 999rpx;
-  font-size: 25rpx;
+  font-size: 24rpx;
   font-weight: 780;
   line-height: 1.3;
+  white-space: nowrap;
   background: #edf2fb;
   color: #133a63;
 }
@@ -2661,15 +2684,18 @@
   padding: 0 22rpx 14rpx;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: nowrap;
   gap: 10rpx;
 }
 
 .cost-mode-pills {
   display: flex;
+  flex-wrap: nowrap;
   gap: 8rpx;
 }
 
 .cost-mode-pill {
+  flex: none;
   padding: 6rpx 16rpx;
   border-radius: 999rpx;
   border: 1rpx solid #dbe6f7;
@@ -2677,6 +2703,7 @@
   color: #475569;
   font-size: 24rpx;
   font-weight: 660;
+  white-space: nowrap;
 }
 
 .cost-mode-pill.is-active {
@@ -2689,9 +2716,10 @@
 .div-yield-badge {
   flex: none;
   color: #0b7a48;
-  font-size: 25rpx;
+  font-size: 24rpx;
   font-weight: 780;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* ---------- 0.4.7 高级图表矩阵（环形扇形图 / 仪表盘 / 双柱对比 / 同业对标） × 全终端自适应 ---------- */
@@ -2942,20 +2970,27 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  flex-wrap: nowrap;
   gap: 12rpx;
 }
 
 .cmp-row-label {
+  min-width: 0;
+  overflow: hidden;
   color: #334155;
   font-size: 25rpx;
   font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cmp-row-vals {
+  flex: none;
   color: #64748b;
   font-size: 24rpx;
   font-weight: 680;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .cmp-self-v {
@@ -3138,6 +3173,7 @@
   color: #475569;
   font-size: 24rpx;
   font-weight: 660;
+  white-space: nowrap;
 }
 
 .pentagon-dim-v {
@@ -3348,14 +3384,14 @@
 .ref-plan-rows {
   display: flex;
   flex-direction: row !important;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8rpx;
   margin-top: 8rpx;
 }
 
 .ref-plan-row {
-  flex: 1 1 28%;
-  min-width: 152rpx;
+  flex: 1 1 0;
+  min-width: 0;
   flex-direction: column !important;
   align-items: flex-start !important;
   padding: 10rpx 8rpx !important;
@@ -3363,22 +3399,36 @@
 }
 
 .ref-plan-k {
+  width: 100%;
+  overflow: hidden;
   font-size: 24rpx !important;
   color: #64748b !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ref-plan-right {
+  width: 100%;
+  min-width: 0;
   align-items: flex-start !important;
   text-align: left !important;
 }
 
 .ref-plan-v {
+  width: 100%;
+  overflow: hidden;
   font-size: 24rpx !important;
   letter-spacing: -0.4rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ref-plan-note {
-  font-size: 24rpx !important;
+  width: 100%;
+  overflow: hidden;
+  font-size: 23rpx !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .apple-stats-grid {
@@ -3714,29 +3764,41 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: nowrap;
   gap: 12rpx;
 }
 .det-gh-name-wrap {
   display: flex;
   align-items: center;
   gap: 8rpx;
+  flex: 1;
   min-width: 0;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
 }
 .det-gh-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 26rpx;
   font-weight: 600;
   color: #0f172a;
 }
 .det-gh-code {
-  font-size: 24rpx;
+  flex: none;
+  white-space: nowrap;
+  font-size: 22rpx;
   color: #64748b;
   background: #f1f5f9;
   padding: 2rpx 10rpx;
   border-radius: 8rpx;
 }
 .det-gh-move {
-  font-size: 24rpx;
+  flex: none;
+  white-space: nowrap;
+  font-size: 22rpx;
   font-weight: 600;
   padding: 2rpx 10rpx;
   border-radius: 8rpx;
@@ -3934,8 +3996,8 @@
   flex-direction: column;
   gap: 4rpx;
 }
-.hk-vkv-k { color: #7a8ba3; font-size: 24rpx; font-weight: 650; }
-.hk-vkv-v { color: #133a63; font-size: 26rpx; font-weight: 820; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.hk-vkv-k { color: #7a8ba3; font-size: 24rpx; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hk-vkv-v { color: #133a63; font-size: 26rpx; font-weight: 820; font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .detail-hero-card .hero-price-row {
   flex-wrap: nowrap !important;
@@ -4086,6 +4148,10 @@
 .module-panel .div-calc-head .block-title,
 .module-panel .analysis-head .block-title {
   padding-bottom: 0 !important;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .module-panel .ref-ruler-box {
@@ -4588,11 +4654,16 @@
 }
 
 .pb-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
   color: #ffffff !important;
   font-size: 40rpx !important;
   font-weight: 780 !important;
   letter-spacing: -0.4rpx;
   line-height: 1.24;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* --- 港股打新深海蓝 Hero --- */
@@ -4600,6 +4671,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: nowrap;
   gap: 14rpx;
 }
 
@@ -4608,8 +4680,8 @@
   min-width: 0;
   margin-top: 0 !important;
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
+  align-items: center;
+  flex-wrap: nowrap;
   gap: 10rpx;
 }
 
@@ -4710,7 +4782,7 @@
   margin-top: 6rpx;
   width: 100%;
   color: #ffffff;
-  font-size: 31rpx;
+  font-size: 29rpx;
   font-weight: 800;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -4792,6 +4864,7 @@
   font-size: 21rpx;
   font-weight: 560;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .pb-hk-stage-step.is-done .pb-hk-stage-lbl {
@@ -4836,6 +4909,9 @@
   font-size: 23rpx;
   font-weight: 560;
   line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hk-dec-grid {
@@ -5044,16 +5120,20 @@
 .pb-guru-meta-line {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8rpx;
   margin-top: 10rpx;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .pb-guru-meta-item {
+  flex: none;
   color: #f4d394;
   font-size: 23rpx;
   font-weight: 660;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .pb-guru-meta-dot {
@@ -5139,6 +5219,7 @@
   font-size: 21rpx;
   font-weight: 560;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .pb-yield-v {
@@ -5292,13 +5373,12 @@
 }
 
 @media (max-width: 340px) {
-  .pb-hk-kpi-v { font-size: 27rpx; }
+  .pb-hk-kpi-v { font-size: 26rpx; }
   .hk-dec-tile { padding: 12rpx 10rpx; }
   .hk-dec-tile-v { font-size: 23rpx; }
   .pb-yield-v { font-size: 31rpx; }
   .det-guru-seg-btn { padding: 5rpx 12rpx; font-size: 20rpx; }
-  .pb-price-main { font-size: 46rpx; }
-  .pb-cta-btn { font-size: 23rpx; padding: 16rpx 12rpx; }
+  .pb-price-main { font-size: 44rpx; }
 }
 
 @media (min-width: 700px) {
@@ -5346,8 +5426,8 @@
 .pb-gen-title-row {
   margin-top: 14rpx !important;
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
+  align-items: center;
+  flex-wrap: nowrap;
   gap: 10rpx;
 }
 
@@ -5355,26 +5435,33 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12rpx;
+  flex-wrap: nowrap;
+  gap: 10rpx;
   margin-top: 12rpx !important;
 }
 
 .pb-price-left {
   display: flex;
   align-items: baseline;
-  flex-wrap: wrap;
-  gap: 12rpx;
+  flex-wrap: nowrap;
+  gap: 10rpx;
+  flex: 1;
   min-width: 0;
+  overflow: hidden;
 }
 
 .pb-price-main {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
   color: #ffffff;
-  font-size: 54rpx;
+  font-size: 50rpx;
   font-weight: 840;
   letter-spacing: -0.6rpx;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pb-delta-pill {
@@ -5429,68 +5516,145 @@
   border: 1rpx solid rgba(16, 43, 72, 0.06);
 }
 
-/* 黄金 / 名人 / 机构重仓股 底部轻奢闭环 CTA 卡 */
+/* 全市场统一私行珠光白双通道落地卡：自助通道 + 会员通道（先付费再加微信，每条严格单行） */
 .pb-cta-card {
   margin-top: 18rpx;
-  padding: 20rpx 20rpx 18rpx;
-  border-radius: 22rpx;
-  background: #ffffff;
-  border: 1rpx solid rgba(200, 155, 94, 0.34);
-  border-left: 6rpx solid #c89b5e;
-  box-shadow: 0 8rpx 22rpx rgba(16, 43, 72, 0.05);
+  padding: 20rpx 22rpx 14rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%);
+  border: 1rpx solid rgba(198, 159, 98, 0.3);
+  box-shadow: 0 6rpx 20rpx rgba(16, 36, 55, 0.04);
 }
 
 .pb-cta-head {
   display: flex;
-  flex-direction: column;
-  gap: 4rpx;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 12rpx;
+  padding-bottom: 14rpx;
+  border-bottom: 1rpx solid #efebe2;
 }
 
 .pb-cta-title {
-  color: #102b48;
-  font-size: 28rpx;
-  font-weight: 780;
-  line-height: 1.3;
-}
-
-.pb-cta-sub {
-  color: #64748b;
-  font-size: 23rpx;
-  font-weight: 520;
-  line-height: 1.4;
-}
-
-.pb-cta-actions {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-  margin-top: 14rpx;
-}
-
-.pb-cta-btn {
   flex: 1;
   min-width: 0;
-  padding: 17rpx 14rpx;
-  border-radius: 999rpx;
-  font-size: 24rpx;
-  font-weight: 740;
-  line-height: 1.2;
-  text-align: center;
-  white-space: nowrap;
   overflow: hidden;
+  color: #102437;
+  font-size: 26rpx;
+  font-weight: 760;
+  line-height: 1.3;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.pb-cta-btn.is-secondary {
-  background: #f4f7fb;
-  color: #102b48;
-  border: 1rpx solid rgba(16, 43, 72, 0.14);
+.pb-cta-kicker {
+  flex: none;
+  color: #9a743b;
+  font-size: 21rpx;
+  font-weight: 640;
+  letter-spacing: 0.3rpx;
+  white-space: nowrap;
 }
 
-.pb-cta-btn.is-primary {
+.pb-cta-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.pb-cta-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 12rpx;
+  padding: 16rpx 6rpx;
+  border-radius: 12rpx;
+}
+
+.pb-cta-row + .pb-cta-row {
+  border-top: 1rpx solid #efebe2;
+}
+
+.pb-cta-row-tap {
+  background: #f4f7fb !important;
+}
+
+.pb-cta-row-gold-tap {
+  background: #fbf6ec !important;
+}
+
+.pb-cta-tag {
+  flex: none;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  font-size: 21rpx;
+  font-weight: 720;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.pb-cta-tag.is-self {
+  background: #edf3fb;
+  color: #1e4b7a;
+}
+
+.pb-cta-tag.is-member {
   background: linear-gradient(135deg, #102b48 0%, #19426c 100%);
   color: #f4d394;
-  border: 1rpx solid rgba(224, 184, 121, 0.35);
+}
+
+.pb-cta-row-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #102437;
+  font-size: 25rpx;
+  font-weight: 700;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pb-cta-go {
+  flex: none;
+  font-size: 23rpx;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.pb-cta-go.is-self {
+  color: #133a63;
+}
+
+.pb-cta-go.is-member {
+  color: #8c5a20;
+}
+
+.detail-footer-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+  margin-top: 14rpx;
+  padding: 0 8rpx;
+  text-align: center;
+}
+
+.detail-footer-note .disclaimer {
+  margin-top: 0 !important;
+}
+
+.footer-holiday-note {
+  display: block;
+  color: #94a3b8;
+  font-size: 22rpx;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 /* 长辈大字模式（.mode-large）全量覆盖 0.9.3/0.9.4 深海蓝 Hero 与详情卡片 */
@@ -5565,13 +5729,36 @@
 }
 
 .mode-large .analysis-body,
-.mode-large .risk-body,
-.mode-large .pb-cta-sub {
+.mode-large .risk-body {
   font-size: 28rpx;
   line-height: 1.55;
 }
 
 .mode-large .pb-cta-title,
-.mode-large .pb-cta-btn {
-  font-size: 29rpx;
+.mode-large .pb-cta-row-title {
+  font-size: 28rpx;
+}
+
+.mode-large .pb-cta-kicker,
+.mode-large .pb-cta-tag,
+.mode-large .pb-cta-go,
+.mode-large .footer-holiday-note {
+  font-size: 25rpx;
+}
+
+@media (max-width: 340px) {
+  .pb-cta-card { padding: 18rpx 16rpx 12rpx; }
+  .pb-cta-row { gap: 8rpx; padding: 14rpx 2rpx; }
+  .pb-cta-tag { padding: 3rpx 8rpx; font-size: 20rpx; }
+  .pb-cta-row-title { font-size: 23rpx; }
+  .pb-cta-go { font-size: 22rpx; }
+}
+
+@media (min-width: 700px) {
+  .pb-cta-card { padding: 16px 20px 10px; border-radius: 18px; }
+  .pb-cta-title { font-size: 15px; }
+  .pb-cta-kicker, .pb-cta-tag { font-size: 12px; }
+  .pb-cta-row-title { font-size: 14px; }
+  .pb-cta-go { font-size: 13px; }
+  .footer-holiday-note { font-size: 12px; }
 }

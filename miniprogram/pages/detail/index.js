@@ -125,6 +125,28 @@ function normalizeMatchCode(value) {
     .replace(/\.(SH|SZ)$/i, "");
 }
 
+const VIP_CACHE_KEY = "wangchao_community_vip_v1";
+
+function readIsVipFromCache() {
+  try {
+    if (typeof wx !== "undefined" && wx && typeof wx.getStorageSync === "function") {
+      const cached = wx.getStorageSync(VIP_CACHE_KEY);
+      return Boolean(cached && cached.paid);
+    }
+  } catch (_) {}
+  return false;
+}
+
+function normalizeHolidayDataAsOf(rawAsOf, freshness) {
+  const text = String(rawAsOf || "");
+  if (!freshness || freshness.tone !== "muted") return text;
+  const closeMatch = String(freshness.footerNote || freshness.label || "").match(/\d{4}-\d{2}-\d{2}/);
+  if (closeMatch && /^资料整理\s+\d{4}-\d{2}-\d{2}/.test(text)) {
+    return `最近收盘 ${closeMatch[0]}`;
+  }
+  return text;
+}
+
 const DETAIL_META = {
   hk: { label: "港股打新", icon: "/assets/home/hk.svg", tone: "hk" },
   us: { label: "美股投资", icon: "/assets/home/us.svg", tone: "us" },
@@ -1676,7 +1698,8 @@ function buildHKView(base, item, snapshot) {
     : (offer != null
       ? `HK$${offer.toFixed(2)}`
       : (raw.offerPrice ? `HK$${String(raw.offerPrice).replace(/港元|HK\$/gi, "").trim()}` : "待公布"));
-  const lotNumText = lotSize ? `${String(lotSize).replace(/股$/, "")}股` : "";
+  const lotNumMatch = String(lotSize || "").replace(/,/g, "").match(/\d+/);
+  const lotNumText = lotNumMatch ? `${Number(lotNumMatch[0]).toLocaleString("en-US")}股` : "";
   const entryKpiVal = hasNumber(raw.entryFee)
     ? `HK$${Math.round(Number(raw.entryFee)).toLocaleString("en-US")}`
     : "待公布";
@@ -4933,7 +4956,7 @@ function buildDetailReferencePlan(base, item, snapshot) {
       if (!rg) return "—";
       const lo = Number(rg.low);
       const hi = Number(rg.high);
-      if (Number.isFinite(lo) && Number.isFinite(hi)) return `${prefix}${lo.toFixed(0)} – ${prefix}${hi.toFixed(0)}${suffix}`;
+      if (Number.isFinite(lo) && Number.isFinite(hi)) return `${prefix}${lo.toFixed(0)}–${prefix}${hi.toFixed(0)}${suffix}`;
       return "—";
     };
     const domClose = domesticGoldClose(raw);
@@ -5592,8 +5615,8 @@ function buildUnifiedPbHero(base, item, snapshot) {
       kpis: [
         {
           key: "intl",
-          label: "国际金",
-          value: hasNumber(intlP) ? `$${Math.round(Number(intlP)).toLocaleString("en-US")}/盎司` : "待核",
+          label: "国际金/盎司",
+          value: hasNumber(intlP) ? `$${Math.round(Number(intlP)).toLocaleString("en-US")}` : "待核",
           sub: hasNumber(intlQuote.changePercent) ? `当日 ${formatPercent(intlQuote.changePercent)}` : "",
         },
         {
@@ -6541,6 +6564,7 @@ Page({
     starred: false,
     peerCompare: [],
     holdingSheet: null,
+    isVip: false,
     yueQrVisible: false,
     yueQrRemark: "",
     yueQrTitle: "添加岳老师微信",
@@ -6751,6 +6775,7 @@ Page({
     this._heroTrendRect = null;
     this._skipFirstShow = true;
     const displayMode = getDisplayMode();
+    const isVip = readIsVipFromCache();
     const market = options.market || "hk";
     const id = decodeURIComponent(options.id || "");
     const snapshotReviewAt = addDaysLabel(todayLabelLocal(), 14);
@@ -6762,6 +6787,7 @@ Page({
         market,
         id,
         displayMode,
+        isVip,
         loadError: "",
         snapshotReviewAt,
         ready: true,
@@ -6790,6 +6816,7 @@ Page({
     } else {
       this.setData({
         displayMode,
+        isVip,
         market,
         id,
         loadError: "",
@@ -6804,8 +6831,12 @@ Page({
   },
   onShow() {
     const mode = getDisplayMode();
-    if (mode !== this.data.displayMode) {
-      this.setData({ displayMode: mode });
+    const isVip = readIsVipFromCache();
+    const patch = {};
+    if (mode !== this.data.displayMode) patch.displayMode = mode;
+    if (isVip !== this.data.isVip) patch.isVip = isVip;
+    if (Object.keys(patch).length) {
+      this.setData(patch);
     }
     if (this._skipFirstShow) {
       this._skipFirstShow = false;
@@ -6862,12 +6893,13 @@ Page({
       this._latestSnapshot = snapshot;
       const reqMarket = this._targetMarket || this.data.market;
       const reqId = this._targetId != null ? this._targetId : this.data.id;
-      let dataAsOf = marketReferenceAsOf(snapshot, reqMarket, meta.kind);
+      let rawDataAsOf = marketReferenceAsOf(snapshot, reqMarket, meta.kind);
       let freshness = freshnessBanner(source, meta.kind, {
         market: reqMarket,
         updatedAt: snapshot && snapshot.updatedAt,
-        closeDate: dataAsOf,
+        closeDate: rawDataAsOf,
       });
+      let dataAsOf = normalizeHolidayDataAsOf(rawDataAsOf, freshness);
       try {
         const item = findItem(snapshot, reqMarket, reqId);
         if (!item) {
@@ -6883,12 +6915,13 @@ Page({
           });
           return;
         }
-        dataAsOf = marketReferenceAsOf(snapshot, item.market, meta.kind, item);
+        rawDataAsOf = marketReferenceAsOf(snapshot, item.market, meta.kind, item);
         freshness = freshnessBanner(source, meta.kind, {
           market: item.market,
           updatedAt: snapshot && snapshot.updatedAt,
-          closeDate: dataAsOf,
+          closeDate: rawDataAsOf,
         });
+        dataAsOf = normalizeHolidayDataAsOf(rawDataAsOf, freshness);
         const view = getCachedDetailView(item, snapshot, versionKey);
         this._detailItem = item;
         this._fullView = view;
@@ -7329,12 +7362,30 @@ Page({
     track("path_open", { path: "guru-radar", from: "detail_guru" });
     openPage("/pages/workspace/index?tab=watch");
   },
+  openMemberChannel(event) {
+    const isVip = readIsVipFromCache();
+    if (isVip !== this.data.isVip) {
+      this.setData({ isVip });
+    }
+    if (!isVip) {
+      track("community_open", { from: `detail_${this.data.market}` });
+      openPage("/pages/community/index?from=detail");
+      return;
+    }
+    this.openYueQr(event);
+  },
   openYueQr(event) {
     const ds = (event && event.currentTarget && event.currentTarget.dataset) || {};
-    const remark = String(ds.remark || (this.data.market === "gold" ? "水贝买金" : "名人跟单"));
-    const title = String(ds.title || (this.data.market === "gold" ? "加岳老师微信 · 水贝买金" : "加岳老师微信 · 持仓答疑"));
-    const subtitle = String(ds.subtitle || (this.data.market === "gold" ? "深圳水贝源头通道 · 5渠道比价答疑" : "进群交流 · 1v1 答疑 · 深圳线下见面"));
-    track("offer_qr_open", { from: `detail_${this.data.market}`, remark });
+    const mkt = this.data.market;
+    const defaultRemark = mkt === "gold" ? "水贝买金"
+      : (mkt === "guru" || mkt === "guru-stock") ? "名人跟单"
+      : mkt === "hk" ? "港股打新"
+      : mkt === "a" ? "A股收息"
+      : "美股答疑";
+    const remark = String(ds.remark || defaultRemark);
+    const title = String(ds.title || (mkt === "gold" ? "加岳老师微信 · 水贝买金" : "加岳老师微信 · 1v1面聊"));
+    const subtitle = String(ds.subtitle || (mkt === "gold" ? "深圳水贝源头通道 · 5渠道比价答疑" : "进群交流 · 1v1 答疑 · 深圳线下见面"));
+    track("offer_qr_open", { from: `detail_${mkt}`, remark });
     this.setData({
       yueQrVisible: true,
       yueQrRemark: remark,

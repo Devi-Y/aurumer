@@ -40,13 +40,16 @@ function freshnessBanner(source, kind, options = {}) {
       const closeDate = explicitClose || fromUpdated || fromSource || lastTrading;
       const closureTitle = closure.label || "节假日休市";
       const datePart = closeDate ? ` · 最近收盘 ${closeDate}` : "";
+      const footerNote = `${closureTitle}${datePart}（下个交易日自动更新）`;
       return {
         kind: safeKind,
         tone: "muted",
-        label: `${closureTitle}${datePart}（下个交易日自动更新）`,
+        label: footerNote,
         tip: "",
         showRetry: false,
         show: true,
+        showTopBanner: false,
+        footerNote,
         isClosed: true,
       };
     }
@@ -69,6 +72,7 @@ function freshnessBanner(source, kind, options = {}) {
     cached: "已保留上一版数据，后台自动重试；可下拉刷新",
     offline: "未连云端，使用随包历史资料",
   }[safeKind] || "";
+  const show = tone !== "ok";
   return {
     kind: safeKind,
     tone,
@@ -79,7 +83,9 @@ function freshnessBanner(source, kind, options = {}) {
     tip,
     showRetry: ["cached", "offline", "stale", "partial"].includes(safeKind),
     // 正常自动更新不占版面；异常才显示橙/红条，避免被误认成「旧版」。
-    show: tone !== "ok",
+    show,
+    showTopBanner: Boolean(show && tone !== "muted"),
+    footerNote: "",
   };
 }
 

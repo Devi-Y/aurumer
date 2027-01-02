@@ -199,22 +199,22 @@
     </view>
   </view>
 
-  <!-- 0.9.2 轻奢珠光白 × 5rpx 香槟金细竖线 线下交付闭环条 -->
+  <!-- 0.9.5 会员通道分流条（未开通跳转会员开通页，已开通直弹岳老师微信二维码） -->
   <view
     wx:if="{{yueAvailable}}"
-    class="guide-yue-bar"
-    bindtap="openYueQr"
+    class="guide-yue-bar {{isVip ? 'is-vip' : ''}}"
+    bindtap="handleYueBarTap"
     hover-class="guide-yue-tap" hover-start-time="0" hover-stay-time="60"
     role="button"
     aria-role="button"
-    aria-label="{{yueBarAsk}}{{yueBarMain}}"
+    aria-label="{{isVip ? '会员专属通道，岳老师微信 1v1 答疑与线下见面' : '会员付费通道，开通会员进群加岳老师微信'}}"
   >
     <view class="guide-yue-accent" aria-hidden="true"></view>
     <view class="guide-yue-body">
-      <text class="guide-yue-main">{{yueBarMain}}</text>
-      <text class="guide-yue-ask">{{yueBarAsk}}</text>
+      <text class="guide-yue-tag {{isVip ? 'is-vip' : ''}}">{{isVip ? '会员专属通道' : '会员付费通道'}}</text>
+      <text class="guide-yue-main">{{isVip ? '岳老师微信 · 1v1 答疑与线下见面' : '开通会员 · 进群加岳老师微信'}}</text>
     </view>
-    <text class="guide-yue-pill" aria-hidden="true">扫码 ›</text>
+    <text class="guide-yue-pill {{isVip ? 'is-vip' : ''}}" aria-hidden="true">{{isVip ? '加微信 ›' : '先开通 ›'}}</text>
   </view>
 
   <view class="page-footer">
@@ -226,9 +226,9 @@
     <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="回到首页">回到首页</view>
   </view>
 
-  <!-- 统一私行级岳老师微信二维码弹窗 -->
+  <!-- 统一私行级岳老师微信二维码弹窗（仅已开通年度会员可见） -->
   <yue-qr-modal
-    visible="{{showYueQr}}"
+    visible="{{showYueQr && isVip}}"
     title="添加岳老师微信"
     subtitle="进群交流 · 1v1 答疑 · 深圳线下见面"
     remark="{{yueRemark}}"

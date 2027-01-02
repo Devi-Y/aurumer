@@ -430,12 +430,16 @@ Page({
       const compactItems = items.length <= 5
         ? items.map(({ sparkSrc: _spark, _lazyHist: _lh, overlap: _ov, ...rest }) => rest)
         : [];
-      const dataAsOf = marketReferenceAsOf(snapshot, this.data.market, meta.kind) || asOfText(snapshot && snapshot.updatedAt, meta.kind);
+      const rawDataAsOf = marketReferenceAsOf(snapshot, this.data.market, meta.kind) || asOfText(snapshot && snapshot.updatedAt, meta.kind);
       const freshness = freshnessBanner(source, meta.kind, {
         market: this.data.market,
         updatedAt: snapshot && snapshot.updatedAt,
-        closeDate: dataAsOf,
+        closeDate: rawDataAsOf,
       });
+      const closeDateMatch = String(freshness.footerNote || "").match(/\d{4}-\d{2}-\d{2}/);
+      const dataAsOf = (freshness.tone === "muted" && /^资料整理\s+\d{4}-\d{2}-\d{2}/.test(rawDataAsOf) && closeDateMatch)
+        ? `最近收盘 ${closeDateMatch[0]}`
+        : rawDataAsOf;
       this.setData({
         market: this.data.market,
         meta: this.data.meta,

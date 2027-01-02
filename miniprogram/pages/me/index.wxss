@@ -1,791 +1,47 @@
-/* 望岳 0.8.4 我的页面（深海蓝 #102B48 × 暖象牙 #FAF8F5 × 香槟金 #C5A059 · 私行静奢极简） */
+/* 望岳 0.9.5 我的页面（Apple × 招行私行静奢紧凑架构 · 约 1.1 屏完成闭环） */
 
 .me-shell {
   min-height: 100vh;
   box-sizing: border-box;
-  padding: 0 24rpx calc(156rpx + env(safe-area-inset-bottom));
+  padding: 0 24rpx calc(144rpx + env(safe-area-inset-bottom));
   background: #FAF8F5;
   overflow-x: hidden;
 }
 
-.muted {
-  color: #7A8BA3;
+/* ==================== 顶部：深海蓝用户身份与会员卡 ==================== */
+.me-id-banner {
+  margin: 0 -24rpx 18rpx;
+  padding: 10rpx 24rpx 22rpx;
+  background: linear-gradient(180deg, #10233E 0%, #153459 100%);
+  border-radius: 0 0 32rpx 32rpx;
+  box-shadow: 0 12rpx 28rpx rgba(16, 35, 62, 0.12);
 }
 
-.me-hero {
-  position: relative;
-  margin: 0 -24rpx;
-  padding: 28rpx 30rpx 74rpx;
-  background: #102B48;
-  overflow: hidden;
-}
-
-.me-hero-bg {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.me-hero-inner {
-  position: relative;
-  z-index: 2;
-}
-
-.vh-emblem {
-  margin-top: 8rpx;
-  text-align: center;
-}
-
-.vh-crown {
-  width: 92rpx;
-  height: 50rpx;
-  display: block;
-  margin: 0 auto 8rpx;
-}
-
-.vh-laurel-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14rpx;
-}
-
-.vh-wheat {
-  width: 40rpx;
-  height: 56rpx;
-  flex-shrink: 0;
-}
-
-.vh-title {
-  font-size: 44rpx;
-  font-weight: 800;
-  letter-spacing: 4rpx;
-  color: #F7DFB0;
-  text-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.32);
-}
-
-.vh-sub {
-  margin-top: 10rpx;
-  font-size: 24rpx;
-  font-weight: 500;
-  color: rgba(230, 239, 252, 0.88);
-  letter-spacing: 1rpx;
-}
-
-.me-body {
-  position: relative;
-  z-index: 10;
-  margin-top: -52rpx;
+.me-id-card {
   display: flex;
   flex-direction: column;
-  gap: 18rpx;
-}
-
-.page-card {
-  border-radius: 24rpx;
-  background: #ffffff;
-  border: 1rpx solid #EFECE6;
-}
-
-/* 已开通会员有效期香槟金进度卡 */
-.mem-active-card {
-  padding: 26rpx 28rpx;
-  background: linear-gradient(180deg, #FFFDF8 0%, #FBF4E4 100%);
-  border: 1rpx solid rgba(197, 160, 89, 0.48);
-  display: flex;
-  flex-direction: column;
-  gap: 12rpx;
-}
-
-.mem-progress-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12rpx;
-}
-
-.mem-progress-title {
-  flex: 1;
-  min-width: 0;
-  color: #102B48;
-  font-size: 28rpx;
-  font-weight: 820;
-}
-
-.mem-progress-meta {
-  flex-shrink: 0;
-  white-space: nowrap;
-  color: #8C631E;
-  font-size: 24rpx;
-  font-weight: 760;
-  font-variant-numeric: tabular-nums;
-}
-
-.mem-progress-track {
-  height: 10rpx;
-  border-radius: 999rpx;
-  background: #EFECE6;
-  overflow: hidden;
-}
-
-.mem-progress-fill {
-  height: 100%;
-  border-radius: 999rpx;
-  background: linear-gradient(90deg, #DFBE7F 0%, #C5A059 100%);
-}
-
-.mem-progress-sub {
-  color: #64748B;
-  font-size: 22rpx;
-  font-weight: 560;
-}
-
-/* 6 项专属会员工具与陪伴入口卡 */
-.vip-perks-card {
-  padding: 8rpx 28rpx;
-}
-
-.vp-row {
-  display: flex;
-  align-items: center;
-  gap: 20rpx;
-  padding: 20rpx 0;
-  border-bottom: 1rpx solid #EFECE6;
-}
-
-.vp-row:last-child {
-  border-bottom: none;
-}
-
-.vp-ic-box {
-  width: 68rpx;
-  height: 68rpx;
-  border-radius: 18rpx;
-  flex-shrink: 0;
-  background: #FAF8F5;
-  border: 1rpx solid #EFECE6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.vp-ic-box.is-gold {
-  background: #102B48;
-  border-color: #102B48;
-}
-
-.vp-ic {
-  width: 40rpx;
-  height: 40rpx;
-}
-
-.vp-txt {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5rpx;
-}
-
-.vp-title-row {
-  display: flex;
-  align-items: center;
-  gap: 10rpx;
-}
-
-.vp-title {
-  font-size: 28rpx;
-  font-weight: 780;
-  color: #102B48;
-  line-height: 1.25;
-}
-
-.vp-status-pill {
-  padding: 2rpx 12rpx;
-  border-radius: 999rpx;
-  font-size: 20rpx;
-  font-weight: 760;
-  flex-shrink: 0;
-}
-
-.vp-status-pill.is-try {
-  background: #F6EFE0;
-  color: #8C631E;
-}
-
-.vp-status-pill.is-unlocked {
-  background: #ECFDF5;
-  color: #15803D;
-}
-
-.vp-sub {
-  font-size: 23rpx;
-  font-weight: 500;
-  color: #64748B;
-  line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.vp-go {
-  flex-shrink: 0;
-  color: #B4C0D0;
-  font-size: 32rpx;
-}
-
-/* 暖金细线价格卡 */
-.vip-price-card {
-  position: relative;
-  padding: 28rpx;
-  border-radius: 24rpx;
-  background: #ffffff;
-  border: 1rpx solid rgba(197, 160, 89, 0.42);
-}
-
-.consult-mode-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14rpx;
-  padding-top: 38rpx;
-}
-
-.consult-mode-title {
-  font-size: 29rpx;
-  font-weight: 800;
-  color: #102B48;
-}
-
-.consult-mode-desc {
-  font-size: 24rpx;
-  color: #475569;
-  line-height: 1.55;
-}
-
-.consult-wechat-hint {
-  font-size: 22rpx;
-  color: #8C631E;
-  font-weight: 640;
-  text-align: center;
-  line-height: 1.45;
-}
-
-.vpc-badge {
-  position: absolute;
-  top: -18rpx;
-  left: 26rpx;
-  padding: 6rpx 20rpx;
-  border-radius: 12rpx 12rpx 12rpx 4rpx;
-  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
-  color: #102B48;
-  font-size: 22rpx;
-  font-weight: 800;
-}
-
-.vpc-head-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14rpx;
-  padding-bottom: 12rpx;
-  border-bottom: 1rpx solid #EFECE6;
-}
-
-.vpc-kicker {
-  color: #8C631E;
-  font-size: 23rpx;
-  font-weight: 760;
-}
-
-.vpc-detail-link {
-  font-size: 23rpx;
-  font-weight: 740;
-  color: #8C631E;
-}
-
-.vpc-body {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14rpx;
-}
-
-.vpc-left {
-  flex: 1;
-  min-width: 0;
-}
-
-.vpc-price-line {
-  display: flex;
-  align-items: baseline;
-  gap: 2rpx;
-}
-
-.vpc-price {
-  font-size: 54rpx;
-  font-weight: 860;
-  color: #102B48;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-}
-
-.vpc-price.is-pending {
-  font-size: 34rpx;
-  color: #475569;
-}
-
-.vpc-unit {
-  font-size: 25rpx;
-  font-weight: 640;
-  color: #526378;
-}
-
-.vpc-origin-price {
-  display: block;
-  margin-top: 8rpx;
-  color: #9A8D7A;
-  font-size: 22rpx;
-  font-weight: 560;
-  line-height: 1.25;
-  text-decoration: line-through;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.vpc-sub {
-  display: block;
-  margin-top: 12rpx;
-  font-size: 23rpx;
-  font-weight: 700;
-  color: #102B48;
-}
-
-.vpc-sub-meta {
-  display: block;
-  margin-top: 4rpx;
-  font-size: 21rpx;
-  font-weight: 560;
-  color: #8C631E;
-}
-
-.vpc-right {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8rpx;
-}
-
-.vpc-save-pill {
-  padding: 8rpx 18rpx;
-  border-radius: 999rpx;
-  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
-  color: #102B48;
-  font-size: 22rpx;
-  font-weight: 800;
-}
-
-.vpc-day-cost {
-  font-size: 21rpx;
-  font-weight: 660;
-  color: #64748B;
-  font-variant-numeric: tabular-nums;
-}
-
-.me-step-track {
-  margin-top: 18rpx;
-  padding-top: 16rpx;
-  border-top: 1rpx solid #EFECE6;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8rpx;
-}
-
-.me-step-arrow {
-  color: #C5A059;
-  font-size: 22rpx;
-}
-
-.me-step-node {
-  flex: 1;
-  min-width: 0;
-  padding: 10rpx 6rpx;
-  border-radius: 12rpx;
-  background: #FAF8F5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4rpx;
-}
-
-.me-step-node.is-now {
-  background: #102B48;
-}
-
-.me-step-node.is-sold {
-  opacity: 0.68;
-}
-
-.me-step-seat {
-  font-size: 22rpx;
-  color: #64748B;
-}
-
-.me-step-val {
-  font-size: 23rpx;
-  font-weight: 780;
-  color: #102B48;
-  font-variant-numeric: tabular-nums;
-}
-
-.me-step-node.is-now .me-step-seat {
-  color: #F5DFBB;
-}
-
-.me-step-node.is-now .me-step-val {
-  color: #ffffff;
-}
-
-.me-ladder-footnote {
-  display: block;
-  margin-top: 12rpx;
-  color: #8C8070;
-  font-size: 21rpx;
-  font-weight: 540;
-  line-height: 1.45;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.vip-cta-btn {
-  box-sizing: border-box;
-  height: 92rpx;
-  line-height: 92rpx;
-  border-radius: 999rpx;
-  text-align: center;
-  background: linear-gradient(180deg, #173B63 0%, #102B48 100%);
-  color: #ffffff;
-  font-size: 30rpx;
-  font-weight: 800;
-  letter-spacing: 1rpx;
-}
-
-.alt-pay-bar {
-  margin: 4rpx 0;
-  padding: 18rpx 22rpx;
-  min-height: 80rpx;
-  box-sizing: border-box;
-  border-radius: 18rpx;
-  background: #FAF8F5;
-  border: 1rpx solid rgba(197, 160, 89, 0.36);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.alt-pay-line {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8rpx 0 4rpx;
-}
-
-.alt-pay-txt {
-  font-size: 24rpx;
-  font-weight: 700;
-  color: #8C631E;
-  text-align: center;
-}
-
-.me-yue-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 16rpx;
-  padding: 22rpx 24rpx;
-  border-radius: 22rpx;
-  background: #FFFFFF;
-  border: 1rpx solid rgba(197, 160, 89, 0.34);
-  border-left: 6rpx solid #C89B5E;
-  box-shadow: 0 6rpx 18rpx rgba(16, 43, 72, 0.035);
 }
 
-.me-yue-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6rpx;
-}
-
-.me-yue-title {
-  color: #102B48;
-  font-size: 26rpx;
-  font-weight: 820;
-  line-height: 1.3;
-}
-
-.me-yue-sub {
-  color: #8C631E;
-  font-size: 22rpx;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.me-yue-pill {
-  flex-shrink: 0;
-  padding: 10rpx 20rpx;
-  border-radius: 999rpx;
-  background: #102B48;
-  color: #F5DFBB;
-  font-size: 22rpx;
-  font-weight: 780;
-  white-space: nowrap;
-}
-
-.me-sub-links {
+.me-id-top {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12rpx;
-}
-
-.me-sub-link {
-  color: #475569;
-  font-size: 24rpx;
-  font-weight: 640;
-}
-
-.me-sub-dot {
-  color: #CBD5E1;
-  font-size: 24rpx;
-}
-
-.vip-trust-row {
-  margin-top: 4rpx;
-  padding: 6rpx 0;
-  display: flex;
-  align-items: stretch;
-}
-
-.vt-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6rpx;
-  padding: 4rpx 8rpx;
-  border-right: 1rpx solid #EFECE6;
-}
-
-.vt-col:last-child {
-  border-right: none;
-}
-
-.vt-ic {
-  width: 36rpx;
-  height: 36rpx;
-}
-
-.vt-title {
-  font-size: 22rpx;
-  font-weight: 700;
-  color: #526378;
-}
-
-/* 第二档 · 家族全流程陪跑私行尊享卡 */
-.me-full-tier-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14rpx;
-  padding: 26rpx 26rpx 24rpx;
-  border-radius: 24rpx;
-  background: linear-gradient(150deg, #0E253E 0%, #173A61 100%);
-  border: 1rpx solid rgba(223, 190, 127, 0.54);
-  box-shadow: 0 12rpx 28rpx rgba(16, 43, 72, 0.16);
-}
-
-.mft-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12rpx;
-}
-
-.mft-kicker {
-  padding: 5rpx 14rpx;
-  border-radius: 10rpx;
-  background: linear-gradient(135deg, #EAD09B 0%, #C5A059 100%);
-  color: #0E243C;
-  font-size: 21rpx;
-  font-weight: 820;
-}
-
-.mft-detail-link {
-  color: #F5DFBB;
-  font-size: 22rpx;
-  font-weight: 720;
-  white-space: nowrap;
-}
-
-.mft-price-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12rpx;
-  flex-wrap: wrap;
-  padding-top: 4rpx;
-}
-
-.mft-now-wrap {
-  display: flex;
-  align-items: baseline;
-  gap: 4rpx;
-  flex-shrink: 0;
-}
-
-.mft-now-prefix {
-  margin-right: 4rpx;
-  color: rgba(245, 223, 187, 0.88);
-  font-size: 22rpx;
-  font-weight: 680;
-}
-
-.mft-now-currency {
-  color: #E6C789;
-  font-size: 28rpx;
-  font-weight: 800;
-}
-
-.mft-now-num {
-  color: #F7DFB0;
-  font-size: 44rpx;
-  font-weight: 860;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.6rpx;
-  line-height: 1.05;
-}
-
-.mft-now-unit {
-  color: rgba(245, 223, 187, 0.86);
-  font-size: 22rpx;
-  font-weight: 640;
-}
-
-.mft-origin-price {
-  color: rgba(228, 217, 198, 0.72);
-  font-size: 21rpx;
-  font-weight: 560;
-  text-decoration: line-through;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.mft-ios-headline {
-  color: #F7DFB0;
-  font-size: 29rpx;
-  font-weight: 820;
-  line-height: 1.38;
-}
-
-.mft-sub {
-  color: rgba(226, 236, 250, 0.86);
-  font-size: 22rpx;
-  line-height: 1.48;
-}
-
-.mft-tags {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10rpx;
-}
-
-.mft-tag {
-  padding: 10rpx 14rpx;
-  border-radius: 12rpx;
-  background: rgba(255, 255, 255, 0.065);
-  border: 1rpx solid rgba(223, 190, 127, 0.2);
-  color: #FFFDF8;
-  font-size: 21rpx;
-  font-weight: 660;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.mft-cta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12rpx;
-  padding-top: 12rpx;
-  border-top: 1rpx solid rgba(223, 190, 127, 0.2);
-  flex-wrap: wrap;
-}
-
-.mft-cta-note {
-  color: rgba(245, 223, 187, 0.82);
-  font-size: 21rpx;
-  font-weight: 620;
-}
-
-.mft-cta-pill {
-  flex-shrink: 0;
-  padding: 10rpx 22rpx;
-  border-radius: 999rpx;
-  background: linear-gradient(135deg, #EAD09B 0%, #C5A059 100%);
-  color: #0E243C;
-  font-size: 22rpx;
-  font-weight: 820;
-  white-space: nowrap;
-}
-
-.me-legal-row {
-  padding: 4rpx 0 8rpx;
-  text-align: center;
-}
-
-.me-legal-link {
-  color: #64748B;
-  font-size: 23rpx;
-}
-
-/* 底部微信身份认证卡 */
-.me-bottom-account-wrap {
-  margin-top: 8rpx;
-  margin-bottom: 12rpx;
-  padding-bottom: 56rpx;
-}
-
-.wx-quick-row {
-  display: flex;
-  align-items: center;
-  gap: 18rpx;
-  padding: 20rpx 22rpx;
-  border-radius: 24rpx;
-  background: linear-gradient(135deg, #102B48 0%, #193D66 100%);
-  border: 1rpx solid rgba(197, 160, 89, 0.34);
+  gap: 16rpx;
 }
 
 button.wx-avatar-btn,
 button.wx-avatar-btn:not([size='mini']) {
-  width: 84rpx !important;
-  min-width: 84rpx !important;
-  max-width: 84rpx !important;
-  height: 84rpx !important;
-  min-height: 84rpx !important;
+  width: 76rpx !important;
+  min-width: 76rpx !important;
+  max-width: 76rpx !important;
+  height: 76rpx !important;
+  min-height: 76rpx !important;
   border-radius: 50%;
   flex-shrink: 0;
   padding: 3rpx !important;
   margin: 0 !important;
   box-sizing: border-box;
-  background: linear-gradient(135deg, #F5D99B, #C5A059);
+  background: linear-gradient(135deg, #F5D99B 0%, #C5A059 100%);
   line-height: 1;
 }
 
@@ -804,93 +60,650 @@ button.wx-avatar-btn:not([size='mini']) {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: linear-gradient(145deg, #1A365E, #102B48);
+  background: linear-gradient(145deg, #1A365E 0%, #10233E 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   color: #F6DCAA;
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: 800;
 }
 
-.wx-main {
+.me-id-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-wrap: nowrap;
+}
+
+.me-id-name {
+  min-width: 0;
+  color: #FFFDF8;
+  font-size: 30rpx;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.me-id-badge {
+  flex-shrink: 0;
+  padding: 3rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1rpx solid rgba(255, 255, 255, 0.22);
+  color: rgba(235, 242, 250, 0.88);
+  font-size: 20rpx;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.me-id-badge.is-vip {
+  background: linear-gradient(135deg, #EED6A3 0%, #C5A059 100%);
+  border-color: transparent;
+  color: #0E233E;
+  font-weight: 820;
+}
+
+.me-id-ghost {
+  flex-shrink: 0;
+  height: 50rpx;
+  padding: 0 18rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1rpx solid rgba(255, 255, 255, 0.24);
+  color: #F5F7FA;
+  font-size: 22rpx;
+  font-weight: 680;
+  white-space: nowrap;
+}
+
+.me-id-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1rpx solid rgba(223, 190, 127, 0.24);
+}
+
+.me-id-strip.is-paid {
+  background: rgba(232, 199, 134, 0.12);
+  border-color: rgba(232, 199, 134, 0.38);
+}
+
+.me-strip-summary {
+  flex: 1;
+  min-width: 0;
+  color: #F5E6C8;
+  font-size: 21rpx;
+  font-weight: 640;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.me-exp-col {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6rpx;
+  gap: 8rpx;
 }
 
-.wx-name-line {
+.me-exp-txt {
+  color: #F7DFB0;
+  font-size: 21rpx;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.me-exp-track {
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.me-exp-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #F0D9A6 0%, #C5A059 100%);
+}
+
+.me-gold-pill {
+  flex-shrink: 0;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #EED6A3 0%, #C5A059 100%);
+  color: #0E233E;
+  font-size: 21rpx;
+  font-weight: 820;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* ==================== 主体卡片区 ==================== */
+.me-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.page-card {
+  border-radius: 22rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #EFECE6;
+}
+
+/* CARD 1: 2×3 紧凑私行工具舱 */
+.me-grid-card {
+  overflow: hidden;
+}
+
+.me-grid-head {
   display: flex;
   align-items: center;
-  gap: 10rpx;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 16rpx 22rpx 14rpx;
+  border-bottom: 1rpx solid #EFECE6;
 }
 
-.wx-title {
-  font-size: 29rpx;
+.me-grid-title {
+  color: #102B48;
+  font-size: 24rpx;
   font-weight: 800;
-  color: #F8E3B8;
-  line-height: 1.25;
-  overflow: hidden;
   white-space: nowrap;
+}
+
+.me-grid-meta {
+  color: #8C631E;
+  font-size: 21rpx;
+  font-weight: 680;
+  white-space: nowrap;
+}
+
+.me-grid-meta.is-vip {
+  color: #15803D;
+}
+
+.me-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rpx;
+  background: #EFECE6;
+}
+
+.mg-cell {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 18rpx 16rpx;
+  background: #FFFFFF;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.mg-ic-box {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 14rpx;
+  flex-shrink: 0;
+  background: #FAF8F5;
+  border: 1rpx solid #EFECE6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mg-ic-box.is-gold {
+  background: #102B48;
+  border-color: #102B48;
+}
+
+.mg-ic {
+  width: 30rpx;
+  height: 30rpx;
+}
+
+.mg-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.mg-title {
+  color: #102B48;
+  font-size: 25rpx;
+  font-weight: 780;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.wx-role-badge {
-  padding: 2rpx 14rpx;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1rpx solid rgba(246, 220, 170, 0.32);
-  color: #F6DCAA;
-  font-size: 22rpx;
-  font-weight: 700;
-}
-
-.wx-role-badge.vip {
-  background: linear-gradient(135deg, #DFBE7F, #C5A059);
-  color: #102B48;
-  border-color: transparent;
-  font-weight: 800;
-}
-
-.wx-sub {
-  font-size: 23rpx;
-  color: rgba(226, 236, 250, 0.86);
-  line-height: 1.38;
-}
-
-.wx-cta-pill {
-  flex-shrink: 0;
-  height: 60rpx;
-  padding: 0 22rpx;
-  border-radius: 999rpx;
+.mg-meta-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
-  color: #102B48;
-  font-size: 23rpx;
-  font-weight: 800;
+  gap: 6rpx;
+  min-width: 0;
 }
 
-.wx-edit-pill {
+.mg-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
   flex-shrink: 0;
-  height: 56rpx;
+  background: #C5A059;
+}
+
+.mg-dot.is-unlocked {
+  background: #15803D;
+}
+
+.mg-dot.is-pay {
+  background: #B88635;
+}
+
+.mg-sub {
+  flex: 1;
+  min-width: 0;
+  color: #64748B;
+  font-size: 20rpx;
+  font-weight: 560;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* CARD 2: 精简工具会员收银卡 */
+.vip-price-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  padding: 22rpx 22rpx 18rpx;
+  border: 1rpx solid rgba(197, 160, 89, 0.42);
+  box-shadow: 0 8rpx 22rpx rgba(16, 43, 72, 0.04);
+}
+
+.consult-mode-card {
+  gap: 14rpx;
+}
+
+.vpc-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.vpc-kicker {
+  color: #102B48;
+  font-size: 26rpx;
+  font-weight: 820;
+  white-space: nowrap;
+}
+
+.consult-mode-desc {
+  color: #475569;
+  font-size: 23rpx;
+  line-height: 1.48;
+}
+
+.vpc-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.vpc-price-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.vpc-price-line {
+  display: flex;
+  align-items: baseline;
+  gap: 2rpx;
+}
+
+.vpc-price {
+  font-size: 52rpx;
+  font-weight: 860;
+  color: #102B48;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vpc-price.is-pending {
+  font-size: 32rpx;
+  color: #475569;
+}
+
+.vpc-unit {
+  font-size: 24rpx;
+  font-weight: 660;
+  color: #526378;
+  white-space: nowrap;
+}
+
+.vpc-origin-price {
+  color: #9A8D7A;
+  font-size: 21rpx;
+  font-weight: 560;
+  line-height: 1.25;
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vpc-price-right {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6rpx;
+}
+
+.vpc-seat-pill {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #EAD09B 0%, #C5A059 100%);
+  color: #102B48;
+  font-size: 21rpx;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.vpc-day-cost {
+  font-size: 20rpx;
+  font-weight: 640;
+  color: #64748B;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.me-ladder-footnote {
+  display: block;
+  color: #8C631E;
+  font-size: 21rpx;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.vip-cta-btn {
+  box-sizing: border-box;
+  height: 86rpx;
+  line-height: 86rpx;
   padding: 0 20rpx;
   border-radius: 999rpx;
+  text-align: center;
+  background: linear-gradient(135deg, #EED6A3 0%, #CFA75B 55%, #B98E41 100%);
+  color: #0E233E;
+  font-size: 28rpx;
+  font-weight: 840;
+  letter-spacing: 0.4rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 8rpx 20rpx rgba(197, 160, 89, 0.28);
+}
+
+.alt-pay-line {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1rpx solid rgba(255, 255, 255, 0.32);
-  color: #ffffff;
-  font-size: 23rpx;
-  font-weight: 700;
+  gap: 10rpx;
+  flex-wrap: nowrap;
+  padding: 2rpx 0;
 }
 
-/* 底部遮罩抽屉面板（.ps-mask > .ps-panel） */
+.alt-pay-txt,
+.alt-pay-detail {
+  font-size: 21rpx;
+  font-weight: 660;
+  color: #8C631E;
+  white-space: nowrap;
+}
+
+.alt-pay-dot {
+  font-size: 21rpx;
+  color: #CBD5E1;
+  flex-shrink: 0;
+}
+
+.vip-trust-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #EFECE6;
+}
+
+.vt-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  padding: 0 4rpx;
+  border-right: 1rpx solid #EFECE6;
+}
+
+.vt-col:last-child {
+  border-right: none;
+}
+
+.vt-ic {
+  width: 24rpx;
+  height: 24rpx;
+  flex-shrink: 0;
+}
+
+.vt-title {
+  font-size: 20rpx;
+  font-weight: 680;
+  color: #526378;
+  white-space: nowrap;
+}
+
+/* 紧凑黑金卡 · 家族全流程陪跑 */
+.me-full-tier-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(150deg, #0E253E 0%, #173A61 100%);
+  border: 1rpx solid rgba(223, 190, 127, 0.52);
+  box-shadow: 0 10rpx 24rpx rgba(16, 43, 72, 0.14);
+}
+
+.mft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  flex-wrap: nowrap;
+}
+
+.mft-head-left {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.mft-kicker {
+  flex-shrink: 0;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  background: linear-gradient(135deg, #EAD09B 0%, #C5A059 100%);
+  color: #0E243C;
+  font-size: 20rpx;
+  font-weight: 820;
+  white-space: nowrap;
+}
+
+.mft-inline-price {
+  display: flex;
+  align-items: baseline;
+  gap: 2rpx;
+  white-space: nowrap;
+}
+
+.mft-now-currency {
+  color: #E6C789;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.mft-now-num {
+  color: #F7DFB0;
+  font-size: 32rpx;
+  font-weight: 860;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.mft-now-unit {
+  color: rgba(245, 223, 187, 0.84);
+  font-size: 20rpx;
+  font-weight: 620;
+}
+
+.mft-detail-link {
+  flex-shrink: 0;
+  color: #F5DFBB;
+  font-size: 22rpx;
+  font-weight: 740;
+  white-space: nowrap;
+}
+
+.mft-ios-headline {
+  color: #F7DFB0;
+  font-size: 25rpx;
+  font-weight: 780;
+  line-height: 1.35;
+}
+
+.mft-tags {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8rpx;
+}
+
+.mft-tag {
+  padding: 8rpx 12rpx;
+  border-radius: 10rpx;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1rpx solid rgba(223, 190, 127, 0.22);
+  color: #FFFDF8;
+  font-size: 20rpx;
+  font-weight: 640;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* BOTTOM：单行洁净工具条 */
+.me-utility-card {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 10rpx;
+}
+
+.mu-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 4rpx 8rpx;
+}
+
+.mu-switch-item {
+  flex: 1.45;
+}
+
+.mu-sep {
+  width: 1rpx;
+  height: 28rpx;
+  background: #EFECE6;
+  flex-shrink: 0;
+}
+
+.mu-lbl {
+  color: #102B48;
+  font-size: 23rpx;
+  font-weight: 720;
+  white-space: nowrap;
+}
+
+.mu-link {
+  color: #475569;
+  font-size: 23rpx;
+  font-weight: 640;
+  white-space: nowrap;
+}
+
+.mu-switch {
+  width: 58rpx;
+  height: 34rpx;
+  border-radius: 999rpx;
+  background: #DCE2EA;
+  padding: 3rpx;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background 0.18s ease;
+}
+
+.mu-switch.is-on {
+  background: #102B48;
+  justify-content: flex-end;
+}
+
+.mu-switch-knob {
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2rpx 6rpx rgba(16, 43, 72, 0.18);
+}
+
+/* ==================== 底部遮罩登录抽屉（.ps-mask > .ps-panel） ==================== */
 .ps-mask {
   position: fixed;
   top: 0;
@@ -908,7 +721,7 @@ button.wx-avatar-btn:not([size='mini']) {
   box-sizing: border-box;
   padding: 34rpx 32rpx calc(40rpx + env(safe-area-inset-bottom));
   border-radius: 36rpx 36rpx 0 0;
-  background: #ffffff;
+  background: #FFFFFF;
 }
 
 .ps-head {
@@ -970,7 +783,7 @@ button.ps-avatar-card:not([size='mini']) {
   border-radius: 50%;
   flex-shrink: 0;
   overflow: hidden;
-  background: linear-gradient(135deg, #1A365E, #102B48);
+  background: linear-gradient(135deg, #1A365E 0%, #102B48 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1013,10 +826,11 @@ button.ps-avatar-card:not([size='mini']) {
   flex-shrink: 0;
   padding: 10rpx 22rpx;
   border-radius: 999rpx;
-  background: linear-gradient(135deg, #DFBE7F, #C5A059);
+  background: linear-gradient(135deg, #DFBE7F 0%, #C5A059 100%);
   color: #102B48;
   font-size: 24rpx;
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .ps-row-pill.ok {
@@ -1054,7 +868,7 @@ button.ps-avatar-card:not([size='mini']) {
   border-radius: 999rpx;
   text-align: center;
   background: linear-gradient(180deg, #173B63 0%, #102B48 100%);
-  color: #ffffff;
+  color: #FFFFFF;
   font-size: 30rpx;
   font-weight: 800;
 }
@@ -1070,13 +884,14 @@ button.ps-avatar-card:not([size='mini']) {
   padding: 8rpx 20rpx;
 }
 
+/* ==================== 底部双栏纯净底栏 ==================== */
 .home-me-bar {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 20;
-  background: #ffffff;
+  background: #FFFFFF;
   border-top: 1rpx solid #EFECE6;
   padding: 12rpx 48rpx calc(12rpx + env(safe-area-inset-bottom));
 }
@@ -1118,16 +933,20 @@ button.ps-avatar-card:not([size='mini']) {
 
 @media (max-width: 340px) {
   .me-shell {
-    padding: 0 18rpx calc(148rpx + env(safe-area-inset-bottom));
+    padding: 0 16rpx calc(140rpx + env(safe-area-inset-bottom));
   }
-  .vh-title {
-    font-size: 38rpx;
+  .me-id-banner {
+    margin: 0 -16rpx 16rpx;
+    padding: 10rpx 16rpx 18rpx;
   }
   .vpc-price {
-    font-size: 46rpx;
+    font-size: 44rpx;
   }
-  .mft-now-num {
-    font-size: 38rpx;
+  .mg-title {
+    font-size: 23rpx;
+  }
+  .vip-cta-btn {
+    font-size: 26rpx;
   }
 }
 
@@ -1137,26 +956,26 @@ button.ps-avatar-card:not([size='mini']) {
     margin: 0 auto;
     padding: 0 28px 110px;
   }
-  .me-hero {
-    border-radius: 0 0 28px 28px;
+  .me-id-banner {
+    margin: 0 0 18px;
+    border-radius: 0 0 24px 24px;
   }
 }
 
-.mode-large .vh-title { font-size: 46rpx; }
-.mode-large .vh-sub { font-size: 28rpx; }
-.mode-large .vp-title,
-.mode-large .mem-progress-title,
-.mode-large .me-yue-title { font-size: 32rpx; }
-.mode-large .vp-sub,
-.mode-large .mem-progress-sub,
-.mode-large .vpc-sub,
-.mode-large .vpc-sub-meta,
-.mode-large .me-yue-sub,
-.mode-large .mft-sub,
-.mode-large .wx-sub { font-size: 27rpx; }
-.mode-large .vip-cta-btn { height: 100rpx; line-height: 100rpx; font-size: 33rpx; }
+/* 适老化大字模式适配 */
+.mode-large .me-id-name { font-size: 33rpx; }
+.mode-large .me-strip-summary,
+.mode-large .me-exp-txt { font-size: 24rpx; }
+.mode-large .me-grid-title { font-size: 27rpx; }
+.mode-large .mg-title { font-size: 28rpx; }
+.mode-large .mg-sub { font-size: 23rpx; }
+.mode-large .vpc-price { font-size: 56rpx; }
+.mode-large .me-ladder-footnote,
 .mode-large .alt-pay-txt,
-.mode-large .me-sub-link,
-.mode-large .me-legal-link,
-.mode-large .vt-title,
-.mode-large .hd-txt { font-size: 27rpx; }
+.mode-large .alt-pay-detail,
+.mode-large .vt-title { font-size: 24rpx; }
+.mode-large .vip-cta-btn { height: 96rpx; line-height: 96rpx; font-size: 31rpx; }
+.mode-large .mft-tag { font-size: 23rpx; }
+.mode-large .mu-lbl,
+.mode-large .mu-link,
+.mode-large .hd-txt { font-size: 26rpx; }

@@ -3,6 +3,18 @@ const OFFERS = require("../../config/offers");
 const COMMUNITY = require("../../config/community");
 const { OFFICIAL_SOURCES } = require("../../utils/sources");
 
+const VIP_CACHE_KEY = "wangchao_community_vip_v1";
+
+function readCachedVip() {
+  try {
+    if (typeof wx !== "undefined" && wx && typeof wx.getStorageSync === "function") {
+      const cached = wx.getStorageSync(VIP_CACHE_KEY);
+      if (cached && typeof cached.paid === "boolean") return cached.paid;
+    }
+  } catch (_) {}
+  return false;
+}
+
 const YUE_REMARK_BY_TOPIC = {
   accounts: "港美股实操",
   "hk-open": "港美股实操",
@@ -179,9 +191,10 @@ Page({
     offerImageError: false,
     copiedSuccess: false,
     copiedChoiceId: "",
+    isVip: false,
     yueAvailable: false,
-    yueBarAsk: "实操有疑问或需家族全流程定制？",
-    yueBarMain: "添加岳老师微信 · 1v1 交流与深圳线下见面",
+    yueBarAsk: "会员付费通道",
+    yueBarMain: "开通会员 · 进群加岳老师微信",
     showYueQr: false,
     yueQrImage: "",
     yueWechat: "",
@@ -198,16 +211,15 @@ Page({
     const guide = GUIDES[topic];
     const offer = buildOffer(guide);
     const choices = buildChoices(guide);
+    const isVip = readCachedVip();
     const yueContact = resolveYueContact();
     const choicesDisclosure = choices.length
       ? "仅作公开持牌机构信息索引，不构成跨境证券开户招揽；中国大陆居民不适用任何推荐计划，仅限符合当地监管资格人士自主核验。"
       : "";
-    const yueBarAsk = topic === "a-open"
-      ? (fromGold ? "想买深圳水贝实物金或做家庭黄金配比？" : "需现金流规划、水贝买金或深圳面聊？")
-      : "实操有疑问或需家族全流程定制？";
-    const yueBarMain = topic === "a-open"
-      ? "岳老师 1v1 现金流规划 / 水贝买金 / 深圳线下见面"
-      : "添加岳老师微信 · 1v1 交流与深圳线下见面";
+    const yueBarAsk = isVip ? "会员专属通道" : "会员付费通道";
+    const yueBarMain = isVip
+      ? "岳老师微信 · 1v1 答疑与线下见面"
+      : "开通会员 · 进群加岳老师微信";
     const yueRemark = fromGold ? "水贝买金" : (YUE_REMARK_BY_TOPIC[topic] || "港美股实操");
     wx.setNavigationBarTitle({ title: guide.title });
     this.setData({
@@ -227,6 +239,7 @@ Page({
       offer,
       copiedSuccess: false,
       copiedChoiceId: "",
+      isVip,
       yueAvailable: Boolean(yueContact.wechat && yueContact.qrImage),
       yueBarAsk,
       yueBarMain,
@@ -241,7 +254,16 @@ Page({
   },
   onShow() {
     const mode = getDisplayMode();
-    if (mode !== this.data.displayMode) this.setData({ displayMode: mode });
+    const isVip = readCachedVip();
+    const patch = {};
+    if (mode !== this.data.displayMode) patch.displayMode = mode;
+    if (isVip !== this.data.isVip) {
+      patch.isVip = isVip;
+      patch.yueBarAsk = isVip ? "会员专属通道" : "会员付费通道";
+      patch.yueBarMain = isVip ? "岳老师微信 · 1v1 答疑与线下见面" : "开通会员 · 进群加岳老师微信";
+      if (!isVip && this.data.showYueQr) patch.showYueQr = false;
+    }
+    if (Object.keys(patch).length) this.setData(patch);
   },
   toggleGuideDetails() {
     this.setData({ detailsOpen: !this.data.detailsOpen });
@@ -335,7 +357,20 @@ Page({
     }
   },
   noop() {},
+  handleYueBarTap() {
+    if (!this.data.isVip) {
+      track("community_open", { from: `guide_${this.data.topic || "direct"}` });
+      openPage("/pages/community/index?from=guide");
+      return;
+    }
+    this.openYueQr();
+  },
   openYueQr() {
+    if (!this.data.isVip) {
+      track("community_open", { from: `guide_${this.data.topic || "direct"}` });
+      openPage("/pages/community/index?from=guide");
+      return;
+    }
     const contact = resolveYueContact();
     if (!contact.wechat && !contact.qrImage) return;
     const remark = this.data.yueRemark || YUE_REMARK_BY_TOPIC[this.data.topic] || "港美股实操";

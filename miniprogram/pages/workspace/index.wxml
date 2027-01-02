@@ -136,20 +136,21 @@
         <view class="ws-ghost-btn" bindtap="copyFamilyLedger" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{joinedGroup ? '复制《家庭资产再平衡单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制再平衡单 (会员)')}}</view>
       </view>
 
-      <!-- 全流程线下闭环轻条（iOS 零价格词完全合规） -->
+      <!-- 会员专属通道轻条（未开通先跳转会员开通页，已开通直弹岳老师微信二维码） -->
       <view
-        class="ws-offline-strip"
+        class="ws-offline-strip {{joinedGroup ? 'is-vip' : ''}}"
         data-remark="望岳全流程"
         data-from="workspace_ledger"
-        data-title="预约岳老师深圳线下见面"
-        data-sub="添加即可 1v1 梳理全家资产配置、水贝买金与海外身份全流程落地"
+        data-title="添加岳老师微信 · 线下见面"
+        data-sub="1v1 梳理全家资产配置、水贝买金与海外身份全流程落地"
         bindtap="openYueQr"
         hover-class="ws-tap"
         role="button"
         aria-role="button"
        hover-start-time="0" hover-stay-time="60">
         <view class="ws-offline-bar"></view>
-        <text class="ws-offline-txt">需要全家 1v1 资产、买金与海外身份全流程落地？添加岳老师微信预约深圳线下见面 ›</text>
+        <text class="ws-offline-txt">{{joinedGroup ? '会员专属 · 岳老师微信' : '会员通道 · 开通后加岳老师'}}</text>
+        <text class="ws-offline-pill {{joinedGroup ? 'is-vip' : ''}}">{{joinedGroup ? '加微信 ›' : '先开通 ›'}}</text>
       </view>
     </view>
 
@@ -244,11 +245,11 @@
         <view class="ws-ghost-btn" bindtap="copyGoldChanCompare" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{joinedGroup ? '复制《买金 5 种渠道省钱对比单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制买金比价单 (会员)')}}</view>
       </view>
 
-      <!-- 买金线上 ETF & 深圳水贝线下对接双入口落地栏 -->
+      <!-- 买金双通道落地栏：左自助开户买ETF / 右会员通道（先开通再加岳老师微信） -->
       <view class="ws-gc-landing">
         <view class="ws-gcl-btn" bindtap="openGoldEtfGuide" hover-class="ws-tap" role="button" aria-role="button" hover-start-time="0" hover-stay-time="60">
-          <text class="ws-gcl-title">去开户买黄金ETF</text>
-          <text class="ws-gcl-sub">(518880) ›</text>
+          <text class="ws-gcl-title">自助开户 · 黄金ETF</text>
+          <text class="ws-gcl-sub">(518880) 免工费 ›</text>
         </view>
         <view
           class="ws-gcl-btn is-gold"
@@ -261,8 +262,8 @@
           role="button"
           aria-role="button"
          hover-start-time="0" hover-stay-time="60">
-          <text class="ws-gcl-title is-gold">加岳老师微信</text>
-          <text class="ws-gcl-sub is-gold">水贝买金对接 ›</text>
+          <text class="ws-gcl-title is-gold">{{joinedGroup ? '会员专属 · 岳老师微信' : '会员通道 · 开通后加岳老师'}}</text>
+          <text class="ws-gcl-sub is-gold">{{joinedGroup ? '水贝买金 · 加微信 ›' : '水贝买金 · 先开通 ›'}}</text>
         </view>
       </view>
     </view>
@@ -1371,7 +1372,7 @@
 
         <view class="ws-control-group">
           <text class="ws-ctrl-label">所买股票类型与税制</text>
-          <view class="ws-pill-row ws-pill-row-wrap">
+          <view class="ws-pill-row">
             <view
               wx:for="{{taxDiffTypeOptions}}"
               wx:key="id"
@@ -1895,9 +1896,9 @@
     </view>
   </view>
 
-  <!-- 统一私行级岳老师微信二维码弹窗 -->
+  <!-- 统一私行级岳老师微信二维码弹窗（仅已开通年度会员可见） -->
   <yue-qr-modal
-    visible="{{showYueQr}}"
+    visible="{{showYueQr && joinedGroup}}"
     title="{{yueQrTitle || '添加岳老师微信'}}"
     subtitle="{{yueQrSub || '进群交流 · 1v1 答疑 · 深圳线下见面'}}"
     remark="{{yueQrRemark}}"

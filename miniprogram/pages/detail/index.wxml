@@ -563,7 +563,7 @@
       </view>
     </view>
 
-    <view wx:if="{{freshness.show}}" class="freshness-banner tone-{{freshness.tone}}">
+    <view wx:if="{{freshness.show && freshness.tone !== 'muted'}}" class="freshness-banner tone-{{freshness.tone}}">
       <view class="freshness-head">
         <text class="freshness-label">{{freshness.label}}</text>
         <view wx:if="{{freshness.showRetry}}" class="freshness-action" bindtap="retryFreshness" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="重新读取历史资料">重试</view>
@@ -1277,90 +1277,179 @@
     <!-- 离屏高清研报海报画布：仅在点击生成长图时按需挂载，避免常驻占显存。 -->
     <canvas wx:if="{{posterBusy}}" type="2d" id="share-poster-canvas" class="share-poster-canvas"></canvas>
 
-    <!-- 看完详情后的轻奢闭环落点（全市场 100% 覆盖） -->
-    <view
-      wx:if="{{market === 'us'}}"
-      class="us-start-link"
-      bindtap="openUsStart"
-      hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-      aria-role="link"
-      aria-label="第一次买美股？查看开户教程"
-    >
-      <text class="us-start-ask">第一次买美股？</text>
-      <text class="us-start-go">查看美股开户 ›</text>
+    <!-- 看完详情后的双通道轻奢落点：自助通道 + 会员通道（先付费再加微信，全市场 100% 统一） -->
+    <view wx:if="{{market === 'us'}}" class="pb-cta-card">
+      <view class="pb-cta-head">
+        <text class="pb-cta-title">美股实操与会员陪伴</text>
+        <text class="pb-cta-kicker">{{isVip ? '自助通道 · 会员专属' : '自助通道 · 会员通道'}}</text>
+      </view>
+      <view class="pb-cta-rows">
+        <view
+          class="pb-cta-row is-self"
+          bindtap="openUsStart"
+          hover-class="pb-cta-row-tap" hover-start-time="0" hover-stay-time="60"
+          role="button" aria-role="button"
+          aria-label="自助通道：美股开户与省税指南"
+        >
+          <text class="pb-cta-tag is-self">自助通道</text>
+          <text class="pb-cta-row-title">美股开户与省税指南</text>
+          <text class="pb-cta-go is-self">去查看 ›</text>
+        </view>
+        <view
+          class="pb-cta-row is-member"
+          bindtap="openMemberChannel"
+          data-remark="美股答疑"
+          data-title="加岳老师微信 · 1v1面聊"
+          data-subtitle="进群交流 · 1v1 答疑 · 深圳线下见面"
+          hover-class="pb-cta-row-gold-tap" hover-start-time="0" hover-stay-time="60"
+          role="button" aria-role="button"
+          aria-label="{{isVip ? '会员专属：岳老师微信 1v1面聊' : '会员通道：付费进群加岳老师'}}"
+        >
+          <text class="pb-cta-tag is-member">{{isVip ? '会员专属' : '会员通道'}}</text>
+          <text class="pb-cta-row-title">{{isVip ? '岳老师微信 · 1v1面聊' : '付费进群 · 加岳老师'}}</text>
+          <text class="pb-cta-go is-member">{{isVip ? '加微信 ›' : '先开通 ›'}}</text>
+        </view>
+      </view>
     </view>
-    <view
-      wx:elif="{{market === 'hk'}}"
-      class="us-start-link"
-      bindtap="openHkOpen"
-      hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-      aria-role="link"
-      aria-label="还没有港股账户？查看港股开户"
-    >
-      <text class="us-start-ask">还没有港股账户？</text>
-      <text class="us-start-go">查看港股开户 ›</text>
+    <view wx:elif="{{market === 'hk'}}" class="pb-cta-card">
+      <view class="pb-cta-head">
+        <text class="pb-cta-title">港股打新与会员陪伴</text>
+        <text class="pb-cta-kicker">{{isVip ? '自助通道 · 会员专属' : '自助通道 · 会员通道'}}</text>
+      </view>
+      <view class="pb-cta-rows">
+        <view
+          class="pb-cta-row is-self"
+          bindtap="openHkOpen"
+          hover-class="pb-cta-row-tap" hover-start-time="0" hover-stay-time="60"
+          role="button" aria-role="button"
+          aria-label="自助通道：港股开户与打新渠道"
+        >
+          <text class="pb-cta-tag is-self">自助通道</text>
+          <text class="pb-cta-row-title">港股开户与打新渠道</text>
+          <text class="pb-cta-go is-self">去查看 ›</text>
+        </view>
+        <view
+          class="pb-cta-row is-member"
+          bindtap="openMemberChannel"
+          data-remark="港股打新"
+          data-title="加岳老师微信 · 1v1面聊"
+          data-subtitle="进群交流 · 1v1 答疑 · 深圳线下见面"
+          hover-class="pb-cta-row-gold-tap" hover-start-time="0" hover-stay-time="60"
+          role="button" aria-role="button"
+          aria-label="{{isVip ? '会员专属：岳老师微信 1v1面聊' : '会员通道：付费进群加岳老师'}}"
+        >
+          <text class="pb-cta-tag is-member">{{isVip ? '会员专属' : '会员通道'}}</text>
+          <text class="pb-cta-row-title">{{isVip ? '岳老师微信 · 1v1面聊' : '付费进群 · 加岳老师'}}</text>
+          <text class="pb-cta-go is-member">{{isVip ? '加微信 ›' : '先开通 ›'}}</text>
+        </view>
+      </view>
     </view>
-    <view
-      wx:elif="{{market === 'a'}}"
-      class="us-start-link"
-      bindtap="openAOpen"
-      hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-      aria-role="link"
-      aria-label="还没有A股账户？查看A股开户"
-    >
-      <text class="us-start-ask">还没有A股账户？</text>
-      <text class="us-start-go">查看A股开户 ›</text>
+    <view wx:elif="{{market === 'a'}}" class="pb-cta-card">
+      <view class="pb-cta-head">
+        <text class="pb-cta-title">A股收息与会员陪伴</text>
+        <text class="pb-cta-kicker">{{isVip ? '自助通道 · 会员专属' : '自助通道 · 会员通道'}}</text>
+      </view>
+      <view class="pb-cta-rows">
+        <view
+          class="pb-cta-row is-self"
+          bindtap="openAOpen"
+          hover-class="pb-cta-row-tap" hover-start-time="0" hover-stay-time="60"
+          role="button" aria-role="button"
+          aria-label="自助通道：A股低佣开户指南"
+        >
+          <text class="pb-cta-tag is-self">自助通道</text>
+          <text class="pb-cta-row-title">A股低佣开户指南</text>
+          <text class="pb-cta-go is-self">去查看 ›</text>
+        </view>
+        <view
+          class="pb-cta-row is-member"
+          bindtap="openMemberChannel"
+          data-remark="A股收息"
+          data-title="加岳老师微信 · 1v1面聊"
+          data-subtitle="进群交流 · 1v1 答疑 · 深圳线下见面"
+          hover-class="pb-cta-row-gold-tap" hover-start-time="0" hover-stay-time="60"
+          role="button" aria-role="button"
+          aria-label="{{isVip ? '会员专属：岳老师微信 1v1面聊' : '会员通道：付费进群加岳老师'}}"
+        >
+          <text class="pb-cta-tag is-member">{{isVip ? '会员专属' : '会员通道'}}</text>
+          <text class="pb-cta-row-title">{{isVip ? '岳老师微信 · 1v1面聊' : '付费进群 · 加岳老师'}}</text>
+          <text class="pb-cta-go is-member">{{isVip ? '加微信 ›' : '先开通 ›'}}</text>
+        </view>
+      </view>
     </view>
     <view wx:elif="{{market === 'gold'}}" class="pb-cta-card">
       <view class="pb-cta-head">
-        <text class="pb-cta-title">实物买金与渠道省钱对照</text>
-        <text class="pb-cta-sub">对比银行积存金、黄金ETF与深圳水贝源头价差</text>
+        <text class="pb-cta-title">实物买金与会员答疑</text>
+        <text class="pb-cta-kicker">{{isVip ? '自助通道 · 会员专属' : '自助通道 · 会员通道'}}</text>
       </view>
-      <view class="pb-cta-actions">
+      <view class="pb-cta-rows">
         <view
-          class="pb-cta-btn is-secondary"
+          class="pb-cta-row is-self"
           bindtap="openGoldChannels"
-          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          hover-class="pb-cta-row-tap" hover-start-time="0" hover-stay-time="60"
           role="button" aria-role="button"
-        >去买金5渠道比价 ›</view>
+          aria-label="自助通道：买金5渠道比价"
+        >
+          <text class="pb-cta-tag is-self">自助通道</text>
+          <text class="pb-cta-row-title">买金5渠道比价</text>
+          <text class="pb-cta-go is-self">去查看 ›</text>
+        </view>
         <view
-          class="pb-cta-btn is-primary"
-          bindtap="openYueQr"
+          class="pb-cta-row is-member"
+          bindtap="openMemberChannel"
           data-remark="水贝买金"
           data-title="加岳老师微信 · 水贝买金"
           data-subtitle="深圳水贝源头通道 · 5渠道比价答疑"
-          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          hover-class="pb-cta-row-gold-tap" hover-start-time="0" hover-stay-time="60"
           role="button" aria-role="button"
-        >加岳老师微信水贝买金</view>
+          aria-label="{{isVip ? '会员专属：岳老师微信 1v1面聊' : '会员通道：开通会员水贝买金答疑'}}"
+        >
+          <text class="pb-cta-tag is-member">{{isVip ? '会员专属' : '会员通道'}}</text>
+          <text class="pb-cta-row-title">{{isVip ? '岳老师微信 · 1v1面聊' : '开通会员 · 水贝买金答疑'}}</text>
+          <text class="pb-cta-go is-member">{{isVip ? '加微信 ›' : '先开通 ›'}}</text>
+        </view>
       </view>
     </view>
     <view wx:elif="{{market === 'guru' || market === 'guru-stock'}}" class="pb-cta-card">
       <view class="pb-cta-head">
         <text class="pb-cta-title">跟踪顶级机构重仓共识</text>
-        <text class="pb-cta-sub">对照多机构交叉持仓与实时区间位置</text>
+        <text class="pb-cta-kicker">{{isVip ? '自助通道 · 会员专属' : '自助通道 · 会员通道'}}</text>
       </view>
-      <view class="pb-cta-actions">
+      <view class="pb-cta-rows">
         <view
-          class="pb-cta-btn is-secondary"
+          class="pb-cta-row is-self"
           bindtap="openGuruRadar"
-          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          hover-class="pb-cta-row-tap" hover-start-time="0" hover-stay-time="60"
           role="button" aria-role="button"
-        >打开机构共识雷达 ›</view>
+          aria-label="自助通道：机构共识雷达"
+        >
+          <text class="pb-cta-tag is-self">自助通道</text>
+          <text class="pb-cta-row-title">机构共识雷达</text>
+          <text class="pb-cta-go is-self">去查看 ›</text>
+        </view>
         <view
-          class="pb-cta-btn is-primary"
-          bindtap="openYueQr"
+          class="pb-cta-row is-member"
+          bindtap="openMemberChannel"
           data-remark="名人跟单"
           data-title="加岳老师微信 · 持仓答疑"
           data-subtitle="进群交流 · 1v1 答疑 · 深圳线下见面"
-          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          hover-class="pb-cta-row-gold-tap" hover-start-time="0" hover-stay-time="60"
           role="button" aria-role="button"
-        >加岳老师微信交流</view>
+          aria-label="{{isVip ? '会员专属：岳老师微信 1v1面聊' : '会员通道：付费进群加岳老师'}}"
+        >
+          <text class="pb-cta-tag is-member">{{isVip ? '会员专属' : '会员通道'}}</text>
+          <text class="pb-cta-row-title">{{isVip ? '岳老师微信 · 1v1面聊' : '付费进群 · 加岳老师'}}</text>
+          <text class="pb-cta-go is-member">{{isVip ? '加微信 ›' : '先开通 ›'}}</text>
+        </view>
       </view>
     </view>
 
     <partner-strip market="{{market}}" />
 
-    <text class="disclaimer">{{view.disclaimer}}</text>
+    <view class="detail-footer-note">
+      <text class="disclaimer">{{view.disclaimer}}</text>
+      <text wx:if="{{freshness.footerNote}}" class="footer-holiday-note">{{freshness.footerNote}}</text>
+    </view>
   </view>
 
   <view wx:if="{{!ready && loading}}" class="empty">

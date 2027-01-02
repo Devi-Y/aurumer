@@ -1,83 +1,102 @@
 <view class="page-shell me-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
-  <!-- 暗色融顶深海远山流金头图 + 皇冠麦穗徽章 -->
-  <view class="me-hero">
-    <image class="me-hero-bg" src="{{heroMountainsSrc}}" mode="scaleToFill" aria-hidden="true"></image>
+  <!-- 顶部：深海蓝私行级用户身份与会员状态卡（头像昵称置顶首屏 + 单行状态条） -->
+  <view class="me-id-banner">
+    <view class="me-id-card">
+      <view
+        class="me-id-top"
+        hover-class="tap-active"
+        hover-start-time="0"
+        hover-stay-time="60"
+        bindtap="openProfileSheet"
+        role="button"
+        aria-role="button"
+      >
+        <button class="wx-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" catchtap="noop" aria-label="点击授权微信头像">
+          <image wx:if="{{avatarUrl}}" class="wx-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
+          <view wx:else class="wx-avatar-ring">{{nickInitial}}</view>
+        </button>
 
-    <view class="me-hero-inner">
-      <view class="vh-emblem">
-        <image class="vh-crown" src="{{vipIcons.crownEmblem}}" mode="aspectFit" aria-hidden="true"></image>
-        <view class="vh-laurel-row">
-          <image class="vh-wheat" src="{{vipIcons.wheatLeft}}" mode="aspectFit" aria-hidden="true"></image>
-          <text class="vh-title">望岳年度会员</text>
-          <image class="vh-wheat" src="{{vipIcons.wheatRight}}" mode="aspectFit" aria-hidden="true"></image>
+        <view class="me-id-mid">
+          <text class="me-id-name">{{wxNick || (quickLogged ? ('微信用户' + (visitorCodeText ? ' · ' + visitorCodeText : '')) : '点击同步微信资料')}}</text>
+          <text class="me-id-badge {{joinedGroup ? 'is-vip' : ''}}">{{joinedGroup ? '年度会员' : '访客'}}</text>
         </view>
-        <view class="vh-sub">投好港美股票 · 配好海外身份 · 守好家庭现金流</view>
+
+        <view class="me-id-ghost">{{quickLogging ? '连接中' : (quickLogged && wxNick ? '资料 ›' : '同步 ›')}}</view>
+      </view>
+
+      <!-- 身份卡底条：已开通展示香槟金进度条与岳老师微信码；未开通单行概览直达开通 -->
+      <view wx:if="{{joinedGroup}}" class="me-id-strip is-paid" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openPaidQr" role="button" aria-role="button">
+        <view class="me-exp-col">
+          <text class="me-exp-txt">{{joinedExpiryDate ? ('有效期至 ' + joinedExpiryDate + (remainingDays !== null ? ' · 剩 ' + remainingDays + ' 天' : '')) : (remainingDays !== null ? ('年度会员有效 · 剩 ' + remainingDays + ' 天') : '年度会员 · 16项工具已全量解锁')}}</text>
+          <view class="me-exp-track">
+            <view class="me-exp-fill" style="width: {{expiryProgressPct}}%;"></view>
+          </view>
+        </view>
+        <text class="me-gold-pill">岳老师微信码 ›</text>
+      </view>
+
+      <view wx:else class="me-id-strip" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openCommunityDetail" role="button" aria-role="button">
+        <text wx:if="{{!consultOnlyMode}}" class="me-strip-summary">{{seatReady ? ('工具会员 ¥' + priceCny + '/年（第' + seatNumber + '席·16项工具与进群）') : '工具会员 · 席位核对中… · 16项工具与进群'}}</text>
+        <text wx:else class="me-strip-summary">望岳年度会员 · 16项私行工具与岳老师进群</text>
+        <text class="me-gold-pill">{{consultOnlyMode ? '看权益 ›' : '去开通 ›'}}</text>
       </view>
     </view>
   </view>
 
   <view class="me-body">
-    <!-- 已开通年度会员状态卡（含香槟金有效期进度条） -->
-    <view wx:if="{{joinedGroup}}" class="mem-active-card page-card" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openPaidQr" role="button" aria-role="button">
-      <view class="mem-progress-head">
-        <text class="mem-progress-title">✓ 望岳年度会员</text>
-        <text class="mem-progress-meta">{{remainingDays !== null ? ('剩 ' + remainingDays + ' 天 · 岳老师微信码 ›') : '岳老师微信码 ›'}}</text>
+    <!-- CARD 1：紧凑 2×3 私行工具舱（6大入口，单行标题+微点副标） -->
+    <view class="me-grid-card page-card">
+      <view class="me-grid-head">
+        <text class="me-grid-title">私行工具舱 · 6大入口</text>
+        <text class="me-grid-meta {{joinedGroup ? 'is-vip' : ''}}">{{joinedGroup ? '已全量解锁' : '前5项可试算'}}</text>
       </view>
-      <view class="mem-progress-track">
-        <view class="mem-progress-fill" style="width: {{expiryProgressPct}}%;"></view>
-      </view>
-      <text class="mem-progress-sub">{{joinedExpiry ? ('有效期至 ' + joinedExpiry + ' · 6大板块 16项工具与岳老师陪伴已全量解锁') : '6大板块 · 16项私行工具 · 岳老师进群交流与线下见面权益已全量解锁'}}</text>
-    </view>
-
-    <!-- 6项真正会员专属工具与陪伴入口（零免费看板重复充数） -->
-    <view class="vip-perks-card page-card">
-      <view
-        wx:for="{{perks}}"
-        wx:key="id"
-        class="vp-row {{item.highlight ? 'is-gold' : ''}}"
-        hover-class="tap-active"
-        hover-start-time="0"
-        hover-stay-time="60"
-        data-url="{{item.url}}"
-        data-kind="{{item.kind}}"
-        bindtap="openPerkEntry"
-        role="button"
-        aria-role="button"
-      >
-        <view class="vp-ic-box {{item.highlight ? 'is-gold' : ''}}"><image class="vp-ic" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image></view>
-        <view class="vp-txt">
-          <view class="vp-title-row">
-            <text class="vp-title">{{item.title}}</text>
-            <text class="vp-status-pill {{joinedGroup ? 'is-unlocked' : 'is-try'}}">{{joinedGroup ? '已解锁' : (item.kind === 'club' ? '会员权益' : '可试算')}}</text>
+      <view class="me-tool-grid">
+        <view
+          wx:for="{{perks}}"
+          wx:key="id"
+          class="mg-cell"
+          hover-class="tap-active"
+          hover-start-time="0"
+          hover-stay-time="60"
+          data-url="{{item.url}}"
+          data-kind="{{item.kind}}"
+          bindtap="openPerkEntry"
+          role="button"
+          aria-role="button"
+        >
+          <view class="mg-ic-box {{item.highlight ? 'is-gold' : ''}}">
+            <image class="mg-ic" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image>
           </view>
-          <text class="vp-sub">{{item.sub}}</text>
+          <view class="mg-copy">
+            <text class="mg-title">{{item.shortTitle}}</text>
+            <view class="mg-meta-row">
+              <view class="mg-dot {{joinedGroup ? 'is-unlocked' : (item.kind === 'club' ? 'is-pay' : 'is-try')}}"></view>
+              <text class="mg-sub">{{joinedGroup ? '已解锁' : (item.kind === 'club' ? '先开通' : '可试算')}} · {{item.shortSub}}</text>
+            </view>
+          </view>
         </view>
-        <text class="vp-go" aria-hidden="true">›</text>
       </view>
     </view>
 
-    <!-- 未开通时：按平台与提审开关严格分流 -->
+    <!-- CARD 2（未开通态）：精简工具会员收银卡（严守先付费再加微信，彻底移除未付费免费二维码入口） -->
     <block wx:if="{{!joinedGroup}}">
       <block wx:if="{{consultOnlyMode}}">
-        <view class="vip-price-card consult-mode-card">
-          <view class="vpc-badge">望岳 · 全球资产与家庭现金流会员</view>
-          <text class="consult-mode-title">6大板块 · 16项私行工具 · 岳老师365天1v1答疑 · 进群与线下见面</text>
-          <text class="consult-mode-desc">可先免费试算上方 6 大板块工具，或一键添加岳老师微信进群交流与预约线下见面。</text>
-          <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openConsultQrModal" role="button" aria-role="button">
-            {{copiedWechat ? '✓ 已复制岳老师微信 · 点此扫码添加' : '添加岳老师微信 · 进群交流与线下见面'}}
+        <view class="vip-price-card consult-mode-card page-card">
+          <view class="vpc-head-row">
+            <text class="vpc-kicker">望岳 · 年度会员</text>
+            <text class="vpc-seat-pill">权益说明</text>
           </view>
-          <text wx:if="{{consultWechat}}" class="consult-wechat-hint">微信号 {{consultWechat}} · 点击即弹二维码，支持长按识别或存相册</text>
+          <text class="consult-mode-desc">6大板块 16项私行工具 · 岳老师365天1v1答疑 · 进群与深圳线下见面</text>
+          <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openConsultQrModal" role="button" aria-role="button">
+            {{copiedWechat ? '✓ 已复制岳老师微信 · 点此扫码' : '添加岳老师微信 · 了解年度会员'}}
+          </view>
         </view>
       </block>
 
-      <block wx:if="{{!consultOnlyMode}}">
-        <view class="vip-price-card" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openCommunityDetail" role="button" aria-role="button">
-          <view class="vpc-head-line">
-            <text class="vpc-kicker">望岳 · 工具会员</text>
-            <text class="vpc-detail-link">明白账与权益对比 ›</text>
-          </view>
-          <view class="vpc-body">
-            <view class="vpc-left">
+      <block wx:else>
+        <view class="vip-price-card page-card">
+          <view class="vpc-top-row" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openCommunityDetail" role="button" aria-role="button">
+            <view class="vpc-price-left">
               <view wx:if="{{seatReady}}" class="vpc-price-line">
                 <text class="vpc-price">¥{{priceCny}}</text>
                 <text class="vpc-unit">/{{termLabel}}</text>
@@ -87,124 +106,95 @@
               </view>
               <text wx:if="{{priceCny < originalPriceCny}}" class="vpc-origin-price">{{originalPriceLabel}}</text>
             </view>
-            <view class="vpc-right">
-              <text class="vpc-save-pill">{{seatPillText}}</text>
+            <view class="vpc-price-right">
+              <text class="vpc-seat-pill">{{seatPillText}}</text>
               <text wx:if="{{seatReady}}" class="vpc-day-cost">折合 ¥{{perDayText}}/天</text>
             </view>
           </view>
-          <text class="vpc-sub">{{seatTagText}}</text>
-          <text class="vpc-sub-meta">{{seatSubText}}</text>
-          <view wx:if="{{seatReady}}" class="me-step-track" aria-hidden="true">
-            <block wx:for="{{ladderSteps}}" wx:key="seat">
-              <text wx:if="{{index > 0}}" class="me-step-arrow">→</text>
-              <view class="me-step-node is-{{item.state}}">
-                <text class="me-step-seat">{{item.seat}}</text>
-                <text class="me-step-val">{{item.price}}</text>
-              </view>
-            </block>
-          </view>
+
           <text class="me-ladder-footnote">{{priceLadderRuleText}}</text>
-        </view>
 
-        <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="buyDirect" role="button" aria-role="button">
-          {{paying ? '正在拉起微信支付…' : (!seatReady ? '正在核对实时席位…' : ('立即微信支付 ¥' + priceCny + ' 加入年度会员群'))}}
-        </view>
-
-        <view class="alt-pay-line" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openQrPay" role="button" aria-role="button">
-          <text class="alt-pay-txt">银行卡限额？换微信官方扫码直付 ›</text>
-        </view>
-
-        <view class="me-yue-card" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openConsultQrModal" role="button" aria-role="button">
-          <view class="me-yue-main">
-            <text class="me-yue-title">添加岳老师微信 · 进群交流与线下见面</text>
-            <text class="me-yue-sub">{{consultWechat ? ('微信 ' + consultWechat + ' · 扫码添加，备注「望岳交流」') : '长按扫码添加，备注「望岳交流」'}}</text>
+          <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="buyDirect" role="button" aria-role="button">
+            {{paying ? '正在拉起微信支付…' : (!seatReady ? '正在核对实时席位…' : ('立即微信支付 ¥' + priceCny + ' 加入年度会员群'))}}
           </view>
-          <text class="me-yue-pill">{{copiedWechat ? '✓ 已复制' : '扫码添加 ›'}}</text>
-        </view>
 
-        <view class="me-sub-links">
-          <text class="me-sub-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openTerms" role="button" aria-role="button">《服务与退款约定》</text>
-        </view>
+          <view class="alt-pay-line">
+            <text class="alt-pay-txt" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openQrPay" role="button" aria-role="button">银行卡限额？换微信官方扫码直付</text>
+            <text class="alt-pay-dot">·</text>
+            <text class="alt-pay-detail" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openCommunityDetail" role="button" aria-role="button">权益详情 ›</text>
+          </view>
 
-        <view class="vip-trust-row">
-          <view class="vt-col">
-            <image class="vt-ic" src="{{vipIcons.trustPay}}" mode="aspectFit" aria-hidden="true"></image>
-            <text class="vt-title">微信官方支付</text>
-          </view>
-          <view class="vt-col">
-            <image class="vt-ic" src="{{vipIcons.trustRefund}}" mode="aspectFit" aria-hidden="true"></image>
-            <text class="vt-title">7天全退 · 按天退</text>
-          </view>
-          <view class="vt-col">
-            <image class="vt-ic" src="{{vipIcons.trustData}}" mode="aspectFit" aria-hidden="true"></image>
-            <text class="vt-title">公开数据可核</text>
+          <view class="vip-trust-row">
+            <view class="vt-col">
+              <image class="vt-ic" src="{{vipIcons.trustPay}}" mode="aspectFit" aria-hidden="true"></image>
+              <text class="vt-title">微信官方支付</text>
+            </view>
+            <view class="vt-col">
+              <image class="vt-ic" src="{{vipIcons.trustRefund}}" mode="aspectFit" aria-hidden="true"></image>
+              <text class="vt-title">7天全退按天退</text>
+            </view>
+            <view class="vt-col">
+              <image class="vt-ic" src="{{vipIcons.trustData}}" mode="aspectFit" aria-hidden="true"></image>
+              <text class="vt-title">公开数据可核</text>
+            </view>
           </view>
         </view>
       </block>
     </block>
 
-    <!-- 第二档 · 家族全流程陪跑私行尊享卡（位于会员区下方、微信认证卡上方；iOS consultOnlyMode 零价格零支付词） -->
+    <!-- 紧凑黑金卡 · 家族全流程陪跑（点击直达 /pages/community/index?tier=full） -->
     <view
       wx:if="{{fullProcessTier}}"
       class="me-full-tier-card"
       hover-class="tap-active"
       hover-start-time="0"
       hover-stay-time="60"
-      bindtap="openFullProcessQrModal"
+      bindtap="openFullProcessDetail"
       role="button"
       aria-role="button"
     >
       <view class="mft-head">
-        <text class="mft-kicker">{{fullProcessTier.kicker}}</text>
-        <text class="mft-detail-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" catchtap="openFullProcessDetail" role="button" aria-role="button">交付详情 ›</text>
-      </view>
-
-      <block wx:if="{{!consultOnlyMode}}">
-        <view class="mft-price-row">
-          <view class="mft-now-wrap">
-            <text class="mft-now-prefix">现价</text>
+        <view class="mft-head-left">
+          <text class="mft-kicker">家族全流程陪跑</text>
+          <view wx:if="{{!consultOnlyMode}}" class="mft-inline-price">
             <text class="mft-now-currency">¥</text>
             <text class="mft-now-num">{{fullProcessTier.priceText}}</text>
             <text class="mft-now-unit">{{fullProcessTier.termUnit}}</text>
           </view>
-          <text class="mft-origin-price">{{fullProcessTier.originalPriceLabel}}</text>
         </view>
-      </block>
-      <block wx:else>
-        <text class="mft-ios-headline">{{fullProcessTier.iosHeadline}}</text>
-      </block>
+        <text class="mft-detail-link">交付详情 ›</text>
+      </view>
 
-      <text class="mft-sub">{{fullProcessTier.subtitle}}</text>
+      <text wx:if="{{consultOnlyMode}}" class="mft-ios-headline">{{fullProcessTier.iosHeadline}}</text>
 
       <view class="mft-tags">
         <text wx:for="{{fullProcessTier.items}}" wx:key="no" class="mft-tag">{{item.no}} {{item.title}}</text>
       </view>
-
-      <view class="mft-cta-row">
-        <text class="mft-cta-note">{{fullProcessTier.badge}}</text>
-        <text class="mft-cta-pill">预约全流程 · 线下见面 ›</text>
-      </view>
     </view>
 
-    <view class="me-legal-row">
-      <text class="me-legal-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openLegal" role="button" aria-role="button">《服务协议与隐私说明》</text>
-    </view>
-
-    <!-- 微信身份认证与个人资料卡 -->
-    <view class="me-bottom-account-wrap">
-      <view class="wx-quick-row is-bottom-card {{wxNick ? 'logged' : ''}}" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openProfileSheet" role="button" aria-role="button">
-        <button class="wx-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" catchtap="noop" aria-label="点击授权微信头像">
-          <image wx:if="{{avatarUrl}}" class="wx-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
-          <view wx:else class="wx-avatar-ring">{{nickInitial}}</view>
-        </button>
-        <view class="wx-main">
-          <view class="wx-name-line">
-            <text class="wx-title">{{wxNick || (quickLogged ? ('微信用户' + (visitorCodeText ? ' · ' + visitorCodeText : '')) : '微信身份认证登录')}}</text>
-            <text wx:if="{{quickLogged || joinedGroup}}" class="wx-role-badge {{joinedGroup ? 'vip' : ''}}">{{joinedGroup ? '年度会员' : '已连接'}}</text>
-          </view>
-          <text class="wx-sub">{{quickLogged ? ((visitorCodeText ? '识别码 ' + visitorCodeText + ' · ' : '') + (wxContact ? wxContact : '已同步 · 点此完善资料')) : '一键同步头像昵称，跨设备保存'}}</text>
+    <!-- BOTTOM：单行洁净工具条（长辈大字模式开关 | 服务与退款 | 协议与隐私） -->
+    <view class="me-utility-card page-card">
+      <view
+        class="mu-item mu-switch-item"
+        hover-class="tap-active"
+        hover-start-time="0"
+        hover-stay-time="60"
+        bindtap="toggleDisplayMode"
+        role="switch"
+        aria-checked="{{displayMode === 'large'}}"
+      >
+        <text class="mu-lbl">长辈大字模式</text>
+        <view class="mu-switch {{displayMode === 'large' ? 'is-on' : ''}}" aria-hidden="true">
+          <view class="mu-switch-knob"></view>
         </view>
-        <view class="{{quickLogged && wxNick ? 'wx-edit-pill' : 'wx-cta-pill'}}">{{quickLogging ? '连接中' : (quickLogged && wxNick ? '修改资料' : '微信同步 ›')}}</view>
+      </view>
+      <view class="mu-sep" aria-hidden="true"></view>
+      <view class="mu-item" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openTerms" role="button" aria-role="button">
+        <text class="mu-link">服务与退款</text>
+      </view>
+      <view class="mu-sep" aria-hidden="true"></view>
+      <view class="mu-item" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openLegal" role="button" aria-role="button">
+        <text class="mu-link">协议与隐私</text>
       </view>
     </view>
   </view>
@@ -271,7 +261,7 @@
     </view>
   </view>
 
-  <!-- 统一私行级岳老师微信二维码弹窗（已开通凭证 / 交流预约） -->
+  <!-- 统一私行级岳老师微信二维码弹窗（仅已开通年度会员凭证；consultOnlyMode 应急态兜底） -->
   <yue-qr-modal
     visible="{{showQr && joinedGroup}}"
     title="添加岳老师微信"
@@ -284,7 +274,7 @@
   />
 
   <yue-qr-modal
-    visible="{{showConsultQr}}"
+    visible="{{showConsultQr && consultOnlyMode}}"
     title="添加岳老师微信"
     subtitle="{{consultQrHint || '进群交流 · 1v1 答疑 · 深圳线下见面'}}"
     remark="{{consultQrRemark || '望岳交流'}}"

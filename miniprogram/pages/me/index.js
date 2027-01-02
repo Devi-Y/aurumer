@@ -6,7 +6,8 @@ const OFFERS = require("../../config/offers");
 let RUNTIME = {};
 try { RUNTIME = require("../../config/runtime"); } catch (_) { RUNTIME = {}; }
 let getDisplayMode = () => "standard";
-try { ({ getDisplayMode } = require("../../utils/display-mode")); } catch (_) {}
+let toggleLargeMode = () => "standard";
+try { ({ getDisplayMode, toggleLargeMode } = require("../../utils/display-mode")); } catch (_) {}
 const { readQuickProfile, writeQuickProfile } = require("../../utils/footprints");
 const { displayBeijing } = require("../../utils/community-admin");
 const { openPage, goHome } = require("../../utils/nav");
@@ -14,11 +15,8 @@ const { track } = require("../../utils/analytics");
 const { meUiIcons, toDataUri } = require("../../utils/svg-charts");
 
 const ICONS = meUiIcons();
-// 仅向页面 data 注入实际渲染的 6 个图标（裁剪 11 个共 8.0 KB 死图标，含 3.36 KB 首页头图）
+// 仅向页面 data 注入实际渲染的 3 个信任栏图标（移除旧版皇冠麦穗与远山底图）
 const VIP_ICONS = {
-  crownEmblem: ICONS.crownEmblem,
-  wheatLeft: ICONS.wheatLeft,
-  wheatRight: ICONS.wheatRight,
   trustPay: ICONS.trustPay,
   trustRefund: ICONS.trustRefund,
   trustData: ICONS.trustData,
@@ -27,22 +25,21 @@ const LADDER_CACHE_KEY = "wangchao_community_ladder_v1";
 const VIP_CACHE_KEY = "wangchao_community_vip_v1";
 const COLD_START_THRESHOLD = 20;
 
-const HERO_MOUNTAINS_SVG = toDataUri(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="750" height="400" viewBox="0 0 750 400" preserveAspectRatio="none">'
-  + '<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#102B48"/><stop offset="58%" stop-color="#173A63"/><stop offset="100%" stop-color="#102B48"/></linearGradient>'
-  + '<linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#284E80" stop-opacity="0.52"/><stop offset="100%" stop-color="#112542" stop-opacity="0.95"/></linearGradient></defs>'
-  + '<rect width="750" height="400" fill="url(#s)"/>'
-  + '<path d="M0 282L150 176l112 72 158-108 145 96 185-80v244H0z" fill="url(#m)"/>'
-  + '<path d="M0 322L210 214l140 68 185-92 215 98v112H0z" fill="#102B48" fill-opacity="0.9"/>'
-  + '</svg>',
-);
-
 const PERK_LEDGER_SVG = toDataUri(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">'
   + '<rect x="11" y="9" width="26" height="30" rx="4" fill="#FDE6B6" stroke="#C68B2C" stroke-width="2.8" stroke-linejoin="round"/>'
   + '<path d="M17 18h14M17 25h14M17 32h9" stroke="#B4781E" stroke-width="2.8" stroke-linecap="round"/>'
   + '</svg>',
 );
+
+const COMPACT_PERK_META = {
+  overview: { shortTitle: "家庭总账与买金", shortSub: "股债金·买金" },
+  cashflow: { shortTitle: "现金流与复利", shortSub: "12月收息" },
+  ipo: { shortTitle: "打新与避雷榜", shortSub: "保本·保荐榜" },
+  overseas: { shortTitle: "高才与红利税", shortSub: "7年账·省税" },
+  watch: { shortTitle: "大佬季报雷达", shortSub: "15家·低估池" },
+  club: { shortTitle: "进群交流面聊", shortSub: "岳老师·面聊" },
+};
 
 const VIP_PERKS = Array.isArray(COMMUNITY.mePerks) && COMMUNITY.mePerks.length
   ? COMMUNITY.mePerks
@@ -235,16 +232,20 @@ const initLadder = buildLadderState(null);
 Page({
   data: {
     displayMode: getDisplayMode(),
-    heroMountainsSrc: HERO_MOUNTAINS_SVG,
     vipIcons: VIP_ICONS,
     navIcons: {
       homeOff: ICONS.navHomeOff,
       meOn: ICONS.navMeOn,
     },
-    perks: VIP_PERKS.map((p) => ({
-      ...p,
-      icon: ICONS[p.iconKey] || (p.iconKey === "perkLedger" ? PERK_LEDGER_SVG : ICONS.perkShield),
-    })),
+    perks: VIP_PERKS.map((p) => {
+      const compact = COMPACT_PERK_META[p.id] || {};
+      return {
+        ...p,
+        shortTitle: compact.shortTitle || p.title,
+        shortSub: compact.shortSub || p.sub,
+        icon: ICONS[p.iconKey] || (p.iconKey === "perkLedger" ? PERK_LEDGER_SVG : ICONS.perkShield),
+      };
+    }),
     isIos: initIos,
     paymentEnabled: true,
     // 仅由云端紧急开关 paymentEnabled === false 触发，全平台统一走正常微信支付
@@ -276,6 +277,7 @@ Page({
     checking: false,
     joinedGroup: false,
     joinedExpiry: "",
+    joinedExpiryDate: "",
     remainingDays: null,
     expiryProgressPct: 100,
     orderId: "",
@@ -500,6 +502,7 @@ Page({
       const expiry = isPaid && rawOrder.fulfillment && rawOrder.fulfillment.endsAt
         ? displayBeijing(rawOrder.fulfillment.endsAt)
         : "";
+      const expiryDate = expiry ? String(expiry).slice(0, 10) : "";
       const expProg = isPaid
         ? computeExpiryProgress(rawOrder && rawOrder.fulfillment)
         : { remainingDays: null, expiryProgressPct: 100 };
@@ -522,6 +525,7 @@ Page({
         checking: false,
         joinedGroup: isPaid,
         joinedExpiry: expiry,
+        joinedExpiryDate: expiryDate,
         remainingDays: expProg.remainingDays,
         expiryProgressPct: expProg.expiryProgressPct,
         orderId: (rawOrder && rawOrder.orderId) || "",
@@ -864,31 +868,24 @@ Page({
   },
 
   openConsultQrModal() {
+    if (!this.data.consultOnlyMode && !this.data.joinedGroup) {
+      openPage("/pages/community/index?from=me");
+      return;
+    }
     if (this.data.qrReady) {
       this.setData({
         showConsultQr: true,
         consultQrRemark: "望岳交流",
         consultQrHint: "进群交流 · 1v1 答疑 · 深圳线下见面",
       });
-      track("offer_qr_open", { id: "paid-group", from: "me_free" });
+      track("offer_qr_open", { id: "paid-group", from: "me_consult" });
       return;
     }
     this.copyConsultWechat(false);
   },
 
   openFullProcessQrModal() {
-    const fp = this.data.fullProcessTier || COMMUNITY.fullProcessTier || {};
-    const remark = fp.consultRemark || "望岳全流程";
-    if (this.data.qrReady) {
-      this.setData({
-        showConsultQr: true,
-        consultQrRemark: remark,
-        consultQrHint: "预约家族全流程 1v1 陪跑 · 深圳线下见面",
-      });
-      track("offer_qr_open", { id: "paid-group", from: "me_full_process" });
-      return;
-    }
-    this.copyConsultWechat(false, `已复制微信号，添加请备注「${remark}」`);
+    this.openFullProcessDetail();
   },
 
   keepPaidQrOpen() {},
@@ -926,11 +923,24 @@ Page({
 
   openPerkEntry(e) {
     const ds = (e && e.currentTarget && e.currentTarget.dataset) || {};
-    if (ds.kind === "club" && this.data.joinedGroup && this.data.qrReady) {
-      this.openPaidQr();
+    if (ds.kind === "club") {
+      if (this.data.joinedGroup && this.data.qrReady) {
+        this.openPaidQr();
+        return;
+      }
+      openPage("/pages/community/index?from=me_club");
       return;
     }
     if (ds.url) openPage(ds.url);
+  },
+
+  toggleDisplayMode() {
+    const next = toggleLargeMode();
+    this.setData({ displayMode: next });
+    track("mode_switch", { mode: next, from: "me" });
+    if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+      wx.showToast({ title: next === "large" ? "已开启长辈大字模式" : "已恢复标准字号", icon: "none" });
+    }
   },
 
   openLegal() {

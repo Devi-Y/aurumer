@@ -222,7 +222,7 @@ Page({
           && state
           && (state.checkoutReady || state.jsapiReady || state.nativeQrReady),
       );
-      const nextNote = checkoutReady ? "" : (COMMUNITY.checkoutEnabled ? "当前暂未开放付款，可先了解服务约定或添加岳老师微信交流。" : "暂未开放付款，可先了解服务与退款约定。");
+      const nextNote = checkoutReady ? "" : (COMMUNITY.checkoutEnabled ? "当前暂未开放付款，可先了解服务与退款约定。" : "暂未开放付款，可先了解服务与退款约定。");
       const joinedRaw = Number(state && state.joinedCount);
       const validJoined = state && state.joinedCount !== null && state.joinedCount !== undefined && Number.isInteger(joinedRaw) && joinedRaw >= 0
         ? joinedRaw
@@ -421,16 +421,13 @@ Page({
         if (cancelled) {
           if (typeof wx.showToast === "function") wx.showToast({ title: "已取消支付", icon: "none" });
         } else if (channelDown) {
-          this.openConsultQr();
-          if (typeof wx.showToast === "function") {
-            wx.showToast({ title: "收银通道升级中，可添加岳老师微信", icon: "none", duration: 2600 });
-          }
+          openPage("/pages/qr-pay/index?entry=community_alt");
         } else if (typeof wx.showModal === "function") {
           wx.showModal({
             title: iosBlocked ? "当前端暂不支持直付" : "微信支付未完成",
             content: iosBlocked
-              ? "钱未扣除，可点下方添加岳老师微信由岳老师协助处理。"
-              : (msg ? `${msg}（钱未扣除，也可点下方添加岳老师微信交流）` : "钱未扣除，请稍后重试；如已付款请点刷新状态。"),
+              ? "钱未扣除，可点下方「扫码直付」完成开通。"
+              : (msg ? `${msg}（钱未扣除，可点下方「扫码直付」完成开通）` : "钱未扣除，请稍后重试；如已付款请点刷新状态。"),
             showCancel: false,
           });
         }
@@ -452,6 +449,7 @@ Page({
   },
   closePaidQr() { this.setData({ showQr: false, showConsultQr: false }); },
   openConsultQr() {
+    if (!this.data.consultOnlyMode) return;
     if (this.data.qrReady) {
       this.setData({
         showConsultQr: true,

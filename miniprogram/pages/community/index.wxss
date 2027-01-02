@@ -201,16 +201,19 @@
 
 .cp-ladder-rule {
   color: rgba(245, 223, 187, 0.88);
-  font-size: 22rpx;
+  font-size: 21rpx;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
 
 .cp-prestige-origin-row {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 12rpx;
 }
 
@@ -385,6 +388,7 @@
   font-size: 28rpx;
   font-weight: 820;
   line-height: 1.3;
+  white-space: nowrap;
   box-shadow: 0 10rpx 24rpx rgba(197, 160, 89, 0.28);
 }
 
@@ -394,18 +398,19 @@
 
 .cp-gold-btn-txt {
   color: #0D2036;
-  font-size: 27rpx;
+  font-size: 26rpx;
   font-weight: 820;
   line-height: 1.3;
   text-align: center;
+  white-space: nowrap;
 }
 
 .cp-foot-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 10rpx;
+  flex-wrap: nowrap;
+  gap: 12rpx;
 }
 
 .cp-foot-link {
@@ -413,6 +418,7 @@
   font-size: 22rpx;
   font-weight: 620;
   line-height: 1.4;
+  white-space: nowrap;
 }
 
 .cp-foot-muted {
@@ -487,6 +493,7 @@
   font-weight: 680;
   line-height: 1.35;
   text-align: center;
+  white-space: nowrap;
 }
 
 .cp-outside-txt.is-upgrade-txt {

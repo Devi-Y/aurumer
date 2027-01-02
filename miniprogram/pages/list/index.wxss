@@ -50,20 +50,25 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16rpx;
+  flex-wrap: nowrap;
+  gap: 14rpx;
 }
 
 .list-hero-title {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
   color: #0f172a;
   font-size: 42rpx;
   font-weight: 780;
   letter-spacing: -0.6rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .list-hero-meta {
   min-width: 0;
-  flex: 1;
+  flex: none;
   overflow: hidden;
   color: #8a94a6;
   font-size: 24rpx;
@@ -83,12 +88,14 @@
 .list-hero-stats {
   display: flex;
   margin-top: 12rpx;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 10rpx;
+  overflow: hidden;
 }
 
 .list-stat {
+  flex: none;
   padding: 6rpx 16rpx;
   border-radius: 999rpx;
   background: #eff3f8;
@@ -97,6 +104,7 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.35;
+  white-space: nowrap;
 }
 
 .list-filters {
@@ -170,18 +178,27 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16rpx;
+  flex-wrap: nowrap;
+  gap: 14rpx;
 }
 
 .hk-stats-title {
+  flex: none;
   color: #1e2127;
   font-size: 28rpx;
   font-weight: 680;
+  white-space: nowrap;
 }
 
 .hk-stats-meta {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
   color: #999ca2;
   font-size: 24rpx;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .hk-stats-tiles {
@@ -216,9 +233,17 @@
 .hk-stats-bar-legend {
   display: flex;
   margin-top: 18rpx;
-  gap: 16rpx;
-  font-size: 24rpx;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12rpx;
+  font-size: 23rpx;
   font-weight: 620;
+  white-space: nowrap;
+}
+
+.hk-stats-legend-item {
+  flex: none;
+  white-space: nowrap;
 }
 
 .hk-stats-legend-item.up { color: #c4473a; }
@@ -255,12 +280,14 @@
 .hk-stats-extreme-label {
   color: #797d85;
   font-size: 24rpx;
+  white-space: nowrap;
 }
 
 .hk-stats-extreme-value {
   font-size: 27rpx;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .hk-stats-extreme-value.up { color: #c4473a; }
@@ -301,9 +328,10 @@
 
 .item-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  flex-wrap: nowrap;
+  gap: 14rpx;
 }
 
 /* 结论徽章。底色只用来区分资产类别和好坏档位，不表示涨跌——所以和新闻资讯页
@@ -350,7 +378,9 @@
   display: flex;
   align-items: baseline;
   justify-content: flex-end;
+  flex-wrap: nowrap;
   gap: 10rpx;
+  white-space: nowrap;
 }
 
 .item-score {
@@ -358,6 +388,7 @@
   color: #999ca2;
   font-size: 24rpx;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .item-metric {
@@ -366,6 +397,7 @@
   font-size: 24rpx;
   font-weight: 660;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* 涨跌按境内习惯着色：上涨红、下跌绿。 */
@@ -395,8 +427,10 @@
 .item-title-row {
   display: flex;
   margin-top: 6rpx;
-  align-items: baseline;
+  align-items: center;
+  flex-wrap: nowrap;
   gap: 10rpx;
+  min-width: 0;
 }
 
 .item-rank {
@@ -404,9 +438,11 @@
   color: #b2b5ba;
   font-size: 24rpx;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .item-name {
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   color: #1a1d22;
@@ -422,6 +458,7 @@
   color: #999ca2;
   font-size: 24rpx;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .item-fact {
@@ -487,11 +524,18 @@
   padding: 22rpx 10rpx 0;
   flex-direction: column;
   align-items: center;
-  gap: 7rpx;
+  gap: 6rpx;
   color: #898c92;
   font-size: 24rpx;
   line-height: 1.5;
   text-align: center;
+}
+
+.page-note-holiday {
+  color: #94a3b8;
+  font-size: 22rpx;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 340px) {
@@ -563,7 +607,10 @@
 .source-link-name {
   min-width: 0;
   flex: 1;
+  overflow: hidden;
   color: #1a1d22;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .source-link-action {
@@ -571,6 +618,7 @@
   color: #1d5fd1;
   font-size: 24rpx;
   font-weight: 620;
+  white-space: nowrap;
 }
 
 /* 重合持仓的持有人明细层。和栏目页的今日答案展开层是同一种「从底部升起的
@@ -632,7 +680,8 @@
 /* 机构名长短差得远，权重要能对齐着扫：名字占剩下的宽，市场和权重定宽靠右。 */
 .holder-sheet-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  flex-wrap: nowrap;
   gap: 12rpx;
   padding: 16rpx 0;
   border-bottom: 1rpx solid #edeef0;
@@ -642,15 +691,20 @@
 
 .holder-sheet-name {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
   color: #1a1d22;
   font-size: 26rpx;
   line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .holder-sheet-market {
   flex: none;
   color: #898d94;
   font-size: 24rpx;
+  white-space: nowrap;
 }
 
 .holder-sheet-weight {
@@ -660,6 +714,7 @@
   font-size: 26rpx;
   font-weight: 700;
   text-align: right;
+  white-space: nowrap;
 }
 
 .hk-stats-donut-row {
@@ -742,6 +797,11 @@
   margin: 0;
 }
 
+.item-row.is-compact-row .item-spark {
+  width: 96rpx;
+  height: 32rpx;
+}
+
 .source-link-action {
   color: #133a63 !important;
 }
@@ -808,6 +868,7 @@
 .mode-large .hk-stats-meta,
 .mode-large .hk-stats-legend-item,
 .mode-large .hk-stats-extreme-label,
-.mode-large .hk-stats-extreme-name {
-  font-size: 27rpx;
+.mode-large .hk-stats-extreme-name,
+.mode-large .page-note-holiday {
+  font-size: 26rpx;
 }

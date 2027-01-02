@@ -2,7 +2,7 @@
 /**
  * 望岳公开镜像 — 永久真实微信开发者工具双线程模拟器视觉与交互回归门禁
  *
- * Pass 1: 清空 wx.Storage -> 冷启动 -> 实时 CDN 同步 -> 全核心页面几何/DOM/图文/交互/iOS合规复核 + 输出 13 张 390×844 截图（0.9.3：+ 港股单一结论贯通 / 节假日真实收盘日 / 15 家大佬收益率排行榜直达详情 / 望岳投资品牌 A 方案）
+ * Pass 1: 清空 wx.Storage -> 冷启动 -> 实时 CDN 同步 -> 全核心页面几何/DOM/图文/交互/iOS合规复核 + 输出 0.9.5 全套 390×844 截图（先付费再加微信 / 尽量放一行零重叠 / 美股珠光白合一卡 / 休市提示移至页脚 / 私行级我的页）
  * Pass 2: 保留 wx.Storage 重启 -> 验证分片缓存水合 -> 全核心页面零回归复核
  *
  * 仅在 100% PASS（0 异常 / 0 console.error / 0 console.warn / 0 白屏 / 0 空图 / 0 零尺寸图 / 全部断言通过）时
@@ -127,11 +127,19 @@ async function inspectDom(mp, label, winWidth = TARGET_VIEWPORT_W) {
 async function navReLaunch(mp, url, waitMs = 650) {
   const wantPath = url.split("?")[0].replace(/^\/+/, "");
   let page = null;
+  let usedNativeReLaunch = false;
   if (typeof mp.reLaunch === "function") {
+    usedNativeReLaunch = true;
     page = await mp.reLaunch(url).catch(() => null);
   }
-  if (!page) {
+  if (!usedNativeReLaunch) {
     await mp.callWxMethod("reLaunch", { url });
+  } else if (!page) {
+    await sleep(600);
+    const check = await mp.currentPage().catch(() => null);
+    if (!check || check.path !== wantPath) {
+      await mp.callWxMethod("reLaunch", { url });
+    }
   }
   const deadline = Date.now() + 7000;
   while (Date.now() < deadline) {
@@ -154,43 +162,56 @@ async function navReLaunch(mp, url, waitMs = 650) {
 }
 
 async function tapHomeGridCell(mp, targetId, expectPath, waitMs = 1100) {
-  const home = await navReLaunch(mp, "/pages/index/index", 800);
-  const cells = await home.$$(".core-nine-cell");
-  let matched = null;
-  let matchedMarket = "";
-  for (const c of cells) {
-    const id = await c.attribute("data-id");
-    if (id === targetId) {
-      matched = c;
-      matchedMarket = (await c.attribute("data-market")) || "";
-      break;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const home = await navReLaunch(mp, "/pages/index/index", 800);
+    const cells = await home.$$(".core-nine-cell");
+    let matched = null;
+    let matchedMarket = "";
+    for (const c of cells) {
+      const id = await c.attribute("data-id");
+      if (id === targetId) {
+        matched = c;
+        matchedMarket = (await c.attribute("data-market")) || "";
+        break;
+      }
+    }
+    if (!matched) throw new Error(`Home grid cell not found for data-id=${targetId}`);
+    await matched.trigger("touchstart", { currentTarget: { dataset: { id: targetId, market: matchedMarket } } }).catch(() => {});
+    await home.callMethod("onGridTouchStart", { currentTarget: { dataset: { id: targetId, market: matchedMarket } } }).catch(() => {});
+    await sleep(160);
+    await matched.tap();
+
+    const deadline = Date.now() + 7000;
+    let page = await mp.currentPage();
+    while (Date.now() < deadline) {
+      page = await mp.currentPage();
+      if (page && page.path === expectPath) break;
+      await sleep(80);
+    }
+    if (!page || page.path !== expectPath) {
+      if (attempt === 0) continue;
+      throw new Error(`Home 点击 ${targetId} 后期望进入 ${expectPath}，实际停留在 ${page && page.path}`);
+    }
+    const settleDeadline = Date.now() + waitMs;
+    while (Date.now() < settleDeadline) {
+      await sleep(100);
+      try {
+        const cur = await mp.currentPage().catch(() => null);
+        if (cur && cur.path === expectPath) page = cur;
+        const d = page ? await page.data() : {};
+        if (expectPath === "pages/section/index" && d.sectionReady && Date.now() > settleDeadline - 280) break;
+      } catch (_) {}
+    }
+    await sleep(250);
+    const finalPage = await mp.currentPage();
+    const marketOk = expectPath !== "pages/section/index" || !matchedMarket || String(finalPage?.query?.market || "") === matchedMarket;
+    if (finalPage && finalPage.path === expectPath && marketOk) {
+      return finalPage;
+    }
+    if (attempt === 1) {
+      throw new Error(`Home 点击 ${targetId} 稳定后期望停留在 ${expectPath}(market=${matchedMarket})，实际停留在 ${finalPage && finalPage.path}(${JSON.stringify(finalPage && finalPage.query)})`);
     }
   }
-  if (!matched) throw new Error(`Home grid cell not found for data-id=${targetId}`);
-  await matched.trigger("touchstart", { currentTarget: { dataset: { id: targetId, market: matchedMarket } } }).catch(() => {});
-  await home.callMethod("onGridTouchStart", { currentTarget: { dataset: { id: targetId, market: matchedMarket } } }).catch(() => {});
-  await sleep(160);
-  await matched.tap();
-
-  const deadline = Date.now() + 7000;
-  let page = await mp.currentPage();
-  while (Date.now() < deadline) {
-    page = await mp.currentPage();
-    if (page && page.path === expectPath) break;
-    await sleep(80);
-  }
-  if (!page || page.path !== expectPath) {
-    throw new Error(`Home 点击 ${targetId} 后期望进入 ${expectPath}，实际停留在 ${page && page.path}`);
-  }
-  const settleDeadline = Date.now() + waitMs;
-  while (Date.now() < settleDeadline) {
-    await sleep(100);
-    try {
-      const d = await page.data();
-      if (expectPath === "pages/section/index" && d.sectionReady && Date.now() > settleDeadline - 280) break;
-    } catch (_) {}
-  }
-  await sleep(250);
   return await mp.currentPage();
 }
 
@@ -294,7 +315,7 @@ function extractCloseDates(text) {
   return Array.from(String(text || "").matchAll(/(?:最近收盘|报价|行情截至)\s*(\d{4}-\d{2}-\d{2})/g)).map((mm) => mm[1]);
 }
 
-// Holiday / weekend banner must print the REAL last trading close (e.g. 2026-12-31), never the Saturday sync day.
+// Holiday / weekend notice (0.9.5): top .freshness-banner is HIDDEN when muted, and bottom footer prints the REAL last trading close (e.g. 2026-12-31), never the Saturday sync day.
 function evalHolidayCloseBanner(bannerText, market) {
   const now = Date.now();
   const closure = tradingCal && typeof tradingCal.marketClosureInfo === "function" ? tradingCal.marketClosureInfo(market, now) : { closed: false };
@@ -305,7 +326,54 @@ function evalHolidayCloseBanner(bannerText, market) {
   const ok = closure.closed
     ? Boolean(expected) && dates.length >= 1 && dates.every((d) => d === expected) && nonTrading.length === 0 && !dates.includes(today)
     : nonTrading.length === 0;
-  return { ok, closed: Boolean(closure.closed), today, expected, dates, nonTrading, bannerText: String(bannerText || "").slice(0, 80) };
+  return { ok, closed: Boolean(closure.closed), label: closure.label || "", today, expected, dates, nonTrading, bannerText: String(bannerText || "").slice(0, 100) };
+}
+
+async function checkHolidayInFooter(page, market, footerSelector) {
+  const topBannerEl = await page.$(".freshness-banner");
+  const topBannerCls = topBannerEl ? ((await topBannerEl.attribute("class").catch(() => "")) || "") : "";
+  const topBannerTxt = topBannerEl ? ((await topBannerEl.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+  const footerEl = await page.$(footerSelector);
+  const footerTxt = footerEl ? ((await footerEl.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+  const closeEval = evalHolidayCloseBanner(footerTxt, market);
+  const topMutedHidden = !topBannerEl || !topBannerCls.includes("tone-muted");
+  const topHiddenOnClosed = closeEval.closed ? topBannerEl === null : topMutedHidden;
+  const hasHolidayPhrase = closeEval.closed ? (footerTxt.includes("节假日休市") || footerTxt.includes("周末休市") || (closeEval.label && footerTxt.includes(closeEval.label))) : true;
+  return {
+    ok: topHiddenOnClosed && hasHolidayPhrase && closeEval.ok,
+    topBannerPresent: Boolean(topBannerEl),
+    topBannerCls,
+    topBannerTxt: topBannerTxt.slice(0, 60),
+    hasHolidayPhrase,
+    footerTxt: footerTxt.slice(0, 110),
+    ...closeEval,
+  };
+}
+
+async function setVipCache(mp, paid) {
+  await mp.evaluate((isPaid) => {
+    try {
+      if (isPaid) {
+        wx.setStorageSync("wangchao_community_vip_v1", { paid: true, checkedAt: Date.now(), endsText: "2028-01-01" });
+      } else {
+        wx.removeStorageSync("wangchao_community_vip_v1");
+      }
+    } catch (_) {}
+  }, Boolean(paid)).catch(() => {});
+}
+
+async function waitForPagePath(mp, targetPath, timeoutMs = 4500, settleMs = 600) {
+  const deadline = Date.now() + timeoutMs;
+  let cur = await mp.currentPage().catch(() => null);
+  while (Date.now() < deadline) {
+    cur = await mp.currentPage().catch(() => null);
+    if (cur && cur.path === targetPath) {
+      if (settleMs > 0) await sleep(settleMs);
+      return await mp.currentPage().catch(() => cur);
+    }
+    await sleep(90);
+  }
+  return cur;
 }
 
 const HK_VERDICT_LABELS = ["值得申购", "可研究申购", "谨慎参与", "不建议申购"];
@@ -356,6 +424,9 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
   const winH = Number(winInfo.windowHeight) || TARGET_VIEWPORT_H;
   console.log(`  Viewport (${passName}): ${winW}x${winH} (screen ${winInfo.screenWidth}x${winInfo.screenHeight}, dpr=${winInfo.pixelRatio})`);
   record("viewport.iphone_390x844", winW >= 375 && winW <= 430 && winH >= 667, winInfo);
+
+  // 0.9.5: always start each suite from unpaid state (preserving data shards in Pass 2) so pay-first gates verify cleanly
+  await setVipCache(mp, false);
 
   // =========================================================================
   // 1. HOME (pages/index/index) + Search (上海金, 512890, 510880, SPX)
@@ -608,7 +679,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const calCols = (await p.$$(".a-cal-bar-col")).length;
     record("a.calendar_tab_12months", calCols === 12, { calCols });
 
-    // 0.9.2: Pearl-White 2-column private-bank delivery card (.delivery-card) + v092-a-delivery.png
+    // 0.9.5: Pearl-White 2-column pay-first delivery card (.delivery-card) + holiday notice in footer
     {
       await p.callMethod("switchASubTab", { currentTarget: { dataset: { id: "picks" } } });
       await sleep(220);
@@ -617,6 +688,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       const aDelivText = aDelivCard ? ((await aDelivCard.text().catch(() => "")) || "") : "";
       const aDelivPrimaryRect = await getRect(await p.$(".delivery-card .delivery-row.is-primary"));
       const aDelivOfflineRect = await getRect(await p.$(".delivery-card .delivery-row.is-offline"));
+      const aDelivOfflineTxt = ((await (await p.$(".delivery-card .delivery-row.is-offline"))?.text().catch(() => "")) || "").replace(/\s+/g, " ").trim();
       const aDelivSideBySide = Boolean(
         aDelivPrimaryRect
           && aDelivOfflineRect
@@ -624,6 +696,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
           && aDelivOfflineRect.left >= aDelivPrimaryRect.right - 2,
       );
       const aDelivOverflows = await checkRightEdgeOverflow(p, [".delivery-card", ".delivery-row"], winW);
+      const aHolidayRes = await checkHolidayInFooter(p, "a", ".page-note");
       if (saveScreenshots && aDelivCard && aDelivRect) {
         await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(aDelivRect.top - 420)), duration: 0 }).catch(() => {});
         await sleep(200);
@@ -633,7 +706,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         await sleep(100);
       }
       record(
-        "a.v090_delivery_dual_channel_card",
+        "a.v095_payfirst_delivery_and_holiday_footer",
         Boolean(
           aDelivCard
             && aDelivRect
@@ -641,13 +714,19 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
             && aDelivRect.right <= winW + 2
             && aDelivSideBySide
             && aDelivText.includes("A股收息 · 落地服务")
-            && aDelivText.includes("合作低佣码")
-            && aDelivText.includes("岳老师微信")
-            && aDelivOverflows.length === 0,
+            && aDelivText.includes("自助通道")
+            && aDelivText.includes("A股低佣开户码")
+            && aDelivOfflineTxt.includes("会员通道")
+            && aDelivOfflineTxt.includes("先开通")
+            && !aDelivOfflineTxt.includes("微信扫码")
+            && aDelivOverflows.length === 0
+            && aHolidayRes.ok,
         ),
         {
           hasCard: Boolean(aDelivCard),
           aDelivSideBySide,
+          aDelivOfflineTxt,
+          aHolidayRes,
           rect: aDelivRect ? { top: Math.round(aDelivRect.top), w: Math.round(aDelivRect.width), h: Math.round(aDelivRect.height), right: Math.round(aDelivRect.right) } : null,
           aDelivOverflows,
         },
@@ -670,39 +749,57 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       shots["v084-hk.png"] = shots["v093-hk-section.png"];
     }
 
-    // 0.9.3: holiday banner on section:hk prints the real last trading close (2026-12-31), never Saturday 2027-01-02
+    // 0.9.5: top holiday banner is HIDDEN on muted holiday/weekend state, and bottom footer prints 节假日休市 + real last close (2026-12-31)
     {
-      const bannerEl = await p.$(".freshness-banner");
-      const bannerTxt = bannerEl ? ((await bannerEl.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
-      const res = evalHolidayCloseBanner(bannerTxt, "hk");
-      record("hk.v093_holiday_banner_real_last_close", res.ok, res);
+      const res = await checkHolidayInFooter(p, "hk", ".page-note");
+      record("hk.v095_holiday_hidden_top_and_footer_real_close", res.ok, res);
     }
 
-    // 0.9.2: Verify postponed HKEX IPOs (03671/03257) are filtered out & Pearl-White Delivery Card renders cleanly
+    // 0.9.5: Postponed HKEX IPOs filtered + Pay-First Dual-Channel Delivery Card + v095-hk-delivery.png (showing delivery card + footer holiday note)
     {
       const hkHasPostponed = /03671|03257/.test(dom.text);
       const hkHas02887 = dom.text.includes("02887");
       const hkDelivCard = await p.$(".delivery-card");
       const hkDelivRect = await getRect(hkDelivCard);
+      const hkFooterRect = await getRect(await p.$(".page-note"));
       const hkDelivPrimary = await getRect(await p.$(".delivery-card .delivery-row.is-primary"));
-      const hkDelivOffline = await getRect(await p.$(".delivery-card .delivery-row.is-offline"));
+      const hkDelivOfflineEl = await p.$(".delivery-card .delivery-row.is-offline");
+      const hkDelivOffline = await getRect(hkDelivOfflineEl);
+      const hkDelivOfflineTxt = hkDelivOfflineEl ? ((await hkDelivOfflineEl.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+      const hkDelivPrimaryTxt = ((await (await p.$(".delivery-card .delivery-row.is-primary"))?.text().catch(() => "")) || "").replace(/\s+/g, " ").trim();
       const hkDelivSideBySide = Boolean(
         hkDelivPrimary && hkDelivOffline && Math.abs(hkDelivPrimary.top - hkDelivOffline.top) <= 6,
       );
       const hkDelivOverflows = await checkRightEdgeOverflow(p, [".delivery-card", ".delivery-row"], winW);
       if (saveScreenshots && hkDelivCard && hkDelivRect) {
-        await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(hkDelivRect.top - 420)), duration: 0 }).catch(() => {});
-        await sleep(200);
-        shots["v092-hk-delivery.png"] = await saveShot(mp, "v092-hk-delivery.png");
+        const bottomEdge = hkFooterRect ? hkFooterRect.bottom : hkDelivRect.bottom + 80;
+        const scrollTarget = Math.max(0, Math.round(bottomEdge - 640));
+        await mp.callWxMethod("pageScrollTo", { scrollTop: scrollTarget, duration: 0 }).catch(() => {});
+        await sleep(220);
+        shots["v095-hk-delivery.png"] = await saveShot(mp, "v095-hk-delivery.png");
+        shots["v092-hk-delivery.png"] = shots["v095-hk-delivery.png"];
         await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
         await sleep(100);
       }
-      record("hk.v092_postponed_filtered_and_pearl_delivery", !hkHasPostponed && hkHas02887 && hkDelivSideBySide && hkDelivOverflows.length === 0, {
-        hkHasPostponed,
-        hkHas02887,
-        hkDelivSideBySide,
-        hkDelivOverflows,
-      });
+      record(
+        "hk.v095_postponed_filtered_and_payfirst_delivery",
+        !hkHasPostponed
+          && hkHas02887
+          && hkDelivSideBySide
+          && hkDelivPrimaryTxt.includes("自助通道")
+          && hkDelivOfflineTxt.includes("会员通道")
+          && hkDelivOfflineTxt.includes("先开通")
+          && !hkDelivOfflineTxt.includes("微信扫码")
+          && hkDelivOverflows.length === 0,
+        {
+          hkHasPostponed,
+          hkHas02887,
+          hkDelivSideBySide,
+          hkDelivPrimaryTxt,
+          hkDelivOfflineTxt,
+          hkDelivOverflows,
+        },
+      );
     }
 
     const hkCards = await p.$$(".hk-stock-row");
@@ -746,9 +843,11 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       await sleep(100);
     }
 
-    // Switch to 中签与战绩 tab
+    // Switch to 中签与战绩 tab + 0.9.5 single-line assertions + v095-hk-stats.png
     await p.callMethod("switchHkSubTab", { currentTarget: { dataset: { id: "exit" } } });
-    await sleep(280);
+    await sleep(320);
+    await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+    await sleep(140);
     const domExit = await inspectDom(mp, "section-hk-exit", winW);
     trackPageHealth("section-hk-exit", domExit, 100);
     const exitCard = (await p.$(".hk-exit-card")) || (await p.$(".hk-scoreboard")) || (await p.$(".hk-stage-cmp-box")) || (await p.$(".hk-hist-summary")) || (await p.$(".hk-history-list")) || (await p.$(".hk-exit-row"));
@@ -759,6 +858,127 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       noZhongQianJiaExit,
       market: d.market,
     });
+    {
+      const exitTopBannerNull = (await p.$(".freshness-banner")) === null;
+      const stageNameEls = await p.$$(".hk-stage-cmp-row .hk-stage-cmp-name");
+      let greyStageRect = null;
+      let greyStageTxt = "";
+      for (const el of stageNameEls) {
+        const txt = ((await el.text().catch(() => "")) || "").trim();
+        if (txt.includes("前夜暗盘")) {
+          greyStageTxt = txt;
+          greyStageRect = await getRect(el);
+          break;
+        }
+      }
+      const sbHeadCols = await p.$$(".hk-scoreboard .hk-sb-head .hk-sb-col-num");
+      let sbGreyRect = null;
+      let sbGreyTxt = "";
+      for (const el of sbHeadCols) {
+        const txt = ((await el.text().catch(() => "")) || "").trim();
+        if (txt.includes("前夜暗盘")) {
+          sbGreyTxt = txt;
+          sbGreyRect = await getRect(el);
+          break;
+        }
+      }
+      const distLegendEls = await p.$$(".hk-dist-legend .guru-sec-key");
+      const distRects = (await Promise.all(distLegendEls.map(getRect))).filter(Boolean);
+      const distTexts = (await Promise.all(distLegendEls.map((e) => e.text().catch(() => "")))).map((s) => s.replace(/\s+/g, " ").trim());
+      const distTopSpread = distRects.length ? Math.max(...distRects.map((r) => r.top)) - Math.min(...distRects.map((r) => r.top)) : 999;
+      const distMaxRight = distRects.length ? Math.max(...distRects.map((r) => r.right)) : 999;
+      const distMaxH = distRects.length ? Math.max(...distRects.map((r) => r.height)) : 999;
+      const hkStatsSingleLineOk = Boolean(
+        exitTopBannerNull
+          && greyStageTxt === "前夜暗盘"
+          && greyStageRect
+          && greyStageRect.height > 8
+          && greyStageRect.height <= 24
+          && sbGreyTxt === "前夜暗盘"
+          && sbGreyRect
+          && sbGreyRect.height > 8
+          && sbGreyRect.height <= 24
+          && distRects.length === 4
+          && distTopSpread < 6
+          && distMaxH <= 24
+          && distMaxRight <= winW + 2,
+      );
+      if (saveScreenshots) {
+        shots["v095-hk-stats.png"] = await saveShot(mp, "v095-hk-stats.png");
+      }
+      record("hk.v095_stats_single_line_and_clean_top", hkStatsSingleLineOk, {
+        exitTopBannerNull,
+        greyStageTxt,
+        greyStageH: greyStageRect ? Math.round(greyStageRect.height) : null,
+        sbGreyTxt,
+        sbGreyH: sbGreyRect ? Math.round(sbGreyRect.height) : null,
+        distCount: distRects.length,
+        distTexts,
+        distTopSpread: Number(distTopSpread.toFixed(1)),
+        distMaxH: Number(distMaxH.toFixed(1)),
+        distMaxRight: Number(distMaxRight.toFixed(1)),
+      });
+    }
+
+    // 0.9.5: Switch to 保荐人胜率 tab -> assert 热度分档胜率 table has ZERO horizontal overlap between Col 1 & Col 2 (+ all cols) + v095-hk-playbook.png
+    {
+      await p.callMethod("switchHkSubTab", { currentTarget: { dataset: { id: "sponsors" } } });
+      await sleep(320);
+      const domSp = await inspectDom(mp, "section-hk-sponsors", winW);
+      trackPageHealth("section-hk-sponsors", domSp, 100);
+      const pbBox = await p.$(".hk-playbook-box");
+      const pbBoxRect = await getRect(pbBox);
+      const pbRows = await p.$$(".hk-playbook-box .hk-pb-th, .hk-playbook-box .hk-pb-tr");
+      const rowChecks = [];
+      let allZeroOverlap = pbRows.length >= 4;
+      for (let i = 0; i < pbRows.length; i += 1) {
+        const row = pbRows[i];
+        const c1 = await getRect(await row.$(".hk-pb-c1"));
+        const c2r = await getRect(await row.$(".hk-pb-c2-rate"));
+        const c2w = await getRect(await row.$(".hk-pb-c2-win"));
+        const c3 = await getRect(await row.$(".hk-pb-c3"));
+        const nameEl = await row.$(".hk-pb-c1 .hk-crowd-name");
+        const nameRect = await getRect(nameEl);
+        const col12NoOverlap = Boolean(c1 && c2r && c1.right <= c2r.left + 1);
+        const col23NoOverlap = Boolean(c2r && c2w && c3 && c2r.right <= c2w.left + 1 && c2w.right <= c3.left + 1);
+        const rightFit = Boolean(c3 && c3.right <= winW + 2);
+        const singleLineVals = Boolean(
+          (!nameRect || nameRect.height <= 24)
+            && c2r && c2r.height <= 24
+            && c2w && c2w.height <= 24
+            && c3 && c3.height <= 24,
+        );
+        const rowOk = col12NoOverlap && col23NoOverlap && rightFit && singleLineVals;
+        if (!rowOk) allZeroOverlap = false;
+        rowChecks.push({
+          rowIdx: i,
+          col12Gap: c1 && c2r ? Number((c2r.left - c1.right).toFixed(1)) : null,
+          c1Right: c1 ? Math.round(c1.right) : null,
+          c2rLeft: c2r ? Math.round(c2r.left) : null,
+          c2wLeft: c2w ? Math.round(c2w.left) : null,
+          c3Right: c3 ? Math.round(c3.right) : null,
+          c2rH: c2r ? Math.round(c2r.height) : null,
+          rowOk,
+        });
+      }
+      const pbOverflows = await checkRightEdgeOverflow(p, [".hk-playbook-box", ".hk-pb-table", ".hk-pb-tr", ".delivery-card"], winW);
+      if (saveScreenshots && pbBox && pbBoxRect) {
+        const delivRect = await getRect(await p.$(".delivery-card"));
+        const targetScroll = delivRect
+          ? Math.max(0, Math.round(Math.min(pbBoxRect.top - 16, delivRect.bottom - 690)))
+          : Math.max(0, Math.round(pbBoxRect.top - 40));
+        await mp.callWxMethod("pageScrollTo", { scrollTop: targetScroll, duration: 0 }).catch(() => {});
+        await sleep(220);
+        shots["v095-hk-playbook.png"] = await saveShot(mp, "v095-hk-playbook.png");
+        await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+        await sleep(100);
+      }
+      record("hk.v095_playbook_table_zero_overlap", allZeroOverlap && pbOverflows.length === 0, {
+        rowCount: pbRows.length,
+        rowChecks,
+        pbOverflows,
+      });
+    }
 
     // 0.9.3: section .hk-ipo-clean card (02887) -> tap -> detail Deep-Navy hero: ONE unified verdict, zero contradiction,
     // 3-col KPI strip + 4-dot timeline + 3-tile decision strip + non-duplicated fact card + real last-close banner
@@ -841,10 +1061,8 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       const factKeys = (await Promise.all(factKeyEls.map((e) => e.text().catch(() => "")))).map((s) => s.trim());
       const factDupKeys = factKeys.filter((k) => /招股价|入场费|一手本金|一手入场/.test(k));
       const contradictions = HK_VERDICT_LABELS.filter((l) => l !== sectionVerdict && domDet.text.includes(l));
-      const detBannerEl = detOk ? await det.$(".freshness-banner") : null;
-      const detBannerTxt = detBannerEl ? ((await detBannerEl.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
-      const detBanner = evalHolidayCloseBanner(detBannerTxt, "hk");
-      const detOverflows = detOk ? await checkRightEdgeOverflow(det, [".hk-pb-hero", ".pb-hk-kpi-grid", ".hk-dec-card", ".hk-dec-grid", ".hk-fact-card"], winW) : ["no-detail"];
+      const detHoliday = detOk ? await checkHolidayInFooter(det, "hk", ".detail-footer-note") : { ok: false };
+      const detOverflows = detOk ? await checkRightEdgeOverflow(det, [".hk-pb-hero", ".pb-hk-kpi-grid", ".hk-dec-card", ".hk-dec-grid", ".hk-fact-card", ".pb-cta-card"], winW) : ["no-detail"];
       // Non-duplicated layout: exactly ONE hero card (no generic white hero re-rendering name/code/price/timeline below the navy hero)
       const heroCardCount = detOk ? (await det.$$(".detail-hero-card")).length : 0;
       const timelineCount = detOk ? (await det.$$(".pb-hk-stage-wrap")).length + (await det.$$(".hero-stage-track")).length : 0;
@@ -865,7 +1083,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         { query: det ? det.query : null, sectionVerdict, heroVerdict, heroPillCount: heroPills.length, decVerdict, contradictions },
       );
       record(
-        "hk.v093_detail_02887_clean_layout_and_real_close",
+        "hk.v095_detail_02887_clean_layout_and_footer_holiday",
         Boolean(
           detOk
             && kpiCols.length === 3
@@ -874,11 +1092,33 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
             && heroCardCount === 1
             && timelineCount === 1
             && factDupKeys.length === 0
-            && detBanner.ok
+            && detHoliday.ok
             && detOverflows.length === 0,
         ),
-        { heroCardCount, timelineCount, kpiCols: kpiCols.length, stageSteps: stageSteps.length, decTiles: decTiles.length, factKeys, factDupKeys, detBanner, detOverflows },
+        { heroCardCount, timelineCount, kpiCols: kpiCols.length, stageSteps: stageSteps.length, decTiles: decTiles.length, factKeys, factDupKeys, detHoliday, detOverflows },
       );
+
+      // 0.9.5 Pay-First Gate on Detail: unpaid .pb-cta-row.is-member shows 会员通道/先开通 and navigates to /pages/community/index WITHOUT popping <yue-qr-modal>
+      if (detOk) {
+        const memberRow = await det.$(".pb-cta-card .pb-cta-row.is-member");
+        const memberRowTxt = memberRow ? ((await memberRow.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+        let navCommunityOk = false;
+        let qrPoppedUnpaid = false;
+        if (memberRow) {
+          await memberRow.tap().catch(() => det.callMethod("openMemberChannel", { currentTarget: { dataset: { remark: "港股打新" } } }));
+          const dest = await waitForPagePath(mp, "pages/community/index", 4500);
+          navCommunityOk = Boolean(dest && dest.path === "pages/community/index");
+          if (dest && dest.path === "pages/detail/index") {
+            const qrCheck = await inspectYueQrModal(dest);
+            qrPoppedUnpaid = qrCheck.ok;
+          }
+        }
+        record(
+          "detail.v095_payfirst_member_channel_routes_to_community",
+          memberRowTxt.includes("会员通道") && memberRowTxt.includes("先开通") && navCommunityOk && !qrPoppedUnpaid,
+          { memberRowTxt, navCommunityOk, qrPoppedUnpaid },
+        );
+      }
     }
   }
 
@@ -891,30 +1131,40 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const dom = await inspectDom(mp, "section-us", winW);
     trackPageHealth("section-us", dom, 250);
     if (saveScreenshots) {
-      shots["v094-section-us-voo.png"] = await saveShot(mp, "v094-section-us-voo.png");
-      shots["v092-us-hero-trend.png"] = shots["v094-section-us-voo.png"];
-      shots["v088-us.png"] = shots["v094-section-us-voo.png"];
-      shots["v084-us.png"] = shots["v094-section-us-voo.png"];
+      shots["v095-us-pearl-card.png"] = await saveShot(mp, "v095-us-pearl-card.png");
+      shots["v094-section-us-voo.png"] = shots["v095-us-pearl-card.png"];
+      shots["v092-us-hero-trend.png"] = shots["v095-us-pearl-card.png"];
+      shots["v088-us.png"] = shots["v095-us-pearl-card.png"];
+      shots["v084-us.png"] = shots["v095-us-pearl-card.png"];
     }
 
-    // 0.9.2 + 0.9.4: US Deep-Navy Compound Return Hero Card + white default Area Trend Chart with (VOO复权) label
+    // 0.9.5: Airy Pearl-White Unified US Editorial Card (.us-index-board.us-pb-card) + 1-line controls + 3 hairline comparison rows + integrated (VOO复权) chart + footer holiday note
     {
-      const pbHero = await p.$(".us-index-board.us-pb-hero");
-      const pbHeroRect = await getRect(pbHero);
+      const pbCard = await p.$(".us-index-board.us-pb-card");
+      const pbCardRect = await getRect(pbCard);
+      const oldDarkHeroCount = (await p.$$(".us-index-board.us-pb-hero")).length;
+      const oldDetachedTrendCount = (await p.$$(".us-trend-card")).length;
       const finalEl = await p.$(".us-pb-final");
       const finalTxt5y = ((await finalEl?.text().catch(() => "")) || "").trim();
       const cagrTxt = ((await (await p.$(".us-pb-cagr"))?.text().catch(() => "")) || "").trim();
-      const cmpRows = await p.$$(".us-pb-cmp-row");
-      const trendCard = await p.$(".us-trend-card");
-      const trendCardTxt = trendCard ? ((await trendCard.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
-      const hasVooChartLabel = trendCardTxt.includes("(VOO复权)");
-      const trendImg = await p.$(".us-trend-card .us-idx-area-img.is-trend");
+      const ctrlBar = await p.$(".us-ed-controls");
+      const ctrlChips = await p.$$(".us-ed-controls .us-ed-chip");
+      const ctrlChipRects = (await Promise.all(ctrlChips.map(getRect))).filter(Boolean);
+      const ctrlTopSpread = ctrlChipRects.length ? Math.max(...ctrlChipRects.map((r) => r.top)) - Math.min(...ctrlChipRects.map((r) => r.top)) : 999;
+      const ctrlMaxRight = ctrlChipRects.length ? Math.max(...ctrlChipRects.map((r) => r.right)) : 999;
+      const ctrlSingleLine = Boolean(ctrlBar && ctrlChipRects.length === 8 && ctrlTopSpread < 6 && ctrlMaxRight <= winW + 2);
+      const cmpRows = await p.$$(".us-ed-compare .us-pb-cmp-row");
+      const chartSection = await p.$(".us-ed-chart-section");
+      const chartSecTxt = chartSection ? ((await chartSection.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+      const hasVooChartLabel = chartSecTxt.includes("(VOO复权)");
+      const trendImg = await p.$(".us-ed-chart-section .us-idx-area-img.is-trend");
       const trendSrc = trendImg ? ((await trendImg.attribute("src").catch(() => "")) || "") : "";
       const trendRect = await getRect(trendImg);
       const usZeroCanvas = (await p.$$("canvas")).length === 0;
+      const usHolidayRes = await checkHolidayInFooter(p, "us", ".page-note");
       const usHeroOverflows = await checkRightEdgeOverflow(
         p,
-        [".us-index-board.us-pb-hero", ".us-pb-cmp-row", ".us-trend-card"],
+        [".us-index-board.us-pb-card", ".us-ed-top", ".us-ed-controls", ".us-pb-cmp-row", ".us-ed-chart-section", ".us-ed-foot"],
         winW,
       );
       // Verify horizon switch 5y -> 10y dynamically updates compound return figure, then restore 5y
@@ -924,18 +1174,21 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       await p.callMethod("selectUsHorizon", { currentTarget: { dataset: { horizon: "5y" } } });
       await sleep(180);
       record(
-        "us.v092_pb_return_hero_and_area_trend",
+        "us.v095_pearl_editorial_card_and_integrated_trend",
         Boolean(
-          pbHero
-            && pbHeroRect
-            && pbHeroRect.width > 240
-            && pbHeroRect.right <= winW + 2
+          pbCard
+            && pbCardRect
+            && pbCardRect.width > 240
+            && pbCardRect.right <= winW + 2
+            && oldDarkHeroCount === 0
+            && oldDetachedTrendCount === 0
+            && ctrlSingleLine
             && finalTxt5y.length >= 2
             && finalTxt10y.length >= 2
             && finalTxt10y !== finalTxt5y
             && cagrTxt.includes("%")
             && cmpRows.length === 3
-            && trendCard
+            && chartSection
             && hasVooChartLabel
             && d.usIndexBoard?.isKlineMode === false
             && usZeroCanvas
@@ -943,18 +1196,26 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
             && trendRect
             && trendRect.width > 50
             && trendRect.height > 40
+            && usHolidayRes.ok
             && usHeroOverflows.length === 0,
         ),
         {
+          oldDarkHeroCount,
+          oldDetachedTrendCount,
+          ctrlSingleLine,
+          ctrlChipCount: ctrlChipRects.length,
+          ctrlTopSpread: Number(ctrlTopSpread.toFixed(1)),
+          ctrlMaxRight: Number(ctrlMaxRight.toFixed(1)),
           finalTxt5y,
           finalTxt10y,
           cagrTxt,
           hasVooChartLabel,
-          trendCardTxt: trendCardTxt.slice(0, 60),
+          chartSecTxt: chartSecTxt.slice(0, 60),
           cmpRowCount: cmpRows.length,
           isKlineMode: d.usIndexBoard?.isKlineMode,
           usZeroCanvas,
           trendRect: trendRect ? { w: Math.round(trendRect.width), h: Math.round(trendRect.height) } : null,
+          usHolidayRes,
           usHeroOverflows,
         },
       );
@@ -1096,7 +1357,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
   // 5. GOLD (entered via Home touchstart + tap)
   // =========================================================================
   {
-    const p = await tapHomeGridCell(mp, "gold", "pages/section/index", 1300);
+    let p = await tapHomeGridCell(mp, "gold", "pages/section/index", 1300);
     const dom = await inspectDom(mp, "section-gold", winW);
     trackPageHealth("section-gold", dom, 200);
     if (saveScreenshots) {
@@ -1402,13 +1663,15 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       await sleep(100);
     }
 
-    // 0.9.2: Pearl-White 2-column .delivery-card closing loop + Yue QR modal trigger + v092-gold-delivery.png
+    // 0.9.5: Pay-First Dual-Channel .delivery-card (unpaid -> /pages/community/index without QR; simulated paid VIP -> <yue-qr-modal>)
     {
       const gDelivCard = await p.$(".delivery-card");
       const gDelivRect = await getRect(gDelivCard);
       const gDelivText = gDelivCard ? ((await gDelivCard.text().catch(() => "")) || "") : "";
       const gDelivPrimaryRect = await getRect(await p.$(".delivery-card .delivery-row.is-primary"));
-      const gDelivOfflineRect = await getRect(await p.$(".delivery-card .delivery-row.is-offline"));
+      const gOfflineRow = await p.$(".delivery-card .delivery-row.is-offline");
+      const gDelivOfflineRect = await getRect(gOfflineRow);
+      const gOfflineTxtUnpaid = gOfflineRow ? ((await gOfflineRow.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
       const gDelivSideBySide = Boolean(
         gDelivPrimaryRect
           && gDelivOfflineRect
@@ -1421,19 +1684,41 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         shots["v092-gold-delivery.png"] = await saveShot(mp, "v092-gold-delivery.png");
         shots["v090-gold-delivery.png"] = shots["v092-gold-delivery.png"];
       }
+      // Step A: Unpaid tap on .delivery-row.is-offline MUST route to /pages/community/index WITHOUT popping <yue-qr-modal>
+      if (gOfflineRow) {
+        await gOfflineRow.tap().catch(() => p.callMethod("openMemberChannel", { currentTarget: { dataset: { remark: "水贝买金" } } }));
+      } else {
+        await p.callMethod("openMemberChannel", { currentTarget: { dataset: { remark: "水贝买金" } } });
+      }
+      const afterUnpaidTap = await waitForPagePath(mp, "pages/community/index", 4500);
+      const unpaidRoutedToCommunity = Boolean(afterUnpaidTap && afterUnpaidTap.path === "pages/community/index");
+      if (unpaidRoutedToCommunity) {
+        await mp.navigateBack().catch(() => mp.callWxMethod("navigateBack", { delta: 1 }));
+        await waitForPagePath(mp, "pages/section/index", 4000);
+        await sleep(220);
+      }
+      const pGoldBack = await mp.currentPage();
+      p = pGoldBack;
+      const unpaidQrNotPopped = !(await pGoldBack.data().catch(() => ({}))).yueQrVisible;
+
+      // Step B: Simulated paid VIP state shows 会员专属 / 加微信 and opens <yue-qr-modal> cleanly
+      await setVipCache(mp, true);
+      await pGoldBack.setData({ isVip: true });
+      await sleep(160);
+      const gOfflinePaidTxt = ((await (await pGoldBack.$(".delivery-card .delivery-row.is-offline"))?.text().catch(() => "")) || "").replace(/\s+/g, " ").trim();
       await mp.mockWxMethod("setClipboardData", function (opts) {
         if (opts && typeof opts.success === "function") opts.success({});
       }).catch(() => {});
-      const gOfflineRow = await p.$(".delivery-row.is-offline");
-      if (gOfflineRow) {
-        await gOfflineRow.tap().catch(() => p.callMethod("openYueQr", { currentTarget: { dataset: { remark: "水贝买金" } } }));
+      const gOfflinePaidEl = await pGoldBack.$(".delivery-card .delivery-row.is-offline");
+      if (gOfflinePaidEl) {
+        await gOfflinePaidEl.tap().catch(() => pGoldBack.callMethod("openMemberChannel", { currentTarget: { dataset: { remark: "水贝买金" } } }));
       } else {
-        await p.callMethod("openYueQr", { currentTarget: { dataset: { remark: "水贝买金" } } });
+        await pGoldBack.callMethod("openMemberChannel", { currentTarget: { dataset: { remark: "水贝买金" } } });
       }
       await sleep(240);
       await mp.callWxMethod("hideToast").catch(() => {});
-      const dGoldQr = await p.data();
-      const gQrRes = await inspectYueQrModal(p);
+      const dGoldQr = await pGoldBack.data();
+      const gQrRes = await inspectYueQrModal(pGoldBack);
       const gQrImgRect = gQrRes.imgRect;
       const gQrModalOk = Boolean(
         dGoldQr.yueQrVisible === true
@@ -1443,28 +1728,39 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       if (saveScreenshots && gQrModalOk) {
         shots["v094-yue-qr-modal.png"] = await saveShot(mp, "v094-yue-qr-modal.png");
       }
-      await p.callMethod("closeYueQr").catch(() => {});
+      await pGoldBack.callMethod("closeYueQr").catch(() => {});
+      await setVipCache(mp, false);
+      await pGoldBack.setData({ isVip: false });
       await mp.restoreWxMethod("setClipboardData").catch(() => {});
       await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
       await sleep(120);
       record(
-        "gold.v090_delivery_card_and_yue_qr_modal",
+        "gold.v095_payfirst_delivery_and_paid_yue_qr",
         Boolean(
           gDelivCard
             && gDelivRect
             && gDelivRect.width > 200
             && gDelivRect.right <= winW + 2
             && gDelivSideBySide
-            && gDelivText.includes("买金落地 · 线上 + 水贝")
+            && gDelivText.includes("黄金配置 · 落地服务")
+            && gDelivText.includes("自助通道")
             && gDelivText.includes("518880")
-            && gDelivText.includes("深圳水贝买金")
+            && gOfflineTxtUnpaid.includes("会员通道")
+            && gOfflineTxtUnpaid.includes("先开通")
+            && unpaidRoutedToCommunity
+            && unpaidQrNotPopped
+            && gOfflinePaidTxt.includes("会员专属")
+            && gOfflinePaidTxt.includes("加微信")
             && gDelivOverflows.length === 0
             && gQrModalOk,
         ),
         {
           hasCard: Boolean(gDelivCard),
           gDelivSideBySide,
-          rect: gDelivRect ? { top: Math.round(gDelivRect.top), w: Math.round(gDelivRect.width), h: Math.round(gDelivRect.height), right: Math.round(gDelivRect.right) } : null,
+          gOfflineTxtUnpaid,
+          unpaidRoutedToCommunity,
+          unpaidQrNotPopped,
+          gOfflinePaidTxt,
           gDelivOverflows,
           gQrModalOk,
           qrImgSize: gQrImgRect ? { w: Math.round(gQrImgRect.width), h: Math.round(gQrImgRect.height) } : null,
@@ -1571,11 +1867,16 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const dom = await inspectDom(mp, "section-guru", winW);
     trackPageHealth("section-guru", dom, 200);
     if (saveScreenshots) {
-      shots["v094-section-guru.png"] = await saveShot(mp, "v094-section-guru.png");
-      shots["v093-guru-leaderboard.png"] = shots["v094-section-guru.png"];
-      shots["v092-guru-yield.png"] = shots["v094-section-guru.png"];
-      shots["v089-guru-holdings.png"] = shots["v094-section-guru.png"];
-      shots["v084-guru.png"] = shots["v094-section-guru.png"];
+      shots["v095-guru-clean-top.png"] = await saveShot(mp, "v095-guru-clean-top.png");
+      shots["v094-section-guru.png"] = shots["v095-guru-clean-top.png"];
+      shots["v093-guru-leaderboard.png"] = shots["v095-guru-clean-top.png"];
+      shots["v092-guru-yield.png"] = shots["v095-guru-clean-top.png"];
+      shots["v089-guru-holdings.png"] = shots["v095-guru-clean-top.png"];
+      shots["v084-guru.png"] = shots["v095-guru-clean-top.png"];
+    }
+    {
+      const guruHolidayRes = await checkHolidayInFooter(p, "guru", ".page-note");
+      record("guru.v095_clean_top_holiday_in_footer", guruHolidayRes.ok, guruHolidayRes);
     }
 
     // 0.9.3: Tab 1 = full-width 15-row Private-Bank Yield Leaderboard (default: 按长期年化 descending)
@@ -2005,6 +2306,28 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         hasRmbHero && hasOzIntl && hasParityTiles && hasBottomCta && metricsMissing === 0,
         { hasRmbHero, hasOzIntl, tileCount: tileCells.length, hasParityTiles, hasBottomCta, metricsMissing, goldHeroTxt: goldHeroTxt.slice(0, 90) },
       );
+
+      // 0.9.5: Verify detail holiday footer + simulated paid VIP opens <yue-qr-modal> cleanly
+      const goldDetHoliday = await checkHolidayInFooter(p, "gold", ".detail-footer-note");
+      await setVipCache(mp, true);
+      await p.setData({ isVip: true });
+      await sleep(160);
+      await mp.mockWxMethod("setClipboardData", function (opts) {
+        if (opts && typeof opts.success === "function") opts.success({});
+      }).catch(() => {});
+      await p.callMethod("openMemberChannel", { currentTarget: { dataset: { remark: "水贝买金" } } });
+      await sleep(240);
+      await mp.callWxMethod("hideToast").catch(() => {});
+      const goldDetQr = await inspectYueQrModal(p);
+      await p.callMethod("closeYueQr").catch(() => {});
+      await setVipCache(mp, false);
+      await p.setData({ isVip: false });
+      await mp.restoreWxMethod("setClipboardData").catch(() => {});
+      record(
+        "detail.gold.v095_holiday_footer_and_paid_yue_qr",
+        goldDetHoliday.ok && goldDetQr.ok,
+        { goldDetHoliday, paidQrOk: goldDetQr.ok },
+      );
     }
 
     // Right-edge text overflow check
@@ -2146,6 +2469,22 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
   }
 
   // =========================================================================
+  // 7b. LIST PAGE (pages/list/index) — 0.9.5 Holiday Notice Hidden on Top & Shown in Footer
+  // =========================================================================
+  {
+    const pList = await navReLaunch(mp, "/pages/list/index?market=hk&group=history", 950);
+    const domList = await inspectDom(mp, "list-hk-history", winW);
+    trackPageHealth("list-hk-history", domList, 100);
+    const listHolidayRes = await checkHolidayInFooter(pList, "hk", ".page-note");
+    const listOverflows = await checkRightEdgeOverflow(pList, [".list-hero", ".item-panel", ".item-row", ".page-note"], winW);
+    record(
+      "list.v095_holiday_hidden_top_and_footer_real_close",
+      listHolidayRes.ok && listOverflows.length === 0,
+      { listHolidayRes, listOverflows },
+    );
+  }
+
+  // =========================================================================
   // 8. GUIDE PAGES (accounts, a-open, info)
   // =========================================================================
   for (const topic of ["accounts", "a-open", "info"]) {
@@ -2201,63 +2540,85 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       offerCtaCount: offerCtaEls.length,
     });
 
-    // 0.9.0: Bottom .guide-yue-bar closing strip + showYueQr QR modal check (+ v090-guide-delivery.png on a-open)
+    // 0.9.5: Pay-First .guide-yue-bar (unpaid -> 会员付费通道 · 先开通 › -> /pages/community/index without QR; paid VIP -> 会员专属通道 · 加微信 › -> <yue-qr-modal>)
     {
       const yueBar = await p.$(".guide-yue-bar");
       const yueBarRect = await getRect(yueBar);
-      const yueBarText = yueBar ? ((await yueBar.text().catch(() => "")) || "") : "";
+      const yueBarText = yueBar ? ((await yueBar.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
       const guideBarOverflows = await checkRightEdgeOverflow(p, [".guide-yue-bar"], winW);
       if (saveScreenshots && topic === "a-open" && yueBar && yueBarRect) {
-        await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(yueBarRect.top - 480)), duration: 0 }).catch(() => {});
-        await sleep(200);
-        shots["v090-guide-delivery.png"] = await saveShot(mp, "v090-guide-delivery.png");
+        const navRect = await getRect(await p.$(".page-nav"));
+        const bottomEdge = navRect ? navRect.bottom : yueBarRect.bottom + 80;
+        await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(bottomEdge - 720)), duration: 0 }).catch(() => {});
+        await sleep(220);
+        shots["v095-guide-payfirst.png"] = await saveShot(mp, "v095-guide-payfirst.png");
+        shots["v090-guide-delivery.png"] = shots["v095-guide-payfirst.png"];
       }
-      let qrModalOk = true;
+      let unpaidRouteOk = true;
+      let paidQrModalOk = true;
       let qrImgSize = null;
       if (topic === "a-open") {
         const beforeEx = exceptionLog.length;
         const beforeErr = consoleLog.filter((m) => m.type === "error").length;
+        // Step A: Unpaid tap routes to /pages/community/index WITHOUT popping <yue-qr-modal>
+        if (yueBar) await yueBar.tap().catch(() => p.callMethod("handleYueBarTap"));
+        else await p.callMethod("handleYueBarTap");
+        const dest = await waitForPagePath(mp, "pages/community/index", 4500);
+        unpaidRouteOk = Boolean(dest && dest.path === "pages/community/index");
+
+        // Step B: Re-open guide with simulated paid VIP -> verifies 会员专属通道 / 加微信 and <yue-qr-modal>
+        await setVipCache(mp, true);
+        const pPaid = await navReLaunch(mp, "/pages/guide/index?topic=a-open", 850);
+        await pPaid.setData({ isVip: true });
+        await sleep(160);
+        const paidBarTxt = ((await (await pPaid.$(".guide-yue-bar"))?.text().catch(() => "")) || "").replace(/\s+/g, " ").trim();
         await mp.mockWxMethod("setClipboardData", function (opts) {
           if (opts && typeof opts.success === "function") opts.success({});
         }).catch(() => {});
-        if (yueBar) await yueBar.tap().catch(() => p.callMethod("openYueQr"));
-        else await p.callMethod("openYueQr");
+        const paidBarEl = await pPaid.$(".guide-yue-bar");
+        if (paidBarEl) await paidBarEl.tap().catch(() => pPaid.callMethod("handleYueBarTap"));
+        else await pPaid.callMethod("handleYueBarTap");
         await sleep(240);
         await mp.callWxMethod("hideToast").catch(() => {});
-        const dQr = await p.data();
-        const qrRes = await inspectYueQrModal(p);
+        const dQr = await pPaid.data();
+        const qrRes = await inspectYueQrModal(pPaid);
         qrImgSize = qrRes.imgRect ? { w: Math.round(qrRes.imgRect.width), h: Math.round(qrRes.imgRect.height) } : null;
         const afterEx = exceptionLog.length;
         const afterErr = consoleLog.filter((m) => m.type === "error").length;
-        qrModalOk = Boolean(
-          dQr.showYueQr === true
+        paidQrModalOk = Boolean(
+          paidBarTxt.includes("会员专属通道")
+            && paidBarTxt.includes("加微信")
+            && dQr.showYueQr === true
             && qrRes.ok
             && qrRes.text.includes("A股开户")
             && afterEx === beforeEx
             && afterErr === beforeErr,
         );
-        await p.callMethod("closeYueQr").catch(() => {});
+        await pPaid.callMethod("closeYueQr").catch(() => {});
+        await setVipCache(mp, false);
         await mp.restoreWxMethod("setClipboardData").catch(() => {});
-        await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
         await sleep(120);
       }
       record(
-        `guide.${topic}.v090_yue_bar_and_qr_modal`,
+        `guide.${topic}.v095_payfirst_yue_bar`,
         Boolean(
           yueBar
             && yueBarRect
             && yueBarRect.width > 200
             && yueBarRect.right <= winW + 2
-            && yueBarText.includes("岳老师")
-            && yueBarText.includes("深圳线下见面")
+            && yueBarText.includes("会员付费通道")
+            && yueBarText.includes("先开通")
             && guideBarOverflows.length === 0
-            && qrModalOk,
+            && unpaidRouteOk
+            && paidQrModalOk,
         ),
         {
           hasBar: Boolean(yueBar),
+          yueBarText,
           rect: yueBarRect ? { top: Math.round(yueBarRect.top), w: Math.round(yueBarRect.width), h: Math.round(yueBarRect.height), right: Math.round(yueBarRect.right) } : null,
           guideBarOverflows,
-          qrModalOk,
+          unpaidRouteOk,
+          paidQrModalOk,
           qrImgSize,
         },
       );
@@ -2282,16 +2643,17 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     trackPageHealth("community", dom, 120);
 
     const commOrig = await p.data();
-    // 9a. Default tools tier (all OS normal WeChat Pay): top 2-tab switch + 1-screen deep-blue .cp-luxury-hero + v092-community-tools.png
-    await p.setData({ isIos: false, consultOnlyMode: false, activeTier: "tools" });
+    // 9a. Default tools tier (all OS normal WeChat Pay, unpaid): top 2-tab switch + 1-screen deep-blue .cp-luxury-hero + ZERO 先加岳老师聊聊 + v095-community-payfirst.png
+    await p.setData({ isIos: false, consultOnlyMode: false, activeTier: "tools", order: null, verificationPending: false });
     await sleep(200);
     await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
     await sleep(140);
     if (saveScreenshots) {
-      shots["v092-community-tools.png"] = await saveShot(mp, "v092-community-tools.png");
-      shots["v091-community-tools.png"] = shots["v092-community-tools.png"];
-      shots["v089-community.png"] = shots["v092-community-tools.png"];
-      shots["v086-community.png"] = shots["v092-community-tools.png"];
+      shots["v095-community-payfirst.png"] = await saveShot(mp, "v095-community-payfirst.png");
+      shots["v092-community-tools.png"] = shots["v095-community-payfirst.png"];
+      shots["v091-community-tools.png"] = shots["v095-community-payfirst.png"];
+      shots["v089-community.png"] = shots["v095-community-payfirst.png"];
+      shots["v086-community.png"] = shots["v095-community-payfirst.png"];
     }
 
     const tierTabs = await p.$$(".cp-tier-switch .cp-tier-tab");
@@ -2426,10 +2788,11 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       },
     );
 
-    // 9c. Switch back to tools & verify 1-screen cleanup: old 6-card tool grid / 5-row compare removed, outside strip + consult QR modal intact
+    // 9c. Switch back to tools & verify 0.9.5 Pay-First Tab A: ZERO 先加岳老师聊聊, 扫码直付 · 服务约定 visible, unpaid openConsultQr blocked!
     await p.callMethod("switchTier", { currentTarget: { dataset: { tier: "tools" } } });
     await sleep(200);
 
+    const domTabAUnpaid = await inspectDom(mp, "community-tab-a-unpaid", winW);
     const legacyPillarsCount = (await p.$$(".cp-pillars, .cp-pillar-card")).length;
     const legacyRoiCount = (await p.$$(".cp-roi-card, .cp-roi-row")).length;
     const legacyToolsGridCount = (await p.$$(".cp-tools-card, .cp-tool-tile")).length;
@@ -2437,41 +2800,35 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const outsideStripEl = await p.$(".cp-outside-strip");
     const outsideStripRect = await getRect(outsideStripEl);
     const outsideStripTxt = outsideStripEl ? ((await outsideStripEl.text().catch(() => "")) || "").trim() : "";
+    const footRowTxt = ((await (await p.$(".cp-foot-row"))?.text().catch(() => "")) || "").replace(/\s+/g, " ").trim();
+    const zeroFreeConsultLeak = !domTabAUnpaid.text.includes("先加岳老师聊聊");
+    const hasPayFirstLinks = footRowTxt.includes("扫码直付") && footRowTxt.includes("服务约定");
     const lowerOverflows = await checkRightEdgeOverflow(
       p,
       [".cp-outside-strip", ".cp-foot-row", ".cp-compact-nav"],
       winW,
     );
-    const communityNoOldRole = !/主理人|群主/.test(dom.text);
+    const communityNoOldRole = !/主理人|群主/.test(domTabAUnpaid.text);
 
-    await mp.mockWxMethod("setClipboardData", function (opts) {
-      if (opts && typeof opts.success === "function") opts.success({});
-    }).catch(() => {});
+    // Calling openConsultQr when unpaid & consultOnlyMode=false MUST be a no-op (zero free QR pop)
     await p.callMethod("openConsultQr");
-    await sleep(240);
-    await mp.callWxMethod("hideToast").catch(() => {});
-    const dConsultModal = await p.data();
-    const consultQrRes = await inspectYueQrModal(p);
-    const consultModalOk = Boolean(
-      dConsultModal.showConsultQr
-        && consultQrRes.ok
-        && consultQrRes.text.includes("添加岳老师微信"),
-    );
-    if (saveScreenshots) shots["v088-community-modal.png"] = await saveShot(mp, "v088-community-modal.png");
-    await p.callMethod("closePaidQr").catch(() => {});
-    await mp.restoreWxMethod("setClipboardData").catch(() => {});
+    await sleep(180);
+    const dUnpaidConsult = await p.data();
+    const unpaidConsultBlocked = dUnpaidConsult.showConsultQr !== true && !(await inspectYueQrModal(p)).ok;
     await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
     await sleep(120);
 
     record(
-      "community.v092_one_screen_cleanup_and_yue_qr",
+      "community.v095_tab_a_payfirst_zero_free_qr",
       legacyPillarsCount === 0
         && legacyRoiCount === 0
         && legacyToolsGridCount === 0
         && legacyCompareCount === 0
         && communityNoOldRole
+        && zeroFreeConsultLeak
+        && hasPayFirstLinks
+        && unpaidConsultBlocked
         && Boolean(outsideStripEl && outsideStripRect && outsideStripRect.width > 180 && outsideStripRect.right <= winW + 2 && outsideStripTxt.includes("工具舱"))
-        && consultModalOk
         && lowerOverflows.length === 0,
       {
         legacyPillarsCount,
@@ -2479,8 +2836,11 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         legacyToolsGridCount,
         legacyCompareCount,
         communityNoOldRole,
+        zeroFreeConsultLeak,
+        footRowTxt,
+        hasPayFirstLinks,
+        unpaidConsultBlocked,
         outsideStripTxt,
-        consultModalOk,
         lowerOverflows,
       },
     );
@@ -2551,11 +2911,11 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
   }
 
   // =========================================================================
-  // 10. ME (pages/me/index) + iOS consultOnlyMode check
+  // 10. ME (pages/me/index) — 0.9.5 Private-Bank Redesign + Pay-First + iOS consultOnlyMode
   // =========================================================================
   {
     const p = await navReLaunch(mp, "/pages/me/index", 1400);
-    // Wait for cloud membership/seat state to settle so wx:if="{{!joinedGroup}}" doesn't unmount mid-DOM-scan
+    // Wait for cloud membership/seat state to settle
     const meSettleEnd = Date.now() + 2600;
     while (Date.now() < meSettleEnd) {
       const md = await p.data().catch(() => ({}));
@@ -2565,150 +2925,143 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       }
       await sleep(140);
     }
+    const origState = await p.data();
+
+    // Enforce deterministic unpaid non-consult state first for 0.9.5 Private-Bank layout & pay-first assertions
+    await p.setData({ isIos: false, consultOnlyMode: false, joinedGroup: false });
+    await sleep(220);
+    await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+    await sleep(140);
+
     const dom = await inspectDom(mp, "me", winW);
     trackPageHealth("me", dom, 120);
-    if (saveScreenshots) shots["v086-me.png"] = await saveShot(mp, "v086-me.png");
-
-    const meData = await p.data();
-    const perkRows = await p.$$(".vp-row");
-    const perkSubLens = (Array.isArray(meData.perks) ? meData.perks : []).map((it) => String(it?.sub || "").length);
-    const perksAllShort = perkSubLens.length === 6 && perkSubLens.every((n) => n > 0 && n <= 16);
-    record("me.6_vip_perks_concise_subtitles", perkRows.length === 6 && perksAllShort, {
-      perkRowCount: perkRows.length,
-      perkSubLens,
-    });
-
-    // 0.8.8: Me page Yue WeChat meetup entry + modal trigger + zero 主理人/群主
-    const meNoOldRole = !/主理人|群主/.test(dom.text);
-    const meHasMeetupPerk = dom.text.includes("进群交流与线下见面");
-    const meYueCard = (await p.$(".me-yue-card")) || (await p.$(".consult-mode-card"));
-    const meYueRect = await getRect(meYueCard);
-    const meYueText = meYueCard ? ((await meYueCard.text().catch(() => "")) || "") : "";
-    const meYueCardOk = Boolean(
-      meData.joinedGroup
-        || (meYueCard && meYueRect && meYueRect.right <= winW + 2 && meYueText.includes("添加岳老师微信 · 进群交流与线下见面")),
-    );
     if (saveScreenshots) {
-      if (meYueRect && meYueRect.bottom > TARGET_VIEWPORT_H - 60) {
-        await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(meYueRect.top - 480)), duration: 0 }).catch(() => {});
-        await sleep(180);
-      }
-      shots["v088-me.png"] = await saveShot(mp, "v088-me.png");
+      shots["v095-me-top.png"] = await saveShot(mp, "v095-me-top.png");
+      shots["v086-me.png"] = shots["v095-me-top.png"];
     }
-    await mp.mockWxMethod("setClipboardData", function (opts) {
-      if (opts && typeof opts.success === "function") opts.success({});
-    }).catch(() => {});
-    if (meYueCard && !meData.joinedGroup) {
-      await meYueCard.tap().catch(() => p.callMethod("openConsultQrModal"));
-    } else {
-      await p.callMethod("openConsultQrModal");
-    }
-    await sleep(240);
-    await mp.callWxMethod("hideToast").catch(() => {});
-    const meModalData = await p.data();
-    const meQrRes = await inspectYueQrModal(p);
-    const meModalImgRect = meQrRes.imgRect;
-    const meModalOk = Boolean(
-      meModalData.showConsultQr
-        && meQrRes.ok
-        && meQrRes.text.includes("添加岳老师微信"),
-    );
-    if (saveScreenshots) shots["v088-me-modal.png"] = await saveShot(mp, "v088-me-modal.png");
-    await p.callMethod("closePaidQr").catch(() => {});
-    await mp.restoreWxMethod("setClipboardData").catch(() => {});
-    await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
-    await sleep(120);
-    record("me.v088_yue_wechat_entry_and_modal", meNoOldRole && meHasMeetupPerk && meYueCardOk && meModalOk, {
-      meNoOldRole,
-      meHasMeetupPerk,
-      meYueCardOk,
-      meModalOk,
-      modalImgSize: meModalImgRect ? { w: Math.round(meModalImgRect.width), h: Math.round(meModalImgRect.height) } : null,
-    });
 
-    const origState = await p.data();
-    // Verify non-VIP view also renders .me-yue-card + 0.8.9 原价 ¥29,800/人/年 cleanly without right-edge overflow
-    await p.setData({ isIos: false, consultOnlyMode: false, joinedGroup: false });
-    await sleep(180);
-    const nonVipYueEl = await p.$(".me-yue-card");
-    const nonVipYueRect = await getRect(nonVipYueEl);
-    const nonVipYueTxt = nonVipYueEl ? ((await nonVipYueEl.text().catch(() => "")) || "") : "";
-    const nonVipYueOk = Boolean(
-      nonVipYueEl
-        && nonVipYueRect
-        && nonVipYueRect.width > 200
-        && nonVipYueRect.right <= winW + 2
-        && nonVipYueTxt.includes("添加岳老师微信 · 进群交流与线下见面"),
+    // 10a. Top Deep-Navy Identity Card (no crown/wheat clipart!) + Compact 2x3 Tool Grid
+    const idCardEl = await p.$(".me-id-card");
+    const idCardRect = await getRect(idCardEl);
+    const idCardTxt = idCardEl ? ((await idCardEl.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+    const idCardWxml = idCardEl ? ((await idCardEl.outerWxml().catch(() => "")) || "") : "";
+    const noCrownOrWheat = !/crown|wheat|mountain|me-hero-art/i.test(idCardWxml) && (await p.$$(".me-hero-art, .crown-icon, .wheat-icon")).length === 0;
+    const gridCells = await p.$$(".me-tool-grid .mg-cell");
+    const gridRects = (await Promise.all(gridCells.map(getRect))).filter((r) => r && r.width > 0);
+    const gridCols = new Set(gridRects.map((r) => Math.round(r.left / 40))).size;
+    const gridRows = new Set(gridRects.map((r) => Math.round(r.top / 24))).size;
+    const gridTitleEls = await p.$$(".me-tool-grid .mg-title");
+    const gridTitleRects = (await Promise.all(gridTitleEls.map(getRect))).filter(Boolean);
+    const gridTitlesSingleLine = gridTitleRects.length === 6 && gridTitleRects.every((r) => r.height > 8 && r.height <= 24);
+    const meTopOverflows = await checkRightEdgeOverflow(
+      p,
+      [".me-id-card", ".me-id-top", ".me-id-strip", ".me-grid-card", ".me-tool-grid", ".mg-cell"],
+      winW,
     );
+    const meNoOldRole = !/主理人|群主/.test(dom.text);
+    record(
+      "me.v095_identity_card_no_clipart_and_2x3_grid",
+      Boolean(
+        idCardEl
+          && idCardRect
+          && idCardRect.width > 240
+          && idCardRect.height >= 72
+          && idCardRect.right <= winW + 2
+          && idCardTxt.includes("访客")
+          && idCardTxt.includes("去开通")
+          && noCrownOrWheat
+          && gridCells.length === 6
+          && gridCols === 2
+          && gridRows === 3
+          && gridTitlesSingleLine
+          && meNoOldRole
+          && meTopOverflows.length === 0,
+      ),
+      {
+        idCardRect: idCardRect ? { w: Math.round(idCardRect.width), h: Math.round(idCardRect.height), right: Math.round(idCardRect.right) } : null,
+        noCrownOrWheat,
+        gridCount: gridCells.length,
+        gridCols,
+        gridRows,
+        gridTitlesSingleLine,
+        meNoOldRole,
+        meTopOverflows,
+      },
+    );
+
+    // 10b. ZERO unpaid .me-yue-card + Streamlined Tool VIP Checkout Card + Compact Family Card + Bottom 1-Row Utility Bar
+    const unpaidMeYueCount = (await p.$$(".me-yue-card")).length;
     const meOriginEl = await p.$(".vpc-origin-price");
     const meFootnoteEl = await p.$(".me-ladder-footnote");
     const mePriceCard = await p.$(".vip-price-card");
+    const meCtaBtn = await p.$(".vip-price-card .vip-cta-btn");
+    const meAltPayLine = await p.$(".vip-price-card .alt-pay-line");
+    const meTrustCols = await p.$$(".vip-trust-row .vt-col");
+    const meTrustRects = (await Promise.all(meTrustCols.map(getRect))).filter(Boolean);
+    const meTrustSingleRow = meTrustRects.length === 3 && (Math.max(...meTrustRects.map((r) => r.top)) - Math.min(...meTrustRects.map((r) => r.top))) < 6;
     const meFullTierCard = await p.$(".me-full-tier-card");
+    const meUtilCard = await p.$(".me-utility-card");
+    const meUtilItems = await p.$$(".me-utility-card .mu-item");
+    const meUtilRects = (await Promise.all(meUtilItems.map(getRect))).filter(Boolean);
+    const meUtilSingleRow = meUtilRects.length === 3 && (Math.max(...meUtilRects.map((r) => r.top)) - Math.min(...meUtilRects.map((r) => r.top))) < 6;
+    const meUtilTxt = meUtilCard ? ((await meUtilCard.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+    const meElderSwitch = await p.$(".me-utility-card .mu-switch");
+
     const meOriginTxt = meOriginEl ? ((await meOriginEl.text().catch(() => "")) || "").trim() : "";
     const meFootnoteTxt = meFootnoteEl ? ((await meFootnoteEl.text().catch(() => "")) || "").trim() : "";
+    const meCtaTxt = meCtaBtn ? ((await meCtaBtn.text().catch(() => "")) || "").trim() : "";
     const meOriginRect = await getRect(meOriginEl);
     const meFootnoteRect = await getRect(meFootnoteEl);
+    const meAltPayRect = await getRect(meAltPayLine);
     const mePriceCardRect = await getRect(mePriceCard);
     const meFullTierRect = await getRect(meFullTierCard);
+    const meUtilRect = await getRect(meUtilCard);
     const meFullTierText = meFullTierCard ? ((await meFullTierCard.text().catch(() => "")) || "") : "";
-    const meFullOriginTxt = ((await (await p.$(".mft-origin-price"))?.text().catch(() => "")) || "").trim();
     const meFullTagCount = (await p.$$(".me-full-tier-card .mft-tag")).length;
-    const mePriceOverflows = await checkRightEdgeOverflow(
+    const meLowerOverflows = await checkRightEdgeOverflow(
       p,
-      [".vip-price-card", ".vpc-origin-price", ".me-ladder-footnote", ".me-full-tier-card", ".mft-price-row", ".mft-tags", ".me-yue-card"],
+      [".vip-price-card", ".vpc-origin-price", ".me-ladder-footnote", ".alt-pay-line", ".vip-trust-row", ".me-full-tier-card", ".mft-tags", ".me-utility-card"],
       winW,
     );
+
     if (saveScreenshots) {
-      // TabBar occupies ~84px at bottom of pages/me/index, so ensure entire .vip-price-card + footnote + CTA sit cleanly above y=710
-      const targetScrollTop = mePriceCardRect
-        ? Math.max(0, Math.round(mePriceCardRect.bottom - 650))
-        : 220;
-      if (targetScrollTop > 0) {
-        await mp.callWxMethod("pageScrollTo", { scrollTop: targetScrollTop, duration: 0 }).catch(() => {});
-        await sleep(200);
-      } else {
-        await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
-        await sleep(120);
-      }
-      shots["v089-me.png"] = await saveShot(mp, "v089-me.png");
-      if (meFullTierRect) {
-        // pages/me/index has ~91px top nav + ~84px bottom TabBar (~669px visible height): ensure FULL .me-full-tier-card + CTA row sit cleanly above TabBar
-        const dualScrollTop = Math.max(0, Math.round(meFullTierRect.bottom - 630));
-        await mp.callWxMethod("pageScrollTo", { scrollTop: dualScrollTop, duration: 0 }).catch(() => {});
-        await sleep(200);
-        shots["v090-me-dual.png"] = await saveShot(mp, "v090-me-dual.png");
-      }
-      if (nonVipYueRect) {
-        await mp.callWxMethod("pageScrollTo", { scrollTop: Math.max(0, Math.round(nonVipYueRect.top - 520)), duration: 0 }).catch(() => {});
-        await sleep(160);
-        shots["v088-me-nonvip.png"] = await saveShot(mp, "v088-me-nonvip.png");
-      }
+      // Frame Streamlined Tool VIP + Compact Family Card + Bottom Utility Strip cleanly above the bottom dock
+      const lowerBottom = meUtilRect ? meUtilRect.bottom : (meFullTierRect ? meFullTierRect.bottom + 70 : 900);
+      const lowerScrollTop = Math.max(0, Math.round(lowerBottom - 635));
+      await mp.callWxMethod("pageScrollTo", { scrollTop: lowerScrollTop, duration: 0 }).catch(() => {});
+      await sleep(220);
+      shots["v095-me-lower.png"] = await saveShot(mp, "v095-me-lower.png");
+      shots["v089-me.png"] = shots["v095-me-lower.png"];
+      shots["v090-me-dual.png"] = shots["v095-me-lower.png"];
       await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
       await sleep(100);
     }
-    record("me.v088_nonvip_yue_card_no_overflow", nonVipYueOk, {
-      hasCard: Boolean(nonVipYueEl),
-      rect: nonVipYueRect ? { w: Math.round(nonVipYueRect.width), h: Math.round(nonVipYueRect.height), right: Math.round(nonVipYueRect.right) } : null,
-    });
+
     record(
-      "me.v089_original_price_anchor_and_footnote",
-      meOriginTxt === "工具费原价 ¥29,800/人/年"
+      "me.v095_zero_unpaid_qr_and_vip_checkout_card",
+      unpaidMeYueCount === 0
+        && meOriginTxt === "工具费原价 ¥29,800/人/年"
         && meFootnoteTxt.includes("创始打折")
         && meFootnoteTxt.includes("每下单1人立涨")
+        && meCtaTxt.includes("微信支付")
+        && meTrustSingleRow
         && !/开通码|兑换码/.test(dom.text)
         && Boolean(meOriginRect && meOriginRect.width > 60 && meOriginRect.right <= winW + 2)
         && Boolean(meFootnoteRect && meFootnoteRect.width > 120 && meFootnoteRect.right <= winW + 2)
-        && mePriceOverflows.length === 0,
+        && Boolean(meAltPayRect && meAltPayRect.height <= 32 && meAltPayRect.right <= winW + 2)
+        && meLowerOverflows.length === 0,
       {
+        unpaidMeYueCount,
         meOriginTxt,
         meFootnoteTxt,
-        originRight: meOriginRect ? Math.round(meOriginRect.right) : null,
-        footnoteRight: meFootnoteRect ? Math.round(meFootnoteRect.right) : null,
-        mePriceOverflows,
+        meCtaTxt,
+        meTrustSingleRow,
+        altPayH: meAltPayRect ? Math.round(meAltPayRect.height) : null,
+        meLowerOverflows,
       },
     );
     record(
-      "me.v090_dual_tier_full_process_card",
+      "me.v095_compact_family_card_and_utility_bar",
       Boolean(
         meFullTierCard
           && meFullTierRect
@@ -2717,39 +3070,82 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
           && meFullTierText.includes("家族全流程陪跑")
           && meFullTierText.includes("29,800")
           && meFullTierText.includes("/家/年")
-          && meFullOriginTxt === "原价 ¥99,800/家/年"
           && meFullTagCount === 4
-          && mePriceOverflows.length === 0,
+          && meUtilCard
+          && meUtilSingleRow
+          && meElderSwitch
+          && meUtilTxt.includes("长辈大字模式")
+          && meUtilTxt.includes("服务与退款")
+          && meUtilTxt.includes("协议与隐私")
+          && meLowerOverflows.length === 0,
       ),
       {
-        hasCard: Boolean(meFullTierCard),
-        rect: meFullTierRect ? { top: Math.round(meFullTierRect.top), w: Math.round(meFullTierRect.width), h: Math.round(meFullTierRect.height), right: Math.round(meFullTierRect.right) } : null,
-        meFullOriginTxt,
+        hasFullCard: Boolean(meFullTierCard),
         meFullTagCount,
-        mePriceOverflows,
+        meUtilSingleRow,
+        hasElderSwitch: Boolean(meElderSwitch),
+        meUtilTxt,
+        meLowerOverflows,
       },
     );
 
-    await p.setData({ isIos: true, consultOnlyMode: true, joinedGroup: false });
-    await sleep(160);
-    const iosDom = await inspectDom(mp, "me-ios", winW);
-    const iosPriceLeak = IOS_PRICE_LEAK_RE.test(iosDom.text);
-    const meIosOriginNodes = (await p.$$(".vpc-origin-price, .me-ladder-footnote, .mft-price-row, .mft-origin-price")).length;
-    const meIosHasFullHeadline = Boolean(await p.$(".mft-ios-headline")) && iosDom.text.includes("望岳家族全流程 1v1 陪跑");
-    const meIosHasYueCta = iosDom.text.includes("添加岳老师微信 · 进群交流与线下见面") && !/主理人|群主/.test(iosDom.text);
-    record("me.ios_consult_zero_price", !iosPriceLeak && meIosOriginNodes === 0 && meIosHasFullHeadline && meIosHasYueCta, { iosPriceLeak, meIosOriginNodes, meIosHasFullHeadline, meIosHasYueCta });
-    await p.setData({
-      isIos: Boolean(origState.isIos),
-      consultOnlyMode: Boolean(origState.consultOnlyMode),
-      joinedGroup: Boolean(origState.joinedGroup),
-    });
+    // 10c. Pay-First check on Me cell #6 (club) & simulated paid VIP state (<yue-qr-modal>)
+    {
+      let clubCell = null;
+      for (const cell of gridCells) {
+        if (((await cell.attribute("data-kind").catch(() => "")) || "") === "club") {
+          clubCell = cell;
+          break;
+        }
+      }
+      if (clubCell) {
+        await clubCell.tap().catch(() => p.callMethod("openPerkEntry", { currentTarget: { dataset: { kind: "club" } } }));
+      } else {
+        await p.callMethod("openPerkEntry", { currentTarget: { dataset: { kind: "club" } } });
+      }
+      const destAfterClub = await waitForPagePath(mp, "pages/community/index", 4500);
+      const unpaidClubRouted = Boolean(destAfterClub && destAfterClub.path === "pages/community/index");
+
+      // Re-open Me and verify paid VIP state renders champagne-gold expiry strip + <yue-qr-modal>
+      const pMePaid = await navReLaunch(mp, "/pages/me/index", 1100);
+      await pMePaid.setData({ isIos: false, consultOnlyMode: false, joinedGroup: true, remainingDays: 360, joinedExpiryDate: "2028-01-01" });
+      await sleep(200);
+      const expTrackEl = await pMePaid.$(".me-id-strip.is-paid .me-exp-track");
+      const paidStripTxt = ((await (await pMePaid.$(".me-id-strip.is-paid"))?.text().catch(() => "")) || "").replace(/\s+/g, " ").trim();
+      const paidVipCheckoutGone = (await pMePaid.$$(".vip-price-card")).length === 0;
+      await pMePaid.callMethod("openPaidQr");
+      await sleep(240);
+      const paidQrRes = await inspectYueQrModal(pMePaid);
+      await pMePaid.callMethod("closePaidQr").catch(() => {});
+
+      record(
+        "me.v095_payfirst_club_cell_and_paid_vip_qr",
+        unpaidClubRouted && Boolean(expTrackEl) && paidStripTxt.includes("岳老师微信码") && paidVipCheckoutGone && paidQrRes.ok,
+        { unpaidClubRouted, hasExpTrack: Boolean(expTrackEl), paidStripTxt, paidVipCheckoutGone, paidQrOk: paidQrRes.ok },
+      );
+
+      // 10d. iOS consultOnlyMode zero-price check
+      await pMePaid.setData({ isIos: true, consultOnlyMode: true, joinedGroup: false });
+      await sleep(160);
+      const iosDom = await inspectDom(mp, "me-ios", winW);
+      const iosPriceLeak = IOS_PRICE_LEAK_RE.test(iosDom.text);
+      const meIosOriginNodes = (await pMePaid.$$(".vpc-origin-price, .me-ladder-footnote, .mft-inline-price")).length;
+      const meIosHasFullHeadline = Boolean(await pMePaid.$(".mft-ios-headline")) && iosDom.text.includes("望岳家族全流程 1v1 陪跑");
+      const meIosHasYueCta = iosDom.text.includes("添加岳老师微信 · 了解年度会员") && !/主理人|群主/.test(iosDom.text);
+      record("me.ios_consult_zero_price", !iosPriceLeak && meIosOriginNodes === 0 && meIosHasFullHeadline && meIosHasYueCta, { iosPriceLeak, meIosOriginNodes, meIosHasFullHeadline, meIosHasYueCta });
+      await pMePaid.setData({
+        isIos: Boolean(origState.isIos),
+        consultOnlyMode: Boolean(origState.consultOnlyMode),
+        joinedGroup: Boolean(origState.joinedGroup),
+      });
+    }
   }
 
   // =========================================================================
   // 11. WORKSPACE (5 single-line tabs + all 11 sub-views + Put badge + iOS)
   // =========================================================================
   {
-    const p = await navReLaunch(mp, "/pages/workspace/index", 1400);
+    let p = await navReLaunch(mp, "/pages/workspace/index", 1400);
     const dCold = await p.data();
     const domCash = await inspectDom(mp, "workspace-today", winW);
     trackPageHealth("workspace-today", domCash, 120);
@@ -3011,15 +3407,17 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       );
     }
 
-    // #14 0.9.0: 买金 5 种渠道省钱对比（含深圳水贝金 + 底部买金双闭环栏 + showYueQr 弹窗）
+    // #14 0.9.5: 买金 5 种渠道省钱对比 + 底部双通道（未开通点击右列先跳转会员开通页，已开通直弹 <yue-qr-modal>）
     await tapWsSub("overview", "goldchan");
+    await p.setData({ joinedGroup: false });
+    await sleep(160);
     const dGoldChan = await p.data();
     const domGoldChan = await inspectDom(mp, "workspace-overview-goldchan", winW);
     trackPageHealth("workspace-overview-goldchan", domGoldChan, 80);
     const gcRows = (await p.$$(".ws-gc-row")).length;
     const gcLanding = await p.$(".ws-gc-landing");
     const gcLandingRect = await getRect(gcLanding);
-    const gcLandingText = gcLanding ? ((await gcLanding.text().catch(() => "")) || "") : "";
+    const gcLandingText = gcLanding ? ((await gcLanding.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
     const gcOverflows = await checkRightEdgeOverflow(p, [".ws-gc-hero", ".ws-gc-row", ".ws-gc-landing", ".ws-gcl-btn"], winW);
     const gcPlainOk =
       domGoldChan.text.includes("买金 5 种渠道省钱对比")
@@ -3032,7 +3430,8 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         && gcLandingRect.width > 220
         && gcLandingRect.right <= winW + 2
         && gcLandingText.includes("518880")
-        && gcLandingText.includes("水贝买金对接"),
+        && gcLandingText.includes("会员通道")
+        && gcLandingText.includes("先开通"),
     );
     if (saveScreenshots) {
       // Visible height below 91px nav bar is ~753px: frame 深圳水贝金 + 5渠道 + bottom dual landing bar (.ws-gc-landing) cleanly inside v090-ws-gold5chan.png
@@ -3046,26 +3445,47 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       shots["v088-ws-goldchan.png"] = shots["v094-workspace-goldchan.png"];
       shots["v087-ws-goldchan.png"] = shots["v094-workspace-goldchan.png"];
     }
-    // Verify tapping 水贝买金对接 opens unified <yue-qr-modal> cleanly without error
-    await mp.mockWxMethod("setClipboardData", function (opts) {
-      if (opts && typeof opts.success === "function") opts.success({});
-    }).catch(() => {});
+    // Step A: Unpaid tap on .ws-gcl-btn.is-gold MUST route to /pages/community/index WITHOUT popping <yue-qr-modal>
     const gcGoldBtn = await p.$(".ws-gcl-btn.is-gold");
     if (gcGoldBtn) {
       await gcGoldBtn.tap().catch(() => p.callMethod("openYueQr", { currentTarget: { dataset: { remark: "水贝买金", from: "workspace_goldchan" } } }));
     } else {
       await p.callMethod("openYueQr", { currentTarget: { dataset: { remark: "水贝买金", from: "workspace_goldchan" } } });
     }
+    const wsAfterUnpaid = await waitForPagePath(mp, "pages/community/index", 4500);
+    const wsUnpaidRouted = Boolean(wsAfterUnpaid && wsAfterUnpaid.path === "pages/community/index");
+    if (wsUnpaidRouted) {
+      await mp.navigateBack().catch(() => mp.callWxMethod("navigateBack", { delta: 1 }));
+      await waitForPagePath(mp, "pages/workspace/index", 4000);
+      await sleep(220);
+    }
+    const pWsBack = await mp.currentPage();
+    p = pWsBack;
+    const wsUnpaidQrNotPopped = !(await pWsBack.data().catch(() => ({}))).showYueQr;
+
+    // Step B: Simulated paid VIP state opens unified <yue-qr-modal> cleanly without error
+    await pWsBack.setData({ joinedGroup: true });
+    await sleep(160);
+    await mp.mockWxMethod("setClipboardData", function (opts) {
+      if (opts && typeof opts.success === "function") opts.success({});
+    }).catch(() => {});
+    const gcGoldPaidBtn = await pWsBack.$(".ws-gcl-btn.is-gold");
+    if (gcGoldPaidBtn) {
+      await gcGoldPaidBtn.tap().catch(() => pWsBack.callMethod("openYueQr", { currentTarget: { dataset: { remark: "水贝买金", from: "workspace_goldchan" } } }));
+    } else {
+      await pWsBack.callMethod("openYueQr", { currentTarget: { dataset: { remark: "水贝买金", from: "workspace_goldchan" } } });
+    }
     await sleep(240);
     await mp.callWxMethod("hideToast").catch(() => {});
-    const dWsQr = await p.data();
-    const wsQrRes = await inspectYueQrModal(p);
+    const dWsQr = await pWsBack.data();
+    const wsQrRes = await inspectYueQrModal(pWsBack);
     const wsQrOk = Boolean(
       dWsQr.showYueQr === true
         && wsQrRes.ok
         && wsQrRes.text.includes("水贝买金"),
     );
-    await p.callMethod("closeYueQr").catch(() => {});
+    await pWsBack.callMethod("closeYueQr").catch(() => {});
+    await pWsBack.setData({ joinedGroup: false });
     await mp.restoreWxMethod("setClipboardData").catch(() => {});
     await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
     await sleep(120);
@@ -3088,6 +3508,8 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         && gcRows === 5
         && gcPlainOk
         && gcLandingOk
+        && wsUnpaidRouted
+        && wsUnpaidQrNotPopped
         && wsQrOk
         && gcOverflows.length === 0,
       {
@@ -3095,6 +3517,8 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         gcRows,
         gcPlainOk,
         gcLandingOk,
+        wsUnpaidRouted,
+        wsUnpaidQrNotPopped,
         wsQrOk,
         jewelryUnitBuyPrice: jewelryChan?.unitBuyPrice || null,
         wsNoRawVip,
@@ -3473,8 +3897,16 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     if (IOS_PRICE_LEAK_RE.test(iosLedgerDom.text)) iosLeakTabs.push("overview:ledger");
     const wsOfflineStrip = await p.$(".ws-offline-strip");
     const wsOfflineRect = await getRect(wsOfflineStrip);
-    const wsOfflineOk = Boolean(wsOfflineStrip && wsOfflineRect && wsOfflineRect.width > 200 && wsOfflineRect.right <= winW + 2);
-    record("workspace.ios_consult_zero_price", iosLeakTabs.length === 0 && wsOfflineOk, { iosLeakTabs, wsOfflineOk });
+    const wsOfflineTxt = wsOfflineStrip ? ((await wsOfflineStrip.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+    const wsOfflineOk = Boolean(
+      wsOfflineStrip
+        && wsOfflineRect
+        && wsOfflineRect.width > 200
+        && wsOfflineRect.right <= winW + 2
+        && wsOfflineTxt.includes("会员通道")
+        && wsOfflineTxt.includes("先开通"),
+    );
+    record("workspace.ios_consult_zero_price", iosLeakTabs.length === 0 && wsOfflineOk, { iosLeakTabs, wsOfflineOk, wsOfflineTxt });
     await p.setData({
       isIos: Boolean(origWs.isIos),
       consultOnlyMode: Boolean(origWs.consultOnlyMode),

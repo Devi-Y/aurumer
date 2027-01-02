@@ -235,8 +235,8 @@ const TAXDIFF_YIELD_OPTIONS = [
 
 const TAXDIFF_TYPE_OPTIONS = [
   { id: "hk_h", label: "港股 H 股" },
-  { id: "hk_red", label: "红筹/港本地" },
-  { id: "us_w8", label: "美股免多扣税(W-8BEN)" },
+  { id: "hk_red", label: "红筹/本地" },
+  { id: "us_w8", label: "美股 W-8BEN" },
 ];
 
 const RADAR_FILTER_OPTIONS = [
@@ -2107,6 +2107,11 @@ Page({
   },
 
   openYueQr(e) {
+    if (!this.data.joinedGroup) {
+      track("community_open", { from: "workspace" });
+      openPage("/pages/community/index?from=workspace");
+      return;
+    }
     const ds = (e && e.currentTarget && e.currentTarget.dataset) || {};
     const remark = String(ds.remark || "水贝买金");
     const from = String(ds.from || "workspace");

@@ -85,7 +85,7 @@
     </view>
   </view>
 
-  <view wx:if="{{freshness.show}}" class="page-card freshness-banner tone-{{freshness.tone}}">
+  <view wx:if="{{freshness.show && freshness.tone !== 'muted'}}" class="page-card freshness-banner tone-{{freshness.tone}}">
     <view class="freshness-head">
       <text class="freshness-label">{{freshness.label}}</text>
       <view wx:if="{{freshness.showRetry}}" class="freshness-action" bindtap="retryFreshness" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">重试</view>
@@ -179,6 +179,7 @@
 
   <view class="page-note">
     <text>{{disclaimer}}</text>
+    <text wx:if="{{freshness.footerNote}}" class="page-note-holiday">{{freshness.footerNote}}</text>
   </view>
 
   <view wx:if="{{holderSheet}}" class="holder-mask" bindtap="closeHolderSheet" catchtouchmove="noop">

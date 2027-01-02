@@ -1030,10 +1030,10 @@ function buildHkModule(snapshot) {
     const dropN = fdSamples.filter((v) => v < 0).length;
     const tot = fdSamples.length;
     const distItems = [
-      { key: "big", label: "大涨≥20%", count: bigUp, color: "#D9483B" },
-      { key: "mild", label: "微涨0–20%", count: mildUp, color: "#C89B5E" },
+      { key: "big", label: "大涨", count: bigUp, color: "#D9483B" },
+      { key: "mild", label: "微涨", count: mildUp, color: "#C89B5E" },
       ...(flatN > 0 ? [{ key: "flat", label: "持平", count: flatN, color: "#94A3B8" }] : []),
-      { key: "drop", label: "跌破发行价", count: dropN, color: "#198F5E" },
+      { key: "drop", label: "破发", count: dropN, color: "#198F5E" },
     ].filter((d) => d.count > 0).map((d) => ({
       ...d,
       countText: `${d.count}只`,
@@ -1049,9 +1049,9 @@ function buildHkModule(snapshot) {
       : "—";
     return statsSummary.sampleCount > 0 ? [
       { label: "首日上涨率", value: statsSummary.firstDayWinRate || "—" },
-      { label: "平均一手中签", value: avgOneLot },
-      { label: "前夜首日同向", value: statsSummary.greyToFirstDirection || "—" },
-      { label: "最高首日涨幅", value: statsSummary.maxFirstDay ? statsSummary.maxFirstDay.label : `${statsSummary.sampleCount}只` },
+      { label: "1手中签率", value: avgOneLot },
+      { label: "暗盘首日同向", value: statsSummary.greyToFirstDirection || "—" },
+      { label: "最高首日涨", value: statsSummary.maxFirstDay ? statsSummary.maxFirstDay.label : `${statsSummary.sampleCount}只` },
     ] : [];
   };
 
@@ -1118,7 +1118,7 @@ function buildHkModule(snapshot) {
     });
 
   const stageDefs = [
-    { key: "greyMarketChange", label: "上市前夜暗盘" },
+    { key: "greyMarketChange", label: "前夜暗盘" },
     { key: "firstDayChange", label: "上市首日" },
     { key: "fiveDayChange", label: "首周五日" },
     { key: "fiveDayHighChange", label: "首周冲高" },
@@ -1260,7 +1260,7 @@ function buildHkModule(snapshot) {
     sponsorRows: computeSponsorRows,
     crowdBuckets: computeCrowdBuckets,
     industryRows: computeIndustryRows,
-    playbook: () => buildHkBacktestPlaybook(snapshot),
+    playbook: () => formatHkPlaybookForSection(buildHkBacktestPlaybook(snapshot)),
   });
 }
 
@@ -2010,9 +2010,9 @@ function buildUsModule(snapshot) {
     return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
   const indexSpecs = [
-    { key: "spx", name: "标普500", etfSymbol: "VOO", etfLabel: "标普500 (VOO)", shortEtfLabel: "标普500" },
-    { key: "ixic", name: "纳斯达克", etfSymbol: "QQQ", etfLabel: "纳指100 (QQQ)", shortEtfLabel: "纳指100" },
-    { key: "dji", name: "道琼斯", etfSymbol: "DIA", etfLabel: "道琼斯 (DIA)", shortEtfLabel: "道琼斯" },
+    { key: "spx", name: "标普500", etfSymbol: "VOO", etfLabel: "标普500 VOO", shortEtfLabel: "标普500" },
+    { key: "ixic", name: "纳斯达克", etfSymbol: "QQQ", etfLabel: "纳指100 QQQ", shortEtfLabel: "纳指100" },
+    { key: "dji", name: "道琼斯", etfSymbol: "DIA", etfLabel: "道琼斯 DIA", shortEtfLabel: "道琼斯" },
   ];
   const closesByKey = new Map();
   const klinesByKey = new Map();
@@ -2083,7 +2083,7 @@ function buildUsModule(snapshot) {
     macroStripParts.push(`10年美债 ${us10yPx.toFixed(2)}%`);
   }
   if (nextMacro && nextMacro.date) {
-    macroStripParts.push(`下次议息 ${String(nextMacro.date).slice(5, 10)}`);
+    macroStripParts.push(`议息 ${String(nextMacro.date).slice(5, 10)}`);
   }
   const macroStripText = macroStripParts.join(" · ");
   const bUsSnap = getBundled();
@@ -2342,9 +2342,10 @@ function buildUsModule(snapshot) {
         || (inv && inv.horizons && inv.horizons["1y"])
         || { totalPct: 0, cagrPct: 0, years: effDef.years };
       const fWan = safeWan * (1 + hObj.totalPct / 100);
+      const rawLbl = String((inv && inv.etfLabel) || sp.etfLabel || sp.name);
       return {
         key: sp.key,
-        label: (inv && inv.etfLabel) || sp.etfLabel,
+        label: rawLbl.replace(/\s*\(([^)]+)\)/g, " $1").trim(),
         totalPct: hObj.totalPct,
         finalWan: fWan,
         finalText: formatWanBar(fWan),
@@ -2382,7 +2383,7 @@ function buildUsModule(snapshot) {
       horizonFallbackNote: effectiveHorizon !== reqHorizon
         ? `当前仅含近${effDef.label}历史数据，已自动展示近${effDef.label}回报`
         : "",
-      heroPrompt: `${safeWan}万买${activeInvest.name} · 近${effDef.label}约变`,
+      heroPrompt: `${safeWan}万买${activeInvest.name} · 近${effDef.label}复利回测`,
       finalText: formatWanHero(finalWan),
       profitPrefix: profitWan >= 0 ? "净赚" : "浮亏",
       profitText: formatProfitWan(profitWan),
@@ -2392,8 +2393,8 @@ function buildUsModule(snapshot) {
       compareTitle: `三大指数同期回报对比（${safeWan}万 · 近${effDef.label}）`,
       compareBars,
       disclaimer: anyEtfBasis
-        ? "按对应ETF原币含息复权历史回测，未含汇兑，历史不代表未来"
-        : "按对应指数原币历史回测，未含汇兑，历史不代表未来",
+        ? "按ETF原币含息复权回测，历史不代表未来"
+        : "按对应指数原币回测，历史不代表未来",
     };
 
     const rawK = active.klines || [];
@@ -6282,60 +6283,94 @@ const NEXT_LINKS = {
   guru: { id: "community", ask: "想继续交流？", go: "了解会员群", url: "/pages/community/index?from=section" },
 };
 
+const VIP_CACHE_KEY = "wangchao_community_vip_v1";
+
+function readIsVip() {
+  try {
+    if (typeof wx === "undefined" || !wx || typeof wx.getStorageSync !== "function") return false;
+    const cached = wx.getStorageSync(VIP_CACHE_KEY);
+    return Boolean(cached && cached.paid);
+  } catch (_e) {
+    return false;
+  }
+}
+
+function formatHkPlaybookForSection(pb) {
+  if (!pb || typeof pb !== "object") return pb;
+  const rows = Array.isArray(pb.tierTable) ? pb.tierTable : [];
+  const tierTable = rows.map((row) => {
+    const shortLabel = String(row.label || "").replace(/倍/g, "x");
+    const oneLot = String(row.oneLotText || "—").trim();
+    const aTail = String(row.aTailText || "—").trim().replace(/^稳中/, "稳");
+    const rawAdv = String(row.leverageAdvice || "").trim();
+    let adviceShort = rawAdv;
+    if (/10倍融资/.test(rawAdv)) adviceShort = "10倍融资";
+    else if (/现金1手/.test(rawAdv)) adviceShort = "现金1手";
+    else if (/放弃/.test(rawAdv)) adviceShort = "放弃防破";
+    return {
+      ...row,
+      shortLabel,
+      rateText: `${oneLot}/${aTail}`,
+      adviceShort,
+    };
+  });
+  return { ...pb, tierTable };
+}
+
 const DELIVERY_CARDS = {
   hk: {
-    kicker: "自助 · 1v1 线下",
+    kicker: "自助通道 · 会员通道",
     title: "港股打新 · 落地服务",
     primaryId: "hk-open",
-    primaryTag: "自助指引",
-    primaryTitle: "港股合规渠道与规则",
+    primaryTag: "自助通道",
+    primaryTitle: "港股合规渠道",
     primaryUrl: "/pages/guide/index?topic=hk-open&from=section",
-    offlineTag: "1v1 · 线下",
-    offlineTitle: "岳老师微信 · 进群与面聊",
+    offlineTag: "会员通道",
+    offlineTitle: "付费进群 · 加岳老师",
     remark: "港股打新",
   },
   us: {
-    kicker: "自助 · 1v1 线下",
+    kicker: "自助通道 · 会员通道",
     title: "美股配置 · 落地服务",
     primaryId: "us-start",
-    primaryTag: "自助指引",
-    primaryTitle: "美股渠道与省税速查",
+    primaryTag: "自助通道",
+    primaryTitle: "美股合规与省税",
     primaryUrl: "/pages/guide/index?topic=us-start&from=section",
-    offlineTag: "1v1 · 线下",
-    offlineTitle: "岳老师微信 · 方案与面聊",
+    offlineTag: "会员通道",
+    offlineTitle: "付费进群 · 加岳老师",
     remark: "美股配置",
   },
   a: {
-    kicker: "自助 · 1v1 线下",
+    kicker: "自助通道 · 会员通道",
     title: "A股收息 · 落地服务",
     primaryId: "a-open",
-    primaryTag: "自助开户",
-    primaryTitle: "合作低佣码 · 买红利ETF",
+    primaryTag: "自助通道",
+    primaryTitle: "A股低佣开户码",
     primaryUrl: "/pages/guide/index?topic=a-open&from=section",
-    offlineTag: "1v1 · 线下",
-    offlineTitle: "岳老师微信 · 现金流规划",
+    offlineTag: "会员通道",
+    offlineTitle: "付费进群 · 加岳老师",
     remark: "A股收息",
   },
   gold: {
-    kicker: "线上 · 水贝线下",
-    title: "买金落地 · 线上 + 水贝",
+    kicker: "自助通道 · 会员通道",
+    title: "黄金配置 · 落地服务",
     primaryId: "a-open",
-    primaryTag: "线上买金",
-    primaryTitle: "买黄金ETF (518880)",
+    primaryTag: "自助通道",
+    primaryTitle: "买黄金ETF(518880)",
     primaryUrl: "/pages/guide/index?topic=a-open&from=gold",
-    offlineTag: "水贝线下",
-    offlineTitle: "岳老师 · 深圳水贝买金",
+    offlineTag: "会员通道",
+    offlineTitle: "付费进群 · 加岳老师",
     remark: "水贝买金",
   },
   guru: {
-    kicker: "工具 · 1v1 线下",
-    title: "抄作业 · 陪跑与面聊",
-    primaryId: "community",
-    primaryTag: "工具与陪跑",
-    primaryTitle: "会员舱与家族全流程",
-    primaryUrl: "/pages/community/index?from=section",
-    offlineTag: "1v1 · 线下",
-    offlineTitle: "岳老师微信 · 进群与面聊",
+    kicker: "自助通道 · 会员通道",
+    title: "名人跟单 · 落地服务",
+    primaryId: "guru-radar",
+    primaryTag: "自助通道",
+    primaryTitle: "私行工具与雷达",
+    primaryUrl: "/pages/workspace/index?tab=watch",
+    offlineTag: "会员通道",
+    offlineTitle: "付费进群 · 加岳老师",
     remark: "名人跟单",
   },
 };
@@ -6343,9 +6378,9 @@ const DELIVERY_CARDS = {
 const SCENE_ENTRIES = {
   a: { id: "scene_a_cashflow", text: "家庭月领现金流规划 · 反推需要多少本金", url: "/pages/workspace/index?tab=today" },
   hk: { id: "scene_hk_ipo", text: "打新保本涨幅与借钱盈亏测算", url: "/pages/workspace/index?tab=ipo" },
-  us: { id: "scene_us_overview", text: "家庭全球资产总账 · 港美A股与黄金配比测算", url: "/pages/workspace/index?tab=overview" },
-  gold: { id: "scene_gold_stress", text: "黄金抗跌测算 · 配 10%/20% 黄金少亏多少", url: "/pages/workspace/index?tab=overview&sub=stress" },
-  guru: { id: "scene_guru_watch", text: "顶级机构低估共识雷达 · 哪些好公司正便宜", url: "/pages/workspace/index?tab=watch" },
+  us: { id: "scene_us_overview", text: "家庭全球资产总账 · 股金配比测算", url: "/pages/workspace/index?tab=overview" },
+  gold: { id: "scene_gold_stress", text: "黄金抗跌测算 · 配10%/20%黄金少亏多少", url: "/pages/workspace/index?tab=overview&sub=stress" },
+  guru: { id: "scene_guru_watch", text: "机构低估共识雷达 · 哪些好公司正便宜", url: "/pages/workspace/index?tab=watch" },
 };
 
 // 跨页内存缓存：同一份快照版本内反复进出某栏目时直接命中，零重复计算。
@@ -6584,6 +6619,8 @@ Page({
     sceneEntry: null,
     nextLink: null,
     deliveryCard: null,
+    isVip: false,
+    holidayFooterNote: "",
     yueQrVisible: false,
     yueQrRemark: "",
   },
@@ -6605,6 +6642,7 @@ Page({
     const deliveryCard = DELIVERY_CARDS[market] || null;
     const sceneEntry = SCENE_ENTRIES[market] || null;
     const displayMode = getDisplayMode();
+    const isVip = readIsVip();
     const sectionPlainGuide = buildSectionPlainGuide(market);
     this._targetMarket = market;
     this._klineRects = Object.create(null);
@@ -6627,6 +6665,7 @@ Page({
       sceneEntry,
       nextLink,
       deliveryCard,
+      isVip,
       yueQrVisible: false,
       yueQrRemark: "",
       displayMode,
@@ -6644,8 +6683,12 @@ Page({
   },
   onShow() {
     const mode = getDisplayMode();
-    if (mode !== this.data.displayMode) {
-      this.setData({ displayMode: mode });
+    const isVip = readIsVip();
+    const patch = {};
+    if (mode !== this.data.displayMode) patch.displayMode = mode;
+    if (isVip !== Boolean(this.data.isVip)) patch.isVip = isVip;
+    if (Object.keys(patch).length) {
+      this.setData(patch);
     }
   },
   onUnload() {
@@ -6761,20 +6804,26 @@ Page({
       const closeDateHint = market === "gold"
         ? String((snapshot && snapshot.gold && snapshot.gold.quotes && (snapshot.gold.quotes.domestic?.asOf || snapshot.gold.quotes.international?.asOf)) || dataAsOf)
         : dataAsOf;
+      const nextFreshness = freshnessBanner(source, meta.kind, {
+        market,
+        updatedAt: snapshot && snapshot.updatedAt,
+        closeDate: closeDateHint,
+      });
+      const holidayFooterNote = (nextFreshness && nextFreshness.show && nextFreshness.tone === "muted" && nextFreshness.label)
+        ? String(nextFreshness.label).replace(/\s*·\s*最近收盘/, "，最近收盘")
+        : "";
       const patch = {
         market,
         meta: this.data.meta,
         displayMode: getDisplayMode(),
+        isVip: readIsVip(),
         sectionReady: true,
         nextLink: this.data.nextLink,
         overview: cached.overview,
         answers: this.data.market === "guru" ? [] : answers,
         source,
-        freshness: freshnessBanner(source, meta.kind, {
-          market,
-          updatedAt: snapshot && snapshot.updatedAt,
-          closeDate: closeDateHint,
-        }),
+        freshness: nextFreshness,
+        holidayFooterNote,
         dataAsOf,
         sectionPlainGuide: buildSectionPlainGuide(market),
       };
@@ -8406,6 +8455,19 @@ Page({
     if (!url) return;
     track("path_open", { path: id, from: `section_${this.data.market}` });
     openPage(url);
+  },
+  openMemberChannel(event) {
+    const isVip = readIsVip() || Boolean(this.data.isVip);
+    if (isVip !== Boolean(this.data.isVip)) {
+      this.setData({ isVip });
+    }
+    if (isVip) {
+      this.openYueQr(event);
+      return;
+    }
+    const market = String(this.data.market || "hk");
+    track("path_open", { path: "community_pay_gate", from: `section_${market}` });
+    openPage(`/pages/community/index?from=section_${market}`);
   },
   openYueQr(event) {
     const ds = (event && event.currentTarget && event.currentTarget.dataset) || {};

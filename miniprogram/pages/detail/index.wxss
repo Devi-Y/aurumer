@@ -5297,11 +5297,14 @@
   .hk-dec-tile-v { font-size: 23rpx; }
   .pb-yield-v { font-size: 31rpx; }
   .det-guru-seg-btn { padding: 5rpx 12rpx; font-size: 20rpx; }
+  .pb-price-main { font-size: 46rpx; }
+  .pb-cta-btn { font-size: 23rpx; padding: 16rpx 12rpx; }
 }
 
 @media (min-width: 700px) {
   .pb-navy-hero { padding: 22px 26px 20px !important; border-radius: 20px !important; }
   .pb-title { font-size: 26px !important; }
+  .pb-price-main { font-size: 32px; }
   .pb-hk-kpi-v { font-size: 20px; }
   .pb-hk-kpi-k, .pb-hk-kpi-sub { font-size: 12px; }
   .pb-guru-ring-wrap, .pb-guru-ring-img { width: 78px; height: 78px; }
@@ -5309,4 +5312,266 @@
   .pb-yield-k, .pb-yield-sub, .pb-yield-basis { font-size: 12px; }
   .hk-dec-tile-v { font-size: 16px; }
   .hk-dec-tile-k, .hk-dec-tile-s { font-size: 12px; }
+}
+
+/* =========================================================================
+ * 0.9.4 全市场统一私行深海蓝 Hero（美股/A股/黄金/机构重仓/多机构重叠）+ 轻奢底栏 + 长辈大字模式
+ * ========================================================================= */
+.pb-gen-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.pb-gen-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.pb-gen-sub {
+  flex: 1;
+  min-width: 0;
+  color: rgba(226, 232, 240, 0.82);
+  font-size: 23rpx;
+  font-weight: 560;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pb-gen-title-row {
+  margin-top: 14rpx !important;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.pb-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 12rpx !important;
+}
+
+.pb-price-left {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.pb-price-main {
+  color: #ffffff;
+  font-size: 54rpx;
+  font-weight: 840;
+  letter-spacing: -0.6rpx;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-delta-pill {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+  font-weight: 740;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.pb-delta-pill.tone-up {
+  background: rgba(220, 76, 62, 0.28);
+  color: #ffd3cf;
+}
+
+.pb-delta-pill.tone-down {
+  background: rgba(21, 153, 96, 0.28);
+  color: #a7f3d0;
+}
+
+.pb-delta-pill.tone-brand {
+  background: rgba(224, 184, 121, 0.22);
+  color: #f4d394;
+}
+
+.pb-asof {
+  color: rgba(203, 213, 225, 0.72);
+  font-size: 21rpx;
+  font-weight: 520;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pb-asof-solo {
+  display: block;
+  margin-top: 8rpx;
+}
+
+.pb-gen-kpi-grid {
+  margin-top: 20rpx;
+}
+
+.pb-trend-card {
+  margin-top: 14rpx;
+  padding: 16rpx 18rpx 14rpx;
+  border-radius: 22rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(16, 43, 72, 0.06);
+}
+
+/* 黄金 / 名人 / 机构重仓股 底部轻奢闭环 CTA 卡 */
+.pb-cta-card {
+  margin-top: 18rpx;
+  padding: 20rpx 20rpx 18rpx;
+  border-radius: 22rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(200, 155, 94, 0.34);
+  border-left: 6rpx solid #c89b5e;
+  box-shadow: 0 8rpx 22rpx rgba(16, 43, 72, 0.05);
+}
+
+.pb-cta-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.pb-cta-title {
+  color: #102b48;
+  font-size: 28rpx;
+  font-weight: 780;
+  line-height: 1.3;
+}
+
+.pb-cta-sub {
+  color: #64748b;
+  font-size: 23rpx;
+  font-weight: 520;
+  line-height: 1.4;
+}
+
+.pb-cta-actions {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.pb-cta-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 17rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  font-weight: 740;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pb-cta-btn.is-secondary {
+  background: #f4f7fb;
+  color: #102b48;
+  border: 1rpx solid rgba(16, 43, 72, 0.14);
+}
+
+.pb-cta-btn.is-primary {
+  background: linear-gradient(135deg, #102b48 0%, #19426c 100%);
+  color: #f4d394;
+  border: 1rpx solid rgba(224, 184, 121, 0.35);
+}
+
+/* 长辈大字模式（.mode-large）全量覆盖 0.9.3/0.9.4 深海蓝 Hero 与详情卡片 */
+.mode-large .pb-title {
+  font-size: 46rpx !important;
+}
+
+.mode-large .pb-mkt-chip,
+.mode-large .pb-code,
+.mode-large .pb-asof,
+.mode-large .pb-quarter-pill {
+  font-size: 25rpx;
+}
+
+.mode-large .pb-gen-sub,
+.mode-large .pb-verdict-pill,
+.mode-large .pb-delta-pill {
+  font-size: 27rpx;
+}
+
+.mode-large .pb-price-main {
+  font-size: 62rpx;
+}
+
+.mode-large .pb-hk-kpi-k,
+.mode-large .pb-hk-kpi-sub,
+.mode-large .pb-yield-k,
+.mode-large .pb-yield-sub,
+.mode-large .pb-yield-basis {
+  font-size: 25rpx;
+}
+
+.mode-large .pb-hk-kpi-v {
+  font-size: 35rpx;
+}
+
+.mode-large .pb-yield-v {
+  font-size: 40rpx;
+}
+
+.mode-large .pb-guru-tagline,
+.mode-large .pb-guru-meta-item,
+.mode-large .pb-firm-name {
+  font-size: 27rpx;
+}
+
+.mode-large .detail-tab {
+  font-size: 30rpx;
+  padding: 12rpx 24rpx;
+}
+
+.mode-large .block-title,
+.mode-large .visual-title {
+  font-size: 33rpx;
+}
+
+.mode-large .hk-dec-tile-k,
+.mode-large .hk-dec-tile-s,
+.mode-large .apple-stat-k,
+.mode-large .ref-plan-k,
+.mode-large .hk-fact-k {
+  font-size: 26rpx;
+}
+
+.mode-large .hk-dec-tile-v,
+.mode-large .apple-stat-v,
+.mode-large .ref-plan-v,
+.mode-large .hk-fact-v,
+.mode-large .det-gh-name,
+.mode-large .det-gh-val {
+  font-size: 30rpx;
+}
+
+.mode-large .analysis-body,
+.mode-large .risk-body,
+.mode-large .pb-cta-sub {
+  font-size: 28rpx;
+  line-height: 1.55;
+}
+
+.mode-large .pb-cta-title,
+.mode-large .pb-cta-btn {
+  font-size: 29rpx;
 }

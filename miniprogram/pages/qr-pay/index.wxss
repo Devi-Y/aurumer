@@ -195,6 +195,19 @@
   line-height: 1.5;
 }
 
+.tap-active {
+  opacity: 0.78;
+}
+
+.mode-large .qp-hero-title { font-size: 42rpx; }
+.mode-large .qp-hero-sub,
+.mode-large .qp-qr-hint,
+.mode-large .qp-gb-row,
+.mode-large .qp-hc-txt { font-size: 28rpx; }
+.mode-large .qp-plan-name { font-size: 32rpx; }
+.mode-large .qp-amt-val { font-size: 56rpx; }
+.mode-large .qp-btn { min-height: 96rpx; line-height: 96rpx; font-size: 31rpx; }
+
 @media (max-width: 340px) {
   .qp-pay-qr {
     width: 330rpx;

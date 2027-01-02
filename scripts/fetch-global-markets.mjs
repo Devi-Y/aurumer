@@ -4,9 +4,13 @@
  * 以及港美A龙头真实除权派息记录与港股新股申购/上市日历，供「首页」「全球市场」「分红与打新日历」使用。
  */
 import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { upcomingFomc } from "./fomc-calendar.mjs";
+
+const requireCjs = createRequire(import.meta.url);
+const { clampTradingDateStr } = requireCjs("../cloudfunctions/aurum-data/action-freshness.js");
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const snapshotPath = path.join(root, "data", "live-snapshot.json");
@@ -18,7 +22,7 @@ const YAHOO_INDICES = [
   { key: "szse", market: "a", symbol: "399001.SZ", tencent: "sz399001", name: "深证成指", shortName: "深证成指", code: "399001.SZ", digits: 2 },
   { key: "chinext", market: "a", symbol: "399006.SZ", tencent: "sz399006", name: "创业板指", shortName: "创业板指", code: "399006.SZ", digits: 2 },
   { key: "hsi", market: "hk", symbol: "^HSI", tencent: "hkHSI", name: "恒生指数", shortName: "港股", code: "HSI.HK", digits: 2 },
-  { key: "hstech", market: "hk", symbol: "3033.HK", tencent: "hkHSTECH", name: "恒生科技", shortName: "恒生科技", code: "HSTECH", digits: 2 },
+  { key: "hstech", market: "hk", symbol: "^HSTECH", tencent: "hkHSTECH", name: "恒生科技", shortName: "恒生科技", code: "HSTECH", digits: 2 },
   { key: "hscei", market: "hk", symbol: "^HSCE", tencent: "hkHSCEI", name: "国企指数", shortName: "国企指数", code: "HSCEI", digits: 2 },
   { key: "spx", market: "us", symbol: "^GSPC", tencent: "usINX", name: "标普500", shortName: "美股", code: "SPX.US", digits: 2 },
   { key: "ixic", market: "us", symbol: "^IXIC", tencent: "usIXIC", name: "纳斯达克", shortName: "纳斯达克", code: "IXIC.US", digits: 2 },
@@ -72,19 +76,73 @@ async function fetchTencentQuotes(codes) {
       const prev = Number(f[4]);
       const chg = Number(f[31]);
       const chgPct = Number(f[32]);
-      const amountWan = Number(f[37]); // 成交额(万) 或 港元/美元成交
+      // 仅 A 股(万元)与港股指数(万港元) f[37] 可折算为亿元；美股指数 f[37] 为股数×点位虚数，必须置 null。
+      const isUsKey = /^us/i.test(key);
+      const amountWan = Number(f[37]);
       if (Number.isFinite(price) && price > 0) {
         map.set(key, {
           price,
           change: Number.isFinite(chg) ? chg : (Number.isFinite(prev) ? price - prev : 0),
           changePercent: Number.isFinite(chgPct) ? chgPct : (Number.isFinite(prev) && prev > 0 ? ((price - prev) / prev) * 100 : 0),
-          amountYi: Number.isFinite(amountWan) && amountWan > 0 ? Number((amountWan / 10000).toFixed(1)) : null,
+          amountYi: !isUsKey && Number.isFinite(amountWan) && amountWan > 0 ? Number((amountWan / 10000).toFixed(1)) : null,
         });
       }
     }
     return map;
   } catch {
     return new Map();
+  }
+}
+
+function exchangeIsoDate(tsSec, timeZone) {
+  const dt = new Date(tsSec * 1000);
+  if (timeZone) {
+    try {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).formatToParts(dt);
+      const y = parts.find((p) => p.type === "year")?.value;
+      const m = parts.find((p) => p.type === "month")?.value;
+      const d = parts.find((p) => p.type === "day")?.value;
+      if (y && m && d) return `${y}-${m}-${d}`;
+    } catch {}
+  }
+  return dt.toISOString().slice(0, 10);
+}
+
+async function fetchTencentIndexDailyK(tcCode, limit = 260, digits = 2) {
+  if (!tcCode) return null;
+  try {
+    const resp = await fetch(
+      `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${encodeURIComponent(tcCode)},day,,,${limit},`,
+      { signal: AbortSignal.timeout(8_000) },
+    );
+    if (!resp.ok) return null;
+    const json = await resp.json();
+    const raw = json?.data?.[tcCode]?.day || json?.data?.[tcCode]?.qfqday || [];
+    const factor = 10 ** digits;
+    const bars = (Array.isArray(raw) ? raw : [])
+      .map((b) => {
+        const date = String(b?.[0] || "").slice(0, 10);
+        const cl = Number(b?.[2]);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(cl) || cl <= 0) return null;
+        const c = Math.round(cl * factor) / factor;
+        const oRaw = Number(b?.[1]);
+        const hRaw = Number(b?.[3]);
+        const lRaw = Number(b?.[4]);
+        const o = Number.isFinite(oRaw) && oRaw > 0 ? Math.round(oRaw * factor) / factor : c;
+        const h = Math.max(o, c, Number.isFinite(hRaw) && hRaw > 0 ? Math.round(hRaw * factor) / factor : c);
+        const l = Math.min(o, c, Number.isFinite(lRaw) && lRaw > 0 ? Math.round(lRaw * factor) / factor : c);
+        const v = Number.isFinite(Number(b?.[5])) && Number(b[5]) > 0 ? Number(b[5]) : 0;
+        return { date, open: o, high: h, low: l, close: c, volume: v };
+      })
+      .filter(Boolean);
+    return bars.length >= 20 ? bars : null;
+  } catch {
+    return null;
   }
 }
 
@@ -158,12 +216,13 @@ async function fetchYahooSeries(symbol, digits = 2, withDividends = false) {
   const lows = q0.low || [];
   const closes = q0.close || [];
   const volumes = q0.volume || [];
+  const tzName = meta.exchangeTimezoneName || "";
   const bars = [];
   for (let i = 0; i < tsList.length; i += 1) {
     const ts = Number(tsList[i]);
     const cl = Number(closes[i]);
     if (!Number.isFinite(ts) || !Number.isFinite(cl) || cl <= 0) continue;
-    const date = new Date(ts * 1000).toISOString().slice(0, 10);
+    const date = exchangeIsoDate(ts, tzName);
     const factor = 10 ** digits;
     const c = Math.round(cl * factor) / factor;
     const o = Number.isFinite(Number(opens[i])) && Number(opens[i]) > 0 ? Math.round(Number(opens[i]) * factor) / factor : c;
@@ -393,17 +452,17 @@ async function fetchCboeVix() {
 
 async function fetchUsTreasury10Y() {
   const curYear = new Date().getUTCFullYear();
-  for (const yr of [curYear, curYear - 1]) {
+  const fetchYear = async (yr) => {
     try {
       const url = `https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${yr}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${yr}&page&_format=csv`;
       const resp = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8_000) });
-      if (!resp.ok) continue;
+      if (!resp.ok) return null;
       const lines = (await resp.text()).trim().split(/\r?\n/);
-      if (lines.length < 2 || !/Date/i.test(lines[0])) continue;
+      if (lines.length < 2 || !/Date/i.test(lines[0])) return null;
       const headers = lines[0].split(",").map((h) => h.replace(/"/g, "").trim());
       const i10 = headers.findIndex((h) => /^10\s*Yr$/i.test(h));
       const i2 = headers.findIndex((h) => /^2\s*Yr$/i.test(h));
-      if (i10 < 0) continue;
+      if (i10 < 0) return null;
       const rows = [];
       for (let i = 1; i < lines.length; i += 1) {
         const cols = lines[i].split(",").map((c) => c.replace(/"/g, "").trim());
@@ -413,7 +472,7 @@ async function fetchUsTreasury10Y() {
         const y2 = i2 >= 0 && Number.isFinite(Number(cols[i2])) ? Number(cols[i2]) : null;
         rows.push({ date: `${dm[3]}-${dm[1]}-${dm[2]}`, y10: Number(y10.toFixed(2)), y2: y2 ? Number(y2.toFixed(2)) : null });
       }
-      if (!rows.length) continue;
+      if (!rows.length) return null;
       rows.sort((a, b) => a.date.localeCompare(b.date));
       const last = rows.at(-1);
       const prev = rows.length >= 2 ? rows.at(-2) : null;
@@ -427,9 +486,12 @@ async function fetchUsTreasury10Y() {
         series: rows.slice(-252).map((r) => r.y10),
         source: "美国财政部 Daily Yield Curve",
       };
-    } catch {}
-  }
-  return null;
+    } catch {
+      return null;
+    }
+  };
+  const [curRes, prevRes] = await Promise.all([fetchYear(curYear), fetchYear(curYear - 1)]);
+  return curRes || prevRes || null;
 }
 
 async function fetchCnbcMacroBatch() {
@@ -471,6 +533,15 @@ export async function buildGlobalMarkets() {
   const byKey = new Map();
   const CNBC_KEY_MAP = { vix: ".VIX", us10y: "US10Y", spx: ".SPX", ixic: ".IXIC", dji: ".DJI" };
 
+  const clampFxAsOf = (cfg, rawAsOf) => {
+    const day = String(rawAsOf || "").slice(0, 10);
+    if (cfg.market === "fx") {
+      const mkt = cfg.key === "eurusd" ? "us" : "a";
+      return clampTradingDateStr(day, mkt);
+    }
+    return day;
+  };
+
   for (const cfg of YAHOO_INDICES) {
     if (cfg.key === "vix" && cboeVix) {
       byKey.set("vix", { ...cfg, ...cboeVix, recentBars: [] });
@@ -487,24 +558,30 @@ export async function buildGlobalMarkets() {
       const price = tc && Number.isFinite(tc.price) ? Math.round(tc.price * factor) / factor : y.price;
       const change = tc && Number.isFinite(tc.change) ? Math.round(tc.change * factor) / factor : y.change;
       const changePercent = tc && Number.isFinite(tc.changePercent) ? Number(tc.changePercent.toFixed(2)) : y.changePercent;
-      let series = y.bars.map((b) => b.close);
-      if (series.length < 10 && cfg.tencent) {
-        try {
-          const kResp = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${cfg.tencent},day,,,240,`, { signal: AbortSignal.timeout(8_000) });
-          const kJson = await kResp.json();
-          const kBars = kJson?.data?.[cfg.tencent]?.day || [];
-          const tCloses = kBars.map((b) => Number(b[2])).filter((v) => Number.isFinite(v) && v > 0);
-          if (tCloses.length >= 20) series = tCloses;
-        } catch {}
+      let bars = Array.isArray(y.bars) ? y.bars : [];
+      const yLastClose = bars.length ? bars[bars.length - 1].close : NaN;
+      const scaleMismatch = Number.isFinite(price) && price > 0 && Number.isFinite(yLastClose) && yLastClose > 0
+        && Math.abs(price / yLastClose - 1) > 0.25;
+      if ((bars.length < 20 || scaleMismatch) && cfg.tencent) {
+        const tcBars = cfg.market === "us"
+          ? await fetchTencentUsK(cfg.tencent, "day", 260)
+          : await fetchTencentIndexDailyK(cfg.tencent, 260, cfg.digits);
+        if (tcBars && tcBars.length >= 20) {
+          bars = tcBars.slice(-252);
+        } else if (scaleMismatch) {
+          bars = [];
+        }
       }
-      if (series.length && Number.isFinite(price) && price > 0) {
+      const series = bars.map((b) => b.close);
+      if (series.length && Number.isFinite(price) && price > 0 && Math.abs(price / series[series.length - 1] - 1) <= 0.25) {
         series[series.length - 1] = price;
       }
-      const return1y = series.length >= 20 && series[0] > 0
+      const return1y = series.length >= 20 && series[0] > 0 && Number.isFinite(price) && price > 0
         ? Number((((price - series[0]) / series[0]) * 100).toFixed(2))
         : null;
-      const idxKlines = cfg.market !== "fx" && cfg.market !== "macro" ? toCompactKlines(y.bars, 75, price, cfg.digits) : [];
-      const idxWeekKlines = cfg.market !== "fx" && cfg.market !== "macro" ? toWeeklyCompactKlines(y.bars, 28, price, cfg.digits) : [];
+      const idxKlines = cfg.market !== "fx" && cfg.market !== "macro" ? toCompactKlines(bars, 75, price, cfg.digits) : [];
+      const idxWeekKlines = cfg.market !== "fx" && cfg.market !== "macro" ? toWeeklyCompactKlines(bars, 28, price, cfg.digits) : [];
+      const effectiveAsOf = clampFxAsOf(cfg, bars.length ? bars[bars.length - 1].date : y.asOf);
       byKey.set(cfg.key, {
         key: cfg.key,
         market: cfg.market,
@@ -516,12 +593,12 @@ export async function buildGlobalMarkets() {
         change,
         changePercent,
         ...(return1y != null ? { return1y } : {}),
-        amountYi: tc?.amountYi || null,
-        asOf: y.asOf,
+        amountYi: cfg.market === "us" ? null : (tc?.amountYi ?? null),
+        asOf: effectiveAsOf,
         series,
         ...(idxKlines.length >= 10 ? { klines: idxKlines } : {}),
         ...(idxWeekKlines.length >= 6 ? { weekKlines: idxWeekKlines } : {}),
-        recentBars: y.bars.slice(-10).map((b, idx, arr) => {
+        recentBars: bars.slice(-10).map((b, idx, arr) => {
           const prev = idx > 0 ? arr[idx - 1].close : b.close;
           const pct = prev > 0 ? Number((((b.close - prev) / prev) * 100).toFixed(2)) : 0;
           return { date: b.date.slice(5), pct };
@@ -531,28 +608,40 @@ export async function buildGlobalMarkets() {
       const tc = cfg.tencent ? tencentMap.get(cfg.tencent) : null;
       const cnbcQ = CNBC_KEY_MAP[cfg.key] ? cnbcMap.get(CNBC_KEY_MAP[cfg.key]) : null;
       const factor = 10 ** cfg.digits;
-      const tcUsBars = cfg.market === "us" && cfg.tencent ? await fetchTencentUsK(cfg.tencent, "day", 260) : null;
-      if (tcUsBars && tcUsBars.length >= 20) {
-        const last = tcUsBars.at(-1);
-        const prev = tcUsBars.at(-2);
+      const tcFallbackBars = cfg.tencent
+        ? (cfg.market === "us"
+          ? await fetchTencentUsK(cfg.tencent, "day", 260)
+          : await fetchTencentIndexDailyK(cfg.tencent, 260, cfg.digits))
+        : null;
+      if (tcFallbackBars && tcFallbackBars.length >= 20) {
+        const sliced = tcFallbackBars.slice(-252);
+        const last = sliced.at(-1);
+        const prev = sliced.at(-2);
         const price = tc?.price ?? cnbcQ?.price ?? last.close;
-        const series = tcUsBars.slice(-252).map((b) => b.close);
-        series[series.length - 1] = price;
+        const series = sliced.map((b) => b.close);
+        if (Math.abs(price / series[series.length - 1] - 1) <= 0.25) {
+          series[series.length - 1] = price;
+        }
         const return1y = series[0] > 0 ? Number((((price - series[0]) / series[0]) * 100).toFixed(2)) : null;
-        const idxKlines = toCompactKlines(tcUsBars, 75, price, cfg.digits);
-        const idxWeekKlines = toWeeklyCompactKlines(tcUsBars, 28, price, cfg.digits);
+        const idxKlines = cfg.market !== "fx" && cfg.market !== "macro" ? toCompactKlines(sliced, 75, price, cfg.digits) : [];
+        const idxWeekKlines = cfg.market !== "fx" && cfg.market !== "macro" ? toWeeklyCompactKlines(sliced, 28, price, cfg.digits) : [];
         byKey.set(cfg.key, {
-          ...cfg,
+          key: cfg.key,
+          market: cfg.market,
+          name: cfg.name,
+          shortName: cfg.shortName,
+          code: cfg.code,
+          digits: cfg.digits,
           price: Math.round(price * factor) / factor,
           change: tc?.change ?? cnbcQ?.change ?? (prev ? Math.round((price - prev.close) * factor) / factor : 0),
           changePercent: tc?.changePercent ?? cnbcQ?.changePercent ?? (prev?.close > 0 ? Number((((price - prev.close) / prev.close) * 100).toFixed(2)) : 0),
           ...(return1y != null ? { return1y } : {}),
-          amountYi: tc?.amountYi || null,
-          asOf: last.date,
+          amountYi: cfg.market === "us" ? null : (tc?.amountYi ?? null),
+          asOf: clampFxAsOf(cfg, last.date),
           series,
           ...(idxKlines.length >= 10 ? { klines: idxKlines } : {}),
           ...(idxWeekKlines.length >= 6 ? { weekKlines: idxWeekKlines } : {}),
-          recentBars: tcUsBars.slice(-10).map((b, idx, arr) => {
+          recentBars: sliced.slice(-10).map((b, idx, arr) => {
             const p = idx > 0 ? arr[idx - 1].close : b.close;
             return { date: b.date.slice(5), pct: p > 0 ? Number((((b.close - p) / p) * 100).toFixed(2)) : 0 };
           }),
@@ -565,7 +654,8 @@ export async function buildGlobalMarkets() {
           ...(px ? { price: Math.round(px * factor) / factor } : {}),
           ...(tc?.change != null || cnbcQ?.change != null ? { change: Math.round((tc?.change ?? cnbcQ.change) * factor) / factor } : {}),
           ...(tc?.changePercent != null || cnbcQ?.changePercent != null ? { changePercent: Number((tc?.changePercent ?? cnbcQ.changePercent).toFixed(2)) } : {}),
-          ...(cnbcQ?.asOf ? { asOf: cnbcQ.asOf } : {}),
+          ...(cfg.market === "us" ? { amountYi: null } : {}),
+          ...(cnbcQ?.asOf || base.asOf ? { asOf: clampFxAsOf(cfg, cnbcQ?.asOf || base.asOf) } : {}),
         });
       } else {
         console.warn(`[global-markets] ${cfg.key} 抓取失败: ${err.message}`);
@@ -573,10 +663,10 @@ export async function buildGlobalMarkets() {
     }
   }
 
-  // 美股三大指数 10 年月K含息复权 investReturns（东财优先 -> 腾讯美股 -> Yahoo -> 指数回退）
-  for (const spec of US_INVEST_RETURN_SPECS) {
+  // 美股三大指数 10 年月K含息复权 investReturns（并行 3 只，东财优先 -> 腾讯美股 -> Yahoo -> 指数回退）
+  await Promise.all(US_INVEST_RETURN_SPECS.map(async (spec) => {
     const idxObj = byKey.get(spec.key);
-    if (!idxObj) continue;
+    if (!idxObj) return;
     let usedIndexFallback = false;
     let pts = await fetchEastMoneyMonthlyK(spec.emSecid, 130);
     if (!pts) pts = await fetchTencentUsK(spec.tcSym, "month", 130);
@@ -587,7 +677,7 @@ export async function buildGlobalMarkets() {
     }
     const invRet = pts ? buildInvestReturnsObject(spec, pts, usedIndexFallback) : (prevIdx[spec.key]?.investReturns || null);
     if (invRet) idxObj.investReturns = invRet;
-  }
+  }));
 
   // 黄金双指数直接取自已核验 live-snapshot 黄金模块
   const domGoldRows = snap.gold?.history?.domestic || [];
@@ -601,6 +691,10 @@ export async function buildGlobalMarkets() {
     const change = Number((price - prev.close).toFixed(2));
     const rawPct = Number((((price - prev.close) / prev.close) * 100).toFixed(2));
     const changePercent = rawPct !== 0 ? rawPct : (Number.isFinite(Number(domQuote.changePercent)) ? Number(Number(domQuote.changePercent).toFixed(2)) : 0);
+    const domSeries = domGoldRows.slice(-240).map((r) => Number(r.close));
+    const domReturn1y = domSeries.length >= 20 && domSeries[0] > 0
+      ? Number((((price - domSeries[0]) / domSeries[0]) * 100).toFixed(2))
+      : null;
     byKey.set("sge_gold", {
       key: "sge_gold",
       market: "gold",
@@ -611,8 +705,9 @@ export async function buildGlobalMarkets() {
       price,
       change,
       changePercent,
+      ...(domReturn1y != null ? { return1y: domReturn1y } : {}),
       asOf: String(domQuote.asOf || last.date).slice(0, 10),
-      series: domGoldRows.slice(-240).map((r) => Number(r.close)),
+      series: domSeries,
       recentBars: domGoldRows.slice(-10).map((b, idx, arr) => {
         const p = idx > 0 ? arr[idx - 1].close : b.close;
         return { date: b.date.slice(5), pct: Number((((b.close - p) / p) * 100).toFixed(2)) };
@@ -625,6 +720,10 @@ export async function buildGlobalMarkets() {
     const price = Number(intlQuote.price || last.close);
     const change = Number((price - prev.close).toFixed(2));
     const changePercent = Number((((price - prev.close) / prev.close) * 100).toFixed(2));
+    const intlSeries = intlGoldRows.slice(-240).map((r) => Number(r.close));
+    const intlReturn1y = intlSeries.length >= 20 && intlSeries[0] > 0
+      ? Number((((price - intlSeries[0]) / intlSeries[0]) * 100).toFixed(2))
+      : null;
     byKey.set("comex_gold", {
       key: "comex_gold",
       market: "gold",
@@ -635,8 +734,9 @@ export async function buildGlobalMarkets() {
       price,
       change,
       changePercent,
+      ...(intlReturn1y != null ? { return1y: intlReturn1y } : {}),
       asOf: String(intlQuote.asOf || last.date).slice(0, 10),
-      series: intlGoldRows.slice(-240).map((r) => Number(r.close)),
+      series: intlSeries,
       recentBars: [],
     });
   }

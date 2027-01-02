@@ -22,6 +22,7 @@ const { track } = require("../../utils/analytics");
 const { goHome, openPage } = require("../../utils/nav");
 const { FOOTER_DISCLAIMER } = require("../../utils/disclaimer");
 const { getDisplayMode } = require("../../utils/display-mode");
+const { saveQrToAlbum } = require("../../utils/save-qr");
 
 function resolveOfferCopyUrl(offer) {
   if (!offer) return "";
@@ -38,7 +39,7 @@ function resolveOfferCopyUrl(offer) {
 const GUIDE_PILLS = {
   accounts: ["① 查监管牌照", "② 对照交收税费", "③ 官网自主核验"],
   "hk-open": ["① 查香港证监会牌照", "② 备齐香港卡", "③ 官网自主核验"],
-  "us-start": ["① 查FINRA牌照", "② 备齐境外卡", "③ 官网自主核验"],
+  "us-start": ["① 查美国监管牌照(FINRA)", "② 备齐境外卡", "③ 官网自主核验"],
   info: ["① 对比政策门槛", "② 核算税务续签", "③ 查阅官方原文"],
 };
 
@@ -46,12 +47,12 @@ function buildGuideVisual(topic) {
   if (topic === "a-open") {
     return {
       mode: "tax",
-      kicker: "红利税阶梯（10万领 ¥5,000 分红）",
-      sub: "卖出按持股时长补扣 · 红利ETF直接免",
+      kicker: "红利税到手比例（10万领 ¥5,000 分红）",
+      sub: "条越满到手越多 · 满1年与红利ETF均 100% 到手",
       bars: [
-        { key: "t1", label: "≤ 1个月", rateText: "扣20% · 到手 ¥4,000", widthPct: 100, tone: "high", note: "" },
-        { key: "t2", label: "1月–1年", rateText: "扣10% · 到手 ¥4,500", widthPct: 52, tone: "mid", note: "" },
-        { key: "t3", label: "满1年 / 红利ETF", rateText: "0% 免税 · 到手 ¥5,000", widthPct: 14, tone: "zero", note: "" },
+        { key: "t1", label: "≤ 1个月", rateText: "扣20% · 到手 ¥4,000 (80%)", widthPct: 80, tone: "high", note: "" },
+        { key: "t2", label: "1月–1年", rateText: "扣10% · 到手 ¥4,500 (90%)", widthPct: 90, tone: "mid", note: "" },
+        { key: "t3", label: "满1年 / 红利ETF", rateText: "0% 免税 · 到手 ¥5,000 (100%)", widthPct: 100, tone: "zero", note: "" },
       ],
       matrixHead: ["对比", "高息个股", "红利ETF"],
       matrixRows: [
@@ -72,7 +73,7 @@ function buildGuideVisual(topic) {
         { key: "ttps", badge: "香港高才通", main: "年薪≥250万港元", barPct: 86, desc: "或百强本科 · 1–2月批" },
         { key: "qmas", badge: "香港优才", main: "12项达6项", barPct: 68, desc: "免先获聘 · 首签3年" },
         { key: "cies", badge: "香港投资入境", main: "净资产≥3,000万", barPct: 100, desc: "获许资产配置" },
-        { key: "sgep", badge: "新加坡 EP", main: "月薪≥5,600新元", barPct: 76, desc: "COMPASS≥40分" },
+        { key: "sgep", badge: "新加坡工作准证(EP)", main: "月薪≥5,600新元", barPct: 76, desc: "打分(COMPASS)≥40分" },
       ],
       footTag: "续签看「两址两单」 · 内地税居看 183 天线",
     };
@@ -83,7 +84,7 @@ function buildGuideVisual(topic) {
     sub: "持牌独立托管 · 法定赔付保障",
     cards: [
       { key: "m1", badge: "回转", main: "港美 T+0", barPct: 100, desc: "A股 T+1" },
-      { key: "m2", badge: "赔付", main: "50万美/港", barPct: 86, desc: "SIPC / ICC" },
+      { key: "m2", badge: "法定赔付", main: "50万美/港", barPct: 86, desc: "美股(SIPC)/港股(ICC)" },
       { key: "m3", badge: "门槛", main: "美股 1 股起", barPct: 40, desc: "港1手 · A100股" },
     ],
     matrixHead: ["规则", "美股", "港股", "A股"],
@@ -214,8 +215,8 @@ Page({
       detailsOpen: false,
       topic,
       fromGold,
-      goldContextHint: fromGold ? "开好 A 股账户后，场内直接搜 518880 买黄金 ETF，免金店工费" : "",
-      aOpenTagNote: topic === "a-open" && !fromGold ? "一户通用：可买红利ETF (515180/512890) 与黄金ETF (518880)，均免印花税" : "",
+      goldContextHint: fromGold ? "开好 A 股账户后，场内直接搜 518880 买黄金ETF，免金店工费" : "",
+      aOpenTagNote: topic === "a-open" && !fromGold ? "一户通用：可买红利ETF(515180/512890) 与黄金ETF(518880)，均免印花税" : "",
       choicesDisclosure,
       title: guide.title,
       lead: guide.lead || "",
@@ -314,6 +315,25 @@ Page({
   onOfferImageError() {
     this.setData({ offerImageError: true });
   },
+  previewOfferQr() {
+    const img = this.data.offer && this.data.offer.image;
+    if (!img || typeof wx === "undefined" || typeof wx.previewImage !== "function") return;
+    wx.previewImage({ urls: [img], current: img });
+  },
+  async saveOfferQr() {
+    if (this._savingOfferQr) return;
+    const img = this.data.offer && this.data.offer.image;
+    if (!img || typeof wx === "undefined") return;
+    this._savingOfferQr = true;
+    try {
+      await saveQrToAlbum(img, {
+        successToast: "开户二维码已保存到相册",
+        denyContent: "开启相册写入权限后即可一键保存开户二维码，方便微信扫一扫添加。",
+      });
+    } finally {
+      this._savingOfferQr = false;
+    }
+  },
   noop() {},
   openYueQr() {
     const contact = resolveYueContact();
@@ -327,16 +347,6 @@ Page({
       yueCopied: false,
     });
     track("offer_qr_open", { id: "paid-group", from: `guide_${this.data.topic}` });
-    if (contact.wechat && typeof wx !== "undefined" && wx && typeof wx.setClipboardData === "function") {
-      wx.setClipboardData({
-        data: contact.wechat,
-        success: () => {
-          this.setData({ yueCopied: true });
-          track("service_copy", { id: "paid-group", from: `guide_${this.data.topic}` });
-        },
-        fail: () => {},
-      });
-    }
   },
   copyYueWechat() {
     const wechat = this.data.yueWechat || resolveYueContact().wechat;

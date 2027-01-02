@@ -134,7 +134,7 @@ export function optimizeShardPayload(value, { inSeries = false, keyName = "" } =
   return value;
 }
 
-function cleanHkEntryNames(entry, { trimDateValidation = false } = {}) {
+function cleanHkEntryNames(entry, { trimDateValidation = false, trimHistoryMeta = false } = {}) {
   if (!entry || typeof entry !== "object") return entry;
   const next = { ...entry };
   for (const field of ["name", "shortName", "fullName"]) {
@@ -146,6 +146,10 @@ function cleanHkEntryNames(entry, { trimDateValidation = false } = {}) {
     const { fields: _dropFields, ...slimDv } = next.dateValidation;
     next.dateValidation = slimDv;
   }
+  if (trimHistoryMeta) {
+    delete next.snapshotUpdatedAt;
+    delete next.actionsFresh;
+  }
   return next;
 }
 
@@ -156,7 +160,7 @@ function cleanHkShard(rawHk) {
     next.listings = src.listings.map((item) => cleanHkEntryNames(item, { trimDateValidation: true }));
   }
   if (Array.isArray(src.history)) {
-    next.history = src.history.map((item) => cleanHkEntryNames(item));
+    next.history = src.history.map((item) => cleanHkEntryNames(item, { trimHistoryMeta: true }));
   }
   if (src.pipeline && typeof src.pipeline === "object" && Array.isArray(src.pipeline.items)) {
     next.pipeline = {
@@ -240,8 +244,9 @@ export function buildPrebakedSearchIndex(sanitized) {
     if (seen.has(key)) return;
     seen.add(key);
     const alias = SEARCH_ALIASES[normId.toUpperCase()] || SEARCH_ALIASES[normId] || "";
-    const holdingHay = holdingNames.map((h) => h.hay).join(" ");
-    rows.push({
+    const hasHoldings = Array.isArray(holdingNames) && holdingNames.length > 0;
+    const holdingHay = hasHoldings ? holdingNames.map((h) => h.hay).join(" ") : "";
+    const row = {
       key,
       market,
       marketTag: MARKET_TAG[market] || "资料",
@@ -249,10 +254,13 @@ export function buildPrebakedSearchIndex(sanitized) {
       name: String(name),
       code: String(code || ""),
       figure: String(figure || ""),
-      holdingNames,
-      primaryHay: `${name} ${code || ""} ${alias}`.toLowerCase(),
-      haystack: `${name} ${code || ""} ${alias} ${holdingHay} ${MARKET_TAG[market] || ""}`.toLowerCase(),
-    });
+      haystack: `${name} ${code || ""} ${alias}${holdingHay ? ` ${holdingHay}` : ""} ${MARKET_TAG[market] || ""}`.replace(/\s+/g, " ").trim().toLowerCase(),
+    };
+    if (hasHoldings) {
+      row.holdingNames = holdingNames;
+      row.primaryHay = `${name} ${code || ""} ${alias}`.replace(/\s+/g, " ").trim().toLowerCase();
+    }
+    rows.push(row);
   };
 
   for (const s of (sanitized?.us?.stocks || [])) {

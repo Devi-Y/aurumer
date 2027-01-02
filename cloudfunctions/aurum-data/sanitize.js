@@ -464,12 +464,51 @@ function assertSourceSnapshot(snapshot) {
   }
 }
 
+function sanitizeGuruQuotes(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const out = {};
+  for (const [key, item] of Object.entries(raw)) {
+    if (!item || typeof item !== "object") continue;
+    const sym = String(item.symbol || key || "").trim().toUpperCase();
+    const price = Number(item.price);
+    if (!sym || !Number.isFinite(price) || price <= 0) continue;
+    const klines = Array.isArray(item.klines)
+      ? item.klines
+          .filter((bar) => Array.isArray(bar) && bar.length >= 4 && bar.slice(0, 4).every((n) => Number.isFinite(Number(n)) && Number(n) > 0))
+          .slice(-45)
+      : [];
+    const history = Array.isArray(item.history) && item.history.length
+      ? item.history.map(Number).filter((v) => Number.isFinite(v) && v > 0).slice(-45)
+      : klines.map((bar) => Number(bar[3]));
+    const chg = Number(item.changePercent);
+    const prev = Number(item.previousClose);
+    const hi52 = Number(item.high52w);
+    const lo52 = Number(item.low52w);
+    out[sym] = {
+      symbol: sym,
+      name: String(item.name || sym),
+      market: String(item.market || "us"),
+      currency: String(item.currency || "USD"),
+      price,
+      ...(Number.isFinite(chg) ? { changePercent: chg } : {}),
+      ...(Number.isFinite(prev) && prev > 0 ? { previousClose: prev } : {}),
+      ...(Number.isFinite(hi52) && hi52 > 0 ? { high52w: hi52 } : {}),
+      ...(Number.isFinite(lo52) && lo52 > 0 ? { low52w: lo52 } : {}),
+      asOf: String(item.asOf || ""),
+      klines,
+      history,
+    };
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 function sanitizeSnapshot(snapshot, now = Date.now()) {
   assertSourceSnapshot(snapshot);
   const { degradeStaleActions } = require("./action-freshness");
   const aShareFundamentals = (snapshot.aShare && snapshot.aShare.fundamentals || [])
     .map(sanitizeAShareFundamental);
   const fundamentalsByCode = new Map(aShareFundamentals.map((item) => [item.code, item]));
+  const cleanGuruQuotes = sanitizeGuruQuotes(snapshot.guruQuotes);
   const sanitized = {
     status: snapshot.status,
     sources: Array.isArray(snapshot.sources) ? snapshot.sources.map(({ id, name, url, ok, advisory, error }) => ({ id, name, url, ok, advisory, error })) : [],
@@ -497,9 +536,10 @@ function sanitizeSnapshot(snapshot, now = Date.now()) {
     },
     gold: sanitizeGold(snapshot.gold),
     investors: (snapshot.investors || []).map(sanitizeInvestor),
+    ...(cleanGuruQuotes ? { guruQuotes: cleanGuruQuotes } : {}),
     ...(snapshot.globalMarkets && typeof snapshot.globalMarkets === "object" ? { globalMarkets: snapshot.globalMarkets } : {}),
   };
   return degradeStaleActions(sanitized, now);
 }
 
-module.exports = { assertSourceSnapshot, sanitizeSnapshot };
+module.exports = { assertSourceSnapshot, sanitizeSnapshot, sanitizeGuruQuotes, isABankItem, cleanUsGrossMargin, alignDomesticGoldMeta };

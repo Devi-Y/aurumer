@@ -1,8 +1,8 @@
 // 负责人确认：原价 29,800 元/人/年，第 1 位入群享 0.1 折创始地板价 298 元/人/年；每下单 1 人，价格立刻上涨 100 元（298→398→498…服务端实时核验已付款人数定价）。
 module.exports = {
   title: "望岳 · 工具会员",
-  subtitle: "6大私行决策工具 · 岳老师进群交流与线下见面",
-  dataCoverageText: "覆盖 106只港股 · 50只美A核心 · 15家顶级机构",
+  subtitle: "6大板块 · 16项私行工具 · 岳老师进群交流与线下见面",
+  dataCoverageText: "覆盖 108只港股 · 60+美A核心 · 15家顶级机构",
   stepPriceCny: 100,
   nextPriceCny: 398,
   originalPriceCny: 29800,
@@ -13,8 +13,8 @@ module.exports = {
   heroCheckItems: [
     {
       id: "tools",
-      title: "16项私行工具全解锁",
-      desc: "总账·水贝买金·收息复利·打新·高才雷达",
+      title: "6大板块 · 16项私行工具全解锁",
+      desc: "总账·买金5渠道·收息复利·打新·高才雷达",
     },
     {
       id: "yue",

@@ -142,10 +142,11 @@ function matchComparableCohort(raw, history) {
     }
   }
 
-  if ((offer != null && offer < 3) || (!hasCs && uwCount >= 8)) {
+  const mcapYi = numOrNull(raw.marketCapHkYi);
+  if ((offer != null && offer < 5) || (mcapYi != null && mcapYi < 50)) {
     const smallCap = valid.filter((h) =>
       (numOrNull(h.marketCapHkYi) != null && numOrNull(h.marketCapHkYi) < 50)
-      || (numOrNull(h.offerPriceValue) != null && numOrNull(h.offerPriceValue) < 3)
+      || (numOrNull(h.offerPriceValue) != null && numOrNull(h.offerPriceValue) < 5)
       || (Array.isArray(h.sponsorNames) && h.sponsorNames.length === 1 && !h.hasCornerstone),
     );
     if (smallCap.length >= 12) {
@@ -313,7 +314,7 @@ function buildHkDecisionProfile(item, snapshot, options = {}) {
     applyTone === "worth"
     && !raw.isAH
     && (score == null || score >= 76)
-    && (entryFee == null || entryFee >= 4000)
+    && (entryFee == null || entryFee >= 2500)
     && (oversub == null || oversub >= 300)
   ) {
     if (oversub != null && oversub >= 500) {
@@ -545,7 +546,39 @@ function buildHkBacktestPlaybook(snapshot) {
   };
 }
 
+/**
+ * 轻量统一港股申购结论与杠杆口径（供 Section / Detail / List / Workspace 同源复用，避免跨页口径冲突）。
+ */
+function resolveHkVerdict(item, snapshot, options = {}) {
+  const raw = (item && item.raw) || item || {};
+  const decision = buildHkDecisionProfile(item, snapshot, options);
+  if (decision) {
+    return {
+      verdict: decision.applyVerdict,
+      tone: decision.applyTone,
+      leverageShort: decision.leverageShort,
+      leverageVerdict: decision.leverageVerdict,
+      leverageTone: decision.leverageTone,
+      cohortLabel: decision.cohortLabel,
+      cohortWinPct: decision.cohortWinPct,
+      decision,
+    };
+  }
+  const fallback = String(raw?.publicAnswer?.verdict || item?.badge || "已结束");
+  return {
+    verdict: fallback,
+    tone: raw.withdrawn ? "avoid" : "settled",
+    leverageShort: "",
+    leverageVerdict: "",
+    leverageTone: "caution",
+    cohortLabel: "",
+    cohortWinPct: null,
+    decision: null,
+  };
+}
+
 module.exports = {
   buildHkDecisionProfile,
   buildHkBacktestPlaybook,
+  resolveHkVerdict,
 };

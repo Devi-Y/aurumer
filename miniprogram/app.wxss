@@ -95,8 +95,14 @@ button {
   box-shadow: none;
 }
 
+/* 全局统一即时按压反馈（配合 hover-class="tap-active" hover-start-time="0" hover-stay-time="60"） */
+.tap-active {
+  opacity: 0.72;
+}
+
 .page-nav-button.tap-active,
 .page-nav-button:last-child.tap-active {
+  opacity: 1;
   background: rgba(19, 58, 99, 0.06);
   transform: none;
 }
@@ -132,45 +138,125 @@ button {
     }
   }
 
-/* 全局适老化「大字模式」动态缩放（全站根容器 .mode-large 即刻生效） */
+/* 全局适老化「大字模式」动态缩放（全站根容器 .mode-large 即刻生效，全面覆盖 0.9.2–0.9.4 私行组件） */
 .mode-large {
   font-size: 36rpx;
+  line-height: 1.6;
 }
+
+/* 标题与标的 主名 */
 .mode-large .core-card-title,
 .mode-large .hk-stock-name,
 .mode-large .us-stock-name,
 .mode-large .a-stock-name,
 .mode-large .guru-hold-name,
 .mode-large .item-name,
-.mode-large .sec-title {
+.mode-large .sec-title,
+.mode-large .pb-title,
+.mode-large .guru-lb-name,
+.mode-large .us-pb-cmp-name,
+.mode-large .clean-row-title,
+.mode-large .det-gh-name,
+.mode-large .delivery-title,
+.mode-large .ws-panel-title,
+.mode-large .ws-row-title,
+.mode-large .me-card-title,
+.mode-large .legal-title,
+.mode-large .yue-qr-title,
+.mode-large .qr-modal-title {
   font-size: 34rpx !important;
+  line-height: 1.4;
 }
+
+/* 核心 KPI / 主数字 / 报价 / 输入框 */
+.mode-large .us-price,
+.mode-large .apple-stat-v,
+.mode-large .ref-plan-v,
+.mode-large .home-search-input,
+.mode-large .pb-hk-kpi-v,
+.mode-large .pb-yield-v,
+.mode-large .hk-dec-tile-v,
+.mode-large .hk-fact-v,
+.mode-large .hk-ipo-kpi-v,
+.mode-large .det-gh-val,
+.mode-large .guru-lb-primary,
+.mode-large .clean-row-val,
+.mode-large .a-dec-yield,
+.mode-large .a-pb-annual,
+.mode-large .us-pb-final,
+.mode-large .gold-pb-price {
+  font-size: 33rpx !important;
+  line-height: 1.35;
+}
+
+/* 副标、说明、指标标签、弹窗正文与按钮 */
 .mode-large .core-card-sub,
-.mode-large .hk-stock-subline,
-.mode-large .hk-stat-tile-k,
-.mode-large .hk-dec-chip-k,
 .mode-large .plain-sub-meta,
 .mode-large .plain-verdict,
 .mode-large .us-event-line,
-.mode-large .a-xiji-cash,
 .mode-large .gold-rule-txt,
 .mode-large .apple-stat-k,
 .mode-large .ref-plan-k,
-.mode-large .sec-chip-k,
 .mode-large .item-fact,
-.mode-large .footer-note {
+.mode-large .footer-note,
+.mode-large .pb-sub,
+.mode-large .pb-hk-kpi-k,
+.mode-large .pb-yield-k,
+.mode-large .hk-dec-tile-s,
+.mode-large .hk-fact-k,
+.mode-large .hk-ipo-kpi-k,
+.mode-large .hk-ipo-action-text,
+.mode-large .guru-lb-meta-txt,
+.mode-large .guru-lb-sub,
+.mode-large .clean-row-sub,
+.mode-large .a-dec-cash,
+.mode-large .a-dec-l2,
+.mode-large .a-pb-subline,
+.mode-large .us-pb-sub,
+.mode-large .gold-pb-tip,
+.mode-large .delivery-sub,
+.mode-large .delivery-cta,
+.mode-large .freshness-text,
+.mode-large .ws-ctrl-label,
+.mode-large .ws-tab-txt,
+.mode-large .ws-sub-pill,
+.mode-large .ws-pill,
+.mode-large .ws-row-sub,
+.mode-large .me-card-sub,
+.mode-large .legal-body,
+.mode-large .yue-qr-sub,
+.mode-large .yue-qr-hint,
+.mode-large .qr-modal-sub,
+.mode-large .qr-modal-hint,
+.mode-large .page-nav-button {
   font-size: 28rpx !important;
+  line-height: 1.5;
 }
-.mode-large .hk-stat-tile-v,
-.mode-large .hk-dec-chip-v,
-.mode-large .us-price,
-.mode-large .a-xiji-yield,
-.mode-large .gold-action-headline,
-.mode-large .apple-stat-v,
-.mode-large .ref-plan-v,
-.mode-large .sec-chip-v,
-.mode-large .home-search-input {
-  font-size: 32rpx !important;
+
+/* 弹窗主按钮与卡片呼吸间距适老增强 */
+.mode-large .yue-qr-btn,
+.mode-large .qr-modal-btn,
+.mode-large .pb-verdict,
+.mode-large .screen-section-title {
+  font-size: 30rpx !important;
+}
+
+.mode-large .is-clean-row,
+.mode-large .delivery-card {
+  padding-top: 22rpx;
+  padding-bottom: 22rpx;
+}
+
+@media (max-width: 340px) {
+  .mode-large .pb-hk-kpi-v,
+  .mode-large .hk-ipo-kpi-v,
+  .mode-large .pb-yield-v {
+    font-size: 28rpx !important;
+  }
+
+  .mode-large .delivery-title {
+    font-size: 26rpx !important;
+  }
 }
 
 /* 交互式触摸十字光标 K 线（深海蓝 × 暖象牙白 × 香槟金私人银行刻度与浮层） */

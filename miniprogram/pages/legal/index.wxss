@@ -19,6 +19,7 @@
 }
 .legal-summary-card {
   display: flex;
+  margin-bottom: 16rpx;
   padding: 20rpx 22rpx;
   align-items: center;
   gap: 16rpx;
@@ -27,19 +28,20 @@
 .legal-hero-copy { min-width: 0; flex: 1; }
 .legal-hero-image-wrap {
   display: flex;
-  width: 64rpx;
-  height: 64rpx;
+  width: 68rpx;
+  height: 68rpx;
   flex: none;
   align-items: center;
   justify-content: center;
   border-radius: 18rpx;
-  background: #f1f5f9;
+  background: linear-gradient(145deg, #102b48 0%, #19426c 100%);
+  border: 1rpx solid rgba(200, 155, 94, 0.48);
 }
 .hero-icon,
 .legal-hero-image-wrap image {
   display: block;
-  width: 36rpx;
-  height: 36rpx;
+  width: 40rpx;
+  height: 40rpx;
   flex: none;
 }
 .summary-label,
@@ -202,3 +204,17 @@
   font-size: 24rpx;
   font-weight: 560;
 }
+
+.tap-active {
+  opacity: 0.78;
+}
+
+.mode-large .title { font-size: 40rpx; }
+.mode-large .summary-label,
+.mode-large .date,
+.mode-large .plain-summary view text.kpi-k,
+.mode-large .paragraph { font-size: 28rpx; }
+.mode-large .block-title,
+.mode-large .policy-toggle,
+.mode-large .primary-action,
+.mode-large .secondary-action { font-size: 30rpx; }

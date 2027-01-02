@@ -1,15 +1,35 @@
-<view class="page-shell terms-shell">
+<view class="page-shell terms-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
   <view class="terms-head">
     <text class="terms-title">会员群服务与退款</text>
     <text class="terms-muted">{{operator}} · {{version}}</text>
   </view>
+
+  <view class="page-card terms-kpi-grid">
+    <view class="terms-kpi-cell">
+      <text class="terms-kpi-v">365 天</text>
+      <text class="terms-kpi-k">单次买断有效期</text>
+    </view>
+    <view class="terms-kpi-cell">
+      <text class="terms-kpi-v">7 天全退</text>
+      <text class="terms-kpi-k">入群7日内无理由退</text>
+    </view>
+    <view class="terms-kpi-cell">
+      <text class="terms-kpi-v">按天可退</text>
+      <text class="terms-kpi-k">第8天起按剩余天退</text>
+    </view>
+    <view class="terms-kpi-cell">
+      <text class="terms-kpi-v">不自动续费</text>
+      <text class="terms-kpi-k">到期无扣款陷阱</text>
+    </view>
+  </view>
+
   <view class="page-card terms-card">
     <text class="terms-price">{{priceLabel}}</text>
     <text>{{promotion}}</text>
     <text class="terms-muted">{{checkoutStatus}}</text>
   </view>
   <view class="page-card terms-card">
-    <text class="terms-heading">6大年度权益</text>
+    <text class="terms-heading">6大板块 · 16项年度权益</text>
     <text wx:for="{{services}}" wx:key="*this">{{index + 1}}. {{item}}</text>
     <text class="terms-muted">{{scope}}</text>
     <text class="terms-heading">入群与期限</text>
@@ -20,9 +40,10 @@
     <text>{{refund}}</text>
     <text>{{handling}}</text>
     <text class="terms-muted">售后仅需提供脱敏订单号，不需要账户密码、银行卡号或验证码。</text>
-    <button open-type="contact" class="terms-contact">服务与售后咨询</button>
+    <button open-type="contact" class="terms-contact" hover-class="tap-active" hover-start-time="0" hover-stay-time="60">服务与售后咨询</button>
   </view>
   <view class="page-nav">
-    <view class="page-nav-button" bindtap="goBack" hover-class="tap-active" aria-role="button">‹ 返回</view>
+    <view class="page-nav-button" bindtap="goBack" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="返回上一页">‹ 上一页</view>
+    <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="回到首页">回到首页</view>
   </view>
 </view>

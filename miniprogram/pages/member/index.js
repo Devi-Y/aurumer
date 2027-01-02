@@ -5,6 +5,8 @@ const { track } = require("../../utils/analytics");
 const { MEMBER_DISCLAIMER } = require("../../utils/disclaimer");
 const legalInfo = require("../../config/legal");
 const PRODUCT = require("../../config/product");
+let getDisplayMode = () => "standard";
+try { ({ getDisplayMode } = require("../../utils/display-mode")); } catch (_) {}
 
 const ANNUAL_PLAN = {
   id: "research-365d",
@@ -104,6 +106,7 @@ function viewState(state) {
 
 Page({
   data: {
+    displayMode: getDisplayMode(),
     loading: false,
     paying: false,
     settling: false,
@@ -125,6 +128,8 @@ Page({
     this.refresh();
   },
   onShow() {
+    const mode = getDisplayMode();
+    if (mode !== this.data.displayMode) this.setData({ displayMode: mode });
     if (!this.data.loading && !this.data.paying) this.refresh();
   },
   onPullDownRefresh() {

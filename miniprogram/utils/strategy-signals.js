@@ -47,14 +47,22 @@ function toneFor(label) {
   return "good";
 }
 
-// 认购截止日在今天之前 → 已经申购不了。group 要等配发结果出来才变，
+const A_BANK_CODES = new Set(["601398", "601939", "601288", "601988", "601328", "600036", "601166", "600000"]);
+
+function isABankRaw(raw = {}) {
+  const clean = String(raw.code || raw.symbol || raw.id || "").trim().toUpperCase().replace(/\.(SH|SZ)$/i, "");
+  if (A_BANK_CODES.has(clean)) return true;
+  return /银行/u.test(String(raw.industry || raw.financials?.industry || ""));
+}
+
+// 认购截止日在北京时间今天之前 → 已经申购不了。group 要等配发结果出来才变，
 // 这段空档里只看 group 会给出「可研究申购」，和同屏的「已截止」打架。
 function deadlinePassed(value) {
   const match = String(value || "").match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
   if (!match) return false;
-  const target = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  const today = new Date();
-  return target.getTime() < new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  const targetDay = `${match[1]}-${String(match[2]).padStart(2, "0")}-${String(match[3]).padStart(2, "0")}`;
+  const todayBj = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  return targetDay < todayBj;
 }
 
 function hkSignal(item, evidence = {}) {
@@ -136,7 +144,7 @@ function hkSignal(item, evidence = {}) {
     return {
       label: "可研究申购",
       tone: "good",
-      action: "亏得起一手的钱再打一手，不因为过去常涨就多打或借钱打。",
+      action: "优先多户现金1手（0息）；仅当截止前超购破500倍且高分时再评估适度融资，不盲目加杠杆。",
       trigger: riskReasons.length
         ? `出现${riskReasons.join("、")}时降级为等待。`
         : `若截止前结论、招股价或市场热度变化，重新核验${winRate !== null ? `；历史样本首日胜率约 ${winRate.toFixed(1)}% 仅作背景` : ""}。`,
@@ -174,7 +182,9 @@ function usSignal(item) {
   const weekly = number(raw.weeklyChange);
   const position = historyPosition(raw.history, raw.price);
   const risks = [];
+  const lossMaking = pe === null && margin !== null && margin < 0;
   if (pe !== null && pe >= 55) risks.push(`市盈率 ${pe.toFixed(1)} 倍偏高`);
+  if (lossMaking) risks.push(`净利率 ${formatPercent(margin)}（尚未盈利）`);
   if (position !== null && position >= 85) risks.push(positionText(position));
   if (weekly !== null && weekly <= -8) risks.push(`7日跌幅 ${formatPercent(weekly)}`);
   if (growth !== null && growth < 0) risks.push(`营收增长 ${formatPercent(growth)}`);
@@ -183,7 +193,7 @@ function usSignal(item) {
     .filter((value) => value !== null);
   const qualityPass = quality.length >= 2 && quality.filter(Boolean).length >= Math.ceil(quality.length * 0.6);
 
-  if (!quality.length || pe === null || position === null) {
+  if (!quality.length || position === null || (pe === null && !lossMaking)) {
     return {
       label: "资料不足",
       tone: "warn",
@@ -192,7 +202,16 @@ function usSignal(item) {
       basis: "质量 + 估值 + 趋势三道门",
     };
   }
-  if (risks.length >= 2 || (risks.length && !qualityPass)) {
+  // 优质低估值现金牛蓝筹（如 BRK.B：PE<25、净利率≥12%、充沛正经营现金流，因高现金储备压低表观ROE）
+  // 仅因温和营收小降叠加近高点时，上限控制在「等回撤」而非误升级为高风险「风险升高」。
+  const cashRichValue = pe !== null && pe < 25
+    && margin !== null && margin >= 12
+    && ocf !== null && ocf > 0
+    && (growth === null || growth > -10)
+    && (weekly === null || weekly > -8)
+    && !(ocf !== null && capex !== null && ocf + capex <= 0);
+  const effectiveQualityPass = qualityPass || cashRichValue;
+  if ((risks.length >= 2 && !cashRichValue) || (risks.length && !effectiveQualityPass)) {
     return {
       label: "风险升高",
       tone: "bad",
@@ -240,21 +259,35 @@ function aShareSignal(item) {
   const financials = raw.financials || {};
   const verifiedY = number(raw.historicalDividendYield && raw.historicalDividendYield.yieldPercent);
   const rawCurrent = number(raw.currentDividendYield);
-  const rawSustain = number(raw.sustainableDividendYield);
+  const rawSustain = number(raw.sustainableDividendYield != null ? raw.sustainableDividendYield : financials.sustainableDividendYield);
   const current = verifiedY !== null && verifiedY > 0 ? verifiedY : rawCurrent;
   const sustainable = verifiedY !== null && verifiedY > 0
-    ? verifiedY * (rawCurrent > 0 && rawSustain > 0 ? Math.min(1, Math.max(0.7, rawSustain / rawCurrent)) : 0.9)
+    ? verifiedY * (rawCurrent > 0 && rawSustain > 0 ? Math.min(1, Math.max(0.5, rawSustain / rawCurrent)) : 0.9)
     : rawSustain;
   const fcf = number(financials.freeCashFlow);
   const conversion = number(financials.cashConversion);
   const profitGrowth = number(financials.netProfitGrowth);
+  const payoutRatio = number(financials.payoutRatio);
+  const isBank = isABankRaw(raw);
   const gap = current !== null && sustainable !== null ? current - sustainable : null;
   const risks = [];
   if (gap !== null && gap >= 1.2) risks.push(`当前股息比可持续股息高 ${gap.toFixed(1)} 个百分点`);
-  if (fcf !== null && fcf <= 0) risks.push("自由现金流为负");
-  if (conversion !== null && conversion < 1) risks.push(`现金利润比 ${conversion.toFixed(2)}`);
+  if (!isBank && fcf !== null && fcf <= 0) risks.push("自由现金流为负");
+  if (!isBank && conversion !== null && conversion < 1) risks.push(`现金利润比 ${conversion.toFixed(2)}`);
   if (profitGrowth !== null && profitGrowth < 0) risks.push(`净利润增长 ${formatPercent(profitGrowth)}`);
-  if (current === null || sustainable === null || fcf === null) {
+  if (isBank && payoutRatio !== null && payoutRatio > 70) risks.push(`派息率 ${payoutRatio.toFixed(1)}% 偏高`);
+
+  if (isBank) {
+    if (current === null || sustainable === null || (profitGrowth === null && payoutRatio === null)) {
+      return {
+        label: "资料不足",
+        tone: "warn",
+        action: "银行业需核验股息率、净利润与派息率，当前披露不完整，暂不直接当作稳健高息。",
+        trigger: "补齐最新财报净利润与分红派息率后再评估。",
+        basis: "银行业：股息 + 净利润 + 派息率",
+      };
+    }
+  } else if (current === null || sustainable === null || fcf === null) {
     return {
       label: "资料不足",
       tone: "warn",
@@ -267,18 +300,27 @@ function aShareSignal(item) {
     return {
       label: "高息待核",
       tone: "bad",
-      action: `${risks.join("、")}；把高股息当风险信号，先核分红来源和现金流，不急于补仓。`,
-      trigger: `${risks.join("、")}；下一期现金流/利润未修复前维持谨慎。`,
-      basis: "可持续股息与现金流门禁",
+      action: `${risks.join("、")}；把高股息当风险信号，先核分红来源与盈利安全，不急于补仓。`,
+      trigger: `${risks.join("、")}；下一期财报与分红兑现未修复前维持谨慎。`,
+      basis: isBank ? "银行业可持续股息与派息门禁" : "可持续股息与现金流门禁",
     };
   }
   if (risks.length) {
     return {
       label: "继续观察",
       tone: "warn",
-      action: `${risks.join("、")}；现金流暂未完全确认，先看分红兑现与经营数据是否同步。`,
+      action: `${risks.join("、")}；盈利或兑现暂未完全确认，先看分红兑现与经营数据是否同步。`,
       trigger: `${risks.join("、")}；若风险线索增加，降级为高息待核。`,
       basis: "股息安全边际尚可但不充分",
+    };
+  }
+  if (isBank) {
+    return {
+      label: "盈利与派息稳健",
+      tone: "good",
+      action: `银行业不适用自由现金流口径；当前股息 ${current.toFixed(1)}%、可持续 ${sustainable.toFixed(1)}%${payoutRatio !== null ? `（派息率 ${payoutRatio.toFixed(0)}%）` : ""}，净利润与派息安全暂未冲突，可分散配置。`,
+      trigger: "净利润转负、派息率明显抬升或分红下修时重新评估。",
+      basis: "股息 + 净利润 + 派息率安全",
     };
   }
   return {
@@ -399,7 +441,7 @@ function guruSignal(item) {
 
 function buildStrategySignal(item, context = {}) {
   const market = item?.market;
-  if (market !== "guru" && !(market === "hk" && (item?.group === "ended" || item?.raw?.withdrawn || deadlinePassed(item?.raw?.offerDeadline || item?.raw?.offerEnd))) && !isActionDataFresh(item?.raw)) {
+  if (market !== "guru" && !(market === "hk" && (item?.group === "ended" || item?.raw?.withdrawn || deadlinePassed(item?.raw?.offerDeadline || item?.raw?.offerEnd))) && !isActionDataFresh(item?.raw, Date.now(), market)) {
     return { label: "数据待更新", tone: "warn", action: item?.raw?.actionNote || "数据已偏旧，暂不提供当前判断。", trigger: "更新行情与来源后重新核验。", basis: "保留历史事实，暂停当前判断" };
   }
   if (market === "hk") return hkSignal(item, context.evidence);

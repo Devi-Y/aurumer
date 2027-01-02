@@ -18,7 +18,7 @@
 
   <view class="me-body">
     <!-- 已开通年度会员状态卡（含香槟金有效期进度条） -->
-    <view wx:if="{{joinedGroup}}" class="mem-active-card page-card" bindtap="openPaidQr" role="button" aria-role="button">
+    <view wx:if="{{joinedGroup}}" class="mem-active-card page-card" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openPaidQr" role="button" aria-role="button">
       <view class="mem-progress-head">
         <text class="mem-progress-title">✓ 望岳年度会员</text>
         <text class="mem-progress-meta">{{remainingDays !== null ? ('剩 ' + remainingDays + ' 天 · 岳老师微信码 ›') : '岳老师微信码 ›'}}</text>
@@ -26,7 +26,7 @@
       <view class="mem-progress-track">
         <view class="mem-progress-fill" style="width: {{expiryProgressPct}}%;"></view>
       </view>
-      <text class="mem-progress-sub">{{joinedExpiry ? ('有效期至 ' + joinedExpiry + ' · 6大工具与岳老师陪伴已全量解锁') : '6大决策工具 · 岳老师进群交流与线下见面权益已全量解锁'}}</text>
+      <text class="mem-progress-sub">{{joinedExpiry ? ('有效期至 ' + joinedExpiry + ' · 6大板块 16项工具与岳老师陪伴已全量解锁') : '6大板块 · 16项私行工具 · 岳老师进群交流与线下见面权益已全量解锁'}}</text>
     </view>
 
     <!-- 6项真正会员专属工具与陪伴入口（零免费看板重复充数） -->
@@ -61,17 +61,17 @@
       <block wx:if="{{consultOnlyMode}}">
         <view class="vip-price-card consult-mode-card">
           <view class="vpc-badge">望岳 · 全球资产与家庭现金流会员</view>
-          <text class="consult-mode-title">6大决策工具 · 岳老师365天1v1答疑 · 进群交流与线下见面</text>
-          <text class="consult-mode-desc">可先免费试算上方 6 大工具，或一键添加岳老师微信进群交流与预约线下见面。</text>
+          <text class="consult-mode-title">6大板块 · 16项私行工具 · 岳老师365天1v1答疑 · 进群与线下见面</text>
+          <text class="consult-mode-desc">可先免费试算上方 6 大板块工具，或一键添加岳老师微信进群交流与预约线下见面。</text>
           <view class="vip-cta-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openConsultQrModal" role="button" aria-role="button">
             {{copiedWechat ? '✓ 已复制岳老师微信 · 点此扫码添加' : '添加岳老师微信 · 进群交流与线下见面'}}
           </view>
-          <text wx:if="{{consultWechat}}" class="consult-wechat-hint">微信号 {{consultWechat}} · 点击即弹二维码并自动复制，备注「望岳交流」</text>
+          <text wx:if="{{consultWechat}}" class="consult-wechat-hint">微信号 {{consultWechat}} · 点击即弹二维码，支持长按识别或存相册</text>
         </view>
       </block>
 
       <block wx:if="{{!consultOnlyMode}}">
-        <view class="vip-price-card" bindtap="openCommunityDetail" role="button" aria-role="button">
+        <view class="vip-price-card" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openCommunityDetail" role="button" aria-role="button">
           <view class="vpc-head-line">
             <text class="vpc-kicker">望岳 · 工具会员</text>
             <text class="vpc-detail-link">明白账与权益对比 ›</text>
@@ -123,7 +123,7 @@
         </view>
 
         <view class="me-sub-links">
-          <text class="me-sub-link" bindtap="openTerms" role="button" aria-role="button">《服务与退款约定》</text>
+          <text class="me-sub-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openTerms" role="button" aria-role="button">《服务与退款约定》</text>
         </view>
 
         <view class="vip-trust-row">
@@ -156,7 +156,7 @@
     >
       <view class="mft-head">
         <text class="mft-kicker">{{fullProcessTier.kicker}}</text>
-        <text class="mft-detail-link" catchtap="openFullProcessDetail" role="button" aria-role="button">交付详情 ›</text>
+        <text class="mft-detail-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" catchtap="openFullProcessDetail" role="button" aria-role="button">交付详情 ›</text>
       </view>
 
       <block wx:if="{{!consultOnlyMode}}">
@@ -187,7 +187,7 @@
     </view>
 
     <view class="me-legal-row">
-      <text class="me-legal-link" bindtap="openLegal" role="button" aria-role="button">《服务协议与隐私说明》</text>
+      <text class="me-legal-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openLegal" role="button" aria-role="button">《服务协议与隐私说明》</text>
     </view>
 
     <!-- 微信身份认证与个人资料卡 -->
@@ -210,11 +210,11 @@
   </view>
 
   <!-- 底部遮罩登录抽屉（.ps-mask > .ps-panel） -->
-  <view wx:if="{{profileSheetShow}}" class="ps-mask" bindtap="closeProfileSheet">
+  <view wx:if="{{profileSheetShow}}" class="ps-mask" bindtap="closeProfileSheet" catchtouchmove="noop">
     <view class="ps-panel" catchtap="noop">
       <view class="ps-head">
         <text class="ps-title">微信快捷登录 · 同步头像昵称</text>
-        <text class="ps-close" bindtap="closeProfileSheet" role="button" aria-role="button" aria-label="关闭">✕</text>
+        <text class="ps-close" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="closeProfileSheet" role="button" aria-role="button" aria-label="关闭">✕</text>
       </view>
       <text class="ps-desc">跨设备自动同步你的头像、昵称{{visitorCodeText ? '（专属识别码 ' + visitorCodeText + '）' : ''}}</text>
 
@@ -266,37 +266,32 @@
 
       <view class="ps-save-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="saveProfileSheet" role="button" aria-role="button">完成并保存</view>
       <view wx:if="{{quickLogged}}" class="ps-logout-row">
-        <text class="ps-logout-btn" bindtap="logoutProfile" role="button" aria-role="button">退出并清空本机展示资料</text>
+        <text class="ps-logout-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="logoutProfile" role="button" aria-role="button">退出并清空本机展示资料</text>
       </view>
     </view>
   </view>
 
-  <!-- 付款成功后自动弹出岳老师微信二维码 -->
-  <view wx:if="{{showQr && joinedGroup}}" class="qr-overlay" bindtap="closePaidQr">
-    <view class="qr-dialog" catchtap="keepPaidQrOpen">
-      <text class="qr-title">长按扫码添加岳老师微信</text>
-      <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <text class="qr-hint">备注「望岳会员」，通过后安排进群交流与预约线下见面</text>
-      <view wx:if="{{consultWechat}}" class="me-sub-links" style="margin: 4rpx 0;">
-        <text class="me-sub-link" bindtap="copyConsultWechat" role="button" aria-role="button">{{copiedWechat ? ('✓ 已复制微信号 ' + consultWechat) : ('复制微信号：' + consultWechat)}}</text>
-      </view>
-      <view class="qr-close" bindtap="closePaidQr" role="button" aria-role="button">关闭</view>
-    </view>
-  </view>
+  <!-- 统一私行级岳老师微信二维码弹窗（已开通凭证 / 交流预约） -->
+  <yue-qr-modal
+    visible="{{showQr && joinedGroup}}"
+    title="添加岳老师微信"
+    subtitle="进群交流 · 1v1 答疑 · 深圳线下见面"
+    remark="望岳会员"
+    qr-src="{{qrImage}}"
+    wechat-id="{{consultWechat}}"
+    paid-order-id="{{orderId}}"
+    bind:close="closePaidQr"
+  />
 
-  <!-- 岳老师微信交流二维码弹窗 -->
-  <view wx:if="{{showConsultQr}}" class="qr-overlay" bindtap="closePaidQr">
-    <view class="qr-dialog" catchtap="keepPaidQrOpen">
-      <text class="qr-title">长按扫码添加岳老师微信</text>
-      <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <view class="qr-remark-pill">添加请备注：{{consultQrRemark}}</view>
-      <text class="qr-hint">{{consultQrHint}}{{consultWechat ? ('（已同步复制微信号 ' + consultWechat + '）') : ''}}</text>
-      <view wx:if="{{consultWechat}}" class="me-sub-links" style="margin: 4rpx 0;">
-        <text class="me-sub-link" bindtap="copyConsultWechat" role="button" aria-role="button">{{copiedWechat ? ('✓ 已复制微信号 ' + consultWechat) : ('复制微信号：' + consultWechat)}}</text>
-      </view>
-      <view class="qr-close" bindtap="closePaidQr" role="button" aria-role="button">关闭</view>
-    </view>
-  </view>
+  <yue-qr-modal
+    visible="{{showConsultQr}}"
+    title="添加岳老师微信"
+    subtitle="{{consultQrHint || '进群交流 · 1v1 答疑 · 深圳线下见面'}}"
+    remark="{{consultQrRemark || '望岳交流'}}"
+    qr-src="{{qrImage}}"
+    wechat-id="{{consultWechat}}"
+    bind:close="closePaidQr"
+  />
 
   <!-- 双栏纯净底栏：首页 / 我的 -->
   <view wx:if="{{!profileSheetShow && !inputActive && !nickFocus && !contactFocus}}" class="home-me-bar">

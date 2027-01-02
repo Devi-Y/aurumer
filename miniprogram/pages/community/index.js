@@ -106,7 +106,7 @@ Page({
     // 仅由云端紧急开关 paymentEnabled === false 触发，全平台（含 iOS 与安卓）统一走正常微信支付
     consultOnlyMode: false,
     activeTier: "tools",
-    heroSubtitle: COMMUNITY.subtitle || "6大私行决策工具 · 岳老师进群交流与线下见面",
+    heroSubtitle: COMMUNITY.subtitle || "6大板块 · 16项私行工具 · 岳老师进群交流与线下见面",
     heroCheckItems: COMMUNITY.heroCheckItems || [],
     toolsHubUrl: COMMUNITY.toolsHubUrl || "",
     toolPreviews: COMMUNITY.toolPreviews || [],
@@ -147,26 +147,31 @@ Page({
     const join = offer && offer.copy
       ? { label: offer.label || "添加岳老师微信 · 进群交流与线下见面", wechat: offer.copy, disclosure: offer.disclosure || "" }
       : null;
-    const cachedCount = peekCachedJoinedCount();
+    const memStatus = communityService.peekCachedStatus ? communityService.peekCachedStatus() : null;
+    const memJoined = memStatus && Number.isInteger(Number(memStatus.joinedCount)) && Number(memStatus.joinedCount) >= 0
+      ? Number(memStatus.joinedCount)
+      : null;
+    const cachedCount = memJoined !== null ? memJoined : peekCachedJoinedCount();
     const cachedVip = peekCachedVip();
     const isIos = Boolean(communityService.isIosPlatform && communityService.isIosPlatform());
     const initialTier = options && String(options.tier || "").toLowerCase() === "full" ? "full" : "tools";
     const initPatch = {
       displayMode: getDisplayMode(),
       isIos,
-      consultOnlyMode: !this.data.paymentEnabled,
+      consultOnlyMode: memStatus ? memStatus.paymentEnabled === false : !this.data.paymentEnabled,
       activeTier: initialTier,
       join,
       ...buildLadderView(cachedCount),
     };
-    if (cachedVip && cachedVip.paid && !this.data.order) {
+    const memPaid = Boolean(memStatus && memStatus.order && memStatus.order.paid && !memStatus.verificationPending);
+    if (memPaid && !this.data.order) {
+      initPatch.order = { paid: true, orderId: memStatus.order.orderId || "" };
+    } else if (cachedVip && cachedVip.paid && !this.data.order) {
       initPatch.order = { paid: true, orderId: cachedVip.orderId || "" };
     }
     this.setData(initPatch);
     track("community_open", { from: String(options.from || "direct") });
-    if (communityService.ensureLogin && typeof setTimeout === "function") {
-      setTimeout(() => communityService.ensureLogin(), 16);
-    }
+    // 消除并发双登录：refreshStatus 内部按需完成单次 wx.login() 与状态同步
     if (hasDirectPayGateway() || (typeof wx !== "undefined" && wx.cloud)) this.refreshStatus(false);
   },
   onShow() {
@@ -322,110 +327,128 @@ Page({
     });
   },
   async buy() {
-    if (this.data.paying) return;
+    if (this._payLock || this.data.paying) return;
     if (this.data.consultOnlyMode) {
       this.openConsultQr();
       return;
     }
-    const hadSeatBefore = Boolean(this.data.seatReady && this.data.joinedCount !== null);
-    const priceBefore = this.data.priceCny;
-    if (this.data.verificationPending) {
-      await this.refreshStatus(false);
-    }
-    if (!this._statusResolved || !hadSeatBefore || this.data.checking || (!this.data.checkoutReady && !this.data.channelFallbackPay)) {
-      if (typeof wx !== "undefined" && typeof wx.showLoading === "function") wx.showLoading({ title: "正在核对实时席位", mask: true });
-      try {
-        await (this._statusPromise || this.refreshStatus(false));
-      } finally {
-        if (typeof wx !== "undefined" && typeof wx.hideLoading === "function") {
-          try { wx.hideLoading(); } catch (_) {}
+    this._payLock = true;
+    try {
+      const hadSeatBefore = Boolean(this.data.seatReady && this.data.joinedCount !== null);
+      const priceBefore = this.data.priceCny;
+      if (this.data.verificationPending) {
+        await this.refreshStatus(false);
+      }
+      if (!this._statusResolved || !hadSeatBefore || this.data.checking || (!this.data.checkoutReady && !this.data.channelFallbackPay)) {
+        if (typeof wx !== "undefined" && typeof wx.showLoading === "function") wx.showLoading({ title: "正在核对实时席位", mask: true });
+        try {
+          await (this._statusPromise || this.refreshStatus(false));
+        } finally {
+          if (typeof wx !== "undefined" && typeof wx.hideLoading === "function") {
+            try { wx.hideLoading(); } catch (_) {}
+          }
+        }
+        if (this.data.consultOnlyMode) {
+          this.openConsultQr();
+          return;
+        }
+        if ((!this.data.checkoutReady && !this.data.channelFallbackPay) || (this.data.order && this.data.order.paid) || this.data.verificationPending || !this.data.seatReady) {
+          if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+            wx.showToast({ title: this.data.purchaseNote || "席位价格核对中，请稍后重试", icon: "none" });
+          }
+          return;
         }
       }
-      if (this.data.consultOnlyMode) {
-        this.openConsultQr();
-        return;
-      }
-      if ((!this.data.checkoutReady && !this.data.channelFallbackPay) || (this.data.order && this.data.order.paid) || this.data.verificationPending || !this.data.seatReady) {
-        if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-          wx.showToast({ title: this.data.purchaseNote || "席位价格核对中，请稍后重试", icon: "none" });
-        }
-        return;
-      }
-    }
-    const confirmedSeat = await this.confirmSeatIfChanged(hadSeatBefore, priceBefore);
-    if (!confirmedSeat) return;
+      const confirmedSeat = await this.confirmSeatIfChanged(hadSeatBefore, priceBefore);
+      if (!confirmedSeat) return;
 
-    track("pay_click", {
-      price: Number(this.data.priceCny) || 298,
-      seat: Number(this.data.seatNumber) || 1,
-    });
-
-    // Bug-1: JSAPI 暂不可用但官方扫码直付就绪时，直接静默跳转官方扫码页，杜绝报错弹窗
-    if (!this.data.jsapiReady && this.data.nativeQrReady) {
-      openPage("/pages/qr-pay/index?entry=community_page");
-      return;
-    }
-
-    this.setData({ paying: true });
-    if (typeof communityService.startMembershipPayment === "function") {
-      const offer = OFFERS.find((item) => item && item.id === OFFER_ID);
-      try {
-        const res = await communityService.startMembershipPayment({
-          entry: "community_page",
-          termsVersion: COMMUNITY.termsVersion,
-          consultWechat: (offer && offer.copy) || "",
-          onSuccess: async () => {
-            await this.refreshStatus(true);
-          },
-        });
-        if (!res || !res.ok) {
-          track("pay_cancel", {
-            reason: res && res.cancelled ? "user_cancel" : (res && res.channelDown ? "channel_unavailable" : (res && res.iosBlocked ? "ios_blocked" : "pay_error")),
-            ios: Boolean(res && res.iosBlocked),
-            message: String((res && res.message) || "").slice(0, 80),
-          });
-          if (!res || !res.channelDown) this.refreshStatus(false);
-        }
-      } finally {
-        this.setData({ paying: false });
-      }
-      return;
-    }
-    communityService.purchase(COMMUNITY.termsVersion).then(() => this.refreshStatus(true)).catch((error) => {
-      const msg = String((error && (error.errMsg || error.message)) || "");
-      const cancelled = /cancel/i.test(msg);
-      const channelDown = !cancelled && Boolean(
-        (error && error.channelUnavailable)
-          || (communityService.isChannelUnavailableError && communityService.isChannelUnavailableError(error)),
-      );
-      const iosBlocked = !cancelled && !channelDown && /banned|virtual|iOS|不可用/i.test(msg);
-      track("pay_cancel", {
-        reason: cancelled ? "user_cancel" : (channelDown ? "channel_unavailable" : (iosBlocked ? "ios_blocked" : "pay_error")),
-        ios: Boolean(iosBlocked),
-        message: msg.slice(0, 80),
+      track("pay_click", {
+        price: Number(this.data.priceCny) || 298,
+        seat: Number(this.data.seatNumber) || 1,
       });
-      if (cancelled) {
-        if (typeof wx.showToast === "function") wx.showToast({ title: "已取消支付", icon: "none" });
-      } else if (channelDown) {
-        this.openConsultQr();
-        if (typeof wx.showToast === "function") {
-          wx.showToast({ title: "收银通道升级中，可添加岳老师微信", icon: "none", duration: 2600 });
-        }
-      } else if (typeof wx.showModal === "function") {
-        wx.showModal({
-          title: iosBlocked ? "当前端暂不支持直付" : "微信支付未完成",
-          content: iosBlocked
-            ? "钱未扣除，可点下方添加岳老师微信由岳老师协助处理。"
-            : (msg ? `${msg}（钱未扣除，也可点下方添加岳老师微信交流）` : "钱未扣除，请稍后重试；如已付款请点刷新状态。"),
-          showCancel: false,
-        });
+
+      // Bug-1: JSAPI 暂不可用但官方扫码直付就绪时，直接静默跳转官方扫码页，杜绝报错弹窗
+      if (!this.data.jsapiReady && this.data.nativeQrReady) {
+        openPage("/pages/qr-pay/index?entry=community_page");
+        return;
       }
-      if (!channelDown) this.refreshStatus(false);
-    }).finally(() => this.setData({ paying: false }));
+
+      this.setData({ paying: true });
+      if (typeof communityService.startMembershipPayment === "function") {
+        const offer = OFFERS.find((item) => item && item.id === OFFER_ID);
+        try {
+          const res = await communityService.startMembershipPayment({
+            entry: "community_page",
+            termsVersion: COMMUNITY.termsVersion,
+            consultWechat: (offer && offer.copy) || "",
+            onSuccess: async (orderId, confirmed) => {
+              if (confirmed) {
+                this.setData({
+                  order: { ...(this.data.order || {}), paid: true, orderId: orderId || (this.data.order && this.data.order.orderId) || "" },
+                  verificationPending: false,
+                  showQr: Boolean(COMMUNITY.wechatQrImage),
+                });
+              }
+              await this.refreshStatus(!confirmed);
+            },
+          });
+          if (!res || !res.ok) {
+            track("pay_cancel", {
+              reason: res && res.cancelled ? "user_cancel" : (res && res.channelDown ? "channel_unavailable" : (res && res.iosBlocked ? "ios_blocked" : "pay_error")),
+              ios: Boolean(res && res.iosBlocked),
+              message: String((res && res.message) || "").slice(0, 80),
+            });
+            if (!res || !res.channelDown) this.refreshStatus(false);
+          }
+        } finally {
+          this.setData({ paying: false });
+        }
+        return;
+      }
+      await communityService.purchase(COMMUNITY.termsVersion).then(() => this.refreshStatus(true)).catch((error) => {
+        const msg = String((error && (error.errMsg || error.message)) || "");
+        const cancelled = /cancel/i.test(msg);
+        const channelDown = !cancelled && Boolean(
+          (error && error.channelUnavailable)
+            || (communityService.isChannelUnavailableError && communityService.isChannelUnavailableError(error)),
+        );
+        const iosBlocked = !cancelled && !channelDown && /banned|virtual|iOS|不可用/i.test(msg);
+        track("pay_cancel", {
+          reason: cancelled ? "user_cancel" : (channelDown ? "channel_unavailable" : (iosBlocked ? "ios_blocked" : "pay_error")),
+          ios: Boolean(iosBlocked),
+          message: msg.slice(0, 80),
+        });
+        if (cancelled) {
+          if (typeof wx.showToast === "function") wx.showToast({ title: "已取消支付", icon: "none" });
+        } else if (channelDown) {
+          this.openConsultQr();
+          if (typeof wx.showToast === "function") {
+            wx.showToast({ title: "收银通道升级中，可添加岳老师微信", icon: "none", duration: 2600 });
+          }
+        } else if (typeof wx.showModal === "function") {
+          wx.showModal({
+            title: iosBlocked ? "当前端暂不支持直付" : "微信支付未完成",
+            content: iosBlocked
+              ? "钱未扣除，可点下方添加岳老师微信由岳老师协助处理。"
+              : (msg ? `${msg}（钱未扣除，也可点下方添加岳老师微信交流）` : "钱未扣除，请稍后重试；如已付款请点刷新状态。"),
+            showCancel: false,
+          });
+        }
+        if (!channelDown) this.refreshStatus(false);
+      }).finally(() => this.setData({ paying: false }));
+    } finally {
+      this._payLock = false;
+    }
   },
   openPaidQr() {
     if (!this.data.order || !this.data.order.paid || this.data.verificationPending || !COMMUNITY.wechatQrImage) return;
     this.setData({ showQr: true });
+  },
+  previewPaidQr() {
+    const src = this.data.qrImage || COMMUNITY.wechatQrImage;
+    if (src && typeof wx !== "undefined" && typeof wx.previewImage === "function") {
+      wx.previewImage({ urls: [src], current: src });
+    }
   },
   closePaidQr() { this.setData({ showQr: false, showConsultQr: false }); },
   openConsultQr() {
@@ -433,9 +456,10 @@ Page({
       this.setData({
         showConsultQr: true,
         consultQrRemark: "望岳交流",
-        consultQrHint: "备注「望岳交流」，添加即可进群交流与预约线下见面",
+        consultQrHint: "进群交流 · 1v1 答疑 · 深圳线下见面",
       });
       track("offer_qr_open", { id: OFFER_ID, from: "community" });
+      return;
     }
     this.copyWechat();
   },
@@ -446,9 +470,10 @@ Page({
       this.setData({
         showConsultQr: true,
         consultQrRemark: remark,
-        consultQrHint: `备注「${remark}」，添加岳老师预约家族全流程陪跑与深圳线下见面`,
+        consultQrHint: "预约家族全流程 1v1 陪跑 · 深圳线下见面",
       });
       track("offer_qr_open", { id: OFFER_ID, from: "community_full_process" });
+      return;
     }
     this.copyWechat(`已复制微信号，添加请备注「${remark}」`);
   },

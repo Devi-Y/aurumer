@@ -1,6 +1,14 @@
 const legalInfo = require("../../config/legal");
+const { toDataUri } = require("../../utils/svg-charts");
 let getDisplayMode = () => "standard";
 try { ({ getDisplayMode } = require("../../utils/display-mode")); } catch (_) {}
+
+const LEGAL_SHIELD_SVG = toDataUri(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">'
+  + '<path d="M24 5L9 11.2V22.5C9 32.1 15.4 40.2 24 43C32.6 40.2 39 32.1 39 22.5V11.2L24 5Z" fill="#133A63" stroke="#E5C17B" stroke-width="2.6" stroke-linejoin="round"/>'
+  + '<path d="M17.5 24.2L22 28.6L31 19.6" stroke="#E5C17B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+  + '</svg>',
+);
 
 const SECTIONS = [
   {
@@ -61,6 +69,7 @@ function policyText() {
 Page({
   data: {
     displayMode: getDisplayMode(),
+    heroShieldSrc: LEGAL_SHIELD_SVG,
     legalInfo,
     sections: SECTIONS.map((section) => ({ ...section, expanded: false })),
     draft: !legalInfo.operatorReady,

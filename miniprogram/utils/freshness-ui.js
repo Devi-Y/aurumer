@@ -10,9 +10,14 @@ const {
  * 正常工作日已发布快照不弹条；节假日/周末休市且数据新鲜至最近交易日时，展示安静浅灰副行（tone: "muted"）；
  * 仅真实缓存回退 / 离线且陈旧 / 超服务窗口时才显示黄色/红色提醒。
  */
-function extractDateStr(text) {
+function extractTradingDateStr(text, market, now) {
   const matches = String(text || "").match(/\d{4}-\d{2}-\d{2}/g);
-  return matches && matches.length ? matches[matches.length - 1] : "";
+  if (!matches || !matches.length) return "";
+  const clamped = matches
+    .map((d) => (typeof clampTradingDateStr === "function" ? clampTradingDateStr(d, market, now) : d))
+    .filter(Boolean)
+    .sort();
+  return clamped.length ? clamped[clamped.length - 1] : "";
 }
 
 function freshnessBanner(source, kind, options = {}) {
@@ -28,16 +33,11 @@ function freshnessBanner(source, kind, options = {}) {
       ? marketClosureInfo(market, now)
       : { closed: isMarketHolidayOrWeekend(market, now), label: "节假日休市" };
     if (safeKind === "closed" || safeKind === "holiday" || closure.closed) {
-      const explicitClose = extractDateStr(opts.closeDate);
-      const fromUpdated = extractDateStr(opts.updatedAt);
-      const fromSource = extractDateStr(label);
+      const explicitClose = extractTradingDateStr(opts.closeDate, market, now);
+      const fromUpdated = extractTradingDateStr(opts.updatedAt, market, now);
+      const fromSource = extractTradingDateStr(label, market, now);
       const lastTrading = typeof lastTradingDateStr === "function" ? lastTradingDateStr(market, now) : "";
-      const rawCandidate = explicitClose || fromUpdated || fromSource || lastTrading;
-      // 无论日期来自 closeDate、updatedAt 还是 source 文案，都统一钳位到真实最近交易日，
-      // 绝不把周六/周日/元旦等休市同步日误打印成「最近收盘 2027-01-02」。
-      const closeDate = rawCandidate && typeof clampTradingDateStr === "function"
-        ? clampTradingDateStr(rawCandidate, market, now)
-        : (lastTrading || rawCandidate);
+      const closeDate = explicitClose || fromUpdated || fromSource || lastTrading;
       const closureTitle = closure.label || "节假日休市";
       const datePart = closeDate ? ` · 最近收盘 ${closeDate}` : "";
       return {

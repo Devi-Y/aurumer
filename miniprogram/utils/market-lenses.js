@@ -88,13 +88,21 @@ function qualityPass(item) {
   const margin = number(fund.profitMargin);
   const roe = number(fund.roe);
   const ocf = number(fund.operatingCashFlow);
+  const pe = number(fund.pe);
   const checks = [
     growth !== null ? growth >= 0 : null,
     margin !== null ? margin >= 10 : null,
     roe !== null ? roe >= 12 : null,
     ocf !== null ? ocf > 0 : null,
   ].filter((value) => value !== null);
-  return checks.length >= 2 && checks.filter(Boolean).length >= Math.ceil(checks.length * 0.6);
+  if (checks.length >= 2 && checks.filter(Boolean).length >= Math.ceil(checks.length * 0.6)) {
+    return true;
+  }
+  // 高现金储备低估值蓝筹（如 BRK.B）：净利率≥12%、正经营现金流、PE<25 且无大幅营收滑坡
+  return pe !== null && pe > 0 && pe < 25
+    && margin !== null && margin >= 12
+    && ocf !== null && ocf > 0
+    && (growth === null || growth > -10);
 }
 
 function mag7Context(sevenItems) {
@@ -110,7 +118,7 @@ function mag7Context(sevenItems) {
 }
 
 function mag7Lenses(item, context = {}) {
-  if (!isActionDataFresh(item?.raw)) return [];
+  if (!isActionDataFresh(item?.raw, Date.now(), "us")) return [];
   if (!MAGNIFICENT_SEVEN.includes(item?.code || item?.id)) return [];
   const signal = buildStrategySignal(item);
   const pe = number(item?.raw?.fund?.pe);
@@ -155,7 +163,7 @@ function hkLeverageEligible(item) {
   const lotRate = number(raw.oneLotRate);
   const offer = parseOfferPrice(raw.offerPrice || raw.priceHigh || raw.priceLow);
   const entry = number(raw.entryFee);
-  if (score === null || score < 80) return false;
+  if (score === null || score < 76) return false;
   if (offer === null || entry === null) return false;
   if (crowd !== null && crowd >= 200) return false;
   if (lotRate !== null && lotRate < 1) return false;
@@ -198,7 +206,7 @@ function resolveVerifiedDps(raw = {}) {
 }
 
 function yieldImpliedPlan(raw = {}) {
-  if (!isActionDataFresh(raw)) return null;
+  if (!isActionDataFresh(raw, Date.now(), "a")) return null;
   const price = number(raw.currentPrice);
   if (price === null || price <= 0) return null;
 
@@ -241,7 +249,7 @@ function yieldImpliedPlan(raw = {}) {
   }
 
   const currentYield = number(raw.currentDividendYield);
-  const sustainable = number(raw.sustainableDividendYield);
+  const sustainable = number(raw.sustainableDividendYield != null ? raw.sustainableDividendYield : raw.financials?.sustainableDividendYield);
   if (currentYield === null || sustainable === null || currentYield <= 0 || sustainable <= 0) {
     return null;
   }
@@ -421,6 +429,34 @@ function usSleevePlan(sevenItems, industryItems, extraItems = []) {
   };
 }
 
+function aShareValuationBadge(raw, plan, stability = null, fresh = true) {
+  if (!fresh) {
+    return { badge: "数据待更新", shortTag: "待更新", tone: "settled" };
+  }
+  if (!plan || !(plan.price > 0)) {
+    return {
+      badge: stability != null && stability >= 75 ? "分红稳 · 区间待核" : "分红待核",
+      shortTag: "待核",
+      tone: "caution",
+    };
+  }
+  if (plan.zone === "add") {
+    return {
+      badge: stability != null && stability >= 75 ? "分红稳 · 性价比高" : "高股息 · 性价比高",
+      shortTag: "性价比高",
+      tone: "worth",
+    };
+  }
+  if (plan.zone === "trim") {
+    return { badge: "短期偏高 · 等回调", shortTag: "短期偏高", tone: "avoid" };
+  }
+  return {
+    badge: stability != null && stability >= 75 ? "分红稳 · 价格适中" : "价格适中 · 观察",
+    shortTag: "价格适中",
+    tone: "caution",
+  };
+}
+
 function matchesGroup(item, groupId) {
   if (!item || !groupId) return false;
   return item.group === groupId || (item.lenses || []).includes(groupId);
@@ -433,6 +469,8 @@ module.exports = {
   US_BANK_SYMBOLS,
   A_BANK_CODES,
   isABankCode,
+  qualityPass,
+  aShareValuationBadge,
   cleanUsGrossMargin,
   hasNumber,
   number,

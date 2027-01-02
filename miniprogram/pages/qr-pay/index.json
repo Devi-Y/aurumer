@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "微信官方扫码支付"
+  "navigationBarTitleText": "微信官方扫码支付",
+  "usingComponents": {
+    "yue-qr-modal": "/components/yue-qr-modal/index"
+  }
 }

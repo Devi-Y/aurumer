@@ -44,7 +44,7 @@
           bindinput="onSearchInput"
           bindconfirm="onSearchSubmit"
         />
-        <view wx:if="{{searchQuery}}" class="home-search-clear" bindtap="clearSearch" role="button" aria-role="button">✕</view>
+        <view wx:if="{{searchQuery}}" class="home-search-clear" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="clearSearch" role="button" aria-role="button">✕</view>
         <view class="home-search-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="onSearchSubmit" role="button" aria-role="button">查询</view>
       </view>
 
@@ -82,7 +82,7 @@
       <view wx:elif="{{searchFocused && !searchQuery && quickChips.length}}" class="page-card home-search-dropdown home-quick-panel">
         <view class="quick-head">
           <text class="quick-lbl">{{chipsFromHistory ? '最近搜索' : '热门直达'}}</text>
-          <text wx:if="{{chipsFromHistory}}" class="quick-clear" bindtap="clearHistoryChips" role="button" aria-role="button">清空</text>
+          <text wx:if="{{chipsFromHistory}}" class="quick-clear" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="clearHistoryChips" role="button" aria-role="button">清空</text>
         </view>
         <view class="quick-chips">
           <view

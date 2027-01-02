@@ -56,14 +56,16 @@ function writeBase64Png(orderId, dataUrl) {
   if (idx < 0) return dataUrl;
   try {
     if (typeof wx !== "undefined" && wx && wx.env && wx.env.USER_DATA_PATH && typeof wx.getFileSystemManager === "function") {
-      const cleanId = String(orderId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, "");
-      const file = `${wx.env.USER_DATA_PATH}/wy_pay_qr_${cleanId}.png`;
+      // 复用固定临时文件名，避免历史付款码撑满 10MB 用户目录
+      const file = `${wx.env.USER_DATA_PATH}/wy_pay_qr_latest.png`;
       wx.getFileSystemManager().writeFileSync(file, dataUrl.slice(idx + prefix.length), "base64");
       return file;
     }
   } catch (_) {}
   return dataUrl;
 }
+
+const { saveQrToAlbum } = require("../../utils/save-qr");
 
 Page({
   data: {
@@ -86,6 +88,7 @@ Page({
     visitorCodeText: "",
     wxId: "",
     paidDone: false,
+    showHelpQr: false,
     qrReady: Boolean(COMMUNITY.wechatQrImage),
     groupQrImage: COMMUNITY.wechatQrImage || "",
   },
@@ -140,7 +143,7 @@ Page({
   },
 
   reloadOrder() {
-    if (this.data.redeemOnly || this.data.consultOnlyMode) return;
+    if (this.data.loading || this.data.redeemOnly || this.data.consultOnlyMode) return;
     this.createOrder();
   },
 
@@ -151,26 +154,7 @@ Page({
     this._reqSeq = reqSeq;
     this.setData({ loading: true, errMsg: "", codeUrl: "", qrSrc: "", orderId: "" });
     try {
-      const st = await community.status().catch(() => null);
-      if (this._unloaded || this._reqSeq !== reqSeq) return;
-      if (st && st.paymentEnabled === false) {
-        this.setData({
-          consultOnlyMode: true,
-          loading: false,
-          visitorCodeText: formatCodeText(st.visitorCode) || this.data.visitorCodeText,
-        });
-        return;
-      }
-      if (st && Number.isInteger(Number(st.joinedCount)) && Number(st.joinedCount) >= 0) {
-        const jc = Number(st.joinedCount);
-        saveCachedJoinedCount(jc);
-        this.setData({
-          seatReady: true,
-          seatNumber: jc + 1,
-          priceCny: stepPriceCny(jc),
-          visitorCodeText: formatCodeText(st.visitorCode) || this.data.visitorCodeText,
-        });
-      }
+      // 去除前置串行 status()，直调 createNativeOrder() 省 150-400ms
       const res = await community.createNativeOrder({
         entry: this._entry,
         termsVersion: COMMUNITY.termsVersion,
@@ -240,10 +224,12 @@ Page({
 
   pollOnce(manual = false) {
     const oid = this.data.orderId;
-    if (!oid || this.data.paidDone) return;
+    if (!oid || this.data.paidDone || this._polling) return;
+    this._polling = true;
     this._pollTries = (this._pollTries || 0) + 1;
     if (manual) this.setData({ checking: true });
     community.checkOrderStatus(oid).then((res) => {
+      this._polling = false;
       if (manual) this.setData({ checking: false });
       if (res && res.paid) {
         this.onPaidSuccess(oid);
@@ -254,6 +240,7 @@ Page({
       }
       this.schedulePoll();
     }).catch(() => {
+      this._polling = false;
       if (manual) {
         this.setData({ checking: false });
         if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
@@ -300,24 +287,26 @@ Page({
     wx.previewImage({ urls: [this.data.qrSrc], current: this.data.qrSrc });
   },
 
-  saveQr() {
+  async saveQr() {
+    if (this._savingQr) return;
     const filePath = this._localQrFile || this.data.qrSrc;
-    if (!filePath || typeof wx === "undefined" || typeof wx.saveImageToPhotosAlbum !== "function") return;
-    wx.saveImageToPhotosAlbum({
-      filePath,
-      success: () => {
-        if (typeof wx.showModal === "function") {
-          wx.showModal({
-            title: "付款码已保存到相册",
-            content: "请回到微信右上角「+ → 扫一扫 → 右下角相册」选码完成支付，付完切回本页即自动开通。",
-            showCancel: false,
-          });
-        }
-      },
-      fail: () => {
-        this.previewQr();
-      },
-    });
+    if (!filePath || typeof wx === "undefined") return;
+    this._savingQr = true;
+    try {
+      const res = await saveQrToAlbum(filePath, {
+        silent: true,
+        denyContent: "开启相册写入权限即可一键保存付款码，去微信扫一扫秒付。",
+      });
+      if (res && res.ok && typeof wx.showModal === "function") {
+        wx.showModal({
+          title: "付款码已保存到相册",
+          content: "请回到微信右上角「+ → 扫一扫 → 右下角相册」选码完成支付，付完切回本页即自动开通。",
+          showCancel: false,
+        });
+      }
+    } finally {
+      this._savingQr = false;
+    }
   },
 
   onCodeInput(e) {
@@ -364,6 +353,19 @@ Page({
         }
       },
     });
+  },
+
+  openHelpQr() {
+    if (this.data.qrReady) {
+      this.setData({ showHelpQr: true });
+      track("offer_qr_open", { id: "paid-group", from: "qr_pay_help" });
+      return;
+    }
+    this.copyWx();
+  },
+
+  closeHelpQr() {
+    this.setData({ showHelpQr: false });
   },
 
   closeGroupQr() {

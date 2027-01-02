@@ -1,7 +1,5 @@
 <view class="page-shell list-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
-  <!-- 页头照新闻资讯页的写法：标题、数据截至、一句说明、范围标签，都在同一块
-       绿带里。原来这里是一张白卡，标题下方孤零零一个没有单位的数字（"7"），
-       分组说明还漂在卡片外面，读的人得自己把它们拼起来。 -->
+  <!-- 轻盈浅底页头：标题、数据截至、一句说明、范围标签统一收拢。 -->
   <view class="list-hero">
     <view class="list-hero-top">
       <text class="list-hero-title">{{title}}</text>
@@ -35,6 +33,8 @@
         data-id="{{item.id}}"
         bindtap="selectGroup"
         hover-class="list-filter-tap"
+        hover-start-time="0"
+        hover-stay-time="60"
         aria-role="button"
         aria-label="切换到 {{item.label}}"
       >{{item.label}}</text>
@@ -88,7 +88,7 @@
   <view wx:if="{{freshness.show}}" class="page-card freshness-banner tone-{{freshness.tone}}">
     <view class="freshness-head">
       <text class="freshness-label">{{freshness.label}}</text>
-      <view wx:if="{{freshness.showRetry}}" class="freshness-action" bindtap="retryFreshness" aria-role="button">重试</view>
+      <view wx:if="{{freshness.showRetry}}" class="freshness-action" bindtap="retryFreshness" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">重试</view>
     </view>
     <text wx:if="{{freshness.tip}}" class="freshness-tip">{{freshness.tip}}</text>
   </view>
@@ -154,7 +154,7 @@
   </view>
 
   <view wx:if="{{sourceLinks.length}}" class="page-card source-panel">
-    <view class="source-head source-toggle-head" bindtap="toggleSources" hover-class="tap-active" aria-role="button">
+    <view class="source-head source-toggle-head" bindtap="toggleSources" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">
       <text class="source-title">数据出处（{{sourceLinks.length}}）</text>
       <text class="source-link-action">{{sourcesOpen ? '收起 ▴' : '展开 ▾'}}</text>
     </view>
@@ -166,6 +166,8 @@
         data-url="{{item.url}}"
         bindtap="copySourceLink"
         hover-class="tap-active"
+        hover-start-time="0"
+        hover-stay-time="60"
         aria-role="button"
         aria-label="复制 {{item.name}} 的链接"
       >
@@ -179,11 +181,11 @@
     <text>{{disclaimer}}</text>
   </view>
 
-  <view wx:if="{{holderSheet}}" class="holder-mask" bindtap="closeHolderSheet" catchtouchmove="true">
+  <view wx:if="{{holderSheet}}" class="holder-mask" bindtap="closeHolderSheet" catchtouchmove="noop">
     <view class="holder-sheet" catchtap="noop">
       <view class="holder-sheet-head">
         <text class="holder-sheet-title">{{holderSheet.title}}</text>
-        <view class="holder-sheet-close" bindtap="closeHolderSheet" hover-class="tap-active" aria-role="button" aria-label="关闭">关闭</view>
+        <view class="holder-sheet-close" bindtap="closeHolderSheet" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="关闭">关闭</view>
       </view>
       <view class="holder-sheet-body">
         <view wx:for="{{holderSheet.rows}}" wx:key="key" class="holder-sheet-row">
@@ -196,7 +198,7 @@
   </view>
 
   <view class="page-nav">
-    <view class="page-nav-button" bindtap="goBack" hover-class="tap-active" aria-role="button" aria-label="返回上一页">‹ 上一页</view>
-    <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" aria-role="button" aria-label="回到首页">回到首页</view>
+    <view class="page-nav-button" bindtap="goBack" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="返回上一页">‹ 上一页</view>
+    <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="回到首页">回到首页</view>
   </view>
 </view>

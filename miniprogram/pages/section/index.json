@@ -4,6 +4,7 @@
   "backgroundTextStyle": "dark",
   "usingComponents": {
     "research-ad": "../../components/research-ad/index",
-    "partner-strip": "../../components/partner-strip/index"
+    "partner-strip": "../../components/partner-strip/index",
+    "yue-qr-modal": "/components/yue-qr-modal/index"
   }
 }

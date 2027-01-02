@@ -16,6 +16,7 @@ const requireCjs = createRequire(import.meta.url);
 const { SMART_MONEY_PROFILES } = requireCjs("../miniprogram/utils/smart-money.js");
 const { US_NO_GROSS_MARGIN, US_BANK_SYMBOLS, isABankCode } = requireCjs("../miniprogram/utils/market-lenses.js");
 const { getHistoricalDividendYield } = requireCjs("../miniprogram/utils/historical-dividend-yield.js");
+const { isTradingDayStr, clampTradingDateStr, lastTradingDateStr } = requireCjs("../cloudfunctions/aurum-data/action-freshness.js");
 const HK_NOISE_RE = /^(禁售期|国际财务报告准则|国际会计准则理事会|补充协议|配发结果公告|历史财务资料|以公允价值计量.*|现金产生单位|首六个月.*|相关证券|发售股份.*|超额配股权)$/u;
 
 function inferHkIndustry(name = "", existing = "") {
@@ -1010,10 +1011,14 @@ export async function repairAndEnrichSnapshotFile(filePath) {
   if (Array.isArray(snap.gold?.history?.domestic) || Array.isArray(bundledSge?.rows)) {
     const sgeByDate = new Map();
     for (const r of bundledSge?.rows || []) {
-      if (r?.date && Number.isFinite(Number(r.close))) sgeByDate.set(r.date, { date: r.date, close: Number(r.close) });
+      if (r?.date && isTradingDayStr(r.date, "a") && Number.isFinite(Number(r.close))) {
+        sgeByDate.set(r.date, { date: r.date, close: Number(r.close) });
+      }
     }
     for (const r of snap.gold?.history?.domestic || []) {
-      if (r?.date && Number.isFinite(Number(r.close))) sgeByDate.set(r.date, { date: r.date, close: Number(r.close) });
+      if (r?.date && isTradingDayStr(r.date, "a") && Number.isFinite(Number(r.close))) {
+        sgeByDate.set(r.date, { date: r.date, close: Number(r.close) });
+      }
     }
     const mergedDom = [...sgeByDate.values()].sort((a, b) => a.date.localeCompare(b.date));
     if (mergedDom.length >= 2) {
@@ -1042,6 +1047,14 @@ export async function repairAndEnrichSnapshotFile(filePath) {
         snap.gold.quotes.domestic.price = lastDom.close;
         snap.gold.quotes.domestic.asOf = lastDom.date;
       }
+    }
+  }
+  // 周末/节假日 FX tick 钳位：避免 usdCny.asOf 出现周六日期污染黄金头部区间并导致详情页 sameSession 失效。
+  if (snap.gold?.quotes?.usdCny?.asOf) {
+    const fxDay = String(snap.gold.quotes.usdCny.asOf).slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(fxDay) && (!isTradingDayStr(fxDay, "a") || !isTradingDayStr(fxDay, "us"))) {
+      const clampedFxDay = clampTradingDateStr(fxDay, "a");
+      snap.gold.quotes.usdCny.asOf = `${clampedFxDay}T15:00:00.000Z`;
     }
   }
 
@@ -1483,7 +1496,7 @@ export async function repairAndEnrichSnapshotFile(filePath) {
           const fallbackChg = prevBar && prevBar.close > 0 ? Number((((px - prevBar.close) / prevBar.close) * 100).toFixed(2)) : null;
           item.currentPrice = px;
           item.changePercent = tfChg ?? res?.data?.changePercent ?? fallbackChg;
-          item.quoteAsOf = lastBar.date || res?.data?.asOfDate || todayBeijing;
+          item.quoteAsOf = clampTradingDateStr(lastBar.date || res?.data?.asOfDate || lastTradingDateStr("hk"), "hk");
           const kl = toCompactOhlcKlines(bars, maxBars, px, 2, 3);
           if (kl.length >= 3) item.klines = kl;
         } else if (tfPx > 0 || (res?.data?.price > 0)) {
@@ -1491,7 +1504,7 @@ export async function repairAndEnrichSnapshotFile(filePath) {
           if (tfChg != null || res?.data?.changePercent != null) {
             item.changePercent = tfChg ?? res.data.changePercent;
           }
-          item.quoteAsOf = res?.data?.asOfDate || todayBeijing;
+          item.quoteAsOf = clampTradingDateStr(res?.data?.asOfDate || lastTradingDateStr("hk"), "hk");
         }
       });
     }
@@ -1521,7 +1534,7 @@ export async function repairAndEnrichSnapshotFile(filePath) {
         const lows = bars.map((b) => b.low).filter((v) => Number.isFinite(v) && v > 0);
         const high52w = highs.length ? Number(Math.max(...highs, price).toFixed(spec.digits)) : null;
         const low52w = lows.length ? Number(Math.min(...lows, price).toFixed(spec.digits)) : null;
-        const asOf = yData.asOfDate || todayBeijing;
+        const asOf = clampTradingDateStr(yData.asOfDate || lastTradingDateStr(spec.market), spec.market);
         const klines = toCompactOhlcKlines(bars, 45, price, spec.digits, 3);
         const history = klines.length ? klines.map((bar) => Number(bar[3])) : bars.slice(-45).map((b) => b.close);
         nextGuruQuotes[spec.symbol] = {

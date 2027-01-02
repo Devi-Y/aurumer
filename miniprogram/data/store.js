@@ -81,7 +81,10 @@ function createShardedSnapshotObject(meta, shardReader, bootExtra = null) {
     return degradedShards[cacheKey];
   };
 
-  const fresh = meta.actionsFresh !== false && isActionFresh(meta.updatedAt);
+  const fresh = meta.actionsFresh !== false
+    && (isActionFresh(meta.updatedAt, Date.now(), "hk")
+      || isActionFresh(meta.updatedAt, Date.now(), "us")
+      || isActionFresh(meta.updatedAt, Date.now(), "a"));
   const base = {
     status: meta.status || "live",
     sources: meta.sources || [],
@@ -627,7 +630,10 @@ function prepareSnapshot(snapshot) {
     return preparedValue;
   }
   if (snapshot.__isLazySharded) {
-    const fresh = snapshot.actionsFresh !== false && isActionFresh(snapshot.updatedAt);
+    const fresh = snapshot.actionsFresh !== false
+      && (isActionFresh(snapshot.updatedAt, Date.now(), "hk")
+        || isActionFresh(snapshot.updatedAt, Date.now(), "us")
+        || isActionFresh(snapshot.updatedAt, Date.now(), "a"));
     snapshot.actionsFresh = fresh;
     snapshot.actionFreshness = fresh ? "fresh" : "stale";
     preparedRef = snapshot;
@@ -1198,10 +1204,13 @@ function isUsableSnapshot(snapshot) {
 }
 
 function formatSnapshotDate(value) {
-  const date = new Date(value);
-  if (!value || Number.isNaN(date.getTime())) return "更新时间待核验";
+  const raw = String(value || "").trim();
+  const ms = Date.parse(raw);
+  if (!raw || !Number.isFinite(ms)) return "更新时间待核验";
+  // 统一按北京时间（UTC+8）展示，避免海外用户设备时区偏移
+  const bj = new Date(ms + 8 * 3600000);
   const pad = (part) => String(part).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return `${bj.getUTCFullYear()}-${pad(bj.getUTCMonth() + 1)}-${pad(bj.getUTCDate())} ${pad(bj.getUTCHours())}:${pad(bj.getUTCMinutes())}`;
 }
 
 function sourceBelongsToMarket(sourceId, market) {
@@ -2143,7 +2152,7 @@ function loadSnapshot(onUpdate, onComplete, options = {}) {
       });
   };
   if (!force && deliveredKey && typeof wx !== "undefined" && wx && typeof wx.canIUse === "function" && typeof setTimeout === "function") {
-    setTimeout(runRemote, 48);
+    setTimeout(runRemote, 0);
   } else {
     runRemote();
   }

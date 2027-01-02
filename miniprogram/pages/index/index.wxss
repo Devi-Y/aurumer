@@ -304,6 +304,13 @@
   color: #8c5a20;
 }
 
+.search-tag.tag-guru,
+.search-tag.tag-guru-stock {
+  background: #eef2f8;
+  color: #102b48;
+  border: 1rpx solid rgba(200, 155, 94, 0.36);
+}
+
 .search-result-main {
   flex: 1;
   min-width: 0;
@@ -477,6 +484,48 @@
 .grid-tap-active .core-nine-card {
   transform: scale(0.98);
   background: #f4f7fb;
+}
+
+/* 长辈大字模式（.mode-large）首页字号与留白适配 */
+.mode-large .home-search-input {
+  font-size: 32rpx;
+}
+
+.mode-large .home-search-placeholder {
+  font-size: 30rpx;
+}
+
+.mode-large .home-search-btn {
+  font-size: 31rpx;
+  padding: 0 28rpx;
+}
+
+.mode-large .search-tag {
+  font-size: 26rpx;
+}
+
+.mode-large .search-result-name {
+  font-size: 32rpx;
+}
+
+.mode-large .search-result-code,
+.mode-large .search-result-fig,
+.mode-large .quick-chip,
+.mode-large .quick-lbl {
+  font-size: 28rpx;
+}
+
+.mode-large .core-card-title {
+  font-size: 32rpx;
+}
+
+.mode-large .core-card-sub {
+  font-size: 26rpx;
+}
+
+.mode-large .footer-note,
+.mode-large .hd-txt {
+  font-size: 27rpx;
 }
 
 @media (max-width: 340px) {

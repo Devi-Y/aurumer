@@ -1,4 +1,6 @@
 const bundledSgeClose = require("../data/gold-sge-close");
+const { isTradingDayStr } = require("./action-freshness");
+const { toNewYorkDay } = require("./dates");
 
 // 旧工具供存量调用方使用。历史页面使用 historicalGoldRows 单独读取日线。
 // 日线只到昨天收盘，报价是今天盘中；不接上的话，同一屏上「最新」和大数字差几块钱，
@@ -57,7 +59,10 @@ function sgeSeries(rows, meta) {
     || !calendarDay(meta.requestedEnd) || meta.firstDate < meta.requestedStart || meta.lastDate > meta.requestedEnd
     || meta.lastDate > chinaToday
     || !rows.every((row, index) => isDailyClose(row) && (index === 0 || row.date > rows[index - 1].date))) return null;
-  return { rows, source: "上海黄金交易所 Au99.99", sourceUrl: meta.sourceUrl };
+  // 过滤中国/SGE 法定休市日（如 2026-09-25 中秋、2026-10-01/10-07 国庆），杜绝走势图出现休市日点位
+  const cleanRows = rows.filter((row) => isTradingDayStr(row.date, "a"));
+  if (cleanRows.length < 2) return null;
+  return { rows: cleanRows, source: "上海黄金交易所 Au99.99", sourceUrl: meta.sourceUrl };
 }
 
 function historicalGoldSeries(snapshot, kind) {
@@ -70,11 +75,14 @@ function historicalGoldSeries(snapshot, kind) {
   }
 
   const sourceHistory = Array.isArray(gold.history?.international) ? gold.history.international : [];
-  // 报价当日的日线可能还是未完成的盘中读数。没有独立收盘凭据时只收录此前日期。
-  const quoteDay = calendarDay(String(gold.quotes?.international?.asOf || "").slice(0, 10));
-  const batchDay = calendarDay(String(gold.updatedAt || snapshot?.updatedAt || "").slice(0, 10));
-  const today = new Date().toISOString().slice(0, 10);
-  const cutoff = [quoteDay, batchDay, today].filter(Boolean).sort()[0];
+  // 仅排除“仍在盘中未收盘”的当日读数；已收盘的历史交易日（如周六/节假日读取前一交易日 2026-12-31 收盘）必须保留。
+  const quoteDay = calendarDay(toNewYorkDay(gold.quotes?.international?.asOf) || String(gold.quotes?.international?.asOf || "").slice(0, 10));
+  const batchDay = calendarDay(toNewYorkDay(gold.updatedAt || snapshot?.updatedAt) || String(gold.updatedAt || snapshot?.updatedAt || "").slice(0, 10));
+  const today = calendarDay(toNewYorkDay(new Date().toISOString())) || new Date().toISOString().slice(0, 10);
+  const isIntradayQuote = Boolean(quoteDay && (quoteDay === today || (batchDay && quoteDay === batchDay)));
+  const cutoff = isIntradayQuote
+    ? [quoteDay, batchDay, today].filter(Boolean).sort()[0]
+    : [batchDay, today].filter(Boolean).sort()[0];
   const byDay = new Map();
   for (const row of sourceHistory) {
     if (!isDailyClose(row) || row.date >= cutoff) continue;

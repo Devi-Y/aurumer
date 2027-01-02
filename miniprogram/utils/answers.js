@@ -7,6 +7,8 @@ const { SMART_MONEY_PROFILES, annualRank } = require("./smart-money");
 const { usScore } = require("./strategy-score");
 const {
   MAGNIFICENT_SEVEN,
+  isABankCode,
+  qualityPass,
   cleanUsGrossMargin,
   mag7Context,
   mag7Lenses,
@@ -449,9 +451,15 @@ function usHeatDriver(stock) {
   return bits.join("、");
 }
 
-// 是否建议关注：质量门是既有的硬门槛，过不了就是过不了，不因为热度高改口。
+// 是否建议关注：与行业观察（market-lenses.qualityPass）采用同一质量门禁口径，
+// 避免 V / MA 等高净利率高 ROE 轻资产龙头在「热度前三」和「行业观察」自相矛盾。
 function usQualityEligibility(stock) {
   const fund = stock?.fund || stock || {};
+  const availableChecks = [fund.revenueGrowth, fund.profitMargin, fund.roe, fund.operatingCashFlow]
+    .filter((v) => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v)));
+  if (availableChecks.length >= 2) {
+    return qualityPass({ raw: { fund } });
+  }
   if (fund.qualityView?.state === "passed") return true;
   if (fund.qualityView?.state === "failed") return false;
   return typeof fund.qualityEligible === "boolean" ? fund.qualityEligible : null;
@@ -737,13 +745,23 @@ function goldItems(snapshot) {
   }));
 }
 
+function finiteOrNaN(value) {
+  if (value === null || value === undefined || value === "") return NaN;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : NaN;
+}
+
 function effectiveAShareYields(raw = {}) {
-  const verified = Number(raw.historicalDividendYield && raw.historicalDividendYield.yieldPercent);
-  const rawCurrent = Number(raw.currentDividendYield);
-  const rawSustain = Number(raw.sustainableDividendYield);
+  const verified = finiteOrNaN(raw.historicalDividendYield && raw.historicalDividendYield.yieldPercent);
+  const rawCurrent = finiteOrNaN(raw.currentDividendYield);
+  const rawSustain = finiteOrNaN(
+    raw.sustainableDividendYield != null
+      ? raw.sustainableDividendYield
+      : raw.financials && raw.financials.sustainableDividendYield,
+  );
   if (Number.isFinite(verified) && verified > 0) {
     const ratio = Number.isFinite(rawCurrent) && rawCurrent > 0 && Number.isFinite(rawSustain) && rawSustain > 0
-      ? Math.min(1, Math.max(0.7, rawSustain / rawCurrent))
+      ? Math.min(1, Math.max(0.5, rawSustain / rawCurrent))
       : 0.9;
     return { yieldNow: verified, yieldSustain: verified * ratio };
   }
@@ -833,21 +851,37 @@ function aShareCoverTerm(raw) {
   return { score: Math.min(1.2, Math.max(0, yieldSustain / yieldNow)) * 85, weight: 0.14 };
 }
 function aShareCashTerm(financials) {
-  const fcf = Number(financials.freeCashFlow);
+  const fcf = finiteOrNaN(financials.freeCashFlow);
   if (Number.isFinite(fcf)) return { score: fcf > 0 ? 82 : 18, weight: 0.18 };
-  const ocf = Number(financials.operatingCashFlow);
+  const ocf = finiteOrNaN(financials.operatingCashFlow);
   if (Number.isFinite(ocf)) return { score: ocf > 0 ? 70 : 25, weight: 0.12 };
   return null;
 }
 function aShareConversionTerm(financials) {
-  const conversion = Number(financials.cashConversion);
+  const conversion = finiteOrNaN(financials.cashConversion);
   if (!Number.isFinite(conversion)) return null;
   return { score: Math.min(100, Math.max(15, conversion * 38)), weight: 0.14 };
 }
 function aShareRoeTerm(financials) {
-  const roe = Number(financials.roe);
+  const roe = finiteOrNaN(financials.roe);
   if (!Number.isFinite(roe)) return null;
   return { score: Math.min(100, Math.max(20, roe * 4)), weight: 0.1 };
+}
+function aBankProfitTerm(financials) {
+  const npg = finiteOrNaN(financials.netProfitGrowth);
+  if (!Number.isFinite(npg)) return null;
+  const score = npg >= 0 ? 82 : (npg >= -5 ? 60 : 30);
+  return { score, weight: 0.18 };
+}
+function aBankPayoutTerm(financials, raw) {
+  const payout = finiteOrNaN(financials.payoutRatio);
+  if (Number.isFinite(payout) && payout > 0) {
+    const score = payout <= 55 ? 84 : (payout <= 70 ? 68 : 38);
+    return { score, weight: 0.14 };
+  }
+  const stab = aShareDividendStability(raw);
+  if (stab != null) return { score: Math.min(100, Math.max(35, stab)), weight: 0.14 };
+  return null;
 }
 function weightedScore(terms) {
   let total = 0;
@@ -863,12 +897,13 @@ function weightedScore(terms) {
 function aShareObserveScore(raw = {}) {
   const financials = raw.financials || {};
   const { yieldNow, yieldSustain } = effectiveAShareYields(raw);
+  const isBank = isABankCode(raw);
   return weightedScore([
     Number.isFinite(yieldSustain) ? { score: Math.min(100, yieldSustain * 11), weight: 0.22 } : null,
     Number.isFinite(yieldNow) ? { score: Math.min(100, yieldNow * 10), weight: 0.16 } : null,
     aShareCoverTerm(raw),
-    aShareCashTerm(financials),
-    aShareConversionTerm(financials),
+    isBank ? aBankProfitTerm(financials) : aShareCashTerm(financials),
+    isBank ? aBankPayoutTerm(financials, raw) : aShareConversionTerm(financials),
     aShareRoeTerm(financials),
   ]);
 }
@@ -889,10 +924,13 @@ function buildAShareStockPool(snapshot) {
     raw.historicalDividendYield = getHistoricalDividendYield(raw);
     const score = aShareObserveScore(raw);
     const { yieldNow, yieldSustain } = effectiveAShareYields(raw);
-    const fcf = Number(financials.freeCashFlow);
+    const fcf = finiteOrNaN(financials.freeCashFlow);
     const hasYield = Number.isFinite(yieldNow);
     const hasSustain = Number.isFinite(yieldSustain);
-    const cashOk = Number.isFinite(fcf) ? fcf > 0 : true;
+    const isBank = isABankCode(raw);
+    const cashOk = isBank
+      ? (!Number.isFinite(finiteOrNaN(financials.netProfitGrowth)) || Number(financials.netProfitGrowth) >= -5)
+      : (Number.isFinite(fcf) ? fcf > 0 : true);
     const coverOk = hasYield && hasSustain ? yieldSustain >= yieldNow * 0.75 : hasSustain;
 
     let group = "steady";
@@ -1208,7 +1246,7 @@ function usSleeveItems(snapshot) {
         freq: "以基金公告为准",
         note: "一篮子美股资产分散配置工具，建议核对费率与跟踪标的。",
       };
-      const itemFresh = snapFresh && Boolean(q.asOf && isActionFresh(q.asOf));
+      const itemFresh = snapFresh && Boolean(q.asOf && isActionFresh(q.asOf, Date.now(), "us"));
       return {
         id: sym,
         market: "us",
@@ -1294,7 +1332,7 @@ function usIndexItems(snapshot) {
     const hi52 = Number.isFinite(Number(rawIdx.high52w)) ? Number(rawIdx.high52w) : (closes.length ? Math.max(...closes) : undefined);
     const lo52 = Number.isFinite(Number(rawIdx.low52w)) ? Number(rawIdx.low52w) : (closes.length ? Math.min(...closes) : undefined);
     const drawdown52w = (hi52 && price > 0) ? ((price - hi52) / hi52) * 100 : undefined;
-    const itemFresh = snapFresh && Boolean(rawIdx.asOf ? isActionFresh(rawIdx.asOf) || snapFresh : snapFresh);
+    const itemFresh = snapFresh && Boolean(rawIdx.asOf ? isActionFresh(rawIdx.asOf, Date.now(), "us") || snapFresh : snapFresh);
     return {
       id: sym,
       market: "us",

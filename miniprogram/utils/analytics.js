@@ -87,6 +87,10 @@ let cachedAnonId = "";
 let sessionId = "";
 let cachedOs = "";
 let journeyCache = null;
+let cachedProfileMeta = null;
+let cachedProfileMetaAt = 0;
+let cachedLastVisitDay = "";
+const PROFILE_META_TTL_MS = 30 * 1000;
 let launchContext = { scene: 0, ch: "", refFrom: "" };
 let currentRoute = "pages/index/index";
 let lastManualViewAt = 0;
@@ -124,6 +128,17 @@ function randomHex(len = 12) {
   return out;
 }
 
+function persistStorageAsync(key, data) {
+  try {
+    if (typeof wx === "undefined" || !wx) return;
+    if (typeof wx.setStorage === "function") {
+      wx.setStorage({ key, data, fail() {} });
+    } else if (typeof wx.setStorageSync === "function") {
+      wx.setStorageSync(key, data);
+    }
+  } catch (_) {}
+}
+
 function getAnonId() {
   if (cachedAnonId) return cachedAnonId;
   try {
@@ -134,9 +149,7 @@ function getAnonId() {
         return cachedAnonId;
       }
       const created = `au_${Date.now().toString(36)}_${randomHex(8)}`;
-      if (typeof wx.setStorageSync === "function") {
-        wx.setStorageSync(ANON_KEY, created);
-      }
+      persistStorageAsync(ANON_KEY, created);
       cachedAnonId = created;
       return cachedAnonId;
     }
@@ -196,8 +209,8 @@ function readJourney(now = Date.now()) {
       changed = true;
     }
   });
-  if (changed && hasWxStorage() && typeof wx.setStorageSync === "function") {
-    try { wx.setStorageSync(JOURNEY_KEY, journeyCache); } catch (_) {}
+  if (changed && hasWxStorage()) {
+    persistStorageAsync(JOURNEY_KEY, journeyCache);
   }
   return journeyCache;
 }
@@ -247,12 +260,21 @@ function recordJourney(name, page, safe) {
     j.lastTitle = title;
     changed = true;
   }
-  if (changed && hasWxStorage() && typeof wx.setStorageSync === "function") {
-    try { wx.setStorageSync(JOURNEY_KEY, j); } catch (_) {}
+  if (changed && hasWxStorage()) {
+    persistStorageAsync(JOURNEY_KEY, j);
   }
 }
 
+function invalidateProfileMetaCache() {
+  cachedProfileMeta = null;
+  cachedProfileMetaAt = 0;
+}
+
 function readLocalProfileMeta() {
+  const now = Date.now();
+  if (cachedProfileMeta && now - cachedProfileMetaAt < PROFILE_META_TTL_MS) {
+    return cachedProfileMeta;
+  }
   const out = {};
   try {
     if (!hasWxStorage()) return out;
@@ -272,6 +294,8 @@ function readLocalProfileMeta() {
         .slice(0, 48);
     }
   } catch (_) {}
+  cachedProfileMeta = out;
+  cachedProfileMetaAt = now;
   return out;
 }
 
@@ -701,9 +725,12 @@ function trackHomeVisit() {
   track("home_open");
   try {
     const today = beijingDayKey();
-    const previous = String(wx.getStorageSync(VISIT_KEY) || "");
+    const previous = cachedLastVisitDay || String(wx.getStorageSync(VISIT_KEY) || "");
     if (previous && previous !== today) track("return_visit", { gap: "day" });
-    wx.setStorageSync(VISIT_KEY, today);
+    cachedLastVisitDay = today;
+    if (previous !== today) {
+      persistStorageAsync(VISIT_KEY, today);
+    }
   } catch (error) {
     // 回访埋点失败不影响主流程。
   }
@@ -745,6 +772,9 @@ function track(event, payload = {}) {
     recordJourney(name, page, safe);
     if (!hasWxRequest()) return;
 
+    if (name === "wx_quick_login" || name === "workspace_save") {
+      invalidateProfileMetaCache();
+    }
     const profileMeta = readLocalProfileMeta();
     const itemKey = safe.market && safe.id ? `${safe.market}:${safe.id}` : "";
     const isConversionFlow =
@@ -800,4 +830,4 @@ function track(event, payload = {}) {
   } catch (_) {}
 }
 
-module.exports = { track, trackHomeVisit, setLaunch, installPageHooks };
+module.exports = { track, trackHomeVisit, setLaunch, installPageHooks, invalidateProfileMetaCache };

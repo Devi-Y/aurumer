@@ -2,7 +2,7 @@
 // 兼容旧版动态代理 /aurum/api/live-snapshot 与腾讯云静态存储）。
 // 支持 boot.json (~500B 极速摘要)、{hk,us,a,gold,guru}.json 按需分片与 full.json 全量快照 + ETag 304 协商缓存。
 const CDN_TIMEOUT_MS = 8000;
-const STATIC_SLICE_CACHE_VERSION = "092";
+const STATIC_SLICE_CACHE_VERSION = "094";
 const etagByKey = Object.create(null);
 
 const STATIC_SLICE_FILES = {

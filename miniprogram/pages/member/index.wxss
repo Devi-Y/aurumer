@@ -9,6 +9,16 @@
   padding-bottom: calc(34rpx + env(safe-area-inset-bottom));
 }
 
+.tap-active { opacity: 0.78; }
+.mode-large .member-title { font-size: 46rpx; }
+.mode-large .status-value,
+.mode-large .status-detail,
+.mode-large .member-subtitle,
+.mode-large .member-shortcut .shortcut-help { font-size: 28rpx; }
+.mode-large .member-cta-gold,
+.mode-large .member-cta-ghost,
+.mode-large .member-shortcut text:first-child { font-size: 31rpx; }
+
 .member-shortcuts,
 .settle-card,
 .active-entry,

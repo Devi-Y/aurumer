@@ -6230,6 +6230,17 @@
   text-overflow: ellipsis;
 }
 
+.us-hot-why-line {
+  flex: 0 0 100%;
+  margin-top: 2rpx;
+  color: #64748b;
+  font-size: 22rpx;
+  line-height: 1.42;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .hk-stage-track {
   display: flex;
   align-items: center;
@@ -6422,10 +6433,23 @@
 .guru-sec-txt { color: #334155; font-size: 24rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* 0.7.3 深度图形化：港股首日盈亏分布条与一手柱 · 美股年线偏离双向柱 · 红利ETF日K周K · 大佬重仓迷你走势 · 月历合一 */
+.hk-recent-spark-slot {
+  width: 96rpx;
+  height: 30rpx;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .hk-recent-spark {
   width: 96rpx;
   height: 30rpx;
   flex-shrink: 0;
+}
+.hk-recent-spark-dash {
+  width: 82rpx;
+  height: 0;
+  border-top: 2rpx dashed #d5dde7;
 }
 .hk-dist-box {
   margin-top: 16rpx;
@@ -9707,46 +9731,48 @@
   text-overflow: clip;
 }
 
-/* ---------- 温润香槟金专属比价条 ---------- */
+/* ---------- 珠光白 × 香槟金细线比价条（与 guide-yue-bar 0.9.2+ 静奢统一） ---------- */
 .gold-chan-entry.gold-chan-luxury {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14rpx;
   margin-top: 18rpx;
-  padding: 20rpx 20rpx;
+  padding: 20rpx 20rpx 20rpx 22rpx;
   border-radius: 22rpx;
-  background: linear-gradient(135deg, #faf3e6 0%, #f5e9d3 100%);
-  border: 1px solid #e3cca2;
-  box-shadow: 0 6rpx 18rpx rgba(182, 141, 72, 0.10);
+  background: #ffffff;
+  border: 1rpx solid rgba(200, 155, 94, 0.28);
+  border-left: 5rpx solid #c89b5e;
+  box-shadow: 0 6rpx 18rpx rgba(16, 43, 72, 0.04);
 }
 
 .gold-chan-badge {
   flex: none;
-  width: 56rpx;
-  height: 56rpx;
-  border-radius: 16rpx;
-  background: linear-gradient(135deg, #dfb874 0%, #b9893d 100%);
-  color: #fffbf2;
-  font-size: 27rpx;
-  font-weight: 820;
+  width: 54rpx;
+  height: 54rpx;
+  border-radius: 14rpx;
+  background: #faf5ea;
+  border: 1rpx solid rgba(200, 155, 94, 0.38);
+  color: #966824;
+  font-size: 26rpx;
+  font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4rpx 12rpx rgba(185, 137, 61, 0.24);
+  box-shadow: none;
 }
 
 .gold-chan-luxury .gold-chan-entry-title {
-  color: #5c3e10;
+  color: #0e233e;
   font-size: 28rpx;
-  font-weight: 780;
+  font-weight: 760;
   line-height: 1.28;
 }
 
 .gold-chan-luxury .gold-chan-entry-sub {
-  color: #7d6238;
+  color: #64748b;
   font-size: 21rpx;
-  font-weight: 540;
+  font-weight: 520;
   line-height: 1.35;
 }
 
@@ -9760,7 +9786,7 @@
   font-weight: 740;
   line-height: 1.2;
   white-space: nowrap;
-  box-shadow: 0 4rpx 12rpx rgba(16, 43, 72, 0.16);
+  box-shadow: 0 4rpx 12rpx rgba(16, 43, 72, 0.14);
 }
 
 /* ---------- 打磨 K 线卡与底部 2×2 指标卡 ---------- */
@@ -10640,93 +10666,148 @@
   font-size: 26rpx;
 }
 
-/* ---------- 按需挂载岳老师微信二维码弹窗 ---------- */
-.yue-qr-mask {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1050;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(9, 20, 36, 0.64);
-}
+/* ---------- 0.9.4 全5市场长辈大字模式 (.mode-large) 全面覆盖 ---------- */
+.mode-large .freshness-label { font-size: 26rpx; line-height: 1.45; }
+.mode-large .freshness-tip { font-size: 24rpx; line-height: 1.5; }
+.mode-large .hk-tab,
+.mode-large .us-tab,
+.mode-large .a-tab { font-size: 30rpx; padding-top: 16rpx; padding-bottom: 16rpx; }
+.mode-large .sort-pill,
+.mode-large .kmode-pill,
+.mode-large .kline-sub-pill,
+.mode-large .a-pick-pill,
+.mode-large .a-calc-pill { font-size: 26rpx !important; padding: 10rpx 20rpx !important; }
+.mode-large .scene-entry-text,
+.mode-large .inline-vip-link-text { font-size: 28rpx; line-height: 1.45; }
+.mode-large .answer-sheet-title { font-size: 34rpx; }
+.mode-large .answer-sheet-line { font-size: 30rpx; line-height: 1.65; }
+.mode-large .answer-sheet-sub { font-size: 26rpx; line-height: 1.55; }
 
-.yue-qr-dialog {
-  box-sizing: border-box;
-  display: flex;
-  width: 610rpx;
-  max-width: 90vw;
-  padding: 36rpx 32rpx 30rpx;
-  flex-direction: column;
-  align-items: center;
-  gap: 18rpx;
-  border-radius: 28rpx;
-  background: #ffffff;
-  border: 1rpx solid rgba(200, 155, 94, 0.36);
-  box-shadow: 0 20rpx 50rpx rgba(9, 20, 36, 0.28);
-}
+/* 港股打新 0.9.3 精简卡 + 市场新股 + 战绩表 */
+.mode-large .hk-fd-kicker.is-slim { font-size: 26rpx; }
+.mode-large .hk-fd-value,
+.mode-large .hk-fd-title { font-size: 25rpx; }
+.mode-large .hk-ipo-clean .hk-stock-name { font-size: 36rpx !important; }
+.mode-large .hk-ipo-code { font-size: 25rpx; }
+.mode-large .hk-ipo-countdown { font-size: 26rpx; }
+.mode-large .hk-ipo-kpi-k { font-size: 25rpx; }
+.mode-large .hk-ipo-kpi-v { font-size: 32rpx; }
+.mode-large .hk-ipo-action-text,
+.mode-large .hk-ipo-action-go { font-size: 27rpx; }
+.mode-large .hk-recent-title { font-size: 34rpx; }
+.mode-large .hk-recent-name { font-size: 33rpx; }
+.mode-large .hk-recent-code { font-size: 26rpx; }
+.mode-large .hk-recent-pct { font-size: 34rpx; }
+.mode-large .hk-sb-name { font-size: 30rpx; }
+.mode-large .hk-sb-sub,
+.mode-large .hk-pipe-sub { font-size: 25rpx; }
+.mode-large .hk-sb-col-num,
+.mode-large .hk-sb-col-pnl { font-size: 27rpx; }
+.mode-large .hk-today-name { font-size: 31rpx; }
+.mode-large .hk-today-meta,
+.mode-large .hk-today-fd { font-size: 26rpx; }
 
-.yue-qr-kicker {
-  padding: 4rpx 16rpx;
-  border-radius: 999rpx;
-  background: #f7eedd;
-  color: #8c5a20;
-  font-size: 21rpx;
-  font-weight: 720;
-}
+/* 美股投资 0.9.2–0.9.4 深海蓝主卡 + 走势卡 + 极简行 */
+.mode-large .us-pb-hero .us-idx-tab { font-size: 27rpx !important; padding: 10rpx 16rpx !important; }
+.mode-large .us-pb-lbl { font-size: 26rpx; }
+.mode-large .us-pb-pill { font-size: 26rpx; padding: 8rpx 18rpx; }
+.mode-large .us-pb-prompt { font-size: 27rpx; }
+.mode-large .us-pb-final { font-size: 62rpx; }
+.mode-large .us-pb-profit,
+.mode-large .us-pb-cagr { font-size: 26rpx; }
+.mode-large .us-pb-cmp-title { font-size: 25rpx; }
+.mode-large .us-pb-cmp-name { width: 176rpx; font-size: 26rpx; }
+.mode-large .us-pb-cmp-val,
+.mode-large .us-pb-cmp-pct { font-size: 25rpx; }
+.mode-large .us-pb-disclaimer { font-size: 23rpx; line-height: 1.45; }
+.mode-large .trend-card-name,
+.mode-large .trend-card-ret { font-size: 30rpx; }
+.mode-large .trend-meta-hilo,
+.mode-large .trend-meta-dates { font-size: 24rpx; }
+.mode-large .us-stock-name { font-size: 33rpx; }
+.mode-large .us-zone-pill { font-size: 24rpx; padding: 4rpx 12rpx; }
+.mode-large .plain-sub-meta { font-size: 26rpx; }
+.mode-large .us-price { font-size: 32rpx; }
+.mode-large .us-change { font-size: 26rpx; }
+.mode-large .us-event-line,
+.mode-large .us-hot-why-line { font-size: 26rpx; line-height: 1.45; }
+.mode-large .us-etf-title { font-size: 32rpx; }
+.mode-large .us-etf-role { font-size: 26rpx; }
+.mode-large .ibkr-name { font-size: 30rpx; }
+.mode-large .ibkr-sub,
+.mode-large .ibkr-cell-num { font-size: 25rpx; }
 
-.yue-qr-title {
-  color: #0e233e;
-  font-size: 32rpx;
-  font-weight: 800;
-  text-align: center;
-}
+/* A股收息 0.9.2–0.9.4 深海蓝主卡 + 息记行 + 红利ETF + 月历 */
+.mode-large .a-pb-lbl { font-size: 26rpx; }
+.mode-large .a-pb-pill { font-size: 26rpx; padding: 8rpx 18rpx; }
+.mode-large .a-pb-annual { font-size: 62rpx; }
+.mode-large .a-pb-unit { font-size: 28rpx; }
+.mode-large .a-pb-subline { font-size: 26rpx; line-height: 1.45; }
+.mode-large .a-pb-upcoming,
+.mode-large .a-pb-tax-btn { font-size: 25rpx; }
+.mode-large .a-stock-name { font-size: 33rpx; }
+.mode-large .a-zone-pill { font-size: 24rpx; }
+.mode-large .a-dec-l2 { font-size: 26rpx; line-height: 1.4; }
+.mode-large .a-dec-yield { font-size: 36rpx; }
+.mode-large .a-dec-cash { font-size: 26rpx; }
+.mode-large .a-dec-px,
+.mode-large .a-dec-chg { font-size: 25rpx; }
+.mode-large .a-etf-name { font-size: 30rpx; }
+.mode-large .a-etf-pos,
+.mode-large .a-etf-fee,
+.mode-large .a-etf-px { font-size: 24rpx; }
+.mode-large .a-etf-yield { font-size: 30rpx; }
+.mode-large .a-etf-nudge-txt { font-size: 26rpx; }
+.mode-large .a-tl-plan { font-size: 26rpx; line-height: 1.45; }
 
-.yue-qr-remark {
-  padding: 10rpx 22rpx;
-  border-radius: 14rpx;
-  background: #fbf4e7;
-  border: 1rpx solid rgba(200, 155, 94, 0.45);
-}
+/* 黄金投资 0.9.2–0.9.4 深海蓝主卡 + 珠光白比价条 + 走势 + 指标格 */
+.mode-large .gold-pb-seg-lbl { font-size: 27rpx; }
+.mode-large .gold-pb-exchange { font-size: 24rpx; }
+.mode-large .gold-pb-price { font-size: 62rpx; }
+.mode-large .gold-pb-unit { font-size: 28rpx; }
+.mode-large .gold-pb-delta { font-size: 26rpx; }
+.mode-large .gold-pb-peer-lbl { font-size: 24rpx; }
+.mode-large .gold-pb-peer-price,
+.mode-large .gold-pb-peer-price.is-gold { font-size: 28rpx; }
+.mode-large .gold-pb-hero .gold-status-pill.gold-pb-status { font-size: 26rpx; }
+.mode-large .gold-pct-text.gold-pb-pct { font-size: 25rpx; }
+.mode-large .gold-pb-hero .gold-short-tip.gold-pb-tip { font-size: 26rpx; line-height: 1.48; }
+.mode-large .gold-chan-luxury .gold-chan-entry-title { font-size: 32rpx; }
+.mode-large .gold-chan-luxury .gold-chan-entry-sub { font-size: 25rpx; }
+.mode-large .gold-chan-luxury .gold-chan-entry-cta { font-size: 26rpx; }
+.mode-large .gold-panel .gold-headline { font-size: 33rpx; }
+.mode-large .gold-parity-k { font-size: 25rpx; }
+.mode-large .gold-parity-v { font-size: 32rpx; }
+.mode-large .gold-parity-sub { font-size: 24rpx; }
+.mode-large .gold-macro-lbl,
+.mode-large .gold-macro-val { font-size: 26rpx; }
+.mode-large .gold-macro-note { font-size: 24rpx; }
 
-.yue-qr-remark-text {
-  color: #7c4d12;
-  font-size: 25rpx;
-  font-weight: 760;
-}
-
-.yue-qr-img {
-  box-sizing: border-box;
-  width: 400rpx;
-  max-width: 100%;
-  padding: 10rpx;
-  border-radius: 18rpx;
-  border: 1rpx solid #ebe5da;
-  background: #ffffff;
-}
-
-.yue-qr-copy {
-  padding: 8rpx 22rpx;
-  border-radius: 999rpx;
-  background: #f6efe2;
-  color: #8c5a20;
-  font-size: 24rpx;
-  font-weight: 720;
-  text-align: center;
-}
-
-.yue-qr-close {
-  margin-top: 4rpx;
-  padding: 14rpx 52rpx;
-  border-radius: 999rpx;
-  background: #edf2f8;
-  color: #102b48;
-  font-size: 27rpx;
-  font-weight: 740;
-}
+/* 名人持仓 0.9.3–0.9.4 15家大佬排行 + 共同加减 + 历季规模 */
+.mode-large .guru-lb-toolbar .guru-pills-summary { font-size: 25rpx; }
+.mode-large .guru-pill-sort-btn { font-size: 25rpx; padding: 8rpx 16rpx; }
+.mode-large .guru-lb-mkt-pill { font-size: 25rpx; padding: 6rpx 16rpx; }
+.mode-large .guru-lb-col-hint { font-size: 24rpx; }
+.mode-large .guru-lb-rank { width: 46rpx; height: 46rpx; font-size: 25rpx; }
+.mode-large .guru-lb-name { font-size: 32rpx; }
+.mode-large .guru-lb-meta-txt { font-size: 25rpx; }
+.mode-large .guru-lb-primary { font-size: 32rpx; }
+.mode-large .guru-lb-primary.tone-muted { font-size: 27rpx; }
+.mode-large .guru-lb-sub { font-size: 24rpx; }
+.mode-large .guru-lb-foot { font-size: 23rpx; line-height: 1.5; }
+.mode-large .guru-consensus-title { font-size: 32rpx; }
+.mode-large .guru-consensus-sub { font-size: 24rpx; }
+.mode-large .guru-hold-name { font-size: 31rpx; }
+.mode-large .guru-overlap-count { font-size: 26rpx; }
+.mode-large .guru-holder-pill { font-size: 24rpx; }
+.mode-large .guru-q-badge { font-size: 24rpx; }
+.mode-large .guru-q-who,
+.mode-large .guru-q-wt { font-size: 25rpx; }
+.mode-large .guru-q-chg { font-size: 28rpx; }
+.mode-large .guru-pill-name { font-size: 27rpx; }
+.mode-large .guru-hist-kicker { font-size: 26rpx; }
+.mode-large .guru-hist-big { font-size: 52rpx; }
+.mode-large .guru-hist-qoq { font-size: 26rpx; }
 
 /* ==========================================================================
    0.9.2 美股深海蓝复利回报主卡 + 全板块极简渐变面积走势卡 + 名人收益率双柱看板
@@ -11065,6 +11146,23 @@
   min-width: 0;
   flex: 1;
   overflow: hidden;
+}
+
+.us-trend-card .trend-card-left {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2rpx;
+  overflow: visible;
+}
+
+.us-trend-card .trend-card-name {
+  font-size: 24rpx;
+  line-height: 1.25;
+}
+
+.us-trend-card .trend-card-ret {
+  font-size: 25rpx;
+  line-height: 1.2;
 }
 
 .trend-card-name {

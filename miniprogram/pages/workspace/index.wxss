@@ -3172,3 +3172,24 @@
     margin-right: auto;
   }
 }
+
+.tap-active {
+  opacity: 0.78;
+}
+
+.mode-large .ws-status-txt { font-size: 27rpx; }
+.mode-large .ws-tab { font-size: 27rpx; }
+.mode-large .ws-sub-pill { font-size: 26rpx; height: 64rpx; }
+.mode-large .ws-panel-title { font-size: 33rpx; }
+.mode-large .ws-panel-meta,
+.mode-large .ws-ctrl-label,
+.mode-large .ws-kv-k,
+.mode-large .ws-node-sub,
+.mode-large .ws-ov-caution,
+.mode-large .ws-privacy-note { font-size: 27rpx; }
+.mode-large .ws-pill { font-size: 27rpx; }
+.mode-large .ws-kv-v,
+.mode-large .ws-qmas-lbl,
+.mode-large .ws-gc-name { font-size: 29rpx; }
+.mode-large .ws-ghost-btn,
+.mode-large .ws-gold-btn { height: 84rpx; line-height: 84rpx; font-size: 29rpx; }

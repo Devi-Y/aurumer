@@ -4,5 +4,8 @@
   "navigationBarTextStyle": "white",
   "backgroundColor": "#F7F6F2",
   "backgroundTextStyle": "dark",
-  "initialRenderingCache": "static"
+  "initialRenderingCache": "static",
+  "usingComponents": {
+    "yue-qr-modal": "/components/yue-qr-modal/index"
+  }
 }

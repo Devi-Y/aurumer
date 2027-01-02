@@ -745,3 +745,69 @@
 .source-link-action {
   color: #133a63 !important;
 }
+
+.tap-active {
+  opacity: 0.72;
+}
+
+/* 长辈大字模式（.mode-large）列表页字号与行高适配 */
+.mode-large .list-hero-title {
+  font-size: 46rpx;
+}
+
+.mode-large .list-hero-meta,
+.mode-large .list-hero-help,
+.mode-large .list-stat {
+  font-size: 28rpx;
+}
+
+.mode-large .list-filter {
+  font-size: 29rpx;
+  padding: 12rpx 24rpx;
+}
+
+.mode-large .item-name {
+  font-size: 35rpx;
+}
+
+.mode-large .item-code,
+.mode-large .item-rank,
+.mode-large .item-kind,
+.mode-large .item-score {
+  font-size: 27rpx;
+}
+
+.mode-large .item-metric {
+  font-size: 31rpx;
+}
+
+.mode-large .item-fact {
+  font-size: 29rpx;
+  line-height: 1.55;
+}
+
+.mode-large .item-strategy-label,
+.mode-large .list-more-btn,
+.mode-large .source-title,
+.mode-large .source-link-name,
+.mode-large .source-link-action,
+.mode-large .holder-sheet-name,
+.mode-large .holder-sheet-weight {
+  font-size: 29rpx;
+}
+
+.mode-large .holder-sheet-title {
+  font-size: 34rpx;
+}
+
+.mode-large .hk-stats-title,
+.mode-large .hk-stats-extreme-value {
+  font-size: 33rpx;
+}
+
+.mode-large .hk-stats-meta,
+.mode-large .hk-stats-legend-item,
+.mode-large .hk-stats-extreme-label,
+.mode-large .hk-stats-extreme-name {
+  font-size: 27rpx;
+}

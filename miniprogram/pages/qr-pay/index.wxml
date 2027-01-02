@@ -27,8 +27,8 @@
       </block>
     </view>
 
-    <button wx:if="{{codeUrl && !loading}}" class="qp-btn primary" bindtap="saveQr">保存付款码到相册（微信扫一扫秒付）</button>
-    <button wx:if="{{orderId && !paidDone && !loading}}" class="qp-btn secondary" loading="{{checking}}" bindtap="checkPaidNow">我已支付，刷新开通状态</button>
+    <button wx:if="{{codeUrl && !loading}}" class="qp-btn primary" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="saveQr">保存付款码到相册（微信扫一扫秒付）</button>
+    <button wx:if="{{orderId && !paidDone && !loading}}" class="qp-btn secondary" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" loading="{{checking}}" bindtap="checkPaidNow">我已支付，刷新开通状态</button>
 
     <view wx:if="{{codeUrl && !paidDone}}" class="qp-guide-box">
       <text class="qp-gb-row">① 保存付款码 → ② 微信右上角「+ → 扫一扫 → 相册」付款 → ③ 切回本页自动弹岳老师微信码</text>
@@ -37,7 +37,7 @@
 
   <view wx:if="{{wxId}}" class="page-card qp-help-card">
     <text class="qp-hc-txt">添加岳老师微信 · 进群交流与线下见面{{visitorCodeText ? '（识别码 ' + visitorCodeText + '）' : ''}}</text>
-    <button class="qp-btn outline" bindtap="copyWx">复制岳老师微信号 {{wxId}}</button>
+    <button class="qp-btn outline" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openHelpQr">打开岳老师微信二维码 · 或复制 {{wxId}}</button>
   </view>
 
   <view class="page-nav">
@@ -45,12 +45,24 @@
     <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" role="button" aria-role="button" aria-label="回到首页">回到首页</view>
   </view>
 
-  <view wx:if="{{paidDone && qrReady}}" class="qr-overlay" bindtap="closeGroupQr">
-    <view class="qr-dialog" catchtap="noop">
-      <text class="qr-title">✓ 已开通！长按扫码添加岳老师微信</text>
-      <image class="qr-image" src="{{groupQrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <text class="qr-hint">备注「望岳会员」，通过后安排进群交流与预约线下见面</text>
-      <view class="qr-close" bindtap="closeGroupQr" role="button" aria-role="button">完成并返回</view>
-    </view>
-  </view>
+  <yue-qr-modal
+    visible="{{paidDone && qrReady}}"
+    title="✓ 会员已开通 · 添加岳老师微信"
+    subtitle="进群交流 · 1v1 答疑 · 深圳线下见面"
+    remark="望岳会员"
+    qr-src="{{groupQrImage}}"
+    wechat-id="{{wxId}}"
+    paid-order-id="{{orderId}}"
+    bind:close="closeGroupQr"
+  />
+
+  <yue-qr-modal
+    visible="{{showHelpQr}}"
+    title="添加岳老师微信"
+    subtitle="扫码协助 · 进群交流 · 1v1 答疑"
+    remark="望岳扫码协助"
+    qr-src="{{groupQrImage}}"
+    wechat-id="{{wxId}}"
+    bind:close="closeHelpQr"
+  />
 </view>

@@ -1,4 +1,4 @@
-<view class="page-shell member-shell {{state.active ? 'member-shell-active' : ''}}">
+<view class="page-shell member-shell {{state.active ? 'member-shell-active' : ''}} {{displayMode === 'large' ? 'mode-large' : ''}}">
   <view class="member-status-card">
     <view class="member-hero-copy">
       <text class="status-value active">{{state.active ? '会员已开通' : '望岳 · 年度会员与实盘舱'}}</text>
@@ -12,8 +12,8 @@
         <text class="member-term">365 天 · 不自动续费</text>
       </view>
       <view wx:if="{{!state.plans.length}}" class="member-upgrade-actions">
-        <view class="member-cta-gold" bindtap="openCommunity" role="button" aria-role="button">查看会员权益与实时席位 ›</view>
-        <view class="member-cta-ghost" bindtap="openWorkspace" role="button" aria-role="button">先试后买：体验家庭现金流沙盘 ›</view>
+        <view class="member-cta-gold" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openCommunity" role="button" aria-role="button">查看会员权益与实时席位 ›</view>
+        <view class="member-cta-ghost" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openWorkspace" role="button" aria-role="button">先试后买：体验家庭现金流沙盘 ›</view>
       </view>
     </view>
   </view>
@@ -26,6 +26,8 @@
       data-tab="{{item.tab}}"
       bindtap="openWorkspace"
       hover-class="tap-active"
+      hover-start-time="0"
+      hover-stay-time="60"
       aria-role="button"
       aria-label="{{item.title}}，{{item.help}}"
     >

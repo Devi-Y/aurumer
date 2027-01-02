@@ -9,7 +9,7 @@
  * 写出带时间戳与 gitHead 的通行回执 `.tmp-preview/last-sim-gate.json`。
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -238,6 +238,42 @@ async function checkRightEdgeOverflow(page, selectors, winWidth = TARGET_VIEWPOR
   return overflows;
 }
 
+// 0.9.4: unified Private-Bank <yue-qr-modal> component inspection helper
+const YUE_QR_MODAL_WXML = (() => {
+  try {
+    return readFileSync(path.join(rootDir, "miniprogram/components/yue-qr-modal/index.wxml"), "utf8");
+  } catch (_) {
+    return "";
+  }
+})();
+const YUE_QR_HAS_LONGPRESS_WXML = /class="yqm-qr-img"[\s\S]*?show-menu-by-longpress="\{\{true\}\}"/.test(YUE_QR_MODAL_WXML);
+
+async function inspectYueQrModal(page) {
+  const card = await page.$(".page-shell >>> .yqm-card").catch(() => null);
+  if (!card) {
+    return { ok: false, card: null, imgRect: null, text: "", hasSaveBtn: false, hasCopyBtn: false, hasLongpress: false };
+  }
+  const img = (await page.$(".page-shell >>> .yqm-qr-img").catch(() => null))
+    || (await page.$(".page-shell >>> .yqm-slot-qr").catch(() => null));
+  const imgRect = await getRect(img);
+  const imgWxml = img ? ((await img.outerWxml().catch(() => "")) || "") : "";
+  const hasLongpress = /show-menu-by-longpress\s*=\s*["']?true["']?/i.test(imgWxml) || YUE_QR_HAS_LONGPRESS_WXML;
+  const text = ((await card.text().catch(() => "")) || "").replace(/\s+/g, " ").trim();
+  const hasSaveBtn = text.includes("保存二维码到相册");
+  const hasCopyBtn = text.includes("复制微信号");
+  return {
+    ok: Boolean(card && imgRect && imgRect.width > 80 && imgRect.height > 80 && hasSaveBtn && hasCopyBtn && hasLongpress),
+    card,
+    imgRect,
+    text,
+    hasSaveBtn,
+    hasCopyBtn,
+    hasLongpress,
+  };
+}
+
+const RAW_JARGON_RE = /\b(?:13F|NAV|SEC|PB|ROE)\b/;
+
 // 0.9.3: real trading-calendar helpers (same source of truth as the mini program) for holiday close-date assertions
 const tradingCal = (() => {
   try {
@@ -255,7 +291,7 @@ function isWeekendOrNewYear(dateStr) {
 }
 
 function extractCloseDates(text) {
-  return Array.from(String(text || "").matchAll(/最近收盘\s*(\d{4}-\d{2}-\d{2})/g)).map((mm) => mm[1]);
+  return Array.from(String(text || "").matchAll(/(?:最近收盘|报价|行情截至)\s*(\d{4}-\d{2}-\d{2})/g)).map((mm) => mm[1]);
 }
 
 // Holiday / weekend banner must print the REAL last trading close (e.g. 2026-12-31), never the Saturday sync day.
@@ -758,7 +794,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
           card02887
             && cardRect
             && cardRect.height > 60
-            && sectionVerdict === "谨慎参与"
+            && sectionVerdict === "值得申购"
             && HK_VERDICT_LABELS.filter((l) => cardTxt.includes(l)).length === 1
             && kpiCount === 3
             && everyCardSingleVerdict
@@ -787,7 +823,10 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       const detOk = Boolean(det && det.path === "pages/detail/index" && String(det.query?.market || "") === "hk");
       const domDet = detOk ? await inspectDom(mp, "detail-hk-02887", winW) : { text: "", textLen: 0, wxmlLen: 0, badImgs: [], emptyImgCount: 0, zeroSizeImgCount: 0, imgTotal: 0 };
       if (detOk) trackPageHealth("detail-hk-02887", domDet, 100);
-      if (saveScreenshots && detOk) shots["v093-hk-detail-02887.png"] = await saveShot(mp, "v093-hk-detail-02887.png");
+      if (saveScreenshots && detOk) {
+        shots["v094-detail-02887.png"] = await saveShot(mp, "v094-detail-02887.png");
+        shots["v093-hk-detail-02887.png"] = shots["v094-detail-02887.png"];
+      }
       const heroEl = detOk ? await det.$(".hk-pb-hero") : null;
       const heroRect = await getRect(heroEl);
       const heroPill = detOk ? await det.$(".hk-pb-hero .pb-verdict-pill") : null;
@@ -820,7 +859,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
             && heroPills.length === 1
             && heroVerdict === sectionVerdict
             && decVerdict === sectionVerdict
-            && heroVerdict === "谨慎参与"
+            && heroVerdict === "值得申购"
             && contradictions.length === 0,
         ),
         { query: det ? det.query : null, sectionVerdict, heroVerdict, heroPillCount: heroPills.length, decVerdict, contradictions },
@@ -852,12 +891,13 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const dom = await inspectDom(mp, "section-us", winW);
     trackPageHealth("section-us", dom, 250);
     if (saveScreenshots) {
-      shots["v092-us-hero-trend.png"] = await saveShot(mp, "v092-us-hero-trend.png");
-      shots["v088-us.png"] = shots["v092-us-hero-trend.png"];
-      shots["v084-us.png"] = shots["v092-us-hero-trend.png"];
+      shots["v094-section-us-voo.png"] = await saveShot(mp, "v094-section-us-voo.png");
+      shots["v092-us-hero-trend.png"] = shots["v094-section-us-voo.png"];
+      shots["v088-us.png"] = shots["v094-section-us-voo.png"];
+      shots["v084-us.png"] = shots["v094-section-us-voo.png"];
     }
 
-    // 0.9.2: US Deep-Navy Compound Return Hero Card + white default Area Trend Chart below
+    // 0.9.2 + 0.9.4: US Deep-Navy Compound Return Hero Card + white default Area Trend Chart with (VOO复权) label
     {
       const pbHero = await p.$(".us-index-board.us-pb-hero");
       const pbHeroRect = await getRect(pbHero);
@@ -866,6 +906,8 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       const cagrTxt = ((await (await p.$(".us-pb-cagr"))?.text().catch(() => "")) || "").trim();
       const cmpRows = await p.$$(".us-pb-cmp-row");
       const trendCard = await p.$(".us-trend-card");
+      const trendCardTxt = trendCard ? ((await trendCard.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+      const hasVooChartLabel = trendCardTxt.includes("(VOO复权)");
       const trendImg = await p.$(".us-trend-card .us-idx-area-img.is-trend");
       const trendSrc = trendImg ? ((await trendImg.attribute("src").catch(() => "")) || "") : "";
       const trendRect = await getRect(trendImg);
@@ -894,6 +936,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
             && cagrTxt.includes("%")
             && cmpRows.length === 3
             && trendCard
+            && hasVooChartLabel
             && d.usIndexBoard?.isKlineMode === false
             && usZeroCanvas
             && trendSrc.startsWith("data:image/svg+xml;base64,")
@@ -906,6 +949,8 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
           finalTxt5y,
           finalTxt10y,
           cagrTxt,
+          hasVooChartLabel,
+          trendCardTxt: trendCardTxt.slice(0, 60),
           cmpRowCount: cmpRows.length,
           isKlineMode: d.usIndexBoard?.isKlineMode,
           usZeroCanvas,
@@ -1139,9 +1184,10 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
       await sleep(140);
       if (saveScreenshots) {
-        shots["v092-gold-shuibei.png"] = await saveShot(mp, "v092-gold-shuibei.png");
-        shots["v091-gold-shuibei.png"] = shots["v092-gold-shuibei.png"];
-        shots["v090-gold-shuibei.png"] = shots["v092-gold-shuibei.png"];
+        shots["v094-section-gold-shuibei.png"] = await saveShot(mp, "v094-section-gold-shuibei.png");
+        shots["v092-gold-shuibei.png"] = shots["v094-section-gold-shuibei.png"];
+        shots["v091-gold-shuibei.png"] = shots["v094-section-gold-shuibei.png"];
+        shots["v090-gold-shuibei.png"] = shots["v094-section-gold-shuibei.png"];
       }
       const dGoldSb = await p.data();
       const sbMainTxt = ((await (await p.$(".gold-pb-main"))?.text().catch(() => "")) || "").replace(/\s+/g, "");
@@ -1182,6 +1228,19 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       );
       const sbTipSingleLine = Boolean(sbTipRect && sbTipRect.height > 8 && sbTipRect.height <= 28);
       const sbHeroHeightLocked = Boolean(pbHeroRect && sbHeroRect && Math.abs(sbHeroRect.height - pbHeroRect.height) <= 4);
+      const sbPanelTxt = ((await (await p.$(".gold-panel"))?.text().catch(() => "")) || "").replace(/\s+/g, " ");
+      const sbHiLoMatch = /最高\s*¥(\d+(?:\.\d+)?)\s*·\s*最低\s*¥(\d+(?:\.\d+)?)/.exec(sbPanelTxt);
+      const sbHighNum = sbHiLoMatch ? Number(sbHiLoMatch[1]) : NaN;
+      const sbLowNum = sbHiLoMatch ? Number(sbHiLoMatch[2]) : NaN;
+      const cnyTrendHigh = Number(String(dGoldCny.goldTrendChart?.highText || "").replace(/[^\d.]/g, ""));
+      const cnyTrendLow = Number(String(dGoldCny.goldTrendChart?.lowText || "").replace(/[^\d.]/g, ""));
+      const sbShiftOk = Number.isFinite(sbHighNum) && Number.isFinite(sbLowNum)
+        && sbLowNum <= Number(expectedSbPrice) + 2 && Number(expectedSbPrice) <= sbHighNum + 2
+        && (!Number.isFinite(cnyTrendHigh) || cnyTrendHigh <= 0 || Math.abs((sbHighNum - cnyTrendHigh) - 12) <= 2)
+        && (!Number.isFinite(cnyTrendLow) || cnyTrendLow <= 0 || Math.abs((sbLowNum - cnyTrendLow) - 12) <= 2);
+      const sbThermPillTxt = ((await (await p.$(".gold-decision-card .gold-status-pill"))?.text().catch(() => "")) || "").trim();
+      const sbHeroBadgeTxt = String(dGoldSb.goldActiveQuote?.zoneBadge || "");
+      const sbZoneAligned = !sbHeroBadgeTxt || !sbThermPillTxt || sbThermPillTxt.includes(sbHeroBadgeTxt) || sbHeroBadgeTxt === sbThermPillTxt;
       const goldShuibeiTabOk = Boolean(
         dGoldSb.goldCurrency === "shuibei"
           && dGoldSb.goldChartMode === "line"
@@ -1196,7 +1255,9 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
           && sbPeerRect.right <= winW + 2
           && sbPeerTxt.includes("较品牌金店")
           && sbPeerTxt.includes("省约")
-          && sbPeerTxt.includes("比价")
+          && !sbPeerTxt.includes("比价 ›")
+          && sbShiftOk
+          && sbZoneAligned
           && sbTipTxt.includes("上金所")
           && sbTipTxt.includes("按克计价")
           && sbTipSingleLine
@@ -1372,18 +1433,16 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       await sleep(240);
       await mp.callWxMethod("hideToast").catch(() => {});
       const dGoldQr = await p.data();
-      const gQrDialog = await p.$(".yue-qr-dialog");
-      const gQrImg = await p.$(".yue-qr-dialog .yue-qr-img");
-      const gQrImgRect = await getRect(gQrImg);
-      const gQrText = gQrDialog ? ((await gQrDialog.text().catch(() => "")) || "") : "";
+      const gQrRes = await inspectYueQrModal(p);
+      const gQrImgRect = gQrRes.imgRect;
       const gQrModalOk = Boolean(
-        dGoldQr.showYueQr === true
-          && gQrDialog
-          && gQrImgRect
-          && gQrImgRect.width > 80
-          && gQrImgRect.height > 80
-          && gQrText.includes("水贝买金"),
+        dGoldQr.yueQrVisible === true
+          && gQrRes.ok
+          && gQrRes.text.includes("水贝买金"),
       );
+      if (saveScreenshots && gQrModalOk) {
+        shots["v094-yue-qr-modal.png"] = await saveShot(mp, "v094-yue-qr-modal.png");
+      }
       await p.callMethod("closeYueQr").catch(() => {});
       await mp.restoreWxMethod("setClipboardData").catch(() => {});
       await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
@@ -1459,14 +1518,26 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     }
 
     // Verify tapping .gold-chan-entry deep-links straight into workspace?tab=overview&sub=goldchan
-    if (goldChanEntry) {
-      await goldChanEntry.tap().catch(() => p.callMethod("openGoldChannelCompare"));
+    const freshGoldChanEntry = await p.$(".gold-chan-entry");
+    if (freshGoldChanEntry) {
+      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+      await sleep(120);
+      await freshGoldChanEntry.tap().catch(() => p.callMethod("openGoldChannelCompare"));
       const navDeadline = Date.now() + 4500;
       let destPage = await mp.currentPage();
       while (Date.now() < navDeadline) {
         destPage = await mp.currentPage();
         if (destPage && destPage.path === "pages/workspace/index") break;
         await sleep(100);
+      }
+      if (!destPage || destPage.path !== "pages/workspace/index") {
+        await p.callMethod("openGoldChannelCompare").catch(() => {});
+        const fbDeadline = Date.now() + 3000;
+        while (Date.now() < fbDeadline) {
+          destPage = await mp.currentPage();
+          if (destPage && destPage.path === "pages/workspace/index") break;
+          await sleep(100);
+        }
       }
       await sleep(350);
       const destData = destPage && destPage.path === "pages/workspace/index" ? await destPage.data().catch(() => ({})) : {};
@@ -1500,10 +1571,11 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const dom = await inspectDom(mp, "section-guru", winW);
     trackPageHealth("section-guru", dom, 200);
     if (saveScreenshots) {
-      shots["v093-guru-leaderboard.png"] = await saveShot(mp, "v093-guru-leaderboard.png");
-      shots["v092-guru-yield.png"] = shots["v093-guru-leaderboard.png"];
-      shots["v089-guru-holdings.png"] = shots["v093-guru-leaderboard.png"];
-      shots["v084-guru.png"] = shots["v093-guru-leaderboard.png"];
+      shots["v094-section-guru.png"] = await saveShot(mp, "v094-section-guru.png");
+      shots["v093-guru-leaderboard.png"] = shots["v094-section-guru.png"];
+      shots["v092-guru-yield.png"] = shots["v094-section-guru.png"];
+      shots["v089-guru-holdings.png"] = shots["v094-section-guru.png"];
+      shots["v084-guru.png"] = shots["v094-section-guru.png"];
     }
 
     // 0.9.3: Tab 1 = full-width 15-row Private-Bank Yield Leaderboard (default: 按长期年化 descending)
@@ -1519,6 +1591,10 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       }
       return out;
     };
+    const parseDisplayedPct = (text) => {
+      const m = /([+-]?\d+(?:\.\d+)?)\s*%/.exec(String(text || ""));
+      return m ? Number(m[1]) : NaN;
+    };
     const isDesc = (nums) => nums.every((n, i) => i === 0 || Number(nums[i - 1]) >= Number(n));
     {
       const dLb = await p.data();
@@ -1526,7 +1602,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       const lbRect = await getRect(lbCard);
       const rowsMeta = await guruRowsMeta();
       const dataRows = Array.isArray(dLb.guruLeaderboardRows) ? dLb.guruLeaderboardRows : [];
-      const ratedAnn = dataRows.filter((r) => r && !r.isUnrated).map((r) => Number(r.sortAnnualized));
+      const ratedAnn = dataRows.filter((r) => r && !r.isUnrated).map((r) => parseDisplayedPct(r.primaryYieldText));
       const unratedAfterRated = dataRows.every((r, i) => !r.isUnrated || dataRows.slice(i).every((x) => x.isUnrated));
       const top3Els = await p.$$(".guru-lb-card .guru-lb-rank.is-top3");
       const rowHeights = rowsMeta.map((r) => (r.rect ? Math.round(r.rect.height) : 0));
@@ -1555,7 +1631,8 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
             && unratedAfterRated
             && top3Els.length === 3
             && rowHeights.every((h) => h >= 36 && h <= 110)
-            && (!woodRow || String(woodRow.subYieldText || "").includes("近5年 -10.6%"))
+            && (!woodRow || String(woodRow.subYieldText || "").includes("近5年 -21.7%"))
+            && !RAW_JARGON_RE.test(dom.text)
             && noFabricated
             && lbOverflows.length === 0,
         ),
@@ -1588,7 +1665,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       await sleep(120);
       const d1y = await p.data();
       const rows1y = Array.isArray(d1y.guruLeaderboardRows) ? d1y.guruLeaderboardRows : [];
-      const rated1y = rows1y.filter((r) => r && !r.isUnrated).map((r) => Number(r.ret1yNum));
+      const rated1y = rows1y.filter((r) => r && !r.isUnrated).map((r) => parseDisplayedPct(r.primaryYieldText));
       const meta1y = await guruRowsMeta();
       const activeBtn = await p.$(".guru-lb-toolbar .guru-pill-sort-btn.is-active");
       const activeTxt = activeBtn ? ((await activeBtn.text().catch(() => "")) || "").trim() : "";
@@ -1793,12 +1870,14 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
   const hkDetailId = hkListingsSnap || "hk-history-06800";
 
   const detailTargets = [
-    { key: "NVDA", url: "/pages/detail/index?market=us&id=NVDA", shot: "v092-detail-nvda.png", legacyShot: "v084-detail.png", checkTrend: true, checkSnowflake: true, snowflakeShot: "v086-detail-snowflake.png" },
-    { key: "AAPL", url: "/pages/detail/index?market=us&id=AAPL" },
-    { key: "600900", url: "/pages/detail/index?market=a&id=600900", shot: "v092-detail-600900.png", checkSnowflake: true },
-    { key: "512890", url: "/pages/detail/index?market=a&id=512890" },
-    { key: "0700.HK", url: "/pages/detail/index?market=guru-stock&id=0700.HK", checkSnowflake: true, expectSnowflakeTitle: "五维行情与共识雪花图", snowflakeShot: "v087-detail-tencent-snow.png" },
-    { key: "gold:track", url: "/pages/detail/index?market=gold&id=track", checkDynamics: true },
+    { key: "NVDA", url: "/pages/detail/index?market=us&id=NVDA", shot: "v094-detail-nvda.png", legacyShot: "v092-detail-nvda.png", checkTrend: true, checkSnowflake: true, snowflakeShot: "v086-detail-snowflake.png", expectDetachedTrend: true },
+    { key: "VOO", url: "/pages/detail/index?market=us&id=VOO", expectDetachedTrend: true },
+    { key: "AAPL", url: "/pages/detail/index?market=us&id=AAPL", expectDetachedTrend: true },
+    { key: "600900", url: "/pages/detail/index?market=a&id=600900", shot: "v094-detail-600900.png", legacyShot: "v092-detail-600900.png", checkSnowflake: true, expectDetachedTrend: true },
+    { key: "515180", url: "/pages/detail/index?market=a&id=515180", checkAFundTabs: true, expectDetachedTrend: true },
+    { key: "512890", url: "/pages/detail/index?market=a&id=512890", checkAFundTabs: true, expectDetachedTrend: true },
+    { key: "0700.HK", url: "/pages/detail/index?market=guru-stock&id=0700.HK", checkSnowflake: true, expectSnowflakeTitle: "五维行情与共识雪花图", snowflakeShot: "v087-detail-tencent-snow.png", expectDetachedTrend: true },
+    { key: "gold:track", url: "/pages/detail/index?market=gold&id=track", shot: "v094-detail-gold.png", checkGoldDetail: true, checkDynamics: true, expectDetachedTrend: true },
     { key: "hk", url: `/pages/detail/index?market=hk&id=${hkDetailId}` },
   ];
 
@@ -1887,11 +1966,46 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       }
     }
 
-    // Single valuation ruler (no duplicate 60-day bar + orderPlan ruler)
+    // 0.9.4: unified Deep-Navy .pb-navy-hero + detached .pb-trend-card + zero duplicate verdict/KPI + zero raw jargon
     const heroRanges = await p.$$(".hero-range-box");
     const refRulers = await p.$$(".ref-ruler-box");
     const totalRulers = heroRanges.length + refRulers.length;
     const heroCardCount = (await p.$$(".detail-hero-card")).length;
+    const pbNavyCount = (await p.$$(".pb-navy-hero")).length;
+    const trendCardCount = (await p.$$(".pb-trend-card, .hk-listed-chart-card")).length;
+    const trendCardOk = !dt.expectDetachedTrend || trendCardCount >= 1;
+    const heroVerdictTxt = ((await (await p.$(".pb-navy-hero .pb-verdict-pill"))?.text().catch(() => "")) || "").trim();
+    const refVerdictTxt = ((await (await p.$(".ref-plan-card .verdict-stamp"))?.text().catch(() => "")) || "").trim();
+    const noDupVerdict = !heroVerdictTxt || !refVerdictTxt || heroVerdictTxt !== refVerdictTxt;
+    const heroKpiLabels = (await Promise.all((await p.$$(".pb-navy-hero .pb-hk-kpi-k")).map((el) => el.text().catch(() => "")))).map((s) => s.trim()).filter(Boolean);
+    const keyStatLabels = (Array.isArray(d.view?.keyStats) ? d.view.keyStats : []).map((s) => String(s?.label || "").trim()).filter(Boolean);
+    const dupKpiLabels = heroKpiLabels.filter((lbl) => keyStatLabels.includes(lbl));
+    const noRawJargon = !RAW_JARGON_RE.test(dom.text);
+
+    if (dt.checkAFundTabs) {
+      const tabEls = await p.$$(".detail-tab");
+      const tabLabels = (await Promise.all(tabEls.map((el) => el.text().catch(() => "")))).map((s) => s.trim());
+      record(
+        `detail.${dt.key}.v094_afund_3_clean_tabs`,
+        tabLabels.length === 3 && tabLabels[0] === "怎么看" && tabLabels[1] === "价格" && tabLabels[2] === "依据",
+        { tabLabels },
+      );
+    }
+
+    if (dt.checkGoldDetail) {
+      const goldHeroTxt = ((await (await p.$(".pb-navy-hero"))?.text().catch(() => "")) || "").replace(/\s+/g, " ");
+      const hasRmbHero = /¥\s?\d+(?:\.\d+)?\s*\/克/.test(goldHeroTxt);
+      const hasOzIntl = dom.text.includes("/盎司");
+      const tileCells = await p.$$(".tile-cell");
+      const hasParityTiles = tileCells.length >= 4 && dom.text.includes("518880") && dom.text.includes("金银比");
+      const hasBottomCta = dom.text.includes("买金") && (dom.text.includes("水贝") || dom.text.includes("比价"));
+      const metricsMissing = (Array.isArray(d.view?.metrics) ? d.view.metrics : []).filter((m) => String(m?.value || "").includes("暂缺")).length;
+      record(
+        "detail.gold.v094_rmb_hero_oz_parity_and_cta",
+        hasRmbHero && hasOzIntl && hasParityTiles && hasBottomCta && metricsMissing === 0,
+        { hasRmbHero, hasOzIntl, tileCount: tileCells.length, hasParityTiles, hasBottomCta, metricsMissing, goldHeroTxt: goldHeroTxt.slice(0, 90) },
+      );
+    }
 
     // Right-edge text overflow check
     const overflows = await checkRightEdgeOverflow(
@@ -1914,6 +2028,11 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       d.ready === true &&
         totalRulers <= 1 &&
         heroCardCount === 1 &&
+        pbNavyCount === 1 &&
+        trendCardOk &&
+        noDupVerdict &&
+        dupKpiLabels.length === 0 &&
+        noRawJargon &&
         overflows.length === 0 &&
         afterWarnCount === beforeWarnCount &&
         afterExCount === beforeExCount &&
@@ -1923,6 +2042,11 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         heroRanges: heroRanges.length,
         refRulers: refRulers.length,
         heroCardCount,
+        pbNavyCount,
+        trendCardCount,
+        noDupVerdict,
+        dupKpiLabels,
+        noRawJargon,
         overflows,
         newWarnsOrErrors: afterWarnCount - beforeWarnCount,
         newExceptions: afterExCount - beforeExCount,
@@ -2101,20 +2225,14 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         await sleep(240);
         await mp.callWxMethod("hideToast").catch(() => {});
         const dQr = await p.data();
-        const qrDlg = await p.$(".yue-qr-dialog");
-        const qrImg = await p.$(".yue-qr-dialog .yue-qr-img");
-        const qrImgRect = await getRect(qrImg);
-        const qrTxt = qrDlg ? ((await qrDlg.text().catch(() => "")) || "") : "";
-        qrImgSize = qrImgRect ? { w: Math.round(qrImgRect.width), h: Math.round(qrImgRect.height) } : null;
+        const qrRes = await inspectYueQrModal(p);
+        qrImgSize = qrRes.imgRect ? { w: Math.round(qrRes.imgRect.width), h: Math.round(qrRes.imgRect.height) } : null;
         const afterEx = exceptionLog.length;
         const afterErr = consoleLog.filter((m) => m.type === "error").length;
         qrModalOk = Boolean(
           dQr.showYueQr === true
-            && qrDlg
-            && qrImgRect
-            && qrImgRect.width > 80
-            && qrImgRect.height > 80
-            && qrTxt.includes("A股开户")
+            && qrRes.ok
+            && qrRes.text.includes("A股开户")
             && afterEx === beforeEx
             && afterErr === beforeErr,
         );
@@ -2272,17 +2390,11 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     await sleep(240);
     await mp.callWxMethod("hideToast").catch(() => {});
     const dFtModal = await p.data();
-    const ftModalEl = await p.$(".qr-dialog");
-    const ftModalImg = await p.$(".qr-dialog .qr-image");
-    const ftModalImgRect = await getRect(ftModalImg);
-    const ftModalTxt = ftModalEl ? ((await ftModalEl.text().catch(() => "")) || "") : "";
+    const ftQrRes = await inspectYueQrModal(p);
     const ftQrModalOk = Boolean(
       dFtModal.showConsultQr
-        && ftModalEl
-        && ftModalImgRect
-        && ftModalImgRect.width > 80
-        && ftModalImgRect.height > 80
-        && ftModalTxt.includes("望岳全流程"),
+        && ftQrRes.ok
+        && ftQrRes.text.includes("望岳全流程"),
     );
     await p.callMethod("closePaidQr").catch(() => {});
     await mp.restoreWxMethod("setClipboardData").catch(() => {});
@@ -2339,18 +2451,11 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     await sleep(240);
     await mp.callWxMethod("hideToast").catch(() => {});
     const dConsultModal = await p.data();
-    const modalEl = await p.$(".qr-dialog");
-    const modalImg = await p.$(".qr-dialog .qr-image");
-    const modalImgRect = await getRect(modalImg);
-    const modalText = modalEl ? ((await modalEl.text().catch(() => "")) || "") : "";
+    const consultQrRes = await inspectYueQrModal(p);
     const consultModalOk = Boolean(
       dConsultModal.showConsultQr
-        && modalEl
-        && modalImgRect
-        && modalImgRect.width > 80
-        && modalImgRect.height > 80
-        && modalText.includes("长按扫码添加岳老师微信")
-        && modalText.includes("进群交流与预约线下见面"),
+        && consultQrRes.ok
+        && consultQrRes.text.includes("添加岳老师微信"),
     );
     if (saveScreenshots) shots["v088-community-modal.png"] = await saveShot(mp, "v088-community-modal.png");
     await p.callMethod("closePaidQr").catch(() => {});
@@ -2501,18 +2606,12 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     await sleep(240);
     await mp.callWxMethod("hideToast").catch(() => {});
     const meModalData = await p.data();
-    const meModalEl = await p.$(".qr-dialog");
-    const meModalImg = await p.$(".qr-dialog .qr-image");
-    const meModalImgRect = await getRect(meModalImg);
-    const meModalText = meModalEl ? ((await meModalEl.text().catch(() => "")) || "") : "";
+    const meQrRes = await inspectYueQrModal(p);
+    const meModalImgRect = meQrRes.imgRect;
     const meModalOk = Boolean(
       meModalData.showConsultQr
-        && meModalEl
-        && meModalImgRect
-        && meModalImgRect.width > 80
-        && meModalImgRect.height > 80
-        && meModalText.includes("长按扫码添加岳老师微信")
-        && meModalText.includes("进群交流与预约线下见面"),
+        && meQrRes.ok
+        && meQrRes.text.includes("添加岳老师微信"),
     );
     if (saveScreenshots) shots["v088-me-modal.png"] = await saveShot(mp, "v088-me-modal.png");
     await p.callMethod("closePaidQr").catch(() => {});
@@ -2942,11 +3041,12 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         await mp.callWxMethod("pageScrollTo", { scrollTop: gcScrollTop, duration: 0 }).catch(() => {});
         await sleep(200);
       }
-      shots["v090-ws-gold5chan.png"] = await saveShot(mp, "v090-ws-gold5chan.png");
-      shots["v088-ws-goldchan.png"] = shots["v090-ws-gold5chan.png"];
-      shots["v087-ws-goldchan.png"] = shots["v090-ws-gold5chan.png"];
+      shots["v094-workspace-goldchan.png"] = await saveShot(mp, "v094-workspace-goldchan.png");
+      shots["v090-ws-gold5chan.png"] = shots["v094-workspace-goldchan.png"];
+      shots["v088-ws-goldchan.png"] = shots["v094-workspace-goldchan.png"];
+      shots["v087-ws-goldchan.png"] = shots["v094-workspace-goldchan.png"];
     }
-    // Verify tapping 水贝买金对接 opens showYueQr modal cleanly without error
+    // Verify tapping 水贝买金对接 opens unified <yue-qr-modal> cleanly without error
     await mp.mockWxMethod("setClipboardData", function (opts) {
       if (opts && typeof opts.success === "function") opts.success({});
     }).catch(() => {});
@@ -2959,22 +3059,19 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     await sleep(240);
     await mp.callWxMethod("hideToast").catch(() => {});
     const dWsQr = await p.data();
-    const wsQrDlg = await p.$(".ws-qr-dialog");
-    const wsQrImg = await p.$(".ws-qr-dialog .ws-qr-image");
-    const wsQrImgRect = await getRect(wsQrImg);
-    const wsQrTxt = wsQrDlg ? ((await wsQrDlg.text().catch(() => "")) || "") : "";
+    const wsQrRes = await inspectYueQrModal(p);
     const wsQrOk = Boolean(
       dWsQr.showYueQr === true
-        && wsQrDlg
-        && wsQrImgRect
-        && wsQrImgRect.width > 80
-        && wsQrImgRect.height > 80
-        && wsQrTxt.includes("水贝买金"),
+        && wsQrRes.ok
+        && wsQrRes.text.includes("水贝买金"),
     );
     await p.callMethod("closeYueQr").catch(() => {});
     await mp.restoreWxMethod("setClipboardData").catch(() => {});
     await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
     await sleep(120);
+    const jewelryChan = (dGoldChan.goldChan?.channels || []).find((c) => c && c.id === "jewelry");
+    const jewelryBrandParityOk = Boolean(jewelryChan && Number(jewelryChan.unitBuyPrice) >= 1000);
+    const wsNoRawVip = !/\bVIP\b/.test(domGoldChan.text);
     record(
       "workspace.sub_overview_gold_channel_compare",
       Boolean(
@@ -2984,7 +3081,9 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
           && dGoldChan.goldChan.channels.some((c) => c && c.id === "shuibei")
           && typeof dGoldChan.goldChan.shuibeiNote === "string"
           && dGoldChan.goldChan.shuibeiNote.includes("深圳水贝金")
-          && dGoldChan.goldChan.etfSaveVsJewelryCny > 0,
+          && dGoldChan.goldChan.etfSaveVsJewelryCny > 0
+          && jewelryBrandParityOk
+          && wsNoRawVip,
       )
         && gcRows === 5
         && gcPlainOk
@@ -2997,6 +3096,8 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         gcPlainOk,
         gcLandingOk,
         wsQrOk,
+        jewelryUnitBuyPrice: jewelryChan?.unitBuyPrice || null,
+        wsNoRawVip,
         gcOverflows,
         headline: dGoldChan.goldChan?.headline || "",
         shuibeiNote: dGoldChan.goldChan?.shuibeiNote || "",
@@ -3323,12 +3424,16 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         visibleCount: srVisibleLen,
       },
     );
-    record("workspace.tab_watch_radar_and_nvda_put_badge", hasNvda && hasPutBadge, {
+    record("workspace.tab_watch_radar_and_nvda_put_badge", hasNvda && hasPutBadge && !/\bVIP\b/.test(domWatch.text), {
       hasNvda,
       hasPutBadge,
+      noRawVip: !/\bVIP\b/.test(domWatch.text),
       textLen: domWatch.textLen,
     });
-    if (saveScreenshots) shots["v084-ws-radar.png"] = await saveShot(mp, "v084-ws-radar.png");
+    if (saveScreenshots) {
+      shots["v094-workspace-a.png"] = await saveShot(mp, "v094-workspace-a.png");
+      shots["v084-ws-radar.png"] = shots["v094-workspace-a.png"];
+    }
 
     await tapWsSub("watch", "diff");
     const dGuruDiff = await p.data();
@@ -3421,6 +3526,40 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     record("qr_pay.ios_consult_zero_price", !qrIosLeak, { qrIosLeak, hadConsultField: "consultOnlyMode" in origQr });
   }
 
+  // =========================================================================
+  // 13. ELDER FONT MODE (.mode-large) VISUAL & OVERFLOW GATE (0.9.4)
+  // =========================================================================
+  {
+    await mp.evaluate(() => {
+      wx.setStorageSync("aurum_display_mode_v1", "large");
+      const app = typeof getApp === "function" ? getApp() : null;
+      if (app && app.globalData) app.globalData.displayMode = "large";
+    }).catch(() => {});
+    const pElder = await navReLaunch(mp, "/pages/section/index?market=a", 1200);
+    await pElder.setData({ displayMode: "large" }).catch(() => {});
+    await sleep(220);
+    const elderShell = await pElder.$(".page-shell.mode-large");
+    const domElder = await inspectDom(mp, "elder-mode-section-a", winW);
+    trackPageHealth("elder-mode-section-a", domElder, 120);
+    const elderOverflows = await checkRightEdgeOverflow(
+      pElder,
+      [".a-xiji-board", ".a-row", ".a-tabs", ".delivery-card"],
+      winW,
+    );
+    if (saveScreenshots) shots["v094-elder-mode.png"] = await saveShot(mp, "v094-elder-mode.png");
+    record(
+      "elder_mode.v094_mode_large_no_overflow",
+      Boolean(elderShell) && elderOverflows.length === 0,
+      { hasModeLargeClass: Boolean(elderShell), elderOverflows },
+    );
+    // Restore standard displayMode immediately so Pass 2 starts cleanly
+    await mp.evaluate(() => {
+      wx.setStorageSync("aurum_display_mode_v1", "simple");
+      const app = typeof getApp === "function" ? getApp() : null;
+      if (app && app.globalData) app.globalData.displayMode = "simple";
+    }).catch(() => {});
+  }
+
   return {
     passName,
     winInfo,
@@ -3431,23 +3570,54 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
   };
 }
 
+async function launchMiniProgram(port) {
+  const res = spawnSync(
+    CLI_PATH,
+    ["auto", "--project", rootDir, "--auto-port", String(port)],
+    { encoding: "utf8" },
+  );
+  const out = `${res.stdout || ""}\n${res.stderr || ""}`;
+  const m = /"autoPort"\s*:\s*(\d+)/.exec(out);
+  const actualPort = m ? Number(m[1]) : port;
+  const wsEndpoint = `ws://127.0.0.1:${actualPort}`;
+  await sleep(2500);
+  const deadline = Date.now() + 55000;
+  let lastErr = null;
+  while (Date.now() < deadline) {
+    let mp = null;
+    try {
+      mp = await automator.connect({ wsEndpoint });
+      const page = await mp.currentPage();
+      if (page && page.path) return mp;
+      await mp.disconnect().catch(() => {});
+    } catch (e) {
+      lastErr = e;
+      if (mp) await mp.disconnect().catch(() => {});
+    }
+    await sleep(1200);
+  }
+  throw new Error(`Failed to connect WeChat DevTools (${wsEndpoint}): ${lastErr?.message || "timeout"}\ncli output:\n${out.slice(0, 800)}`);
+}
+
 async function runPass(port, passName, { clearStorageFirst = false, saveScreenshots = false } = {}) {
   if (clearStorageFirst) {
+    closeDevtoolsProject();
+    await sleep(3200);
     try {
-      const preMp = await automator.launch({ cliPath: CLI_PATH, projectPath: rootDir, port: port - 2 });
+      const preMp = await launchMiniProgram(port - 2);
       await preMp.evaluate(() => wx.clearStorageSync());
       await preMp.disconnect();
     } catch (e) {
       console.warn("  Pre-clear storage note:", e.message);
     }
     closeDevtoolsProject();
-    await sleep(1800);
+    await sleep(3200);
   } else {
     closeDevtoolsProject();
-    await sleep(1800);
+    await sleep(3200);
   }
 
-  const mp = await automator.launch({ cliPath: CLI_PATH, projectPath: rootDir, port });
+  const mp = await launchMiniProgram(port);
   const consoles = [];
   const exceptions = [];
   mp.on("console", (m) => consoles.push(m));

@@ -49,8 +49,18 @@
     <block wx:elif="{{offer.mode === 'image'}}">
       <text wx:if="{{goldContextHint}}" class="offer-gold-context">{{goldContextHint}}</text>
       <text class="offer-way">{{offer.body}}</text>
-      <image class="offer-qr" src="{{offer.image}}" mode="widthFix" show-menu-by-longpress="{{true}}" bindload="onOfferImageLoad" binderror="onOfferImageError" aria-label="开户联系二维码" />
+      <image class="offer-qr" src="{{offer.image}}" mode="widthFix" show-menu-by-longpress="{{true}}" bindtap="previewOfferQr" bindload="onOfferImageLoad" binderror="onOfferImageError" aria-label="开户联系二维码" />
       <text wx:if="{{offerImageError}}" class="offer-note">二维码加载失败，请返回重试。</text>
+      <view
+        wx:if="{{!offerImageError}}"
+        class="offer-save-btn"
+        bindtap="saveOfferQr"
+        hover-class="offer-action-active"
+        hover-start-time="0"
+        hover-stay-time="60"
+        role="button"
+        aria-role="button"
+      >保存开户二维码到相册</view>
       <view wx:if="{{aOpenTagNote}}" class="offer-etf-note">
         <text class="offer-etf-note-txt">{{aOpenTagNote}}</text>
       </view>
@@ -216,37 +226,14 @@
     <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="回到首页">回到首页</view>
   </view>
 
-  <!-- 按需挂载岳老师微信二维码弹窗（严格 wx:if="{{showYueQr}}"） -->
-  <view wx:if="{{showYueQr}}" class="yue-qr-mask" bindtap="closeYueQr" catchtouchmove="true">
-    <view class="yue-qr-dialog" catchtap="noop">
-      <text class="yue-qr-kicker">岳老师直连 · 1v1 与深圳线下见面</text>
-      <text class="yue-qr-title">长按识别添加岳老师微信</text>
-      <view wx:if="{{yueRemark}}" class="yue-qr-remark">
-        <text class="yue-qr-remark-text">添加请备注「{{yueRemark}}」</text>
-      </view>
-      <image
-        wx:if="{{yueQrImage}}"
-        class="yue-qr-img"
-        src="{{yueQrImage}}"
-        mode="widthFix"
-        show-menu-by-longpress="{{true}}"
-        aria-label="岳老师微信二维码"
-      />
-      <view
-        wx:if="{{yueWechat}}"
-        class="yue-qr-copy"
-        bindtap="copyYueWechat"
-        hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-        role="button"
-        aria-role="button"
-      >{{yueCopied ? ('✓ 已自动复制微信号 ' + yueWechat) : ('复制微信号：' + yueWechat)}}</view>
-      <view
-        class="yue-qr-close"
-        bindtap="closeYueQr"
-        hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-        role="button"
-        aria-role="button"
-      >关闭</view>
-    </view>
-  </view>
+  <!-- 统一私行级岳老师微信二维码弹窗 -->
+  <yue-qr-modal
+    visible="{{showYueQr}}"
+    title="添加岳老师微信"
+    subtitle="进群交流 · 1v1 答疑 · 深圳线下见面"
+    remark="{{yueRemark}}"
+    qr-src="{{yueQrImage}}"
+    wechat-id="{{yueWechat}}"
+    bind:close="closeYueQr"
+  />
 </view>

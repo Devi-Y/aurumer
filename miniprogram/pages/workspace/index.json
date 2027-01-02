@@ -1,5 +1,8 @@
 {
   "navigationBarTitleText": "望岳会员工具舱",
   "enablePullDownRefresh": true,
-  "backgroundTextStyle": "dark"
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "yue-qr-modal": "/components/yue-qr-modal/index"
+  }
 }

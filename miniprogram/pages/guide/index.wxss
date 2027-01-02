@@ -1072,3 +1072,34 @@
     margin-right: auto;
   }
 }
+
+.offer-save-btn {
+  display: flex;
+  width: 100%;
+  min-height: 78rpx;
+  padding: 0 20rpx;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #ead09b 0%, #c89b5e 100%);
+  color: #0e233e;
+  font-size: 27rpx;
+  font-weight: 800;
+  box-shadow: 0 8rpx 18rpx rgba(200, 155, 94, 0.22);
+}
+
+.mode-large .offer-head { font-size: 35rpx; }
+.mode-large .offer-way,
+.mode-large .offer-etf-note-txt,
+.mode-large .offer-disclosure,
+.mode-large .gv-sub,
+.mode-large .gv-tax-label,
+.mode-large .gv-tax-rate,
+.mode-large .gv-tri-desc,
+.mode-large .guide-yue-ask { font-size: 28rpx; }
+.mode-large .gv-kicker,
+.mode-large .guide-yue-main,
+.mode-large .guide-fold-title,
+.mode-large .offer-save-btn,
+.mode-large .offer-action { font-size: 31rpx; }

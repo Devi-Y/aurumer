@@ -5,7 +5,7 @@
       <text class="title">会员协议与隐私</text>
       <text class="date">生效 {{legalInfo.effectiveDate}}</text>
     </view>
-    <view class="legal-hero-image-wrap"><image class="hero-icon" src="/assets/home/today.svg" mode="aspectFit" aria-hidden="true"></image></view>
+    <view class="legal-hero-image-wrap"><image class="hero-icon" src="{{heroShieldSrc}}" mode="aspectFit" aria-hidden="true"></image></view>
   </view>
 
   <view class="plain-summary">
@@ -45,14 +45,13 @@
   </view>
 
   <view class="action-card">
-    <button class="primary-action" bindtap="openPlatformPrivacy"><text>微信平台隐私指引</text><text>›</text></button>
-    <button class="secondary-action" bindtap="copyPolicy"><text>复制全部文字</text><text>›</text></button>
-    <button class="secondary-action" open-type="contact" show-message-card="true"><text>联系微信客服</text><text>›</text></button>
-    <button class="member-action" bindtap="openMember"><text>返回会员页</text><text>›</text></button>
+    <button class="primary-action" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openPlatformPrivacy"><text>微信平台隐私指引</text><text>›</text></button>
+    <button class="secondary-action" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="copyPolicy"><text>复制全部文字</text><text>›</text></button>
+    <button class="secondary-action" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" open-type="contact" show-message-card="true"><text>联系微信客服</text><text>›</text></button>
   </view>
 
   <view class="page-nav">
-    <view class="page-nav-button" bindtap="openMember" hover-class="tap-active" aria-role="button" aria-label="返回上一页">‹ 返回上页</view>
-    <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" aria-role="button" aria-label="回到首页">回到首页</view>
+    <view class="page-nav-button" bindtap="openMember" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="返回上一页">‹ 上一页</view>
+    <view class="page-nav-button" bindtap="goHome" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="回到首页">回到首页</view>
   </view>
 </view>

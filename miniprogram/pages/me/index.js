@@ -14,6 +14,15 @@ const { track } = require("../../utils/analytics");
 const { meUiIcons, toDataUri } = require("../../utils/svg-charts");
 
 const ICONS = meUiIcons();
+// 仅向页面 data 注入实际渲染的 6 个图标（裁剪 11 个共 8.0 KB 死图标，含 3.36 KB 首页头图）
+const VIP_ICONS = {
+  crownEmblem: ICONS.crownEmblem,
+  wheatLeft: ICONS.wheatLeft,
+  wheatRight: ICONS.wheatRight,
+  trustPay: ICONS.trustPay,
+  trustRefund: ICONS.trustRefund,
+  trustData: ICONS.trustData,
+};
 const LADDER_CACHE_KEY = "wangchao_community_ladder_v1";
 const VIP_CACHE_KEY = "wangchao_community_vip_v1";
 const COLD_START_THRESHOLD = 20;
@@ -126,7 +135,7 @@ function buildLadderState(paidCount) {
   const priceCny = stepPriceCny(n);
   const nextPriceCny = stepPriceCny(n + 1);
   const seatNumber = n + 1;
-  const coverage = COMMUNITY.dataCoverageText || "覆盖 106只港股 · 50只美A核心 · 15家顶级机构";
+  const coverage = COMMUNITY.dataCoverageText || "覆盖 108只港股 · 60+美A核心 · 15家顶级机构";
 
   let ladderSteps;
   if (n === 0) {
@@ -227,7 +236,7 @@ Page({
   data: {
     displayMode: getDisplayMode(),
     heroMountainsSrc: HERO_MOUNTAINS_SVG,
-    vipIcons: ICONS,
+    vipIcons: VIP_ICONS,
     navIcons: {
       homeOff: ICONS.navHomeOff,
       meOn: ICONS.navMeOn,
@@ -283,20 +292,31 @@ Page({
 
   onLoad() {
     const offer = OFFERS.find((x) => x && x.id === "paid-group");
-    const cachedCount = peekCachedJoinedCount();
+    const memStatus = community.peekCachedStatus ? community.peekCachedStatus() : null;
+    const memJoined = memStatus && Number.isInteger(Number(memStatus.joinedCount)) && Number(memStatus.joinedCount) >= 0
+      ? Number(memStatus.joinedCount)
+      : null;
+    const cachedCount = memJoined !== null ? memJoined : peekCachedJoinedCount();
     const cachedVip = peekCachedVip();
     const isIos = Boolean(community.isIosPlatform && community.isIosPlatform());
-    const vText = formatCodeText(community.getVisitorCode ? community.getVisitorCode() : "");
+    const vText = formatCodeText(
+      (memStatus && memStatus.visitorCode)
+        || (community.getVisitorCode ? community.getVisitorCode() : ""),
+    );
     const initPatch = {
       displayMode: getDisplayMode(),
       isIos,
-      consultOnlyMode: !this.data.paymentEnabled,
+      consultOnlyMode: memStatus ? memStatus.paymentEnabled === false : !this.data.paymentEnabled,
       consultWechat: (offer && offer.copy) || "",
       visitorCodeText: vText,
       ...buildLadderState(cachedCount),
       countdownText: formatPromoCountdown(),
     };
-    if (cachedVip && cachedVip.paid) {
+    const memPaid = Boolean(memStatus && memStatus.order && memStatus.order.paid && !memStatus.verificationPending);
+    if (memPaid) {
+      initPatch.joinedGroup = true;
+      if (memStatus.order.orderId) initPatch.orderId = memStatus.order.orderId;
+    } else if (cachedVip && cachedVip.paid) {
       initPatch.joinedGroup = true;
       if (cachedVip.orderId) initPatch.orderId = cachedVip.orderId;
     }
@@ -360,14 +380,9 @@ Page({
     if (this._payPollTimer) clearTimeout(this._payPollTimer);
   },
 
+  // 消除串行 ensureLogin -> 丢弃 -> communityStatus 双 RTT，单次请求同时回传身份、资料与实时席位
   syncIdentityAndStatus() {
-    const loginTask = community.ensureLogin ? community.ensureLogin() : Promise.resolve(null);
-    return loginTask.then((authRes) => {
-      if (authRes) {
-        this.applyRemoteProfile(authRes.profile, authRes.visitorCode);
-      }
-      return this.refreshGroupState(false);
-    }).catch(() => this.refreshGroupState(false));
+    return this.refreshGroupState(false);
   },
 
   applyRemoteProfile(remoteProfile, rawVisitorCode) {
@@ -685,6 +700,8 @@ Page({
   },
 
   saveProfileSheet() {
+    if (this._savingProfile) return;
+    this._savingProfile = true;
     const vText = this.data.visitorCodeText || formatCodeText(community.getVisitorCode && community.getVisitorCode());
     const saved = writeQuickProfile({
       connected: true,
@@ -703,7 +720,9 @@ Page({
       contactFocus: false,
       inputActive: false,
     });
-    this.pushCloudProfile(true);
+    Promise.resolve(this.pushCloudProfile(true)).finally(() => {
+      this._savingProfile = false;
+    });
     if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
       wx.showToast({ title: "资料已同步", icon: "success" });
     }
@@ -744,7 +763,7 @@ Page({
   },
 
   async buyDirect() {
-    if (this.data.paying) return;
+    if (this._payLock || this.data.paying) return;
     if (this.data.joinedGroup) {
       this.openPaidQr();
       return;
@@ -753,69 +772,77 @@ Page({
       this.openConsultQrModal();
       return;
     }
-    const hadSeatBefore = Boolean(this.data.seatReady && this.data.joinedCount !== null);
-    const priceBefore = this.data.priceCny;
-    if (!this._statusResolved || !hadSeatBefore || this.data.checking) {
-      const canLoad = typeof wx !== "undefined" && typeof wx.showLoading === "function";
-      if (canLoad) wx.showLoading({ title: "正在核对实时席位", mask: true });
-      try {
-        await (this._statusPromise || this.refreshGroupState(false));
-      } finally {
-        if (canLoad && typeof wx.hideLoading === "function") {
-          try { wx.hideLoading(); } catch (_) {}
+    this._payLock = true;
+    try {
+      const hadSeatBefore = Boolean(this.data.seatReady && this.data.joinedCount !== null);
+      const priceBefore = this.data.priceCny;
+      if (!this._statusResolved || !hadSeatBefore || this.data.checking) {
+        const canLoad = typeof wx !== "undefined" && typeof wx.showLoading === "function";
+        if (canLoad) wx.showLoading({ title: "正在核对实时席位", mask: true });
+        try {
+          await (this._statusPromise || this.refreshGroupState(false));
+        } finally {
+          if (canLoad && typeof wx.hideLoading === "function") {
+            try { wx.hideLoading(); } catch (_) {}
+          }
         }
       }
-    }
-    if (this.data.joinedGroup) {
-      this.openPaidQr();
-      return;
-    }
-    if (this.data.consultOnlyMode) {
-      this.openConsultQrModal();
-      return;
-    }
-    if (!this.data.seatReady || this.data.joinedCount === null) {
-      if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
-        wx.showToast({ title: "网络同步中，请稍后再试", icon: "none" });
+      if (this.data.joinedGroup) {
+        this.openPaidQr();
+        return;
       }
-      return;
-    }
-    const confirmedSeat = await this.confirmSeatIfChanged(hadSeatBefore, priceBefore);
-    if (!confirmedSeat) return;
+      if (this.data.consultOnlyMode) {
+        this.openConsultQrModal();
+        return;
+      }
+      if (!this.data.seatReady || this.data.joinedCount === null) {
+        if (typeof wx !== "undefined" && typeof wx.showToast === "function") {
+          wx.showToast({ title: "网络同步中，请稍后再试", icon: "none" });
+        }
+        return;
+      }
+      const confirmedSeat = await this.confirmSeatIfChanged(hadSeatBefore, priceBefore);
+      if (!confirmedSeat) return;
 
-    track("pay_click", {
-      page: "me",
-      price: this.data.priceCny,
-      seat: this.data.seatNumber,
-    });
-
-    // Bug-1: JSAPI 暂不可用但官方扫码直付就绪时，直接静默跳转官方扫码页，杜绝报错弹窗
-    if (!this.data.jsapiReady && this.data.nativeQrReady) {
-      openPage("/pages/qr-pay/index?entry=me_annual");
-      return;
-    }
-
-    this.setData({ paying: true });
-    try {
-      const res = await community.startMembershipPayment({
-        entry: "me_annual",
-        termsVersion: COMMUNITY.termsVersion,
-        wxNickname: this.data.wxNick,
-        wxContact: this.data.wxContact,
-        consultWechat: this.data.consultWechat,
-        onSuccess: async () => {
-          await this.refreshGroupState(true);
-        },
+      track("pay_click", {
+        page: "me",
+        price: this.data.priceCny,
+        seat: this.data.seatNumber,
       });
-      if (!res || !res.ok) {
-        track("pay_cancel", {
-          reason: res && res.cancelled ? "user_cancel" : (res && res.channelDown ? "channel_unavailable" : (res && res.iosBlocked ? "ios_blocked" : "pay_error")),
-          ios: Boolean(res && res.iosBlocked),
-          message: String((res && res.message) || "").slice(0, 80),
+
+      // Bug-1: JSAPI 暂不可用但官方扫码直付就绪时，直接静默跳转官方扫码页，杜绝报错弹窗
+      if (!this.data.jsapiReady && this.data.nativeQrReady) {
+        openPage("/pages/qr-pay/index?entry=me_annual");
+        return;
+      }
+
+      this.setData({ paying: true });
+      try {
+        const res = await community.startMembershipPayment({
+          entry: "me_annual",
+          termsVersion: COMMUNITY.termsVersion,
+          wxNickname: this.data.wxNick,
+          wxContact: this.data.wxContact,
+          consultWechat: this.data.consultWechat,
+          onSuccess: async (orderId, confirmed) => {
+            if (confirmed) {
+              this.setData({ joinedGroup: true, orderId: orderId || this.data.orderId, showQr: true });
+            }
+            await this.refreshGroupState(!confirmed);
+          },
         });
+        if (!res || !res.ok) {
+          track("pay_cancel", {
+            reason: res && res.cancelled ? "user_cancel" : (res && res.channelDown ? "channel_unavailable" : (res && res.iosBlocked ? "ios_blocked" : "pay_error")),
+            ios: Boolean(res && res.iosBlocked),
+            message: String((res && res.message) || "").slice(0, 80),
+          });
+        }
+      } finally {
+        this.setData({ paying: false });
       }
     } finally {
-      this.setData({ paying: false });
+      this._payLock = false;
     }
   },
 
@@ -841,10 +868,9 @@ Page({
       this.setData({
         showConsultQr: true,
         consultQrRemark: "望岳交流",
-        consultQrHint: "备注「望岳交流」，添加即可进群交流与预约线下见面",
+        consultQrHint: "进群交流 · 1v1 答疑 · 深圳线下见面",
       });
       track("offer_qr_open", { id: "paid-group", from: "me_free" });
-      this.copyConsultWechat(true);
       return;
     }
     this.copyConsultWechat(false);
@@ -857,10 +883,9 @@ Page({
       this.setData({
         showConsultQr: true,
         consultQrRemark: remark,
-        consultQrHint: `备注「${remark}」，添加岳老师预约家族全流程陪跑与深圳线下见面`,
+        consultQrHint: "预约家族全流程 1v1 陪跑 · 深圳线下见面",
       });
       track("offer_qr_open", { id: "paid-group", from: "me_full_process" });
-      this.copyConsultWechat(true, `已复制微信号，添加请备注「${remark}」`);
       return;
     }
     this.copyConsultWechat(false, `已复制微信号，添加请备注「${remark}」`);

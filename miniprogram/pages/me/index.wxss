@@ -510,8 +510,10 @@
   gap: 16rpx;
   padding: 22rpx 24rpx;
   border-radius: 22rpx;
-  background: linear-gradient(180deg, #FFFDF8 0%, #FBF4E4 100%);
-  border: 1rpx solid rgba(197, 160, 89, 0.48);
+  background: #FFFFFF;
+  border: 1rpx solid rgba(197, 160, 89, 0.34);
+  border-left: 6rpx solid #C89B5E;
+  box-shadow: 0 6rpx 18rpx rgba(16, 43, 72, 0.035);
 }
 
 .me-yue-main {
@@ -1068,72 +1070,6 @@ button.ps-avatar-card:not([size='mini']) {
   padding: 8rpx 20rpx;
 }
 
-.qr-overlay {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 90;
-  background: rgba(10, 24, 44, 0.62);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40rpx;
-}
-
-.qr-dialog {
-  width: 100%;
-  max-width: 560rpx;
-  padding: 36rpx 32rpx 28rpx;
-  border-radius: 28rpx;
-  background: #ffffff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16rpx;
-}
-
-.qr-title {
-  color: #102B48;
-  font-size: 30rpx;
-  font-weight: 800;
-  text-align: center;
-}
-
-.qr-image {
-  width: 420rpx;
-  border-radius: 16rpx;
-}
-
-.qr-remark-pill {
-  padding: 8rpx 22rpx;
-  border-radius: 999rpx;
-  background: #FBF4E4;
-  border: 1rpx solid rgba(197, 160, 89, 0.45);
-  color: #8C631E;
-  font-size: 23rpx;
-  font-weight: 800;
-  text-align: center;
-}
-
-.qr-hint {
-  color: #475569;
-  font-size: 24rpx;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.qr-close {
-  margin-top: 6rpx;
-  padding: 12rpx 44rpx;
-  border-radius: 999rpx;
-  background: #EDF2F8;
-  color: #102B48;
-  font-size: 25rpx;
-  font-weight: 740;
-}
-
 .home-me-bar {
   position: fixed;
   left: 0;
@@ -1205,3 +1141,22 @@ button.ps-avatar-card:not([size='mini']) {
     border-radius: 0 0 28px 28px;
   }
 }
+
+.mode-large .vh-title { font-size: 46rpx; }
+.mode-large .vh-sub { font-size: 28rpx; }
+.mode-large .vp-title,
+.mode-large .mem-progress-title,
+.mode-large .me-yue-title { font-size: 32rpx; }
+.mode-large .vp-sub,
+.mode-large .mem-progress-sub,
+.mode-large .vpc-sub,
+.mode-large .vpc-sub-meta,
+.mode-large .me-yue-sub,
+.mode-large .mft-sub,
+.mode-large .wx-sub { font-size: 27rpx; }
+.mode-large .vip-cta-btn { height: 100rpx; line-height: 100rpx; font-size: 33rpx; }
+.mode-large .alt-pay-txt,
+.mode-large .me-sub-link,
+.mode-large .me-legal-link,
+.mode-large .vt-title,
+.mode-large .hd-txt { font-size: 27rpx; }

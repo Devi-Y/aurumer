@@ -25,7 +25,24 @@ const MARKET_TAG = {
   a: "A股",
   gold: "黄金",
   guru: "名人",
+  "guru-stock": "重仓",
 };
+
+const GURU_STOCK_SEARCH_ENTRIES = [
+  { id: "0700.HK", name: "腾讯控股", code: "0700.HK", market: "hk", alias: "腾讯 00700 tencent tx txkg" },
+  { id: "BABA", name: "阿里巴巴", code: "BABA", market: "us", alias: "阿里 alibaba ali albb" },
+  { id: "9988.HK", name: "阿里巴巴-W", code: "9988.HK", market: "hk", alias: "阿里 阿里港股 09988 alibaba ali" },
+  { id: "PDD", name: "拼多多", code: "PDD", market: "us", alias: "拼多多 pinduoduo pdd" },
+  { id: "MU", name: "美光科技", code: "MU", market: "us", alias: "美光 micron mgkj" },
+  { id: "BAC", name: "美国银行", code: "BAC", market: "us", alias: "美银 bank of america mgyh" },
+  { id: "300750.SZ", name: "宁德时代", code: "300750.SZ", market: "a", alias: "宁王 宁德 300750 catl ndsd" },
+  { id: "2318.HK", name: "中国平安", code: "2318.HK", market: "hk", alias: "平安 平安港股 02318 zgpa pingan" },
+  { id: "AXP", name: "美国运通", code: "AXP", market: "us", alias: "运通 amex american express mgyt" },
+  { id: "KO", name: "可口可乐", code: "KO", market: "us", alias: "可乐 coca cola kkkl" },
+  { id: "600519.SH", name: "贵州茅台", code: "600519.SH", market: "a", alias: "茅台 600519 gzmt maotai" },
+  { id: "0981.HK", name: "中芯国际", code: "0981.HK", market: "hk", alias: "中芯 00981 smic zxgj" },
+  { id: "3690.HK", name: "美团-W", code: "3690.HK", market: "hk", alias: "美团 03690 meituan mt" },
+];
 
 const CORE_ENTRIES = [
   {
@@ -174,6 +191,19 @@ const SEARCH_ALIASES = {
   "chinaamc-largecap": "华夏大盘 华夏 王亚伟 hx",
   "fullgoal-tianhui": "富国天惠 富国 朱少醒 fg",
   "xq-herun": "兴全合润 兴全 谢治宇 xq",
+  "0700.HK": "腾讯 00700 tencent tx txkg",
+  BABA: "阿里 alibaba ali albb",
+  "9988.HK": "阿里 阿里港股 09988 alibaba ali",
+  PDD: "拼多多 pinduoduo pdd",
+  MU: "美光 micron mgkj",
+  BAC: "美银 bank of america mgyh",
+  "300750.SZ": "宁王 宁德 300750 catl ndsd",
+  "2318.HK": "平安 平安港股 02318 zgpa pingan",
+  AXP: "运通 amex american express mgyt",
+  KO: "可乐 coca cola kkkl",
+  "600519.SH": "茅台 600519 gzmt maotai",
+  "0981.HK": "中芯 00981 smic zxgj",
+  "3690.HK": "美团 03690 meituan mt",
   track: "黄金 沪金 上海金 国际金 au9999 comex hj shj",
 };
 
@@ -310,6 +340,10 @@ function buildSearchIndex(snapshot) {
       figure = raw.assetType === "fund" ? `¥${Number(raw.currentPrice).toFixed(3)}` : `¥${Number(raw.currentPrice).toFixed(2)}`;
     } else if (market === "hk" && item.badge) figure = String(item.badge);
     else if (market === "guru" && raw.reportDate) figure = String(raw.reportDate).slice(0, 10);
+    else if (market === "guru-stock" && Number.isFinite(Number(raw.price))) {
+      const pfx = raw.currencyPrefix || (raw.currency === "HKD" || raw.market === "hk" ? "HK$" : (raw.currency === "CNY" || raw.market === "a" ? "¥" : "$"));
+      figure = `${pfx}${Number(raw.price).toFixed(2)}`;
+    }
     const alias = SEARCH_ALIASES[normId]
       || SEARCH_ALIASES[normId.toLowerCase()]
       || SEARCH_ALIASES[normId.toUpperCase()]
@@ -363,12 +397,27 @@ function buildSearchIndex(snapshot) {
       pushItem("a", { id: quote.code, name: quote.name, code: quote.code, raw: quote });
     }
   }
+  const gqMap = (snapshot && snapshot.guruQuotes) || {};
+  for (const [sym, q] of Object.entries(gqMap)) {
+    if (!q || !sym) continue;
+    const gId = String(q.symbol || sym).trim().toUpperCase();
+    pushItem("guru-stock", {
+      id: gId,
+      name: q.name || q.shortName || gId,
+      code: gId,
+      raw: q,
+    });
+  }
   return rows;
 }
 
 function enrichPrebakedSearchRows(prebakedRows, snapshot) {
   const seen = new Set();
   const out = [];
+  const isLazy = Boolean(snapshot && snapshot.__isLazySharded);
+  const loadedShards = Array.isArray(snapshot && snapshot.__loadedShardNames) ? snapshot.__loadedShardNames : [];
+  const canReadUs = Boolean(snapshot && (!isLazy || loadedShards.includes("us")));
+  const canReadGuru = Boolean(snapshot && (!isLazy || loadedShards.includes("guru")));
   for (const row of prebakedRows || []) {
     if (!row || !row.key) continue;
     seen.add(row.key);
@@ -381,19 +430,22 @@ function enrichPrebakedSearchRows(prebakedRows, snapshot) {
       const extra = alias.toLowerCase();
       out.push({
         ...row,
-        primaryHay: `${row.primaryHay || ""} ${extra}`.trim(),
+        ...(row.primaryHay ? { primaryHay: `${row.primaryHay} ${extra}`.trim() } : {}),
         haystack: `${row.haystack || ""} ${extra}`.trim(),
       });
     } else {
       out.push(row);
     }
   }
-  const addExtra = (market, id, name, code, figure) => {
+  const addExtra = (market, id, name, code, figure, extraAlias = "") => {
     const normId = market === "a" ? String(id).replace(/\.(SH|SZ)$/i, "").toUpperCase() : String(id);
     const key = `${market}:${normId}`;
     if (seen.has(key)) return;
     seen.add(key);
-    const alias = SEARCH_ALIASES[normId] || SEARCH_ALIASES[normId.toLowerCase()] || SEARCH_ALIASES[normId.toUpperCase()] || "";
+    const alias = [
+      SEARCH_ALIASES[normId] || SEARCH_ALIASES[normId.toLowerCase()] || SEARCH_ALIASES[normId.toUpperCase()] || "",
+      extraAlias,
+    ].filter(Boolean).join(" ");
     const primaryHay = `${name} ${code} ${alias}`.toLowerCase();
     out.push({
       key,
@@ -409,7 +461,7 @@ function enrichPrebakedSearchRows(prebakedRows, snapshot) {
     });
   };
   for (const [sym, nm] of [["SPX", "标普500指数"], ["IXIC", "纳斯达克综合指数"], ["DJI", "道琼斯工业指数"]]) {
-    const idx = snapshot?.globalMarkets?.indices?.[sym.toLowerCase()];
+    const idx = canReadUs ? snapshot?.globalMarkets?.indices?.[sym.toLowerCase()] : null;
     const fig = idx && Number.isFinite(Number(idx.price))
       ? Number(idx.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
       : "";
@@ -417,6 +469,22 @@ function enrichPrebakedSearchRows(prebakedRows, snapshot) {
   }
   for (const [code, nm] of [["515180.SH", "易方达中证红利ETF"], ["512890.SH", "华泰柏瑞中证红利低波ETF"], ["510880.SH", "华泰柏瑞上证红利ETF"]]) {
     addExtra("a", code.slice(0, 6), nm, code, "");
+  }
+  const liveGq = canReadGuru ? ((snapshot && snapshot.guruQuotes) || {}) : {};
+  for (const entry of GURU_STOCK_SEARCH_ENTRIES) {
+    const q = liveGq[entry.id];
+    const fig = q && Number.isFinite(Number(q.price))
+      ? `${q.currency === "HKD" || entry.market === "hk" ? "HK$" : (q.currency === "CNY" || entry.market === "a" ? "¥" : "$")}${Number(q.price).toFixed(2)}`
+      : "";
+    addExtra("guru-stock", entry.id, (q && q.name) || entry.name, entry.code, fig, entry.alias);
+  }
+  for (const [sym, q] of Object.entries(liveGq)) {
+    if (!q || !sym) continue;
+    const gId = String(q.symbol || sym).trim().toUpperCase();
+    const fig = Number.isFinite(Number(q.price))
+      ? `${q.currency === "HKD" || q.market === "hk" ? "HK$" : (q.currency === "CNY" || q.market === "a" ? "¥" : "$")}${Number(q.price).toFixed(2)}`
+      : "";
+    addExtra("guru-stock", gId, q.name || q.shortName || gId, gId, fig);
   }
   return out;
 }
@@ -483,9 +551,19 @@ Page({
     if (typeof wx !== "undefined" && wx && typeof wx.canIUse === "function" && typeof setTimeout === "function") {
       setTimeout(() => {
         this.refreshAnswers(undefined, false, true);
-      }, 1200);
+      }, 350);
     } else {
       this.refreshAnswers(undefined, false, true);
+    }
+  },
+  onUnload() {
+    if (this._searchDebounceTimer && typeof clearTimeout === "function") {
+      clearTimeout(this._searchDebounceTimer);
+      this._searchDebounceTimer = null;
+    }
+    if (this._missTimer && typeof clearTimeout === "function") {
+      clearTimeout(this._missTimer);
+      this._missTimer = null;
     }
   },
   onShow() {
@@ -551,10 +629,10 @@ Page({
     try {
       const prebaked = require("../../data/search-index");
       if (prebaked && Array.isArray(prebaked.rows) && prebaked.rows.length > 0) {
-        if (!this._snapshot || !prebaked.updatedAt || prebaked.updatedAt === this._snapshot.updatedAt) {
-          this._searchIndex = enrichPrebakedSearchRows(prebaked.rows, this._snapshot);
-          return this._searchIndex;
-        }
+        // 懒分片快照下即使 boot.json 刷新了 updatedAt，也直接复用预烘焙索引并增量补齐，
+        // 绝不因时间戳不同步而在首次聚焦搜索框时同步引爆全部 5 个懒分片（724KB）。
+        this._searchIndex = enrichPrebakedSearchRows(prebaked.rows, this._snapshot);
+        return this._searchIndex;
       }
     } catch (_) {}
     if (!this._snapshot) {
@@ -581,23 +659,32 @@ Page({
     }
     const query = String(rawQuery || "").trim();
     if (!query) {
-      this.setData({ searchQuery: "", searchResults: [] });
+      setDataIfChanged(this, { searchQuery: "", searchResults: [] });
       return [];
     }
     const indexRows = this.ensureSearchIndex();
     const q = query.toLowerCase();
     const matches = indexRows
       .filter((row) => row.haystack.includes(q))
-      .sort((a, b) => Number(b.primaryHay.includes(q)) - Number(a.primaryHay.includes(q)))
+      .sort((a, b) => Number((b.primaryHay || b.haystack).includes(q)) - Number((a.primaryHay || a.haystack).includes(q)))
       .slice(0, 8)
       .map((row) => {
-        if (row.market === "guru" && !row.primaryHay.includes(q) && row.holdingNames.length) {
+        let figure = row.figure || "";
+        if (row.market === "guru" && !(row.primaryHay || row.haystack).includes(q) && Array.isArray(row.holdingNames) && row.holdingNames.length) {
           const hit = row.holdingNames.find((h) => h.hay.includes(q));
-          if (hit) return { ...row, figure: `重仓 ${hit.short}` };
+          if (hit) figure = `重仓 ${hit.short}`;
         }
-        return row;
+        return {
+          key: row.key,
+          market: row.market,
+          marketTag: row.marketTag,
+          id: row.id,
+          name: row.name,
+          code: row.code || "",
+          figure,
+        };
       });
-    this.setData({ searchQuery: query, searchResults: matches, searchFocused: true });
+    setDataIfChanged(this, { searchQuery: query, searchResults: matches, searchFocused: true });
     if (
       matches.length === 0 &&
       query.length >= 2 &&
@@ -615,15 +702,39 @@ Page({
     return matches;
   },
   onSearchInput(event) {
-    this.runSearch((event.detail && event.detail.value) || "");
+    const val = (event.detail && event.detail.value) || "";
+    this._pendingSearchQuery = val;
+    if (this._searchDebounceTimer && typeof clearTimeout === "function") {
+      clearTimeout(this._searchDebounceTimer);
+      this._searchDebounceTimer = null;
+    }
+    if (!String(val).trim()) {
+      this.runSearch("");
+      return;
+    }
+    if (typeof setTimeout === "function") {
+      this._searchDebounceTimer = setTimeout(() => {
+        this._searchDebounceTimer = null;
+        this.runSearch(this._pendingSearchQuery);
+      }, 80);
+    } else {
+      this.runSearch(val);
+    }
   },
   onSearchSubmit() {
-    const q = this.data.searchQuery;
+    if (this._searchDebounceTimer && typeof clearTimeout === "function") {
+      clearTimeout(this._searchDebounceTimer);
+      this._searchDebounceTimer = null;
+    }
+    const q = String(this._pendingSearchQuery != null ? this._pendingSearchQuery : this.data.searchQuery || "").trim();
+    this._pendingSearchQuery = null;
     if (!q) {
       this.setData({ searchFocused: true });
       return;
     }
-    const matches = this.data.searchResults.length ? this.data.searchResults : this.runSearch(q);
+    const matches = (q === this.data.searchQuery && this.data.searchResults.length)
+      ? this.data.searchResults
+      : this.runSearch(q);
     if (matches.length) {
       const top = matches[0];
       recordSearchHistory({ name: top.name, market: top.market, id: top.id });
@@ -652,7 +763,12 @@ Page({
     this.syncQuickState();
   },
   clearSearch() {
-    this.setData({ searchQuery: "", searchResults: [], searchFocused: false });
+    this._pendingSearchQuery = "";
+    if (this._searchDebounceTimer && typeof clearTimeout === "function") {
+      clearTimeout(this._searchDebounceTimer);
+      this._searchDebounceTimer = null;
+    }
+    setDataIfChanged(this, { searchQuery: "", searchResults: [], searchFocused: true });
   },
   openSearchResult(event) {
     const { market, id, name } = event.currentTarget.dataset;

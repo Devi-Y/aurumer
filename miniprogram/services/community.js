@@ -5,14 +5,22 @@ try { OFFERS = require("../config/offers"); } catch (_) { OFFERS = []; }
 const SESSION_KEY = "wangyue_pay_v3_session_v1";
 const VISITOR_CODE_KEY = "wangyue_visitor_code_v1";
 const REMOTE_OFFERS_KEY = "wangyue_remote_offers_v1";
+const VIP_CACHE_KEY = "wangchao_community_vip_v1";
+const LADDER_CACHE_KEY = "wangchao_community_ladder_v1";
 const ANON_KEY = "aurum_anon_id_v1";
-const CONFIRM_TRIES = 5;
-const CONFIRM_GAP_MS = 1000;
+const CONFIRM_TRIES = 6;
+const CONFIRM_GAP_MS = 650;
+const STATUS_CACHE_TTL_MS = 15000;
 
 let loginPromise = null;
+let statusInflightPromise = null;
+let lastStatusMem = null;
 let http404CooldownUntil = 0;
 let remoteOffersMem = null;
 let anonIdMem = "";
+let iosPlatformMem = null;
+let sessionTokenMem = null;
+let visitorCodeMem = null;
 
 function hasHttpPayApi() {
   if (http404CooldownUntil > Date.now()) return false;
@@ -27,15 +35,22 @@ function hasHttpPayApi() {
 }
 
 function isIosPlatform() {
+  if (iosPlatformMem !== null) return iosPlatformMem;
   try {
     if (typeof wx !== "undefined" && wx) {
       if (typeof wx.getDeviceInfo === "function") {
         const dev = wx.getDeviceInfo();
-        if (dev && typeof dev.platform === "string") return dev.platform.toLowerCase() === "ios";
+        if (dev && typeof dev.platform === "string") {
+          iosPlatformMem = dev.platform.toLowerCase() === "ios";
+          return iosPlatformMem;
+        }
       }
       if (typeof wx.getSystemInfoSync === "function") {
         const sys = wx.getSystemInfoSync();
-        if (sys && typeof sys.platform === "string") return sys.platform.toLowerCase() === "ios";
+        if (sys && typeof sys.platform === "string") {
+          iosPlatformMem = sys.platform.toLowerCase() === "ios";
+          return iosPlatformMem;
+        }
       }
     }
   } catch (_) {}
@@ -56,15 +71,19 @@ function formatVisitorCode(raw) {
 }
 
 function readPaySession() {
+  if (typeof sessionTokenMem === "string" && sessionTokenMem) return sessionTokenMem;
   try {
     if (typeof wx !== "undefined" && typeof wx.getStorageSync === "function") {
-      return String(wx.getStorageSync(SESSION_KEY) || "");
+      const val = String(wx.getStorageSync(SESSION_KEY) || "");
+      if (val) sessionTokenMem = val;
+      return val;
     }
   } catch (_) {}
   return "";
 }
 
 function writePaySession(token) {
+  sessionTokenMem = token ? String(token) : "";
   try {
     if (typeof wx !== "undefined" && typeof wx.setStorageSync === "function") {
       if (token) wx.setStorageSync(SESSION_KEY, String(token));
@@ -74,10 +93,14 @@ function writePaySession(token) {
 }
 
 function getVisitorCode() {
+  if (typeof visitorCodeMem === "string" && visitorCodeMem) return visitorCodeMem;
   try {
     if (typeof wx !== "undefined" && typeof wx.getStorageSync === "function") {
       const saved = normalizeCodeHex(wx.getStorageSync(VISITOR_CODE_KEY));
-      if (saved) return saved;
+      if (saved) {
+        visitorCodeMem = saved;
+        return saved;
+      }
     }
   } catch (_) {}
   return "";
@@ -120,11 +143,68 @@ function getAnonFallbackId() {
 function writeVisitorCode(code) {
   const hex = normalizeCodeHex(code);
   if (!hex) return;
+  visitorCodeMem = hex;
   try {
     if (typeof wx !== "undefined" && typeof wx.setStorageSync === "function") {
       wx.setStorageSync(VISITOR_CODE_KEY, hex);
     }
   } catch (_) {}
+}
+
+function persistStatusCaches(payload) {
+  if (!payload || typeof payload !== "object") return;
+  if (typeof wx === "undefined" || typeof wx.setStorageSync !== "function") return;
+  const joinedRaw = Number(payload.joinedCount);
+  if (payload.joinedCount !== null && payload.joinedCount !== undefined && Number.isInteger(joinedRaw) && joinedRaw >= 0) {
+    try {
+      wx.setStorageSync(LADDER_CACHE_KEY, { joinedCount: joinedRaw, at: Date.now() });
+    } catch (_) {}
+  }
+  if (Object.prototype.hasOwnProperty.call(payload, "order") || payload.isPaid === true) {
+    const ord = payload.order || null;
+    const isPaid = Boolean((payload.isPaid === true || (ord && ord.paid)) && !payload.verificationPending);
+    const oid = isPaid && ord && typeof ord.orderId === "string" ? ord.orderId : "";
+    try {
+      wx.setStorageSync(VIP_CACHE_KEY, { paid: isPaid, orderId: oid, at: Date.now() });
+    } catch (_) {}
+  }
+}
+
+function writeOptimisticVip(orderId, order = null, joinedCount = null) {
+  if (typeof wx === "undefined" || typeof wx.setStorageSync !== "function") return;
+  const oid = String((order && order.orderId) || orderId || "");
+  try {
+    wx.setStorageSync(VIP_CACHE_KEY, {
+      paid: true,
+      orderId: oid,
+      optimistic: true,
+      at: Date.now(),
+    });
+  } catch (_) {}
+  if (joinedCount !== null && joinedCount !== undefined) {
+    const jc = Number(joinedCount);
+    if (Number.isInteger(jc) && jc >= 0) {
+      try {
+        wx.setStorageSync(LADDER_CACHE_KEY, { joinedCount: jc, at: Date.now() });
+      } catch (_) {}
+    }
+  }
+  if (lastStatusMem && lastStatusMem.data) {
+    lastStatusMem = {
+      data: {
+        ...lastStatusMem.data,
+        verificationPending: false,
+        order: { ...(lastStatusMem.data.order || {}), ...(order || {}), paid: true, orderId: oid || (lastStatusMem.data.order && lastStatusMem.data.order.orderId) || "" },
+      },
+      at: Date.now(),
+    };
+  }
+}
+
+function peekCachedStatus(maxAgeMs = STATUS_CACHE_TTL_MS) {
+  if (!lastStatusMem || !lastStatusMem.data) return null;
+  if (Date.now() - lastStatusMem.at > maxAgeMs) return null;
+  return lastStatusMem.data;
 }
 
 function readCachedRemoteOffers() {
@@ -222,7 +302,8 @@ async function callHttpPayOnce(action, data = {}, forceFreshLogin = false) {
   }
   let sessionToken = forceFreshLogin ? "" : readPaySession();
   let wxCode = "";
-  if (!sessionToken || action === "authLogin") {
+  // 已有有效 365 天 sessionToken 时跳过冗余 wx.login()（省 150-300ms）
+  if (!sessionToken) {
     wxCode = await getWxLoginCode();
   }
   const headers = { "content-type": "application/json" };
@@ -235,11 +316,15 @@ async function callHttpPayOnce(action, data = {}, forceFreshLogin = false) {
     wx.request({
       url,
       method: "POST",
-      timeout: 10000,
+      timeout: 8000,
       header: headers,
       data: reqBody,
       success: resolve,
-      fail: reject,
+      fail: (err) => {
+        const netErr = err instanceof Error ? err : new Error((err && (err.errMsg || err.message)) || "网络波动");
+        netErr.isTransientNetwork = true;
+        reject(netErr);
+      },
     });
   });
   const statusCode = Number(response && response.statusCode) || 200;
@@ -253,7 +338,11 @@ async function callHttpPayOnce(action, data = {}, forceFreshLogin = false) {
     if (statusCode === 404) http404CooldownUntil = Date.now() + 60_000;
     const err = new Error("支付通道同步中");
     err.code = `HTTP_${statusCode}`;
+    err.statusCode = statusCode;
     err.channelUnavailable = true;
+    if (statusCode === 502 || statusCode === 503 || statusCode === 504) {
+      err.isTransientNetwork = true;
+    }
     throw err;
   }
   const result = response && response.data;
@@ -272,8 +361,14 @@ async function callHttpPayOnce(action, data = {}, forceFreshLogin = false) {
     writeVisitorCode(payload.visitorCode);
   }
   applyRemoteOffers(payload);
+  if (action === "communityStatus" || action === "authLogin") {
+    lastStatusMem = { data: payload, at: Date.now() };
+    persistStatusCaches(payload);
+  }
   return payload;
 }
+
+const IDEMPOTENT_RETRY_ACTIONS = new Set(["communityStatus", "authLogin", "orderStatus"]);
 
 async function callHttpPay(action, data = {}) {
   try {
@@ -283,6 +378,10 @@ async function callHttpPay(action, data = {}) {
       writePaySession("");
       return callHttpPayOnce(action, data, true);
     }
+    // 幂等查询遇瞬时网络重置 / 502-504 静默自动重试 1 次
+    if (err && err.isTransientNetwork && IDEMPOTENT_RETRY_ACTIONS.has(action)) {
+      return callHttpPayOnce(action, data, false);
+    }
     throw err;
   }
 }
@@ -291,11 +390,27 @@ async function callHttpPay(action, data = {}) {
 function ensureLogin(forceRefresh = false) {
   const existing = readPaySession();
   const cachedCode = getVisitorCode();
+  const cachedStatus = peekCachedStatus();
   if (!forceRefresh && existing && cachedCode) {
-    return Promise.resolve({ sessionToken: existing, visitorCode: cachedCode, profile: null });
+    return Promise.resolve({
+      sessionToken: existing,
+      visitorCode: cachedCode,
+      profile: (cachedStatus && cachedStatus.profile) || null,
+      status: cachedStatus || null,
+    });
   }
   if (!hasHttpPayApi()) {
-    return Promise.resolve({ sessionToken: existing, visitorCode: cachedCode, profile: null });
+    return Promise.resolve({ sessionToken: existing, visitorCode: cachedCode, profile: null, status: null });
+  }
+  if (!forceRefresh && statusInflightPromise) {
+    return statusInflightPromise
+      .then((res) => ({
+        sessionToken: (res && res.sessionToken) || readPaySession(),
+        visitorCode: normalizeCodeHex((res && res.visitorCode) || getVisitorCode()),
+        profile: (res && res.profile) || null,
+        status: res || null,
+      }))
+      .catch(() => ({ sessionToken: readPaySession(), visitorCode: getVisitorCode(), profile: null, status: null }));
   }
   if (loginPromise) return loginPromise;
   loginPromise = callHttpPay("authLogin")
@@ -305,11 +420,12 @@ function ensureLogin(forceRefresh = false) {
         sessionToken: (res && res.sessionToken) || readPaySession(),
         visitorCode: normalizeCodeHex((res && res.visitorCode) || getVisitorCode()),
         profile: (res && res.profile) || null,
+        status: res || null,
       };
     })
     .catch(() => {
       loginPromise = null;
-      return { sessionToken: readPaySession(), visitorCode: getVisitorCode(), profile: null };
+      return { sessionToken: readPaySession(), visitorCode: getVisitorCode(), profile: null, status: null };
     });
   return loginPromise;
 }
@@ -362,7 +478,22 @@ async function call(action, data = {}) {
   return callCloud(action, data);
 }
 
-function status() { return call("communityStatus"); }
+function status() {
+  if (statusInflightPromise) return statusInflightPromise;
+  const req = call("communityStatus").finally(() => {
+    if (statusInflightPromise === req) statusInflightPromise = null;
+  });
+  statusInflightPromise = req;
+  return req;
+}
+
+function fetchUnifiedStatus({ force = false } = {}) {
+  if (!force) {
+    const cached = peekCachedStatus();
+    if (cached) return Promise.resolve(cached);
+  }
+  return status();
+}
 
 async function getProfile() {
   if (!hasHttpPayApi()) return null;
@@ -417,12 +548,17 @@ async function checkOrderStatus(orderId) {
   if (orderId && hasHttpPayApi()) {
     try {
       const res = await callHttpPay("orderStatus", { orderId });
-      if (res && (res.isPaid || (res.order && res.order.paid))) return { paid: true, order: res.order };
+      if (res && typeof res === "object") {
+        const paid = Boolean(res.isPaid || (res.order && res.order.paid));
+        if (paid) writeOptimisticVip(orderId, res.order || null, res.joinedCount);
+        return { paid, order: res.order || null, joinedCount: res.joinedCount };
+      }
     } catch (_) {}
   }
   const st = await status();
   const paid = Boolean(st && st.order && st.order.paid && !st.verificationPending);
-  return { paid, order: st && st.order };
+  if (paid) writeOptimisticVip(orderId || (st.order && st.order.orderId), st.order, st.joinedCount);
+  return { paid, order: st && st.order, joinedCount: st && st.joinedCount };
 }
 
 // 1:1 问岳付款后主动查单确认：拉起收银台支付成功后立即连续核验，1~2 秒内自动解锁权益
@@ -476,6 +612,8 @@ async function purchase(termsVersion, extra = {}) {
     success: resolve,
     fail: reject,
   }));
+  // 微信支付客户端回执成功后立即写入乐观 VIP 缓存，消除跨页解锁等待
+  writeOptimisticVip(prepared.orderId);
   return prepared.orderId;
 }
 
@@ -570,6 +708,9 @@ async function redeemInviteCode(code) {
 
 module.exports = {
   status,
+  fetchUnifiedStatus,
+  peekCachedStatus,
+  writeOptimisticVip,
   purchase,
   startMembershipPayment,
   confirmPaid,

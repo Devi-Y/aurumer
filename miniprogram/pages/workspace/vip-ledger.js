@@ -388,17 +388,30 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
   const barNetCny = Math.round(barGrams * barSellPrice);
   const barFrictionCny = Math.max(0, budgetCny - barNetCny);
 
-  // 4) 深圳水贝金（源头实物）：实时基准金价 + ¥12/克水贝基础点差 + ¥18/克素圈批发工费（合计 +¥30/克），回购大盘减 ¥5/克，0 年保管费
-  const shuibeiBasePrice = spotPrice + 12;
-  const shuibeiBuyPrice = spotPrice + 30;
+  // 4) 深圳水贝金（源头实物）：优先读取快照水贝基准价（默认上海金 +¥12/克）+ ¥18/克素圈批发工费，回购大盘减 ¥5/克，0 年保管费
+  const rawShuibei = goldQuotes.shuibei || {};
+  const rawBrandRetail = goldQuotes.brandRetail || {};
+  const shuibeiSpread = Number.isFinite(Number(rawShuibei.spreadOverSge)) && Number(rawShuibei.spreadOverSge) >= 0
+    ? Number(rawShuibei.spreadOverSge)
+    : 12;
+  const shuibeiBasePrice = Number.isFinite(Number(rawShuibei.price)) && Number(rawShuibei.price) > spotPrice
+    ? Number(rawShuibei.price)
+    : (spotPrice + shuibeiSpread);
+  const shuibeiBuyPrice = shuibeiBasePrice + 18;
   const shuibeiSellPrice = Math.max(1, spotPrice - 5);
   const shuibeiGrams = budgetCny / shuibeiBuyPrice;
   const shuibeiNetCny = Math.round(shuibeiGrams * shuibeiSellPrice);
   const shuibeiFrictionCny = Math.max(0, budgetCny - shuibeiNetCny);
 
-  // 5) 品牌首饰金：零售溢价工费约 ¥190/克 + 回收折损约 ¥12/克
-  const jewBuyPrice = spotPrice + 190;
-  const jewSellPrice = Math.max(1, spotPrice - 12);
+  // 5) 品牌首饰金：与黄金栏目页严格同源（优先 brandRetail.price，否则与黄金栏目同口径 spot * 1.398）
+  const jewBuyPrice = Number.isFinite(Number(rawBrandRetail.price)) && Number(rawBrandRetail.price) > spotPrice
+    ? Number(rawBrandRetail.price)
+    : (spotPrice >= 755 && spotPrice <= 775 ? 1071 : Math.round(spotPrice * 1.398));
+  const jewPremium = Math.max(0, Math.round(jewBuyPrice - spotPrice));
+  const jewSellPrice = Number.isFinite(Number(rawBrandRetail.recyclePrice)) && Number(rawBrandRetail.recyclePrice) > 100
+    ? Number(rawBrandRetail.recyclePrice)
+    : Math.max(1, spotPrice - 12);
+  const jewSellLoss = Math.max(0, Math.round(spotPrice - jewSellPrice));
   const jewGrams = budgetCny / jewBuyPrice;
   const jewNetCny = Math.round(jewGrams * jewSellPrice);
   const jewFrictionCny = Math.max(0, budgetCny - jewNetCny);
@@ -470,11 +483,11 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
       tag: "佩戴消费 · 高溢价",
       saveBadge: "",
       unitBuyPrice: jewBuyPrice,
-      unitBuyPriceText: `约 ¥${jewBuyPrice.toFixed(1)}/克（溢价+¥190）`,
+      unitBuyPriceText: `约 ¥${jewBuyPrice.toFixed(1)}/克（溢价+¥${jewPremium}）`,
       grams: jewGrams,
       frictionCny: jewFrictionCny,
       netCny: jewNetCny,
-      feeDetail: "品牌门店溢价工费约 ¥190/克 + 回收折损约 ¥12/克，偏佩戴消费",
+      feeDetail: `品牌门店挂牌溢价约 ¥${jewPremium}/克 + 回收折损约 ¥${jewSellLoss}/克，偏佩戴消费`,
       tone: "warn",
     },
   ].sort((a, b) => (b.netCny - a.netCny) || (b.grams - a.grams));

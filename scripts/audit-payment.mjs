@@ -624,6 +624,7 @@ const memberPageContext = vm.createContext({
     if (request === "../../config/product") return productConfig;
     if (request === "../../config/legal") return legalConfig;
     if (request === "../../utils/disclaimer") return { MEMBER_DISCLAIMER: "" };
+    if (request === "../../utils/display-mode") return { getDisplayMode: () => "standard", pageModeClass: () => "", subscribeDisplayMode: () => () => {} };
     return {};
   },
   Page() {},

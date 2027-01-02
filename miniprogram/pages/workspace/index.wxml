@@ -5,26 +5,26 @@
       <view class="ws-status-dot {{joinedGroup ? 'is-vip' : ''}}"></view>
       <text class="ws-status-txt {{joinedGroup ? 'is-vip' : ''}}">{{statusBadge}}</text>
     </view>
-    <view wx:if="{{!joinedGroup}}" class="ws-unlock-chip" bindtap="openVipUnlock" role="button" aria-role="button">{{consultOnlyMode ? '会员权益说明 ›' : '解锁年度会员 ›'}}</view>
-    <view wx:elif="{{state.active && dailyCardText}}" class="ws-unlock-chip is-brief" bindtap="copyDailyCard" role="button" aria-role="button">复制今日简报</view>
+    <view wx:if="{{!joinedGroup}}" class="ws-unlock-chip" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{consultOnlyMode ? '会员权益说明 ›' : '解锁年度会员 ›'}}</view>
+    <view wx:elif="{{state.active && dailyCardText}}" class="ws-unlock-chip is-brief" bindtap="copyDailyCard" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">复制今日简报</view>
     <text wx:else class="ws-status-tag-right">私行专属</text>
   </view>
 
   <!-- 5等宽单行主导航条（高度<=42px，390px屏零换行） -->
   <view class="ws-tab-bar">
-    <view class="ws-tab {{activeTab === 'overview' ? 'active' : ''}}" data-tab="overview" bindtap="switchTab" role="button" aria-role="button">
+    <view class="ws-tab {{activeTab === 'overview' ? 'active' : ''}}" data-tab="overview" bindtap="switchTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
       <text class="ws-tab-txt">总账</text>
     </view>
-    <view class="ws-tab {{activeTab === 'today' ? 'active' : ''}}" data-tab="today" bindtap="switchTab" role="button" aria-role="button">
+    <view class="ws-tab {{activeTab === 'today' ? 'active' : ''}}" data-tab="today" bindtap="switchTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
       <text class="ws-tab-txt">现金流</text>
     </view>
-    <view class="ws-tab {{activeTab === 'ipo' ? 'active' : ''}}" data-tab="ipo" bindtap="switchTab" role="button" aria-role="button">
+    <view class="ws-tab {{activeTab === 'ipo' ? 'active' : ''}}" data-tab="ipo" bindtap="switchTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
       <text class="ws-tab-txt">打新</text>
     </view>
-    <view class="ws-tab {{activeTab === 'overseas' ? 'active' : ''}}" data-tab="overseas" bindtap="switchTab" role="button" aria-role="button">
+    <view class="ws-tab {{activeTab === 'overseas' ? 'active' : ''}}" data-tab="overseas" bindtap="switchTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
       <text class="ws-tab-txt">身份税</text>
     </view>
-    <view class="ws-tab {{activeTab === 'watch' ? 'active' : ''}}" data-tab="watch" bindtap="switchTab" role="button" aria-role="button">
+    <view class="ws-tab {{activeTab === 'watch' ? 'active' : ''}}" data-tab="watch" bindtap="switchTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
       <text class="ws-tab-txt">雷达</text>
     </view>
   </view>
@@ -32,10 +32,10 @@
   <!-- ==================== Tab 0: 总账 (家庭总账 #11 | 买金比价 #14 | 黄金压测 #15 | 一页内参 #23) ==================== -->
   <view wx:if="{{activeTab === 'overview'}}" class="ws-section">
     <view class="ws-sub-bar is-4">
-      <view class="ws-sub-pill {{overviewSub === 'ledger' ? 'on' : ''}}" data-tab="overview" data-sub="ledger" bindtap="switchSubTab" role="button" aria-role="button">家庭总账</view>
-      <view class="ws-sub-pill {{overviewSub === 'goldchan' ? 'on' : ''}}" data-tab="overview" data-sub="goldchan" bindtap="switchSubTab" role="button" aria-role="button">买金比价</view>
-      <view class="ws-sub-pill {{overviewSub === 'stress' ? 'on' : ''}}" data-tab="overview" data-sub="stress" bindtap="switchSubTab" role="button" aria-role="button">黄金压测</view>
-      <view class="ws-sub-pill {{overviewSub === 'digest' ? 'on' : ''}}" data-tab="overview" data-sub="digest" bindtap="switchSubTab" role="button" aria-role="button">一页内参</view>
+      <view class="ws-sub-pill {{overviewSub === 'ledger' ? 'on' : ''}}" data-tab="overview" data-sub="ledger" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">家庭总账</view>
+      <view class="ws-sub-pill {{overviewSub === 'goldchan' ? 'on' : ''}}" data-tab="overview" data-sub="goldchan" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">买金比价</view>
+      <view class="ws-sub-pill {{overviewSub === 'stress' ? 'on' : ''}}" data-tab="overview" data-sub="stress" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">黄金压测</view>
+      <view class="ws-sub-pill {{overviewSub === 'digest' ? 'on' : ''}}" data-tab="overview" data-sub="digest" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">一页内参</view>
     </view>
 
     <!-- Sub 0.1: #11 家庭「股/债/金/现金」私行总账驾驶舱 + 再平衡 -->
@@ -56,11 +56,11 @@
             bindtap="selectFamilyProfile"
             role="button"
             aria-role="button"
-          >{{item.label}}</view>
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.label}}</view>
         </view>
       </view>
 
-      <view wx:if="{{familyLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{familyLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-gu-txt">{{familyLockPrompt}}</text>
       </view>
 
@@ -92,11 +92,11 @@
               <text class="ws-drift-pill is-{{item.statusTone}}">{{item.status}}</text>
             </view>
             <view class="ws-step-wrap">
-              <view class="ws-step-btn" data-key="{{item.key}}" data-delta="-5" bindtap="adjustFamilySleeve" role="button" aria-role="button">-5</view>
+              <view class="ws-step-btn" data-key="{{item.key}}" data-delta="-5" bindtap="adjustFamilySleeve" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">-5</view>
               <input wx:if="{{joinedGroup}}" class="ws-step-input" type="digit" value="{{item.amountWan}}" data-key="{{item.key}}" bindblur="inputFamilySleeve" bindconfirm="inputFamilySleeve" />
-              <text wx:else class="ws-step-val" data-key="{{item.key}}" data-delta="5" bindtap="adjustFamilySleeve">{{item.amountText}}</text>
+              <text wx:else class="ws-step-val" data-key="{{item.key}}" data-delta="5" bindtap="adjustFamilySleeve" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.amountText}}</text>
               <text wx:if="{{joinedGroup}}" class="ws-step-unit">万</text>
-              <view class="ws-step-btn" data-key="{{item.key}}" data-delta="5" bindtap="adjustFamilySleeve" role="button" aria-role="button">+5</view>
+              <view class="ws-step-btn" data-key="{{item.key}}" data-delta="5" bindtap="adjustFamilySleeve" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">+5</view>
             </view>
           </view>
           <view class="ws-dual-bar-wrap">
@@ -128,12 +128,12 @@
         <text wx:else class="ws-ov-caution">四类大类资产权重均贴合当前目标模板，暂无需额外再平衡操作。</text>
       </view>
 
-      <view wx:if="{{!joinedGroup}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{!joinedGroup}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-soft-hint-txt">{{consultOnlyMode ? iosLockCopy : '免费可试算默认 100万组合，年度会员解锁自定义保存与一键导出总账单 ›'}}</text>
       </view>
 
       <view class="ws-action-row">
-        <view class="ws-ghost-btn" bindtap="copyFamilyLedger" role="button" aria-role="button">{{joinedGroup ? '复制《家庭资产再平衡单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制再平衡单 (VIP)')}}</view>
+        <view class="ws-ghost-btn" bindtap="copyFamilyLedger" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{joinedGroup ? '复制《家庭资产再平衡单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制再平衡单 (会员)')}}</view>
       </view>
 
       <!-- 全流程线下闭环轻条（iOS 零价格词完全合规） -->
@@ -147,7 +147,7 @@
         hover-class="ws-tap"
         role="button"
         aria-role="button"
-      >
+       hover-start-time="0" hover-stay-time="60">
         <view class="ws-offline-bar"></view>
         <text class="ws-offline-txt">需要全家 1v1 资产、买金与海外身份全流程落地？添加岳老师微信预约深圳线下见面 ›</text>
       </view>
@@ -171,9 +171,9 @@
             bindtap="selectGoldChanBudget"
             role="button"
             aria-role="button"
-          >
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
             <text>{{item.label}}</text>
-            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">会员</text>
           </view>
         </view>
       </view>
@@ -189,11 +189,11 @@
             bindtap="selectGoldChanYears"
             role="button"
             aria-role="button"
-          >{{item.label}}</view>
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.label}}</view>
         </view>
       </view>
 
-      <view wx:if="{{goldChanLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{goldChanLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-gu-txt">{{goldChanLockPrompt}}</text>
       </view>
 
@@ -241,12 +241,12 @@
       <text class="ws-ov-caution">{{goldChan.anchorNote}}。静态测算买卖差价、工费与管理费，不含金价本身涨跌。</text>
 
       <view class="ws-action-row">
-        <view class="ws-ghost-btn" bindtap="copyGoldChanCompare" role="button" aria-role="button">{{joinedGroup ? '复制《买金 5 种渠道省钱对比单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制买金比价单 (VIP)')}}</view>
+        <view class="ws-ghost-btn" bindtap="copyGoldChanCompare" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{joinedGroup ? '复制《买金 5 种渠道省钱对比单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制买金比价单 (会员)')}}</view>
       </view>
 
       <!-- 买金线上 ETF & 深圳水贝线下对接双入口落地栏 -->
       <view class="ws-gc-landing">
-        <view class="ws-gcl-btn" bindtap="openGoldEtfGuide" hover-class="ws-tap" role="button" aria-role="button">
+        <view class="ws-gcl-btn" bindtap="openGoldEtfGuide" hover-class="ws-tap" role="button" aria-role="button" hover-start-time="0" hover-stay-time="60">
           <text class="ws-gcl-title">去开户买黄金ETF</text>
           <text class="ws-gcl-sub">(518880) ›</text>
         </view>
@@ -260,7 +260,7 @@
           hover-class="ws-tap"
           role="button"
           aria-role="button"
-        >
+         hover-start-time="0" hover-stay-time="60">
           <text class="ws-gcl-title is-gold">加岳老师微信</text>
           <text class="ws-gcl-sub is-gold">水贝买金对接 ›</text>
         </view>
@@ -285,7 +285,7 @@
             bindtap="selectStressGoldPct"
             role="button"
             aria-role="button"
-          >{{item.label}}</view>
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.label}}</view>
         </view>
       </view>
 
@@ -300,14 +300,14 @@
             bindtap="selectStressPrincipal"
             role="button"
             aria-role="button"
-          >
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
             <text>{{item.label}}</text>
-            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">会员</text>
           </view>
         </view>
       </view>
 
-      <view wx:if="{{stressLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{stressLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-gu-txt">{{stressLockPrompt}}</text>
       </view>
 
@@ -393,13 +393,13 @@
         </view>
       </view>
 
-      <view wx:if="{{digestLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{digestLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-gu-txt">{{digestLockPrompt}}</text>
       </view>
 
       <view class="ws-inline-actions">
-        <view class="ws-pri-btn" bindtap="generateDigestPoster" role="button" aria-role="button">{{posterBusy ? '正在生成长图...' : '生成内参长图'}}</view>
-        <view class="ws-ghost-btn" bindtap="copyOnePageDigest" role="button" aria-role="button">{{joinedGroup ? '复制文字版' : (consultOnlyMode ? '权益说明 ›' : '复制文字 (VIP)')}}</view>
+        <view class="ws-pri-btn" bindtap="generateDigestPoster" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{posterBusy ? '正在生成长图...' : '生成内参长图'}}</view>
+        <view class="ws-ghost-btn" bindtap="copyOnePageDigest" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{joinedGroup ? '复制文字版' : (consultOnlyMode ? '权益说明 ›' : '复制文字 (会员)')}}</view>
       </view>
     </view>
   </view>
@@ -407,23 +407,23 @@
   <!-- ==================== Tab 1: 现金流 (月领反推 #9 | 10年复利 #10) ==================== -->
   <view wx:if="{{activeTab === 'today'}}" class="ws-section">
     <view class="ws-sub-bar">
-      <view class="ws-sub-pill {{todaySub === 'reverse' ? 'on' : ''}}" data-tab="today" data-sub="reverse" bindtap="switchSubTab" role="button" aria-role="button">月领反推</view>
-      <view class="ws-sub-pill {{todaySub === 'snowball' ? 'on' : ''}}" data-tab="today" data-sub="snowball" bindtap="switchSubTab" role="button" aria-role="button">10年复利</view>
+      <view class="ws-sub-pill {{todaySub === 'reverse' ? 'on' : ''}}" data-tab="today" data-sub="reverse" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">月领反推</view>
+      <view class="ws-sub-pill {{todaySub === 'snowball' ? 'on' : ''}}" data-tab="today" data-sub="snowball" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">10年复利</view>
     </view>
 
     <!-- Sub 1.1: 月领反推 + 自选持仓增强 (#9) -->
     <view wx:if="{{todaySub === 'reverse' && cfPlan}}" class="ws-card">
       <view class="ws-seg-row">
-        <view class="ws-seg {{cfMode === 'target' ? 'on' : ''}}" data-mode="target" bindtap="switchCfMode" role="button" aria-role="button">按目标月领反推</view>
-        <view class="ws-seg {{cfMode === 'principal' ? 'on' : ''}}" data-mode="principal" bindtap="switchCfMode" role="button" aria-role="button">按投入本金正算</view>
+        <view class="ws-seg {{cfMode === 'target' ? 'on' : ''}}" data-mode="target" bindtap="switchCfMode" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">按目标月领反推</view>
+        <view class="ws-seg {{cfMode === 'principal' ? 'on' : ''}}" data-mode="principal" bindtap="switchCfMode" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">按投入本金正算</view>
       </view>
 
       <!-- #9 增强：模拟配比 vs 我的自选持仓 -->
       <view class="ws-source-strip">
         <text class="ws-src-lbl">测算口径</text>
         <view class="ws-mini-pills">
-          <view class="ws-mpill {{cfSource === 'model' ? 'on' : ''}}" data-src="model" bindtap="switchCfSource" role="button" aria-role="button">模拟配比</view>
-          <view class="ws-mpill {{cfSource === 'mine' ? 'on' : ''}}" data-src="mine" bindtap="switchCfSource" role="button" aria-role="button">我的自选持仓</view>
+          <view class="ws-mpill {{cfSource === 'model' ? 'on' : ''}}" data-src="model" bindtap="switchCfSource" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">模拟配比</view>
+          <view class="ws-mpill {{cfSource === 'mine' ? 'on' : ''}}" data-src="mine" bindtap="switchCfSource" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">我的自选持仓</view>
         </view>
       </view>
 
@@ -434,7 +434,7 @@
             <text class="ws-cf-inline-title">我的真实收息持仓</text>
             <text class="ws-cf-inline-meta">{{cfLocalHoldings.length ? ('已录 ' + cfLocalHoldings.length + ' 笔 · 合计 ' + cfLocalTotalText) : '录入后即刻按真实金额重算 12 个月收息'}}</text>
           </view>
-          <view class="ws-cf-add-btn" bindtap="toggleCfHoldingsForm" role="button" aria-role="button">{{cfHoldingsOpen ? '收起表单' : '+ 录一笔真实持仓'}}</view>
+          <view class="ws-cf-add-btn" bindtap="toggleCfHoldingsForm" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{cfHoldingsOpen ? '收起表单' : '+ 录一笔真实持仓'}}</view>
         </view>
 
         <!-- 可折叠真实持仓录入表单 -->
@@ -450,7 +450,7 @@
                 bindtap="selectCfHoldingStock"
                 role="button"
                 aria-role="button"
-              >
+               hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
                 <text class="ws-ic-name">{{item.name}}</text>
                 <text class="ws-ic-sub">{{item.code}} · 息 {{item.yieldText}}</text>
               </view>
@@ -468,12 +468,12 @@
                 bindtap="selectCfHoldingAmt"
                 role="button"
                 aria-role="button"
-              >{{item}}万</view>
+               hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item}}万</view>
             </view>
             <view class="ws-cf-amt-row">
               <input class="ws-form-input ws-cf-amt-input" type="digit" value="{{cfHoldingAmountWan}}" placeholder="自定义金额（万元）" bindinput="inputCfHoldingAmt" />
               <text class="ws-cf-amt-unit">万元</text>
-              <view class="ws-cf-save-btn" bindtap="saveCfLocalHolding" role="button" aria-role="button">保存并刷新</view>
+              <view class="ws-cf-save-btn" bindtap="saveCfLocalHolding" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">保存并刷新</view>
             </view>
           </view>
         </view>
@@ -489,10 +489,10 @@
               <text class="ws-cf-hamt">{{item.amountText}}</text>
               <text wx:if="{{item.estAnnualText}}" class="ws-cf-hsub">{{item.estAnnualText}}</text>
             </view>
-            <view class="ws-ri-del" data-id="{{item.id}}" bindtap="deleteCfLocalHolding" role="button" aria-label="删除持仓">✕</view>
+            <view class="ws-ri-del" data-id="{{item.id}}" bindtap="deleteCfLocalHolding" role="button" aria-label="删除持仓" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">✕</view>
           </view>
         </view>
-        <view wx:elif="{{cfPlan.usingStarterFallback && !cfHoldingsOpen}}" class="ws-soft-hint-row" bindtap="toggleCfHoldingsForm" role="button" aria-role="button">
+        <view wx:elif="{{cfPlan.usingStarterFallback && !cfHoldingsOpen}}" class="ws-soft-hint-row" bindtap="toggleCfHoldingsForm" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
           <text class="ws-soft-hint-txt">暂未录入真实持仓，当前按示例试算 · 点上方「+ 录一笔真实持仓」立即定制 ›</text>
         </view>
       </view>
@@ -508,9 +508,9 @@
             bindtap="selectTargetMonthly"
             role="button"
             aria-role="button"
-          >
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
             <text>{{item.label}}</text>
-            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">会员</text>
           </view>
         </view>
       </view>
@@ -526,9 +526,9 @@
             bindtap="selectPrincipal"
             role="button"
             aria-role="button"
-          >
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
             <text>{{item.label}}</text>
-            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">会员</text>
           </view>
         </view>
       </view>
@@ -544,15 +544,15 @@
             bindtap="selectStrategy"
             role="button"
             aria-role="button"
-          >
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
             <text>{{item.label}}</text>
-            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">会员</text>
           </view>
         </view>
       </view>
 
       <!-- 红利税开关 -->
-      <view class="ws-tax-bar" bindtap="toggleHoldTax" role="button" aria-role="button">
+      <view class="ws-tax-bar" bindtap="toggleHoldTax" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <view class="ws-tax-left">
           <text class="ws-tax-tag">{{holdOverOneYear ? '满1年 0%税' : '短持≤1月 20%税'}}</text>
           <text class="ws-tax-desc">{{cfPlan.taxNote}}</text>
@@ -560,7 +560,7 @@
         <text class="ws-tax-switch">切换 ›</text>
       </view>
 
-      <view wx:if="{{cfLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{cfLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-gu-txt">{{cfLockPrompt}}</text>
       </view>
 
@@ -611,7 +611,7 @@
           <text class="ws-md-head">{{cfActiveMonthDetail.label}}预计入账 {{cfActiveMonthDetail.amountText}}</text>
           <text class="ws-md-items">{{cfActiveMonthDetail.topNames}}</text>
         </view>
-        <view wx:if="{{!joinedGroup}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
+        <view wx:if="{{!joinedGroup}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
           <text class="ws-soft-hint-txt">{{consultOnlyMode ? iosLockCopy : '免费可查 1–3 月明细，年度会员解锁全部 12 个月逐月到账标的 ›'}}</text>
         </view>
       </view>
@@ -627,7 +627,7 @@
           hover-class="ws-tap"
           role="button"
           aria-role="button"
-        >
+         hover-start-time="0" hover-stay-time="60">
           <view class="ws-sl-head">
             <view class="ws-sl-title-wrap">
               <view class="ws-sl-dot" style="background: {{item.color}};"></view>
@@ -646,7 +646,7 @@
       </view>
 
       <view class="ws-action-row">
-        <view class="ws-ghost-btn" bindtap="copyCashflowPlan" role="button" aria-role="button">{{joinedGroup ? '复制《家庭年度收息方案》' : (consultOnlyMode ? '会员权益说明 ›' : '复制收息方案 (VIP)')}}</view>
+        <view class="ws-ghost-btn" bindtap="copyCashflowPlan" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{joinedGroup ? '复制《家庭年度收息方案》' : (consultOnlyMode ? '会员权益说明 ›' : '复制收息方案 (会员)')}}</view>
       </view>
     </view>
 
@@ -668,9 +668,9 @@
             bindtap="selectSnowballPrincipal"
             role="button"
             aria-role="button"
-          >
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
             <text>{{item.label}}</text>
-            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">会员</text>
           </view>
         </view>
       </view>
@@ -686,7 +686,7 @@
             bindtap="selectSnowballYield"
             role="button"
             aria-role="button"
-          >{{item.label}}</view>
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.label}}</view>
         </view>
       </view>
 
@@ -701,14 +701,14 @@
             bindtap="selectSnowballAdd"
             role="button"
             aria-role="button"
-          >
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
             <text>{{item.label}}</text>
-            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">会员</text>
           </view>
         </view>
       </view>
 
-      <view wx:if="{{sbLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{sbLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-gu-txt">{{sbLockPrompt}}</text>
       </view>
 
@@ -751,12 +751,12 @@
         </view>
       </view>
 
-      <view wx:if="{{!joinedGroup}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{!joinedGroup}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-soft-hint-txt">{{consultOnlyMode ? iosLockCopy : '年度会员解锁 50万/300万档位、追加定投及第 15 年完整复利拆解 ›'}}</text>
       </view>
 
       <view class="ws-action-row">
-        <view class="ws-ghost-btn" bindtap="copySnowballPlan" role="button" aria-role="button">{{joinedGroup ? '复制《10年复利测算单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制复利测算 (VIP)')}}</view>
+        <view class="ws-ghost-btn" bindtap="copySnowballPlan" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{joinedGroup ? '复制《10年复利测算单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制复利测算 (会员)')}}</view>
       </view>
     </view>
   </view>
@@ -764,16 +764,16 @@
   <!-- ==================== Tab 2: 打新 (打新算账 | 我的账本 #2 | 避雷红黑榜 #3) ==================== -->
   <view wx:if="{{activeTab === 'ipo'}}" class="ws-section">
     <view class="ws-sub-bar">
-      <view class="ws-sub-pill {{ipoSub === 'calc' ? 'on' : ''}}" data-tab="ipo" data-sub="calc" bindtap="switchSubTab" role="button" aria-role="button">打新算账</view>
-      <view class="ws-sub-pill {{ipoSub === 'ledger' ? 'on' : ''}}" data-tab="ipo" data-sub="ledger" bindtap="switchSubTab" role="button" aria-role="button">我的账本</view>
-      <view class="ws-sub-pill {{ipoSub === 'audit' ? 'on' : ''}}" data-tab="ipo" data-sub="audit" bindtap="switchSubTab" role="button" aria-role="button">避雷红黑榜</view>
+      <view class="ws-sub-pill {{ipoSub === 'calc' ? 'on' : ''}}" data-tab="ipo" data-sub="calc" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">打新算账</view>
+      <view class="ws-sub-pill {{ipoSub === 'ledger' ? 'on' : ''}}" data-tab="ipo" data-sub="ledger" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">我的账本</view>
+      <view class="ws-sub-pill {{ipoSub === 'audit' ? 'on' : ''}}" data-tab="ipo" data-sub="audit" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">避雷红黑榜</view>
     </view>
 
     <!-- Sub 2.1: 打新保本与借钱盈亏算账 -->
     <view wx:if="{{ipoSub === 'calc' && ipoResult}}" class="ws-card">
       <view class="ws-panel-head">
         <text class="ws-panel-title">借钱打新涨多少才不亏</text>
-        <text class="ws-panel-meta" bindtap="openSelectedIpoDetail" role="button" aria-role="button">查看招股详情 ›</text>
+        <text class="ws-panel-meta" bindtap="openSelectedIpoDetail" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">查看招股详情 ›</text>
       </view>
 
       <scroll-view scroll-x="true" class="ws-ipo-scroll" show-scrollbar="{{false}}">
@@ -786,7 +786,7 @@
             bindtap="selectIpoStock"
             role="button"
             aria-role="button"
-          >
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
             <text class="ws-ic-name">{{item.shortName}}</text>
             <text class="ws-ic-sub">{{item.code}}.HK</text>
           </view>
@@ -808,9 +808,9 @@
             bindtap="selectIpoLeverage"
             role="button"
             aria-role="button"
-          >
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
             <text>{{item.label}}</text>
-            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">会员</text>
           </view>
         </view>
       </view>
@@ -826,7 +826,7 @@
             bindtap="selectIpoOwnCap"
             role="button"
             aria-role="button"
-          >{{item.label}}</view>
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.label}}</view>
         </view>
       </view>
 
@@ -841,11 +841,11 @@
             bindtap="selectIpoLots"
             role="button"
             aria-role="button"
-          >
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
             <text>{{item.label}}</text>
-            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+            <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">会员</text>
           </view>
-          <view class="ws-pill {{ipoWaiveOnePct ? 'on' : ''}}" bindtap="toggleIpoWaive" role="button" aria-role="button">
+          <view class="ws-pill {{ipoWaiveOnePct ? 'on' : ''}}" bindtap="toggleIpoWaive" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
             <text>{{ipoWaiveOnePct ? '已免1%佣' : '含1%佣金'}}</text>
           </view>
         </view>
@@ -862,11 +862,11 @@
             bindtap="selectIpoRate"
             role="button"
             aria-role="button"
-          >{{item.label}}</view>
+           hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.label}}</view>
         </view>
       </view>
 
-      <view wx:if="{{ipoLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{ipoLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-gu-txt">{{ipoLockPrompt}}</text>
       </view>
 
@@ -1008,14 +1008,14 @@
       </view>
 
       <view class="ws-inline-actions">
-        <view class="ws-pri-btn" bindtap="openIpoAddSheet" role="button" aria-role="button">+ 记一笔打新</view>
-        <view class="ws-gold-btn" bindtap="generateIpoPoster" role="button" aria-role="button">{{posterBusy ? '正在生成...' : '生成战绩长图'}}</view>
+        <view class="ws-pri-btn" bindtap="openIpoAddSheet" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">+ 记一笔打新</view>
+        <view class="ws-gold-btn" bindtap="generateIpoPoster" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{posterBusy ? '正在生成...' : '生成战绩长图'}}</view>
       </view>
       <view class="ws-action-row-compact">
-        <view class="ws-ghost-btn" bindtap="copyIpoLedgerReport" role="button" aria-role="button">复制年度战绩单（文字版）</view>
+        <view class="ws-ghost-btn" bindtap="copyIpoLedgerReport" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">复制年度战绩单（文字版）</view>
       </view>
 
-      <view wx:if="{{ipoLedgerLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{ipoLedgerLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-gu-txt">{{ipoLedgerLockPrompt}}</text>
       </view>
 
@@ -1031,13 +1031,13 @@
               <text class="ws-ri-price is-{{item.tone}}">{{item.netHkdText}}</text>
               <text class="ws-ri-chg is-{{item.tone}}">{{item.sellChangeText}} · {{item.netCnyText}}</text>
             </view>
-            <view wx:if="{{!item.isSample}}" class="ws-ri-del" data-id="{{item.id}}" bindtap="deleteIpoLedgerEntry" role="button" aria-label="删除记录">✕</view>
+            <view wx:if="{{!item.isSample}}" class="ws-ri-del" data-id="{{item.id}}" bindtap="deleteIpoLedgerEntry" role="button" aria-label="删除记录" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">✕</view>
           </view>
           <text class="ws-node-sub">{{item.metaLine}} · {{item.date}}</text>
         </view>
       </view>
 
-      <view wx:if="{{!joinedGroup}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{!joinedGroup}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-soft-hint-txt">{{consultOnlyMode ? iosLockCopy : '免费版可自定义记录 3 笔，年度会员解锁无限笔数与完整战绩汇总 ›'}}</text>
       </view>
     </view>
@@ -1060,14 +1060,14 @@
               bindtap="selectIpoStock"
               role="button"
               aria-role="button"
-            >
+             hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
               <text class="ws-ic-name">{{item.shortName}}</text>
               <text class="ws-ic-sub">{{item.code}}.HK</text>
             </view>
           </view>
         </scroll-view>
 
-        <view wx:if="{{ipoAuditLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+        <view wx:if="{{ipoAuditLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
           <text class="ws-gu-txt">{{ipoAuditLockPrompt}}</text>
         </view>
 
@@ -1129,9 +1129,9 @@
   <!-- ==================== Tab 3: 身份税 (高才/优才 | 省税测算 #18 | 行前清单 #19) ==================== -->
   <view wx:if="{{activeTab === 'overseas'}}" class="ws-section">
     <view class="ws-sub-bar">
-      <view class="ws-sub-pill {{overseasSub === 'visa' ? 'on' : ''}}" data-tab="overseas" data-sub="visa" bindtap="switchSubTab" role="button" aria-role="button">高才/优才</view>
-      <view class="ws-sub-pill {{overseasSub === 'taxdiff' ? 'on' : ''}}" data-tab="overseas" data-sub="taxdiff" bindtap="switchSubTab" role="button" aria-role="button">省税测算</view>
-      <view class="ws-sub-pill {{overseasSub === 'pretrip' ? 'on' : ''}}" data-tab="overseas" data-sub="pretrip" bindtap="switchSubTab" role="button" aria-role="button">行前清单</view>
+      <view class="ws-sub-pill {{overseasSub === 'visa' ? 'on' : ''}}" data-tab="overseas" data-sub="visa" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">高才/优才</view>
+      <view class="ws-sub-pill {{overseasSub === 'taxdiff' ? 'on' : ''}}" data-tab="overseas" data-sub="taxdiff" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">省税测算</view>
+      <view class="ws-sub-pill {{overseasSub === 'pretrip' ? 'on' : ''}}" data-tab="overseas" data-sub="pretrip" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">行前清单</view>
     </view>
 
     <!-- Sub 3.1: 高才优才 + 7年成本 + 两址两单 -->
@@ -1145,29 +1145,29 @@
         <view class="ws-control-group">
           <text class="ws-ctrl-label">年龄与家庭人数</text>
           <view class="ws-pill-row">
-            <view wx:for="{{ageOptions}}" wx:key="id" class="ws-pill {{ovAgeBand === item.id ? 'on' : ''}}" data-field="ovAgeBand" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
-            <view wx:for="{{familyOptions}}" wx:key="id" class="ws-pill {{ovFamilySize === item.id ? 'on' : ''}}" data-field="ovFamilySize" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
+            <view wx:for="{{ageOptions}}" wx:key="id" class="ws-pill {{ovAgeBand === item.id ? 'on' : ''}}" data-field="ovAgeBand" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.label}}</view>
+            <view wx:for="{{familyOptions}}" wx:key="id" class="ws-pill {{ovFamilySize === item.id ? 'on' : ''}}" data-field="ovFamilySize" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.label}}</view>
           </view>
         </view>
 
         <view class="ws-control-group">
           <text class="ws-ctrl-label">最高学历背景</text>
           <view class="ws-pill-row">
-            <view wx:for="{{degreeOptions}}" wx:key="id" class="ws-pill {{ovDegree === item.id ? 'on' : ''}}" data-field="ovDegree" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
+            <view wx:for="{{degreeOptions}}" wx:key="id" class="ws-pill {{ovDegree === item.id ? 'on' : ''}}" data-field="ovDegree" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.label}}</view>
           </view>
         </view>
 
         <view class="ws-control-group">
           <text class="ws-ctrl-label">申请前1年税前年薪（港元）</text>
           <view class="ws-pill-row">
-            <view wx:for="{{incomeOptions}}" wx:key="id" class="ws-pill {{ovIncomeBand === item.id ? 'on' : ''}}" data-field="ovIncomeBand" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
+            <view wx:for="{{incomeOptions}}" wx:key="id" class="ws-pill {{ovIncomeBand === item.id ? 'on' : ''}}" data-field="ovIncomeBand" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.label}}</view>
           </view>
         </view>
 
         <view class="ws-control-group">
           <text class="ws-ctrl-label">预计续签路径</text>
           <view class="ws-pill-row">
-            <view wx:for="{{renewalOptions}}" wx:key="id" class="ws-pill {{ovRenewalPath === item.id ? 'on' : ''}}" data-field="ovRenewalPath" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button">{{item.label}}</view>
+            <view wx:for="{{renewalOptions}}" wx:key="id" class="ws-pill {{ovRenewalPath === item.id ? 'on' : ''}}" data-field="ovRenewalPath" data-val="{{item.id}}" bindtap="selectOvField" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.label}}</view>
           </view>
         </view>
 
@@ -1203,7 +1203,7 @@
           </view>
         </view>
 
-        <view wx:if="{{ovLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+        <view wx:if="{{ovLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
           <text class="ws-gu-txt">{{ovLockPrompt}}</text>
         </view>
       </view>
@@ -1226,7 +1226,7 @@
               bindtap="selectOvCountdownTrack"
               role="button"
               aria-role="button"
-            >{{item.label}}</view>
+             hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.label}}</view>
           </view>
         </view>
 
@@ -1246,7 +1246,7 @@
               bindtap="onOvApprovalYmChange"
               role="button"
               aria-role="button"
-            >{{item}}</view>
+             hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item}}</view>
           </view>
         </view>
 
@@ -1300,7 +1300,7 @@
           bindtap="toggleQmasItem"
           role="button"
           aria-role="button"
-        >
+         hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
           <text class="ws-qmas-grp">{{item.group}}</text>
           <text class="ws-qmas-lbl">{{item.label}}</text>
           <text class="ws-check-pill {{item.checked ? 'on' : ''}}">{{item.checked ? '符合 ✓' : '未选'}}</text>
@@ -1325,7 +1325,7 @@
 
         <view class="ws-panel-head">
           <text class="ws-panel-title">「两址两单」续签核验清单</text>
-          <text class="ws-panel-meta">已核 {{overseas.checkedComplianceCount}}/{{overseas.checklist.length}}</text>
+          <text class="ws-panel-meta">已核 {{overseas.checkedComplianceCount}}/{{overseas.checklistCount}}</text>
         </view>
         <view wx:for="{{ovChecklistVisible}}" wx:key="id" class="ws-node-row">
           <view class="ws-node-main">
@@ -1335,7 +1335,7 @@
             </view>
             <text class="ws-node-sub">{{item.detail}}</text>
           </view>
-          <view class="ws-check-pill {{item.checked ? 'on' : ''}}" data-id="{{item.id}}" bindtap="toggleComplianceCheck" role="button" aria-role="button">{{item.checked ? '已备齐 ✓' : '待准备'}}</view>
+          <view class="ws-check-pill {{item.checked ? 'on' : ''}}" data-id="{{item.id}}" bindtap="toggleComplianceCheck" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.checked ? '已备齐 ✓' : '待准备'}}</view>
         </view>
         <view wx:if="{{ovChecklistHiddenCount > 0}}" class="ws-soft-hint-row" bindtap="openVipUnlock" role="button" aria-role="button">
           <text class="ws-soft-hint-txt">{{consultOnlyMode ? iosLockCopy : ('其余 ' + ovChecklistHiddenCount + ' 项续签凭证清单，解锁年度会员本机留档 ›')}}</text>
@@ -1362,9 +1362,9 @@
               bindtap="selectTaxDiffHolding"
               role="button"
               aria-role="button"
-            >
+             hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
               <text>{{item.label}}</text>
-              <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+              <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">会员</text>
             </view>
           </view>
         </view>
@@ -1380,7 +1380,7 @@
               bindtap="selectTaxDiffType"
               role="button"
               aria-role="button"
-            >{{item.label}}</view>
+             hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.label}}</view>
           </view>
         </view>
 
@@ -1395,14 +1395,14 @@
               bindtap="selectTaxDiffYield"
               role="button"
               aria-role="button"
-            >
+             hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
               <text>{{item.label}}</text>
-              <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+              <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">会员</text>
             </view>
           </view>
         </view>
 
-        <view wx:if="{{tdLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+        <view wx:if="{{tdLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
           <text class="ws-gu-txt">{{tdLockPrompt}}</text>
         </view>
 
@@ -1445,14 +1445,14 @@
         </view>
 
         <view class="ws-action-row">
-          <view class="ws-ghost-btn" bindtap="copyTaxDiffReport" role="button" aria-role="button">{{joinedGroup ? '复制《红利省税测算单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制省税测算单 (VIP)')}}</view>
+          <view class="ws-ghost-btn" bindtap="copyTaxDiffReport" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{joinedGroup ? '复制《红利省税测算单》' : (consultOnlyMode ? '会员权益说明 ›' : '复制省税测算单 (会员)')}}</view>
         </view>
       </view>
 
-      <!-- 跨境税务居住天数自查(CRS 183天) -->
+      <!-- 跨境税务183天居住自查 -->
       <view class="ws-card">
         <view class="ws-panel-head">
-          <text class="ws-panel-title">跨境税务居住天数自查(CRS 183天)</text>
+          <text class="ws-panel-title">跨境税务183天居住自查</text>
           <text class="ws-panel-meta">4项核对</text>
         </view>
         <view
@@ -1463,7 +1463,7 @@
           bindtap="toggleCrsQuestion"
           role="button"
           aria-role="button"
-        >
+         hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
           <text class="ws-qmas-grp">{{item.tag}}</text>
           <text class="ws-qmas-lbl">{{item.label}}</text>
           <text class="ws-check-pill {{item.checked ? 'on' : ''}}">{{item.checked ? '是 ✓' : '否'}}</text>
@@ -1496,15 +1496,15 @@
           </view>
           <text class="ws-node-sub">{{item.detail}}</text>
         </view>
-        <view class="ws-check-pill {{item.checked ? 'on' : ''}}" data-id="{{item.id}}" bindtap="togglePretripItem" role="button" aria-role="button">{{item.checked ? '已备齐 ✓' : '待准备'}}</view>
+        <view class="ws-check-pill {{item.checked ? 'on' : ''}}" data-id="{{item.id}}" bindtap="togglePretripItem" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.checked ? '已备齐 ✓' : '待准备'}}</view>
       </view>
 
-      <view wx:if="{{pretripLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{pretripLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-gu-txt">{{pretripLockPrompt}}</text>
       </view>
 
       <view class="ws-action-row">
-        <view class="ws-ghost-btn" bindtap="copyPretripList" role="button" aria-role="button">{{joinedGroup ? '复制行前材料清单' : (consultOnlyMode ? '会员权益说明 ›' : '复制清单备忘 (VIP)')}}</view>
+        <view class="ws-ghost-btn" bindtap="copyPretripList" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{joinedGroup ? '复制行前材料清单' : (consultOnlyMode ? '会员权益说明 ›' : '复制清单备忘 (会员)')}}</view>
       </view>
       <text class="ws-ov-caution">纯公开基础行前资料清单，具体要求请以各持牌机构官网公告为准。</text>
     </view>
@@ -1513,12 +1513,12 @@
   <!-- ==================== Tab 4: 雷达 (低估雷达 | 季报抄作业 #7 | 我的自选) ==================== -->
   <view wx:if="{{activeTab === 'watch'}}" class="ws-section">
     <view class="ws-sub-bar">
-      <view class="ws-sub-pill {{watchSub === 'radar' ? 'on' : ''}}" data-tab="watch" data-sub="radar" bindtap="switchSubTab" role="button" aria-role="button">低估雷达</view>
-      <view class="ws-sub-pill {{watchSub === 'diff' ? 'on' : ''}}" data-tab="watch" data-sub="diff" bindtap="switchSubTab" role="button" aria-role="button">季报抄作业</view>
-      <view class="ws-sub-pill {{watchSub === 'stars' ? 'on' : ''}}" data-tab="watch" data-sub="stars" bindtap="switchSubTab" role="button" aria-role="button">我的自选</view>
+      <view class="ws-sub-pill {{watchSub === 'radar' ? 'on' : ''}}" data-tab="watch" data-sub="radar" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">低估雷达</view>
+      <view class="ws-sub-pill {{watchSub === 'diff' ? 'on' : ''}}" data-tab="watch" data-sub="diff" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">季报抄作业</view>
+      <view class="ws-sub-pill {{watchSub === 'stars' ? 'on' : ''}}" data-tab="watch" data-sub="stars" bindtap="switchSubTab" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">我的自选</view>
     </view>
 
-    <view wx:if="{{incomingCandidate}}" class="ws-gold-unlock is-add" bindtap="addIncomingCandidate" role="button" aria-role="button">
+    <view wx:if="{{incomingCandidate}}" class="ws-gold-unlock is-add" bindtap="addIncomingCandidate" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
       <text class="ws-gu-txt">+ 将「{{incomingCandidate.name}}」一键加入自选雷达 ›</text>
     </view>
 
@@ -1538,13 +1538,13 @@
           bindtap="selectRadarFilter"
           role="button"
           aria-role="button"
-        >
+         hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
           <text>{{item.label}}</text>
-          <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">VIP</text>
+          <text wx:if="{{!joinedGroup && !item.free}}" class="ws-pill-vip">会员</text>
         </view>
       </view>
 
-      <view wx:if="{{radarLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{radarLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-gu-txt">{{radarLockPrompt}}</text>
       </view>
 
@@ -1562,7 +1562,7 @@
           hover-class="ws-tap"
           role="button"
           aria-role="button"
-        >
+         hover-start-time="0" hover-stay-time="60">
           <view class="ws-ri-top">
             <view class="ws-ri-left">
               <text class="ws-mkt-tag">{{item.marketBadge}}</text>
@@ -1608,12 +1608,12 @@
               catchtap="toggleQuickChip"
               role="button"
               aria-role="button"
-            >{{item.watched ? '✓ 已自选' : '+ 自选'}}</view>
+             hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.watched ? '✓ 已自选' : '+ 自选'}}</view>
           </view>
         </view>
       </view>
 
-      <view wx:if="{{smartRadarHasMore}}" class="ws-load-more-btn" bindtap="loadMoreRadar" role="button" aria-role="button">
+      <view wx:if="{{smartRadarHasMore}}" class="ws-load-more-btn" bindtap="loadMoreRadar" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-load-more-txt">加载更多（剩余 {{smartRadarMoreCount}} 只）</text>
       </view>
 
@@ -1638,10 +1638,10 @@
           bindtap="selectGuruQuadrant"
           role="button"
           aria-role="button"
-        >{{item.label}} {{guruDiff.counts[item.id]}}</view>
+         hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item.label}} {{guruDiff.counts[item.id]}}</view>
       </view>
 
-      <view wx:if="{{guruDiffLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{guruDiffLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-gu-txt">{{guruDiffLockPrompt}}</text>
       </view>
 
@@ -1658,7 +1658,7 @@
           hover-class="ws-tap"
           role="button"
           aria-role="button"
-        >
+         hover-start-time="0" hover-stay-time="60">
           <view class="ws-diff-left">
             <view class="ws-diff-head">
               <text class="ws-guru-chip">{{item.guruName}}</text>
@@ -1680,7 +1680,7 @@
       </view>
 
       <view class="ws-action-row">
-        <view class="ws-ghost-btn" bindtap="copyGuruDiffBoard" role="button" aria-role="button">{{joinedGroup ? '复制本季大佬变动单' : (consultOnlyMode ? '会员权益说明 ›' : '复制本季变动单 (VIP)')}}</view>
+        <view class="ws-ghost-btn" bindtap="copyGuruDiffBoard" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{joinedGroup ? '复制本季大佬变动单' : (consultOnlyMode ? '会员权益说明 ›' : '复制本季变动单 (会员)')}}</view>
       </view>
     </view>
 
@@ -1703,12 +1703,12 @@
           bindtap="toggleQuickChip"
           role="button"
           aria-role="button"
-        >
+         hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
           <text>{{item.active ? '✓ ' : '+ '}}{{item.name}}</text>
         </view>
       </view>
 
-      <view wx:if="{{radarLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button">
+      <view wx:if="{{radarLockPrompt}}" class="ws-gold-unlock" bindtap="openVipUnlock" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
         <text class="ws-gu-txt">{{radarLockPrompt}}</text>
       </view>
 
@@ -1723,7 +1723,7 @@
           hover-class="ws-tap"
           role="button"
           aria-role="button"
-        >
+         hover-start-time="0" hover-stay-time="60">
           <view class="ws-ri-top">
             <view class="ws-ri-left">
               <text class="ws-mkt-tag">{{item.marketBadge}}</text>
@@ -1745,7 +1745,7 @@
               catchtap="removeRadarItem"
               role="button"
               aria-label="移除自选"
-            >✕</view>
+             hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">✕</view>
           </view>
 
           <view class="ws-range-wrap">
@@ -1764,24 +1764,24 @@
   </view>
 
   <view class="ws-manage-strip">
-    <view class="ws-manage-btn" bindtap="exportRecords" role="button" aria-role="button">复制导出全部记录</view>
+    <view class="ws-manage-btn" bindtap="exportRecords" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">复制导出全部记录</view>
     <text class="ws-manage-dot">·</text>
-    <view class="ws-manage-btn is-danger" bindtap="deleteAllRecords" role="button" aria-role="button">删除全部记录</view>
+    <view class="ws-manage-btn is-danger" bindtap="deleteAllRecords" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">删除全部记录</view>
   </view>
 
   <text class="ws-privacy-note">基于公开行情与规则静态测算，不构成投资、税务或法律建议。记录仅当前微信用户可见，到期后仍可导出、删除。{{disclaimer}}</text>
 
   <view class="page-nav">
-    <view class="page-nav-button" bindtap="goBack" hover-class="ws-tap" aria-role="button" aria-label="返回上一页">‹ 上一页</view>
-    <view class="page-nav-button" bindtap="goHome" hover-class="ws-tap" aria-role="button" aria-label="回到首页">回到首页</view>
+    <view class="page-nav-button" bindtap="goBack" hover-class="ws-tap" aria-role="button" aria-label="返回上一页" hover-start-time="0" hover-stay-time="60">‹ 上一页</view>
+    <view class="page-nav-button" bindtap="goHome" hover-class="ws-tap" aria-role="button" aria-label="回到首页" hover-start-time="0" hover-stay-time="60">回到首页</view>
   </view>
 
   <!-- 记一笔港股打新底部抽屉 -->
-  <view wx:if="{{ipoAddSheetOpen}}" class="ws-sheet-mask" bindtap="closeIpoAddSheet">
+  <view wx:if="{{ipoAddSheetOpen}}" class="ws-sheet-mask" bindtap="closeIpoAddSheet" catchtouchmove="noop">
     <view class="ws-sheet-panel" catchtap="noop">
       <view class="ws-sheet-head">
         <text class="ws-sheet-title">记一笔港股打新流水</text>
-        <text class="ws-sheet-close" bindtap="closeIpoAddSheet" role="button" aria-role="button" aria-label="关闭">✕</text>
+        <text class="ws-sheet-close" bindtap="closeIpoAddSheet" role="button" aria-role="button" aria-label="关闭" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">✕</text>
       </view>
 
       <view wx:if="{{ipoFormPresets.length}}" class="ws-control-group">
@@ -1796,7 +1796,7 @@
               bindtap="pickIpoFormPreset"
               role="button"
               aria-role="button"
-            >
+             hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">
               <text class="ws-ic-name">{{item.name}}</text>
               <text class="ws-ic-sub">{{item.code}}.HK</text>
             </view>
@@ -1822,33 +1822,33 @@
       <view class="ws-control-group">
         <text class="ws-ctrl-label">中签手数</text>
         <view class="ws-pill-row">
-          <view wx:for="{{ipoFormLotsOptions}}" wx:key="*this" class="ws-pill {{ipoForm.lotsWon === item ? 'on' : ''}}" data-field="lotsWon" data-val="{{item}}" bindtap="pickIpoFormOption" role="button" aria-role="button">{{item}}手</view>
+          <view wx:for="{{ipoFormLotsOptions}}" wx:key="*this" class="ws-pill {{ipoForm.lotsWon === item ? 'on' : ''}}" data-field="lotsWon" data-val="{{item}}" bindtap="pickIpoFormOption" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item}}手</view>
         </view>
       </view>
 
       <view class="ws-control-group">
         <text class="ws-ctrl-label">申购总费用（港元）</text>
         <view class="ws-pill-row">
-          <view wx:for="{{ipoFormFeeOptions}}" wx:key="*this" class="ws-pill {{ipoForm.feeHkd === item ? 'on' : ''}}" data-field="feeHkd" data-val="{{item}}" bindtap="pickIpoFormOption" role="button" aria-role="button">HK${{item}}</view>
+          <view wx:for="{{ipoFormFeeOptions}}" wx:key="*this" class="ws-pill {{ipoForm.feeHkd === item ? 'on' : ''}}" data-field="feeHkd" data-val="{{item}}" bindtap="pickIpoFormOption" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">HK${{item}}</view>
         </view>
       </view>
 
       <view class="ws-control-group">
         <text class="ws-ctrl-label">卖出涨跌幅（%）</text>
         <view class="ws-pill-row">
-          <view wx:for="{{ipoFormChgOptions}}" wx:key="*this" class="ws-pill {{ipoForm.sellChangePct === item ? 'on' : ''}}" data-field="sellChangePct" data-val="{{item}}" bindtap="pickIpoFormOption" role="button" aria-role="button">{{item > 0 ? '+' : ''}}{{item}}%</view>
+          <view wx:for="{{ipoFormChgOptions}}" wx:key="*this" class="ws-pill {{ipoForm.sellChangePct === item ? 'on' : ''}}" data-field="sellChangePct" data-val="{{item}}" bindtap="pickIpoFormOption" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">{{item > 0 ? '+' : ''}}{{item}}%</view>
         </view>
       </view>
 
       <view class="ws-sheet-actions">
-        <view class="ws-sheet-btn-sec" bindtap="closeIpoAddSheet" role="button" aria-role="button">取消</view>
-        <view class="ws-sheet-btn-pri" bindtap="saveIpoLedgerEntry" role="button" aria-role="button">保存到账本</view>
+        <view class="ws-sheet-btn-sec" bindtap="closeIpoAddSheet" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">取消</view>
+        <view class="ws-sheet-btn-pri" bindtap="saveIpoLedgerEntry" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">保存到账本</view>
       </view>
     </view>
   </view>
 
   <!-- 机构公开持仓摘要抽屉 -->
-  <view wx:if="{{radarSheet}}" class="ws-sheet-mask" bindtap="closeRadarSheet">
+  <view wx:if="{{radarSheet}}" class="ws-sheet-mask" bindtap="closeRadarSheet" catchtouchmove="noop">
     <view class="ws-sheet-panel" catchtap="noop">
       <view class="ws-sheet-head">
         <view class="ws-sheet-title-wrap">
@@ -1856,7 +1856,7 @@
           <text class="ws-sheet-title">{{radarSheet.name}}</text>
           <text class="ws-sheet-code">{{radarSheet.code}}</text>
         </view>
-        <text class="ws-sheet-close" bindtap="closeRadarSheet" role="button" aria-role="button" aria-label="关闭">✕</text>
+        <text class="ws-sheet-close" bindtap="closeRadarSheet" role="button" aria-role="button" aria-label="关闭" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">✕</text>
       </view>
 
       <view class="ws-sheet-summary">
@@ -1879,7 +1879,7 @@
           hover-class="ws-tap"
           role="button"
           aria-role="button"
-        >
+         hover-start-time="0" hover-stay-time="60">
           <text class="ws-sh-name">{{item.shortName}}</text>
           <text class="ws-sh-chg">{{item.changeLabel}}</text>
           <text class="ws-sh-wt">{{item.weightText}} ›</text>
@@ -1889,23 +1889,22 @@
       <text class="ws-sheet-note">该标的暂未纳入深研K线池，以上为机构最新公开季度持仓明细；点选上方机构可查看完整组合。</text>
 
       <view class="ws-sheet-actions">
-        <view class="ws-sheet-btn-sec" bindtap="openGuruSectionFromSheet" role="button" aria-role="button">名人持仓栏目 ›</view>
-        <view class="ws-sheet-btn-pri" bindtap="closeRadarSheet" role="button" aria-role="button">知道了</view>
+        <view class="ws-sheet-btn-sec" bindtap="openGuruSectionFromSheet" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">名人持仓栏目 ›</view>
+        <view class="ws-sheet-btn-pri" bindtap="closeRadarSheet" role="button" aria-role="button" hover-class="ws-tap" hover-start-time="0" hover-stay-time="60">知道了</view>
       </view>
     </view>
   </view>
 
-  <!-- 岳老师微信二维码弹窗（严格 wx:if 按需挂载，动态读取 config/offers.js 与 config/community.js） -->
-  <view wx:if="{{showYueQr}}" class="ws-qr-overlay" bindtap="closeYueQr">
-    <view class="ws-qr-dialog" catchtap="noop">
-      <text class="ws-qr-title">{{yueQrTitle || '长按扫码添加岳老师微信'}}</text>
-      <image wx:if="{{yueQrImage}}" class="ws-qr-image" src="{{yueQrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <text wx:if="{{yueQrRemark}}" class="ws-qr-remark">添加请备注「{{yueQrRemark}}」</text>
-      <text class="ws-qr-hint">{{yueQrSub}}{{yueWechat ? ('（已同步复制微信号 ' + yueWechat + '）') : ''}}</text>
-      <view wx:if="{{yueWechat}}" class="ws-qr-copy" bindtap="copyYueWechat" role="button" aria-role="button">{{yueCopied ? ('✓ 已复制微信号 ' + yueWechat) : ('复制微信号：' + yueWechat)}}</view>
-      <view class="ws-qr-close" bindtap="closeYueQr" role="button" aria-role="button">关闭</view>
-    </view>
-  </view>
+  <!-- 统一私行级岳老师微信二维码弹窗 -->
+  <yue-qr-modal
+    visible="{{showYueQr}}"
+    title="{{yueQrTitle || '添加岳老师微信'}}"
+    subtitle="{{yueQrSub || '进群交流 · 1v1 答疑 · 深圳线下见面'}}"
+    remark="{{yueQrRemark}}"
+    qr-src="{{yueQrImage}}"
+    wechat-id="{{yueWechat}}"
+    bind:close="closeYueQr"
+  />
 
   <!-- #2 & #23 高清私行海报长图离屏 Canvas（严格 wx:if 按需挂载，杜绝常驻显存占用与死锁） -->
   <canvas wx:if="{{posterCanvasActive}}" id="ws-poster-canvas" type="2d" class="ws-poster-canvas"></canvas>

@@ -7,6 +7,8 @@ const { track } = require("../../utils/analytics");
 const { loadSnapshot } = require("../../data/store");
 const { shortCompanyName } = require("../../utils/answers");
 const { yieldImpliedPlan } = require("../../utils/market-lenses");
+const { buildStrategySignal } = require("../../utils/strategy-signals");
+const { dayText } = require("../../utils/dates");
 const { WORKSPACE_DISCLAIMER } = require("../../utils/disclaimer");
 const { donutSvg } = require("../../utils/svg-charts");
 const { buildHomeDigest } = require("../../utils/daily-answers");
@@ -45,6 +47,7 @@ let getDisplayMode = () => "standard";
 try { ({ getDisplayMode } = require("../../utils/display-mode")); } catch (_) {}
 
 const VIP_CACHE_KEY = "wangchao_community_vip_v1";
+const LADDER_CACHE_KEY = "wangchao_community_ladder_v1";
 const MILESTONE_STORAGE_KEY = "aurum_milestone_checks_v1";
 const QMAS_STORAGE_KEY = "aurum_qmas_checks_v1";
 const FAMILY_LEDGER_STORAGE_KEY = "wangyue_family_ledger_v1";
@@ -288,6 +291,24 @@ const US_CN_NAMES = {
   UBER: "优步",
   COIN: "Coinbase",
   NFLX: "奈飞",
+  BABA: "阿里巴巴",
+  PDD: "拼多多",
+  MU: "美光科技",
+  BAC: "美国银行",
+  AXP: "美国运通",
+  KO: "可口可乐",
+  "0700": "腾讯控股",
+  "00700": "腾讯控股",
+  "9988": "阿里巴巴-W",
+  "09988": "阿里巴巴-W",
+  "2318": "中国平安",
+  "02318": "中国平安",
+  "0981": "中芯国际",
+  "00981": "中芯国际",
+  "3690": "美团-W",
+  "03690": "美团-W",
+  "300750": "宁德时代",
+  "600519": "贵州茅台",
 };
 
 function safeGetStorage(key, fallback) {
@@ -405,13 +426,16 @@ function historyBounds(historyArr, fallbackPrice) {
 }
 
 function resolveWatchQuote(entry, snapshot) {
-  const market = String(entry.market || "us");
+  let market = String(entry.market || "us");
   const norm = normalizeCode(entry.code || entry.id);
   const usStocks = (snapshot && snapshot.us && snapshot.us.stocks) || [];
+  const usFunds = (snapshot && snapshot.us && snapshot.us.fundamentals) || [];
   const usSleeves = (snapshot && snapshot.us && snapshot.us.sleeveQuotes) || [];
   const aQuotes = (snapshot && snapshot.aShare && snapshot.aShare.quotes) || [];
+  const aFundamentals = (snapshot && snapshot.aShare && snapshot.aShare.fundamentals) || [];
   const aFunds = (snapshot && snapshot.aShare && snapshot.aShare.funds) || [];
   const hkListings = (snapshot && snapshot.hk && snapshot.hk.listings) || [];
+  const hkHistory = (snapshot && snapshot.hk && snapshot.hk.history) || [];
   const goldDom = (snapshot && snapshot.gold && snapshot.gold.quotes && snapshot.gold.quotes.domestic) || {};
   const goldPlan = (snapshot && snapshot.gold && snapshot.gold.answer && snapshot.gold.answer.pricePlan) || {};
 
@@ -426,6 +450,45 @@ function resolveWatchQuote(entry, snapshot) {
   let lowLabel = "";
   let highLabel = "";
   let detailId = entry.id || norm;
+  let noBuy = false;
+  let noBuyReason = "";
+  let isHkIpo = false;
+
+  const applyGuruFallback = () => {
+    const guruHit = findGuruQuote(snapshot, entry.code || entry.id || norm);
+    if (!guruHit || !guruHit.quote) return false;
+    const q = guruHit.quote;
+    const keyUpper = String(guruHit.key || "").toUpperCase();
+    const qMarket = ["hk", "us", "a"].includes(q.market)
+      ? q.market
+      : (/\.HK$/i.test(keyUpper) || q.currency === "HKD"
+        ? "hk"
+        : (/\.(SH|SZ)$/i.test(keyUpper) || q.currency === "CNY" || /^\d{6}$/.test(normalizeCode(keyUpper)) ? "a" : "us"));
+    market = qMarket;
+    marketBadge = qMarket === "hk" ? "港股" : (qMarket === "a" ? "A股" : "美股");
+    title = q.name || US_CN_NAMES[norm] || entry.name || guruHit.key;
+    codeLabel = String(q.symbol || q.code || guruHit.key);
+    detailId = codeLabel;
+    const curr = q.currency === "HKD" || qMarket === "hk" ? "HK$" : (q.currency === "CNY" || qMarket === "a" ? "¥" : "$");
+    price = Number(q.price ?? q.currentPrice) || 0;
+    changePct = Number(q.changePercent ?? q.changePct) || 0;
+    priceText = price > 0 ? `${curr}${price.toFixed(2)}` : "—";
+    const b = historyBounds(q.history, price);
+    low = Number(q.low52w) > 0 ? Number(q.low52w) : b.low;
+    high = Number(q.high52w) > 0 ? Number(q.high52w) : b.high;
+    if (!(high > low) && Array.isArray(q.klines) && q.klines.length >= 2) {
+      const lows = q.klines.map((bar) => Number(Array.isArray(bar) ? bar[2] : (bar && bar.low))).filter((v) => Number.isFinite(v) && v > 0);
+      const highs = q.klines.map((bar) => Number(Array.isArray(bar) ? bar[1] : (bar && bar.high))).filter((v) => Number.isFinite(v) && v > 0);
+      if (lows.length && highs.length) {
+        low = Math.min(...lows);
+        high = Math.max(...highs);
+      }
+    }
+    const prefix = Number(q.high52w) > Number(q.low52w) && Number(q.low52w) > 0 ? "52周" : "近期";
+    lowLabel = `${prefix}低 ${curr}${low.toFixed(2)}`;
+    highLabel = `${prefix}高 ${curr}${high.toFixed(2)}`;
+    return true;
+  };
 
   if (market === "gold" || norm === "AU99.99" || norm === "TRACK") {
     marketBadge = "黄金";
@@ -439,6 +502,11 @@ function resolveWatchQuote(entry, snapshot) {
     high = Number(goldPlan.domesticUpper && goldPlan.domesticUpper.high) || Math.round(price * 1.08);
     lowLabel = `低位 ¥${Math.round(low)}`;
     highLabel = `高位 ¥${Math.round(high)}`;
+  } else if (market === "guru-stock") {
+    if (!applyGuruFallback()) {
+      marketBadge = "机构重仓";
+      title = US_CN_NAMES[norm] || entry.name || norm;
+    }
   } else if (market === "a") {
     const fund = aFunds.find((f) => normalizeCode(f.code) === norm);
     const quote = aQuotes.find((q) => normalizeCode(q.code) === norm);
@@ -463,39 +531,93 @@ function resolveWatchQuote(entry, snapshot) {
       price = Number(quote.currentPrice) || 0;
       changePct = Number(quote.changePercent) || 0;
       priceText = price > 0 ? `¥${price.toFixed(2)}` : "—";
-      const plan = yieldImpliedPlan(quote);
+      // 补齐 financials 与 sustainableDividendYield，确保 20/20 A 股 yieldImpliedPlan 完整产出低接/兑现位
+      const fundMatch = Array.isArray(aFundamentals)
+        ? aFundamentals.find((f) => normalizeCode(f && (f.code || f.symbol)) === norm)
+        : (aFundamentals[norm] || aFundamentals[quote.code] || null);
+      const enrichedQuote = fundMatch
+        ? {
+            ...quote,
+            financials: quote.financials || fundMatch,
+            sustainableDividendYield: quote.sustainableDividendYield != null
+              ? quote.sustainableDividendYield
+              : fundMatch.sustainableDividendYield,
+          }
+        : quote;
+      const plan = yieldImpliedPlan(enrichedQuote);
       const b = historyBounds(quote.history, price);
       low = plan && plan.addPrice > 0 ? plan.addPrice : (Number(quote.low52w) > 0 ? Number(quote.low52w) : b.low);
       high = plan && plan.trimPrice > 0 ? plan.trimPrice : (Number(quote.high52w) > 0 ? Number(quote.high52w) : b.high);
       lowLabel = `${plan ? "低接" : "52周低"} ¥${low.toFixed(2)}`;
       highLabel = `${plan ? "兑现" : "52周高"} ¥${high.toFixed(2)}`;
+    } else {
+      applyGuruFallback();
     }
   } else if (market === "hk") {
-    marketBadge = "港股打新";
-    const hk = hkListings.find((x) => normalizeCode(x.code) === norm.replace(/^HK-/i, ""));
-    const rawCode = hk ? normalizeCode(hk.code) : norm.replace(/^HK-/i, "");
-    title = hk ? shortCompanyName(hk.name, rawCode, 8) : (entry.name || rawCode);
-    codeLabel = `${rawCode}.HK`;
-    detailId = `hk-${rawCode}`;
-    price = hk ? parseFloat(String(hk.offerPrice || "0")) || 10 : 10;
-    priceText = hk && hk.offerPrice ? String(hk.offerPrice) : `HK$${price.toFixed(2)}`;
-    low = price * 0.9;
-    high = price * 1.25;
-    lowLabel = hk && hk.entryFee ? `一手 HK$${Math.round(Number(hk.entryFee))}` : "招股价";
-    highLabel = hk && hk.listingDate ? `上市 ${hk.listingDate.slice(5)}` : "观察区";
+    const cleanHkCode = norm.replace(/^HK-/i, "");
+    const hk = hkListings.find((x) => normalizeCode(x.code) === cleanHkCode);
+    const hkHist = !hk ? hkHistory.find((x) => normalizeCode(x.code || x.stockCode) === cleanHkCode) : null;
+    if (hk) {
+      isHkIpo = true;
+      marketBadge = "港股打新";
+      const rawCode = normalizeCode(hk.code);
+      title = shortCompanyName(hk.name, rawCode, 8);
+      codeLabel = `${rawCode}.HK`;
+      detailId = `hk-${rawCode}`;
+      price = parseFloat(String(hk.offerPrice || "0")) || 10;
+      priceText = hk.offerPrice ? String(hk.offerPrice) : `HK$${price.toFixed(2)}`;
+      low = price * 0.9;
+      high = price * 1.25;
+      lowLabel = hk.entryFee ? `一手 HK$${Math.round(Number(hk.entryFee))}` : "招股价";
+      highLabel = hk.listingDate ? `上市 ${hk.listingDate.slice(5)}` : "观察区";
+    } else if (hkHist) {
+      marketBadge = "港股次新";
+      const rawCode = normalizeCode(hkHist.code || hkHist.stockCode);
+      title = shortCompanyName(hkHist.name, rawCode, 8);
+      codeLabel = `${rawCode}.HK`;
+      detailId = `hk-${rawCode}`;
+      price = Number(hkHist.latestPrice || hkHist.currentPrice || hkHist.offerPriceValue) || parseFloat(String(hkHist.offerPrice || "0")) || 0;
+      changePct = Number(hkHist.firstDayChange) || 0;
+      priceText = price > 0 ? `HK$${price.toFixed(2)}` : (hkHist.offerPrice ? String(hkHist.offerPrice) : "—");
+      const b = historyBounds(hkHist.history, price);
+      low = b.low;
+      high = b.high;
+      lowLabel = `低 HK$${low.toFixed(2)}`;
+      highLabel = `高 HK$${high.toFixed(2)}`;
+    } else if (!applyGuruFallback()) {
+      isHkIpo = true;
+      marketBadge = "港股打新";
+      title = entry.name || cleanHkCode;
+      codeLabel = `${cleanHkCode}.HK`;
+      detailId = `hk-${cleanHkCode}`;
+    }
   } else {
     marketBadge = "美股";
     const stock = usStocks.find((s) => normalizeCode(s.symbol) === norm);
     const sleeve = usSleeves.find((s) => normalizeCode(s.symbol) === norm);
     const hit = stock || sleeve;
-    title = US_CN_NAMES[norm] || entry.name || (hit && hit.name) || norm;
-    codeLabel = norm;
-    detailId = norm;
     if (hit) {
+      title = US_CN_NAMES[norm] || entry.name || hit.name || norm;
+      codeLabel = norm;
+      detailId = norm;
       price = Number(hit.price) || 0;
       changePct = Number(hit.changePercent) || 0;
       priceText = price > 0 ? `$${price.toFixed(2)}` : "—";
-      const plan = hit.pricePlan;
+      // 尊重策略信号 noBuy（风险升高 / 资料不足，如 TSLA/SMCI/ARM 绝不给低位观察区与买点目标）
+      let sig = null;
+      if (stock) {
+        const usFund = Array.isArray(usFunds)
+          ? usFunds.find((f) => normalizeCode(f && f.symbol) === norm)
+          : (usFunds[norm] || null);
+        try {
+          sig = buildStrategySignal({ market: "us", code: norm, raw: { ...stock, fund: stock.fund || usFund || {} } });
+        } catch (_) {}
+      }
+      if (sig && (sig.label === "风险升高" || sig.label === "资料不足")) {
+        noBuy = true;
+        noBuyReason = sig.label === "资料不足" ? "资料待补 · 暂不设低接" : "风险偏高 · 暂不设低接";
+      }
+      const plan = noBuy ? null : hit.pricePlan;
       const b = historyBounds(hit.history, price);
       low = plan && plan.buy > 0 ? Number(plan.buy) : (Number(hit.low52w) > 0 ? Number(hit.low52w) : b.low);
       high = plan && Array.isArray(plan.sell) && plan.sell[0] > 0
@@ -503,6 +625,10 @@ function resolveWatchQuote(entry, snapshot) {
         : (Number(hit.high52w) > 0 ? Number(hit.high52w) : b.high);
       lowLabel = `${plan ? "低位" : "52周低"} $${low.toFixed(2)}`;
       highLabel = `${plan ? "高位" : "52周高"} $${high.toFixed(2)}`;
+    } else if (!applyGuruFallback()) {
+      title = US_CN_NAMES[norm] || entry.name || norm;
+      codeLabel = norm;
+      detailId = norm;
     }
   }
 
@@ -519,7 +645,10 @@ function resolveWatchQuote(entry, snapshot) {
   const thumbPct = Math.max(5, Math.min(95, posPct));
   let zoneText = "区间中枢";
   let zoneTone = "mid";
-  if (posPct <= 30) {
+  if (noBuy) {
+    zoneText = noBuyReason || "风险偏高 · 暂不设低接";
+    zoneTone = "high";
+  } else if (posPct <= 30) {
     zoneText = "低位观察区";
     zoneTone = "low";
   } else if (posPct >= 75) {
@@ -537,8 +666,8 @@ function resolveWatchQuote(entry, snapshot) {
     isSample: Boolean(entry.isSample),
     holdingId: entry.holdingId || "",
     priceText,
-    changeText: market === "hk" ? "招股跟踪" : formatSignedPct(changePct),
-    changeTone: market === "hk" ? "flat" : (changePct > 0 ? "up" : (changePct < 0 ? "down" : "flat")),
+    changeText: isHkIpo ? "招股跟踪" : formatSignedPct(changePct),
+    changeTone: isHkIpo ? "flat" : (changePct > 0 ? "up" : (changePct < 0 ? "down" : "flat")),
     lowLabel,
     highLabel,
     posPct,
@@ -871,7 +1000,8 @@ Page({
     watchSub: "radar",
     isIos: initIos,
     paymentEnabled: true,
-    consultOnlyMode: initIos,
+    // 仅由云端紧急开关 paymentEnabled === false 触发，全平台（含 iOS 与安卓）统一走正常微信支付
+    consultOnlyMode: false,
     iosLockCopy: IOS_LOCK_COPY,
     joinedGroup: false,
     verificationPending: false,
@@ -1109,7 +1239,7 @@ Page({
     const initMeta = {
       displayMode: getDisplayMode(),
       isIos,
-      consultOnlyMode: Boolean(isIos || !this.data.paymentEnabled),
+      consultOnlyMode: !this.data.paymentEnabled,
       activeTab,
       [subKeyMap[activeTab]]: activeSub,
       familyProfile: savedProfile,
@@ -1123,6 +1253,7 @@ Page({
 
     track("workspace_open", { tab: activeTab });
     this.hydrateAll(false, null, initMeta);
+    this._lastVipSyncAt = Date.now();
     this.syncVipStatus();
   },
 
@@ -1147,14 +1278,24 @@ Page({
         this._viewBuilt[`${this.data.activeTab}:${sub}`] = true;
         this.setData({ ...metaPatch, ...tabPatch });
       } else if (this.data.activeTab === "watch") {
-        const sub = this.getActiveSub("watch");
-        const tabPatch = this.buildViewPatch("watch", sub, this._snapshot || null);
-        this._viewBuilt[`watch:${sub}`] = true;
-        this.setData({ ...metaPatch, ...tabPatch });
+        const savedSig = collectSavedWatchEntries().map((x) => `${x.market}:${x.code || x.id}`).join(",");
+        if (savedSig !== this._lastWatchSig) {
+          this._lastWatchSig = savedSig;
+          const sub = this.getActiveSub("watch");
+          const tabPatch = this.buildViewPatch("watch", sub, this._snapshot || null);
+          this._viewBuilt[`watch:${sub}`] = true;
+          this.setData({ ...metaPatch, ...tabPatch });
+        } else if (Object.keys(metaPatch).length) {
+          this.setData(metaPatch);
+        }
       } else if (Object.keys(metaPatch).length) {
         this.setData(metaPatch);
       }
-      this.syncVipStatus();
+      const nowMs = Date.now();
+      if (vipChanged || !this._lastVipSyncAt || nowMs - this._lastVipSyncAt > 20000) {
+        this._lastVipSyncAt = nowMs;
+        this.syncVipStatus();
+      }
     } else if (Object.keys(metaPatch).length) {
       this.setData(metaPatch);
     }
@@ -1387,7 +1528,7 @@ Page({
     if (joined && snapshot) {
       try {
         const digest = buildHomeDigest(snapshot);
-        dailyCardText = buildDailyCard(digest, { asOf: snapshot.updatedAt || "" }) || "";
+        dailyCardText = buildDailyCard(digest, { asOf: dayText(snapshot.updatedAt || "") }) || "";
       } catch (_) {
         dailyCardText = "";
       }
@@ -1544,10 +1685,22 @@ Page({
       complianceChecks: this._checkedMap || {},
     });
     buildWeeklyReview(overseas);
-    const qmasAll = overseas.qmas.items || [];
+    const qmasAll = (overseas.qmas && overseas.qmas.items) || [];
     const checkAll = overseas.checklist || [];
+    this._qmasAllItems = qmasAll;
+    this._checklistAllItems = checkAll;
     const ovQmasVisible = joined ? qmasAll : qmasAll.slice(0, 4);
     const ovChecklistVisible = joined ? checkAll : checkAll.slice(0, 2);
+    // 剔除 overseas 内与 ovQmasVisible / ovChecklistVisible 100% 重复的 2.1 KB 冗余数组
+    const { checklist: _dropCheck, qmas: rawQmas, ...overseasRest } = overseas;
+    const leanOverseas = {
+      ...overseasRest,
+      checklistCount: checkAll.length,
+      qmas: {
+        score: rawQmas ? rawQmas.score : 0,
+        total: rawQmas ? rawQmas.total : 12,
+      },
+    };
     return {
       ovAgeBand: ageBand,
       ovDegree: degree,
@@ -1557,7 +1710,7 @@ Page({
       ovInvestWan: investWan,
       ovApprovalYm: overseas.countdown.approvalYm,
       ovCountdownTrack: overseas.countdown.track,
-      overseas,
+      overseas: leanOverseas,
       ovQmasVisible,
       ovQmasHiddenCount: Math.max(0, qmasAll.length - ovQmasVisible.length),
       ovChecklistVisible,
@@ -1705,10 +1858,19 @@ Page({
     communityService.status().then((st) => {
       if (!st) return;
       const paymentEnabled = st.paymentEnabled !== false;
-      const consultOnlyMode = Boolean(this.data.isIos || !paymentEnabled);
+      // 仅由云端紧急开关 paymentEnabled === false 触发，彻底解除 iOS 工具舱误锁
+      const consultOnlyMode = !paymentEnabled;
       const pending = Boolean(st.verificationPending);
       const isPaid = Boolean(st.order && st.order.paid && !pending);
-      safeSetStorage(VIP_CACHE_KEY, { paid: isPaid, at: Date.now() });
+      const prevVip = safeGetStorage(VIP_CACHE_KEY, null);
+      const nextOrderId = isPaid
+        ? String((st.order && st.order.orderId) || (prevVip && prevVip.orderId) || "")
+        : "";
+      safeSetStorage(VIP_CACHE_KEY, { paid: isPaid, orderId: nextOrderId, at: Date.now() });
+      const joinedRaw = Number(st.joinedCount);
+      if (st.joinedCount !== null && st.joinedCount !== undefined && Number.isInteger(joinedRaw) && joinedRaw >= 0) {
+        safeSetStorage(LADDER_CACHE_KEY, { joinedCount: joinedRaw, at: Date.now() });
+      }
 
       const prevJoined = Boolean(this.data.joinedGroup);
       const prevConsult = Boolean(this.data.consultOnlyMode);
@@ -1834,6 +1996,7 @@ Page({
 
   selectFamilyProfile(e) {
     const id = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || "balanced");
+    if (id === this.data.familyProfile) return;
     const patch = this.buildFamilyLedgerPatch(this._snapshot, { familyProfile: id });
     if (this.data.joinedGroup) {
       safeSetStorage(FAMILY_LEDGER_STORAGE_KEY, { alloc: this._familyAlloc, profile: id });
@@ -1908,13 +2071,14 @@ Page({
       });
       return;
     }
+    if (opt.id === this.data.goldChanBudgetWan) return;
     const patch = this.buildGoldChanPatch(this._snapshot, { goldChanBudgetWan: opt.id });
     this.setData({ ...patch, goldChanLockPrompt: "" });
   },
 
   selectGoldChanYears(e) {
     const years = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.years);
-    if (![1, 3, 5].includes(years)) return;
+    if (![1, 3, 5].includes(years) || years === this.data.goldChanYears) return;
     const patch = this.buildGoldChanPatch(this._snapshot, { goldChanYears: years });
     this.setData({ ...patch, goldChanLockPrompt: "" });
   },
@@ -1946,8 +2110,8 @@ Page({
     const ds = (e && e.currentTarget && e.currentTarget.dataset) || {};
     const remark = String(ds.remark || "水贝买金");
     const from = String(ds.from || "workspace");
-    const title = String(ds.title || "长按扫码添加岳老师微信");
-    const sub = String(ds.sub || "长按识别二维码或粘贴微信号添加，备注后由岳老师 1v1 对接");
+    const title = String(ds.title || "添加岳老师微信");
+    const sub = String(ds.sub || "进群交流 · 1v1 答疑 · 深圳线下见面");
     const contact = getYueContact();
     if (contact.qrImage) {
       this.setData({
@@ -1960,19 +2124,9 @@ Page({
         yueCopied: false,
       });
       track("offer_qr_open", { id: "paid-group", from, remark });
+      return;
     }
-    if (contact.wechat && typeof wx !== "undefined" && typeof wx.setClipboardData === "function") {
-      wx.setClipboardData({
-        data: contact.wechat,
-        success: () => {
-          this.setData({ yueCopied: true });
-          track("service_copy", { id: "paid-group", from });
-          if (typeof wx.showToast === "function") {
-            wx.showToast({ title: `已复制微信号，备注「${remark}」`, icon: "none" });
-          }
-        },
-      });
-    }
+    this.copyYueWechat();
   },
 
   copyYueWechat() {
@@ -1997,7 +2151,7 @@ Page({
 
   selectStressGoldPct(e) {
     const pct = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.pct);
-    if (![0, 10, 20].includes(pct)) return;
+    if (![0, 10, 20].includes(pct) || pct === this.data.stressGoldPct) return;
     const patch = this.buildGoldStressPatch(this._snapshot, { stressGoldPct: pct });
     this.setData({ ...patch, stressLockPrompt: "" });
   },
@@ -2012,6 +2166,7 @@ Page({
       });
       return;
     }
+    if (opt.id === this.data.stressPrincipalWan) return;
     const patch = this.buildGoldStressPatch(this._snapshot, { stressPrincipalWan: opt.id });
     this.setData({ ...patch, stressLockPrompt: "" });
   },
@@ -2168,6 +2323,7 @@ Page({
       });
       return;
     }
+    if (tier.id === this.data.selectedTargetMonthly) return;
     const patch = this.buildCashflowPatch(this._snapshot, { selectedTargetMonthly: tier.id });
     this.setData({ ...patch, cfLockPrompt: "" });
   },
@@ -2182,6 +2338,7 @@ Page({
       });
       return;
     }
+    if (tier.id === this.data.selectedPrincipalWan) return;
     const patch = this.buildCashflowPatch(this._snapshot, { selectedPrincipalWan: tier.id });
     this.setData({ ...patch, cfLockPrompt: "" });
   },
@@ -2196,6 +2353,7 @@ Page({
       });
       return;
     }
+    if (opt.id === this.data.selectedStrategy) return;
     const patch = this.buildCashflowPatch(this._snapshot, { selectedStrategy: opt.id });
     this.setData({ ...patch, cfLockPrompt: "" });
   },
@@ -2203,6 +2361,7 @@ Page({
   toggleHoldTax() {
     const next = !this.data.holdOverOneYear;
     const patch = this.buildCashflowPatch(this._snapshot, { holdOverOneYear: next });
+    if (patch.cfDonutSrc === this.data.cfDonutSrc) delete patch.cfDonutSrc;
     this.setData(patch);
   },
 
@@ -2215,6 +2374,7 @@ Page({
       });
       return;
     }
+    if (m === this.data.selectedMonth) return;
     const cfActiveMonthDetail = (this.data.cfPlan && this.data.cfPlan.months || []).find((x) => x.month === m) || null;
     this.setData({ selectedMonth: m, cfActiveMonthDetail, cfLockPrompt: "" });
   },
@@ -2255,13 +2415,14 @@ Page({
       });
       return;
     }
+    if (opt.id === this.data.sbPrincipalWan) return;
     const patch = this.buildSnowballPatch(this._snapshot, { sbPrincipalWan: opt.id });
     this.setData({ ...patch, sbLockPrompt: "" });
   },
 
   selectSnowballYield(e) {
     const y = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.val);
-    if (!(y > 0)) return;
+    if (!(y > 0) || y === this.data.sbYieldPct) return;
     const patch = this.buildSnowballPatch(this._snapshot, { sbYieldPct: y });
     this.setData({ ...patch, sbLockPrompt: "" });
   },
@@ -2276,6 +2437,7 @@ Page({
       });
       return;
     }
+    if (opt.id === this.data.sbAnnualAddWan) return;
     const patch = this.buildSnowballPatch(this._snapshot, { sbAnnualAddWan: opt.id });
     this.setData({ ...patch, sbLockPrompt: "" });
   },
@@ -2302,7 +2464,7 @@ Page({
 
   selectIpoStock(e) {
     const code = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.code) || "");
-    if (!code) return;
+    if (!code || code === this.data.selectedIpoCode) return;
     if (this.data.ipoSub === "audit") {
       if (!this.data.joinedGroup && this.data.ipoList.length > 0 && code !== this.data.ipoList[0].code) {
         this.setData({
@@ -2328,6 +2490,7 @@ Page({
       });
       return;
     }
+    if (opt.id === this.data.ipoLeverage) return;
     const patch = this.buildIpoPatch(this._snapshot, { ipoLeverage: opt.id });
     this.setData({ ...patch, ipoLockPrompt: "" });
   },
@@ -2338,7 +2501,7 @@ Page({
       return;
     }
     const cap = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.cap);
-    if (!(cap > 0)) return;
+    if (!(cap > 0) || cap === this.data.ipoOwnCapitalHkd) return;
     const patch = this.buildIpoPatch(this._snapshot, { ipoOwnCapitalHkd: cap });
     this.setData({ ...patch, ipoLockPrompt: "" });
   },
@@ -2349,7 +2512,7 @@ Page({
       return;
     }
     const rate = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.rate);
-    if (!Number.isFinite(rate)) return;
+    if (!Number.isFinite(rate) || rate === this.data.ipoRatePct) return;
     const patch = this.buildIpoPatch(this._snapshot, { ipoRatePct: rate });
     this.setData({ ...patch, ipoLockPrompt: "" });
   },
@@ -2362,6 +2525,7 @@ Page({
       this.setData({ ipoLockPrompt: this.lockText("多手中签盈亏一览属年度会员权益 · 解锁年度会员 ›") });
       return;
     }
+    if (opt.id === this.data.ipoLotsWon) return;
     const patch = this.buildIpoPatch(this._snapshot, { ipoLotsWon: opt.id });
     this.setData({ ...patch, ipoLockPrompt: "" });
   },
@@ -2439,9 +2603,7 @@ Page({
     const field = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.field) || "");
     if (!field) return;
     const val = e && e.detail ? e.detail.value : "";
-    this.setData({
-      ipoForm: { ...this.data.ipoForm, [field]: val },
-    });
+    this.setData({ [`ipoForm.${field}`]: val });
   },
 
   pickIpoFormOption(e) {
@@ -2449,9 +2611,8 @@ Page({
     const field = String(ds.field || "");
     const val = Number(ds.val);
     if (!field || !Number.isFinite(val)) return;
-    this.setData({
-      ipoForm: { ...this.data.ipoForm, [field]: val },
-    });
+    if (this.data.ipoForm && this.data.ipoForm[field] === val) return;
+    this.setData({ [`ipoForm.${field}`]: val });
   },
 
   saveIpoLedgerEntry() {
@@ -2468,7 +2629,7 @@ Page({
     const lotsWon = Math.max(1, Math.round(Number(f.lotsWon) || 1));
     const feeHkd = Math.max(0, Number(f.feeHkd) || 0);
     const sellChangePct = Number.isFinite(Number(f.sellChangePct)) ? Number(f.sellChangePct) : 0;
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayIso = dayText(new Date().toISOString());
     const entry = {
       id: `ipo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       code: normalizeCode(f.code || ""),
@@ -2518,7 +2679,7 @@ Page({
 
   selectOvCountdownTrack(e) {
     const trackKey = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.track) || "tt_bc");
-    if (!["tt_a", "tt_bc", "qmas"].includes(trackKey)) return;
+    if (!["tt_a", "tt_bc", "qmas"].includes(trackKey) || trackKey === this.data.ovCountdownTrack) return;
     safeSetStorage(OVERSEAS_COUNTDOWN_STORAGE_KEY, {
       approvalYm: this.data.ovApprovalYm || "2026-06",
       countdownTrack: trackKey,
@@ -2534,6 +2695,7 @@ Page({
     const m = /^(\d{4})-(\d{1,2})/.exec(String(raw).trim());
     if (!m) return;
     const ym = `${m[1]}-${String(Number(m[2])).padStart(2, "0")}`;
+    if (ym === this.data.ovApprovalYm) return;
     safeSetStorage(OVERSEAS_COUNTDOWN_STORAGE_KEY, {
       approvalYm: ym,
       countdownTrack: this.data.ovCountdownTrack || "tt_bc",
@@ -2554,6 +2716,7 @@ Page({
       });
       return;
     }
+    if (this.data[field] === val) return;
     const patch = this.buildOverseasPatch(this._snapshot, { [field]: val });
     this.setData({ ...patch, ovLockPrompt: "" });
   },
@@ -2567,23 +2730,45 @@ Page({
       });
       return;
     }
-    const curItems = (this.data.overseas && this.data.overseas.qmas && this.data.overseas.qmas.items) || [];
+    const curItems = this._qmasAllItems || this.data.ovQmasVisible || [];
     const hit = curItems.find((x) => x.id === id);
-    const nextMap = { ...(this._qmasMap || {}) };
-    nextMap[id] = hit ? !hit.checked : true;
+    const nextChecked = hit ? !hit.checked : true;
+    const nextMap = { ...(this._qmasMap || {}), [id]: nextChecked };
     this._qmasMap = nextMap;
     safeSetStorage(QMAS_STORAGE_KEY, nextMap);
-    const patch = this.buildOverseasPatch(this._snapshot);
-    this.setData({ ...patch, ovLockPrompt: "" });
+    // 增量路径更新（8.8 KB -> ~180 B）
+    const nextPatch = this.buildOverseasPatch(this._snapshot);
+    const visIdx = (this.data.ovQmasVisible || []).findIndex((x) => x.id === id);
+    if (visIdx >= 0 && nextPatch.overseas) {
+      this.setData({
+        [`ovQmasVisible[${visIdx}].checked`]: nextChecked,
+        "overseas.qmas.score": nextPatch.overseas.qmas.score,
+        "overseas.match": nextPatch.overseas.match,
+        ovLockPrompt: "",
+      });
+      return;
+    }
+    this.setData({ ...nextPatch, ovLockPrompt: "" });
   },
 
   toggleComplianceCheck(e) {
     const id = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || "");
     if (!id) return;
-    const nextMap = { ...(this._checkedMap || {}) };
-    nextMap[id] = !nextMap[id];
+    const nextChecked = !(this._checkedMap && this._checkedMap[id]);
+    const nextMap = { ...(this._checkedMap || {}), [id]: nextChecked };
     this._checkedMap = nextMap;
     safeSetStorage(MILESTONE_STORAGE_KEY, nextMap);
+    // 增量路径更新（8.8 KB -> ~80 B）
+    const visIdx = (this.data.ovChecklistVisible || []).findIndex((x) => x.id === id);
+    if (visIdx >= 0 && this.data.overseas) {
+      const checkedCount = (this._checklistAllItems || this.data.ovChecklistVisible || [])
+        .reduce((acc, item) => acc + (nextMap[item.id] ? 1 : 0), 0);
+      this.setData({
+        [`ovChecklistVisible[${visIdx}].checked`]: nextChecked,
+        "overseas.checkedComplianceCount": checkedCount,
+      });
+      return;
+    }
     const patch = this.buildOverseasPatch(this._snapshot);
     this.setData(patch);
   },
@@ -2598,6 +2783,7 @@ Page({
       });
       return;
     }
+    if (opt.id === this.data.tdHoldingWan) return;
     const patch = this.buildTaxDiffPatch({ tdHoldingWan: opt.id });
     this.setData({ ...patch, tdLockPrompt: "" });
   },
@@ -2612,12 +2798,14 @@ Page({
       });
       return;
     }
+    if (opt.id === this.data.tdYieldPct) return;
     const patch = this.buildTaxDiffPatch({ tdYieldPct: opt.id });
     this.setData({ ...patch, tdLockPrompt: "" });
   },
 
   selectTaxDiffType(e) {
     const id = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || "hk_h");
+    if (id === this.data.tdStockType) return;
     const patch = this.buildTaxDiffPatch({ tdStockType: id });
     this.setData({ ...patch, tdLockPrompt: "" });
   },
@@ -2692,12 +2880,14 @@ Page({
       });
       return;
     }
+    if (opt.id === this.data.radarFilter) return;
     const patch = this.buildRadarPatch(this._snapshot, { radarFilter: opt.id });
     this.setData({ ...patch, radarLockPrompt: "" });
   },
 
   selectGuruQuadrant(e) {
     const id = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || "new");
+    if (id === this.data.guruQuadrant) return;
     const patch = this.buildGuruDiffPatch(this._snapshot, { guruQuadrant: id });
     this.setData({ ...patch, guruDiffLockPrompt: "" });
   },
@@ -2802,15 +2992,19 @@ Page({
       return;
     }
     const list = this._radarFilteredItems || [];
+    const prevLen = (this.data.smartRadarVisible || []).length;
     const nextLimit = Math.min(list.length, (this._radarPageLimit || RADAR_PAGE_SIZE) + RADAR_PAGE_SIZE);
     this._radarPageLimit = nextLimit;
-    const smartRadarVisible = list.slice(0, nextLimit).map(compactRadarItem);
-    const remaining = Math.max(0, list.length - smartRadarVisible.length);
-    this.setData({
-      smartRadarVisible,
+    const remaining = Math.max(0, list.length - nextLimit);
+    // 路径增量追加，避免全量重发 18.3 KB 数组
+    const patch = {
       smartRadarHasMore: remaining > 0,
       smartRadarMoreCount: remaining,
-    });
+    };
+    for (let i = prevLen; i < nextLimit; i += 1) {
+      patch[`smartRadarVisible[${i}]`] = compactRadarItem(list[i]);
+    }
+    this.setData(patch);
   },
 
   openSmartRadarDetail(e) {
@@ -3049,6 +3243,13 @@ Page({
                   current: tempPath,
                   urls: [tempPath],
                   fail: () => {
+                    try {
+                      const saveQr = require("../../utils/save-qr");
+                      if (saveQr && typeof saveQr.saveQrToAlbum === "function") {
+                        saveQr.saveQrToAlbum(tempPath, { successToast: "长图已保存到相册" });
+                        return;
+                      }
+                    } catch (_) {}
                     if (typeof wx.saveImageToPhotosAlbum === "function") {
                       wx.saveImageToPhotosAlbum({
                         filePath: tempPath,
@@ -3088,8 +3289,15 @@ Page({
       this._pretripMap = {};
       this._crsMap = { q_cn_183: true, q_tin_ready: true };
       this._viewBuilt = {};
-      this.refreshViews();
+      const tab = normalizeTab(this.data.activeTab);
+      const sub = this.getActiveSub(tab);
+      const viewPatch = this.buildViewPatch(tab, sub, this._snapshot || null, {
+        ovApprovalYm: "2026-06",
+        ovCountdownTrack: "tt_bc",
+      });
+      this._viewBuilt = { [`${tab}:${sub}`]: true };
       this.setData({
+        ...viewPatch,
         familyLockPrompt: "",
         goldChanLockPrompt: "",
         radarLockPrompt: "",

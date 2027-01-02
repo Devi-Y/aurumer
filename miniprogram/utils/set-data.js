@@ -1,24 +1,35 @@
 "use strict";
 
-function sameValue(a, b) {
+const MAX_DIFF_DEPTH = 12;
+const MAX_ARRAY_DIFF_LEN = 500;
+const MAX_OBJECT_DIFF_KEYS = 200;
+
+function sameValue(a, b, depth = 0) {
   if (a === b) return true;
+  if (typeof a === "number" && typeof b === "number" && Number.isNaN(a) && Number.isNaN(b)) return true;
   if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+  if (depth >= MAX_DIFF_DEPTH) return false;
   const aArr = Array.isArray(a);
   if (aArr !== Array.isArray(b)) return false;
   if (aArr) {
-    if (a.length !== b.length) return false;
-    if (a.length === 0) return true;
-    if (a.length > 16) return false;
-  } else {
-    const ka = Object.keys(a);
-    const kb = Object.keys(b);
-    if (ka.length !== kb.length || ka.length > 20) return false;
+    const len = a.length;
+    if (len !== b.length) return false;
+    if (len === 0) return true;
+    if (len > MAX_ARRAY_DIFF_LEN) return false;
+    for (let i = 0; i < len; i += 1) {
+      if (!sameValue(a[i], b[i], depth + 1)) return false;
+    }
+    return true;
   }
-  try {
-    return JSON.stringify(a) === JSON.stringify(b);
-  } catch (_) {
-    return false;
+  const ka = Object.keys(a);
+  const kb = Object.keys(b);
+  if (ka.length !== kb.length || ka.length > MAX_OBJECT_DIFF_KEYS) return false;
+  for (let i = 0; i < ka.length; i += 1) {
+    const k = ka[i];
+    if (!Object.prototype.hasOwnProperty.call(b, k)) return false;
+    if (!sameValue(a[k], b[k], depth + 1)) return false;
   }
+  return true;
 }
 
 function recordSentPatch(sent, patch) {

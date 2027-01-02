@@ -251,8 +251,8 @@
             <text class="hero-trend-chg tone-{{view.heroTrend.direction}}">{{view.heroTrend.changePctText}}</text>
           </view>
           <view wx:elif="{{heroChartMode !== 'line'}}" class="det-ksub-pills">
-            <text class="det-ksub-pill {{(heroChartMode === 'dayK' || view.hasHeroWeekKline === false) ? 'is-active' : ''}}" data-mode="dayK" bindtap="switchHeroChartMode" role="button" aria-role="button">日K</text>
-            <text wx:if="{{view.hasHeroWeekKline !== false}}" class="det-ksub-pill {{heroChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="switchHeroChartMode" role="button" aria-role="button">周K</text>
+            <text class="det-ksub-pill {{(heroChartMode === 'dayK' || view.hasHeroWeekKline === false) ? 'is-active' : ''}}" data-mode="dayK" bindtap="switchHeroChartMode" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" role="button" aria-role="button">日K</text>
+            <text wx:if="{{view.hasHeroWeekKline !== false}}" class="det-ksub-pill {{heroChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="switchHeroChartMode" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" role="button" aria-role="button">周K</text>
           </view>
           <view class="det-kmode-pills">
             <text
@@ -261,6 +261,7 @@
               class="det-kmode-pill {{heroChartMode === 'line' && heroTrendPeriod === item.id ? 'is-active' : ''}}"
               data-period="{{item.id}}"
               bindtap="switchHeroTrendPeriod"
+              hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
               role="button"
               aria-role="button"
             >{{item.label}}</text>
@@ -269,6 +270,7 @@
               class="det-kmode-pill {{heroChartMode !== 'line' ? 'is-active' : ''}}"
               data-mode="dayK"
               bindtap="switchHeroChartMode"
+              hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
               role="button"
               aria-role="button"
             >日K</text>
@@ -279,7 +281,7 @@
           id="det-tstage"
           class="kline-stage trend-stage"
           bindtouchstart="onHeroTrendTouch"
-          catchtouchmove="onHeroTrendTouch"
+          bindtouchmove="onHeroTrendTouch"
           bindtap="onHeroTrendTouch"
           bindtouchend="onHeroTrendEnd"
           bindtouchcancel="onHeroTrendEnd"
@@ -302,7 +304,7 @@
           id="det-kstage"
           class="kline-stage"
           bindtouchstart="onHeroKlineTouch"
-          catchtouchmove="onHeroKlineTouch"
+          bindtouchmove="onHeroKlineTouch"
           bindtap="onHeroKlineTouch"
           bindtouchend="onHeroKlineEnd"
           bindtouchcancel="onHeroKlineEnd"
@@ -376,199 +378,195 @@
       </view>
     </view>
 
-    <!-- 对标 Robinhood × 富途 × 息记：美股/A股/黄金/机构重仓股通透大字头部卡片 -->
-    <view wx:else class="detail-hero-card page-card">
-      <view class="hero-top">
-        <view class="hero-tag-row">
-          <text class="hero-label">{{view.marketLabel}}</text>
-          <text wx:if="{{view.primaryJudgment}}" class="hero-judgment">结论 · {{view.heroVerdict || view.primaryJudgment}}</text>
-        </view>
-      </view>
-      <view class="hero-name-row">
-        <text class="hero-title">{{view.title}}</text>
-        <text wx:if="{{view.displayCode || (view.code && !view.hideCode)}}" class="hero-code-pill">{{view.displayCode || view.code}}</text>
-      </view>
-      <view wx:if="{{view.heroTags && view.heroTags.length}}" class="hero-pills-row">
-        <text wx:for="{{view.heroTags}}" wx:key="*this" class="hero-meta-pill">{{item}}</text>
-      </view>
-      <view wx:if="{{view.heroFigure}}" class="hero-price-row">
-        <text class="hero-big-figure">{{view.heroFigure}}</text>
-        <text wx:if="{{view.heroDelta}}" class="hero-delta-pill tone-{{view.heroTone}}">{{view.heroDelta}}</text>
-        <text class="hero-asof">{{dataAsOf || '读取历史资料'}}</text>
-      </view>
-      <text wx:else class="hero-asof">{{dataAsOf || '读取历史资料'}}</text>
-
-      <!-- Apple Stocks 风格首屏默认极简渐变面积走势图 + 一键切 日K/周K 蜡烛图 -->
-      <view wx:if="{{view.hasHeroTrend || view.hasHeroKline}}" class="hero-kline-box">
-        <view class="hero-kline-bar">
-          <view wx:if="{{heroChartMode === 'line' && view.heroTrend}}" class="hero-trend-head">
-            <text class="hero-trend-period-lbl">{{view.heroTrend.header}}</text>
-            <text class="hero-trend-chg tone-{{view.heroTrend.direction}}">{{view.heroTrend.changePctText}}</text>
+    <!-- 0.9.4 全市场统一私行深海蓝精装 Hero（美股个股/指数/ETF · A股收息/红利ETF · 黄金 · 机构重仓股 · 多机构重叠）+ 独立纯白走势图卡 -->
+    <block wx:elif="{{view.pbHero}}">
+      <view class="detail-hero-card page-card pb-navy-hero pb-unified-hero">
+        <view class="pb-gen-top">
+          <view class="pb-gen-left">
+            <text class="pb-mkt-chip">{{view.pbHero.marketBadge}}</text>
+            <text wx:if="{{view.pbHero.subTag}}" class="pb-gen-sub">{{view.pbHero.subTag}}</text>
           </view>
-          <view wx:elif="{{heroChartMode !== 'line'}}" class="det-ksub-pills">
-            <text class="det-ksub-pill {{(heroChartMode === 'dayK' || view.hasHeroWeekKline === false) ? 'is-active' : ''}}" data-mode="dayK" bindtap="switchHeroChartMode" role="button" aria-role="button">日K</text>
-            <text wx:if="{{view.hasHeroWeekKline !== false}}" class="det-ksub-pill {{heroChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="switchHeroChartMode" role="button" aria-role="button">周K</text>
-          </view>
-          <view class="det-kmode-pills">
-            <text
-              wx:for="{{view.heroTrendPills}}"
-              wx:key="id"
-              class="det-kmode-pill {{heroChartMode === 'line' && heroTrendPeriod === item.id ? 'is-active' : ''}}"
-              data-period="{{item.id}}"
-              bindtap="switchHeroTrendPeriod"
-              role="button"
-              aria-role="button"
-            >{{item.label}}</text>
-            <text
-              wx:if="{{view.hasHeroKline}}"
-              class="det-kmode-pill {{heroChartMode !== 'line' ? 'is-active' : ''}}"
-              data-mode="dayK"
-              bindtap="switchHeroChartMode"
-              role="button"
-              aria-role="button"
-            >日K</text>
-          </view>
-        </view>
-        <view wx:if="{{heroChartMode !== 'line'}}" class="det-kma-legend is-row" aria-hidden="true">
-          <block wx:if="{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false && view.heroKlineWeeklyLegend}}">
-            <text wx:if="{{view.heroKlineWeeklyLegend.ma5Text}}" class="det-kma is-ma5">{{view.heroKlineWeeklyLegend.ma5Text}}</text>
-            <text wx:if="{{view.heroKlineWeeklyLegend.ma20Text}}" class="det-kma is-ma20">{{view.heroKlineWeeklyLegend.ma20Text}}</text>
-          </block>
-          <block wx:elif="{{view.heroKlineDailyLegend}}">
-            <text wx:if="{{view.heroKlineDailyLegend.ma5Text}}" class="det-kma is-ma5">{{view.heroKlineDailyLegend.ma5Text}}</text>
-            <text wx:if="{{view.heroKlineDailyLegend.ma20Text}}" class="det-kma is-ma20">{{view.heroKlineDailyLegend.ma20Text}}</text>
-          </block>
+          <text wx:if="{{view.pbHero.verdictText}}" class="pb-verdict-pill tone-{{view.pbHero.verdictTone}}">{{view.pbHero.verdictText}}</text>
         </view>
 
-        <!-- 默认极简渐变面积走势舞台（支持大白话滑动查价） -->
-        <view
-          wx:if="{{heroChartMode === 'line' && view.heroTrend && view.heroTrend.src}}"
-          id="det-tstage"
-          class="kline-stage trend-stage"
-          bindtouchstart="onHeroTrendTouch"
-          catchtouchmove="onHeroTrendTouch"
-          bindtap="onHeroTrendTouch"
-          bindtouchend="onHeroTrendEnd"
-          bindtouchcancel="onHeroTrendEnd"
-        >
-          <view wx:if="{{heroTrendHover}}" class="kline-hover-bar">
-            <text class="kline-hover-date">{{heroTrendHover.dateText}}</text>
-            <text class="kline-hover-ohlc">收盘 {{heroTrendHover.closeText}}</text>
-            <text class="kline-hover-chg tone-{{heroTrendHover.tone}}">较起点 {{heroTrendHover.pctText}}</text>
+        <view class="hero-name-row pb-gen-title-row">
+          <text class="hero-title pb-title">{{view.pbHero.title}}</text>
+          <text wx:if="{{view.pbHero.code}}" class="pb-code">{{view.pbHero.code}}</text>
+        </view>
+
+        <view wx:if="{{view.pbHero.priceMain}}" class="hero-price-row pb-price-row">
+          <view class="pb-price-left">
+            <text class="pb-price-main">{{view.pbHero.priceMain}}</text>
+            <text wx:if="{{view.pbHero.deltaText}}" class="pb-delta-pill tone-{{view.pbHero.deltaTone}}">{{view.pbHero.deltaText}}</text>
+          </view>
+          <text wx:if="{{dataAsOf}}" class="pb-asof">{{dataAsOf}}</text>
+        </view>
+        <text wx:elif="{{dataAsOf}}" class="pb-asof pb-asof-solo">{{dataAsOf}}</text>
+
+        <view wx:if="{{view.pbHero.kpis && view.pbHero.kpis.length}}" class="pb-hk-kpi-grid pb-gen-kpi-grid">
+          <view wx:for="{{view.pbHero.kpis}}" wx:key="key" class="pb-hk-kpi-col">
+            <text class="pb-hk-kpi-k">{{item.label}}</text>
+            <text class="pb-hk-kpi-v">{{item.value}}</text>
+            <text wx:if="{{item.sub}}" class="pb-hk-kpi-sub">{{item.sub}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 独立纯白面积走势 / 日K / 周K 图表卡（与港股已上市详情页 100% 家族化视觉节律） -->
+      <view wx:if="{{view.hasHeroTrend || view.hasHeroKline || view.heroSpark}}" class="page-card hk-listed-chart-card pb-trend-card">
+        <view wx:if="{{view.hasHeroTrend || view.hasHeroKline}}" class="hero-kline-box is-hk-listed">
+          <view class="hero-kline-bar">
+            <view wx:if="{{heroChartMode === 'line' && view.heroTrend}}" class="hero-trend-head">
+              <text class="hero-trend-period-lbl">{{view.heroTrend.header}}</text>
+              <text class="hero-trend-chg tone-{{view.heroTrend.direction}}">{{view.heroTrend.changePctText}}</text>
+            </view>
+            <view wx:elif="{{heroChartMode !== 'line'}}" class="det-ksub-pills">
+              <text class="det-ksub-pill {{(heroChartMode === 'dayK' || view.hasHeroWeekKline === false) ? 'is-active' : ''}}" data-mode="dayK" bindtap="switchHeroChartMode" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" role="button" aria-role="button">日K</text>
+              <text wx:if="{{view.hasHeroWeekKline !== false}}" class="det-ksub-pill {{heroChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="switchHeroChartMode" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" role="button" aria-role="button">周K</text>
+            </view>
+            <view class="det-kmode-pills">
+              <text
+                wx:for="{{view.heroTrendPills}}"
+                wx:key="id"
+                class="det-kmode-pill {{heroChartMode === 'line' && heroTrendPeriod === item.id ? 'is-active' : ''}}"
+                data-period="{{item.id}}"
+                bindtap="switchHeroTrendPeriod"
+                hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+                role="button"
+                aria-role="button"
+              >{{item.label}}</text>
+              <text
+                wx:if="{{view.hasHeroKline}}"
+                class="det-kmode-pill {{heroChartMode !== 'line' ? 'is-active' : ''}}"
+                data-mode="dayK"
+                bindtap="switchHeroChartMode"
+                hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+                role="button"
+                aria-role="button"
+              >日K</text>
+            </view>
+          </view>
+          <view wx:if="{{heroChartMode !== 'line'}}" class="det-kma-legend is-row" aria-hidden="true">
+            <block wx:if="{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false && view.heroKlineWeeklyLegend}}">
+              <text wx:if="{{view.heroKlineWeeklyLegend.ma5Text}}" class="det-kma is-ma5">{{view.heroKlineWeeklyLegend.ma5Text}}</text>
+              <text wx:if="{{view.heroKlineWeeklyLegend.ma20Text}}" class="det-kma is-ma20">{{view.heroKlineWeeklyLegend.ma20Text}}</text>
+            </block>
+            <block wx:elif="{{view.heroKlineDailyLegend}}">
+              <text wx:if="{{view.heroKlineDailyLegend.ma5Text}}" class="det-kma is-ma5">{{view.heroKlineDailyLegend.ma5Text}}</text>
+              <text wx:if="{{view.heroKlineDailyLegend.ma20Text}}" class="det-kma is-ma20">{{view.heroKlineDailyLegend.ma20Text}}</text>
+            </block>
+          </view>
+
+          <!-- 默认极简渐变面积走势舞台（横向滑动查价，纵向自由滚动页面） -->
+          <view
+            wx:if="{{heroChartMode === 'line' && view.heroTrend && view.heroTrend.src}}"
+            id="det-tstage"
+            class="kline-stage trend-stage"
+            bindtouchstart="onHeroTrendTouch"
+            bindtouchmove="onHeroTrendTouch"
+            bindtap="onHeroTrendTouch"
+            bindtouchend="onHeroTrendEnd"
+            bindtouchcancel="onHeroTrendEnd"
+          >
+            <view wx:if="{{heroTrendHover}}" class="kline-hover-bar">
+              <text class="kline-hover-date">{{heroTrendHover.dateText}}</text>
+              <text class="kline-hover-ohlc">收盘 {{heroTrendHover.closeText}}</text>
+              <text class="kline-hover-chg tone-{{heroTrendHover.tone}}">较起点 {{heroTrendHover.pctText}}</text>
+            </view>
+            <image
+              class="hero-trend-img"
+              src="{{view.heroTrend.src}}"
+              mode="scaleToFill"
+              aria-hidden="true"
+            ></image>
+            <view wx:if="{{heroTrendHover}}" class="kline-crosshair" style="left: {{heroTrendHover.xPct}}%;" aria-hidden="true"></view>
+            <view class="hero-trend-meta" aria-hidden="true">
+              <text class="hero-trend-date">{{view.heroTrend.startDateText}}</text>
+              <text class="hero-trend-extrema">最高 {{view.heroTrend.highText}} · 最低 {{view.heroTrend.lowText}}</text>
+              <text class="hero-trend-date">{{view.heroTrend.endDateText}}</text>
+            </view>
+          </view>
+
+          <!-- 交互式 日K / 周K 蜡烛图舞台 -->
+          <view
+            wx:elif="{{heroChartMode !== 'line' && (((heroChartMode === 'dayK' || (heroChartMode === 'weekK' && view.hasHeroWeekKline === false)) && view.heroKlineDailySrc) || (heroChartMode === 'weekK' && view.hasHeroWeekKline !== false && view.heroKlineWeeklySrc))}}"
+            id="det-kstage"
+            class="kline-stage"
+            bindtouchstart="onHeroKlineTouch"
+            bindtouchmove="onHeroKlineTouch"
+            bindtap="onHeroKlineTouch"
+            bindtouchend="onHeroKlineEnd"
+            bindtouchcancel="onHeroKlineEnd"
+          >
+            <view wx:if="{{heroKlineHover}}" class="kline-hover-bar">
+              <text class="kline-hover-date">{{heroKlineHover.dateText}}</text>
+              <text class="kline-hover-ohlc">开{{heroKlineHover.openText}} 高{{heroKlineHover.highText}} 低{{heroKlineHover.lowText}} 收{{heroKlineHover.closeText}}</text>
+              <text class="kline-hover-chg tone-{{heroKlineHover.tone}}">{{heroKlineHover.chgText}}</text>
+            </view>
+            <image
+              wx:if="{{(heroChartMode === 'dayK' || (heroChartMode === 'weekK' && view.hasHeroWeekKline === false)) && view.heroKlineDailySrc}}"
+              class="hero-kline-img"
+              src="{{view.heroKlineDailySrc}}"
+              mode="scaleToFill"
+              aria-hidden="true"
+            ></image>
+            <image
+              wx:elif="{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false && view.heroKlineWeeklySrc}}"
+              class="hero-kline-img"
+              src="{{view.heroKlineWeeklySrc}}"
+              mode="scaleToFill"
+              aria-hidden="true"
+            ></image>
+            <view wx:if="{{heroKlineHover}}" class="kline-crosshair" style="left: {{heroKlineHover.xPct}}%;" aria-hidden="true"></view>
+            <view wx:if="{{(heroChartMode === 'weekK' && view.hasHeroWeekKline !== false ? view.heroKlineWeeklyAxis : view.heroKlineDailyAxis)}}" class="kline-y-axis" aria-hidden="true">
+              <text wx:for="{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false ? view.heroKlineWeeklyAxis.yTicks : view.heroKlineDailyAxis.yTicks}}" wx:key="index" class="kline-y-tick">{{item}}</text>
+            </view>
+            <view wx:if="{{(heroChartMode === 'weekK' && view.hasHeroWeekKline !== false ? view.heroKlineWeeklyAxis : view.heroKlineDailyAxis)}}" class="kline-x-axis" aria-hidden="true">
+              <text>{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false ? view.heroKlineWeeklyAxis.startDate : view.heroKlineDailyAxis.startDate}}</text>
+              <text>{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false ? view.heroKlineWeeklyAxis.endDate : view.heroKlineDailyAxis.endDate}}</text>
+            </view>
           </view>
           <image
-            class="hero-trend-img"
-            src="{{view.heroTrend.src}}"
+            wx:elif="{{view.heroSpark}}"
+            class="hero-spark-img"
+            src="{{view.heroSpark}}"
             mode="scaleToFill"
             aria-hidden="true"
           ></image>
-          <view wx:if="{{heroTrendHover}}" class="kline-crosshair" style="left: {{heroTrendHover.xPct}}%;" aria-hidden="true"></view>
-          <view class="hero-trend-meta" aria-hidden="true">
-            <text class="hero-trend-date">{{view.heroTrend.startDateText}}</text>
-            <text class="hero-trend-extrema">最高 {{view.heroTrend.highText}} · 最低 {{view.heroTrend.lowText}}</text>
-            <text class="hero-trend-date">{{view.heroTrend.endDateText}}</text>
+          <view wx:if="{{view.heroSparkLegend && view.heroSparkLegend.length}}" class="hero-spark-legend" aria-hidden="true">
+            <view wx:for="{{view.heroSparkLegend}}" wx:key="text" class="hero-spark-key">
+              <view class="hero-spark-dash is-{{item.tone}}"></view>
+              <text>{{item.text}}</text>
+            </view>
           </view>
         </view>
-
-        <!-- 专业交互式 日K / 周K 蜡烛图舞台 -->
-        <view
-          wx:elif="{{heroChartMode !== 'line' && (((heroChartMode === 'dayK' || (heroChartMode === 'weekK' && view.hasHeroWeekKline === false)) && view.heroKlineDailySrc) || (heroChartMode === 'weekK' && view.hasHeroWeekKline !== false && view.heroKlineWeeklySrc))}}"
-          id="det-kstage"
-          class="kline-stage"
-          bindtouchstart="onHeroKlineTouch"
-          catchtouchmove="onHeroKlineTouch"
-          bindtap="onHeroKlineTouch"
-          bindtouchend="onHeroKlineEnd"
-          bindtouchcancel="onHeroKlineEnd"
-        >
-          <view wx:if="{{heroKlineHover}}" class="kline-hover-bar">
-            <text class="kline-hover-date">{{heroKlineHover.dateText}}</text>
-            <text class="kline-hover-ohlc">开{{heroKlineHover.openText}} 高{{heroKlineHover.highText}} 低{{heroKlineHover.lowText}} 收{{heroKlineHover.closeText}}</text>
-            <text class="kline-hover-chg tone-{{heroKlineHover.tone}}">{{heroKlineHover.chgText}}</text>
-          </view>
-          <image
-            wx:if="{{(heroChartMode === 'dayK' || (heroChartMode === 'weekK' && view.hasHeroWeekKline === false)) && view.heroKlineDailySrc}}"
-            class="hero-kline-img"
-            src="{{view.heroKlineDailySrc}}"
-            mode="scaleToFill"
-            aria-hidden="true"
-          ></image>
-          <image
-            wx:elif="{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false && view.heroKlineWeeklySrc}}"
-            class="hero-kline-img"
-            src="{{view.heroKlineWeeklySrc}}"
-            mode="scaleToFill"
-            aria-hidden="true"
-          ></image>
-          <view wx:if="{{heroKlineHover}}" class="kline-crosshair" style="left: {{heroKlineHover.xPct}}%;" aria-hidden="true"></view>
-          <view wx:if="{{(heroChartMode === 'weekK' && view.hasHeroWeekKline !== false ? view.heroKlineWeeklyAxis : view.heroKlineDailyAxis)}}" class="kline-y-axis" aria-hidden="true">
-            <text wx:for="{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false ? view.heroKlineWeeklyAxis.yTicks : view.heroKlineDailyAxis.yTicks}}" wx:key="index" class="kline-y-tick">{{item}}</text>
-          </view>
-          <view wx:if="{{(heroChartMode === 'weekK' && view.hasHeroWeekKline !== false ? view.heroKlineWeeklyAxis : view.heroKlineDailyAxis)}}" class="kline-x-axis" aria-hidden="true">
-            <text>{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false ? view.heroKlineWeeklyAxis.startDate : view.heroKlineDailyAxis.startDate}}</text>
-            <text>{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false ? view.heroKlineWeeklyAxis.endDate : view.heroKlineDailyAxis.endDate}}</text>
-          </view>
-        </view>
-        <image
-          wx:elif="{{view.heroSpark}}"
-          class="hero-spark-img"
-          src="{{view.heroSpark}}"
-          mode="scaleToFill"
-          aria-hidden="true"
-        ></image>
+        <image wx:elif="{{view.heroSpark}}" class="hero-spark-img" src="{{view.heroSpark}}" mode="scaleToFill" aria-hidden="true"></image>
       </view>
-      <image wx:elif="{{view.heroSpark}}" class="hero-spark-img" src="{{view.heroSpark}}" mode="scaleToFill" aria-hidden="true"></image>
-      <view wx:if="{{view.heroSparkLegend && view.heroSparkLegend.length}}" class="hero-spark-legend" aria-hidden="true">
-        <view wx:for="{{view.heroSparkLegend}}" wx:key="text" class="hero-spark-key">
-          <view class="hero-spark-dash is-{{item.tone}}"></view>
-          <text>{{item.text}}</text>
-        </view>
-      </view>
+    </block>
 
-      <!-- 可视化高低区间尺：仅当下方无参考买卖标尺时展示，避免首屏出现两根方向冲突标尺 -->
-      <view wx:if="{{view.heroRange && !(view.overview && view.overview.orderPlan && view.overview.orderPlan.ruler)}}" class="hero-range-box" aria-hidden="true">
-        <view class="meter-track">
-          <view class="meter-fill" style="width: {{view.heroRange.percent}}%;"></view>
-          <view class="meter-dot" style="left: {{view.heroRange.percent}}%;"></view>
-        </view>
-        <view class="meter-labels">
-          <text>{{view.heroRange.lowLabel}}</text>
-          <text>{{view.heroRange.midLabel}}</text>
-          <text>{{view.heroRange.highLabel}}</text>
-        </view>
+    <!-- 轻量种子占位兜底（仅首次进入 16ms 预填态） -->
+    <view wx:else class="detail-hero-card page-card pb-navy-hero pb-unified-hero">
+      <view class="pb-gen-top">
+        <text class="pb-mkt-chip">{{view.marketLabel || '资料详情'}}</text>
+        <text wx:if="{{view.heroVerdict || view.primaryJudgment}}" class="pb-verdict-pill tone-caution">{{view.heroVerdict || view.primaryJudgment}}</text>
       </view>
-
-      <view wx:if="{{view.heroStages && view.heroStages.length}}" class="hero-stage-track" aria-hidden="true">
-        <view wx:for="{{view.heroStages}}" wx:key="label" class="hero-stage-step is-{{item.state}}">
-          <view class="hero-stage-dot"></view>
-          <text class="hero-stage-label">{{item.label}}</text>
-        </view>
+      <view class="hero-name-row pb-gen-title-row">
+        <text class="hero-title pb-title">{{view.title}}</text>
+        <text wx:if="{{view.displayCode || (view.code && !view.hideCode)}}" class="pb-code">{{view.displayCode || view.code}}</text>
       </view>
-
-      <view wx:if="{{view.heroSectorMix && view.heroSectorMix.length}}" class="det-guru-sec-box" aria-hidden="true">
-        <view class="det-guru-sec-bar">
-          <view wx:for="{{view.heroSectorMix}}" wx:key="label" class="det-guru-sec-seg" style="width: {{item.widthPct}}%; background: {{item.color}};"></view>
+      <view wx:if="{{view.heroFigure}}" class="hero-price-row pb-price-row">
+        <view class="pb-price-left">
+          <text class="pb-price-main">{{view.heroFigure}}</text>
+          <text wx:if="{{view.heroDelta}}" class="pb-delta-pill tone-{{view.heroTone}}">{{view.heroDelta}}</text>
         </view>
-        <view class="det-guru-sec-legend">
-          <view wx:for="{{view.heroSectorMix}}" wx:key="label" class="det-guru-sec-key">
-            <view class="det-guru-sec-dot" style="background: {{item.color}};"></view>
-            <text class="det-guru-sec-txt">{{item.label}} {{item.pctText}}</text>
-          </view>
-        </view>
-      </view>
-
-      <view wx:if="{{(!view.heroFigure || (view.market == 'hk' && view.hasHeroKline)) && view.highlights.length}}" class="highlight-panel">
-        <view wx:for="{{view.highlights}}" wx:key="label" class="highlight-cell">
-          <text class="highlight-label">{{item.label}}</text>
-          <text class="highlight-value">{{item.value}}</text>
-        </view>
+        <text wx:if="{{dataAsOf}}" class="pb-asof">{{dataAsOf}}</text>
       </view>
     </view>
 
     <view wx:if="{{freshness.show}}" class="freshness-banner tone-{{freshness.tone}}">
       <view class="freshness-head">
         <text class="freshness-label">{{freshness.label}}</text>
-        <view wx:if="{{freshness.showRetry}}" class="freshness-action" bindtap="retryFreshness" aria-role="button" aria-label="重新读取历史资料">重试</view>
+        <view wx:if="{{freshness.showRetry}}" class="freshness-action" bindtap="retryFreshness" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="重新读取历史资料">重试</view>
       </view>
       <text wx:if="{{freshness.tip}}" class="freshness-tip">{{freshness.tip}}</text>
     </view>
@@ -613,7 +611,7 @@
         <view wx:elif="{{view.overview.orderPlan && view.market != 'hk'}}" class="section-card ref-plan-card">
           <view class="ref-plan-head">
             <text class="block-title">{{view.overview.orderPlan.title}}</text>
-            <text class="verdict-stamp tone-{{view.overview.orderPlan.verdictTone}}">{{view.overview.orderPlan.verdictBadge}}</text>
+            <text wx:if="{{view.overview.orderPlan.verdictBadge && (!view.pbHero || view.pbHero.verdictText !== view.overview.orderPlan.verdictBadge)}}" class="verdict-stamp tone-{{view.overview.orderPlan.verdictTone}}">{{view.overview.orderPlan.verdictBadge}}</text>
           </view>
           <view wx:if="{{view.overview.orderPlan.ruler}}" class="ref-ruler-box" aria-hidden="true">
             <view class="ref-ruler-track">
@@ -660,7 +658,9 @@
           </view>
         </view>
 
-        <template wx:if="{{!view.heroSpark && !view.hkHero && !view.guruHero && view.overview.priceCard && !activeCharts.length}}" is="chart-visual" data="{{item: view.overview.priceCard}}" />
+        <template wx:if="{{!view.heroSpark && !view.hkHero && !view.guruHero && !view.pbHero && view.overview.priceCard && !activeCharts.length && !view.snowflake}}" is="chart-visual" data="{{item: view.overview.priceCard}}" />
+
+        <template wx:if="{{view.snowflake}}" is="chart-visual" data="{{item: view.snowflake}}" />
 
         <block wx:if="{{activeCharts.length}}">
           <template wx:for="{{activeCharts}}" wx:key="title" is="chart-visual" data="{{item: item}}" />
@@ -674,12 +674,14 @@
                 class="det-guru-seg-btn {{guruHoldingsFilter === 'all' ? 'is-active' : ''}}"
                 data-filter="all"
                 bindtap="switchGuruHoldingsFilter"
+                hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
                 aria-role="button"
               >全部重仓</text>
               <text
                 class="det-guru-seg-btn {{guruHoldingsFilter === 'added' ? 'is-active' : ''}}"
                 data-filter="added"
                 bindtap="switchGuruHoldingsFilter"
+                hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
                 aria-role="button"
               >本季新进/加仓</text>
             </view>
@@ -707,6 +709,8 @@
                 data-option="{{item.isOption ? '1' : ''}}"
                 bindtap="openHoldingStock"
                 hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
+                hover-start-time="0"
+                hover-stay-time="60"
                 aria-role="button"
               >
                 <view class="det-gh-top">
@@ -746,6 +750,8 @@
               data-option="{{item.isOption ? '1' : ''}}"
               bindtap="openHoldingStock"
               hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
+              hover-start-time="0"
+              hover-stay-time="60"
               aria-role="button"
             >
               <view class="det-gh-top">
@@ -781,6 +787,8 @@
               data-sold="1"
               bindtap="openHoldingStock"
               hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
+              hover-start-time="0"
+              hover-stay-time="60"
               aria-role="button"
             >{{item.name}}{{item.linkId ? ' ›' : ''}}</text>
           </view>
@@ -806,6 +814,7 @@
             class="guru-inline-pill"
             data-id="{{item.investorId}}"
             bindtap="openGuruInvestor"
+            hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
             aria-role="{{item.investorId ? 'button' : ''}}"
           >{{item.name}} ›</text>
         </view>
@@ -847,6 +856,8 @@
             data-url="{{item.sourceUrl}}"
             bindtap="copySourceLink"
             hover-class="{{item.sourceUrl ? 'tap-active' : ''}}"
+            hover-start-time="0"
+            hover-stay-time="60"
             aria-role="button"
           >
             <view class="filing-card-top">
@@ -895,10 +906,10 @@
             <text class="div-calc-year">{{dividendCalcView.yearLabel || (dividendCalcView.year + '年度已实施')}}</text>
           </view>
           <view class="div-calc-pills">
-            <text class="div-calc-pill {{dividendShares === 100 ? 'is-active' : ''}}" data-shares="100" bindtap="selectDividendShares" aria-role="button">100股</text>
-            <text class="div-calc-pill {{dividendShares === 1000 ? 'is-active' : ''}}" data-shares="1000" bindtap="selectDividendShares" aria-role="button">1000股</text>
-            <text class="div-calc-pill {{dividendShares === 5000 ? 'is-active' : ''}}" data-shares="5000" bindtap="selectDividendShares" aria-role="button">5000股</text>
-            <text class="div-calc-pill {{dividendShares === 10000 ? 'is-active' : ''}}" data-shares="10000" bindtap="selectDividendShares" aria-role="button">1万股</text>
+            <text class="div-calc-pill {{dividendShares === 100 ? 'is-active' : ''}}" data-shares="100" bindtap="selectDividendShares" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">100股</text>
+            <text class="div-calc-pill {{dividendShares === 1000 ? 'is-active' : ''}}" data-shares="1000" bindtap="selectDividendShares" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">1000股</text>
+            <text class="div-calc-pill {{dividendShares === 5000 ? 'is-active' : ''}}" data-shares="5000" bindtap="selectDividendShares" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">5000股</text>
+            <text class="div-calc-pill {{dividendShares === 10000 ? 'is-active' : ''}}" data-shares="10000" bindtap="selectDividendShares" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">1万股</text>
           </view>
           <view wx:if="{{dividendCalcView.costModes && dividendCalcView.costModes.length}}" class="cost-mode-strip">
             <view class="cost-mode-pills">
@@ -908,6 +919,7 @@
                 class="cost-mode-pill {{dividendCalcView.costMode === item.id ? 'is-active' : ''}}"
                 data-mode="{{item.id}}"
                 bindtap="selectDividendCostMode"
+                hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
                 aria-role="button"
               >{{item.label}}</text>
             </view>
@@ -929,9 +941,9 @@
             <view class="drip-head">
               <text class="drip-title">分红再买股（复利推演）</text>
               <view class="drip-pills">
-                <text class="drip-pill {{dividendYears === 3 ? 'is-active' : ''}}" data-years="3" bindtap="selectDividendYears" aria-role="button">3年</text>
-                <text class="drip-pill {{dividendYears === 5 ? 'is-active' : ''}}" data-years="5" bindtap="selectDividendYears" aria-role="button">5年</text>
-                <text class="drip-pill {{dividendYears === 10 ? 'is-active' : ''}}" data-years="10" bindtap="selectDividendYears" aria-role="button">10年</text>
+                <text class="drip-pill {{dividendYears === 3 ? 'is-active' : ''}}" data-years="3" bindtap="selectDividendYears" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">3年</text>
+                <text class="drip-pill {{dividendYears === 5 ? 'is-active' : ''}}" data-years="5" bindtap="selectDividendYears" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">5年</text>
+                <text class="drip-pill {{dividendYears === 10 ? 'is-active' : ''}}" data-years="10" bindtap="selectDividendYears" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">10年</text>
               </view>
             </view>
             <view class="drip-visual-row">
@@ -999,9 +1011,9 @@
             <text class="div-calc-year">{{hkIpoCalcView.lotsText}}</text>
           </view>
           <view class="div-calc-pills hk-calc-pills">
-            <text class="div-calc-pill {{hkCalcMode === 'cash1' ? 'is-active' : ''}}" data-mode="cash1" bindtap="selectHkCalcMode" aria-role="button">现金1手(0息)</text>
-            <text class="div-calc-pill {{hkCalcMode === 'cash5' ? 'is-active' : ''}}" data-mode="cash5" bindtap="selectHkCalcMode" aria-role="button">现金5手</text>
-            <text class="div-calc-pill {{hkCalcMode === 'margin10' ? 'is-active' : ''}}" data-mode="margin10" bindtap="selectHkCalcMode" aria-role="button">10倍融资10手</text>
+            <text class="div-calc-pill {{hkCalcMode === 'cash1' ? 'is-active' : ''}}" data-mode="cash1" bindtap="selectHkCalcMode" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">现金1手(0息)</text>
+            <text class="div-calc-pill {{hkCalcMode === 'cash5' ? 'is-active' : ''}}" data-mode="cash5" bindtap="selectHkCalcMode" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">现金5手</text>
+            <text class="div-calc-pill {{hkCalcMode === 'margin10' ? 'is-active' : ''}}" data-mode="margin10" bindtap="selectHkCalcMode" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">10倍融资10手</text>
           </view>
           <view class="div-calc-result">
             <view class="div-calc-metric">
@@ -1104,6 +1116,8 @@
               data-sold="1"
               bindtap="openHoldingStock"
               hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
+              hover-start-time="0"
+              hover-stay-time="60"
               aria-role="button"
             >{{item.name}}{{item.linkId ? ' ›' : ''}}</text>
           </view>
@@ -1255,15 +1269,15 @@
 
     <!-- 轻量低调工具行：需要转发时一点生成长图或复制摘要，平时不抢正文视线。 -->
     <view class="share-lite-bar">
-      <text class="share-lite-link" bindtap="generateSharePoster" aria-role="button">{{posterBusy ? '正在生成长图...' : '生成图片卡片'}}</text>
+      <text class="share-lite-link" bindtap="generateSharePoster" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">{{posterBusy ? '正在生成长图...' : '生成图片卡片'}}</text>
       <text class="share-lite-sep">·</text>
-      <text class="share-lite-link" bindtap="copyShareCard" aria-role="button">复制文字摘要</text>
+      <text class="share-lite-link" bindtap="copyShareCard" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button">复制文字摘要</text>
     </view>
 
     <!-- 离屏高清研报海报画布：仅在点击生成长图时按需挂载，避免常驻占显存。 -->
     <canvas wx:if="{{posterBusy}}" type="2d" id="share-poster-canvas" class="share-poster-canvas"></canvas>
 
-    <!-- 看完详情还没有对应市场账户：一键进入开户引导闭环 -->
+    <!-- 看完详情后的轻奢闭环落点（全市场 100% 覆盖） -->
     <view
       wx:if="{{market === 'us'}}"
       class="us-start-link"
@@ -1297,6 +1311,52 @@
       <text class="us-start-ask">还没有A股账户？</text>
       <text class="us-start-go">查看A股开户 ›</text>
     </view>
+    <view wx:elif="{{market === 'gold'}}" class="pb-cta-card">
+      <view class="pb-cta-head">
+        <text class="pb-cta-title">实物买金与渠道省钱对照</text>
+        <text class="pb-cta-sub">对比银行积存金、黄金ETF与深圳水贝源头价差</text>
+      </view>
+      <view class="pb-cta-actions">
+        <view
+          class="pb-cta-btn is-secondary"
+          bindtap="openGoldChannels"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          role="button" aria-role="button"
+        >去买金5渠道比价 ›</view>
+        <view
+          class="pb-cta-btn is-primary"
+          bindtap="openYueQr"
+          data-remark="水贝买金"
+          data-title="加岳老师微信 · 水贝买金"
+          data-subtitle="深圳水贝源头通道 · 5渠道比价答疑"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          role="button" aria-role="button"
+        >加岳老师微信水贝买金</view>
+      </view>
+    </view>
+    <view wx:elif="{{market === 'guru' || market === 'guru-stock'}}" class="pb-cta-card">
+      <view class="pb-cta-head">
+        <text class="pb-cta-title">跟踪顶级机构重仓共识</text>
+        <text class="pb-cta-sub">对照多机构交叉持仓与实时区间位置</text>
+      </view>
+      <view class="pb-cta-actions">
+        <view
+          class="pb-cta-btn is-secondary"
+          bindtap="openGuruRadar"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          role="button" aria-role="button"
+        >打开机构共识雷达 ›</view>
+        <view
+          class="pb-cta-btn is-primary"
+          bindtap="openYueQr"
+          data-remark="名人跟单"
+          data-title="加岳老师微信 · 持仓答疑"
+          data-subtitle="进群交流 · 1v1 答疑 · 深圳线下见面"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          role="button" aria-role="button"
+        >加岳老师微信交流</view>
+      </view>
+    </view>
 
     <partner-strip market="{{market}}" />
 
@@ -1315,11 +1375,11 @@
     <text class="empty-sub">可下拉刷新，或返回列表重试</text>
   </view>
 
-  <view wx:if="{{holdingSheet}}" class="snapshot-mask" bindtap="closeHoldingSheet" catchtouchmove="true">
+  <view wx:if="{{holdingSheet}}" class="snapshot-mask" bindtap="closeHoldingSheet" catchtouchmove="noop">
     <view class="snapshot-sheet" catchtap="noop">
       <view class="snapshot-head">
         <text class="snapshot-title">{{holdingSheet.title}}{{holdingSheet.code ? ' · ' + holdingSheet.code : ''}}</text>
-        <view class="holding-sheet-close" bindtap="closeHoldingSheet" role="button" aria-role="button">关闭</view>
+        <view class="holding-sheet-close" bindtap="closeHoldingSheet" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" role="button" aria-role="button">关闭</view>
       </view>
       <view class="holding-sheet-summary">
         <text wx:if="{{holdingSheet.curGuru}}" class="holding-sheet-meta">披露机构：{{holdingSheet.curGuru}}</text>
@@ -1335,6 +1395,8 @@
           data-id="{{item.investorId}}"
           bindtap="openGuruInvestor"
           hover-class="tap-active"
+          hover-start-time="0"
+          hover-stay-time="60"
           aria-role="button"
         >
           <text class="holding-sheet-guru-name">{{item.shortName}}</text>
@@ -1344,6 +1406,14 @@
       <text class="snapshot-sub">该标的暂未接入独立行情 K 线，以上为各家机构最新公开定期报告披露的持仓汇总（披露存在滞后，仅供学习对照）。</text>
     </view>
   </view>
+
+  <yue-qr-modal
+    visible="{{yueQrVisible}}"
+    remark="{{yueQrRemark}}"
+    title="{{yueQrTitle}}"
+    subtitle="{{yueQrSubtitle}}"
+    bind:close="closeYueQr"
+  />
 
   <view class="page-nav">
     <view class="page-nav-button" bindtap="goBack" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" aria-role="button" aria-label="返回上一页">‹ 上一页</view>

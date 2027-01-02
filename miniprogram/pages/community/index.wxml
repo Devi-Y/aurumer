@@ -60,13 +60,13 @@
         </view>
 
         <view class="cp-hero-actions">
-          <button wx:if="{{qrReady}}" class="cp-gold-btn" bindtap="openPaidQr">打开岳老师微信二维码</button>
+          <button wx:if="{{qrReady}}" class="cp-gold-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openPaidQr">打开岳老师微信二维码</button>
           <view class="cp-foot-row">
-            <text wx:if="{{toolsHubUrl}}" class="cp-foot-link" bindtap="openToolsHub" aria-role="button">进入工具舱</text>
+            <text wx:if="{{toolsHubUrl}}" class="cp-foot-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openToolsHub" aria-role="button">进入工具舱</text>
             <text wx:if="{{toolsHubUrl && order.orderId}}" class="cp-foot-dot">·</text>
-            <text wx:if="{{order.orderId}}" class="cp-foot-link" bindtap="copyOrderId" aria-role="button">复制单号</text>
+            <text wx:if="{{order.orderId}}" class="cp-foot-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="copyOrderId" aria-role="button">复制单号</text>
             <text class="cp-foot-dot">·</text>
-            <text class="cp-foot-link" bindtap="refreshOrder" aria-role="button">{{checking ? '刷新中…' : '刷新状态'}}</text>
+            <text class="cp-foot-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="refreshOrder" aria-role="button">{{checking ? '刷新中…' : '刷新状态'}}</text>
           </view>
         </view>
       </block>
@@ -93,9 +93,9 @@
         </view>
 
         <view class="cp-hero-actions">
-          <button wx:if="{{join}}" class="cp-gold-btn" bindtap="openConsultQr">{{copiedWechatSuccess ? '✓ 已复制岳老师微信 · 点此扫码' : '添加岳老师微信 · 进群与线下见面'}}</button>
+          <button wx:if="{{join}}" class="cp-gold-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openConsultQr">{{copiedWechatSuccess ? '✓ 已复制岳老师微信 · 点此扫码' : '添加岳老师微信 · 进群与线下见面'}}</button>
           <view class="cp-foot-row">
-            <text class="cp-foot-link" bindtap="openTerms" aria-role="button">服务约定</text>
+            <text class="cp-foot-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openTerms" aria-role="button">服务约定</text>
           </view>
         </view>
       </block>
@@ -135,14 +135,14 @@
         <!-- 可支付态 -->
         <block wx:if="{{(checkoutReady || channelFallbackPay || (checking && canPayConfig)) && (!order || !order.paid)}}">
           <view class="cp-hero-actions">
-            <button wx:if="{{seatReady}}" class="cp-gold-btn" bindtap="buy" loading="{{paying}}" disabled="{{paying}}">立即微信支付 ¥{{priceCny}} 开通（1年）</button>
-            <button wx:else class="cp-gold-btn" bindtap="buy" loading="{{checking || paying}}" disabled="{{paying}}">正在核对实时席位价…</button>
+            <button wx:if="{{seatReady}}" class="cp-gold-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="buy" loading="{{paying}}" disabled="{{paying}}">立即微信支付 ¥{{priceCny}} 开通（1年）</button>
+            <button wx:else class="cp-gold-btn" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="buy" loading="{{checking || paying}}" disabled="{{paying}}">正在核对实时席位价…</button>
             <view class="cp-foot-row">
-              <text class="cp-foot-link" bindtap="openQrPay" aria-role="button">扫码直付</text>
+              <text class="cp-foot-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openQrPay" aria-role="button">扫码直付</text>
               <text class="cp-foot-dot">·</text>
-              <text wx:if="{{join}}" class="cp-foot-link" bindtap="openConsultQr" aria-role="button">先加岳老师聊聊</text>
+              <text wx:if="{{join}}" class="cp-foot-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openConsultQr" aria-role="button">先加岳老师聊聊</text>
               <text wx:if="{{join}}" class="cp-foot-dot">·</text>
-              <text class="cp-foot-link" bindtap="openTerms" aria-role="button">服务约定</text>
+              <text class="cp-foot-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openTerms" aria-role="button">服务约定</text>
             </view>
           </view>
         </block>
@@ -152,9 +152,9 @@
           <view class="cp-hero-actions">
             <text wx:if="{{purchaseNote}}" class="cp-foot-muted cp-note-center">{{purchaseNote}}</text>
             <view class="cp-foot-row">
-              <text wx:if="{{join}}" class="cp-foot-link" bindtap="openConsultQr" aria-role="button">先加岳老师聊聊</text>
+              <text wx:if="{{join}}" class="cp-foot-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openConsultQr" aria-role="button">先加岳老师聊聊</text>
               <text wx:if="{{join}}" class="cp-foot-dot">·</text>
-              <text class="cp-foot-link" bindtap="openTerms" aria-role="button">服务与退款约定 ›</text>
+              <text class="cp-foot-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openTerms" aria-role="button">服务与退款约定 ›</text>
             </view>
           </view>
         </block>
@@ -246,7 +246,7 @@
   </view>
 
   <view wx:if="{{adminAllowed}}" class="cp-admin-row">
-    <text class="cp-admin-link" bindtap="openAdmin" aria-role="button">群务管理 ›</text>
+    <text class="cp-admin-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="openAdmin" aria-role="button">群务管理 ›</text>
   </view>
 
   <view class="page-footer">
@@ -254,31 +254,36 @@
   </view>
 
   <view class="cp-compact-nav">
-    <text class="cp-nav-link" bindtap="goBack" aria-role="button" aria-label="返回上一页">‹ 上一页</text>
+    <text class="cp-nav-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="goBack" aria-role="button" aria-label="返回上一页">‹ 上一页</text>
     <text class="cp-nav-sep">·</text>
-    <text class="cp-nav-link" bindtap="goHome" aria-role="button" aria-label="回到首页">回到首页</text>
+    <text class="cp-nav-link" hover-class="tap-active" hover-start-time="0" hover-stay-time="60" bindtap="goHome" aria-role="button" aria-label="回到首页">回到首页</text>
   </view>
 
-  <!-- 已开通会员专属微信二维码弹窗 -->
-  <view wx:if="{{showQr && order.paid && !verificationPending}}" class="qr-overlay" bindtap="closePaidQr">
-    <view class="qr-dialog" catchtap="keepPaidQrOpen">
-      <text class="qr-title">长按扫码添加岳老师微信</text>
-      <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <text class="qr-hint">备注「望岳会员」，通过后安排进群交流与预约线下见面</text>
-      <view class="qr-close" bindtap="closePaidQr" aria-role="button">关闭</view>
-    </view>
-  </view>
+  <!-- 统一私行级岳老师微信二维码弹窗（已开通凭证含保存相册+复制微信号+单号回执） -->
+  <yue-qr-modal
+    visible="{{showQr && order.paid && !verificationPending}}"
+    title="添加岳老师微信"
+    subtitle="进群交流 · 1v1 答疑 · 深圳线下见面"
+    remark="望岳会员"
+    qr-src="{{qrImage}}"
+    wechat-id="{{join && join.wechat ? join.wechat : ''}}"
+    paid-order-id="{{order && order.orderId ? order.orderId : ''}}"
+    disclosure="{{!join ? '' : join.disclosure}}"
+    custom-qr="{{true}}"
+    bind:close="closePaidQr"
+  >
+    <image wx:if="{{showQr && order.paid && !verificationPending}}" class="yqm-slot-qr" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" bindtap="previewPaidQr" aria-label="岳老师微信二维码" />
+  </yue-qr-modal>
 
   <!-- 岳老师微信交流 / 全流程预约二维码弹窗 -->
-  <view wx:if="{{showConsultQr}}" class="qr-overlay" bindtap="closePaidQr">
-    <view class="qr-dialog" catchtap="keepPaidQrOpen">
-      <text class="qr-title">长按扫码添加岳老师微信</text>
-      <image class="qr-image" src="{{qrImage}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
-      <view class="qr-remark-pill">添加请备注：{{consultQrRemark}}</view>
-      <text class="qr-hint">{{consultQrHint}}{{join && join.wechat ? ('（已同步复制微信号 ' + join.wechat + '）') : '（已同步复制微信号）'}}</text>
-      <text wx:if="{{join && join.disclosure}}" class="qr-disclosure">{{join.disclosure}}</text>
-      <view wx:if="{{join && join.wechat}}" class="qr-copy-link" bindtap="copyWechat" aria-role="button">{{copiedWechatSuccess ? ('✓ 已复制微信号 ' + join.wechat) : ('复制微信号：' + join.wechat)}}</view>
-      <view class="qr-close" bindtap="closePaidQr" aria-role="button">关闭</view>
-    </view>
-  </view>
+  <yue-qr-modal
+    visible="{{showConsultQr}}"
+    title="添加岳老师微信"
+    subtitle="{{consultQrHint || '进群交流 · 1v1 答疑 · 深圳线下见面'}}"
+    remark="{{consultQrRemark || '望岳交流'}}"
+    qr-src="{{qrImage}}"
+    wechat-id="{{join && join.wechat ? join.wechat : ''}}"
+    disclosure="{{!join ? '' : join.disclosure}}"
+    bind:close="closePaidQr"
+  />
 </view>

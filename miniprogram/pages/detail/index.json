@@ -3,6 +3,7 @@
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark",
   "usingComponents": {
-    "partner-strip": "../../components/partner-strip/index"
+    "partner-strip": "../../components/partner-strip/index",
+    "yue-qr-modal": "../../components/yue-qr-modal/index"
   }
 }

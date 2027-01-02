@@ -1,8 +1,22 @@
 .terms-shell { background:#f7f7f5; }
-.terms-head { display:flex; flex-direction:column; gap:12rpx; padding:28rpx; }
-.terms-title { font-size:38rpx; font-weight:750; color:#12263a; }
-.terms-muted { color:#6b7684; font-size:24rpx; line-height:1.7; }
+.terms-head { display:flex; flex-direction:column; gap:10rpx; padding:24rpx 28rpx 16rpx; }
+.terms-title { font-size:38rpx; font-weight:780; color:#102b48; }
+.terms-muted { color:#64748b; font-size:24rpx; line-height:1.7; }
+.terms-kpi-grid { display:flex; flex-wrap:wrap; margin:0 20rpx 18rpx; background:#ffffff; }
+.terms-kpi-cell { box-sizing:border-box; width:50%; min-height:106rpx; padding:16rpx 22rpx; display:flex; flex-direction:column; justify-content:center; gap:4rpx; border-bottom:1rpx solid #edeef0; }
+.terms-kpi-cell:nth-child(odd) { border-right:1rpx solid #edeef0; }
+.terms-kpi-cell:nth-last-child(-n + 2) { border-bottom:0; }
+.terms-kpi-v { color:#133a63; font-size:34rpx; font-weight:820; font-variant-numeric:tabular-nums; line-height:1.2; }
+.terms-kpi-k { color:#64748b; font-size:23rpx; font-weight:560; }
 .terms-card { display:flex; flex-direction:column; gap:18rpx; margin:0 20rpx 20rpx; padding:26rpx; color:#2b3642; font-size:27rpx; line-height:1.7; }
-.terms-price { font-size:34rpx; font-weight:750; color:#133a63; }
-.terms-heading { font-size:29rpx; font-weight:740; color:#12263a; }
-.terms-contact { margin:8rpx 0 0; font-size:27rpx; font-weight:680; color:#133a63; background:#f5ede0; border-radius:16rpx; }
+.terms-price { font-size:33rpx; font-weight:780; color:#133a63; }
+.terms-heading { font-size:29rpx; font-weight:760; color:#102b48; }
+.terms-contact { margin:8rpx 0 0; font-size:27rpx; font-weight:700; color:#133a63; background:#f5ede0; border-radius:16rpx; }
+.tap-active { opacity:0.78; }
+.mode-large .terms-title { font-size:44rpx; }
+.mode-large .terms-kpi-v { font-size:38rpx; }
+.mode-large .terms-kpi-k,
+.mode-large .terms-muted { font-size:28rpx; }
+.mode-large .terms-card { font-size:31rpx; }
+.mode-large .terms-price { font-size:37rpx; }
+.mode-large .terms-heading { font-size:33rpx; }

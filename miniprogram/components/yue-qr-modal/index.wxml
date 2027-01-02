@@ -1,0 +1,102 @@
+<view
+  wx:if="{{visible}}"
+  class="yqm-mask"
+  bindtap="onClose"
+  catchtouchmove="noop"
+  role="dialog"
+  aria-modal="true"
+  aria-label="{{title || '添加岳老师微信'}}"
+>
+  <view class="yqm-card" catchtap="noop">
+    <view class="yqm-head">
+      <view class="yqm-head-copy">
+        <text class="yqm-title">{{title || '添加岳老师微信'}}</text>
+        <text wx:if="{{subtitle}}" class="yqm-subtitle">{{subtitle}}</text>
+      </view>
+      <view
+        class="yqm-close-ic"
+        bindtap="onClose"
+        hover-class="yqm-tap"
+        hover-start-time="0"
+        hover-stay-time="60"
+        role="button"
+        aria-role="button"
+        aria-label="关闭弹窗"
+      >✕</view>
+    </view>
+
+    <!-- 已付费订单回执条 -->
+    <view wx:if="{{paidOrderId}}" class="yqm-receipt">
+      <view class="yqm-receipt-main">
+        <text class="yqm-receipt-badge">✓ 已开通</text>
+        <text class="yqm-receipt-oid">单号 {{paidOrderId}}</text>
+      </view>
+      <text
+        class="yqm-receipt-copy"
+        bindtap="onCopyOrderId"
+        hover-class="yqm-tap"
+        hover-start-time="0"
+        hover-stay-time="60"
+        role="button"
+        aria-role="button"
+      >{{copiedOrder ? '已复制 ✓' : '复制单号'}}</text>
+    </view>
+
+    <!-- 场景备注金胶囊（可一键复制） -->
+    <view
+      wx:if="{{remark}}"
+      class="yqm-remark-pill {{copiedRemark ? 'is-done' : ''}}"
+      bindtap="onCopyRemark"
+      hover-class="yqm-tap"
+      hover-start-time="0"
+      hover-stay-time="60"
+      role="button"
+      aria-role="button"
+    >
+      <text class="yqm-remark-txt">{{copiedRemark ? ('✓ 已复制备注：' + remark) : ('加好友备注：' + remark + ' · 点此复制')}}</text>
+    </view>
+
+    <!-- 0ms 本地高清二维码（长按直接识别 + 轻触放大） -->
+    <view class="yqm-qr-box">
+      <block wx:if="{{customQr}}">
+        <slot></slot>
+      </block>
+      <image
+        wx:else
+        class="yqm-qr-img"
+        src="{{effectiveQrSrc}}"
+        mode="widthFix"
+        show-menu-by-longpress="{{true}}"
+        bindtap="previewQr"
+        binderror="onQrError"
+        aria-label="岳老师微信二维码"
+      />
+    </view>
+
+    <text class="yqm-hint">长按二维码直接识别添加 · 或保存相册微信扫一扫</text>
+
+    <!-- 双主行动按钮：保存相册 + 复制微信号 -->
+    <view class="yqm-actions">
+      <view
+        class="yqm-btn is-gold {{savedOk ? 'is-done' : ''}}"
+        bindtap="onSaveAlbum"
+        hover-class="yqm-tap"
+        hover-start-time="0"
+        hover-stay-time="60"
+        role="button"
+        aria-role="button"
+      >{{saving ? '保存中…' : (savedOk ? '✓ 已存相册' : '保存二维码到相册')}}</view>
+      <view
+        wx:if="{{effectiveWechatId}}"
+        class="yqm-btn is-navy {{copiedWechat ? 'is-done' : ''}}"
+        bindtap="onCopyWechat"
+        hover-class="yqm-tap"
+        hover-start-time="0"
+        hover-stay-time="60"
+        role="button"
+        aria-role="button"
+      >{{copiedWechat ? ('✓ 已复制 ' + effectiveWechatId) : ('复制微信号 ' + effectiveWechatId)}}</view>
+    </view>
+    <text wx:if="{{disclosure}}" class="yqm-disclosure">{{disclosure}}</text>
+  </view>
+</view>

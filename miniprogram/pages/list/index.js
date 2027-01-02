@@ -39,6 +39,7 @@ function miniListSparkSvg(values, width = 136, height = 38) {
 }
 const { marketSources } = require("../../utils/sources");
 const { SMART_MONEY_PROFILES } = require("../../utils/smart-money");
+const { marketReferenceAsOf } = require("../../utils/historical-reference");
 // 页头那句「数据截至 …」和新闻资讯页共用同一个写法：同一份快照在两个页面上
 // 说出来的时间必须是同一个。
 const { asOfText } = require("../../utils/dates");
@@ -134,6 +135,10 @@ function comparisonMetric(item, market, group) {
       // 重新写一遍，「约」这个不确定标记要留着，它是原文本来的意思。
       const approx = /约/.test(String(item.raw.profile.performanceValue)) ? "约 " : "";
       return { value, label: `公开年化 ${approx}${value.toFixed(1)}%` };
+    }
+    const perfAnn = Number(item.raw?.performance?.annualized);
+    if (Number.isFinite(perfAnn) && perfAnn > 0) {
+      return { value: perfAnn, label: `公开年化 ${perfAnn.toFixed(1)}%` };
     }
     const weight = Number(item.raw?.holdings?.[0]?.weight);
     if (Number.isFinite(weight) && weight > 0) {
@@ -425,6 +430,12 @@ Page({
       const compactItems = items.length <= 5
         ? items.map(({ sparkSrc: _spark, _lazyHist: _lh, overlap: _ov, ...rest }) => rest)
         : [];
+      const dataAsOf = marketReferenceAsOf(snapshot, this.data.market, meta.kind) || asOfText(snapshot && snapshot.updatedAt, meta.kind);
+      const freshness = freshnessBanner(source, meta.kind, {
+        market: this.data.market,
+        updatedAt: snapshot && snapshot.updatedAt,
+        closeDate: dataAsOf,
+      });
       this.setData({
         market: this.data.market,
         meta: this.data.meta,
@@ -444,9 +455,9 @@ Page({
         itemsTotal: items.length,
         itemsShown: shownClean,
         source,
-        freshness: freshnessBanner(source, meta.kind),
+        freshness,
         sourceLinks: this.data.sourcesOpen ? this._sourceLinks : this._sourceLinks.map((s) => ({ name: s.name, url: s.url })),
-        dataAsOf: asOfText(snapshot && snapshot.updatedAt, meta.kind),
+        dataAsOf,
       });
       wx.setNavigationBarTitle({ title: group ? group.title : "研究明细" });
     }, done, { force, market: this.data.market });

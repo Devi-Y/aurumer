@@ -6,7 +6,7 @@ module.exports = {
     "sourceUrl": "https://www.sge.com.cn/sjzx/quotation_daily_new",
     "firstDate": "2026-07-20",
     "lastDate": "2026-11-27",
-    "sessions": 91,
+    "sessions": 88,
     "requestedStart": "2026-07-20",
     "requestedEnd": "2026-11-27",
     "completeQueries": true,
@@ -244,10 +244,6 @@ module.exports = {
       "close": 926.01
     },
     {
-      "date": "2026-09-25",
-      "close": 926
-    },
-    {
       "date": "2026-09-28",
       "close": 900.89
     },
@@ -258,14 +254,6 @@ module.exports = {
     {
       "date": "2026-09-30",
       "close": 907.32
-    },
-    {
-      "date": "2026-10-01",
-      "close": 907.3
-    },
-    {
-      "date": "2026-10-07",
-      "close": 907.3
     },
     {
       "date": "2026-10-08",

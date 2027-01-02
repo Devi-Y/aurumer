@@ -1,4 +1,7 @@
 {
   "navigationBarTitleText": "望岳",
-  "backgroundTextStyle": "dark"
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "yue-qr-modal": "/components/yue-qr-modal/index"
+  }
 }

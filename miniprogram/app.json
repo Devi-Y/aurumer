@@ -86,19 +86,23 @@
   "preloadRule": {
     "pages/index/index": {
       "network": "all",
-      "packages": ["section", "detail"]
+      "packages": ["section", "detail", "guide", "community"]
     },
     "pages/section/index": {
       "network": "all",
-      "packages": ["detail", "list"]
+      "packages": ["detail", "list", "guide", "workspace"]
+    },
+    "pages/detail/index": {
+      "network": "all",
+      "packages": ["workspace", "guide", "community"]
     },
     "pages/me/index": {
       "network": "all",
-      "packages": ["workspace", "community"]
+      "packages": ["workspace", "community", "qrPay"]
     },
     "pages/community/index": {
       "network": "all",
-      "packages": ["communityTerms", "legal", "qrPay"]
+      "packages": ["communityTerms", "legal", "qrPay", "workspace"]
     }
   },
   "lazyCodeLoading": "requiredComponents",

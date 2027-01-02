@@ -544,6 +544,12 @@
   opacity: 0.85;
 }
 
+.yqm-slot-qr {
+  display: block;
+  width: 100%;
+  border-radius: 14rpx;
+}
+
 /* 岳老师微信二维码弹窗 */
 .qr-overlay {
   position: fixed;

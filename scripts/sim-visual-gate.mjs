@@ -2,7 +2,7 @@
 /**
  * 望岳公开镜像 — 永久真实微信开发者工具双线程模拟器视觉与交互回归门禁
  *
- * Pass 1: 清空 wx.Storage -> 冷启动 -> 实时 CDN 同步 -> 全核心页面几何/DOM/图文/交互/iOS合规复核 + 输出 13 张 390×844 截图
+ * Pass 1: 清空 wx.Storage -> 冷启动 -> 实时 CDN 同步 -> 全核心页面几何/DOM/图文/交互/iOS合规复核 + 输出 13 张 390×844 截图（0.9.3：+ 港股单一结论贯通 / 节假日真实收盘日 / 15 家大佬收益率排行榜直达详情 / 望岳投资品牌 A 方案）
  * Pass 2: 保留 wx.Storage 重启 -> 验证分片缓存水合 -> 全核心页面零回归复核
  *
  * 仅在 100% PASS（0 异常 / 0 console.error / 0 console.warn / 0 白屏 / 0 空图 / 0 零尺寸图 / 全部断言通过）时
@@ -238,6 +238,42 @@ async function checkRightEdgeOverflow(page, selectors, winWidth = TARGET_VIEWPOR
   return overflows;
 }
 
+// 0.9.3: real trading-calendar helpers (same source of truth as the mini program) for holiday close-date assertions
+const tradingCal = (() => {
+  try {
+    return createRequire(import.meta.url)(path.join(rootDir, "miniprogram/utils/action-freshness.js"));
+  } catch (_) {
+    return null;
+  }
+})();
+
+function isWeekendOrNewYear(dateStr) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
+  if (!m) return false;
+  const dow = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).getUTCDay();
+  return dow === 0 || dow === 6 || (m[2] === "01" && m[3] === "01");
+}
+
+function extractCloseDates(text) {
+  return Array.from(String(text || "").matchAll(/最近收盘\s*(\d{4}-\d{2}-\d{2})/g)).map((mm) => mm[1]);
+}
+
+// Holiday / weekend banner must print the REAL last trading close (e.g. 2026-12-31), never the Saturday sync day.
+function evalHolidayCloseBanner(bannerText, market) {
+  const now = Date.now();
+  const closure = tradingCal && typeof tradingCal.marketClosureInfo === "function" ? tradingCal.marketClosureInfo(market, now) : { closed: false };
+  const expected = tradingCal && typeof tradingCal.lastTradingDateStr === "function" ? tradingCal.lastTradingDateStr(market, now) : "";
+  const today = closure.localDay || "";
+  const dates = extractCloseDates(bannerText);
+  const nonTrading = dates.filter((d) => isWeekendOrNewYear(d) || (tradingCal && typeof tradingCal.isTradingDayStr === "function" && !tradingCal.isTradingDayStr(d, market)));
+  const ok = closure.closed
+    ? Boolean(expected) && dates.length >= 1 && dates.every((d) => d === expected) && nonTrading.length === 0 && !dates.includes(today)
+    : nonTrading.length === 0;
+  return { ok, closed: Boolean(closure.closed), today, expected, dates, nonTrading, bannerText: String(bannerText || "").slice(0, 80) };
+}
+
+const HK_VERDICT_LABELS = ["值得申购", "可研究申购", "谨慎参与", "不建议申购"];
+
 const IOS_PRICE_LEAK_RE = /¥\s?(?:298|398|498|598|698|798|898|998|29,800|29800|99,800|99800)(?![\d.]|\s*\/克)|99,800|99800|29,800|29800|原价|现价|创始价|立涨|封顶|立即微信支付|微信官方扫码|扫码支付|立即支付/;
 
 async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog) {
@@ -256,7 +292,10 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     if (dom.badImgs.length) badImagesAll.push(...dom.badImgs);
     const blankOk = dom.textLen >= minTextLen && dom.wxmlLen >= 250;
     const imgOk = dom.emptyImgCount === 0 && dom.zeroSizeImgCount === 0;
-    record(`health.${label}`, blankOk && imgOk, {
+    // 0.9.3: no page may ever print a weekend / New-Year holiday as「最近收盘」
+    const badCloseDates = extractCloseDates(dom.text).filter(isWeekendOrNewYear);
+    record(`health.${label}`, blankOk && imgOk && badCloseDates.length === 0, {
+      badCloseDates,
       textLen: dom.textLen,
       wxmlLen: dom.wxmlLen,
       imgTotal: dom.imgTotal,
@@ -289,8 +328,34 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const home = await navReLaunch(mp, "/pages/index/index", 1400);
     const dom = await inspectDom(mp, "home", winW);
     trackPageHealth("home", dom, 80);
-    if (saveScreenshots) shots["v092-home.png"] = await saveShot(mp, "v092-home.png");
+    if (saveScreenshots) {
+      shots["v093-home.png"] = await saveShot(mp, "v093-home.png");
+      shots["v092-home.png"] = shots["v093-home.png"];
+    }
     record("home.no_forbidden_copy", !dom.text.includes("全球视野"), { hasGlobalVision: dom.text.includes("全球视野") });
+
+    // 0.9.3 Scheme A: Home hero keeps the minimalist「望岳」brand; external share slots carry the full「望岳投资」name
+    {
+      const brandEl = await home.$(".home-brand-only");
+      const brandTxt = brandEl ? ((await brandEl.text().catch(() => "")) || "").trim() : "";
+      const brandRect = await getRect(brandEl);
+      const share = await home.callMethod("onShareAppMessage").catch(() => null);
+      const timeline = await home.callMethod("onShareTimeline").catch(() => null);
+      const shareTitle = String((share && share.title) || "");
+      const timelineTitle = String((timeline && timeline.title) || "");
+      record(
+        "home.v093_scheme_a_minimal_hero_and_full_name_share",
+        Boolean(
+          brandTxt === "望岳"
+            && brandRect
+            && brandRect.width > 0
+            && brandRect.right <= winW + 2
+            && shareTitle.startsWith("望岳投资")
+            && timelineTitle.startsWith("望岳投资"),
+        ),
+        { brandTxt, shareTitle, timelineTitle },
+      );
+    }
 
     await home.callMethod("onSearchFocus");
     await sleep(150);
@@ -563,9 +628,18 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const dom = await inspectDom(mp, "section-hk", winW);
     trackPageHealth("section-hk", dom, 120);
     if (saveScreenshots) {
-      shots["v092-hk.png"] = await saveShot(mp, "v092-hk.png");
-      shots["v088-hk.png"] = shots["v092-hk.png"];
-      shots["v084-hk.png"] = shots["v092-hk.png"];
+      shots["v093-hk-section.png"] = await saveShot(mp, "v093-hk-section.png");
+      shots["v092-hk.png"] = shots["v093-hk-section.png"];
+      shots["v088-hk.png"] = shots["v093-hk-section.png"];
+      shots["v084-hk.png"] = shots["v093-hk-section.png"];
+    }
+
+    // 0.9.3: holiday banner on section:hk prints the real last trading close (2026-12-31), never Saturday 2027-01-02
+    {
+      const bannerEl = await p.$(".freshness-banner");
+      const bannerTxt = bannerEl ? ((await bannerEl.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+      const res = evalHolidayCloseBanner(bannerTxt, "hk");
+      record("hk.v093_holiday_banner_real_last_close", res.ok, res);
     }
 
     // 0.9.2: Verify postponed HKEX IPOs (03671/03257) are filtered out & Pearl-White Delivery Card renders cleanly
@@ -649,6 +723,124 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       noZhongQianJiaExit,
       market: d.market,
     });
+
+    // 0.9.3: section .hk-ipo-clean card (02887) -> tap -> detail Deep-Navy hero: ONE unified verdict, zero contradiction,
+    // 3-col KPI strip + 4-dot timeline + 3-tile decision strip + non-duplicated fact card + real last-close banner
+    {
+      await p.callMethod("switchHkSubTab", { currentTarget: { dataset: { id: "apply" } } }).catch(() => {});
+      await sleep(260);
+      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+      await sleep(120);
+      const cleanCards = await p.$$(".hk-ipo-clean");
+      let card02887 = null;
+      let cardTxt = "";
+      let sectionVerdict = "";
+      const cardVerdicts = [];
+      for (const c of cleanCards) {
+        const txt = ((await c.text().catch(() => "")) || "").replace(/\s+/g, " ").trim();
+        const badgeEl = await c.$(".hk-badge").catch(() => null);
+        const badgeTxt = badgeEl ? ((await badgeEl.text().catch(() => "")) || "").trim() : "";
+        const labelsInCard = HK_VERDICT_LABELS.filter((l) => txt.includes(l));
+        cardVerdicts.push({ badgeTxt, labelsInCard });
+        if (!card02887 && txt.includes("02887")) {
+          card02887 = c;
+          cardTxt = txt;
+          sectionVerdict = badgeTxt;
+        }
+      }
+      const cardRect = await getRect(card02887);
+      const kpiCount = card02887 ? (await card02887.$$(".hk-ipo-kpi").catch(() => [])).length : 0;
+      const everyCardSingleVerdict = cardVerdicts.every((cv) => cv.labelsInCard.length <= 1);
+      const sectionCleanOverflows = await checkRightEdgeOverflow(p, [".hk-ipo-clean", ".hk-ipo-kpis", ".hk-ipo-action"], winW);
+      record(
+        "hk.v093_section_clean_card_single_verdict",
+        Boolean(
+          card02887
+            && cardRect
+            && cardRect.height > 60
+            && sectionVerdict === "谨慎参与"
+            && HK_VERDICT_LABELS.filter((l) => cardTxt.includes(l)).length === 1
+            && kpiCount === 3
+            && everyCardSingleVerdict
+            && sectionCleanOverflows.length === 0,
+        ),
+        { cleanCardCount: cleanCards.length, sectionVerdict, kpiCount, cardVerdicts, sectionCleanOverflows, cardH: cardRect ? Math.round(cardRect.height) : null },
+      );
+
+      // Tap the real 02887 card (same path a user takes) -> detail
+      let det = null;
+      if (card02887) {
+        await card02887.tap();
+        const deadline = Date.now() + 7000;
+        while (Date.now() < deadline) {
+          det = await mp.currentPage().catch(() => null);
+          if (det && det.path === "pages/detail/index") break;
+          await sleep(80);
+        }
+        const settle = Date.now() + 1400;
+        while (Date.now() < settle) {
+          await sleep(100);
+          const dd = await det.data().catch(() => ({}));
+          if (dd.ready && !dd.loading && Date.now() > settle - 700) break;
+        }
+      }
+      const detOk = Boolean(det && det.path === "pages/detail/index" && String(det.query?.market || "") === "hk");
+      const domDet = detOk ? await inspectDom(mp, "detail-hk-02887", winW) : { text: "", textLen: 0, wxmlLen: 0, badImgs: [], emptyImgCount: 0, zeroSizeImgCount: 0, imgTotal: 0 };
+      if (detOk) trackPageHealth("detail-hk-02887", domDet, 100);
+      if (saveScreenshots && detOk) shots["v093-hk-detail-02887.png"] = await saveShot(mp, "v093-hk-detail-02887.png");
+      const heroEl = detOk ? await det.$(".hk-pb-hero") : null;
+      const heroRect = await getRect(heroEl);
+      const heroPill = detOk ? await det.$(".hk-pb-hero .pb-verdict-pill") : null;
+      const heroVerdict = heroPill ? ((await heroPill.text().catch(() => "")) || "").trim() : "";
+      const heroPills = detOk ? await det.$$(".hk-pb-hero .pb-verdict-pill") : [];
+      const kpiCols = detOk ? await det.$$(".hk-pb-hero .pb-hk-kpi-col") : [];
+      const stageSteps = detOk ? await det.$$(".hk-pb-hero .pb-hk-stage-step") : [];
+      const decStamp = detOk ? await det.$(".hk-dec-card .verdict-stamp") : null;
+      const decVerdict = decStamp ? ((await decStamp.text().catch(() => "")) || "").trim() : "";
+      const decTiles = detOk ? await det.$$(".hk-dec-card .hk-dec-tile") : [];
+      const factKeyEls = detOk ? await det.$$(".hk-fact-card .hk-fact-k") : [];
+      const factKeys = (await Promise.all(factKeyEls.map((e) => e.text().catch(() => "")))).map((s) => s.trim());
+      const factDupKeys = factKeys.filter((k) => /招股价|入场费|一手本金|一手入场/.test(k));
+      const contradictions = HK_VERDICT_LABELS.filter((l) => l !== sectionVerdict && domDet.text.includes(l));
+      const detBannerEl = detOk ? await det.$(".freshness-banner") : null;
+      const detBannerTxt = detBannerEl ? ((await detBannerEl.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+      const detBanner = evalHolidayCloseBanner(detBannerTxt, "hk");
+      const detOverflows = detOk ? await checkRightEdgeOverflow(det, [".hk-pb-hero", ".pb-hk-kpi-grid", ".hk-dec-card", ".hk-dec-grid", ".hk-fact-card"], winW) : ["no-detail"];
+      // Non-duplicated layout: exactly ONE hero card (no generic white hero re-rendering name/code/price/timeline below the navy hero)
+      const heroCardCount = detOk ? (await det.$$(".detail-hero-card")).length : 0;
+      const timelineCount = detOk ? (await det.$$(".pb-hk-stage-wrap")).length + (await det.$$(".hero-stage-track")).length : 0;
+      record(
+        "hk.v093_detail_02887_unified_verdict_parity",
+        Boolean(
+          detOk
+            && /02887/.test(String(det.query?.id || ""))
+            && heroEl
+            && heroRect
+            && heroRect.height >= 120
+            && heroPills.length === 1
+            && heroVerdict === sectionVerdict
+            && decVerdict === sectionVerdict
+            && heroVerdict === "谨慎参与"
+            && contradictions.length === 0,
+        ),
+        { query: det ? det.query : null, sectionVerdict, heroVerdict, heroPillCount: heroPills.length, decVerdict, contradictions },
+      );
+      record(
+        "hk.v093_detail_02887_clean_layout_and_real_close",
+        Boolean(
+          detOk
+            && kpiCols.length === 3
+            && stageSteps.length === 4
+            && decTiles.length === 3
+            && heroCardCount === 1
+            && timelineCount === 1
+            && factDupKeys.length === 0
+            && detBanner.ok
+            && detOverflows.length === 0,
+        ),
+        { heroCardCount, timelineCount, kpiCols: kpiCols.length, stageSteps: stageSteps.length, decTiles: decTiles.length, factKeys, factDupKeys, detBanner, detOverflows },
+      );
+    }
   }
 
   // =========================================================================
@@ -1308,139 +1500,128 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const dom = await inspectDom(mp, "section-guru", winW);
     trackPageHealth("section-guru", dom, 200);
     if (saveScreenshots) {
-      shots["v092-guru-yield.png"] = await saveShot(mp, "v092-guru-yield.png");
-      shots["v089-guru-holdings.png"] = shots["v092-guru-yield.png"];
-      shots["v084-guru.png"] = shots["v092-guru-yield.png"];
+      shots["v093-guru-leaderboard.png"] = await saveShot(mp, "v093-guru-leaderboard.png");
+      shots["v092-guru-yield.png"] = shots["v093-guru-leaderboard.png"];
+      shots["v089-guru-holdings.png"] = shots["v093-guru-leaderboard.png"];
+      shots["v084-guru.png"] = shots["v093-guru-leaderboard.png"];
     }
 
-    // 0.9.2: Guru Verified Yield Board inside deep-blue hero + yield pills + sort toggle
+    // 0.9.3: Tab 1 = full-width 15-row Private-Bank Yield Leaderboard (default: 按长期年化 descending)
+    const guruRowsMeta = async () => {
+      const rowEls = await p.$$(".guru-lb-card .guru-lb-row");
+      const out = [];
+      for (const el of rowEls) {
+        out.push({
+          id: (await el.attribute("data-id").catch(() => "")) || "",
+          text: ((await el.text().catch(() => "")) || "").replace(/\s+/g, " ").trim(),
+          rect: await getRect(el),
+        });
+      }
+      return out;
+    };
+    const isDesc = (nums) => nums.every((n, i) => i === 0 || Number(nums[i - 1]) >= Number(n));
     {
-      const yieldBoard = await p.$(".guru-yield-board");
-      const yieldBoardRect = await getRect(yieldBoard);
-      const yieldBoardTxt = yieldBoard ? ((await yieldBoard.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
-      const pillPerfEls = await p.$$(".guru-pills .guru-pill-perf");
-      const yieldOverflows = await checkRightEdgeOverflow(p, [".guru-yield-board", ".guru-pills-head"], winW);
-      await p.callMethod("switchGuruPillSort", { currentTarget: { dataset: { sort: "annualized" } } });
-      await sleep(180);
-      const dSorted = await p.data();
-      await p.callMethod("switchGuruPillSort", { currentTarget: { dataset: { sort: "default" } } });
-      await sleep(140);
+      const dLb = await p.data();
+      const lbCard = await p.$(".guru-lb-card");
+      const lbRect = await getRect(lbCard);
+      const rowsMeta = await guruRowsMeta();
+      const dataRows = Array.isArray(dLb.guruLeaderboardRows) ? dLb.guruLeaderboardRows : [];
+      const ratedAnn = dataRows.filter((r) => r && !r.isUnrated).map((r) => Number(r.sortAnnualized));
+      const unratedAfterRated = dataRows.every((r, i) => !r.isUnrated || dataRows.slice(i).every((x) => x.isUnrated));
+      const top3Els = await p.$$(".guru-lb-card .guru-lb-rank.is-top3");
+      const rowHeights = rowsMeta.map((r) => (r.rect ? Math.round(r.rect.height) : 0));
+      const lbOverflows = await checkRightEdgeOverflow(p, [".guru-lb-card", ".guru-lb-row", ".guru-lb-toolbar", ".guru-lb-filter-row"], winW);
+      const woodRow = dataRows.find((r) => r && r.isWood);
+      const noFabricated = ["burry", "dalio", "leopold"].every((id) => {
+        const r = dataRows.find((x) => x && x.id === id);
+        return !r || r.isUnrated;
+      });
       record(
-        "guru.v092_yield_board_and_sort_toggle",
+        "guru.v093_yield_leaderboard_15_rows_annualized_desc",
         Boolean(
-          yieldBoard
-            && yieldBoardRect
-            && yieldBoardRect.width > 200
-            && yieldBoardRect.right <= winW + 2
-            && yieldBoardTxt.includes("历史年化")
-            && yieldBoardTxt.includes("近1年")
-            && pillPerfEls.length >= 6
-            && dSorted.guruPillSort === "annualized"
-            && yieldOverflows.length === 0,
+          dLb.guruSubTab === "holdings"
+            && dLb.guruPillSort === "annualized"
+            && lbCard
+            && lbRect
+            && lbRect.width > 300
+            && lbRect.right <= winW + 2
+            && rowsMeta.length === 15
+            && dataRows.length === 15
+            && Number(dLb.guruInstitutionTotal) === 15
+            && rowsMeta.every((r, i) => r.id && r.id === dataRows[i].id)
+            && ratedAnn.length >= 8
+            && ratedAnn.every((n) => Number.isFinite(n))
+            && isDesc(ratedAnn)
+            && unratedAfterRated
+            && top3Els.length === 3
+            && rowHeights.every((h) => h >= 36 && h <= 110)
+            && (!woodRow || String(woodRow.subYieldText || "").includes("近5年 -10.6%"))
+            && noFabricated
+            && lbOverflows.length === 0,
         ),
         {
-          hasYieldBoard: Boolean(yieldBoard),
-          yieldBoardTxt,
-          pillPerfCount: pillPerfEls.length,
-          sortedMode: dSorted.guruPillSort,
-          yieldOverflows,
+          rowCount: rowsMeta.length,
+          total: dLb.guruInstitutionTotal,
+          sort: dLb.guruPillSort,
+          top3: dataRows.slice(0, 3).map((r) => `${r.rank}.${r.displayName} ${r.primaryYieldText}`),
+          ratedAnn,
+          unratedAfterRated,
+          top3Pills: top3Els.length,
+          rowHeightRange: rowHeights.length ? [Math.min(...rowHeights), Math.max(...rowHeights)] : null,
+          noFabricated,
+          lbOverflows,
         },
       );
     }
 
-    // 0.8.9: Private-bank deep-blue guru dossier hero + style tag + dark donut + 全部重仓|本季新进/加仓 filter + rank badges
+    // Toggle 按近1年收益 -> descending by ret1yNum, then restore 按长期年化
     {
-      const guruHero = await p.$(".guru-pb-hero");
-      const guruHeroRect = await getRect(guruHero);
-      const guruStyleEl = await p.$(".guru-pb-style");
-      const guruStyleTxt = guruStyleEl ? ((await guruStyleEl.text().catch(() => "")) || "").trim() : "";
-      const guruQtagEl = await p.$(".guru-pb-qtag");
-      const guruDonutImg = await p.$(".guru-pb-donut-wrap image");
-      const guruDonutRect = await getRect(guruDonutImg);
-      const guruDonutSrc = guruDonutImg ? ((await guruDonutImg.attribute("src").catch(() => "")) || "") : "";
-      const filterEls = await p.$$(".guru-holds-filter");
-      const filterTexts = (await Promise.all(filterEls.map((e) => e.text().catch(() => "")))).map((s) => s.trim());
-      const rankEls = await p.$$(".guru-holds .guru-rank-badge");
-      const top3RankEls = await p.$$(".guru-holds .guru-rank-badge.is-top3");
-      const guruOverflows = await checkRightEdgeOverflow(p, [".guru-pb-hero", ".guru-holds", ".guru-hold-clean"], winW);
-
-      // Test tapping 本季新进/加仓 filter and resetting back to 全部重仓
-      let buyFilterOk = false;
-      for (const fel of filterEls) {
-        const df = (await fel.attribute("data-filter").catch(() => "")) || "";
-        if (df === "buy") {
-          await fel.tap().catch(() => p.callMethod("switchGuruHoldingsFilter", { currentTarget: { dataset: { filter: "buy" } } }));
-          await sleep(180);
-          const dBuy = await p.data();
-          const hasBuyRowsOrEmpty = (await p.$$(".guru-hold-clean")).length > 0 || Boolean(await p.$(".guru-filter-empty"));
-          buyFilterOk = dBuy.guruHoldingsFilter === "buy" && hasBuyRowsOrEmpty;
-          await p.callMethod("switchGuruHoldingsFilter", { currentTarget: { dataset: { filter: "all" } } });
-          await sleep(140);
-          break;
-        }
+      const sortBtns = await p.$$(".guru-lb-toolbar .guru-pill-sort-btn");
+      let btn1y = null;
+      for (const b of sortBtns) {
+        if (((await b.attribute("data-sort").catch(() => "")) || "") === "return1y") btn1y = b;
       }
-
-      const guruHoldingsV089Ok = Boolean(
-        guruHero
-          && guruHeroRect
-          && guruHeroRect.height >= 100
-          && guruHeroRect.right <= winW + 2
-          && guruStyleTxt.length >= 4
-          && guruQtagEl
-          && guruDonutRect
-          && guruDonutRect.width >= 48
-          && guruDonutRect.height >= 48
-          && guruDonutSrc.startsWith("data:image/svg+xml;base64,")
-          && filterTexts.length === 2
-          && filterTexts[0] === "全部重仓"
-          && filterTexts[1].includes("本季新进/加仓")
-          && rankEls.length >= 3
-          && top3RankEls.length >= 3
-          && buyFilterOk
-          && guruOverflows.length === 0,
+      if (btn1y) await btn1y.tap();
+      else await p.callMethod("switchGuruPillSort", { currentTarget: { dataset: { sort: "return1y" } } });
+      await sleep(280);
+      await mp.callWxMethod("pageScrollTo", { scrollTop: 0, duration: 0 }).catch(() => {});
+      await sleep(120);
+      const d1y = await p.data();
+      const rows1y = Array.isArray(d1y.guruLeaderboardRows) ? d1y.guruLeaderboardRows : [];
+      const rated1y = rows1y.filter((r) => r && !r.isUnrated).map((r) => Number(r.ret1yNum));
+      const meta1y = await guruRowsMeta();
+      const activeBtn = await p.$(".guru-lb-toolbar .guru-pill-sort-btn.is-active");
+      const activeTxt = activeBtn ? ((await activeBtn.text().catch(() => "")) || "").trim() : "";
+      const hintEl = await p.$(".guru-lb-col-hint");
+      const hintTxt = hintEl ? ((await hintEl.text().catch(() => "")) || "").trim() : "";
+      if (saveScreenshots) shots["v093-guru-leaderboard-1y.png"] = await saveShot(mp, "v093-guru-leaderboard-1y.png");
+      record(
+        "guru.v093_leaderboard_toggle_return1y_desc",
+        Boolean(
+          d1y.guruPillSort === "return1y"
+            && activeTxt === "按近1年收益"
+            && hintTxt.includes("近1年")
+            && meta1y.length === 15
+            && rated1y.length >= 8
+            && rated1y.every((n) => Number.isFinite(n))
+            && isDesc(rated1y)
+            && meta1y.every((r, i) => r.id === rows1y[i].id),
+        ),
+        {
+          sort: d1y.guruPillSort,
+          activeTxt,
+          hintTxt,
+          top3: rows1y.slice(0, 3).map((r) => `${r.rank}.${r.displayName} ${r.primaryYieldText}`),
+          rated1y,
+        },
       );
-      record("guru.v089_private_bank_hero_and_filter", guruHoldingsV089Ok, {
-        heroHeight: guruHeroRect ? Math.round(guruHeroRect.height) : null,
-        guruStyleTxt,
-        donutSize: guruDonutRect ? { w: Math.round(guruDonutRect.width), h: Math.round(guruDonutRect.height) } : null,
-        filterTexts,
-        rankCount: rankEls.length,
-        top3Count: top3RankEls.length,
-        buyFilterOk,
-        guruOverflows,
+      await p.callMethod("switchGuruPillSort", { currentTarget: { dataset: { sort: "annualized" } } });
+      await sleep(200);
+      const dBack = await p.data();
+      record("guru.v093_leaderboard_restore_annualized", dBack.guruPillSort === "annualized" && (await p.$$(".guru-lb-row")).length === 15, {
+        sort: dBack.guruPillSort,
       });
     }
-
-    // Single-line header
-    const headEl = await p.$(".guru-conc-head");
-    const headRect = await getRect(headEl);
-    const guruHeaderOk = Boolean(headRect && headRect.height <= 46 && headRect.right <= winW + 2);
-    record("guru.single_line_header", guruHeaderOk, { headRect });
-
-    // Non-duplicated Donut vs Top 5 list
-    const legendEls = await p.$$(".guru-conc-legend .guru-conc-name");
-    const holdEls = await p.$$(".guru-holds .guru-hold-name");
-    const legendNames = (await Promise.all(legendEls.map((e) => e.text().catch(() => "")))).map((s) => s.trim()).filter(Boolean);
-    const holdNames = (await Promise.all(holdEls.map((e) => e.text().catch(() => "")))).map((s) => s.trim()).filter(Boolean);
-    const holdSet = new Set(holdNames.slice(0, 5));
-    const dupCount = legendNames.filter((n) => holdSet.has(n)).length;
-    record("guru.donut_vs_top5_no_duplication", dupCount < 4, {
-      legendNames: legendNames.slice(0, 6),
-      top5Names: holdNames.slice(0, 5),
-      dupCount,
-    });
-
-    // Aligned % column
-    const weightEls = await p.$$(".guru-holds .guru-hold-weight");
-    const wRects = (await Promise.all(weightEls.map(getRect))).filter((r) => r && r.width > 0);
-    const rightEdges = wRects.map((r) => r.right);
-    const spread = rightEdges.length >= 2 ? Math.max(...rightEdges) - Math.min(...rightEdges) : 0;
-    const maxR = rightEdges.length ? Math.max(...rightEdges) : 0;
-    record("guru.aligned_pct_column", wRects.length >= 3 && spread <= 6 && maxR <= winW + 2, {
-      count: wRects.length,
-      rightEdgeSpreadPx: Number(spread.toFixed(1)),
-      maxRight: Number(maxR.toFixed(1)),
-    });
 
     // 0.8.9: Switch to 「共同加减」 (trend) and verify Dataroma Consensus card on top + independent holder pills + 4-color bar + 5 filter pills
     {
@@ -1497,6 +1678,103 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         hasHistHero: Boolean(histHero),
         histBig,
       });
+    }
+
+    // 0.9.3: back to 大佬排行 -> tap 巴菲特 row -> jumps straight into Guru Detail Deep-Navy Yield Hero + top-5 ring + holdings
+    {
+      await p.callMethod("switchGuruSubTab", { currentTarget: { dataset: { id: "holdings" } } });
+      await sleep(300);
+      const rowEls = await p.$$(".guru-lb-card .guru-lb-row");
+      let buffettRow = null;
+      for (const el of rowEls) {
+        if (((await el.attribute("data-id").catch(() => "")) || "") === "buffett") {
+          buffettRow = el;
+          break;
+        }
+      }
+      let det = null;
+      if (buffettRow) {
+        await buffettRow.tap();
+        const deadline = Date.now() + 7000;
+        while (Date.now() < deadline) {
+          det = await mp.currentPage().catch(() => null);
+          if (det && det.path === "pages/detail/index") break;
+          await sleep(80);
+        }
+        const settle = Date.now() + 1400;
+        while (Date.now() < settle) {
+          await sleep(100);
+          const dd = await det.data().catch(() => ({}));
+          if (dd.ready && !dd.loading && Date.now() > settle - 700) break;
+        }
+      }
+      const detOk = Boolean(
+        det
+          && det.path === "pages/detail/index"
+          && String(det.query?.market || "") === "guru"
+          && String(det.query?.id || "") === "buffett",
+      );
+      const domDet = detOk ? await inspectDom(mp, "detail-guru-buffett", winW) : { text: "" };
+      if (detOk) trackPageHealth("detail-guru-buffett", domDet, 100);
+      if (saveScreenshots && detOk) shots["v093-guru-detail-buffett.png"] = await saveShot(mp, "v093-guru-detail-buffett.png");
+      const hero = detOk ? await det.$(".guru-pb-hero") : null;
+      const heroRect = await getRect(hero);
+      const yieldBoard = detOk ? await det.$(".guru-pb-hero .pb-yield-board") : null;
+      const yieldTxt = yieldBoard ? ((await yieldBoard.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+      const yieldCols = detOk ? await det.$$(".guru-pb-hero .pb-yield-col") : [];
+      const yieldColRects = (await Promise.all(yieldCols.map(getRect))).filter(Boolean);
+      const twoCol = yieldColRects.length === 2 && Math.abs(yieldColRects[0].top - yieldColRects[1].top) <= 6;
+      const ringImg = detOk ? await det.$(".guru-pb-hero .pb-guru-ring-img") : null;
+      const ringRect = await getRect(ringImg);
+      const ringSrc = ringImg ? ((await ringImg.attribute("src").catch(() => "")) || "") : "";
+      const segBtns = detOk ? await det.$$(".det-guru-top-card .det-guru-seg-btn") : [];
+      const segTexts = (await Promise.all(segBtns.map((e) => e.text().catch(() => "")))).map((s) => s.trim());
+      const holdRows = detOk ? await det.$$(".det-guru-top-card .det-gh-row") : [];
+      const valEls = detOk ? await det.$$(".det-guru-top-card .det-gh-right") : [];
+      const valRects = (await Promise.all(valEls.map(getRect))).filter((r) => r && r.width > 0);
+      const valRights = valRects.map((r) => r.right);
+      const valSpread = valRights.length >= 2 ? Math.max(...valRights) - Math.min(...valRights) : 0;
+      const detOverflows = detOk ? await checkRightEdgeOverflow(det, [".guru-pb-hero", ".pb-yield-board", ".det-guru-top-card", ".det-gh-row"], winW) : ["no-detail"];
+      const share = detOk ? await det.callMethod("onShareAppMessage").catch(() => null) : null;
+      const shareTitle = String((share && share.title) || "");
+      record(
+        "guru.v093_leaderboard_tap_buffett_detail_yield_hero",
+        Boolean(
+          detOk
+            && hero
+            && heroRect
+            && heroRect.height >= 160
+            && heroRect.right <= winW + 2
+            && yieldTxt.includes("历史年化")
+            && yieldTxt.includes("近1年")
+            && /19\.7%/.test(yieldTxt)
+            && twoCol
+            && ringRect
+            && ringRect.width >= 48
+            && ringRect.height >= 48
+            && ringSrc.startsWith("data:image/svg+xml;base64,")
+            && segTexts.length === 2
+            && segTexts[0] === "全部重仓"
+            && segTexts[1].includes("本季新进/加仓")
+            && holdRows.length >= 5
+            && valRects.length >= 3
+            && valSpread <= 6
+            && shareTitle.includes("望岳投资")
+            && detOverflows.length === 0,
+        ),
+        {
+          query: det ? det.query : null,
+          heroH: heroRect ? Math.round(heroRect.height) : null,
+          yieldTxt,
+          twoCol,
+          ring: ringRect ? { w: Math.round(ringRect.width), h: Math.round(ringRect.height) } : null,
+          segTexts,
+          holdRows: holdRows.length,
+          valSpread: Number(valSpread.toFixed(1)),
+          shareTitle,
+          detOverflows,
+        },
+      );
     }
   }
 
@@ -1613,6 +1891,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
     const heroRanges = await p.$$(".hero-range-box");
     const refRulers = await p.$$(".ref-ruler-box");
     const totalRulers = heroRanges.length + refRulers.length;
+    const heroCardCount = (await p.$$(".detail-hero-card")).length;
 
     // Right-edge text overflow check
     const overflows = await checkRightEdgeOverflow(
@@ -1634,6 +1913,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       `detail.${dt.key}.clean_single_ruler_no_overflow`,
       d.ready === true &&
         totalRulers <= 1 &&
+        heroCardCount === 1 &&
         overflows.length === 0 &&
         afterWarnCount === beforeWarnCount &&
         afterExCount === beforeExCount &&
@@ -1642,6 +1922,7 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
         ready: d.ready,
         heroRanges: heroRanges.length,
         refRulers: refRulers.length,
+        heroCardCount,
         overflows,
         newWarnsOrErrors: afterWarnCount - beforeWarnCount,
         newExceptions: afterExCount - beforeExCount,
@@ -3094,6 +3375,36 @@ async function runSuite(mp, passName, saveScreenshots, consoleLog, exceptionLog)
       consultOnlyMode: Boolean(origWs.consultOnlyMode),
       joinedGroup: Boolean(origWs.joinedGroup),
     });
+  }
+
+  // =========================================================================
+  // 11b. LEGAL (pages/legal/index) — 0.9.3 Scheme A: legal & privacy carry the full「望岳投资」name
+  // =========================================================================
+  {
+    const p = await navReLaunch(mp, "/pages/legal/index", 800);
+    const dom = await inspectDom(mp, "legal", winW);
+    trackPageHealth("legal", dom, 80);
+    await p.callMethod("toggleSection", { currentTarget: { dataset: { index: 0 } } }).catch(() => {});
+    await sleep(220);
+    const domOpen = await inspectDom(mp, "legal-expanded", winW);
+    const dLegal = await p.data();
+    const identityEl = await p.$(".identity-card");
+    const identityTxt = identityEl ? ((await identityEl.text().catch(() => "")) || "").replace(/\s+/g, " ").trim() : "";
+    const legalOverflows = await checkRightEdgeOverflow(p, [".legal-summary-card", ".identity-card", ".policy-card", ".plain-summary"], winW);
+    if (saveScreenshots) shots["v093-legal.png"] = await saveShot(mp, "v093-legal.png");
+    await p.callMethod("toggleSection", { currentTarget: { dataset: { index: 0 } } }).catch(() => {});
+    await sleep(120);
+    record(
+      "legal.v093_scheme_a_full_brand_name",
+      Boolean(
+        identityTxt.includes("望岳投资小程序内微信客服")
+          && identityTxt.includes("深圳岳大科技有限公司")
+          && dLegal.sections?.[0]?.expanded === true
+          && domOpen.text.includes("望岳投资年度会员")
+          && legalOverflows.length === 0,
+      ),
+      { identityTxt, firstExpanded: dLegal.sections?.[0]?.expanded, hasFullMember: domOpen.text.includes("望岳投资年度会员"), legalOverflows },
+    );
   }
 
   // =========================================================================

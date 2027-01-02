@@ -373,12 +373,12 @@ Page({
   },
   onShareAppMessage() {
     track("share_tap", { page: "guide", topic: this.data.topic });
-    return { title: `${this.data.title}｜望岳`, path: this.data.sharePath };
+    return { title: `望岳投资｜${this.data.title}`, path: this.data.sharePath };
   },
   onShareTimeline() {
-    return { title: `${this.data.title}｜望岳`, query: `topic=${this.data.topic}` };
+    return { title: `望岳投资｜${this.data.title}`, query: `topic=${this.data.topic}` };
   },
   onAddToFavorites() {
-    return { title: `${this.data.title}｜望岳`, query: `topic=${this.data.topic}` };
+    return { title: `望岳投资｜${this.data.title}`, query: `topic=${this.data.topic}` };
   },
 });

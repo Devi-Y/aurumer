@@ -508,12 +508,12 @@ Page({
   },
   onShareAppMessage() {
     track("share_tap", { page: "community" });
-    return { title: "望岳年度会员 · 进群交流与线下见面", path: "/pages/community/index" };
+    return { title: "望岳投资年度会员 · 进群交流与线下见面", path: "/pages/community/index" };
   },
   onShareTimeline() {
-    return { title: "望岳年度会员 · 进群交流与线下见面" };
+    return { title: "望岳投资年度会员 · 进群交流与线下见面" };
   },
   onAddToFavorites() {
-    return { title: "望岳年度会员 · 进群交流与线下见面" };
+    return { title: "望岳投资年度会员 · 进群交流与线下见面" };
   },
 });

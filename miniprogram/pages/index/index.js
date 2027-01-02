@@ -702,11 +702,11 @@ Page({
   onShareAppMessage() {
     track("share_tap", { page: "home" });
     return {
-      title: "望岳｜投好香港美国的股票 · 配好合适的海外身份 · 守好家庭的现金流",
+      title: "望岳投资｜投好香港美国的股票 · 配好合适的海外身份 · 守好家庭的现金流",
       path: "/pages/index/index",
     };
   },
   onShareTimeline() {
-    return { title: "望岳｜投好香港美国的股票 · 配好合适的海外身份 · 守好家庭的现金流" };
+    return { title: "望岳投资｜投好香港美国的股票 · 配好合适的海外身份 · 守好家庭的现金流" };
   },
 });

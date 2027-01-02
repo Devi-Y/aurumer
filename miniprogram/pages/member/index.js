@@ -270,6 +270,6 @@ Page({
   },
   onShareAppMessage() {
     track("share_tap", { page: "member" });
-    return { title: "望岳年费会员｜365 天，不自动续费", path: "/pages/member/index" };
+    return { title: "望岳投资年费会员｜365 天，不自动续费", path: "/pages/member/index" };
   },
 });

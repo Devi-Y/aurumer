@@ -113,6 +113,44 @@ function lastTradingDateStr(market = "", now = Date.now()) {
   return formatUtcDay(marketLocalDate(market, now));
 }
 
+function isTradingDayStr(isoDay, market = "") {
+  const s = String(isoDay || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  if (!Number.isFinite(d.getTime()) || formatUtcDay(d) !== s) return false;
+  const dow = d.getUTCDay();
+  return dow !== 0 && dow !== 6 && !isHolidayUtcDay(s, market);
+}
+
+// 把任意展示用收盘日期钳位到真实交易日：既不晚于当前最近交易日，也绝不把周末或法定假日打印成收盘日。
+function clampTradingDateStr(isoDay, market = "", now = Date.now()) {
+  const maxTrading = lastTradingDateStr(market, now);
+  const raw = String(isoDay || "").trim();
+  let target = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : maxTrading;
+  if (maxTrading && target > maxTrading) target = maxTrading;
+  if (isTradingDayStr(target, market)) return target;
+  const baseMs = Date.parse(`${target}T00:00:00Z`);
+  if (!Number.isFinite(baseMs)) return maxTrading;
+  for (let i = 1; i <= 16; i += 1) {
+    const candidate = formatUtcDay(new Date(baseMs - i * 86400000));
+    if (isTradingDayStr(candidate, market)) return candidate;
+  }
+  return maxTrading;
+}
+
+// 返回严格早于给定日期的前一个真实交易日（如由港股上市日反推前夜暗盘日）。
+function prevTradingDateStr(isoDay, market = "") {
+  const raw = String(isoDay || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return "";
+  const baseMs = Date.parse(`${raw}T00:00:00Z`);
+  if (!Number.isFinite(baseMs)) return "";
+  for (let i = 1; i <= 16; i += 1) {
+    const candidate = formatUtcDay(new Date(baseMs - i * 86400000));
+    if (isTradingDayStr(candidate, market)) return candidate;
+  }
+  return "";
+}
+
 // 交易日口径累计年龄：同时剔除周末与对应市场 2026–2028 法定休市日；
 // 休市期间不累计过期时长，也不剥离买卖参考区间。
 function tradingAgeMs(updatedAt, market = "", now = Date.now()) {
@@ -385,6 +423,9 @@ module.exports = {
   isMarketHolidayOrWeekend,
   marketClosureInfo,
   lastTradingDateStr,
+  isTradingDayStr,
+  clampTradingDateStr,
+  prevTradingDateStr,
   STALE_ACTION,
   STALE_ACTION_WEEKEND,
   isActionFresh,

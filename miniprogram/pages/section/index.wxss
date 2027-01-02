@@ -11346,6 +11346,505 @@
   line-height: 1.4;
 }
 
+/* =========================================================================
+   0.9.3 HK IPO 极简私行招股卡 & 折叠聆讯卡 + 15家大佬收益率排行榜
+   ========================================================================= */
+.hk-stock-row.hk-ipo-clean {
+  padding: 26rpx 26rpx 22rpx !important;
+  border-radius: 24rpx !important;
+  background: #ffffff !important;
+  border: 1rpx solid rgba(15, 41, 71, 0.06) !important;
+  box-shadow: 0 8rpx 22rpx rgba(15, 41, 71, 0.036) !important;
+}
+
+.hk-ipo-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14rpx;
+}
+
+.hk-ipo-title-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.hk-ipo-name-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+  min-width: 0;
+}
+
+.hk-ipo-clean .hk-stock-name {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #0e2439 !important;
+  font-size: 33rpx !important;
+  font-weight: 780 !important;
+  line-height: 1.25;
+}
+
+.hk-ipo-code {
+  flex: none;
+  color: #7b8794;
+  font-size: 22rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hk-ipo-countdown {
+  color: #64748b;
+  font-size: 22rpx;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.hk-ipo-kpis {
+  display: flex;
+  align-items: stretch;
+  margin-top: 20rpx;
+  padding: 18rpx 0;
+  border-top: 1rpx solid #efece6;
+  border-bottom: 1rpx solid #efece6;
+}
+
+.hk-ipo-kpi {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  padding: 0 10rpx;
+}
+
+.hk-ipo-kpi:first-child {
+  padding-left: 0;
+}
+
+.hk-ipo-kpi:last-child {
+  padding-right: 0;
+}
+
+.hk-ipo-kpi + .hk-ipo-kpi {
+  border-left: 1rpx solid #efece6;
+  padding-left: 16rpx;
+}
+
+.hk-ipo-kpi-k {
+  color: #8a94a6;
+  font-size: 21rpx;
+  font-weight: 540;
+  white-space: nowrap;
+}
+
+.hk-ipo-kpi-v {
+  color: #0f2438;
+  font-size: 28rpx;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.22;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hk-ipo-kpi-v.tone-worth {
+  color: #137a4d;
+}
+
+.hk-ipo-kpi-v.tone-avoid {
+  color: #c2412d;
+}
+
+.hk-ipo-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-top: 18rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 14rpx;
+  background: #f6f8fb;
+}
+
+.hk-ipo-action.tone-worth {
+  background: #eef4fb;
+}
+
+.hk-ipo-action.tone-caution {
+  background: #faf6ee;
+}
+
+.hk-ipo-action.tone-avoid {
+  background: #fdf3f1;
+}
+
+.hk-ipo-action-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #243b53;
+  font-size: 23rpx;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+
+.hk-ipo-action.tone-avoid .hk-ipo-action-text {
+  color: #a33b2b;
+}
+
+.hk-ipo-action-go {
+  flex: none;
+  color: #133a63;
+  font-size: 23rpx;
+  font-weight: 720;
+  white-space: nowrap;
+}
+
+/* 可折叠已过聆讯卡 + 港股三Tab留白呼吸感微调 */
+.hk-pipe-card.is-collapsed {
+  padding: 20rpx 24rpx;
+}
+
+.hk-pipe-card.is-collapsed .hk-pipe-head {
+  padding-bottom: 0;
+  border-bottom: none;
+  align-items: center;
+}
+
+.hk-pipe-card.is-open .hk-pipe-head {
+  align-items: center;
+}
+
+.hk-pipe-toggle {
+  flex: none;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: #f4f1ea;
+  color: #5b6877;
+  font-size: 22rpx;
+  font-weight: 680;
+  white-space: nowrap;
+}
+
+.hk-pipe-card .hk-pipe-sub {
+  font-size: 22rpx;
+  color: #7a8ba3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hk-recent-card {
+  margin-top: 20rpx;
+}
+
+.hk-hist-summary,
+.hk-stage-cmp-box,
+.hk-dist-box,
+.hk-scoreboard,
+.hk-crowd-box,
+.hk-playbook-box {
+  margin-top: 20rpx;
+}
+
+/* 15家大佬收益率排行榜（名人持仓默认Tab） */
+.guru-lb-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  margin-top: 14rpx;
+  margin-bottom: 14rpx;
+}
+
+.guru-lb-toolbar .guru-pills-summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #64748b;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.guru-lb-card {
+  border-radius: 24rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(15, 41, 71, 0.06);
+  box-shadow: 0 8rpx 24rpx rgba(15, 41, 71, 0.036);
+  overflow: hidden;
+}
+
+.guru-lb-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 16rpx 22rpx 14rpx;
+  background: #fafbfc;
+  border-bottom: 1rpx solid #efece6;
+}
+
+.guru-lb-mkt-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.guru-lb-mkt-pill {
+  padding: 5rpx 16rpx;
+  border-radius: 999rpx;
+  background: #eff2f6;
+  color: #5b6877;
+  font-size: 21rpx;
+  font-weight: 640;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.guru-lb-mkt-pill.is-active {
+  background: #133a63;
+  color: #f6e2bc;
+  font-weight: 740;
+}
+
+.guru-lb-col-hint {
+  flex: none;
+  color: #8a94a6;
+  font-size: 21rpx;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.guru-lb-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.guru-lb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 22rpx 22rpx;
+  border-bottom: 1rpx solid #f1eee8;
+  background: #ffffff;
+}
+
+.guru-lb-row:last-child {
+  border-bottom: none;
+}
+
+.guru-lb-row.is-muted {
+  background: #fcfcfd;
+}
+
+.guru-lb-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.guru-lb-rank {
+  flex: none;
+  width: 42rpx;
+  height: 42rpx;
+  border-radius: 12rpx;
+  background: #f1f4f8;
+  color: #64748b;
+  font-size: 22rpx;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.guru-lb-rank.is-top3 {
+  background: linear-gradient(135deg, #f6e4be 0%, #e7c47f 100%);
+  color: #6b430a;
+  border: 1rpx solid rgba(176, 126, 44, 0.28);
+  box-shadow: 0 3rpx 8rpx rgba(182, 134, 54, 0.16);
+}
+
+.guru-lb-rank.is-unrated {
+  background: #f5f6f8;
+  color: #9aa5b1;
+}
+
+.guru-lb-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.guru-lb-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+}
+
+.guru-lb-mkt {
+  flex: none;
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 8rpx;
+  font-size: 19rpx;
+  font-weight: 760;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.guru-lb-mkt.is-us {
+  background: #eaf1fb;
+  color: #16477c;
+}
+
+.guru-lb-mkt.is-hk {
+  background: #faf0dc;
+  color: #8c5a18;
+}
+
+.guru-lb-mkt.is-a {
+  background: #fceceb;
+  color: #b83d2e;
+}
+
+.guru-lb-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #0e2439;
+  font-size: 27rpx;
+  font-weight: 730;
+  line-height: 1.25;
+}
+
+.guru-lb-row.is-muted .guru-lb-name {
+  color: #475569;
+  font-weight: 660;
+}
+
+.guru-lb-meta-txt {
+  color: #7b8794;
+  font-size: 21rpx;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guru-lb-right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.guru-lb-yield {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4rpx;
+}
+
+.guru-lb-primary {
+  font-size: 28rpx;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.guru-lb-primary.tone-gold {
+  color: #936115;
+}
+
+.guru-lb-primary.tone-navy {
+  color: #102b48;
+}
+
+.guru-lb-primary.tone-up {
+  color: #c2412d;
+}
+
+.guru-lb-primary.tone-down {
+  color: #15803d;
+}
+
+.guru-lb-primary.tone-muted {
+  color: #7b8794;
+  font-size: 23rpx;
+  font-weight: 660;
+}
+
+.guru-lb-sub {
+  font-size: 20rpx;
+  font-weight: 580;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.guru-lb-sub.tone-up {
+  color: #c2412d;
+}
+
+.guru-lb-sub.tone-down {
+  color: #15803d;
+}
+
+.guru-lb-sub.tone-warn {
+  color: #a16207;
+}
+
+.guru-lb-sub.tone-muted {
+  color: #8a94a6;
+}
+
+.guru-lb-chevron {
+  flex: none;
+  color: #b4bec9;
+  font-size: 30rpx;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.guru-lb-foot {
+  display: block;
+  padding: 14rpx 22rpx 16rpx;
+  background: #fafbfc;
+  border-top: 1rpx solid #efece6;
+  color: #8a94a6;
+  font-size: 19rpx;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
 @media (max-width: 340px) {
   .gold-pb-seg .gold-quote-button.gold-pb-seg-btn { min-width: 90rpx; padding: 6rpx 12rpx; }
   .gold-pb-seg-lbl { font-size: 21rpx; }
@@ -11389,6 +11888,20 @@
   .guru-holds-filter { padding: 7rpx 12rpx; font-size: 20rpx; }
   .guru-delta-pill.is-put { font-size: 18rpx; padding: 2rpx 6rpx; }
   .guru-hist-big { font-size: 38rpx; }
+  .hk-ipo-clean .hk-stock-name { font-size: 29rpx !important; }
+  .hk-ipo-kpi-v { font-size: 25rpx; }
+  .hk-ipo-action { padding: 12rpx 14rpx; }
+  .hk-ipo-action-text, .hk-ipo-action-go { font-size: 21rpx; }
+  .guru-lb-toolbar .guru-pills-summary { font-size: 20rpx; }
+  .guru-pill-sort-btn { padding: 5rpx 11rpx; font-size: 19rpx; }
+  .guru-lb-row { padding: 18rpx 18rpx; gap: 8rpx; }
+  .guru-lb-left { gap: 10rpx; }
+  .guru-lb-rank { width: 38rpx; height: 38rpx; font-size: 20rpx; }
+  .guru-lb-name { font-size: 25rpx; }
+  .guru-lb-meta-txt { font-size: 19rpx; }
+  .guru-lb-primary { font-size: 25rpx; }
+  .guru-lb-primary.tone-muted { font-size: 21rpx; }
+  .guru-lb-sub { font-size: 18rpx; }
 }
 
 @media (min-width: 700px) {
@@ -11412,4 +11925,9 @@
   .guru-pb-size { font-size: 20px; }
   .guru-yield-v { font-size: 22px; }
   .guru-hist-big { font-size: 26px; }
+  .hk-ipo-clean .hk-stock-name { font-size: 18px !important; }
+  .hk-ipo-kpi-v { font-size: 16px; }
+  .guru-lb-name { font-size: 15px; }
+  .guru-lb-primary { font-size: 16px; }
+  .guru-lb-primary.tone-muted { font-size: 13px; }
 }

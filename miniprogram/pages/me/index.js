@@ -917,6 +917,6 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: "望岳｜个人中心 · 进群交流与线下见面", path: "/pages/index/index" };
+    return { title: "望岳投资｜个人中心 · 进群交流与线下见面", path: "/pages/index/index" };
   },
 });

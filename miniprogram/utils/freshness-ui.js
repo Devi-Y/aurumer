@@ -2,6 +2,7 @@ const {
   isMarketHolidayOrWeekend,
   marketClosureInfo,
   lastTradingDateStr,
+  clampTradingDateStr,
 } = require("./action-freshness");
 
 /**
@@ -10,8 +11,8 @@ const {
  * 仅真实缓存回退 / 离线且陈旧 / 超服务窗口时才显示黄色/红色提醒。
  */
 function extractDateStr(text) {
-  const m = String(text || "").match(/(\d{4}-\d{2}-\d{2})/);
-  return m ? m[1] : "";
+  const matches = String(text || "").match(/\d{4}-\d{2}-\d{2}/g);
+  return matches && matches.length ? matches[matches.length - 1] : "";
 }
 
 function freshnessBanner(source, kind, options = {}) {
@@ -31,12 +32,12 @@ function freshnessBanner(source, kind, options = {}) {
       const fromUpdated = extractDateStr(opts.updatedAt);
       const fromSource = extractDateStr(label);
       const lastTrading = typeof lastTradingDateStr === "function" ? lastTradingDateStr(market, now) : "";
-      let closeDate = explicitClose || lastTrading || fromUpdated || fromSource;
-      if (!explicitClose && lastTrading && (fromUpdated || fromSource)) {
-        const candidate = fromUpdated || fromSource;
-        // 若快照同步于周末/假日（如周六清晨自动同步），最近收盘日应落在最近交易日而非周六
-        closeDate = candidate <= lastTrading ? candidate : lastTrading;
-      }
+      const rawCandidate = explicitClose || fromUpdated || fromSource || lastTrading;
+      // 无论日期来自 closeDate、updatedAt 还是 source 文案，都统一钳位到真实最近交易日，
+      // 绝不把周六/周日/元旦等休市同步日误打印成「最近收盘 2027-01-02」。
+      const closeDate = rawCandidate && typeof clampTradingDateStr === "function"
+        ? clampTradingDateStr(rawCandidate, market, now)
+        : (lastTrading || rawCandidate);
       const closureTitle = closure.label || "节假日休市";
       const datePart = closeDate ? ` · 最近收盘 ${closeDate}` : "";
       return {

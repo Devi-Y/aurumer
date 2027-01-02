@@ -8,6 +8,7 @@ const { RESEARCH_DISCLAIMER, RISK_LABEL } = require("../../utils/disclaimer");
 const { loadSnapshot, snapshotVersionKey, getBundledSnapshot } = require("../../data/store");
 const { plainLabel, simpleHighlights } = require("../../utils/plain-reading");
 const { freshnessBanner } = require("../../utils/freshness-ui");
+const { prevTradingDateStr } = require("../../utils/action-freshness");
 const { allItems, allAShareStockItems, findItem, findGuruQuote, money, INVESTOR_NAMES, formatRange, shortCompanyName, shortOrgList, normalizeHkAction, usHeatDriver, tickerZhLabel, tickerShortZh, usPoolItems, usSleeveItems, usIndexItems } = require("../../utils/answers");
 const { scoreForItem } = require("../../utils/strategy-score");
 const { buildStrategySignal } = require("../../utils/strategy-signals");
@@ -309,6 +310,60 @@ function buildSponsorTrackCard(raw, snapshot) {
   return metricTilesVisual(rows, "保荐人历史战绩对照");
 }
 
+function buildSponsorSummaryShort(raw, snapshot) {
+  const names = Array.isArray(raw && raw.sponsorNames) && raw.sponsorNames.length
+    ? raw.sponsorNames
+    : (raw && raw.sponsor ? String(raw.sponsor).split(/[、,，/]/) : []);
+  const targetSponsors = [...new Set(names.map(normalizeDetailSponsorShort).filter(Boolean))];
+  if (!targetSponsors.length) return "";
+  const hist = Array.isArray(snapshot && snapshot.hk && snapshot.hk.history) ? snapshot.hk.history : [];
+  const primary = targetSponsors[0];
+  const matched = hist.filter((h) => {
+    const hList = Array.isArray(h && h.sponsorNames) && h.sponsorNames.length
+      ? h.sponsorNames
+      : (h && h.sponsor ? String(h.sponsor).split(/[、,，/]/) : []);
+    return hList.map(normalizeDetailSponsorShort).includes(primary) && hasNumber(h?.historicalReview?.firstDayChange);
+  });
+  const suffix = targetSponsors.length > 1 ? `等${targetSponsors.length}家` : "";
+  if (matched.length > 0) {
+    const up = matched.filter((h) => Number(h.historicalReview.firstDayChange) > 0).length;
+    const winPct = Math.round((up / matched.length) * 100);
+    return `${primary}${suffix} · 胜率${winPct}% (${matched.length}只)`;
+  }
+  return targetSponsors.slice(0, 2).join(" / ");
+}
+
+const GURU_STYLE_TAGLINES = {
+  druckenmiller: "宏观趋势狙击 · 高确信集中表达",
+  burry: "深度逆向研究 · 擅长周期与估值错配",
+  buffett: "护城河复利 · 长期持有现金牛蓝筹",
+  ackman: "极度集中持股 · 深度研究驱动重估",
+  wood: "颠覆式创新成长 · 高弹性高波动赛道",
+  lilu: "深度价值投资 · 极度集中长线持有",
+  dalio: "全天候宏观对冲 · 跨资产风险平价",
+  munger: "逆向集中持股 · 长期坚守少数护城河",
+  leopold: "AI算力与半导体主题 · 2024新设高集中",
+  "value-partners-classic": "港股深度价值 · 三十年跨周期低估挖掘",
+  "fidelity-china-special": "中国特殊情况 · 龙头与低估中小盘并行",
+  "jpm-china-growth": "盈利质量与增长并重 · 均衡配置港股核心",
+  "chinaamc-largecap": "老牌成长均衡 · 聚焦AI算力与先进制造",
+  "fullgoal-tianhui": "二十年自下而上选股 · 重企业基因淡择时",
+  "xq-herun": "科技景气与周期反转结合 · 均衡控回撤",
+};
+
+function formatGuruQuarter(reportDate, profileReport, isLive, group, isPaused) {
+  const rawStr = String(reportDate || profileReport || "").trim();
+  const m = rawStr.match(/(\d{4})-(\d{2})/);
+  if (!m) return rawStr ? rawStr.slice(0, 12) : "定期报告";
+  const year = m[1];
+  const month = Number(m[2]);
+  if (!isLive && group === "hk") {
+    return `${year}-${m[2]} 月报`;
+  }
+  const q = month <= 3 ? "Q1" : (month <= 6 ? "Q2" : (month <= 9 ? "Q3" : "Q4"));
+  return `${year}${q}${isPaused ? " · 已停更" : ""}`;
+}
+
 function joinNames(values, fallback = "暂缺") {
   if (Array.isArray(values) && values.length) return shortOrgList(values, "", 2);
   const text = String(fallback || "").trim();
@@ -455,7 +510,7 @@ function paintSharePoster(ctx, width, height, view, dataAsOf) {
   ctx.font = "600 11px -apple-system, sans-serif";
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.fillText(`望岳 · ${view.marketLabel || "公开研究卡片"}`, 20, 18);
+  ctx.fillText(`望岳投资 · ${view.marketLabel || "公开研究卡片"}`, 20, 18);
 
   ctx.textAlign = "right";
   ctx.fillText(String(dataAsOf || "历史资料参考").slice(0, 22), width - 20, 18);
@@ -565,7 +620,7 @@ function paintSharePoster(ctx, width, height, view, dataAsOf) {
   ctx.fillStyle = "#94a3b8";
   ctx.font = "500 10px -apple-system, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("公开历史资料整理，不构成投资建议 · 微信搜「望岳」免费查阅", width / 2, height - 24);
+  ctx.fillText("公开历史资料整理，不构成投资建议 · 微信搜「望岳投资」免费查阅", width / 2, height - 24);
   ctx.textAlign = "left";
 }
 
@@ -1262,8 +1317,49 @@ function buildHKView(base, item, snapshot) {
   // 原定上市日已过但快照仍没有上市结果时，不能继续把旧进度写成「等待上市」。
   const listingProgressUnverified = !ended && daysToListing != null && daysToListing < 0;
   const deadlineLabel = (value) => (value == null ? null : (value < 0 ? "已截止" : (value === 0 ? "今天" : `${value}天`)));
+  const hkFresh = (!snapshot || snapshot.actionsFresh !== false) && raw.actionsFresh !== false;
+  const isWithdrawn = Boolean(raw.withdrawn || item.group === "cancelled");
+  base.hkDecision = !ended && !isWithdrawn
+    ? buildHkDecisionProfile(item, snapshot, { fresh: hkFresh })
+    : null;
 
-  base.badge = item.badge || answer.verdict || base.badge;
+  // 单一事实来源：在招/待上市港股新股结论唯一取自 utils/hk-decision.js（applyVerdict），
+  // 彻底杜绝 Hero「值得申购」+ 次胶囊「可研究申购」+ 下方「谨慎参与」三重冲突。
+  let unifiedVerdict = "谨慎参与";
+  let unifiedTone = "caution";
+  if (isWithdrawn) {
+    unifiedVerdict = "已取消发行";
+    unifiedTone = "settled";
+  } else if (ended) {
+    if (hasNumber(review.firstDayChange)) {
+      const fd = Number(review.firstDayChange);
+      unifiedVerdict = `已上市 ${fd >= 0 ? "+" : ""}${fd.toFixed(1)}%`;
+      unifiedTone = fd > 0.05 ? "up" : (fd < -0.05 ? "down" : "settled");
+    } else if (hasNumber(raw.currentPrice) && hasNumber(raw.offerPriceValue) && Number(raw.offerPriceValue) > 0) {
+      const cum = ((Number(raw.currentPrice) - Number(raw.offerPriceValue)) / Number(raw.offerPriceValue)) * 100;
+      unifiedVerdict = `已上市 ${cum >= 0 ? "+" : ""}${cum.toFixed(1)}%`;
+      unifiedTone = cum > 0.05 ? "up" : (cum < -0.05 ? "down" : "settled");
+    } else {
+      unifiedVerdict = "已上市";
+      unifiedTone = "settled";
+    }
+  } else if (!hkFresh) {
+    unifiedVerdict = "数据待更新";
+    unifiedTone = "settled";
+  } else if (listingProgressUnverified) {
+    unifiedVerdict = "进展待核";
+    unifiedTone = "settled";
+  } else if (deadlinePassed) {
+    unifiedVerdict = "认购已截止";
+    unifiedTone = "settled";
+  } else if (base.hkDecision && base.hkDecision.applyVerdict) {
+    unifiedVerdict = base.hkDecision.applyVerdict;
+    unifiedTone = base.hkDecision.applyTone || "caution";
+  }
+
+  base._hkUnifiedVerdict = unifiedVerdict;
+  base._hkUnifiedTone = unifiedTone;
+  base.badge = unifiedVerdict;
   // 详情页读的是 raw.publicAnswer，绕过了 hkActionFromItem，所以退掉的措辞要在
   // 这里再过一次同一个归一化，否则首页改好了详情页还留着「卖点」。
   base.answer = listingProgressUnverified
@@ -1478,8 +1574,8 @@ function buildHKView(base, item, snapshot) {
   ).filter(Boolean);
   base.overviewCharts = (ended
     ? [performanceCurve, hkWinDonut]
-    : [hkStructureDonut, sponsorTrackTiles || hkWinDonut || exitTierBars || hkCohortVisual(strategyEvidence)]
-  ).filter(Boolean).slice(0, 2);
+    : [hkStructureDonut || hkWinDonut]
+  ).filter(Boolean).slice(0, 1);
 
   base.facts = compactFacts([
     ["公司全称", item.name],
@@ -1545,16 +1641,188 @@ function buildHKView(base, item, snapshot) {
     offerDeadline: raw.offerDeadline || raw.offerEnd || "",
     firstDayChange: review.firstDayChange,
   };
-  base.hkIpoCalc = !ended && !raw.withdrawn && hasNumber(raw.entryFee) && Number(raw.entryFee) > 0
+  base.hkIpoCalc = !ended && !isWithdrawn && hasNumber(raw.entryFee) && Number(raw.entryFee) > 0
     ? {
         entryFee: Number(raw.entryFee),
         lotSize: lotSize ? `${lotSize}股` : "1手",
       }
     : null;
-  const hkFresh = (!snapshot || snapshot.actionsFresh !== false) && raw.actionsFresh !== false;
-  base.hkDecision = !ended && !raw.withdrawn
-    ? buildHkDecisionProfile(item, snapshot, { fresh: hkFresh })
-    : null;
+
+  // 私行深海蓝港股打新 Hero 卡数据：3列大号关键指标 + 底部四节点进度条，零重复
+  const cleanCodeHk = String(raw.code || item.code || item.id || "").replace(/\.HK$/i, "").trim();
+  const displayCodeHk = cleanCodeHk ? `${cleanCodeHk}.HK` : "";
+  const offerKpiVal = (hasNumber(raw.priceLow) && hasNumber(raw.priceHigh) && Number(raw.priceLow) !== Number(raw.priceHigh))
+    ? `HK$${Number(raw.priceLow).toFixed(2)}–${Number(raw.priceHigh).toFixed(2)}`
+    : (offer != null
+      ? `HK$${offer.toFixed(2)}`
+      : (raw.offerPrice ? `HK$${String(raw.offerPrice).replace(/港元|HK\$/gi, "").trim()}` : "待公布"));
+  const lotNumText = lotSize ? `${String(lotSize).replace(/股$/, "")}股` : "";
+  const entryKpiVal = hasNumber(raw.entryFee)
+    ? `HK$${Math.round(Number(raw.entryFee)).toLocaleString("en-US")}`
+    : "待公布";
+  const dlIso = String(raw.offerDeadline || raw.offerEnd || "").slice(0, 10);
+  const ldIso = String(raw.listingDate || "").slice(0, 10);
+  let timingKpiLabel = "截止/上市";
+  let timingKpiVal = "日期待核";
+  let timingKpiSub = "";
+  if (ended) {
+    timingKpiLabel = "上市状态";
+    timingKpiVal = "已上市";
+    timingKpiSub = ldIso || "";
+  } else if (isWithdrawn) {
+    timingKpiLabel = "发行状态";
+    timingKpiVal = "已取消";
+    timingKpiSub = "";
+  } else if (deadlinePassed) {
+    timingKpiLabel = "截止/上市";
+    timingKpiVal = "已截止";
+    timingKpiSub = ldIso ? `${ldIso.slice(5)} 上市` : "等配发结果";
+  } else if (dlIso) {
+    timingKpiLabel = "截止/上市";
+    timingKpiVal = daysToDeadline === 0 ? "今日截止" : `${dlIso.slice(5)} 截止`;
+    timingKpiSub = ldIso ? `${ldIso.slice(5)} 上市` : (daysToDeadline > 0 ? `剩 ${daysToDeadline} 天` : "");
+  } else if (ldIso) {
+    timingKpiLabel = "预计上市";
+    timingKpiVal = `${ldIso.slice(5)} 上市`;
+    timingKpiSub = "";
+  }
+  const hkStepIdx = ended ? 3 : (item.group === "settled" ? 2 : (deadlinePassed ? 1 : 0));
+  const hkHeroStages = ["招股", "截止", "配发", "上市"].map((label, idx) => ({
+    label,
+    state: idx < hkStepIdx ? "done" : (idx === hkStepIdx ? "now" : "todo"),
+  }));
+  base.hkHero = {
+    title: shortCompanyName(item.name || base.title, base.title, 10),
+    code: displayCodeHk,
+    verdictText: unifiedVerdict,
+    verdictTone: unifiedTone,
+    ended,
+    withdrawn: isWithdrawn,
+    kpis: [
+      {
+        key: "offer",
+        label: ended ? "发行价" : "招股价",
+        value: offerKpiVal,
+        sub: ended && hasNumber(raw.currentPrice) ? `现价 HK$${Number(raw.currentPrice).toFixed(2)}` : "",
+      },
+      {
+        key: "entry",
+        label: "一手入场费",
+        value: entryKpiVal,
+        sub: lotNumText ? `${lotNumText}/手` : "",
+      },
+      {
+        key: "timing",
+        label: timingKpiLabel,
+        value: timingKpiVal,
+        sub: timingKpiSub,
+      },
+    ],
+    stages: hkHeroStages,
+    stagePct: Math.round((hkStepIdx / 3) * 100),
+  };
+
+  // 「怎么看」首屏三格可视化决策卡：彻底替代原本拥挤的 5 行堆叠文本墙
+  if (!ended && !isWithdrawn) {
+    if (!hkFresh) {
+      base.hkDecisionStrip = {
+        stale: true,
+        title: "打新决策速览",
+        verdictText: "数据待更新",
+        verdictTone: "settled",
+        subtitle: "招股数据待更新，请核港交所公告",
+        tiles: [],
+      };
+    } else if (base.hkDecision) {
+      const dec = base.hkDecision;
+      let applyMain = "现金1手";
+      let applySub = "不上杠杆 · 0息";
+      if (dec.applyTone === "avoid") {
+        applyMain = "建议放弃";
+        applySub = "严禁杠杆防破发";
+      } else if (/10倍融资冲刺/.test(dec.leverageShort || "")) {
+        applyMain = "可10倍融资";
+        applySub = "配多户现金1手";
+      } else if (/超500倍/.test(dec.leverageShort || "")) {
+        applyMain = "多户现金1手";
+        applySub = "超500倍可融资";
+      }
+      const allotMain = String(dec.allotmentShort || "待披露")
+        .replace(/^预计1手\s*/, "")
+        .replace(/^1手\s*/, "")
+        .trim() || "待披露";
+      const allotSub = dec.publicLots
+        ? `公开 ${dec.publicLots.toLocaleString("en-US")} 手`
+        : "多户现金1手提签";
+      const pxMatch = String(dec.exitPriceShort || "").match(/HK\$[\d,.]+/);
+      const exitMain = dec.applyTone === "avoid"
+        ? (pxMatch ? `保本 ${pxMatch[0]}` : "及早落袋")
+        : (pxMatch ? `${pxMatch[0]}起` : "待定价映射");
+      const exitSub = dec.applyTone === "avoid" ? "暗盘破发不死扛" : "暗盘冲高卖半";
+      const winSubtitle = dec.cohortWinPct != null
+        ? `同特征 ${dec.cohortCount} 只历史首日胜率 ${dec.cohortWinPct}%`
+        : (dec.winRateText || "同特征历史样本对照");
+      base.hkDecisionStrip = {
+        stale: false,
+        title: "打新决策速览",
+        verdictText: unifiedVerdict,
+        verdictTone: unifiedTone,
+        subtitle: winSubtitle,
+        tiles: [
+          { key: "apply", label: "申购建议", value: applyMain, sub: applySub, tone: dec.leverageTone || unifiedTone },
+          { key: "allot", label: "预计中签", value: allotMain, sub: allotSub, tone: "plain" },
+          { key: "exit", label: "参考卖点", value: exitMain, sub: exitSub, tone: dec.applyTone === "avoid" ? "avoid" : "brand" },
+        ],
+      };
+    }
+  }
+
+  // 紧凑「发行要素卡」：仅保留 Hero 中未出现过的非重复核心事实（绝不重复招股价或一手本金）
+  const sponsorVal = buildSponsorSummaryShort(raw, snapshot);
+  const industryVal = raw.industry
+    ? `${raw.industry}${raw.isAH === true ? " · A+H" : (raw.isAH === false ? " · 非A+H" : "")}`
+    : (raw.isAH === true ? "A+H两地上市" : "独立新股");
+  if (ended) {
+    base.hkFactCard = {
+      title: "首日与中签复盘",
+      rows: [
+        hasNumber(review.greyMarketChange) ? { key: "grey", label: "暗盘涨跌", value: formatPercent(review.greyMarketChange), tone: Number(review.greyMarketChange) >= 0 ? "up" : "down" } : null,
+        hasNumber(review.firstDayChange) ? { key: "first", label: "首日涨跌", value: formatPercent(review.firstDayChange), tone: Number(review.firstDayChange) >= 0 ? "up" : "down" } : null,
+        hasNumber(raw.publicOversubscription) ? { key: "over", label: "公开超购", value: `${Math.round(Number(raw.publicOversubscription)).toLocaleString("en-US")}倍` } : null,
+        hasNumber(raw.oneLotRate) ? { key: "lot", label: "一手中签率", value: `${Number(raw.oneLotRate).toFixed(1)}%` } : null,
+        sponsorVal ? { key: "sponsor", label: "主保荐人", value: sponsorVal } : null,
+        hasNumber(raw.cornerstonePercent) ? { key: "cs", label: "大机构锁仓", value: `${Number(raw.cornerstonePercent).toFixed(1)}%` } : null,
+      ].filter(Boolean).slice(0, 6),
+    };
+  } else {
+    const pubLotsNum = (hasNumber(raw.publicOfferLots) && Number(raw.publicOfferLots) > 0)
+      ? Math.round(Number(raw.publicOfferLots))
+      : (publicShares != null && hasNumber(raw.boardLotShares) && Number(raw.boardLotShares) > 0
+        ? Math.round(publicShares / Number(raw.boardLotShares))
+        : null);
+    const pubPart = hasNumber(raw.publicOversubscription)
+      ? `超购 ${Math.round(Number(raw.publicOversubscription)).toLocaleString("en-US")}倍`
+      : (pubLotsNum ? `公开 ${pubLotsNum.toLocaleString("en-US")}手` : (publicShares != null ? `公开 ${formatLarge(publicShares)}股` : ""));
+    const csPart = hasNumber(raw.cornerstonePercent)
+      ? `基石 ${Number(raw.cornerstonePercent).toFixed(1)}%`
+      : (cleanCsList.length ? `基石 ${cleanCsList.length}家` : "无基石披露");
+    const supplyVal = [pubPart, csPart].filter(Boolean).join(" · ");
+    const greyIso = raw.greyMarketDate
+      ? String(raw.greyMarketDate).slice(0, 10)
+      : (ldIso ? prevTradingDateStr(ldIso, "hk") : "");
+    const scheduleVal = (greyIso && ldIso)
+      ? `${greyIso.slice(5)} 暗盘 · ${ldIso.slice(5)} 上市`
+      : (ldIso ? `${ldIso.slice(5)} 上市` : "待港交所公告");
+    base.hkFactCard = {
+      title: "发行要素",
+      rows: [
+        { key: "sponsor", label: "主保荐人", value: sponsorVal || "待披露" },
+        { key: "industry", label: "行业赛道", value: industryVal },
+        { key: "supply", label: "公开发售 / 基石", value: supplyVal || "待披露" },
+        { key: "dates", label: "暗盘 / 上市日", value: scheduleVal },
+      ],
+    };
+  }
 }
 
 function buildUSEtfView(base, item, snapshot) {
@@ -3297,36 +3565,158 @@ function buildGuruView(base, item, snapshot) {
     { label: "清仓", value: raw.isLive ? `${sold.length}只` : "未披露" },
     { label: lagLabel, value: lagText || "暂缺" },
   ];
-  base.holdings = holdings.slice(0, 8).map((holding) => {
+  base.holdings = holdings.slice(0, 10).map((holding) => {
     const shortZh = tickerShortZh(holding.ticker, holding.issuer || holding.name);
     const rawSym = String(holding.ticker || "").trim().toUpperCase();
     const label = shortZh && rawSym && /^[A-Z]{1,5}(\.[A-Z])?$/.test(rawSym) && shortZh.toUpperCase() !== rawSym
       ? `${shortZh}（${rawSym}）`
       : (shortZh || tickerZhLabel(holding.ticker, holding.issuer || holding.name));
-    const link = holding && holding.putCall
+    const putCallRaw = String(holding && holding.putCall || "").trim().toLowerCase();
+    const isPut = putCallRaw === "put";
+    const isCall = putCallRaw === "call";
+    const isOption = isPut || isCall;
+    const link = isOption
       ? { linkMarket: "", linkId: "" }
       : resolveDetailStockLink(snapshot, rawSym, shortZh || holding.name);
     const holdMoney = formatPortfolioMoney(holding.value, item.group === "a" ? "¥" : "$");
     const weightNum = hasNumber(holding.weight) ? Number(holding.weight) : 0;
     const rawChg = String(holding.changeLabel || "变化待核");
-    const chgTone = /新进|增持|加仓|\+/.test(rawChg) ? "up" : (/减持|减仓|-|−/.test(rawChg) ? "down" : "flat");
+    const isAddOrNew = /新进|增持|加仓|\+/.test(rawChg);
+    const chgTone = isAddOrNew ? "up" : (/减持|减仓|-|−/.test(rawChg) ? "down" : "flat");
     const isRealMove = chgTone !== "flat";
     return {
       name: `${label}${instrumentSuffix(holding.putCall)}`,
       shortName: `${shortZh || rawSym}${instrumentSuffix(holding.putCall)}`,
       code: rawSym,
       weightPctText: hasNumber(holding.weight) ? `${weightNum.toFixed(1)}%` : "—",
-      weightBar: Math.max(6, Math.min(100, Math.round((weightNum / Math.max(25, Number(holdings[0]?.weight) || 25)) * 100))),
+      weightBar: Math.max(8, Math.min(100, Math.round((weightNum / Math.max(20, Number(holdings[0]?.weight) || 20)) * 100))),
       holdMoneyText: holdMoney,
       moveBadge: isRealMove ? rawChg : "",
       moveTone: chgTone,
       moveText: rawChg,
+      isAddOrNew,
+      isPut,
+      isCall,
+      isOption,
+      optionFlag: isPut ? "看跌期权·勿当正股" : (isCall ? "看涨期权·含杠杆" : ""),
+      optionTone: isPut ? "put" : (isCall ? "call" : ""),
       value: `${holdMoney ? `${holdMoney} · ` : ""}${formatNumber(holding.weight, "%")} · ${rawChg}`,
       ...link,
     };
   });
-  base.overviewHoldings = base.holdings.slice(0, 5);
+  base.overviewHoldings = base.holdings;
+  base.guruAddedHoldings = base.holdings.filter((h) => h.isAddOrNew);
+  base.guruHoldingsCounts = {
+    all: base.holdings.length,
+    added: base.guruAddedHoldings.length,
+  };
+  const putCount = base.holdings.filter((h) => h.isPut).length;
+  const callCount = base.holdings.filter((h) => h.isCall).length;
+  base.guruOptionWarn = putCount > 0
+    ? `含 ${putCount} 项看跌期权${callCount > 0 ? `、${callCount} 项看涨期权` : ""} · 13F按名义市值申报，勿当正股照抄`
+    : (callCount > 0 ? `含 ${callCount} 项看涨期权 · 期权含时间损耗与杠杆，勿按正股仓位照抄` : "");
+  base.guruAddedEmptyTip = !raw.isLive && item.group === "hk"
+    ? "基金月报仅披露期末十大重仓，不含单季加减仓明细"
+    : "本季公开重仓以稳健持有或减持为主，无新进/加仓标的";
   base.hasLinkedHoldings = base.holdings.some((h) => Boolean(h.linkId));
+
+  // 私行深海蓝名人持仓 Hero 卡：机构+季度 + 1行风格 + 规模/持仓数 + 前5集中度环 + 2列真实收益率板
+  const guruId = String(item.id || raw.id || "").trim();
+  const perf = (raw.performance && typeof raw.performance === "object") ? raw.performance : {};
+  const isPausedGuru = guruId === "burry" || perf.kind === "historical_only";
+  const latestHist = Array.isArray(raw.history) && raw.history.length ? raw.history[0] : null;
+  const pValNum = hasNumber(raw.portfolioValue) && Number(raw.portfolioValue) > 0
+    ? Number(raw.portfolioValue)
+    : (latestHist && hasNumber(latestHist.portfolioValue) ? Number(latestHist.portfolioValue) : null);
+  const pValText = pValNum != null ? formatPortfolioMoney(pValNum, item.group === "a" ? "¥" : "$") : "";
+  const repTotalNum = Number(raw.positionCoverage && raw.positionCoverage.reportedHoldings) || holdings.length;
+  const top5Arr = holdings.slice(0, 5).filter((h) => hasNumber(h && h.weight) && Number(h.weight) > 0);
+  const top5PctSum = top5Arr.reduce((s, h) => s + Number(h.weight), 0);
+  const top5RingPct = Math.min(100, Math.max(0, top5PctSum));
+  const top5RingSrc = top5RingPct > 0
+    ? donutSvg([
+        { value: top5RingPct, color: "#E0B879" },
+        { value: Math.max(0.5, 100 - top5RingPct), color: "rgba(255,255,255,0.16)" },
+      ], { size: 140, strokeWidth: 18, trackColor: "rgba(255,255,255,0.10)", innerFill: "none" })
+    : "";
+
+  // 左列：历史年化（取自 smart-money.js，缺省时仅用已核验复权实算；绝不为 dalio/leopold/lilu 编造）
+  let annValue = "未公开";
+  let annTone = "muted";
+  let annSub = guruId === "leopold" ? "2024新设" : (guruId === "dalio" ? "宏观对冲多资产" : "无公开长期净值");
+  let annSubTone = "normal";
+  if (profile.performanceValue) {
+    annValue = String(profile.performanceValue).replace(/\s*年化$/u, "").trim();
+    annTone = "gold";
+    if (guruId === "wood") {
+      annSub = "近5年 -10.6%";
+      annSubTone = "warn";
+    } else if (profile.performanceDetail) {
+      const cleaned = String(profile.performanceDetail)
+        .replace(/^Duquesne Capital\s*·\s*/i, "")
+        .replace(/（[^）]*）/g, "")
+        .trim();
+      const parts = cleaned.split("·").map((s) => s.trim()).filter(Boolean);
+      const bestSeg = parts[0] || cleaned;
+      annSub = bestSeg.length > 16 ? `${bestSeg.slice(0, 15)}…` : bestSeg;
+    } else {
+      annSub = "长期公开业绩";
+    }
+  } else if (hasNumber(perf.annualized)) {
+    annValue = `${Number(perf.annualized).toFixed(1)}%`;
+    annTone = "gold";
+    annSub = perf.basisTag || "公开复权实算";
+  } else if (guruId === "leopold") {
+    annValue = "暂无";
+  }
+
+  // 右列：近1年参考（取自 investor.performance.return1y；burry/dalio/leopold 绝不编造数字）
+  let ret1yValue = "暂未披露";
+  let ret1yTone = "muted";
+  let ret1ySub = "无公开近1年数据";
+  if (hasNumber(perf.return1y)) {
+    const r1 = Number(perf.return1y);
+    ret1yValue = `${r1 >= 0 ? "+" : ""}${r1.toFixed(1)}%`;
+    ret1yTone = r1 > 0.05 ? "up" : (r1 < -0.05 ? "down" : "flat");
+    ret1ySub = perf.basisTag || "公开口径参考";
+  } else if (guruId === "burry") {
+    ret1yValue = "已停更";
+    ret1ySub = "末期含期权不简算";
+  } else if (guruId === "dalio") {
+    ret1yValue = "宏观对冲";
+    ret1ySub = "13F仅含美股多头";
+  } else if (guruId === "leopold") {
+    ret1yValue = "2024新设";
+    ret1ySub = "60%+为期权合约";
+  } else if (perf.basisTag) {
+    ret1yValue = perf.basisTag;
+    ret1ySub = "不适用单季简算";
+  }
+
+  const mktBadgeShort = item.group === "hk" ? "港股" : (item.group === "a" ? "A股" : "美股");
+  base.guruHero = {
+    id: guruId,
+    marketBadge: mktBadgeShort,
+    firmName: profile.org || "",
+    guruName: profile.name || base.title,
+    quarterText: formatGuruQuarter(raw.reportDate, profile.report, raw.isLive, item.group, isPausedGuru),
+    tagline: GURU_STYLE_TAGLINES[guruId] || trimTakeaway(profile.why, 22, "公开定期报告可核验重仓样本"),
+    aumText: pValText ? `规模 ${pValText}` : "",
+    countText: `共 ${repTotalNum} 只`,
+    top5Text: top5PctSum > 0 ? `${Math.round(top5PctSum)}%` : "—",
+    top5RingSrc,
+    hasRing: Boolean(top5RingSrc),
+    yieldBoard: {
+      annValue,
+      annTone,
+      annSub,
+      annSubTone,
+      ret1yValue,
+      ret1yTone,
+      ret1ySub,
+      basisNote: perf.basisNote || profile.performanceBasis || "公开定期报告与历史业绩整理，仅供参考",
+    },
+  };
   base.soldList = (Array.isArray(sold) ? sold : []).slice(0, 8).map((s, idx) => {
     const shortZh = tickerShortZh(s.ticker, s.issuer || s.name);
     const rawSym = String(s.ticker || "").trim().toUpperCase();
@@ -3409,7 +3799,7 @@ function buildGuruView(base, item, snapshot) {
     })), "持仓权重"),
     changeBars,
   ].filter(Boolean);
-  base.overviewCharts = [guruDonutVisual || changeBars].filter(Boolean).slice(0, 1);
+  base.overviewCharts = [];
   base.evidenceCharts = [
     // 这里原来把表观年化 ×3 截到 100 当成分数画进 0–100 刻度条，格子里还写着
     // 「研究分 23」——聪明人持仓根本没有研究分，这个 3 倍也没有任何口径依据。
@@ -4581,9 +4971,11 @@ function detailView(item, snapshot) {
   // NVDA 这类标的曾把「七姐妹」这种分类标签当结论展示在最显眼的位置；分类
   // 不是判断。美股/A股/港股新股优先用策略信号的真实结论，金/机构持仓两类
   // 未改动结构，公式退化到原来的 badge/quickAnswer，输出与旧版逐字节相同。
-  base.primaryJudgment = ["us", "a", "hk"].includes(item.market)
-    ? (base.strategy?.label || base.badge || base.quickAnswer)
-    : (base.badge || base.quickAnswer);
+  base.primaryJudgment = item.market === "hk"
+    ? (base._hkUnifiedVerdict || base.badge || base.quickAnswer)
+    : (["us", "a"].includes(item.market)
+      ? (base.strategy?.label || base.badge || base.quickAnswer)
+      : (base.badge || base.quickAnswer));
   base.metrics = compactFacts(base.metrics || [], 14);
   base.facts = compactFacts(base.facts || [], 28);
   if (!Array.isArray(base.highlights) || !base.highlights.length) {
@@ -4690,8 +5082,9 @@ function detailView(item, snapshot) {
       const cleanOffer = String(raw.offerPrice || "").match(/\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?/);
       if (cleanOffer) heroFigure = `HK$${cleanOffer[0].replace(/\s+/g, "")}`;
       else if (base.highlights[0]) heroFigure = String(base.highlights[0].value || "");
-      heroDelta = base.primaryJudgment || "";
-      heroTone = item.group === "worth" ? "brand" : "flat";
+      // 在招港股新股仅保留单一决策结论（hkHero.verdictText），彻底移除重复的第二枚「可研究申购」胶囊
+      heroDelta = "";
+      heroTone = base._hkUnifiedTone === "worth" ? "brand" : "flat";
     }
   } else if (item.market === "gold") {
     const intlP = raw.quotes && raw.quotes.international && raw.quotes.international.price;
@@ -5250,12 +5643,9 @@ function buildHeroVisualMeta(base, item, snapshot) {
         };
       }
     }
-    const hkFresh = !snapshot || snapshot.actionsFresh !== false;
-    heroVerdict = stage.ended
+    heroVerdict = base._hkUnifiedVerdict || (stage.ended
       ? "已上市复盘"
-      : (stage.deadlinePassed
-        ? "认购已截止"
-        : (!hkFresh ? "数据待更新" : (item.group === "worth" ? "值得申购" : (item.group === "caution" ? "谨慎参与" : "不建议申购"))));
+      : (stage.deadlinePassed ? "认购已截止" : "谨慎参与"));
   } else if (item.market === "gold") {
     displayCode = "纽约期金 · 上海金";
     heroTags.push("纽约期金", "上海金", "黄金ETF对照");
@@ -5609,7 +5999,7 @@ function buildPeerCompare(snapshot, item) {
 function buildShareCardText(view, dataAsOf) {
   if (!view) return "";
   const lines = [
-    `【望岳 · 历史资料参考】`,
+    `【望岳投资 · 历史资料参考】`,
     `${view.title || ""}${view.code && !view.hideCode ? `（${view.code}）` : ""}`,
     dataAsOf ? `时间口径：${dataAsOf}` : "",
     view.overview?.reason ? `核心结论：${view.overview.reason}` : "",
@@ -5770,6 +6160,7 @@ Page({
     dividendCalcView: null,
     hkCalcMode: "cash1",
     hkIpoCalcView: null,
+    guruHoldingsFilter: "all",
     heroChartMode: "line",
     heroTrendPeriod: "3m",
     heroTrendHover: null,
@@ -6099,6 +6490,7 @@ Page({
           starred: isQuickStarred(item.market, item.id),
           dividendCalcView: view.dividendCalc ? this.formatDividendCalc(view.dividendCalc, this.data.dividendShares, this.data.dividendYears, this.data.dividendCostMode) : null,
           hkIpoCalcView: view.hkIpoCalc ? this.formatHkIpoCalc(view.hkIpoCalc, this.data.hkCalcMode) : null,
+          guruHoldingsFilter: "all",
           activeModule,
           moreChartsExpanded: false,
           activeCharts: isCapped ? [] : fullCharts,
@@ -6197,6 +6589,7 @@ Page({
       pricePlanOpen: false,
       detailsExpanded: false,
       moreEvidenceExpanded: false,
+      guruHoldingsFilter: "all",
       heroKlineHover: null,
     });
     this.refresh();
@@ -6327,14 +6720,24 @@ Page({
     track("detail_open", { market: "guru", from: "us_detail_guru" });
     openPage(`/pages/detail/index?market=guru&id=${encodeURIComponent(id)}`);
   },
+  switchGuruHoldingsFilter(event) {
+    const mode = String(event.currentTarget.dataset.filter || "all");
+    if (mode !== "all" && mode !== "added") return;
+    if (mode === this.data.guruHoldingsFilter) return;
+    this.setData({ guruHoldingsFilter: mode });
+  },
   openHoldingStock(event) {
     const ds = (event && event.currentTarget && event.currentTarget.dataset) || {};
     const { market, id, name, code } = ds;
     let targetMarket = String(market || "").trim();
     let targetId = String(id || "").trim();
     const label = String(name || code || "").trim();
-    const isOption = /看涨|看跌|\b(PUT|CALL)\b/i.test(label);
-    if ((!targetMarket || !targetId) && !isOption && this._latestSnapshot) {
+    const isOption = /看涨|看跌|\b(PUT|CALL)\b/i.test(label) || String(ds.option || "") === "1";
+    if (isOption) {
+      wx.showToast({ title: "该项为期权合约，勿当正股查阅", icon: "none" });
+      return;
+    }
+    if ((!targetMarket || !targetId) && this._latestSnapshot) {
       const resolved = resolveDetailStockLink(this._latestSnapshot, code, label);
       if (resolved && resolved.linkMarket && resolved.linkId) {
         targetMarket = resolved.linkMarket;
@@ -6734,6 +7137,10 @@ Page({
   },
   onShareAppMessage() {
     track("share_tap", { page: "detail" });
-    return { title: `${this.data.view.title || "研究资料"}｜望岳`, path: `/pages/detail/index?market=${this.data.market}&id=${encodeURIComponent(this.data.id)}` };
+    return { title: `${this.data.view.title || "研究资料"}｜望岳投资`, path: `/pages/detail/index?market=${this.data.market}&id=${encodeURIComponent(this.data.id)}` };
+  },
+  onShareTimeline() {
+    track("share_tap", { page: "detail", channel: "timeline" });
+    return { title: `${this.data.view.title || "研究资料"}｜望岳投资`, query: `market=${this.data.market}&id=${encodeURIComponent(this.data.id)}` };
   },
 });

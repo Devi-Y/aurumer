@@ -98,95 +98,43 @@
         </view>
       </view>
 
-      <!-- 在招/待上市新股卡片（待上市采用紧凑半高卡，首屏可同看多只） -->
+      <!-- 0.9.3 极简高呼吸感港股招股卡：仅留4大核心要素（名称代码+单一结论+3列KPI+单行动作栏） -->
       <view class="hk-stock-list" wx:if="{{hkApplyShown.length}}">
         <view
           wx:for="{{hkApplyShown}}"
           wx:key="id"
-          class="hk-stock-row hk-ipo-flat {{item.pendingList ? 'hk-ipo-compact' : ''}}"
+          class="hk-stock-row hk-ipo-clean"
           data-id="{{item.id}}"
           bindtap="openHkDetail"
           hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
           aria-role="button"
-          aria-label="{{item.name}}，{{item.code}}，{{item.badgeText}}，{{item.deadlineLabel}}"
+          aria-label="{{item.name}}，{{item.code}}，{{item.badgeText}}，{{item.countdownClean}}"
         >
-          <block wx:if="{{item.pendingList}}">
-            <view class="hk-row-between hk-cmp-head">
-              <view class="hk-cmp-title-wrap">
+          <view class="hk-ipo-head">
+            <view class="hk-ipo-title-wrap">
+              <view class="hk-ipo-name-line">
                 <text class="hk-stock-name">{{item.name}}</text>
-                <text class="hk-cmp-code">{{item.code}}</text>
+                <text wx:if="{{item.code}}" class="hk-ipo-code">{{item.code}}</text>
               </view>
-              <view class="hk-cmp-head-right">
-                <view class="hk-badge tone-{{item.tone}}">
-                  <text class="hk-badge-dot" aria-hidden="true"></text>
-                  <text>{{item.statusLabel}}</text>
-                </view>
-                <text class="hk-cmp-more">详情 ›</text>
-              </view>
+              <text class="hk-ipo-countdown">{{item.countdownClean}}</text>
             </view>
+            <view class="hk-badge tone-{{item.tone}}">
+              <text class="hk-badge-dot" aria-hidden="true"></text>
+              <text>{{item.statusLabel}}</text>
+            </view>
+          </view>
 
-            <view wx:if="{{item.compactPills && item.compactPills.length}}" class="hk-cmp-pills">
-              <text wx:for="{{item.compactPills}}" wx:for-item="pill" wx:key="*this" class="hk-cmp-pill">{{pill}}</text>
-              <text class="hk-cmp-window">{{item.deadlineLabel || item.applyWindowText}}</text>
+          <view class="hk-ipo-kpis">
+            <view wx:for="{{item.kpiColumns}}" wx:for-item="kpi" wx:key="label" class="hk-ipo-kpi">
+              <text class="hk-ipo-kpi-k">{{kpi.label}}</text>
+              <text class="hk-ipo-kpi-v tone-{{kpi.tone || 'plain'}}">{{kpi.value}}</text>
             </view>
+          </view>
 
-            <view class="hk-cmp-stat-row">
-              <view wx:for="{{item.compactStats}}" wx:for-item="stat" wx:key="label" class="hk-cmp-stat-col">
-                <text class="hk-cmp-stat-k">{{stat.label}}</text>
-                <text class="hk-cmp-stat-v">{{stat.value}}</text>
-              </view>
-            </view>
-
-            <view wx:if="{{item.decisionScore || item.breakevenText}}" class="hk-cmp-score-line">
-              <view wx:if="{{item.decisionScore}}" class="hk-score-meter is-compact" aria-hidden="true">
-                <text class="hk-score-k">五维评分</text>
-                <view class="hk-score-track"><view class="hk-score-fill tone-{{item.tone}}" style="width: {{item.decisionScore}}%;"></view></view>
-                <text class="hk-score-v">{{item.decisionScore}}分</text>
-              </view>
-              <text class="hk-cmp-be">{{item.breakevenText || '已截止 · 盯上市前夜暗盘'}}</text>
-            </view>
-          </block>
-
-          <block wx:else>
-            <view class="hk-row-between">
-              <view class="hk-row-name-wrap">
-                <text class="hk-stock-name">{{item.name}}</text>
-                <text class="hk-stock-subline">{{item.code}} · {{item.deadlineLabel}}{{item.countdownPill ? ' · ' + item.countdownPill : ''}}</text>
-              </view>
-              <view class="hk-badge tone-{{item.tone}}">
-                <text class="hk-badge-dot" aria-hidden="true"></text>
-                <text>{{item.statusLabel}}</text>
-              </view>
-            </view>
-
-            <view wx:if="{{item.compactPills && item.compactPills.length}}" class="hk-cmp-pills">
-              <text wx:for="{{item.compactPills}}" wx:for-item="pill" wx:key="*this" class="hk-cmp-pill">{{pill}}</text>
-            </view>
-
-            <view class="hk-stat-table">
-              <view wx:for="{{item.stats}}" wx:for-item="stat" wx:key="label" class="hk-stat-cell">
-                <text class="hk-stat-tile-k">{{stat.label}}</text>
-                <text class="hk-stat-tile-v">{{stat.value}}</text>
-              </view>
-            </view>
-
-            <view wx:if="{{item.decisionScore || (item.shortChips && item.shortChips.length)}}" class="hk-flat-dec">
-              <view wx:if="{{item.decisionScore}}" class="hk-score-meter" aria-hidden="true">
-                <text class="hk-score-k">五维评分</text>
-                <view class="hk-score-track"><view class="hk-score-fill tone-{{item.tone}}" style="width: {{item.decisionScore}}%;"></view></view>
-                <text class="hk-score-v">{{item.decisionScore}}分</text>
-              </view>
-              <view wx:if="{{item.shortChips && item.shortChips.length}}" class="hk-kv-strip">
-                <view wx:for="{{item.shortChips}}" wx:for-item="chip" wx:key="key" class="hk-kv-col tone-{{chip.tone}}">
-                  <text class="hk-dec-chip-k">{{chip.label}}</text>
-                  <text class="hk-dec-chip-v">{{chip.value}}</text>
-                </view>
-              </view>
-            </view>
-            <view class="hk-cta-bar {{item.isPrimaryCta ? 'is-primary' : ''}}" aria-hidden="true">
-              <text class="hk-cta-text">查看详情</text>
-            </view>
-          </block>
+          <view class="hk-ipo-action tone-{{item.tone}}">
+            <text class="hk-ipo-action-text">{{item.actionLine}}</text>
+            <text class="hk-ipo-action-go">查看详情 ›</text>
+          </view>
         </view>
         <view
           wx:if="{{hkStaleApplyCount > 0}}"
@@ -200,45 +148,54 @@
       </view>
       <view class="hk-empty" wx:elif="{{sectionReady}}"><text>暂无可展示的招股资料，请以最新公告为准。</text></view>
 
-      <!-- 对标捷利交易宝「即将上市/通过聆讯」：港交所官方已过聆讯待招股储备池 + 主板在审排队全景 -->
-      <view wx:if="{{hkPipeline && hkPipelineShown.length}}" class="hk-pipe-card">
-        <view class="hk-pipe-head">
+      <!-- 港交所已过聆讯储备池：默认折叠成清爽单行摘要卡，点按展开 -->
+      <view wx:if="{{hkPipeline && hkPipelineShown.length}}" class="hk-pipe-card {{hkPipelineOpen ? 'is-open' : 'is-collapsed'}}">
+        <view
+          class="hk-pipe-head"
+          bindtap="toggleHkPipelineOpen"
+          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+          role="button"
+          aria-role="button"
+          aria-expanded="{{hkPipelineOpen}}"
+        >
           <view class="hk-pipe-title-wrap">
             <text class="hk-recent-title">已过聆讯 · 即将招股</text>
-            <text class="hk-pipe-sub">港交所披露易 · 点按查看聆讯概要</text>
+            <text class="hk-pipe-sub">港交所披露易 · {{hkPipeline.summaryBadge}}</text>
           </view>
-          <text class="hk-pipe-badge">{{hkPipeline.summaryBadge}}</text>
+          <text class="hk-pipe-toggle">{{hkPipelineOpen ? '收起 ▴' : '展开 ▾'}}</text>
         </view>
-        <view
-          wx:for="{{hkPipelineShown}}"
-          wx:key="id"
-          class="hk-pipe-row"
-          data-id="{{item.id}}"
-          data-url="{{item.phipPdfUrl}}"
-          data-name="{{item.name}}"
-          bindtap="openHkPipelineSheet"
-          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-          aria-role="button"
-          aria-label="{{item.name}}，{{item.industry}}，{{item.phipShort}}，点按查看港交所过聆讯摘要"
-        >
-          <view class="hk-pipe-main">
-            <view class="hk-pipe-name-line">
-              <text class="hk-recent-name">{{item.name}}</text>
-              <text class="hk-pipe-ind">{{item.industry}}</text>
+        <block wx:if="{{hkPipelineOpen}}">
+          <view
+            wx:for="{{hkPipelineShown}}"
+            wx:key="id"
+            class="hk-pipe-row"
+            data-id="{{item.id}}"
+            data-url="{{item.phipPdfUrl}}"
+            data-name="{{item.name}}"
+            bindtap="openHkPipelineSheet"
+            hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+            aria-role="button"
+            aria-label="{{item.name}}，{{item.industry}}，{{item.phipShort}}，点按查看港交所过聆讯摘要"
+          >
+            <view class="hk-pipe-main">
+              <view class="hk-pipe-name-line">
+                <text class="hk-recent-name">{{item.name}}</text>
+                <text class="hk-pipe-ind">{{item.industry}}</text>
+              </view>
+              <text class="hk-pipe-meta">{{item.phipShort}} · {{item.statusPill}}</text>
             </view>
-            <text class="hk-pipe-meta">{{item.phipShort}} · {{item.statusPill}}</text>
+            <text class="hk-pipe-action">概要 ›</text>
           </view>
-          <text class="hk-pipe-action">概要 ›</text>
-        </view>
-        <view
-          wx:if="{{hkPipeline.hearingPassedCount > 5}}"
-          class="hk-sb-more hk-pipe-more"
-          bindtap="toggleHkPipelineAll"
-          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-          aria-role="button"
-        >
-          <text>{{hkShowAllPipeline ? '收起过聆讯名单 ▴' : '展开全部 ' + hkPipeline.hearingPassedCount + ' 家已过聆讯储备 ▾'}}</text>
-        </view>
+          <view
+            wx:if="{{hkPipeline.hearingPassedCount > 5}}"
+            class="hk-sb-more hk-pipe-more"
+            bindtap="toggleHkPipelineAll"
+            hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+            aria-role="button"
+          >
+            <text>{{hkShowAllPipeline ? '收起部分名单 ▴' : '展开全部 ' + hkPipeline.hearingPassedCount + ' 家已过聆讯储备 ▾'}}</text>
+          </view>
+        </block>
       </view>
 
       <!-- 市场新股近期首日表现速览（1:1 复刻预览图 Screen 3 底部「市场新股 / 映恩生物 +37.5%」） -->
@@ -1837,7 +1794,7 @@
         hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
         aria-role="button"
         aria-selected="{{guruSubTab === 'holdings'}}"
-      >大佬重仓</view>
+      >大佬排行</view>
       <view
         class="a-tab {{guruSubTab === 'trend' ? 'is-active' : ''}}"
         data-id="trend"
@@ -2007,196 +1964,97 @@
 
     <block wx:if="{{guruSubTab === 'holdings'}}">
       <block wx:if="{{guruInstitutionList.length}}">
-        <!-- 0.9.2 轻量排序条（默认 | 按年化排）+ 横向 15 家大佬胶囊（带已核验年化微标） -->
-        <view class="guru-pills-head">
-          <text class="guru-pills-summary">{{guruInstitutionList.length}}家机构 · {{guruRatedCount}}家含公开长期年化</text>
+        <!-- 0.9.3 大佬收益率排行榜顶栏：15家机构 + 按长期年化 / 按近1年收益 双档切换 -->
+        <view class="guru-pills-head guru-lb-toolbar">
+          <text class="guru-pills-summary">{{guruInstitutionTotal}}家顶级机构 · 点击进重仓详情</text>
           <view class="guru-pill-sort">
             <text
-              class="guru-pill-sort-btn {{guruPillSort === 'default' ? 'is-active' : ''}}"
-              data-sort="default"
-              bindtap="switchGuruPillSort"
-              role="button"
-              aria-role="button"
-            >默认</text>
-            <text
-              class="guru-pill-sort-btn {{guruPillSort === 'annualized' ? 'is-active' : ''}}"
+              class="guru-pill-sort-btn {{guruPillSort !== 'return1y' ? 'is-active' : ''}}"
               data-sort="annualized"
               bindtap="switchGuruPillSort"
               role="button"
               aria-role="button"
-            >按年化排</text>
-          </view>
-        </view>
-
-        <scroll-view class="guru-pills" scroll-x="true" scroll-into-view="gph-{{guruInstitutionId}}" enable-flex="true" show-scrollbar="false" enhanced="true">
-          <view class="guru-pills-inner">
-            <view
-              wx:for="{{guruInstitutionList}}"
-              wx:key="id"
-              id="gph-{{item.id}}"
-              class="guru-pill is-short-pill {{guruInstitutionId === item.id ? 'is-active' : ''}} {{item.discontinuedTag ? 'is-discontinued' : ''}}"
-              data-id="{{item.id}}"
-              bindtap="tapGuruPill"
-              hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-              aria-role="button"
-              aria-selected="{{guruInstitutionId === item.id}}"
-            >
-              <text wx:if="{{item.marketBadge}}" class="guru-pill-mkt is-{{item.marketGroup}}">{{item.marketBadge}}</text>
-              <text class="guru-pill-name">{{item.pillName || item.name}}</text>
-              <text wx:if="{{item.hasPerf}}" class="guru-pill-perf">{{item.perfText}}</text>
-            </view>
-          </view>
-        </scroll-view>
-
-        <!-- 深海蓝私行大佬档案主卡：头部档案+环图 / 中部双柱业绩看板（历史年化 × 近1年参考）/ 底部规模与行业分布 -->
-        <view wx:if="{{guruConcentration}}" class="guru-conc-box guru-pb-hero" aria-hidden="true">
-          <view class="guru-pb-top">
-            <view class="guru-pb-info">
-              <view class="guru-conc-head is-single-line">
-                <view class="guru-conc-left">
-                  <text class="guru-conc-name-hero">{{guruHeroTitle || guruInstitutionName}}</text>
-                  <text wx:if="{{guruPeriodBadge}}" class="guru-pb-qtag">{{guruPeriodBadge}}</text>
-                </view>
-              </view>
-              <text wx:if="{{guruStyleTag}}" class="guru-pb-style">{{guruStyleTag}}</text>
-              <view class="guru-pb-meta-line">
-                <text wx:if="{{guruConcentration.fundSizeText}}" class="guru-pb-meta-item">规模 {{guruConcentration.fundSizeText}}</text>
-                <text wx:if="{{guruConcentration.totalCountText}}" class="guru-pb-meta-item">{{guruConcentration.totalCountText}}</text>
-              </view>
-              <text wx:if="{{guruConcentration.activitySummary}}" class="guru-pb-activity">{{guruConcentration.activitySummary}}</text>
-            </view>
-            <view wx:if="{{guruConcentration.donutSrc}}" class="guru-conc-donut-wrap guru-pb-donut-wrap">
-              <image class="guru-conc-donut-img" src="{{guruConcentration.donutSrc}}" mode="aspectFit"></image>
-              <view class="guru-conc-donut-center">
-                <text class="guru-conc-donut-v">{{guruConcentration.centerMain}}</text>
-                <text class="guru-conc-donut-k">{{guruConcentration.centerSub || '前5占'}}</text>
-              </view>
-            </view>
-          </view>
-
-          <view wx:if="{{guruYieldBoard}}" class="guru-yield-board">
-            <view class="guru-yield-col">
-              <text class="guru-yield-k">{{guruYieldBoard.leftLabel}}</text>
-              <text class="guru-yield-v tone-{{guruYieldBoard.leftTone}}">{{guruYieldBoard.leftValue}}</text>
-              <text wx:if="{{guruYieldBoard.leftSub}}" class="guru-yield-sub">{{guruYieldBoard.leftSub}}</text>
-            </view>
-            <view class="guru-yield-vdiv" aria-hidden="true"></view>
-            <view class="guru-yield-col">
-              <text class="guru-yield-k">{{guruYieldBoard.rightLabel}}</text>
-              <text class="guru-yield-v tone-{{guruYieldBoard.rightTone}}">{{guruYieldBoard.rightValue}}</text>
-              <text wx:if="{{guruYieldBoard.rightSub}}" class="guru-yield-sub">{{guruYieldBoard.rightSub}}</text>
-            </view>
-          </view>
-          <text wx:if="{{guruYieldBoard && guruYieldBoard.honestyCue}}" class="guru-pb-honesty">{{guruYieldBoard.honestyCue}}</text>
-
-          <view wx:if="{{guruConcentration.legend && guruConcentration.legend.length}}" class="guru-conc-legend guru-pb-sectors">
-            <view wx:for="{{guruConcentration.legend}}" wx:key="key" class="guru-conc-key">
-              <view class="guru-conc-dot" style="background: {{item.color}};"></view>
-              <text class="guru-conc-name">{{item.name}}</text>
-              <text class="guru-conc-pct">{{item.pctText}}</text>
-            </view>
-          </view>
-          <text wx:if="{{guruFilingNote}}" class="guru-filing-note guru-pb-note">{{guruFilingNote}}</text>
-          <text wx:if="{{guruYieldBoard && guruYieldBoard.basisNote}}" class="guru-pb-basis">{{guruYieldBoard.basisNote}}</text>
-        </view>
-
-        <!-- 富途/Dataroma 风格极简重仓榜：2 档快捷筛选 + 序号标 + 彩色动作胶囊 + 极细占比进度条 -->
-        <view class="guru-holds guru-flat-card">
-          <view class="guru-holds-bar">
-            <view class="guru-holds-filters">
-              <text
-                class="guru-holds-filter {{guruHoldingsFilter === 'all' ? 'is-active' : ''}}"
-                data-filter="all"
-                bindtap="switchGuruHoldingsFilter"
-                role="button"
-                aria-role="button"
-                aria-selected="{{guruHoldingsFilter === 'all'}}"
-              >全部重仓</text>
-              <text
-                class="guru-holds-filter {{guruHoldingsFilter === 'buy' ? 'is-active' : ''}}"
-                data-filter="buy"
-                bindtap="switchGuruHoldingsFilter"
-                role="button"
-                aria-role="button"
-                aria-selected="{{guruHoldingsFilter === 'buy'}}"
-              >本季新进/加仓{{guruNewAddCount > 0 ? ' ' + guruNewAddCount : ''}}</text>
-            </view>
-            <text class="guru-holds-col-lbl">仓位占比</text>
-          </view>
-
-          <block wx:if="{{guruHoldingsRowsShown.length}}">
-            <view
-              wx:for="{{guruHoldingsRowsShown}}"
-              wx:key="name"
-              class="guru-hold guru-hold-clean {{item.linkId ? 'is-linked' : 'is-plain'}}"
-              data-market="{{item.linkMarket}}"
-              data-id="{{item.linkId}}"
-              data-name="{{item.name}}"
-              data-code="{{item.code}}"
-              bindtap="openGuruStock"
-              hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
-              aria-role="button"
-            >
-              <view class="guru-hold-row-main">
-                <text class="guru-rank-badge {{item.isTop3 ? 'is-top3' : ''}}">{{item.rank}}</text>
-                <view class="guru-hold-left">
-                  <view class="code-name-line guru-name-wrap">
-                    <text class="guru-hold-name">{{item.name}}</text>
-                    <text wx:if="{{item.code}}" class="code-pill">{{item.code}}</text>
-                  </view>
-                  <text wx:if="{{item.subMetaLine}}" class="guru-hold-money">{{item.subMetaLine}}</text>
-                </view>
-                <view class="guru-hold-right">
-                  <text wx:if="{{item.moveShort}}" class="guru-delta-pill is-{{item.moveDir}}">{{item.moveShort}}</text>
-                  <text class="guru-hold-weight">{{item.weightText}}</text>
-                  <text class="guru-row-chevron {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
-                </view>
-              </view>
-              <view class="guru-hold-track is-thin">
-                <view class="guru-hold-fill {{item.isTop3 ? 'is-top3' : ''}}" style="width: {{item.weightBar}}%;"></view>
-              </view>
-            </view>
-            <view
-              wx:if="{{guruHoldingsFilter === 'all' && !guruHoldingsExpanded && guruHoldingsTotal > guruHoldingsRowsShown.length}}"
-              class="guru-holdings-more"
-              bindtap="toggleGuruHoldingsMore"
-              hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-              aria-role="button"
-              aria-label="展开其余持仓"
-            >
-              <text class="guru-institution-more-text">展开其余 {{guruHoldingsTotal - guruHoldingsRowsShown.length}} 只 ▾</text>
-            </view>
-          </block>
-          <view wx:elif="{{guruHoldingsFilter === 'buy'}}" class="guru-filter-empty">
-            <text class="guru-filter-empty-txt">本报告期暂无公开披露的新进或加仓标的</text>
-            <text class="guru-filter-reset" data-filter="all" bindtap="switchGuruHoldingsFilter" role="button" aria-role="button">查看全部重仓</text>
-          </view>
-          <view wx:else class="a-empty"><text>暂无持仓披露</text></view>
-        </view>
-        <view wx:if="{{guruSoldPills.length}}" class="guru-sold-box">
-          <text class="guru-sold-label">本季清仓卖出</text>
-          <view class="guru-sold-pills">
+            >按长期年化</text>
             <text
-              wx:for="{{guruSoldPills}}"
-              wx:key="key"
-              class="guru-sold-pill {{item.linkId ? 'is-linked' : 'is-plain'}}"
-              data-market="{{item.linkMarket}}"
-              data-id="{{item.linkId}}"
-              data-name="{{item.name}}"
-              data-code="{{item.code}}"
-              bindtap="openGuruStock"
-              hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
-            >{{item.name}}{{item.linkId ? ' ›' : ''}}</text>
+              class="guru-pill-sort-btn {{guruPillSort === 'return1y' ? 'is-active' : ''}}"
+              data-sort="return1y"
+              bindtap="switchGuruPillSort"
+              role="button"
+              aria-role="button"
+            >按近1年收益</text>
           </view>
         </view>
-        <view
-          wx:if="{{guruInstitutionId}}"
-          class="more-list-link"
-          bindtap="openCurrentGuruDetail"
-          hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
-          aria-role="button"
-          aria-label="查看{{guruInstitutionName}}完整研究思路与跟随边界"
-        >{{guruInstitutionName}}选股逻辑与作业边界 ›</view>
+
+        <!-- 0.9.3 私行级 15 家大佬收益率排行榜卡片：整行点击直达详情页 -->
+        <view class="guru-lb-card">
+          <view class="guru-lb-filter-row">
+            <view class="guru-lb-mkt-pills">
+              <text
+                class="guru-lb-mkt-pill {{guruMarketFilter === 'all' ? 'is-active' : ''}}"
+                data-mkt="all"
+                bindtap="switchGuruMarketFilter"
+                role="button"
+                aria-role="button"
+              >全部</text>
+              <text
+                class="guru-lb-mkt-pill {{guruMarketFilter === 'us' ? 'is-active' : ''}}"
+                data-mkt="us"
+                bindtap="switchGuruMarketFilter"
+                role="button"
+                aria-role="button"
+              >美</text>
+              <text
+                class="guru-lb-mkt-pill {{guruMarketFilter === 'hk' ? 'is-active' : ''}}"
+                data-mkt="hk"
+                bindtap="switchGuruMarketFilter"
+                role="button"
+                aria-role="button"
+              >港</text>
+              <text
+                class="guru-lb-mkt-pill {{guruMarketFilter === 'a' ? 'is-active' : ''}}"
+                data-mkt="a"
+                bindtap="switchGuruMarketFilter"
+                role="button"
+                aria-role="button"
+              >A</text>
+            </view>
+            <text class="guru-lb-col-hint">{{guruPillSort === 'return1y' ? '近1年收益参考' : '公开长期年化'}}</text>
+          </view>
+
+          <view class="guru-lb-list">
+            <view
+              wx:for="{{guruLeaderboardRows}}"
+              wx:key="id"
+              class="guru-lb-row {{item.isMutedRow ? 'is-muted' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="openGuruDetail"
+              hover-class="tap-active" hover-start-time="0" hover-stay-time="60"
+              role="button"
+              aria-role="button"
+              aria-label="第{{item.rank}}名，{{item.displayName}}，{{item.primaryYieldText}}，点击查看重仓详情"
+            >
+              <view class="guru-lb-left">
+                <text class="guru-lb-rank {{item.isTop3 ? 'is-top3' : ''}} {{item.isUnrated ? 'is-unrated' : ''}}">{{item.rank}}</text>
+                <view class="guru-lb-info">
+                  <view class="guru-lb-name-row">
+                    <text wx:if="{{item.marketBadge}}" class="guru-lb-mkt is-{{item.marketGroup}}">{{item.marketBadge}}</text>
+                    <text class="guru-lb-name">{{item.displayName}}</text>
+                  </view>
+                  <text wx:if="{{item.metaLine}}" class="guru-lb-meta-txt">{{item.metaLine}}</text>
+                </view>
+              </view>
+              <view class="guru-lb-right">
+                <view class="guru-lb-yield">
+                  <text class="guru-lb-primary tone-{{item.primaryYieldTone}}">{{item.primaryYieldText}}</text>
+                  <text wx:if="{{item.subYieldText}}" class="guru-lb-sub tone-{{item.subYieldTone}}">{{item.subYieldText}}</text>
+                </view>
+                <text class="guru-lb-chevron">›</text>
+              </view>
+            </view>
+          </view>
+
+          <text class="guru-lb-foot">长期年化取官方披露口径，13F多头模拟不含期权与现金，历史业绩不代表未来</text>
+        </view>
       </block>
       <view class="a-empty" wx:elif="{{sectionReady}}"><text>机构样本待更新。</text></view>
     </block>

@@ -160,7 +160,7 @@ function drawFooter(ctx, vw, vh, disclaimerLine) {
   ctx.textBaseline = "top";
   ctx.fillStyle = PALETTE.navy;
   ctx.font = `700 10px ${FONT_STACK}`;
-  ctx.fillText("望岳私行工具舱 · 公开数据静态复盘长图", vw / 2, footY + 8);
+  ctx.fillText("望岳投资私行工具舱 · 微信搜「望岳投资」", vw / 2, footY + 8);
 
   ctx.fillStyle = PALETTE.subtle;
   ctx.font = `500 9px ${FONT_STACK}`;
@@ -206,7 +206,7 @@ function drawOnePageDigestPoster(canvas, ctx, w, h, digestPayload) {
     ctx,
     vw,
     "WANGYUE PRIVATE DESK · 家庭资产一页内参",
-    "望岳家庭资产一页纸内参",
+    "望岳投资 · 家庭资产一页纸内参",
     "港股打新 · A股收息 · 15家大佬季报 · 全球温度计",
     String(data.asOf || "最新公开批次").slice(0, 14),
   );

@@ -209,8 +209,175 @@
 
 <view class="page-shell detail-shell {{displayMode === 'large' ? 'mode-large' : ''}}">
   <view wx:if="{{ready}}" class="detail-content">
-    <!-- 对标 Robinhood × 富途 × 息记：大字名称代码 + 短标签胶囊 + 大号价格 + 可视化高低区间条 -->
-    <view class="detail-hero-card page-card">
+    <!-- 港股打新 · 私行深海蓝精装 Hero 卡（单结论源 + 三列大字核心条 + 底部四节点时间轴） -->
+    <!-- 0.9.3: HK hero + listed chart share ONE wx:if block so the guru wx:elif / generic wx:else chain never re-renders a duplicate HK hero -->
+    <block wx:if="{{view.market == 'hk' && view.hkHero}}">
+    <view class="detail-hero-card page-card pb-navy-hero hk-pb-hero">
+      <view class="pb-hk-head">
+        <view class="hero-name-row pb-hk-title-row">
+          <text class="hero-title pb-title">{{view.hkHero.title}}</text>
+          <text wx:if="{{view.hkHero.code}}" class="pb-code">{{view.hkHero.code}}</text>
+        </view>
+        <text class="pb-verdict-pill tone-{{view.hkHero.verdictTone}}">{{view.hkHero.verdictText}}</text>
+      </view>
+
+      <view class="pb-hk-kpi-grid">
+        <view wx:for="{{view.hkHero.kpis}}" wx:key="key" class="pb-hk-kpi-col">
+          <text class="pb-hk-kpi-k">{{item.label}}</text>
+          <text class="pb-hk-kpi-v">{{item.value}}</text>
+          <text wx:if="{{item.sub}}" class="pb-hk-kpi-sub">{{item.sub}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{view.hkHero.stages && view.hkHero.stages.length}}" class="pb-hk-stage-wrap" aria-hidden="true">
+        <view class="pb-hk-stage-rail">
+          <view class="pb-hk-stage-fill" style="width: {{view.hkHero.stagePct}}%;"></view>
+        </view>
+        <view class="pb-hk-stage-steps">
+          <view wx:for="{{view.hkHero.stages}}" wx:key="label" class="pb-hk-stage-step is-{{item.state}}">
+            <view class="pb-hk-stage-dot"></view>
+            <text class="pb-hk-stage-lbl">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 已上市港股新股：深海蓝卡下承接交互式上市后走势/K线（保留发行价参考线） -->
+    <view wx:if="{{view.hasHeroTrend || view.hasHeroKline}}" class="page-card hk-listed-chart-card">
+      <view class="hero-kline-box is-hk-listed">
+        <view class="hero-kline-bar">
+          <view wx:if="{{heroChartMode === 'line' && view.heroTrend}}" class="hero-trend-head">
+            <text class="hero-trend-period-lbl">{{view.heroTrend.header}}</text>
+            <text class="hero-trend-chg tone-{{view.heroTrend.direction}}">{{view.heroTrend.changePctText}}</text>
+          </view>
+          <view wx:elif="{{heroChartMode !== 'line'}}" class="det-ksub-pills">
+            <text class="det-ksub-pill {{(heroChartMode === 'dayK' || view.hasHeroWeekKline === false) ? 'is-active' : ''}}" data-mode="dayK" bindtap="switchHeroChartMode" role="button" aria-role="button">日K</text>
+            <text wx:if="{{view.hasHeroWeekKline !== false}}" class="det-ksub-pill {{heroChartMode === 'weekK' ? 'is-active' : ''}}" data-mode="weekK" bindtap="switchHeroChartMode" role="button" aria-role="button">周K</text>
+          </view>
+          <view class="det-kmode-pills">
+            <text
+              wx:for="{{view.heroTrendPills}}"
+              wx:key="id"
+              class="det-kmode-pill {{heroChartMode === 'line' && heroTrendPeriod === item.id ? 'is-active' : ''}}"
+              data-period="{{item.id}}"
+              bindtap="switchHeroTrendPeriod"
+              role="button"
+              aria-role="button"
+            >{{item.label}}</text>
+            <text
+              wx:if="{{view.hasHeroKline}}"
+              class="det-kmode-pill {{heroChartMode !== 'line' ? 'is-active' : ''}}"
+              data-mode="dayK"
+              bindtap="switchHeroChartMode"
+              role="button"
+              aria-role="button"
+            >日K</text>
+          </view>
+        </view>
+        <view
+          wx:if="{{heroChartMode === 'line' && view.heroTrend && view.heroTrend.src}}"
+          id="det-tstage"
+          class="kline-stage trend-stage"
+          bindtouchstart="onHeroTrendTouch"
+          catchtouchmove="onHeroTrendTouch"
+          bindtap="onHeroTrendTouch"
+          bindtouchend="onHeroTrendEnd"
+          bindtouchcancel="onHeroTrendEnd"
+        >
+          <view wx:if="{{heroTrendHover}}" class="kline-hover-bar">
+            <text class="kline-hover-date">{{heroTrendHover.dateText}}</text>
+            <text class="kline-hover-ohlc">收盘 {{heroTrendHover.closeText}}</text>
+            <text class="kline-hover-chg tone-{{heroTrendHover.tone}}">较起点 {{heroTrendHover.pctText}}</text>
+          </view>
+          <image class="hero-trend-img" src="{{view.heroTrend.src}}" mode="scaleToFill" aria-hidden="true"></image>
+          <view wx:if="{{heroTrendHover}}" class="kline-crosshair" style="left: {{heroTrendHover.xPct}}%;" aria-hidden="true"></view>
+          <view class="hero-trend-meta" aria-hidden="true">
+            <text class="hero-trend-date">{{view.heroTrend.startDateText}}</text>
+            <text class="hero-trend-extrema">最高 {{view.heroTrend.highText}} · 最低 {{view.heroTrend.lowText}}</text>
+            <text class="hero-trend-date">{{view.heroTrend.endDateText}}</text>
+          </view>
+        </view>
+        <view
+          wx:elif="{{heroChartMode !== 'line' && (((heroChartMode === 'dayK' || (heroChartMode === 'weekK' && view.hasHeroWeekKline === false)) && view.heroKlineDailySrc) || (heroChartMode === 'weekK' && view.hasHeroWeekKline !== false && view.heroKlineWeeklySrc))}}"
+          id="det-kstage"
+          class="kline-stage"
+          bindtouchstart="onHeroKlineTouch"
+          catchtouchmove="onHeroKlineTouch"
+          bindtap="onHeroKlineTouch"
+          bindtouchend="onHeroKlineEnd"
+          bindtouchcancel="onHeroKlineEnd"
+        >
+          <view wx:if="{{heroKlineHover}}" class="kline-hover-bar">
+            <text class="kline-hover-date">{{heroKlineHover.dateText}}</text>
+            <text class="kline-hover-ohlc">开{{heroKlineHover.openText}} 高{{heroKlineHover.highText}} 低{{heroKlineHover.lowText}} 收{{heroKlineHover.closeText}}</text>
+            <text class="kline-hover-chg tone-{{heroKlineHover.tone}}">{{heroKlineHover.chgText}}</text>
+          </view>
+          <image wx:if="{{(heroChartMode === 'dayK' || (heroChartMode === 'weekK' && view.hasHeroWeekKline === false)) && view.heroKlineDailySrc}}" class="hero-kline-img" src="{{view.heroKlineDailySrc}}" mode="scaleToFill" aria-hidden="true"></image>
+          <image wx:elif="{{heroChartMode === 'weekK' && view.hasHeroWeekKline !== false && view.heroKlineWeeklySrc}}" class="hero-kline-img" src="{{view.heroKlineWeeklySrc}}" mode="scaleToFill" aria-hidden="true"></image>
+          <view wx:if="{{heroKlineHover}}" class="kline-crosshair" style="left: {{heroKlineHover.xPct}}%;" aria-hidden="true"></view>
+        </view>
+        <view wx:if="{{view.heroSparkLegend && view.heroSparkLegend.length}}" class="hero-spark-legend" aria-hidden="true">
+          <view wx:for="{{view.heroSparkLegend}}" wx:key="text" class="hero-spark-key">
+            <view class="hero-spark-dash is-{{item.tone}}"></view>
+            <text>{{item.text}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    </block>
+
+    <!-- 名人持仓 · 私行深海蓝精装 Hero 卡（机构季度 + 风格 + 前5集中度环 + 双列实证收益率板） -->
+    <view wx:elif="{{view.market == 'guru' && view.guruHero}}" class="detail-hero-card page-card pb-navy-hero guru-pb-hero">
+      <view class="pb-guru-top">
+        <view class="pb-guru-firm-wrap">
+          <text class="pb-mkt-chip">{{view.guruHero.marketBadge}}</text>
+          <text wx:if="{{view.guruHero.firmName}}" class="pb-firm-name">{{view.guruHero.firmName}}</text>
+        </view>
+        <text class="pb-quarter-pill">{{view.guruHero.quarterText}}</text>
+      </view>
+
+      <view class="pb-guru-body">
+        <view class="pb-guru-id-col">
+          <view class="hero-name-row pb-guru-name-row">
+            <text class="hero-title pb-title">{{view.guruHero.guruName}}</text>
+          </view>
+          <text class="pb-guru-tagline">{{view.guruHero.tagline}}</text>
+          <view class="pb-guru-meta-line">
+            <text wx:if="{{view.guruHero.aumText}}" class="pb-guru-meta-item">{{view.guruHero.aumText}}</text>
+            <text wx:if="{{view.guruHero.aumText}}" class="pb-guru-meta-dot">·</text>
+            <text class="pb-guru-meta-item">{{view.guruHero.countText}}</text>
+          </view>
+        </view>
+        <view wx:if="{{view.guruHero.hasRing}}" class="pb-guru-ring-wrap" aria-hidden="true">
+          <image class="pb-guru-ring-img" src="{{view.guruHero.top5RingSrc}}" mode="aspectFit"></image>
+          <view class="pb-guru-ring-center">
+            <text class="pb-guru-ring-val">{{view.guruHero.top5Text}}</text>
+            <text class="pb-guru-ring-lbl">前5集中</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="pb-yield-board">
+        <view class="pb-yield-grid">
+          <view class="pb-yield-col">
+            <text class="pb-yield-k">历史年化</text>
+            <text class="pb-yield-v tone-{{view.guruHero.yieldBoard.annTone}}">{{view.guruHero.yieldBoard.annValue}}</text>
+            <text class="pb-yield-sub tone-{{view.guruHero.yieldBoard.annSubTone}}">{{view.guruHero.yieldBoard.annSub}}</text>
+          </view>
+          <view class="pb-yield-sep" aria-hidden="true"></view>
+          <view class="pb-yield-col">
+            <text class="pb-yield-k">近1年参考</text>
+            <text class="pb-yield-v tone-{{view.guruHero.yieldBoard.ret1yTone}}">{{view.guruHero.yieldBoard.ret1yValue}}</text>
+            <text class="pb-yield-sub">{{view.guruHero.yieldBoard.ret1ySub}}</text>
+          </view>
+        </view>
+        <text class="pb-yield-basis">{{view.guruHero.yieldBoard.basisNote}}</text>
+      </view>
+    </view>
+
+    <!-- 对标 Robinhood × 富途 × 息记：美股/A股/黄金/机构重仓股通透大字头部卡片 -->
+    <view wx:else class="detail-hero-card page-card">
       <view class="hero-top">
         <view class="hero-tag-row">
           <text class="hero-label">{{view.marketLabel}}</text>
@@ -427,7 +594,23 @@
       <!-- 模块规范标识：先看答案 价格与位置 数据与质量 研究图表 已披露资料 风险提醒 -->
       <!-- 对标 Robinhood × 富途 × 息记：首屏只留参考区间 + 四格核心指标 + 1张代表主图，告别跨标签重复长页 -->
       <view wx:if="{{activeModule == 'overview' && (view.market == 'us' || view.market == 'a' || view.market == 'hk' || view.market == 'guru' || view.market == 'guru-stock' || view.market == 'gold')}}" class="module-content">
-        <view wx:if="{{view.overview.orderPlan}}" class="section-card ref-plan-card {{view.market == 'hk' ? 'is-hk-plan' : ''}}">
+        <!-- 港股打新「怎么看」极简首屏：3格可视化决策条 + 非重复发行要素卡 -->
+        <view wx:if="{{view.market == 'hk' && view.hkDecisionStrip}}" class="section-card hk-dec-card">
+          <view class="ref-plan-head hk-dec-head">
+            <text class="block-title">{{view.hkDecisionStrip.title}}</text>
+            <text class="verdict-stamp tone-{{view.hkDecisionStrip.verdictTone}}">{{view.hkDecisionStrip.verdictText}}</text>
+          </view>
+          <text wx:if="{{view.hkDecisionStrip.subtitle}}" class="hk-dec-subtitle">{{view.hkDecisionStrip.subtitle}}</text>
+          <view wx:if="{{view.hkDecisionStrip.tiles && view.hkDecisionStrip.tiles.length}}" class="hk-dec-grid">
+            <view wx:for="{{view.hkDecisionStrip.tiles}}" wx:key="key" class="hk-dec-tile tone-{{item.tone}}">
+              <text class="hk-dec-tile-k">{{item.label}}</text>
+              <text class="hk-dec-tile-v">{{item.value}}</text>
+              <text class="hk-dec-tile-s">{{item.sub}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view wx:elif="{{view.overview.orderPlan && view.market != 'hk'}}" class="section-card ref-plan-card">
           <view class="ref-plan-head">
             <text class="block-title">{{view.overview.orderPlan.title}}</text>
             <text class="verdict-stamp tone-{{view.overview.orderPlan.verdictTone}}">{{view.overview.orderPlan.verdictBadge}}</text>
@@ -457,57 +640,153 @@
           </view>
         </view>
 
-        <view wx:if="{{view.keyStats && view.keyStats.length}}" class="apple-stats-grid">
+        <!-- 港股打新紧凑发行要素卡（绝不重复 Hero 中已放大的招股价与一手入场费） -->
+        <view wx:if="{{view.market == 'hk' && view.hkFactCard && view.hkFactCard.rows && view.hkFactCard.rows.length}}" class="section-card hk-fact-card">
+          <view class="ref-plan-head hk-fact-head">
+            <text class="block-title">{{view.hkFactCard.title}}</text>
+          </view>
+          <view class="hk-fact-list">
+            <view wx:for="{{view.hkFactCard.rows}}" wx:key="key" class="hk-fact-row">
+              <text class="hk-fact-k">{{item.label}}</text>
+              <text class="hk-fact-v tone-{{item.tone || 'plain'}}">{{item.value}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{!view.hkHero && !view.guruHero && view.keyStats && view.keyStats.length}}" class="apple-stats-grid">
           <view wx:for="{{view.keyStats}}" wx:key="*this" class="apple-stat-cell">
             <text class="apple-stat-k">{{item[0]}}</text>
             <text class="apple-stat-v">{{item[1]}}</text>
           </view>
         </view>
 
-        <template wx:if="{{!view.heroSpark && view.overview.priceCard && !activeCharts.length}}" is="chart-visual" data="{{item: view.overview.priceCard}}" />
+        <template wx:if="{{!view.heroSpark && !view.hkHero && !view.guruHero && view.overview.priceCard && !activeCharts.length}}" is="chart-visual" data="{{item: view.overview.priceCard}}" />
 
         <block wx:if="{{activeCharts.length}}">
           <template wx:for="{{activeCharts}}" wx:key="title" is="chart-visual" data="{{item: item}}" />
         </block>
 
         <view wx:if="{{view.market == 'guru' && view.overviewHoldings && view.overviewHoldings.length}}" class="section-card det-guru-top-card">
-          <view class="ref-plan-head">
-            <text class="block-title">前五大重仓</text>
-            <text class="collapsed-hint">{{view.hasLinkedHoldings ? '带 › 可看个股详情' : '公开重仓一览'}}</text>
+          <view class="ref-plan-head det-guru-hold-head">
+            <text class="block-title">{{view.guruHero ? '核心重仓股' : '共同重仓机构'}}</text>
+            <view wx:if="{{view.guruHero}}" class="det-guru-seg">
+              <text
+                class="det-guru-seg-btn {{guruHoldingsFilter === 'all' ? 'is-active' : ''}}"
+                data-filter="all"
+                bindtap="switchGuruHoldingsFilter"
+                aria-role="button"
+              >全部重仓</text>
+              <text
+                class="det-guru-seg-btn {{guruHoldingsFilter === 'added' ? 'is-active' : ''}}"
+                data-filter="added"
+                bindtap="switchGuruHoldingsFilter"
+                aria-role="button"
+              >本季新进/加仓</text>
+            </view>
+            <text wx:else class="collapsed-hint">{{view.hasLinkedHoldings ? '带 › 可看详情' : '公开重仓一览'}}</text>
           </view>
-          <view
-            wx:for="{{view.overviewHoldings}}"
-            wx:key="name"
-            class="det-gh-row {{item.linkId ? 'is-linked' : 'is-plain'}}"
-            data-market="{{item.linkMarket}}"
-            data-id="{{item.linkId}}"
-            data-name="{{item.shortName || item.name}}"
-            data-code="{{item.code}}"
-            data-weight="{{item.weightPctText}}"
-            data-money="{{item.holdMoneyText}}"
-            data-move="{{item.moveText || item.moveBadge}}"
-            bindtap="openHoldingStock"
-            hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
-            aria-role="button"
-          >
-            <view class="det-gh-top">
-              <view class="det-gh-name-wrap">
-                <text class="det-gh-name">{{item.shortName || item.name}}</text>
-                <text wx:if="{{item.code}}" class="det-gh-code">{{item.code}}</text>
-                <text wx:if="{{item.moveBadge}}" class="det-gh-move tone-{{item.moveTone}}">{{item.moveBadge}}</text>
+
+          <view wx:if="{{view.guruOptionWarn}}" class="det-opt-banner">
+            <text class="det-opt-banner-icon">!</text>
+            <text class="det-opt-banner-txt">{{view.guruOptionWarn}}</text>
+          </view>
+
+          <block wx:if="{{guruHoldingsFilter === 'added' && view.guruHero}}">
+            <block wx:if="{{view.guruAddedHoldings && view.guruAddedHoldings.length}}">
+              <view
+                wx:for="{{view.guruAddedHoldings}}"
+                wx:key="name"
+                class="det-gh-row {{item.linkId ? 'is-linked' : 'is-plain'}} {{item.isPut ? 'is-opt-put' : ''}}"
+                data-market="{{item.linkMarket}}"
+                data-id="{{item.linkId}}"
+                data-name="{{item.shortName || item.name}}"
+                data-code="{{item.code}}"
+                data-weight="{{item.weightPctText}}"
+                data-money="{{item.holdMoneyText}}"
+                data-move="{{item.moveText || item.moveBadge}}"
+                data-option="{{item.isOption ? '1' : ''}}"
+                bindtap="openHoldingStock"
+                hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
+                aria-role="button"
+              >
+                <view class="det-gh-top">
+                  <view class="det-gh-name-wrap">
+                    <text class="det-gh-name">{{item.shortName || item.name}}</text>
+                    <text wx:if="{{item.code}}" class="det-gh-code">{{item.code}}</text>
+                    <text wx:if="{{item.moveBadge}}" class="det-gh-move tone-{{item.moveTone}}">{{item.moveBadge}}</text>
+                    <text wx:if="{{item.optionFlag}}" class="det-opt-flag tone-{{item.optionTone}}">{{item.optionFlag}}</text>
+                  </view>
+                  <view class="det-gh-right">
+                    <text class="det-gh-val">{{item.holdMoneyText ? item.holdMoneyText + ' · ' : ''}}{{item.weightPctText}}</text>
+                    <text class="det-gh-arrow {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
+                  </view>
+                </view>
+                <view class="det-gh-track" aria-hidden="true">
+                  <view class="det-gh-fill {{item.isPut ? 'is-put' : (item.isCall ? 'is-call' : '')}}" style="width: {{item.weightBar}}%;"></view>
+                </view>
               </view>
-              <view class="det-gh-right">
-                <text class="det-gh-val">{{item.holdMoneyText ? item.holdMoneyText + ' · ' : ''}}{{item.weightPctText}}</text>
-                <text class="det-gh-arrow {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
+            </block>
+            <view wx:else class="det-guru-empty-filter">
+              <text>{{view.guruAddedEmptyTip || '本季公开重仓无新进或加仓标的'}}</text>
+            </view>
+          </block>
+
+          <block wx:else>
+            <view
+              wx:for="{{view.overviewHoldings}}"
+              wx:key="name"
+              class="det-gh-row {{item.linkId ? 'is-linked' : 'is-plain'}} {{item.isPut ? 'is-opt-put' : ''}}"
+              data-market="{{item.linkMarket}}"
+              data-id="{{item.linkId}}"
+              data-name="{{item.shortName || item.name}}"
+              data-code="{{item.code}}"
+              data-weight="{{item.weightPctText}}"
+              data-money="{{item.holdMoneyText}}"
+              data-move="{{item.moveText || item.moveBadge}}"
+              data-option="{{item.isOption ? '1' : ''}}"
+              bindtap="openHoldingStock"
+              hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
+              aria-role="button"
+            >
+              <view class="det-gh-top">
+                <view class="det-gh-name-wrap">
+                  <text class="det-gh-name">{{item.shortName || item.name}}</text>
+                  <text wx:if="{{item.code}}" class="det-gh-code">{{item.code}}</text>
+                  <text wx:if="{{item.moveBadge}}" class="det-gh-move tone-{{item.moveTone}}">{{item.moveBadge}}</text>
+                  <text wx:if="{{item.optionFlag}}" class="det-opt-flag tone-{{item.optionTone}}">{{item.optionFlag}}</text>
+                </view>
+                <view class="det-gh-right">
+                  <text class="det-gh-val">{{item.holdMoneyText ? item.holdMoneyText + ' · ' : ''}}{{item.weightPctText}}</text>
+                  <text class="det-gh-arrow {{item.linkId ? '' : 'is-placeholder'}}">{{item.linkId ? '›' : ''}}</text>
+                </view>
+              </view>
+              <view class="det-gh-track" aria-hidden="true">
+                <view class="det-gh-fill {{item.isPut ? 'is-put' : (item.isCall ? 'is-call' : '')}}" style="width: {{item.weightBar}}%;"></view>
               </view>
             </view>
-            <view class="det-gh-track" aria-hidden="true">
-              <view class="det-gh-fill" style="width: {{item.weightBar}}%;"></view>
-            </view>
+          </block>
+        </view>
+
+        <view wx:if="{{view.market == 'guru' && view.guruHero && view.soldList && view.soldList.length}}" class="section-card detail-sold-card">
+          <text class="block-title">本期披露清仓退出（{{view.soldList.length}}只）</text>
+          <view class="detail-sold-pills">
+            <text
+              wx:for="{{view.soldList}}"
+              wx:key="key"
+              class="detail-sold-pill {{item.linkId ? 'is-linked' : 'is-plain'}}"
+              data-market="{{item.linkMarket}}"
+              data-id="{{item.linkId}}"
+              data-name="{{item.shortName || item.name}}"
+              data-code="{{item.code}}"
+              data-sold="1"
+              bindtap="openHoldingStock"
+              hover-class="{{item.linkId ? 'tap-active' : 'none'}}"
+              aria-role="button"
+            >{{item.name}}{{item.linkId ? ' ›' : ''}}</text>
           </view>
         </view>
 
-        <view wx:if="{{!view.hasPentagon && !activeCharts.length && view.overview.healthChecks && view.overview.healthChecks.length}}" class="health-bars-box">
+        <view wx:if="{{!view.hkHero && !view.guruHero && !view.hasPentagon && !activeCharts.length && view.overview.healthChecks && view.overview.healthChecks.length}}" class="health-bars-box">
           <view wx:for="{{view.overview.healthChecks}}" wx:key="label" class="health-bar-row">
             <view class="health-bar-head">
               <text class="health-bar-k">{{item.label}}</text>

@@ -2229,7 +2229,7 @@ Page({
     const p = this.data.cfPlan;
     if (!p || typeof wx === "undefined" || typeof wx.setClipboardData !== "function") return;
     const lines = [
-      "【望岳 · 家庭年度收息方案测算】",
+      "【望岳投资 · 家庭年度收息方案测算】",
       p.summaryText,
       `策略：${p.strategyLabel} · 税负口径：${p.holdOverOneYear ? "A股满1年 0%税" : "短持≤1月 20%税"}`,
       ...p.sleeves.map((s) => `- ${s.title} (${s.weight}% / ${s.capitalText})：${s.cashflowText}`),
@@ -2923,7 +2923,7 @@ Page({
       (r) => `- [${r.marketBadge}] ${r.name} (${r.code})：${r.priceText} (${r.changeText}) · ${r.zoneText}`,
     );
     const text = [
-      "【望岳 · 私行会员工具舱全部记录导出】",
+      "【望岳投资 · 私行会员工具舱全部记录导出】",
       `家庭总账：${fl.totalText}（${fl.profileLabel} · ${fl.healthLabel}）`,
       cf ? `现金流：${cf.summaryText}` : "",
       ipo ? `港股打新：${ipo.name} (${ipo.code}) ${ipo.leverage === 1 ? "现金" : `${ipo.leverage}倍融资`} 保本涨幅 ${ipo.breakevenGainText}（保本卖价 ${ipo.breakevenPriceText}）` : "",

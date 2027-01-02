@@ -184,7 +184,7 @@ function calcFamilyLedger(rawAlloc = {}, profileKey = "balanced", snapshot = nul
   const donutSegments = sleeves.map((s) => ({ value: Math.max(0.1, s.amountWan), color: s.color }));
 
   const copyText = [
-    "【望岳 · 家庭私行总账与再平衡对照表】",
+    "【望岳投资 · 家庭私行总账与再平衡对照表】",
     `总计：¥${formatWan(totalWan)} · 目标模板：${profile.label}（${healthLabel}）`,
     ...sleeves.map((s) => `- ${s.label}：${s.amountText}（实际 ${s.actualPctText} / 目标 ${s.targetPctText}）→ ${s.actionLabel}`),
     actions.length
@@ -527,7 +527,7 @@ function calcGoldChannelCompare(budgetWanInput = 10, horizonYearsInput = 3, snap
     : `同预算下黄金 ETF 实得约 ${etfGrams.toFixed(1)} 克（比品牌金饰多 ${extraGramsVsJewelry.toFixed(1)} 克）；买实物首饰选深圳水贝金多得约 ${shuibeiExtraGramsVsJewelry.toFixed(1)} 克纯金。`;
 
   const copyText = [
-    `【望岳 · 买金 5 种渠道省钱对比（${budgetLabel} · 持有 ${horizonYears} 年）】`,
+    `【望岳投资 · 买金 5 种渠道省钱对比（${budgetLabel} · 持有 ${horizonYears} 年）】`,
     headline,
     shuibeiNote,
     `参考金价：上海金 Au99.99 ¥${spotPrice.toFixed(2)}/克 · 黄金ETF 518880 ${etf518880Name} ¥${etf518880Price.toFixed(3)} · 深圳水贝参考 ¥${shuibeiBuyPrice.toFixed(1)}/克（含素圈工费）`,
@@ -719,7 +719,7 @@ function buildFamilyOnePageDigest(snapshot = null) {
   ];
 
   const copyText = [
-    `【望岳 · 家庭资产一页纸内参｜${asOfRaw}】`,
+    `【望岳投资 · 家庭资产一页纸内参｜${asOfRaw}】`,
     "",
     `① 港股打新节点（${hkListings.length}只跟踪）`,
     ...(hkRows.length ? hkRows.map((r) => `  · ${r.title}：${r.meta}`) : ["  · 暂无新股招股"]),
@@ -834,7 +834,7 @@ function calcDividendSnowball(snapshot = null, options = {}) {
   const y10CompoundedDiffWan = Math.max(0, Math.round((y10.reinvestTotalWan - y10.spendTotalWan) * 10) / 10);
 
   const copyText = [
-    "【望岳 · 红利再投 10 年滚雪球模拟】",
+    "【望岳投资 · 红利再投 10 年滚雪球模拟】",
     `起始本金 ¥${formatWan(principalWan, 0)} · 静态息率 ${yieldPct.toFixed(1)}% · 每年新增定投 ¥${formatWan(annualAddWan, 0)}`,
     `第1年月均现金流：¥${formatInt(y1.reinvestMonthlyCny)}/月`,
     `第10年月均现金流：¥${formatInt(y10.reinvestMonthlyCny)}/月（较第1年跃升 ${y10Multiplier} 倍；对比领息花掉多领 ¥${formatInt(y10.extraMonthlyCny)}/月）`,
@@ -978,7 +978,7 @@ function calcIpoLedgerSummary(rawRecords = [], snapshot = null, hkdToCny = DEFAU
   const totalNetCny = Math.round(totalNetHkd * rate);
 
   const copyReportText = [
-    "【望岳 · 个人港股打新年度战绩单】",
+    "【望岳投资 · 个人港股打新年度战绩单】",
     `累计净盈亏：${formatSignedInt(totalNetHkd, "HK$")}（约 ${formatSignedInt(totalNetCny, "¥")}）`,
     `实战场次：${totalCount} 笔 · 胜率 ${winRatePct}%（${winCount}/${totalCount}） · 总费用 HK$${formatInt(totalFeeHkd)}`,
     ...entries.slice(0, 10).map((e) => `- ${e.name}${e.code ? `(${e.code})` : ""}：${e.sellChangeText} · 净 ${e.netHkdText}`),
@@ -1350,7 +1350,7 @@ function calcDividendTaxDiff(options = {}) {
   }
 
   const copyText = [
-    "【望岳 · 港美股红利省税测算单】",
+    "【望岳投资 · 港美股红利省税测算单】",
     `持仓本金：¥${formatWan(holdingWan, 0)} · 静态息率 ${yieldPct}%（年税前股息 ¥${formatInt(annualGrossCny)}）`,
     `标的口径：${cfg.label}`,
     `- ${cfg.highLabel}（${cfg.highRatePct}%）：年扣税 ¥${formatInt(highTaxAnnualCny)}`,
@@ -1419,7 +1419,7 @@ function buildPretripChecklist(checkedMap = {}) {
   const totalCount = items.length;
   const pct = Math.round((checkedCount / totalCount) * 100);
   const copyText = [
-    `【望岳 · 香港/新加坡行前材料核对清单（已备 ${checkedCount}/${totalCount} 项）】`,
+    `【望岳投资 · 香港/新加坡行前材料核对清单（已备 ${checkedCount}/${totalCount} 项）】`,
     ...items.map((x) => `[${x.checked ? "✓" : " "}] ${x.title} — ${x.detail}`),
     "注：以上均为公开基础材料常识核对，具体以各持牌机构官网最新公告为准。",
   ].join("\n");
@@ -1658,7 +1658,7 @@ function buildGuruQuarterlyBoard(snapshot = null, options = {}) {
 
   const fmtStock = (r) => `${r.name}${r.code && r.code !== r.name ? `(${r.code})` : ""}`;
   const copyLines = [
-    `【望岳 · 15家顶级机构本季变动对比单（共 ${counts.total} 笔）】`,
+    `【望岳投资 · 15家顶级机构本季变动对比单（共 ${counts.total} 笔）】`,
     `新进 ${counts.new} · 加仓 ${counts.add} · 减持 ${counts.trim} · 清仓 ${counts.exit}`,
     "",
     "▶ 本季新进（Top 6）：",

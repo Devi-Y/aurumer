@@ -590,6 +590,7 @@ function buildHkModule(snapshot) {
     }));
     const rawCode = String(item.code || item.id || "").replace(/\.HK$/i, "");
     const freshHk = snapshot.actionsFresh !== false;
+    const hkDecision = freshHk ? buildHkDecisionProfile(item, snapshot, { fresh: freshHk }) : null;
     let verdictBadge = "日期待核";
     let verdictTone = "caution";
     if (pendingList) {
@@ -598,12 +599,15 @@ function buildHkModule(snapshot) {
     } else if (closed) {
       verdictBadge = "已截止";
       verdictTone = "settled";
-    } else if (deadlineOffset == null) {
+    } else if (deadlineOffset == null || raw.dateValidation?.status === "unverified") {
       verdictBadge = "日期待核";
       verdictTone = "caution";
     } else if (!freshHk) {
       verdictBadge = "数据待更新";
       verdictTone = "settled";
+    } else if (hkDecision && hkDecision.applyVerdict) {
+      verdictBadge = hkDecision.applyVerdict;
+      verdictTone = hkDecision.applyTone || "caution";
     } else if (item.group === "worth") {
       verdictBadge = "值得申购";
       verdictTone = "worth";
@@ -635,6 +639,16 @@ function buildHkModule(snapshot) {
     const countdownPill = !closed && deadlineOffset != null
       ? (deadlineOffset === 0 ? "今日截止" : `剩${deadlineOffset}天`)
       : (pendingList && listingOffset > 1 ? listDayLabel : "");
+    let countdownClean = "日期待核";
+    if (!closed && deadline && deadlineOffset != null) {
+      countdownClean = deadlineOffset === 0 ? "今日截止" : `${String(deadline).slice(5, 10)} 截止`;
+    } else if (pendingList) {
+      countdownClean = listingOffset === 0
+        ? "今日上市"
+        : (listingOffset === 1 ? "明日上市" : (raw.listingDate ? `${String(raw.listingDate).slice(5, 10)} 上市` : "待挂牌"));
+    } else if (closed && deadline) {
+      countdownClean = `${String(deadline).slice(5, 10)} 已截止`;
+    }
     let applyWindowText = deadlineOffset == null ? "待披露日程" : `${String(deadline).slice(5, 10)}截止`;
     if (raw.offerStart && deadline && deadlineOffset != null) {
       const sMm = String(raw.offerStart).slice(5, 7);
@@ -650,10 +664,15 @@ function buildHkModule(snapshot) {
     const offerDisplay = priceRangeMatch
       ? `${priceRangeMatch[0].replace(/\s+/g, "")} 港元`
       : (offer != null ? `${Number.isFinite(Number(offer)) ? Number(offer).toFixed(2) : offer} 港元` : "待披露");
+    const offerKpi = priceRangeMatch
+      ? `HK$${priceRangeMatch[0].replace(/\s*-\s*/g, "–").replace(/\s+/g, "")}`
+      : (offer != null ? `HK$${Number.isFinite(Number(offer)) ? Number(offer).toFixed(2) : offer}` : "待披露");
     const feeDisplay = entryFee != null
       ? `${Number(entryFee).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} 港元`
       : "待披露";
-    const hkDecision = freshHk ? buildHkDecisionProfile(item, snapshot, { fresh: freshHk }) : null;
+    const feeKpi = entryFee != null
+      ? `HK$${Math.round(entryFee).toLocaleString("en-US")}`
+      : "待披露";
     const rawDecScore = hkDecision ? (finiteOrNull(hkDecision.score) ?? finiteOrNull(hkDecision.totalScore)) : null;
     const decisionScore = rawDecScore != null
       ? Math.max(12, Math.min(100, Math.round(Number(rawDecScore))))
@@ -663,6 +682,47 @@ function buildHkModule(snapshot) {
     const cashBreakevenVal = cashBreakeven != null
       ? `${cashBreakeven >= 100 ? cashBreakeven.toFixed(1) : cashBreakeven.toFixed(2)}港元`
       : "";
+    let thirdKpi = { label: "每手股数", value: lotFormatted, tone: "plain" };
+    if (raw.greyMarketDate) {
+      thirdKpi = { label: "暗盘日", value: `${String(raw.greyMarketDate).slice(5, 10)}暗盘`, tone: "plain" };
+    } else if (pendingList && raw.listingDate) {
+      thirdKpi = { label: "预计上市", value: `${String(raw.listingDate).slice(5, 10)}上市`, tone: "plain" };
+    } else if (hkDecision && hkDecision.cohortWinPct != null) {
+      thirdKpi = {
+        label: "同档胜率",
+        value: `胜率${hkDecision.cohortWinPct}%`,
+        tone: hkDecision.cohortWinPct >= 60 ? "worth" : (hkDecision.cohortWinPct < 45 ? "avoid" : "plain"),
+      };
+    } else if (raw.listingDate) {
+      thirdKpi = { label: "预计上市", value: `${String(raw.listingDate).slice(5, 10)}上市`, tone: "plain" };
+    }
+    const kpiColumns = [
+      { label: "一手本金", value: feeKpi, tone: "plain" },
+      { label: "招股价", value: offerKpi, tone: "plain" },
+      thirdKpi,
+    ];
+    let actionLine = "现金1手 · 不上杠杆 · 保本 +1.2%";
+    if (pendingList) {
+      actionLine = listingOffset === 0
+        ? "今日挂牌上市 · 关注首日分批纪律"
+        : "已截止申购 · 盯上市前夜暗盘 · 保本 +1.2%";
+    } else if (closed) {
+      actionLine = "申购已截止 · 查看招股与历史对照";
+    } else if (deadlineOffset == null || raw.dateValidation?.status === "unverified") {
+      actionLine = "日期待核 · 以港交所最新公告为准";
+    } else if (!freshHk) {
+      actionLine = "数据待更新 · 申购前请核对公告";
+    } else if (hkDecision) {
+      if (hkDecision.applyTone === "avoid") {
+        actionLine = "不建议申购 · 严禁杠杆 · 谨防破发";
+      } else if (hkDecision.leverageTone === "worth") {
+        actionLine = /可10倍融资/.test(String(hkDecision.leverageShort || ""))
+          ? "可10倍融资 · 多户现金1手 · 保本 +1.2%"
+          : "多户现金1手 · 超500倍可融资 · 保本 +1.2%";
+      } else {
+        actionLine = "现金1手 · 不上杠杆 · 保本 +1.2%";
+      }
+    }
     const shortChips = hkDecision && Array.isArray(hkDecision.cardDecisionRows)
       ? hkDecision.cardDecisionRows.map((dr) => {
           if (pendingList && dr.key === "apply") {
@@ -710,6 +770,9 @@ function buildHkModule(snapshot) {
       tone: verdictTone,
       reason: item.one || "招股资料仅供参考，请核对最新公告",
       deadlineLabel: deadlineOffset == null ? "截止日期待核" : `截止 ${String(deadline).slice(0, 10)}`,
+      countdownClean,
+      kpiColumns,
+      actionLine,
       applyWindowText,
       scheduleLine: scheduleParts.join(" · "),
       countdownPill,
@@ -5315,27 +5378,98 @@ function buildGuruModule(snapshot) {
     };
   };
 
+  const GURU_LEADERBOARD_NAME = {
+    druckenmiller: "德鲁肯米勒 · 杜肯家办",
+    buffett: "巴菲特 · 伯克希尔",
+    "chinaamc-largecap": "华夏大盘 · 屠环宇",
+    ackman: "阿克曼 · 潘兴广场",
+    "fullgoal-tianhui": "富国天惠 · 朱少醒",
+    "xq-herun": "兴全合润 · 谢治宇",
+    "value-partners-classic": "惠理价值 · 惠理基金",
+    wood: "木头姐 · 方舟投资",
+    "fidelity-china-special": "富达中国 · 尼科尔斯",
+    "jpm-china-growth": "摩根中国 · 摩根资管",
+    munger: "芒格 · 每日期刊",
+    lilu: "李录 · 喜马拉雅",
+    dalio: "达利欧 · 桥水基金",
+    leopold: "利奥波德 · 态势感知",
+    burry: "伯里 · 赛恩资本",
+  };
   const marketTag = { us: "美", hk: "港", a: "A" };
   const institutionList = profiles.map((item, idx) => {
     const idStr = String(item.id || "");
     const smProfile = SMART_PROFILE_BY_ID.get(idStr) || item.raw?.profile || null;
     const perfObj = item.raw?.performance || null;
     const ann = parseVerifiedAnnualized(smProfile, perfObj);
-    const discontinued = isDiscontinuedGuru(item);
+    const discontinued = isDiscontinuedGuru(item) || idStr === "burry" || String((perfObj && perfObj.kind) || "") === "historical_only";
     const pillBase = GURU_PILL_SHORT[idStr] || shortGuruPersonName(item.name) || item.name || "待更新";
+    const mungerAnnNum = (!discontinued && idStr === "munger" && finiteOrNull(perfObj && perfObj.annualized) != null)
+      ? Number(perfObj.annualized)
+      : null;
+    const sortAnnualized = discontinued ? null : (ann.num != null ? ann.num : mungerAnnNum);
+    const sortAnnualizedTier = discontinued ? 0 : (ann.num != null ? 2 : (mungerAnnNum != null ? 1 : 0));
+    const annDisplayText = !discontinued
+      ? (ann.num != null ? `年化 ${ann.text}` : (mungerAnnNum != null ? `13F年化 ${mungerAnnNum.toFixed(1)}%` : ""))
+      : "";
+    const annSubText = !discontinued
+      ? (ann.num != null ? `年化 ${ann.text}` : (mungerAnnNum != null ? `13F年化 ${mungerAnnNum.toFixed(1)}%` : (idStr === "lilu" ? "13F多头模拟" : "")))
+      : (ann.text ? `历史年化 ${ann.text}` : "末期2025Q3");
+    const raw1y = finiteOrNull(perfObj && perfObj.return1y);
+    const ret1yNum = discontinued ? null : (raw1y != null ? raw1y : (idStr === "buffett" ? brkReturn1y : null));
+    const ret1yDisplayText = ret1yNum != null ? `近1年 ${signedPct(ret1yNum, 1)}` : "";
+    const ret1yTone = ret1yNum == null ? "muted" : (ret1yNum >= 0 ? "up" : "down");
+    let statusLabel = "业绩待核";
+    let statusSub = "公开口径未披露";
+    if (discontinued) {
+      statusLabel = "已停更";
+      statusSub = ann.text ? `历史年化 ${ann.text}` : "末期2025Q3";
+    } else if (idStr === "dalio") {
+      statusLabel = "宏观对冲";
+      statusSub = "净值未公开";
+    } else if (idStr === "leopold") {
+      statusLabel = "2024新设";
+      statusSub = "含高比期权";
+    } else if (idStr === "lilu") {
+      statusLabel = "年化未公开";
+      statusSub = ret1yDisplayText || "私募未公开";
+    }
+    const rawHolds = Array.isArray(item.raw?.holdings) ? item.raw.holdings : [];
+    const top5Sum = rawHolds.slice(0, 5).reduce((s, h) => s + (Number(h && h.weight) || 0), 0);
+    const repHoldCount = finiteOrNull(item.raw?.positionCoverage?.reportedHoldings);
+    const effectiveCount = repHoldCount != null && repHoldCount > 0 ? repHoldCount : rawHolds.length;
+    const top5Text = top5Sum > 0 && effectiveCount >= 5 ? `前5占${Math.round(top5Sum)}%` : "";
+    const countText = repHoldCount != null && repHoldCount > 0
+      ? (repHoldCount < 5 ? `全量${repHoldCount}只` : `共${repHoldCount}只`)
+      : (rawHolds.length ? (rawHolds.length < 5 ? `全量${rawHolds.length}只` : `前${rawHolds.length}重仓`) : "");
+    const rawPeriodText = guruQuarterCode(item.raw?.reportDate, item.group === "hk");
+    const periodText = String(rawPeriodText || "").replace(/^(\d{4})年(\d{1,2})月$/, "$1.$2月");
+    const metaLine = [top5Text, countText, periodText].filter(Boolean).join(" · ");
+    const displayName = GURU_LEADERBOARD_NAME[idStr] || GURU_HERO_TITLE[idStr] || item.name || "待更新";
     return {
       id: idStr,
       defaultOrder: idx,
       name: item.name || "待更新",
+      displayName,
       pillName: discontinued ? `${pillBase}(停)` : pillBase,
       org: item.raw?.profile?.org || "待更新",
       tag: marketTag[item.group] || "",
       marketBadge: marketTag[item.group] || "美",
       marketGroup: item.group || "us",
+      discontinued,
       discontinuedTag: discontinued ? "停更" : "",
-      hasPerf: Boolean(ann.num != null),
-      perfText: ann.text,
-      sortAnnualized: ann.num,
+      hasPerf: Boolean(sortAnnualized != null),
+      perfText: ann.text || (mungerAnnNum != null ? `${mungerAnnNum.toFixed(1)}%` : ""),
+      sortAnnualized,
+      sortAnnualizedTier,
+      annDisplayText,
+      annSubText,
+      ret1yNum,
+      ret1yDisplayText,
+      ret1yTone,
+      isWood: idStr === "wood",
+      statusLabel,
+      statusSub,
+      metaLine,
     };
   });
   const ratedCount = institutionList.filter((x) => x.sortAnnualized != null).length;
@@ -5748,6 +5882,90 @@ function filterGuruHoldings(rows, filter, expanded) {
 
 // 机构切换（「跟着谁看」点行 / 「重仓前五」下拉选）共用同一份「预先算好
 // 全部、只挑一个」的模式，和 resolveHkExitSelection、resolveGoldView 一路。
+function buildGuruLeaderboardRows(list, sortMode = "annualized", marketFilter = "all") {
+  const mode = sortMode === "return1y" ? "return1y" : "annualized";
+  const mkt = ["us", "hk", "a"].includes(marketFilter) ? marketFilter : "all";
+  const filtered = (Array.isArray(list) ? list : []).filter((item) => item && (mkt === "all" || item.marketGroup === mkt));
+  const sorted = filtered.slice().sort((a, b) => {
+    const aDisc = a.discontinued ? 1 : 0;
+    const bDisc = b.discontinued ? 1 : 0;
+    if (aDisc !== bDisc) return aDisc - bDisc;
+    if (mode === "return1y") {
+      const aHas = a.ret1yNum != null && Number.isFinite(Number(a.ret1yNum)) ? 1 : 0;
+      const bHas = b.ret1yNum != null && Number.isFinite(Number(b.ret1yNum)) ? 1 : 0;
+      if (aHas !== bHas) return bHas - aHas;
+      if (aHas && bHas && Number(b.ret1yNum) !== Number(a.ret1yNum)) {
+        return Number(b.ret1yNum) - Number(a.ret1yNum);
+      }
+      return (a.defaultOrder ?? 99) - (b.defaultOrder ?? 99);
+    }
+    const aHas = a.sortAnnualized != null && Number.isFinite(Number(a.sortAnnualized)) ? 1 : 0;
+    const bHas = b.sortAnnualized != null && Number.isFinite(Number(b.sortAnnualized)) ? 1 : 0;
+    if (aHas !== bHas) return bHas - aHas;
+    if (aHas && bHas) {
+      if (Number(b.sortAnnualized) !== Number(a.sortAnnualized)) {
+        return Number(b.sortAnnualized) - Number(a.sortAnnualized);
+      }
+      const tierDiff = (b.sortAnnualizedTier || 0) - (a.sortAnnualizedTier || 0);
+      if (tierDiff !== 0) return tierDiff;
+    } else {
+      const aHas1y = a.ret1yNum != null ? 1 : 0;
+      const bHas1y = b.ret1yNum != null ? 1 : 0;
+      if (aHas1y !== bHas1y) return bHas1y - aHas1y;
+    }
+    return (a.defaultOrder ?? 99) - (b.defaultOrder ?? 99);
+  });
+  return sorted.map((item, idx) => {
+    const isRated = mode === "return1y"
+      ? (!item.discontinued && item.ret1yNum != null)
+      : (!item.discontinued && item.sortAnnualized != null);
+    const isTop3 = isRated && idx < 3;
+    let primaryYieldText = item.statusLabel || "业绩待核";
+    let primaryYieldTone = "muted";
+    let subYieldText = item.statusSub || "";
+    let subYieldTone = (!item.discontinued && mode !== "return1y" && item.ret1yDisplayText && subYieldText === item.ret1yDisplayText)
+      ? (item.ret1yTone || "muted")
+      : "muted";
+    if (mode === "return1y") {
+      if (isRated && item.ret1yDisplayText) {
+        primaryYieldText = item.ret1yDisplayText;
+        primaryYieldTone = item.ret1yTone || "muted";
+        if (item.isWood) {
+          subYieldText = "近5年 -10.6%";
+          subYieldTone = "warn";
+        } else {
+          subYieldText = item.annSubText || item.statusSub || "";
+          subYieldTone = "muted";
+        }
+      }
+    } else if (isRated && item.annDisplayText) {
+      primaryYieldText = item.annDisplayText;
+      primaryYieldTone = isTop3 ? "gold" : "navy";
+      if (item.isWood) {
+        subYieldText = "近5年 -10.6%";
+        subYieldTone = "warn";
+      } else if (item.ret1yDisplayText) {
+        subYieldText = item.ret1yDisplayText;
+        subYieldTone = item.ret1yTone || "muted";
+      } else {
+        subYieldText = item.statusSub || "";
+        subYieldTone = "muted";
+      }
+    }
+    return {
+      ...item,
+      rank: idx + 1,
+      isTop3,
+      isUnrated: !isRated,
+      isMutedRow: Boolean(item.discontinued || !isRated),
+      primaryYieldText,
+      primaryYieldTone,
+      subYieldText,
+      subYieldTone,
+    };
+  });
+}
+
 function resolveGuruInstitution(guruModule, institutionId) {
   const list = guruModule ? guruModule.institutionList : [];
   if (!list.length) return { index: 0, id: "", name: "", org: "", holdings: GURU_EMPTY_HOLDINGS };
@@ -6077,6 +6295,7 @@ Page({
     hkRulesOpen: false,
     hkPipeline: null,
     hkPipelineShown: [],
+    hkPipelineOpen: false,
     hkShowAllPipeline: false,
     sectionPlainGuide: null,
     plainGuideOpen: false,
@@ -6198,7 +6417,10 @@ Page({
     guruTrendEmptyText: "正在读取披露资料",
     guruInstitutionList: [],
     guruInstitutionListShown: [],
-    guruPillSort: "default",
+    guruLeaderboardRows: [],
+    guruInstitutionTotal: 0,
+    guruPillSort: "annualized",
+    guruMarketFilter: "all",
     guruRatedCount: 0,
     guruYieldBoard: null,
     guruInstitutionExpanded: false,
@@ -6597,10 +6819,17 @@ Page({
         const hFilter = this.data.guruHoldingsFilter || "all";
         const hFiltered = filterGuruHoldings(guruSelection.holdings.rows, hFilter, this.data.guruHoldingsExpanded);
         const sortedInstList = this.sortGuruInstitutionList(guruModule.institutionList, this.data.guruPillSort);
+        const leaderboardRows = buildGuruLeaderboardRows(
+          guruModule.institutionList,
+          this.data.guruPillSort,
+          this.data.guruMarketFilter,
+        );
         Object.assign(patch, {
           sectionAnswerBar: guruModule.answerBar || "",
           sourceLinks: this.data.guruMoreOpen ? cached.sourceLinks : [],
           guruInstitutionList: sortedInstList,
+          guruLeaderboardRows: leaderboardRows,
+          guruInstitutionTotal: guruModule.institutionList.length,
           guruRatedCount: guruModule.ratedCount || 0,
           guruInstitutionIndex: guruSelection.index,
           guruInstitutionId: guruSelection.id,
@@ -6731,6 +6960,9 @@ Page({
       hkShowStaleApply: next,
       hkApplyShown: mod ? (next ? nonListed : (mod.freshApplyList || nonListed)) : (this.data.hkApplyShown || []),
     });
+  },
+  toggleHkPipelineOpen() {
+    this.setData({ hkPipelineOpen: !this.data.hkPipelineOpen });
   },
   toggleHkPipelineAll() {
     const pipe = (this._hkModule && this._hkModule.pipeline) || this.data.hkPipeline;
@@ -7455,28 +7687,56 @@ Page({
     });
     track("section_tab", { market: "guru", tab: `trend_${id}` });
   },
-  sortGuruInstitutionList(list, sortMode = "default") {
+  sortGuruInstitutionList(list, sortMode = "annualized") {
     const rows = Array.isArray(list) ? list.slice() : [];
-    if (sortMode === "annualized") {
-      return rows.sort((a, b) => {
-        const av = a && a.sortAnnualized != null && Number.isFinite(Number(a.sortAnnualized)) ? Number(a.sortAnnualized) : -Infinity;
-        const bv = b && b.sortAnnualized != null && Number.isFinite(Number(b.sortAnnualized)) ? Number(b.sortAnnualized) : -Infinity;
-        if (bv !== av) return bv - av;
-        return (a.defaultOrder ?? 99) - (b.defaultOrder ?? 99);
-      });
+    if (sortMode === "annualized" || sortMode === "return1y") {
+      return buildGuruLeaderboardRows(rows, sortMode, "all");
     }
     return rows.sort((a, b) => (a.defaultOrder ?? 99) - (b.defaultOrder ?? 99));
   },
   switchGuruPillSort(event) {
-    const mode = String((event && event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.sort) || "default");
+    const mode = String((event && event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.sort) || "annualized");
     if (mode === this.data.guruPillSort) return;
     const base = (this._guruModule && this._guruModule.institutionList) || this.data.guruInstitutionList || [];
     const sorted = this.sortGuruInstitutionList(base, mode);
+    const leaderboardRows = buildGuruLeaderboardRows(base, mode, this.data.guruMarketFilter);
     this.setData({
       guruPillSort: mode,
       guruInstitutionList: sorted,
+      guruLeaderboardRows: leaderboardRows,
     });
     track("section_tab", { market: "guru", tab: `pill_sort_${mode}` });
+  },
+  switchGuruMarketFilter(event) {
+    const mkt = String((event && event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.mkt) || "all");
+    if (mkt === this.data.guruMarketFilter) return;
+    const base = (this._guruModule && this._guruModule.institutionList) || this.data.guruInstitutionList || [];
+    const leaderboardRows = buildGuruLeaderboardRows(base, this.data.guruPillSort, mkt);
+    this.setData({
+      guruMarketFilter: mkt,
+      guruLeaderboardRows: leaderboardRows,
+    });
+    track("section_tab", { market: "guru", tab: `mkt_filter_${mkt}` });
+  },
+  openGuruDetail(event) {
+    const id = String((event && event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.id) || "").trim();
+    if (!id) return;
+    const hit = (this.data.guruLeaderboardRows || []).find((r) => r && r.id === id)
+      || (this.data.guruInstitutionList || []).find((r) => r && r.id === id);
+    if (hit) {
+      setDetailSeed({
+        market: "guru",
+        id,
+        title: hit.displayName || hit.name || "",
+        code: hit.org || "",
+        heroFigure: hit.primaryYieldText || "",
+        heroDelta: hit.subYieldText || "",
+        heroTone: hit.primaryYieldTone === "up" ? "up" : (hit.primaryYieldTone === "down" ? "down" : "flat"),
+        primaryJudgment: hit.metaLine || "",
+      });
+    }
+    track("detail_open", { market: "guru", from: "section_guru_leaderboard" });
+    openPage(`/pages/detail/index?market=guru&id=${encodeURIComponent(id)}`);
   },
   applyGuruInstitution(id) {
     const selection = resolveGuruInstitution(this._guruModule, id);
@@ -7950,8 +8210,14 @@ Page({
   onShareAppMessage() {
     track("share_tap", { page: "section", market: this.data.market });
     return {
-      title: `${this.data.meta.title}｜望岳`,
+      title: `望岳投资｜${this.data.meta.title}`,
       path: `/pages/section/index?market=${this.data.market}`,
+    };
+  },
+  onShareTimeline() {
+    return {
+      title: `望岳投资｜${this.data.meta.title}`,
+      query: `market=${this.data.market}`,
     };
   },
 });

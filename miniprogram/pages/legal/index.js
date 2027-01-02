@@ -6,7 +6,7 @@ const SECTIONS = [
   {
     title: "一、会员商品与价格",
     paragraphs: [
-      "望岳年度会员以页面实时席位价为准（创始首席 298 元/人/年，每增 1 单递增 100 元，365 天有效且不自动续费），支持个人记录同步与导出；仅提供公开资料整理与工具答疑，不提供荐股或具体买卖建议。",
+      "望岳投资年度会员以页面实时席位价为准（创始首席 298 元/人/年，每增 1 单递增 100 元，365 天有效且不自动续费），支持个人记录同步与导出；仅提供公开资料整理与工具答疑，不提供荐股或具体买卖建议。",
     ],
   },
   {
@@ -49,7 +49,7 @@ const SECTIONS = [
 
 function policyText() {
   const header = [
-    "望岳会员服务协议与隐私说明",
+    "望岳投资会员服务协议与隐私说明",
     `版本：${legalInfo.termsVersion} / ${legalInfo.privacyVersion}`,
     `生效日期：${legalInfo.effectiveDate}`,
     `运营主体：${legalInfo.operatorName}`,
@@ -83,7 +83,7 @@ Page({
   openPlatformPrivacy() {
     const fallback = () => wx.showModal({
       title: "隐私指引",
-      content: "请点右上角“…”进入更多资料查看《望岳用户隐私保护指引》。",
+      content: "请点右上角“…”进入更多资料查看《望岳投资用户隐私保护指引》。",
       showCancel: false,
     });
     if (typeof wx.openPrivacyContract !== "function") {
